@@ -2317,6 +2317,10 @@ try:
                         logs.debug("You pushed Playerbutton early... Hum !")
                         try:
                             early_player_button = game.early_player_button(players, actual_player, actual_round)
+                            # A game which answers nothing (Batard, Big6, Color, Snooker) : the default,
+                            # next player (None was compared to numbers : TypeError, issue #17)
+                            if early_player_button is None:
+                                early_player_button = 1
                             publish_match()
                         except Exception as error:
                             logs.error(f"EARLYPLAYERBUTTON is not handled properly by this game. Error was {error}")

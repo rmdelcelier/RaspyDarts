@@ -360,6 +360,8 @@ class Game(cgame.Game):
 
             self.display.play_sound('penality')
 
+        return return_code
+
     def best_score(self, players):
         '''
         Find the winner
