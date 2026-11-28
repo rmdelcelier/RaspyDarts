@@ -11666,6 +11666,16 @@ class Screen(pygame.Surface):
         old_selection = None
         #self.imagecache = {}
 
+        # The DMD : « Choix du jeu », then the game selected at the opening (its name was only sent
+        # when moving : the first game never shown there). Later, a new message would cut the
+        # first one at once (Raspy2DMD) ; a move first sends its own name, this one is then dropped
+        first_name = None
+        if not load and 1 <= selected <= nb_elements:
+            first_name = threading.Timer(1.5, self.dmd.send_text,
+                                         args=(self.favorite_entry_label(games[selected - 1]).replace('_', ' '),))
+            first_name.daemon = True
+            first_name.start()
+
         while True:
             click_zones = {}
             shortcuts = []
@@ -11752,6 +11762,10 @@ class Screen(pygame.Surface):
                     'single-click', 'double-click', 'resize', 'VOLUME-UP', 'VOLUME-DOWN',
                     'enter', 'space'],
                     events=[(self.wait_event_time, 'EVENT', 'wait')])
+            # A key before the name of the first game : it is not sent (see first_name)
+            if first_name is not None:
+                first_name.cancel()
+                first_name = None
 
             # Click cases
             clicked = self.is_clicked(click_zones, key)
