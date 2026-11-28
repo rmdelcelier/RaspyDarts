@@ -2076,26 +2076,67 @@ class Screen(pygame.Surface):
             return None
 
     def room_privacy(self):
-        items = [dict(id='public', action='privacy', text='Public'),
-                 dict(id='private', action='privacy', text='Privé'),
+        '''
+        A room created in the online games : public, or private (a code of 4 digits to join it)
+        '''
+        translate = self.lang.translate
+        items = [dict(id='public', action='privacy', text='online-room-public'),
+                 dict(id='private', action='privacy', text='online-room-private'),
                  dict(id='back', action='back', text='back', footer='left', shortcut='escape')]
-        return self.run_menu('online_room_privacy', items, items, title='Type de salon', columns=2).get('id')
+        return self.run_menu('online_room_privacy', items, items, title=translate('online-room-privacy'),
+                             columns=2).get('id')
 
     def room_pin(self, hidden=False):
+        '''
+        The code of a private room : 4 digits, None : given up
+        '''
+        translate = self.lang.translate
         while True:
-            value = self.input_value_item('string', '', 4, 4, text='Code du salon (4 chiffres)', hidden=hidden)
+            # Over the background of the theme, not over the screen before (the choice of the room)
+            self.display_background()
+            self.update_screen()
+            value = self.input_value_item('string', '', 4, 4, text=translate('online-room-pin'), hidden=hidden)
             if value == 'escape' or value is False:
                 return None
             if isinstance(value, str) and len(value) == 4 and value.isascii() and value.isdigit():
                 return value
-            self.message(['Saisissez exactement 4 chiffres'], 1500)
+            self.message([translate('online-room-pin-digits')], 1500)
 
     def room_capacity(self, counts):
-        items = [dict(id=str(n), action='capacity', text=f'{n} joueurs') for n in counts]
+        '''
+        The places of a room created (2 to 12, those the game allows) ; one only : taken without asking
+        '''
+        if len(counts) == 1:
+            return counts[0]
+        translate = self.lang.translate
+        items = [dict(id=str(n), action='capacity', text=translate('online-room-places').replace('{n}', str(n)))
+                 for n in counts]
         items.append(dict(id='back', action='back', text='back', footer='left', shortcut='escape'))
         choice = self.run_menu('online_room_capacity', items, items,
-                               title='Nombre de places du salon', columns=2).get('id')
+                               title=translate('online-room-capacity'), columns=2).get('id')
         return int(choice) if choice is not None and str(choice).isdigit() else None
+
+    # The refusals of the game server (include/CServer.py, in French) : said in the language of the borne
+    ROOM_REFUSALS = {'Salon indisponible': 'online-room-unavailable',
+                     'Partie déjà lancée.': 'online-room-launched',
+                     'Un nom est déjà utilisé dans ce salon.': 'online-room-name-used',
+                     'Le serveur ne répond pas.': 'online-room-no-answer'}
+
+    def room_refusal(self, answer):
+        '''
+        The text of a refusal of the game server (ROOMREFUSED) in the language of the borne : its
+        CODE if it gives one, else its message known, else the message as it is
+        '''
+        translate = self.lang.translate
+        code = str(answer.get('CODE') or '')
+        message = str(answer.get('MESSAGE') or 'Salon indisponible')
+        places = re.match(r'Places disponibles : (\d+)\. Votre groupe : (\d+)\.', message)
+        if code == 'ROOMFULL' or places:
+            free, group = (places.group(1), places.group(2)) if places else (answer.get('FREE', 0), answer.get('GROUP', 0))
+            return translate('online-room-places-left').replace('{free}', str(free)).replace('{group}', str(group))
+        key = {'ROOMUNAVAILABLE': 'online-room-unavailable', 'ROOMLAUNCHED': 'online-room-launched',
+               'NAMEUSED': 'online-room-name-used', 'NOANSWER': 'online-room-no-answer'}.get(code) or self.ROOM_REFUSALS.get(message)
+        return translate(key) if key else message
 
 
     def starting(self, NetClient, NetStatus, local_players, netgamename, game, allowed=None):
@@ -2131,7 +2172,7 @@ class Screen(pygame.Surface):
         Rdy = NetClient.send_local_players(local_players)    # Send name of local players, and wait for game to be launched
         while True:
             if Rdy.get("REQUEST") == "ROOMREFUSED":
-                self.message([Rdy.get("MESSAGE", "Salon indisponible")], wait=2500)
+                self.message([self.room_refusal(Rdy)], wait=2500)
                 return -2
             # Listen for keyboard
             key_pressed = self.rpi.listen_inputs(['arrows', 'fx'],
@@ -9519,7 +9560,7 @@ class Screen(pygame.Surface):
                 user = session.get('user') or {}
                 draw_line(self, translate('online-server').format(server=host), pygame.Rect(int(w*.06), int(h*.21), int(w*.27), int(h*.045)),
                           colors['menu-text'])
-                draw_line(self, translate('online-account-name').format(name='{:03d} · {}'.format(user.get('id', 0), user.get('username', '?'))),
+                draw_line(self, translate('online-account-name').format(name=user.get('username', '?')),
                           pygame.Rect(int(w*.34), int(h*.21), int(w*.24), int(h*.045)), colors['menu-text'])
                 status_color = colors['menu-ok'] if state['status'].startswith('online-connected') \
                     else colors['menu-ko'] if state['status'] == 'online-offline' else colors['menu-inactive']

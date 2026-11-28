@@ -367,7 +367,8 @@ class CServer():
 
     def SetReady2(self,conn,gamename,addr,Players,capacity=None):
         userid = "{}-{}".format(*addr[:2])
-        d = {'REQUEST':'ROOMREFUSED','MESSAGE':'Salon indisponible','GAMENAME':gamename}
+        # CODE : the refusal for the bornes (said in their language), MESSAGE : for the older ones
+        d = {'REQUEST':'ROOMREFUSED','CODE':'ROOMUNAVAILABLE','MESSAGE':'Salon indisponible','GAMENAME':gamename}
         with self.room_lock:
             for game in self.Games:
                 if game.GameName != gamename or userid not in game.MembersId:
@@ -394,11 +395,12 @@ class CServer():
                     d.update(REQUEST='LAUNCH' if game.Launch else 'PLAYERSNAMES',
                                 PLAYERSNAMES=list(game.PlayersNames), MAXPLAYERS=limit)
                 elif game.Launch:
-                    d['MESSAGE'] = 'Partie déjà lancée.'
+                    d.update(CODE='ROOMLAUNCHED', MESSAGE='Partie déjà lancée.')
                 elif not new or previous is not None or len(new) != len(Players) or others.intersection(new):
-                    d['MESSAGE'] = 'Un nom est déjà utilisé dans ce salon.'
+                    d.update(CODE='NAMEUSED', MESSAGE='Un nom est déjà utilisé dans ce salon.')
                 elif len(others) + len(new) > limit:
-                    d['MESSAGE'] = 'Places disponibles : {}. Votre groupe : {}.'.format(max(0,limit-len(others)),len(new))
+                    d.update(CODE='ROOMFULL', FREE=max(0,limit-len(others)), GROUP=len(new),
+                             MESSAGE='Places disponibles : {}. Votre groupe : {}.'.format(max(0,limit-len(others)),len(new)))
                 else:
                     game.PlayersNames.extend(new)
                     admitted[userid] = new

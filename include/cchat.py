@@ -126,7 +126,7 @@ class ChatClient:
                             self.ident = event.get('id')
                             account = event.get('account')
                             if isinstance(account, dict):
-                                self.name = '{:03d} · {} (borne)'.format(account['id'], account['username'])
+                                self.name = '{} (borne)'.format(account['username'])
                         elif kind == 'presence':
                             incoming = event.get('players', [])
                             incoming = [p for p in incoming if isinstance(p, dict) and p.get('id')]
@@ -305,7 +305,7 @@ def ensure_session(display, prompt=False):
             return None
         display._lobby_account_session = session
         account = session['user']
-        name = '{:03d} · {} (borne)'.format(account['id'], account['username'])
+        name = '{} (borne)'.format(account['username'])
         current = ChatClient(name, session['token'], visible=ready)
         display._lobby_chat_client = current
         display._lobby_chat_seen = set()

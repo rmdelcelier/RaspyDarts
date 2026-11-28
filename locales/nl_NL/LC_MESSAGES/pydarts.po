@@ -7596,3 +7596,51 @@ msgstr "Klaar"
 msgid "pinwiz-taken"
 msgstr "GPIO {}: al bezet door {}"
 
+
+msgid "online-room-public"
+msgstr "Openbaar"
+
+msgid "online-room-private"
+msgstr "Privé"
+
+msgid "online-room-privacy"
+msgstr "Soort ruimte"
+
+msgid "online-room-pin"
+msgstr "Code van de ruimte (4 cijfers)"
+
+msgid "online-room-pin-digits"
+msgstr "Typ precies 4 cijfers"
+
+msgid "online-room-places"
+msgstr "{n} spelers"
+
+msgid "online-room-capacity"
+msgstr "Plaatsen in de ruimte"
+
+msgid "online-room-places-left"
+msgstr "Vrije plaatsen: {free}. Uw groep: {group}."
+
+msgid "online-room-pin-wrong"
+msgstr "Verkeerde code"
+
+msgid "online-room-pin-locked"
+msgstr "Te veel pogingen: wacht 5 minuten"
+
+msgid "online-room-cancelled"
+msgstr "Ruimte niet beschikbaar of verbinding geannuleerd"
+
+msgid "online-room-server-old"
+msgstr "De spelserver moet worden bijgewerkt."
+
+msgid "online-room-unavailable"
+msgstr "Ruimte niet beschikbaar"
+
+msgid "online-room-launched"
+msgstr "Spel al begonnen."
+
+msgid "online-room-name-used"
+msgstr "Een naam wordt al gebruikt in deze ruimte."
+
+msgid "online-room-no-answer"
+msgstr "De server antwoordt niet."

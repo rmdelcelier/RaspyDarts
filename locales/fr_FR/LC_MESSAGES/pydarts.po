@@ -7273,3 +7273,51 @@ msgstr "Terminer"
 msgid "pinwiz-taken"
 msgstr "GPIO {} : déjà pris par {}"
 
+
+msgid "online-room-public"
+msgstr "Public"
+
+msgid "online-room-private"
+msgstr "Privé"
+
+msgid "online-room-privacy"
+msgstr "Type de salon"
+
+msgid "online-room-pin"
+msgstr "Code du salon (4 chiffres)"
+
+msgid "online-room-pin-digits"
+msgstr "Saisissez exactement 4 chiffres"
+
+msgid "online-room-places"
+msgstr "{n} joueurs"
+
+msgid "online-room-capacity"
+msgstr "Nombre de places du salon"
+
+msgid "online-room-places-left"
+msgstr "Places disponibles : {free}. Votre groupe : {group}."
+
+msgid "online-room-pin-wrong"
+msgstr "Code incorrect"
+
+msgid "online-room-pin-locked"
+msgstr "Trop de tentatives : attendez 5 minutes"
+
+msgid "online-room-cancelled"
+msgstr "Salon indisponible ou connexion annulée"
+
+msgid "online-room-server-old"
+msgstr "Le serveur de jeu doit être mis à jour."
+
+msgid "online-room-unavailable"
+msgstr "Salon indisponible"
+
+msgid "online-room-launched"
+msgstr "Partie déjà lancée."
+
+msgid "online-room-name-used"
+msgstr "Un nom est déjà utilisé dans ce salon."
+
+msgid "online-room-no-answer"
+msgstr "Le serveur ne répond pas."

@@ -7611,3 +7611,51 @@ msgstr "Fine"
 msgid "pinwiz-taken"
 msgstr "GPIO {}: già occupato da {}"
 
+
+msgid "online-room-public"
+msgstr "Pubblico"
+
+msgid "online-room-private"
+msgstr "Privato"
+
+msgid "online-room-privacy"
+msgstr "Tipo di stanza"
+
+msgid "online-room-pin"
+msgstr "Codice della stanza (4 cifre)"
+
+msgid "online-room-pin-digits"
+msgstr "Inserisci esattamente 4 cifre"
+
+msgid "online-room-places"
+msgstr "{n} giocatori"
+
+msgid "online-room-capacity"
+msgstr "Posti della stanza"
+
+msgid "online-room-places-left"
+msgstr "Posti liberi: {free}. Il tuo gruppo: {group}."
+
+msgid "online-room-pin-wrong"
+msgstr "Codice errato"
+
+msgid "online-room-pin-locked"
+msgstr "Troppi tentativi: attendi 5 minuti"
+
+msgid "online-room-cancelled"
+msgstr "Stanza non disponibile o connessione annullata"
+
+msgid "online-room-server-old"
+msgstr "Il server di gioco deve essere aggiornato."
+
+msgid "online-room-unavailable"
+msgstr "Stanza non disponibile"
+
+msgid "online-room-launched"
+msgstr "Partita già avviata."
+
+msgid "online-room-name-used"
+msgstr "Un nome è già usato in questa stanza."
+
+msgid "online-room-no-answer"
+msgstr "Il server non risponde."

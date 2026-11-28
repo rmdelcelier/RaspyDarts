@@ -1089,28 +1089,12 @@ try:
             # If network, connect to server
             if game_type in ('netjoin', 'netcreate') and menu == 'connect':
                 if game_type == 'netjoin' and display.lobby_game is not None:
-                    # Room chosen in the online games
-                    netgamename = str(display.lobby_game.get('GAMENAME'))
-                    logs.debug(f"Join the room {netgamename} chosen on {servername}")
-                elif game_type == 'netjoin':
-                    logs.debug(f"Get remote game list on {servername}:{masterserverport}")
-                    netgamename = display.net_game_list(NetMasterClient, players_count, servername, masterserverport)
-                    if netgamename == 'escape':
-                        menu = 'gametype'
-                else:
-                    netgamename = f'game{random.randint(10000, 99999)}'
-
-            ########
-            # NET CONNECTION
-            ########
-            # If network, connect to server
-            if game_type in ('netjoin', 'netcreate') and menu == 'connect':
-                if game_type == 'netjoin' and display.lobby_game is not None:
                     from include.crooms import capacity, count
                     room = display.lobby_game
                     free = max(0, capacity(room) - count(room.get('PLAYERS')))
                     if players_count > free:
-                        display.message([f'Places disponibles : {free}. Votre groupe : {players_count}.'], wait=2500)
+                        display.message([Lang.translate('online-room-places-left').replace('{free}', str(free))
+                                         .replace('{group}', str(players_count))], wait=2500)
                         menu = 'gametype'
                         continue
                 logs.debug("Net game requested.")
@@ -1155,14 +1139,15 @@ try:
                 net_status = net_client.join2(netgamename, pin, 'create' if game_type == 'netcreate' else 'join')
                 while net_status in ('PINREQUIRED', 'PINWRONG'):
                     if net_status == 'PINWRONG':
-                        display.message(['Code incorrect'], wait=1500)
+                        display.message([Lang.translate('online-room-pin-wrong')], wait=1500)
                     pin = display.room_pin(hidden=True)
                     if pin is None:
                         break
                     net_status = net_client.join2(netgamename, pin, 'join')
                 pin = None
                 if net_status not in ('YOUAREMASTER', 'YOUARESLAVE'):
-                    display.message(['Trop de tentatives : attendez 5 minutes' if net_status == 'PINLOCKED' else 'Salon indisponible ou connexion annulée'], wait=2000)
+                    display.message([Lang.translate('online-room-pin-locked' if net_status == 'PINLOCKED' else 'online-room-cancelled')],
+                                    wait=2000)
                     net_client.close_host()
                     net_status, menu = None, 'gametype'
                     continue
@@ -1646,7 +1631,7 @@ try:
                     continue
                 result = net_client.send_local_players(local_players, room_capacity)
                 if result.get('REQUEST') != 'PLAYERSNAMES' or result.get('MAXPLAYERS') != room_capacity:
-                    display.message(['Le serveur de jeu doit être mis à jour.'], wait=2500)
+                    display.message([Lang.translate('online-room-server-old')], wait=2500)
                     net_client.leave_game(netgamename, local_players, net_status)
                     net_client.close_host()
                     net_status, menu = None, 'gametype'

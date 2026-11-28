@@ -7549,3 +7549,51 @@ msgstr "Terminar"
 msgid "pinwiz-taken"
 msgstr "GPIO {}: ya ocupado por {}"
 
+
+msgid "online-room-public"
+msgstr "Público"
+
+msgid "online-room-private"
+msgstr "Privado"
+
+msgid "online-room-privacy"
+msgstr "Tipo de sala"
+
+msgid "online-room-pin"
+msgstr "Código de la sala (4 cifras)"
+
+msgid "online-room-pin-digits"
+msgstr "Escriba exactamente 4 cifras"
+
+msgid "online-room-places"
+msgstr "{n} jugadores"
+
+msgid "online-room-capacity"
+msgstr "Plazas de la sala"
+
+msgid "online-room-places-left"
+msgstr "Plazas libres: {free}. Su grupo: {group}."
+
+msgid "online-room-pin-wrong"
+msgstr "Código incorrecto"
+
+msgid "online-room-pin-locked"
+msgstr "Demasiados intentos: espere 5 minutos"
+
+msgid "online-room-cancelled"
+msgstr "Sala no disponible o conexión cancelada"
+
+msgid "online-room-server-old"
+msgstr "El servidor de juego debe actualizarse."
+
+msgid "online-room-unavailable"
+msgstr "Sala no disponible"
+
+msgid "online-room-launched"
+msgstr "Partida ya iniciada."
+
+msgid "online-room-name-used"
+msgstr "Un nombre ya se usa en esta sala."
+
+msgid "online-room-no-answer"
+msgstr "El servidor no responde."

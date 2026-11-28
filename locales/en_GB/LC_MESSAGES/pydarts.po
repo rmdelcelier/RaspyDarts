@@ -7814,3 +7814,51 @@ msgstr "Finish"
 msgid "pinwiz-taken"
 msgstr "GPIO {}: already taken by {}"
 
+
+msgid "online-room-public"
+msgstr "Public"
+
+msgid "online-room-private"
+msgstr "Private"
+
+msgid "online-room-privacy"
+msgstr "Kind of room"
+
+msgid "online-room-pin"
+msgstr "Code of the room (4 digits)"
+
+msgid "online-room-pin-digits"
+msgstr "Type exactly 4 digits"
+
+msgid "online-room-places"
+msgstr "{n} players"
+
+msgid "online-room-capacity"
+msgstr "Places in the room"
+
+msgid "online-room-places-left"
+msgstr "Places left: {free}. Your group: {group}."
+
+msgid "online-room-pin-wrong"
+msgstr "Wrong code"
+
+msgid "online-room-pin-locked"
+msgstr "Too many tries: wait 5 minutes"
+
+msgid "online-room-cancelled"
+msgstr "Room unavailable or connection cancelled"
+
+msgid "online-room-server-old"
+msgstr "The game server must be updated."
+
+msgid "online-room-unavailable"
+msgstr "Room unavailable"
+
+msgid "online-room-launched"
+msgstr "Game already started."
+
+msgid "online-room-name-used"
+msgstr "A name is already used in this room."
+
+msgid "online-room-no-answer"
+msgstr "The server does not answer."

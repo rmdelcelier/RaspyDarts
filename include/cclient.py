@@ -253,7 +253,7 @@ class Client():
         while 'REQUEST' not in data:
             data = self.receive()
             if not isinstance(data, dict):
-                return {'REQUEST': 'ROOMREFUSED', 'MESSAGE': 'Le serveur ne répond pas.'}
+                return {'REQUEST': 'ROOMREFUSED', 'CODE': 'NOANSWER', 'MESSAGE': 'Le serveur ne répond pas.'}
         return data
 
     #@debug
