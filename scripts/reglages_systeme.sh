@@ -72,6 +72,38 @@ else
 fi
 
 # ------------------------------------------------------------
+# Cable reseau direct vers un autre Raspberry (Raspy2DMD)
+# ------------------------------------------------------------
+# Sur un cable direct, pas de serveur DHCP : dhcpcd (Bullseye et avant) prenait une adresse de
+# secours 169.254.x.x, NetworkManager (Bookworm, Trixie) n'en prend aucune. La borne restait sans
+# IPv4 sur ce cable, raspydarts.local ne se resolvait pas et Raspy2DMD ne joignait pas son MQTT
+# (constate le 28/11/2026 par le projet Raspy2DMD, qui pose le meme reglage de son cote).
+# ipv4.link-local=4 (fallback, NetworkManager 1.52 et plus) : 169.254.x.x seulement si le DHCP ne
+# repond pas ; sur une box, rien ne change. Valeur par defaut des profils filaires, y compris
+# ceux crees plus tard (cloud-init au premier demarrage d'une carte faite depuis l'image)
+NM_CONF=/etc/NetworkManager/conf.d/raspydarts-cable-direct.conf
+if [ -d /etc/NetworkManager/conf.d ] && command -v nmcli >/dev/null 2>&1; then
+    NM_VERSION=$(nmcli --version 2>/dev/null | grep -o '[0-9]\+\.[0-9]\+' | head -1)
+    NM_MAJOR=${NM_VERSION%%.*}
+    NM_MINOR=${NM_VERSION#*.}
+    if [ -n "$NM_VERSION" ] && { [ "$NM_MAJOR" -gt 1 ] || { [ "$NM_MAJOR" -eq 1 ] && [ "$NM_MINOR" -ge 52 ]; }; }; then
+        NEW_NM=$(printf '%s\n' \
+            '# RaspyDarts (scripts/reglages_systeme.sh) : adresse 169.254.x.x sur un cable direct' \
+            '# (Raspy2DMD sur un autre Raspberry), seulement quand le DHCP ne repond pas' \
+            '[connection-raspydarts-cable-direct]' \
+            'match-device=interface-name:eth*;interface-name:end*' \
+            'ipv4.link-local=4')
+        if [ "$(cat "$NM_CONF" 2>/dev/null)" != "$NEW_NM" ]; then
+            printf '%s\n' "$NEW_NM" > "$NM_CONF"
+            nmcli general reload conf >/dev/null 2>&1
+        fi
+        ok 'Cable reseau direct : adresse de secours 169.254.x.x sans DHCP (Raspy2DMD)'
+    else
+        warn "NetworkManager ${NM_VERSION:-?} : adresse de secours sur cable direct non reglee (1.52 et plus)"
+    fi
+fi
+
+# ------------------------------------------------------------
 # Mode de l'ecran (affichage gere par le firmware)
 # ------------------------------------------------------------
 # raspydarts-display (scripts/raspydarts_display.py) : mode natif de preference par son numero
