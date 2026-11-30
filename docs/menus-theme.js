@@ -143,6 +143,26 @@
     line.appendChild(back);
     return line;
   }
+  // La police du theme (font dans Colorset_perso.cfg) : celle de tous les textes, les menus du theme
+  // compris (elle passe avant celle que fixent leurs styles) ; vide : celle du theme
+  function fontRow(panel, rebuild) {
+    const t = root.t, el = root.el;
+    const fs = root.fieldset(panel, t('perso-font'), 'force');
+    const line = el('div', { class: 'theme-row' + ('font' in perso ? ' changed' : '') });
+    line.appendChild(el('span', { class: 'theme-tag', text: 'font', title: 'font' }));
+    const select = el('select');
+    select.appendChild(el('option', { value: '', text: t('like-theme') }));
+    Object.keys((typeof MENUS_DATA !== 'undefined' ? MENUS_DATA : {}).fonts || {}).sort().forEach(name => select.appendChild(el('option', { value: name, text: name.replace(/\.ttf$/i, '') })));
+    select.value = typeof perso.font === 'string' ? perso.font : '';
+    select.addEventListener('change', () => { set('font', select.value || undefined); rebuild(); });
+    const box = el('div', { class: 'theme-value' }, [select]);
+    line.appendChild(box);
+    const back = el('button', { class: 'tiny', text: '↺', title: t('perso-back'), onclick: () => { set('font', undefined); rebuild(); } });
+    if (!('font' in perso)) back.disabled = true;
+    line.appendChild(back);
+    fs.appendChild(line);
+    fs.appendChild(el('p', { class: 'hint', text: t('perso-font-hint') }));
+  }
   function build() {
     const t = root.t, el = root.el;
     const panel = document.getElementById('tab-theme');
@@ -163,6 +183,7 @@
     panel.appendChild(actions);
     panel.appendChild(el('p', { class: 'hint', text: t('perso-count', { n: count }) }));
     panel.appendChild(el('p', { class: 'hint', text: t('perso-where', { theme: themeKey() === 'own' ? '<thème>' : themeKey(), file: E().file }) }));
+    fontRow(panel, rebuild);
     const plates = Object.fromEntries(E().plates.map(p => [p.name, p]));
     for (const [group, names] of E().groups) {
       panel.appendChild(el('h3', { text: root.gameText(group) }));

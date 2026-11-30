@@ -230,8 +230,9 @@
     const h = look.height !== undefined ? Math.trunc(units.length(look.height, 'y')) : this.res_y_16;
     const x = look.x !== undefined ? Math.trunc(units.length(look.x, 'x')) : this.width - w;
     const y = look.y !== undefined ? Math.trunc(units.length(look.y, 'y')) : Math.trunc(this.height * 3 / 4) - h;
-    const font = look.font ? String(look.font) : 'Impact.ttf';
-    this.blitText('V4.6', x, y, w, h, this.color(look.color, null) || this.color('menu-text-white'), { font: /\.(ttf|otf)$/i.test(font) ? font : font + '.ttf' });
+    // Screen.draw_version : sans police dans son aspect, celle du theme (comme le jeu)
+    const font = look.font ? String(look.font) : this.font;
+    this.blitText('V4.6', x, y, w, h, this.color(look.color, null) || this.color('menu-text-white'), { font: !font || /\.(ttf|otf)$/i.test(font) ? font : font + '.ttf' });
     return [x, y, w, h];
   };
   Context.prototype.info = function (items) {
@@ -423,6 +424,8 @@
     if (shape === 'pill') r = Math.trunc(height / 2);
     else if (shape === 'rectangle') r = 0;
     else r = parseFloat(radius) <= 1 ? Math.trunc(parseFloat(radius) * height) : Math.trunc(units.length(radius, 'y'));
+    // L'arrondi choisi pour le theme (border-radius, en pixels : Renderer.chosenShape), au plus un bout rond
+    if (shape === 'rounded' && values.radius_px !== undefined && values.radius_px !== null) r = Math.min(Math.trunc(height / 2), Math.max(0, parseInt(values.radius_px, 10) || 0));
     return [shape, r];
   };
   Context.prototype.fillImage = function (img, rect, block) {
@@ -482,7 +485,23 @@
     }
     ctx.restore();
   };
-  Context.prototype.styledText = function (text, rect, settings, units, zoom) {
+  // Screen.text_position / padded_box : les marges du texte dans sa case (gauche, droite, haut, bas, %)
+  function textPosition(value) {
+    if (!Array.isArray(value) || value.length < 4) return [0, 0, 0, 0];
+    const parts = value.slice(0, 4).map(p => Math.max(0, Math.min(90, Math.trunc(Number(p) || 0))));
+    for (const [first, second] of [[0, 1], [2, 3]]) {
+      const over = parts[first] + parts[second] - 90;
+      if (over > 0) parts[second] = Math.max(0, parts[second] - over);
+    }
+    return parts;
+  }
+  function paddedBox(rect, value) {
+    const [left, right, top, bottom] = textPosition(value);
+    return [rect[0] + Math.floor(rect[2] * left / 100), rect[1] + Math.floor(rect[3] * top / 100),
+            Math.max(1, Math.floor(rect[2] * (100 - left - right) / 100)), Math.max(1, Math.floor(rect[3] * (100 - top - bottom) / 100))];
+  }
+  // Painter.text : margins, le texte d'un bouton, dans les marges du theme quel que soit son alignement
+  Context.prototype.styledText = function (text, rect, settings, units, zoom, margins) {
     if (!text) return;
     if (zoom === undefined) zoom = 1;
     // size: auto : comme les boutons classiques, le texte suit la hauteur de sa place
@@ -492,22 +511,30 @@
     const font = settings.font || this.font;
     const color = this.color(settings.color, [0, 0, 0]);
     const bold = !!settings.bold;
+    const area = margins || String(settings.align || '') === 'theme' ? paddedBox(rect, this.colors['main-sub-menu-text-position']) : rect;
+    const margin = rect[3] * 0.08;
+    // Sa largeur au plus : la place moins le retrait de chaque cote (le texte restait dans le bouton)
+    const room = Math.min(area[2] * 0.94, area[2] - 2 * margin);
     let m;
     for (;;) {
       this.setFont(font, size, bold);
       m = this.measure(text);
-      if (m.w <= rect[2] * 0.94 || size <= 6) break;
+      if (m.w <= room || size <= 6) break;
       size = Math.trunc(size * 0.9);
     }
     const position = String(settings.position || 'center');
     const anchor = L.ANCHORS[position] || [0.5, 0.5];
     let align = String(settings.align || 'center');
-    if (align === 'theme') align = String(this.colors['main-sub-menu-text-align'] || 'Left').toLowerCase();
+    let vertical = anchor[1];
+    if (align === 'theme') {
+      align = String(this.colors['main-sub-menu-text-align'] || 'Left').toLowerCase();
+      const valign = String(this.colors['main-sub-menu-text-valign'] || 'Center').toLowerCase();
+      if (position === 'center' && (valign === 'top' || valign === 'bottom')) vertical = valign === 'top' ? 0 : 1;
+    }
     const horizontal = ['center', 'top', 'bottom'].includes(position) ? ({ left: 0, right: 1 }[align] !== undefined ? { left: 0, right: 1 }[align] : anchor[0]) : anchor[0];
-    const margin = rect[3] * 0.08;
     const offset = settings.offset || [0, 0];
-    const px = rect[0] + margin + (rect[2] - 2 * margin - m.w) * horizontal + parseFloat(offset[0]) * rect[2];
-    const py = rect[1] + margin + (rect[3] - 2 * margin - m.h) * anchor[1] + parseFloat(offset[1]) * rect[3];
+    const px = area[0] + margin + (area[2] - 2 * margin - m.w) * horizontal + parseFloat(offset[0]) * rect[2];
+    const py = area[1] + margin + (area[3] - 2 * margin - m.h) * vertical + parseFloat(offset[1]) * rect[3];
     const ctx = this.ctx;
     ctx.textBaseline = 'alphabetic';
     if (settings.shadow) {
@@ -533,8 +560,13 @@
       const shift = Math.max(2, Math.trunc(h / 25));
       this.roundRect([rect[0] + shift, rect[1] + shift, w, h], [radius, radius, radius, radius], 'rgba(0,0,0,0.35)');
     }
-    this.paintBackground(values.background, rect, radius, shape);
     const border = values.border || {};
+    // border: gap : l'espace entre la bordure et le fond (pixels), comme la marge du bouton choisi des
+    // menus classiques (padding du theme) : le fond a l'interieur
+    const gap = shape !== 'none' ? Math.max(0, parseInt(border.gap || 0, 10) || 0) : 0;
+    const inset = gap ? Math.max(0, parseInt(border.width || 0, 10) || 0) + gap : 0;
+    const fill = inset && w > 2 * inset && h > 2 * inset ? [rect[0] + inset, rect[1] + inset, w - 2 * inset, h - 2 * inset] : rect;
+    this.paintBackground(values.background, fill, Math.max(0, radius - (fill === rect ? 0 : inset)), shape);
     if (parseInt(border.width || 0, 10) > 0 && shape !== 'none') {
       this.roundRect(rect, [radius, radius, radius, radius], null, rgba(this.color(border.color, [0, 0, 0])), parseInt(border.width, 10));
     }
@@ -585,7 +617,7 @@
       else { bx = tx + Math.trunc(h * 0.1); by = Math.trunc(h / 2) - Math.trunc(side / 2); textRect = [rect[0] + bx + side, rect[1], textRect[0] + textRect[2] - (rect[0] + bx + side), h]; }
       if (img) this.fillImage(img, [rect[0] + bx, rect[1] + by, side, side], { fit: settings.fit || 'contain' });
     }
-    this.styledText(text, textRect, values.text || {}, units, zoom);
+    this.styledText(text, textRect, values.text || {}, units, zoom, true);
     return rect;
   };
 

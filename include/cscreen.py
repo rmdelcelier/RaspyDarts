@@ -782,6 +782,8 @@ class Screen(pygame.Surface):
         self.colorset = dict(self.colorset)
         self.theme_colorset = dict(self.colorset)
         perso = cthemeeditor.read_perso(cthemeeditor.perso_path(self))
+        # Kept : these choices made on the borne pass before what the menus of the theme fix (chosen_over)
+        self.theme_perso = dict(perso or {})
         if perso:
             self.colorset.update(perso)
             self.logs.info(f"Colours chosen for the theme : {', '.join(sorted(perso))}")
@@ -8436,6 +8438,14 @@ class Screen(pygame.Surface):
             # A text per language
             language = str(self.config.get_value('SectionGlobals', 'locale', False) or 'en')[:2]
             text = text.get(language) or text.get('en') or next(iter(text.values()), '')
+        if look:
+            # What is chosen on the borne first (see chosen_over) : the font, the colour of the titles
+            if self.font_chosen():
+                look.pop('font', None)
+            perso = getattr(self, 'theme_perso', None) or {}
+            found = self.menu_painter().color(look.get('color'), None) if 'color' in look else None
+            if 'menu-text' in perso and found is not None and not (len(found) == 4 and found[3] == 0):
+                look['color'] = 'menu-text'
         return (str(text) if text else None), look
 
     @staticmethod
@@ -8556,15 +8566,136 @@ class Screen(pygame.Surface):
         written on the button (text: {size...}, color, background...)
         '''
         styles = self.menus().data.get('styles') or {}
-        style = dict(styles.get(str(button.get('style') or menu.get('style') or 'classic')) or {})
+        style = self.chosen_over(styles.get(str(button.get('style') or menu.get('style') or 'classic')) or {})
         inline = {key: button[key] for key in self.STYLE_KEYS if key in button}
         if 'color' in button:
             inline['background'] = cmenustyle.merge(inline.get('background') or {}, {'color': button['color']})
         if isinstance(button.get('text'), dict) and not set(button['text']) <= self.LANGUAGES:
-            inline['text'] = {key: value for key, value in button['text'].items() if key != 'text'}
+            # The font chosen on the borne : on this button too (a colour of its own stays : chosen for it)
+            inline['text'] = {key: value for key, value in button['text'].items()
+                              if key != 'text' and not (key == 'font' and self.font_chosen())}
         if isinstance(button.get('icon'), dict):
             inline['icon'] = {key: value for key, value in button['icon'].items() if key != 'image'}
-        return cmenustyle.merge(style, inline)
+        return self.chosen_shape(cmenustyle.merge(style, inline))
+
+    def made_of_image(self, style):
+        '''
+        A button made of an image (in a state, or transparent) : its look is its image
+        '''
+        painter = self.menu_painter()
+        for block in (style.get('background'), (style.get('selected') or {}).get('background'),
+                      (style.get('pressed') or {}).get('background')):
+            if isinstance(block, dict):
+                found = painter.color(block.get('color'), None) if 'color' in block else (1, 1, 1)
+                if block.get('image') or (found is not None and len(found) == 4 and found[3] == 0):
+                    return True
+        return str(style.get('shape') or '') == 'none'
+
+    def chosen_shape(self, style):
+        '''
+        The shapes chosen in Personnaliser le thème over those of a style (see chosen_over) : the
+        rounding of the buttons (border-radius : 0 square, 'max' round ends, else pixels) and the
+        border of the button chosen (border-size) with its margin (padding : border: gap). A button
+        made of an image stays as it is
+        '''
+        perso = getattr(self, 'theme_perso', None) or {}
+        if not any(tag in perso for tag in ('border-radius', 'border-size', 'padding')) or self.made_of_image(style):
+            return style
+        style = cmenustyle.merge({}, style)
+        rounding = perso.get('border-radius')
+        if rounding == 'max':
+            style['shape'] = 'pill'
+        elif isinstance(rounding, (int, float)):
+            style['shape'] = 'rounded' if rounding > 0 else 'rectangle'
+            style['radius_px'] = int(rounding)
+        # The border of the button chosen and its margin (padding : between the border and the background)
+        border = {}
+        if isinstance(perso.get('border-size'), (int, float)):
+            border['width'] = int(perso['border-size'])
+        if isinstance(perso.get('padding'), (int, float)):
+            border['gap'] = int(perso['padding'])
+        if border:
+            selected = dict(style.get('selected') or {})
+            selected['border'] = cmenustyle.merge(selected.get('border') or {}, border)
+            style['selected'] = selected
+        return style
+
+    # What is chosen on the borne passes before what the menus of a theme fix (the configurator of
+    # the site writes colours, a font, an alignment in their styles) : the colours of Personnaliser
+    # le thème (Colorset_perso.cfg) over the same ones in the styles, (path in a style, entry)
+    CHOSEN_COLORS = ((('text', 'color'), 'menu-text-black'), (('selected', 'text', 'color'), 'menu-text-white'),
+                     (('background', 'color'), 'menu-buttons'), (('selected', 'background', 'color'), 'menu-selected'),
+                     (('border', 'color'), 'menu-border'), (('selected', 'border', 'color'), 'menu-border'))
+    # Texts : the colour is given even when the style says none (its default is not the one of the theme)
+    CHOSEN_TEXTS = ('menu-text-black', 'menu-text-white')
+    CHOSEN_ALIGN = ('main-sub-menu-text-align', 'main-sub-menu-text-valign')
+
+    def font_chosen(self):
+        '''
+        A font chosen on the borne : Modifier les écrans > Police, or the font of Personnaliser le
+        thème (Colorset_perso.cfg). Then it is the font of every text, the menus of the theme too
+        '''
+        return bool(self.font_file(self.config.get_value('SectionGlobals', 'font', False))) or \
+            'font' in (getattr(self, 'theme_perso', None) or {})
+
+    def chosen_shortcuts(self, shortcuts):
+        '''
+        The look of the shortcuts of a menu with what was chosen on the borne first (see
+        chosen_over) : the font, the colour of their box (Personnaliser le thème)
+        '''
+        shortcuts = dict(shortcuts)
+        if self.font_chosen():
+            shortcuts.pop('font', None)
+        if 'menu-shortcut' in (getattr(self, 'theme_perso', None) or {}) and shortcuts.get('background'):
+            found = self.menu_painter().color(shortcuts['background'], None)
+            if found is not None and not (len(found) == 4 and found[3] == 0):
+                shortcuts['background'] = 'menu-shortcut'
+        return shortcuts
+
+    def chosen_over(self, style):
+        '''
+        A style of the menus with what was chosen on the borne over what it fixes : the font
+        (removed : the one of the game), the colours of Personnaliser le thème, its alignment
+        (align: theme). A colour under an image, or transparent, stays : the image is the button
+        '''
+        perso = getattr(self, 'theme_perso', None) or {}
+        font = self.font_chosen()
+        if not isinstance(style, dict) or (not font and not perso):
+            return dict(style or {})
+        style = cmenustyle.merge({}, style)
+        painter = self.menu_painter()
+
+        def block_of(path, create):
+            block = style
+            for key in path:
+                if not isinstance(block.get(key), dict):
+                    if not create:
+                        return None
+                    block[key] = dict(block.get(key) or {}) if isinstance(block.get(key), dict) else {}
+                else:
+                    block[key] = dict(block[key])
+                block = block[key]
+            return block
+
+        for path, tag in self.CHOSEN_COLORS:
+            if tag not in perso:
+                continue
+            block = block_of(path[:-1], tag in self.CHOSEN_TEXTS)
+            if block is None or 'color' not in block and tag not in self.CHOSEN_TEXTS:
+                # Not fixed by the style : the colour of the theme already (with the one chosen)
+                continue
+            found = painter.color(block.get('color'), None) if 'color' in block else (1, 1, 1)
+            if block.get('image') or found is None or (len(found) == 4 and found[3] == 0):
+                continue
+            block['color'] = tag
+        if any(tag in perso for tag in self.CHOSEN_ALIGN):
+            block_of(('text',), True)['align'] = 'theme'
+        if font:
+            for path in (('text',), ('selected', 'text'), ('disabled', 'text'), ('pressed', 'text')):
+                block = block_of(path, False)
+                if block is not None:
+                    block.pop('font', None)
+        return style
 
     def button_icon(self, button):
         '''
@@ -9020,7 +9151,7 @@ class Screen(pygame.Surface):
         if str(menu.get('style') or 'classic') == 'classic':
             # The classic style is the look of the theme itself
             return {}, None
-        style = (menus.data.get('styles') or {}).get(str(menu.get('style') or 'classic')) or {}
+        style = self.chosen_over((menus.data.get('styles') or {}).get(str(menu.get('style') or 'classic')) or {})
         painter = self.menu_painter()
         skin = {}
 
@@ -9043,7 +9174,8 @@ class Screen(pygame.Surface):
         color(border, 'menu-border')
         if 'width' in border:
             skin['border-size'] = int(border.get('width') or 0)
-        color(menu.get('shortcuts') or {}, 'menu-shortcut')
+        if 'menu-shortcut' not in (getattr(self, 'theme_perso', None) or {}):
+            color(menu.get('shortcuts') or {}, 'menu-shortcut')
         shape = style.get('shape')
         if shape == 'pill':
             skin['border-radius'] = skin['button-radius'] = 'max'
@@ -9055,6 +9187,10 @@ class Screen(pygame.Surface):
             pixels = int(radius * self.res['y'] / 15) if radius <= 1 else \
                 int(cmenustyle.Units(self.screen.get_size(), menus.data.get('resolution')).length(radius, 'y'))
             skin['border-radius'] = skin['button-radius'] = pixels
+        # The shapes chosen in Personnaliser le thème pass before those of the style (see chosen_shape)
+        for tag in ('border-size', 'border-radius', 'button-radius'):
+            if tag in (getattr(self, 'theme_perso', None) or {}):
+                skin.pop(tag, None)
         font = (style.get('text') or {}).get('font')
         return skin, (painter.font_path(font) if font else None)
 
@@ -9119,6 +9255,7 @@ class Screen(pygame.Surface):
         shortcuts = cmenustyle.merge({'show': self.colorset.get('main-sub-menu-shortcuts') is not None, 'format': '{key}',
                                       'position': 'top_left' if menu.get('layout') == 'tiles' else 'left'},
                                      menu.get('shortcuts') or {})
+        shortcuts = self.chosen_shortcuts(shortcuts)
         # As the theme wants : its entry of the colours is changed while they are shown
         if Screen.revealed and 'main-sub-menu-shortcuts' in Screen.hidden_shortcuts and                 'show' not in (menu.get('shortcuts') or {}):
             shortcuts['show'] = False
@@ -12493,7 +12630,7 @@ class Screen(pygame.Surface):
         '''
         look = show if isinstance(show, dict) else {}
         color = self.menu_painter().color(look.get('color'), None) or self.colorset['menu-text-white']
-        font = self.menu_painter().font_path(look.get('font'))
+        font = self.menu_painter().font_path(None if self.font_chosen() else look.get('font'))
         self.blit_text(f"V{self.config.pyDartsVersion[0:3]}", rect.x, rect.y, rect.width, rect.height, tuple(color[:3]), dafont=font)
 
     def display_version(self):

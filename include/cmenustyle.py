@@ -600,6 +600,10 @@ class Painter:
         radius = values.get('radius', 0.25)
         radius = height // 2 if shape == 'pill' else 0 if shape == 'rectangle' else \
             int(float(radius) * height) if float(radius) <= 1 else int(units.length(radius, 'y'))
+        if shape == 'rounded' and values.get('radius_px') is not None:
+            # The rounding chosen in Personnaliser le thème (border-radius : pixels of the screen,
+            # see Screen.chosen_shape), at most a round end
+            radius = min(height // 2, max(0, int(values['radius_px'])))
         return shape, radius
 
     def placed(self, rect, style, state):
@@ -647,8 +651,14 @@ class Painter:
                 self.keep(self.backgrounds, key, shade)
             shift = max(2, height // 25)
             self.blend(dest, shade, (rect.x + shift, rect.y + shift))
-        self.blend(dest, self.background(values.get('background'), rect.size, radius, shape), rect.topleft)
         border = values.get('border') or {}
+        # border: gap : the space between the border and the background (pixels), as the margin of
+        # the item chosen of the classic menus (padding of the theme) : the background inside it
+        gap = max(0, int(border.get('gap') or 0)) if shape != 'none' else 0
+        inset = max(0, int(border.get('width') or 0)) + gap if gap else 0
+        fill = rect.inflate(-2 * inset, -2 * inset) if inset and rect.width > 2 * inset and rect.height > 2 * inset else rect
+        self.blend(dest, self.background(values.get('background'), fill.size, max(0, radius - (rect.width - fill.width) // 2), shape),
+                   fill.topleft)
         if int(border.get('width') or 0) > 0 and shape != 'none':
             color = self.color(border.get('color'), (0, 0, 0))
             if len(color) == 4 and color[3] < 255:

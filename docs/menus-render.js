@@ -181,16 +181,112 @@
     key = key === 'escape' ? 'ESC' : key;
     return String(settings.format || '{key}').replace('{key}', key);
   };
-  Renderer.prototype.buttonStyle = function (menu, button) {
+  // draw : pour dessiner, avec ce qui est choisi pour le theme d'abord (chosen) ; sans : les valeurs des fichiers (champs)
+  Renderer.prototype.buttonStyle = function (menu, button, draw) {
     const styles = this.menus.styles || {};
-    const style = Object.assign({}, styles[String(button.style || menu.style || 'classic')] || {});
+    let style = Object.assign({}, styles[String(button.style || menu.style || 'classic')] || {});
+    if (draw) style = this.chosen(style);
     const inline = {};
     for (const key of STYLE_KEYS) if (key in button) inline[key] = button[key];
     if ('color' in button) inline.background = L.merge(inline.background || {}, { color: button.color });
     const without = (block, key) => { const copy = Object.assign({}, block); delete copy[key]; return copy; };
-    if (L.isDict(button.text) && !Object.keys(button.text).every(k => LANGUAGES.includes(k))) inline.text = without(button.text, 'text');
+    if (L.isDict(button.text) && !Object.keys(button.text).every(k => LANGUAGES.includes(k))) {
+      inline.text = without(button.text, 'text');
+      if (draw && this.fontChosen()) delete inline.text.font;
+    }
     if (L.isDict(button.icon)) inline.icon = without(button.icon, 'image');
-    return L.merge(style, inline);
+    const result = L.merge(style, inline);
+    return draw ? this.chosenShape(result) : result;
+  };
+  // Screen.made_of_image : un bouton fait d'une image (dans un etat, ou transparent)
+  Renderer.prototype.madeOfImage = function (style) {
+    for (const block of [style.background, (style.selected || {}).background, (style.pressed || {}).background]) {
+      if (!L.isDict(block)) continue;
+      if (block.image || ('color' in block && !this.visibleColor(block.color) && this.ctx.color && this.ctx.color(block.color, null))) return true;
+    }
+    return String(style.shape || '') === 'none';
+  };
+  // Screen.chosen_shape : l'arrondi (border-radius : 0 carre, 'max' bouts ronds, sinon pixels) et la
+  // bordure du bouton choisi (border-size) de l'onglet Couleurs du theme ; un bouton fait d'une image reste
+  Renderer.prototype.chosenShape = function (style) {
+    const perso = this.chosenPerso();
+    if (!['border-radius', 'border-size', 'padding'].some(tag => tag in perso)) return style;
+    if (this.madeOfImage(style)) return style;
+    style = JSON.parse(JSON.stringify(style));
+    const rounding = perso['border-radius'];
+    if (rounding === 'max') style.shape = 'pill';
+    else if (typeof rounding === 'number') { style.shape = rounding > 0 ? 'rounded' : 'rectangle'; style.radius_px = Math.trunc(rounding); }
+    // La bordure du bouton choisi et sa marge (padding : entre la bordure et le fond, border: gap)
+    const border = {};
+    if (typeof perso['border-size'] === 'number') border.width = Math.trunc(perso['border-size']);
+    if (typeof perso.padding === 'number') border.gap = Math.trunc(perso.padding);
+    if (Object.keys(border).length) {
+      style.selected = Object.assign({}, style.selected || {});
+      style.selected.border = Object.assign({}, style.selected.border || {}, border);
+    }
+    return style;
+  };
+  // Screen.chosen_over : ce qui est choisi dans l'onglet Couleurs du theme (Colorset_perso.cfg, comme
+  // Personnaliser le theme sur la borne) passe avant ce que fixent les styles : la police (retiree :
+  // celle du jeu), les couleurs, l'alignement (align: theme). Une couleur sous une image, ou
+  // transparente, reste : l'image est le bouton. Seulement pour dessiner (pas pour les champs)
+  const CHOSEN_COLORS = [[['text', 'color'], 'menu-text-black'], [['selected', 'text', 'color'], 'menu-text-white'],
+    [['background', 'color'], 'menu-buttons'], [['selected', 'background', 'color'], 'menu-selected'],
+    [['border', 'color'], 'menu-border'], [['selected', 'border', 'color'], 'menu-border']];
+  const CHOSEN_TEXTS = ['menu-text-black', 'menu-text-white'];
+  Renderer.prototype.chosenPerso = function () { return L.isDict(this.perso) ? this.perso : {}; };
+  Renderer.prototype.fontChosen = function () { return 'font' in this.chosenPerso(); };
+  Renderer.prototype.visibleColor = function (value) {
+    const found = this.ctx.color ? this.ctx.color(value, null) : null;
+    return !!found && !(found.length === 4 && found[3] === 0);
+  };
+  Renderer.prototype.chosen = function (style) {
+    const perso = this.chosenPerso();
+    const font = this.fontChosen();
+    if (!L.isDict(style) || (!font && !Object.keys(perso).length)) return Object.assign({}, style || {});
+    style = JSON.parse(JSON.stringify(style));
+    const blockOf = (path, create) => {
+      let block = style;
+      for (const key of path) {
+        if (!L.isDict(block[key])) { if (!create) return null; block[key] = {}; }
+        block = block[key];
+      }
+      return block;
+    };
+    for (const [path, tag] of CHOSEN_COLORS) {
+      if (!(tag in perso)) continue;
+      const text = CHOSEN_TEXTS.includes(tag);
+      const block = blockOf(path.slice(0, -1), text);
+      if (!block || (!('color' in block) && !text)) continue;
+      if (block.image || ('color' in block && !this.visibleColor(block.color))) continue;
+      block.color = tag;
+    }
+    if (['main-sub-menu-text-align', 'main-sub-menu-text-valign'].some(tag => tag in perso)) blockOf(['text'], true).align = 'theme';
+    if (font) for (const path of [['text'], ['selected', 'text'], ['disabled', 'text'], ['pressed', 'text']]) {
+      const block = blockOf(path, false);
+      if (block) delete block.font;
+    }
+    return style;
+  };
+  Renderer.prototype.chosenLook = function (look) {
+    // Un titre : sa police, sa couleur (menu-text)
+    look = Object.assign({}, look);
+    if (this.fontChosen()) delete look.font;
+    if ('menu-text' in this.chosenPerso() && 'color' in look && this.visibleColor(look.color)) look.color = 'menu-text';
+    return look;
+  };
+  Renderer.prototype.chosenVersion = function (show) {
+    // La version (Screen.draw_version) : la police choisie passe avant la sienne
+    if (!L.isDict(show) || !this.fontChosen()) return show;
+    show = Object.assign({}, show);
+    delete show.font;
+    return show;
+  };
+  Renderer.prototype.chosenShortcuts = function (shortcuts) {
+    shortcuts = Object.assign({}, shortcuts);
+    if (this.fontChosen()) delete shortcuts.font;
+    if ('menu-shortcut' in this.chosenPerso() && shortcuts.background && this.visibleColor(shortcuts.background)) shortcuts.background = 'menu-shortcut';
+    return shortcuts;
   };
   // Screen.button_icon : l'image de l'icone (chemin, ou icon: {image: ...}), sinon le logo du jeu
   function buttonIcon(button) {
@@ -269,7 +365,7 @@
     let version = null;
     if (!this.styled(name, menu, items)) {
       ctx.background();
-      if (menu.show_version) version = ctx.version(menu.show_version, units0);
+      if (menu.show_version) version = ctx.version(this.chosenVersion(menu.show_version), units0);
       if (title) ctx.classicHeader(title, subtitle);
       ctx.info(info);
       const layout = String(menu.layout || 'list');
@@ -294,12 +390,12 @@
     const units = new L.Units([ctx.width, ctx.height], this.menus.resolution);
     // Raccourcis montres comme sur les boutons classiques du theme, sauf si le menu le dit
     const pict = ctx.colors['main-sub-menu-shortcuts'];
-    const shortcuts = L.merge({ show: pict !== null && pict !== undefined, format: '{key}',
-                                position: menu.layout === 'tiles' ? 'top_left' : 'left' }, menu.shortcuts || {});
+    const shortcuts = this.chosenShortcuts(L.merge({ show: pict !== null && pict !== undefined, format: '{key}',
+                                                     position: menu.layout === 'tiles' ? 'top_left' : 'left' }, menu.shortcuts || {}));
     // Le fond, puis la version (aussi sur un fond de menu)
     if (menu.background !== undefined && menu.background !== null) ctx.background(menu.background);
     else ctx.background();
-    if (menu.show_version) version = ctx.version(menu.show_version, units);
+    if (menu.show_version) version = ctx.version(this.chosenVersion(menu.show_version), units);
     this.styledTitle(name, title, subtitle, units);
     ctx.info(info);
     const result = L.layout(menu, listed, [ctx.width, ctx.height], this.menus.resolution, Math.max(1, Math.min(selected, listed.length || 1)));
@@ -307,7 +403,7 @@
     for (const index of order) {
       const button = listed[index - 1];
       const state = index === selected ? 'selected' : (button.unavailable ? 'disabled' : 'normal');
-      const style = this.buttonStyle(menu, button);
+      const style = this.buttonStyle(menu, button, true);
       // Sans icone, son logo (comme les tuiles classiques) ; avec un logo et sans texte, le logo seul
       const text = button.text === null || (button.text === undefined && button.logo) ? '' : ctx.translate(this.buttonText(button));
       const icon = buttonIcon(button) || (button.logo ? this.logoPath(button.logo) : null);
@@ -334,8 +430,8 @@
   // Screen.styled_title
   Renderer.prototype.styledTitle = function (name, title, subtitle, units) {
     const ctx = this.ctx;
-    const titleLook = this.textLook(name, 'title')[1];
-    const subLook = this.textLook(name, 'subtitle')[1];
+    const titleLook = this.chosenLook(this.textLook(name, 'title')[1]);
+    const subLook = this.chosenLook(this.textLook(name, 'subtitle')[1]);
     if (!Object.keys(titleLook).length && !Object.keys(subLook).length) {
       if (title) ctx.classicHeader(title, subtitle);
       return;
@@ -365,7 +461,7 @@
     const menu = this.menu(name);
     // Le style classique est l'aspect du theme lui-meme
     if (String(menu.style || 'classic') === 'classic') return { colors: {}, font: null };
-    const style = (this.menus.styles || {})[String(menu.style || 'classic')] || {};
+    const style = this.chosen((this.menus.styles || {})[String(menu.style || 'classic')] || {});
     const ctx = this.ctx;
     const skin = {};
     const color = (block, key) => {
@@ -383,7 +479,7 @@
     const border = L.merge(style.border || {}, selected.border || {});
     color(border, 'menu-border');
     if ('width' in border) skin['border-size'] = parseInt(border.width || 0, 10);
-    color(menu.shortcuts || {}, 'menu-shortcut');
+    if (!('menu-shortcut' in this.chosenPerso())) color(menu.shortcuts || {}, 'menu-shortcut');
     if (style.shape === 'pill') skin['border-radius'] = skin['button-radius'] = 'max';
     else if (style.shape === 'rectangle') skin['border-radius'] = skin['button-radius'] = 0;
     else if (style.radius !== undefined) {
@@ -391,6 +487,8 @@
       skin['border-radius'] = skin['button-radius'] = r <= 1 ? Math.trunc(r * ctx.height / 15)
         : Math.trunc(new L.Units([ctx.width, ctx.height], this.menus.resolution).length(r, 'y'));
     }
+    // Les formes choisies pour le theme passent avant celles du style (chosenShape)
+    for (const tag of ['border-size', 'border-radius', 'button-radius']) if (tag in this.chosenPerso()) delete skin[tag];
     return { colors: skin, font: (style.text || {}).font || null };
   };
   Renderer.prototype.withSkin = function (name, draw) {
@@ -471,7 +569,7 @@
     const rects = L.layout(description, games.map(() => ({})), [W, H]).rects;
     const look = square ? { icon: { position: 'top', size: 0.72 }, text: { size: (tileH * 13 / H).toFixed(3) + '%' } }
       : { icon: { position: 'left', size: 0.86 }, text: { size: (tileH * 30 / H).toFixed(3) + '%' } };
-    return { rects: rects, style: L.merge(look, this.buttonStyle(this.menu('games'), {})), units: units };
+    return { rects: rects, style: L.merge(look, this.buttonStyle(this.menu('games'), {}, true)), units: units };
   };
   Renderer.prototype.drawOptions = function (selected) {
     const ctx = this.ctx;

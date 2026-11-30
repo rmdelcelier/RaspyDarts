@@ -164,7 +164,9 @@ function makeRenderer(ctx) {
   const favorites = $('fav-games').checked;
   return new R.Renderer(DATA, merged(), {
     ctx: ctx || { translate: gameText }, language: lang, theme: themeName(), imageUrl: imageUrl, favoriteGames: favorites,
-    favoriteList: favorites ? ['Cricket', 'Low_Score'] : [], favorites: {}
+    favoriteList: favorites ? ['Cricket', 'Low_Score'] : [], favorites: {},
+    // Les choix de l'onglet Couleurs du theme passent avant ce que fixent les styles (comme sur la borne)
+    perso: window.MenusTheme ? MenusTheme.values() : {}
   });
 }
 function menuInfo(name) {
@@ -292,7 +294,12 @@ function themeSetup(bare) {
     if (ownTheme.font) font = ownTheme.font;
     if (ownTheme.images['images/background/background.png']) background = 'images/background/background.png';
   }
-  if (!bare && window.MenusTheme) colors = Object.assign(colors, MenusTheme.values());
+  if (!bare && window.MenusTheme) {
+    const perso = MenusTheme.values();
+    colors = Object.assign(colors, perso);
+    // La police choisie pour le theme (Colorset_perso.cfg : font)
+    if (perso.font) font = perso.font;
+  }
   return { colors: colors, font: font, background: background };
 }
 MenusDraw.fontUrl = (file) => (ownTheme && ownTheme.fonts[file]) || DATA.fonts[file] || null;
@@ -1838,21 +1845,28 @@ function buildLookFields(parent, id) {
   adv(cell(shape, t('f-radius'), numberInput(get(['radius']), set(['radius']), 0.05, 0)));
   adv(cell(shape, t('f-border-width'), numberInput(get(['border', 'width']), set(['border', 'width']), 1, 0, 30)));
   adv(cell(shape, t('f-border-color'), colorInput(get(['border', 'color']), set(['border', 'color']))));
+  // L'ecart entre la bordure et le fond (comme la marge du bouton choisi des menus classiques)
+  adv(cell(shape, t('f-border-gap'), numberInput(get(['border', 'gap']), set(['border', 'gap']), 1, 0, 30)));
   parent.appendChild(shape);
   adv(parent.appendChild(checkInput('f-shadow', get(['shadow']), v => set(['shadow'])(v || undefined))));
   buttonImageFields(parent, get, set);
   backgroundFields(parent, get(['background']), set(['background']), t('f-background'), true);
   const fsText = fieldset(parent, t('f-text-look'), true);
   const gt = el('div', { class: 'grid2' });
-  adv(cell(gt, t('f-font'), selectInput(Object.keys(DATA.fonts), get(['text', 'font']), set(['text', 'font']), '')));
+  // Police vide : celle du theme (et celle choisie pour lui, qui passe avant)
+  adv(cell(gt, t('f-font'), selectInput(Object.keys(DATA.fonts), get(['text', 'font']), set(['text', 'font']), 'like-theme')));
   const autoSize = String(get(['text', 'size'])()).toLowerCase() === 'auto';
   const sizeInput = sizeIn(['text', 'size']);
   if (autoSize) { sizeInput.disabled = true; sizeInput.placeholder = 'auto'; }
   cell(gt, sizeLabel(), sizeInput);
   cell(gt, t('f-color'), colorInput(get(['text', 'color']), set(['text', 'color'])));
   adv(cell(gt, t('f-position'), selectInput(POSITIONS.slice(0, 5).map(p => [p, t('pos-' + p)]), get(['text', 'position']), set(['text', 'position']), '')));
-  adv(cell(gt, t('f-text-align'), selectInput([['left', t('pos-left')], ['center', t('pos-center')], ['right', t('pos-right')]], get(['text', 'align']), set(['text', 'align']), '')));
+  // Alignement : comme le theme (align: theme, ses marges et sa place en hauteur), ou fixe ; rien
+  // d'ecrit : centre (la valeur des styles quand ils ne disent rien)
+  adv(cell(gt, t('f-text-align'), selectInput([['theme', t('like-theme')], ['left', t('pos-left')], ['center', t('pos-center')], ['right', t('pos-right')]],
+                                               () => get(['text', 'align'])() || 'center', set(['text', 'align']))));
   fsText.appendChild(gt);
+  fsText.appendChild(el('p', { class: 'hint', text: t('f-chosen-first') }));
   fsText.appendChild(checkInput('f-text-auto', () => autoSize, v => set(['text', 'size'])(v ? 'auto' : '4.5%'), true));
   adv(fsText.appendChild(checkInput('f-bold', get(['text', 'bold']), v => set(['text', 'bold'])(v || undefined))));
   adv(fsText.appendChild(checkInput('f-text-shadow', get(['text', 'shadow']), v => set(['text', 'shadow'])(v || undefined))));
@@ -1880,6 +1894,9 @@ function buildLookFields(parent, id) {
     }
     if (state === 'selected') {
       cell(gs, t('f-border-color'), colorInput(get([state, 'border', 'color']), set([state, 'border', 'color'])));
+      // Bordure du bouton choisi et son ecart avec le fond (border-size et padding des menus classiques)
+      cell(gs, t('f-border-width'), numberInput(get([state, 'border', 'width']), set([state, 'border', 'width']), 1, 0, 30));
+      cell(gs, t('f-border-gap'), numberInput(get([state, 'border', 'gap']), set([state, 'border', 'gap']), 1, 0, 30));
     }
     cell(gs, t('f-scale'), numberInput(get([state, 'scale']), set([state, 'scale']), 0.01, 0.5, 2));
     fs.appendChild(gs);

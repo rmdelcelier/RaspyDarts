@@ -258,9 +258,10 @@ class Editor:
         started = time.perf_counter()
         painter = screen.menu_painter()
         self.background()
-        shortcuts = cmenustyle.merge({'show': screen.colorset.get('main-sub-menu-shortcuts') is not None, 'format': '{key}',
-                                      'position': 'top_left' if self.menu.get('layout') == 'tiles' else 'left'},
-                                     self.menu.get('shortcuts') or {})
+        shortcuts = screen.chosen_shortcuts(cmenustyle.merge(
+            {'show': screen.colorset.get('main-sub-menu-shortcuts') is not None, 'format': '{key}',
+             'position': 'top_left' if self.menu.get('layout') == 'tiles' else 'left'},
+            self.menu.get('shortcuts') or {}))
         for index in sorted(range(1, len(self.items) + 1), key=lambda number: number == self.selected):
             item = self.items[index - 1]
             button = item['button']

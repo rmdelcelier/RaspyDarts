@@ -202,7 +202,7 @@ styles:
     background:              # fond du bouton (§7.3 bis)
       color: menu-buttons
       image: null
-    border: {width: 0, color: menu-border}
+    border: {width: 0, color: menu-border, gap: 0}   # gap : écart entre la bordure et le fond (pixels)
     shadow: false
     text: {font: null, size: 0.045, color: menu-text, align: center, position: center,
            offset: [0, 0], shadow: false, bold: false, show: true}   # show: false : texte non écrit
@@ -215,6 +215,8 @@ styles:
 
 - `text.position` : `center`, `top`, `bottom`, `left`, `right` (dans le bouton) ;
   `offset` : décalage `[x, y]`.
+- `border.gap` : le fond est dessiné à l'intérieur de la bordure, à cette distance (son
+  arrondi réduit d'autant), comme la marge du bouton choisi des menus classiques.
 - `scale` (dans un état) : agrandit ou réduit le bouton autour de son centre.
 - Un bouton ou un menu peut prendre un style nommé (`style: tile`) **et/ou** changer des
   propriétés directement (`background: {color: '#C0392B'}`, `selected: {…}`,
@@ -227,7 +229,23 @@ styles:
   classique au dessin par la disposition garde donc l'aspect de ses boutons.
 - `text.size: auto` : le texte suit la hauteur du bouton (comme les boutons classiques),
   réduit s'il est trop large. `text.align: theme` : l'alignement des boutons classiques du
-  thème (`main-sub-menu-text-align` de `Colorset.cfg`).
+  thème (`main-sub-menu-text-align` de `Colorset.cfg`). Les marges du texte du thème
+  (`main-sub-menu-text-position`) s'appliquent au texte de tous les boutons, quel que soit
+  leur alignement.
+- **Ce qui est choisi sur la borne passe avant ce que fixent les styles.** La police
+  choisie (Modifier les écrans > Police, ou `font` de `Colorset_perso.cfg`) remplace celle
+  des styles, des titres, des raccourcis et de la version. Une couleur choisie dans
+  Personnaliser le thème (`Colorset_perso.cfg`) remplace la même couleur fixée dans un style :
+  texte (`menu-text-black`, `menu-text-white` pour le bouton choisi), fond (`menu-buttons`,
+  `menu-selected`), bordure (`menu-border`), case des raccourcis (`menu-shortcut`), titre
+  (`menu-text`). Un fond fait d'une image, ou transparent, reste tel quel. Un alignement
+  choisi (`main-sub-menu-text-align`, `-valign`) donne `align: theme`. Une couleur posée sur
+  un seul bouton (l'éditeur des écrans) reste la sienne. Les formes choisies remplacent
+  celles du style : l'arrondi (`border-radius` : 0 carré, `max` bouts ronds, sinon en
+  pixels, au plus un bout rond) et l'épaisseur de la bordure du bouton choisi
+  (`border-size`) avec sa marge (`padding` : `border: gap` du bouton choisi, l'écart entre
+  sa bordure et son fond, comme dans les menus classiques). Un bouton fait d'une image (dans un de ses états) ou transparent garde
+  sa forme.
 - Une couleur `menu-buttons*1.5` est une couleur du thème éclaircie (ou assombrie sous 1),
   comme le fond des boutons classiques.
 
