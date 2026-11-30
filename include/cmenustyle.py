@@ -530,12 +530,13 @@ class Painter:
                 surface.fill((255, 255, 255, int(255 * max(0.0, opacity))), special_flags=pygame.BLEND_RGBA_MULT)
         return self.keep(self.backgrounds, key, surface)
 
-    def text(self, surface, text, rect, settings, units, zoom=1.0):
+    def text(self, surface, text, rect, settings, units, zoom=1.0, margins=False):
         '''
         A text in a rectangle of the surface : font, size (reduced if too wide), colour,
         position, offset, shadow, bold. zoom : the size of the button in its state (scale).
         size: auto : as the classic buttons, the text follows the height of its rectangle ;
-        align: theme : the alignment of the classic buttons of the theme
+        align: theme : the alignment of the classic buttons of the theme. margins : the text of
+        a button, in the margins of the theme whatever its alignment (not a shortcut, a title)
         '''
         if not text:
             return
@@ -549,10 +550,16 @@ class Painter:
         color = self.color(settings.get('color'), (0, 0, 0))
         bold = bool(settings.get('bold'))
         area = rect
-        if str(settings.get('align') or '') == 'theme':
-            # As the buttons of always of the theme : the margins of their text (Personnaliser
-            # le thème > Raccourcis et alignement des textes > Définir la position)
+        if margins or str(settings.get('align') or '') == 'theme':
+            # The margins of the text of the buttons of the theme (Personnaliser le thème >
+            # Raccourcis et alignement des textes > Définir la position) : for every button, its
+            # alignment of its style kept in them (before : align: theme only, the menus of a
+            # theme made with the configurator, align: center, did not follow them)
             area = self.screen.padded_box(rect, self.screen.colorset.get('main-sub-menu-text-position'))
+        # Its width at most : the place less the margin its position keeps on each side (see
+        # pos_x : a narrow place, margins of the theme, the text went out of its button)
+        margin = rect.height * 0.08
+        room = min(area.width * 0.94, area.width - 2 * margin)
         while True:
             font = self.screen.font(path, size)
             # The fonts are shared (Screen.font) : bold for this text only
@@ -561,13 +568,12 @@ class Painter:
             if settings.get('shadow'):
                 shade = font.render(str(text), True, (0, 0, 0))
             font.set_bold(False)
-            if rendered.get_width() <= area.width * 0.94 or size <= 6:
+            if rendered.get_width() <= room or size <= 6:
                 break
             size = int(size * 0.9)
         position = str(settings.get('position') or 'center')
         anchor = ANCHORS.get(position, (0.5, 0.5))
         align = str(settings.get('align') or 'center')
-        margin = rect.height * 0.08
         vertical = anchor[1]
         if align == 'theme':
             # As the buttons of always of the theme (Personnaliser le thème > Raccourcis et
@@ -706,7 +712,7 @@ class Painter:
                 text_rect = pygame.Rect(box.right, 0, text_rect.right - box.right, height)
             picture = self.filled_image(icon, box.size, {'fit': settings.get('fit') or 'contain'})
             self.blend(dest, picture, box.move(rect.topleft).topleft)
-        self.text(dest, text, text_rect.move(rect.topleft), values.get('text') or {}, units, zoom)
+        self.text(dest, text, text_rect.move(rect.topleft), values.get('text') or {}, units, zoom, margins=True)
 
     @staticmethod
     def scale_of(style, state):
