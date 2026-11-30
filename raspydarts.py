@@ -3130,6 +3130,11 @@ try:
             if stats_screen == 'escape' and direct_play:
                 direct_play = False
 
+            # Back to the menus (Menu, after the statistics) : the sounds of the end of the game cut
+            # (the music of the winner went on over the menus) ; Rejouer cuts them itself
+            if stats_screen != 'startagain':
+                display.stop_sounds()
+
 finally:
     # An error (not Quitter, Arret, Redemarrer) : it goes on once this block is done
     crashed = sys.exc_info()[0] is not None

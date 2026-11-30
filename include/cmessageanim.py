@@ -42,6 +42,9 @@ EFFECTS = {
 CHOICES = (NONE, RANDOM) + tuple(EFFECTS)
 # The message stays at least this time once arrived (ms)
 HOLD = 250
+# The score of a dart (Screen.hit_banner) : its effect this many times faster, the score readable
+# almost at once (0.5 to 1 s in a game on a Pi 3 : the next dart waited)
+SCORE_SPEED = 2
 # The strip of an animated message : 3 times as high as the one of before, half the screen at most
 SCALE, SCALE_MAX = 3, 0.5
 # Room drawn again above and below the strip (part of its height) : what the text of the effect
@@ -107,8 +110,10 @@ class Message:
     The arrival of a message. owner : the Screen ; rect : its strip ; band : the strip drawn
     (None : no strip in the theme) ; text, place : the text rendered and where it goes
     '''
-    def __init__(self, owner, effect, rect, band, text, place, text_color, letters=None):
+    def __init__(self, owner, effect, rect, band, text, place, text_color, letters=None, speed=1.0):
         self.owner = owner
+        # Faster than its time (EFFECTS) : 2, the score of a dart (readable at once, SCORE_SPEED)
+        self.speed = speed
         self.effect = effect
         self.rect = pygame.Rect(rect)
         self.band = band.copy() if band is not None else None
@@ -413,7 +418,7 @@ class Message:
         Screen.message as before)
         '''
         screen = self.owner.screen
-        duration = EFFECTS[self.effect] / 1000
+        duration = EFFECTS[self.effect] / 1000 / max(0.1, float(getattr(self, 'speed', 1.0) or 1.0))
         clip = screen.get_clip()
         begun = time.perf_counter()
         # The screen under the message (its background drawn again) shown first, out of the

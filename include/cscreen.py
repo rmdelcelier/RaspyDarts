@@ -1348,9 +1348,10 @@ class Screen(pygame.Surface):
         self.reset_background()
         return False
 
-    def message(self, texts, wait=3000, color=None, pos_y=None, size=None, logo=None, refresh=True, bg_color=None, animate=True):
+    def message(self, texts, wait=3000, color=None, pos_y=None, size=None, logo=None, refresh=True, bg_color=None, animate=True, speed=1.0):
         '''
-        Main UI messaging method - can display multiple phrases, mutiple sizes, multiple places
+        Main UI messaging method - can display multiple phrases, mutiple sizes, multiple places.
+        speed : its animation faster (2 : twice, the score of a dart)
         '''
         # A game asking it (ribbon_messages) : the texts in the thin strip of the hit banner
         if getattr(self, 'ribbon_messages', False) and logo is None and isinstance(texts, (list, tuple)):
@@ -1417,7 +1418,7 @@ class Screen(pygame.Surface):
             # background not drawn again) keeps its strip, which hides the one before
             style = self.message_style() if logo is None and refresh else 'band'
             if effect is not None:
-                elapsed = self.animate_message(effect, rect, bg_color, text, text_color, style)
+                elapsed = self.animate_message(effect, rect, bg_color, text, text_color, style, speed)
 
             if logo is None:
                 self.draw_message(rect, bg_color, text, text_color, style)
@@ -1444,7 +1445,7 @@ class Screen(pygame.Surface):
                 elif wait > 0:
                     pygame.time.wait(max(hold, wait - elapsed))    # Wait X millisecond
 
-    def animate_message(self, effect, rect, bg_color, text, text_color, style='band'):
+    def animate_message(self, effect, rect, bg_color, text, text_color, style='band', speed=1.0):
         '''
         The arrival of a message with its effect (include/cmessageanim.py) ; the screen left
         without it (drawn after as before). Its time (ms), 0 if not played
@@ -1458,7 +1459,7 @@ class Screen(pygame.Surface):
             if band is None and rendered is None:
                 return 0
             surface, place, letters = rendered if rendered is not None else (None, (0, 0), None)
-            animation = cmessageanim.Message(self, effect, rect, band, surface, place, text_color, letters)
+            animation = cmessageanim.Message(self, effect, rect, band, surface, place, text_color, letters, speed)
             seconds = animation.play()
             self.logs.debug(f"Message {effect} : {animation.frames} images in {seconds * 1000:.0f} ms, sent to the screen in {animation.sent * 1000:.0f} ms")
             return int(seconds * 1000)
@@ -1539,7 +1540,8 @@ class Screen(pygame.Surface):
         stroke = str(dart_stroke).upper()
         kind, value = stroke[:1], stroke[1:]
         if not getattr(self, 'hit_banner_on', False) or kind not in HIT_WORDS or not (value == 'B' or value.isdigit()):
-            return self.message([dart_stroke], None, None, 'middle', 'huge')
+            # The classic message, its animation faster : the score readable almost at once
+            return self.message([dart_stroke], None, None, 'middle', 'huge', speed=cmessageanim.SCORE_SPEED)
         try:
             if value == 'B':
                 color = HIT_COLORS['B']
@@ -1569,7 +1571,7 @@ class Screen(pygame.Surface):
             pygame.time.wait(self.blinktime)
         except Exception as exception:    # pylint: disable=broad-except
             self.logs.error(f"Hit banner unavailable : {exception}")
-            self.message([dart_stroke], None, None, 'middle', 'huge')
+            self.message([dart_stroke], None, None, 'middle', 'huge', speed=cmessageanim.SCORE_SPEED)
 
     @staticmethod
     @lru_cache(maxsize=16)
