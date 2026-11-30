@@ -621,6 +621,9 @@ if game_type != 'restart':
     game_type = 'local'
 
 local_players = Config.get_value('Favorites', 'firstnames', False, None, split=',')
+# The players of the local games while an online game uses the identity of the account (None : none
+# kept aside)
+local_before_network = None
 players_bank = Config.get_value('SectionAdvanced', 'localplayers', False, split=',')         # Local players
 selected_game = Config.get_value('SectionAdvanced', 'selectedgame', False, 'None')            # Selected game
 favorite_options = None    # Options of a favorite whose players are chosen at its launch
@@ -1040,11 +1043,20 @@ try:
                     display.prepare_sound('game_start')
 
                 if game_type in ('netjoin', 'netcreate'):
+                    # The players of the local games kept aside : the online game takes the identity
+                    # of the account (« 010-ladite ») as its players, which replaced them (Partie
+                    # simple then showed that name alone, reported by Dimitri)
+                    if local_before_network is None:
+                        local_before_network = list(local_players or [])
                     from include.cnetidentity import network_players
                     nb_sets, players_list, competition_mode = network_players(display, players_bank, players_favorite_color,
                                                                                dispatcher.get_colors())
                     nb_sets = 1
                 else:
+                    if local_before_network is not None:
+                        # Back to a local game : its players again
+                        local_players = local_before_network
+                        local_before_network = None
                     nb_sets, players_list, competition_mode, players_favorite_color = \
                             display.players_menu(local_players, bank=players_bank, sets=nb_sets, competition_mode=competition_mode,
                                                  colors_available = dispatcher.get_colors(), players_color = players_favorite_color)
@@ -1227,6 +1239,8 @@ try:
                         config_favorites['firstnames'] = ','.join(firstnames)
                         favorites_players = firstnames[::]
                         local_players = firstnames[::]
+                        # Chosen after an online game : not replaced by the players kept aside
+                        local_before_network = None
                         Config.write_file()
                     rpi.light_toys(['LIGHT_PLAYERS'], False)
 
