@@ -14,6 +14,7 @@ import pygame.font
 import datetime
 import time
 import subprocess
+import sys
 from PIL import Image
 import threading
 from operator import itemgetter
@@ -49,11 +50,58 @@ SHOWN_HEIGHT = 480
 LAST_PICTURE_MAX_AGE = 1.0
 # Messages of ffmpeg
 LOG_FILE = os.path.join(cpaths.ROOT_DIR, 'logs', 'camera.log')
-# Tried in this order until ffmpeg keeps running : (sound, live clips encoder)
-LEVELS = ((True, 'h264_v4l2m2m'), (False, 'h264_v4l2m2m'), (False, 'libx264'), (True, None), (False, None))
+# Tried in this order until the recording keeps running : (sound, live clips encoder).
+# 'gstreamer' : the whole recording by include/cgstrecorder.py, the live clips by the video
+# processor of the Pi (its decoder of Motion-JPEG : about half a core less than ffmpeg, which
+# decodes with the processor, a core with a filter) ; only where it can run (gstreamer_usable).
+# Its live clips are without the filter of the theme (choice of the user : too slow laid in
+# GStreamer on a Pi 3) ; the photos and the full size clips keep it
+LEVELS = ((True, 'gstreamer'), (False, 'gstreamer'), (True, 'h264_v4l2m2m'), (False, 'h264_v4l2m2m'),
+          (False, 'libx264'), (True, None), (False, None))
+GSTREAMER_RECORDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cgstrecorder.py')
 # The H.264 encoder of the Pi stopped answering : recording without live clips from
 # LEVELS[STALLED_LEVEL], clips encoded by the processor (see encode_clip)
-STALLED_LEVEL = 3
+STALLED_LEVEL = LEVELS.index((True, None))
+# Can include/cgstrecorder.py run here (None : not asked yet)
+GSTREAMER = [None]
+# The reserve of memory of the video processor (CMA) GStreamer needs : with the 64 MB of a Pi 3, its
+# driver failed to allocate all along (152 times in 40 minutes of games) and the Pi froze once ;
+# none with 128 (scripts/reglages_systeme.sh : dtoverlay=cma,cma-128, from the next start)
+CMA_NEEDED_KB = 120000
+
+
+def cma_total_kb():
+    '''
+    The reserve CMA of the system (kB), 0 if unknown
+    '''
+    try:
+        with open('/proc/meminfo') as file:
+            for line in file:
+                if line.startswith('CmaTotal:'):
+                    return int(line.split()[1])
+    except (OSError, ValueError):
+        pass
+    return 0
+
+
+def gstreamer_usable(settings):
+    '''
+    The recording by GStreamer : live clips wanted, the reserve CMA large enough (CMA_NEEDED_KB),
+    and GStreamer for Python with the elements of the Pi (asked once : cgstrecorder.py --check)
+    '''
+    if not settings[7]:
+        return False
+    if GSTREAMER[0] is None and cma_total_kb() < CMA_NEEDED_KB:
+        # Not before the reserve is enlarged (the setting is read at the start of the Pi)
+        GSTREAMER[0] = False
+    if GSTREAMER[0] is None:
+        try:
+            GSTREAMER[0] = subprocess.run([sys.executable, GSTREAMER_RECORDER, '--check'], stdin=subprocess.DEVNULL,
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                          timeout=30, check=False).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            GSTREAMER[0] = False
+    return GSTREAMER[0]
 # The last picture is older than this while ffmpeg runs : ffmpeg is stuck
 STALLED_AFTER = 4
 # Its first picture is awaited this long after its start : 1.5 s on a Pi 3 at rest, 2.7 s with
@@ -103,7 +151,8 @@ class Recorder:
     def need(self, user, settings, logs):
         '''
         settings : (device, width, height, fps, seconds kept, filter of the live clips, flips,
-        live clips wanted)
+        live clips wanted, videos made : the seconds kept and the sound ; without : the last
+        picture only, for the photos)
         '''
         with self.lock:
             self.logs = logs
@@ -122,10 +171,22 @@ class Recorder:
                     self.start(remaining)
 
     def command(self, settings, level):
-        device, width, height, fps, _kept, live_filter, flips, live = settings
+        device, width, height, fps, _kept, live_filter, flips, live, videos = settings
         sound, live_encoder = LEVELS[level]
         if not live:
             live_encoder = None
+        if not videos:
+            # Photos only (Souvenirs : QUE Photos) : the last picture, copied (about nothing : the
+            # live clips, the seconds kept and the sound took about a core with a filter)
+            return ['ffmpeg', '-nostdin', '-loglevel', 'error',
+                    '-f', 'v4l2', '-input_format', 'mjpeg', '-video_size', f'{width}x{height}',
+                    '-framerate', str(fps), '-thread_queue_size', '64', '-i', device,
+                    '-map', '0:v', '-c:v', 'copy', '-bsf:v', 'mjpeg2jpeg', '-f', 'image2',
+                    '-update', '1', '-atomic_writing', '1', f'{RECORD_DIR}/last.jpg']
+        if live_encoder == 'gstreamer':
+            return [sys.executable, GSTREAMER_RECORDER, '--device', device, '--width', str(width),
+                    '--height', str(height), '--fps', str(fps), '--dir', RECORD_DIR,
+                    '--sound', '1' if sound else '0', '--flips', ','.join(flips)]
         command = ['ffmpeg', '-nostdin', '-loglevel', 'error',
                    '-f', 'v4l2', '-input_format', 'mjpeg', '-video_size', f'{width}x{height}',
                    '-framerate', str(fps), '-timestamps', 'mono2abs', '-thread_queue_size', '64',
@@ -195,6 +256,9 @@ class Recorder:
             self.cleaner.start()
 
     def launch(self, settings, level):
+        if LEVELS[level][1] == 'gstreamer' and not gstreamer_usable(settings):
+            # Not here (Pi 5, PC, a filter, GStreamer missing) : ffmpeg as before
+            level = next(index for index, (_sound, encoder) in enumerate(LEVELS) if encoder != 'gstreamer')
         self.level = level
         self.started = time.monotonic()
         self.started_at = time.time()
@@ -207,7 +271,7 @@ class Recorder:
                                                 preexec_fn=_die_with_parent)
         except OSError as ex:
             self.process = None
-            self.logs.error(f"Webcam : ffmpeg not started ({ex})")
+            self.logs.error(f"Webcam : {self.recorder_name()} not started ({ex})")
 
     def last_error(self):
         try:
@@ -229,13 +293,18 @@ class Recorder:
             except subprocess.TimeoutExpired:
                 process.kill()
         # The recording only : the clips being made have their own links (clip_*)
-        for path in glob.glob(f'{RECORD_DIR}/seg_*.mkv') + glob.glob(f'{RECORD_DIR}/live_*.ts')                 + [f'{RECORD_DIR}/last.jpg']:
+        for path in glob.glob(f'{RECORD_DIR}/seg_*.mkv') + glob.glob(f'{RECORD_DIR}/live_*.ts')                 + glob.glob(f'{RECORD_DIR}/pic_*.jpg') + [f'{RECORD_DIR}/last.jpg']:
             try:
                 os.remove(path)
             except OSError:
                 pass
 
+    def recorder_name(self):
+        return 'GStreamer' if LEVELS[self.level][1] == 'gstreamer' else 'ffmpeg'
+
     def describe(self):
+        if self.settings is not None and not self.settings[8]:
+            return "the last picture only (photos)"
         sound, live_encoder = LEVELS[self.level]
         return (f"{'with' if sound else 'without'} sound, "
                 f"{'live clips by ' + live_encoder if live_encoder else 'no live clips'}")
@@ -257,7 +326,7 @@ class Recorder:
                 if self.dying.poll() is None:
                     return
                 self.dying = None
-                self.retry = (STALLED_LEVEL, time.monotonic() + 3)
+                self.retry = (getattr(self, 'after_stall', STALLED_LEVEL), time.monotonic() + 3)
             if self.retry is not None and time.monotonic() >= self.retry[1]:
                 level, self.retry = self.retry[0], None
                 self.launch(settings, level)
@@ -277,6 +346,19 @@ class Recorder:
                 stalled = time.time() - self.started_at > FIRST_PICTURE_AFTER
             else:
                 stalled = time.time() - picture > STALLED_AFTER
+            if stalled and LEVELS[self.level][1] == 'gstreamer':
+                # GStreamer without pictures : the webcam reset on the USB when it was opened
+                # (seen on a Pi 3 : back after 2 minutes), not the encoder. Recorded by ffmpeg
+                # with its live clips (before : without them until the Pi was restarted)
+                self.logs.error("Webcam : GStreamer stuck (no picture from the webcam), recorded by ffmpeg")
+                GSTREAMER[0] = False
+                process.kill()
+                self.process = None
+                self.attempts = 0
+                self.dying = process
+                self.after_stall = next(index for index, (_sound, encoder) in enumerate(LEVELS)
+                                        if encoder not in ('gstreamer', None))
+                return
             if stalled:
                 # Stuck : the H.264 encoder of the Pi does not answer any more (its driver
                 # crashed after quick restarts). Recorded again without it : photos go on,
@@ -286,6 +368,7 @@ class Recorder:
                                 + ("The H.264 encoder of the Pi does not answer : restart the Pi" if encoder
                                    else "No picture from the webcam"))
                 self.encoder_stalled = True
+                self.after_stall = STALLED_LEVEL
                 process.kill()
                 self.process = None
                 self.attempts = 0
@@ -295,10 +378,18 @@ class Recorder:
             if time.monotonic() - self.started >= 3:
                 self.confirmed = True
                 self.attempts = 0
-                self.logs.info(f"Webcam recorded by ffmpeg : {settings[1]}x{settings[2]} {settings[3]} i/s, {self.describe()}")
+                self.logs.info(f"Webcam recorded by {self.recorder_name()} : {settings[1]}x{settings[2]} {settings[3]} i/s, {self.describe()}")
             return
-        self.logs.warning(f"Webcam : ffmpeg stopped ({self.describe()}) : {self.last_error() or process.returncode}")
+        self.logs.warning(f"Webcam : {self.recorder_name()} stopped ({self.describe()}) : {self.last_error() or process.returncode}")
         self.process = None
+        if LEVELS[self.level][1] == 'gstreamer' and process.returncode == 3:
+            # Its pipeline cannot be built here (cgstrecorder.CANNOT_BUILD) : ffmpeg at once, and
+            # until the game is started again
+            GSTREAMER[0] = False
+            self.attempts = 0
+            self.retry = (next(index for index, (_sound, encoder) in enumerate(LEVELS) if encoder != 'gstreamer'),
+                          time.monotonic())
+            return
         if self.attempts < 2:
             self.attempts += 1
             self.retry = (self.level, time.monotonic() + 3)
@@ -568,9 +659,12 @@ class Camera:
         # the setup menu offers) is used for both
         flips = tuple(f for f, wanted in (('hflip', self.flip_horizontal), ('vflip', self.flip_vertical)) if wanted)
         # Live clips for the game only : the setup menu records again at each change, and
-        # quick restarts of the encoder of the Pi crashed its driver
+        # quick restarts of the encoder of the Pi crashed its driver. A game with photos only
+        # (Souvenirs : QUE Photos) : the last picture only, no clip, no sound
+        videos = self.user != 'game' or self.choice_of_memories in (2, 3)
         self.record_settings = (f"/dev/video{self.camera_id}", self.vid_res_width, self.vid_res_height,
-                                self.fps, self.video_duration + 3, self.live_filter(), flips, self.user == 'game')
+                                self.fps, self.video_duration + 3, self.live_filter(), flips,
+                                self.user == 'game' and videos, videos)
         if RECORDER.users.get(self.user) is not None:
             # Recording (game in progress, setup menu) : new settings applied at once
             if self.user != 'game' or (self.is_connected() and self.choice_of_memories != 0):

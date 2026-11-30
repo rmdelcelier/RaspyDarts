@@ -7862,3 +7862,12 @@ msgstr "A name is already used in this room."
 
 msgid "online-room-no-answer"
 msgstr "The server does not answer."
+
+msgid "reboot-cma-question"
+msgstr "Restart the cabinet now?"
+
+msgid "reboot-cma-explanation"
+msgstr "The update enlarged the video memory of the Raspberry Pi: the webcam will use the processor much less. A restart is needed to benefit from it. Otherwise everything goes on as before, and it will be taken into account at the next start."
+
+msgid "reboot-cma-later"
+msgstr "Taken into account at the next start of the cabinet"

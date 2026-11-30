@@ -7659,3 +7659,12 @@ msgstr "Un nome è già usato in questa stanza."
 
 msgid "online-room-no-answer"
 msgstr "Il server non risponde."
+
+msgid "reboot-cma-question"
+msgstr "Riavviare la macchina adesso?"
+
+msgid "reboot-cma-explanation"
+msgstr "L'aggiornamento ha ampliato la memoria video del Raspberry Pi: la webcam userà molto meno il processore. Serve un riavvio per approfittarne. Altrimenti tutto continua come prima, e sarà applicato al prossimo avvio."
+
+msgid "reboot-cma-later"
+msgstr "Sarà applicato al prossimo avvio della macchina"

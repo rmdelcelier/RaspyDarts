@@ -125,15 +125,12 @@ class Message:
         self.area = pygame.Rect(self.rect.x, self.rect.y - int(self.rect.height * above), self.rect.width,
                                 int(self.rect.height * (1 + above + below))).clip(screen.get_rect())
         self.under = screen.subsurface(self.area).copy()
-        # The background with the strip open : drawn once
-        self.with_band = self.under.copy()
-        if self.band is not None:
-            self.with_band.blit(self.band, (self.rect.x - self.area.x, self.rect.y - self.area.y))
-        # A big text : its half, scaled while it moves
-        self.small = None
-        if self.text is not None and self.text.get_width() * self.text.get_height() > BIG_TEXT:
-            width, height = self.text.get_size()
-            self.small = pygame.transform.smoothscale(self.text, (max(1, width // 2), max(1, height // 2)))
+        # The background with the strip open, the big text at its half : made at their first use
+        # (a copy of the place, often the whole screen, and a smooth scaling : about a fifth of
+        # the time of the game on a Pi 3 when they were made for every message, the effects
+        # fade, slide, wipe, drop using neither)
+        self._with_band = None
+        self._small = False
         self.frames = 0
         self.sent = 0.0    # time to send the frames to the screen (s)
         self.full = True   # the whole place changed in this frame (else : the rectangles drawn)
@@ -172,6 +169,29 @@ class Message:
                                             rnd.uniform(-0.6, 0.6) * owner.res['x'],
                                             rnd.uniform(-0.8, 0.8) * self.rect.height,
                                             rnd.uniform(0, 0.35)))
+
+    @property
+    def with_band(self):
+        '''
+        The background with the strip open : drawn once
+        '''
+        if self._with_band is None:
+            self._with_band = self.under.copy()
+            if self.band is not None:
+                self._with_band.blit(self.band, (self.rect.x - self.area.x, self.rect.y - self.area.y))
+        return self._with_band
+
+    @property
+    def small(self):
+        '''
+        A big text : its half, scaled while it moves (None : not big)
+        '''
+        if self._small is False:
+            self._small = None
+            if self.text is not None and self.text.get_width() * self.text.get_height() > BIG_TEXT:
+                width, height = self.text.get_size()
+                self._small = pygame.transform.smoothscale(self.text, (max(1, width // 2), max(1, height // 2)))
+        return self._small
 
     def restore(self, band=False):
         '''

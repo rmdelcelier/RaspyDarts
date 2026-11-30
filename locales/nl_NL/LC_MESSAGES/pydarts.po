@@ -7644,3 +7644,12 @@ msgstr "Een naam wordt al gebruikt in deze ruimte."
 
 msgid "online-room-no-answer"
 msgstr "De server antwoordt niet."
+
+msgid "reboot-cma-question"
+msgstr "De kast nu herstarten?"
+
+msgid "reboot-cma-explanation"
+msgstr "De update heeft het videogeheugen van de Raspberry Pi vergroot: de webcam belast de processor veel minder. Herstarten is nodig om daarvan te profiteren. Anders gaat alles door zoals voorheen, en het wordt bij de volgende start toegepast."
+
+msgid "reboot-cma-later"
+msgstr "Wordt toegepast bij de volgende start van de kast"

@@ -7592,3 +7592,12 @@ msgstr "Ein Name wird in diesem Raum schon verwendet."
 
 msgid "online-room-no-answer"
 msgstr "Der Server antwortet nicht."
+
+msgid "reboot-cma-question"
+msgstr "Den Automaten jetzt neu starten?"
+
+msgid "reboot-cma-explanation"
+msgstr "Das Update hat den Videospeicher des Raspberry Pi vergrößert: Die Webcam belastet den Prozessor viel weniger. Dafür ist ein Neustart nötig. Sonst läuft alles wie bisher weiter, und es wird beim nächsten Start übernommen."
+
+msgid "reboot-cma-later"
+msgstr "Wird beim nächsten Start des Automaten übernommen"

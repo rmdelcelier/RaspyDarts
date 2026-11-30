@@ -463,6 +463,41 @@ if grep -q -E 'Raspberry Pi 5|Compute Module 5|Raspberry Pi 500' /proc/device-tr
     fi
 fi
 
+# Webcam : enregistree par GStreamer avec le processeur video du Pi (son decodeur Motion-JPEG,
+# /dev/video10 : Pi 3, Pi 4), un demi-coeur de moins que ffmpeg qui decode par le processeur
+# (include/cgstrecorder.py) ; sans ces paquets, ffmpeg comme avant
+if [ -e /dev/video10 ] && v4l2-ctl -d /dev/video10 --list-formats-out 2>/dev/null | grep -q "'MJPG'" \
+        && ! python3 -c "import gi; gi.require_version('Gst', '1.0')" 2>/dev/null; then
+    if DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends gir1.2-gstreamer-1.0 \
+            gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+            gstreamer1.0-libav gstreamer1.0-alsa >/dev/null 2>&1; then
+        ok 'Webcam : enregistree par GStreamer (processeur video du Pi)'
+    else
+        warn 'Webcam : GStreamer non installe (connexion Internet ?), enregistree par ffmpeg'
+    fi
+fi
+# Sa reserve de memoire (CMA) : 64 Mo ne suffisent pas (le pilote du codec echouait sans cesse a
+# allouer, le Pi s'est fige une fois), aucun echec avec 128. Seulement avec 1 Go de memoire au
+# moins (pas un Pi Zero 2 W ni un Pi 3 A+ : 512 Mo, ils gardent ffmpeg), une reserve plus petite
+# et aucun reglage CMA a soi dans config.txt. Lue au demarrage : le jeu garde ffmpeg jusque-la
+if [ -e /dev/video10 ] && [ -f "$BOOT_CONFIG" ] \
+        && [ "$(awk '/^MemTotal:/{print $2}' /proc/meminfo)" -ge 900000 ] \
+        && [ "$(awk '/^CmaTotal:/{print $2}' /proc/meminfo)" -lt 120000 ] \
+        && ! grep -qE '^[^#]*cma' "$BOOT_CONFIG"; then
+    printf '\n[all]\n# RaspyDarts : reserve CMA agrandie (webcam par le processeur video du Pi, GStreamer)\ndtoverlay=cma,cma-128\n' >> "$BOOT_CONFIG"
+    # Le jeu propose de redemarrer tout de suite (include/cscreen.py reboot_question), une fois
+    # (dans le dossier du jeu qui existe : en creer un ferait changer de dossier une ancienne
+    # installation en ~/.pydarts, include/cpaths.py user_dir)
+    for DOSSIER_JEU in "$TARGET_HOME/.raspydarts" "$TARGET_HOME/.pydarts"; do
+        if [ -d "$DOSSIER_JEU" ]; then
+            echo cma > "$DOSSIER_JEU/redemarrage-souhaite"
+            chown "$TARGET_USER:$TARGET_USER" "$DOSSIER_JEU/redemarrage-souhaite"
+            break
+        fi
+    done
+    ok 'Webcam : reserve CMA de 128 Mo (au prochain demarrage, le jeu propose de redemarrer)'
+fi
+
 # Version reglee : le jeu ne relance ce script qu'a la version suivante
 mkdir -p "$(dirname "$STATE")"
 head -n 1 "$PYDARTS/VERSION" 2>/dev/null > "$STATE"

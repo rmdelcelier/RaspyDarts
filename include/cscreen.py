@@ -614,6 +614,50 @@ class Screen(pygame.Surface):
             import subprocess    # pylint: disable=import-outside-toplevel
             subprocess.run(['sudo', '-n', 'reboot'], check=False, timeout=30)
 
+    # Left by scripts/reglages_systeme.sh when a setting of the Pi needs a restart (cma : its reserve of
+    # memory for the video processor, read at the start)
+    REBOOT_WANTED = os.path.join(cpaths.user_dir(), 'redemarrage-souhaite')
+
+    def reboot_question_due(self):
+        '''
+        A restart wanted by the settings of the system (after an update), not asked yet
+        '''
+        return not getattr(self, 'reboot_asked', False) and os.path.isfile(self.REBOOT_WANTED)
+
+    def reboot_question(self):
+        '''
+        The reserve CMA enlarged by the update (the webcam recorded by the video processor of the
+        Pi, include/cgstrecorder.py) : the cabinet restarted now if wanted, else everything goes on
+        and it is taken at the next start. Asked once, only where it changes something (the
+        webcam plugged and making videos) : elsewhere, simply at the next start
+        '''
+        self.reboot_asked = True
+        try:
+            os.remove(self.REBOOT_WANTED)
+        except OSError:
+            pass
+        from include import ccamera    # pylint: disable=import-outside-toplevel
+        if ccamera.cma_total_kb() >= ccamera.CMA_NEEDED_KB:
+            return False
+        try:
+            camera = self.config.read_file('Camera') or {}
+            videos = int(camera.get('choice_of_memories', 0)) in (2, 3) \
+                and os.path.exists(f"/dev/video{camera.get('camera_id', '-1')}")
+        except (TypeError, ValueError, KeyError, AttributeError):
+            videos = False
+        if not videos:
+            self.logs.info("Restart wanted (reserve CMA) : at the next start, the webcam makes no video")
+            return False
+        translate = self.lang.translate
+        if self.ask_yes_no(translate('reboot-cma-question'), translate('reboot-cma-explanation')):
+            self.logs.info("Restart wanted (reserve CMA) : restarted now")
+            self.message([translate('i2c-restarting')], 0, None, 'middle', 'big')
+            subprocess.run(['sudo', '-n', 'reboot'], check=False, timeout=30)
+            return True
+        self.logs.info("Restart wanted (reserve CMA) : at the next start (chosen)")
+        self.message([translate('reboot-cma-later')], 3000, None, 'middle', 'big')
+        return False
+
     def mcp_error(self, error):
         '''
         To avoid a violent back to desktop
@@ -1459,9 +1503,12 @@ class Screen(pygame.Surface):
             if band is None and rendered is None:
                 return 0
             surface, place, letters = rendered if rendered is not None else (None, (0, 0), None)
+            prepared = time.perf_counter()
             animation = cmessageanim.Message(self, effect, rect, band, surface, place, text_color, letters, speed)
+            prepared = time.perf_counter() - prepared
             seconds = animation.play()
-            self.logs.debug(f"Message {effect} : {animation.frames} images in {seconds * 1000:.0f} ms, sent to the screen in {animation.sent * 1000:.0f} ms")
+            self.logs.debug(f"Message {effect} : prepared in {prepared * 1000:.0f} ms, {animation.frames} images in "
+                            f"{seconds * 1000:.0f} ms, sent to the screen in {animation.sent * 1000:.0f} ms")
             return int(seconds * 1000)
         except Exception as exception:    # pylint: disable=broad-except
             self.logs.error(f"Animated message not played : {exception}")
@@ -9990,6 +10037,10 @@ class Screen(pygame.Surface):
             if self.update_question_due():
                 if self.update_ready_question():
                     return {'id': 'restart', 'action': 'restart'}
+                return True
+            if self.reboot_question_due():
+                # A setting of the Pi put by the update (reserve CMA) : restarted now if wanted
+                self.reboot_question()
                 return True
             return banned()
 
