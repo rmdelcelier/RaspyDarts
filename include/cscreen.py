@@ -14611,6 +14611,20 @@ class Screen(pygame.Surface):
         else:
             self.logs.warning(f"Unable to load this audio file : {filename}")
 
+    def stop_sounds(self):
+        '''
+        Every sound of the game cut (Rejouer : the music of the winner, started without waiting
+        for it, went on under the intro and the start of the next game) : the sounds of pygame
+        and the speech (espeak)
+        '''
+        try:
+            if pygame.mixer.get_init():
+                pygame.mixer.stop()
+        except pygame.error as error:
+            self.logs.debug(f"Sounds not stopped ({error})")
+        subprocess.run(['pkill', '-f', '^espeak -a '], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.logs.debug("Sounds stopped")
+
     def wait_end_sound(self, played_sound):
         '''
         '''

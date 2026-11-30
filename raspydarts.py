@@ -656,8 +656,12 @@ logs.debug(f"pref_sport_game option is set to : {pref_sport_game}")
 logs.debug(f"pref_classic_game option is set to : {pref_classic_game}")
 logs.debug(f"pref_category option is set to : {pref_category}")
 
+# The music between the players (next_player) : its channel while it plays, faded out in this
+# time (ms) by the first dart of the next player
+next_music = None
+NEXT_MUSIC_FADE = 800
+
 if game_type not in ('restart', 'quit', 'shutdown'):
-    wait_finish = not File.is_dir('next_player', 'sounds')
 
     # Load game's logo : only the progress is displayed
     loading_steps = [(category, page) for category in ('classic', 'fun', 'sport') for page in (1, 2)]
@@ -845,6 +849,8 @@ try:
         ######
 
         if stats_screen == 'startagain':
+            # Rejouer : the sounds of the end of the game cut, the next game starts in silence
+            display.stop_sounds()
             if game_type == 'local':
                 menu = True
                 if config_globals['keeporder']:
@@ -1948,6 +1954,7 @@ try:
             intro_done = False
             played_video = None
             played_sound = None
+            next_music = None
             cupdate.send_infos(logs, Game, players_count, game_options, Config.rpi_version, "start", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
 
         else:
@@ -2418,6 +2425,13 @@ try:
                         logs.debug("Jumping back to start of the loop.")
                         continue
 
+                    # The music between the players still playing : faded out by the first dart of
+                    # this player (its sounds not over it)
+                    if next_music is not None:
+                        if next_music.get_busy():
+                            next_music.fadeout(NEXT_MUSIC_FADE)
+                        next_music = None
+
                     # EARLY PLAYERBUTTON PRESSED
                     if dart_stroke in ['BTN_NEXTPLAYER', 'PLAYERBUTTON'] and player_launch <= game.nb_darts:
                         logs.debug("You pushed Playerbutton early... Hum !")
@@ -2877,7 +2891,11 @@ try:
                                 display.message([handler['announcement']], 0, None, 'middle', 'big')
                                 display.speech(handler['announcement'], speed=handler['speech_speed'])
                             elif nextplayer_music:
-                                played_sound = display.play_sound('next_player', wait_finish=wait_finish, duration=sound_duration)
+                                # Not waited for : Joueur suivant takes the strip « Appuyez... » away
+                                # and the next player is said at once, the music under it (it stayed
+                                # until the end of the music, 11 s on the borne) ; faded out by its
+                                # first dart (see next_music)
+                                next_music = display.play_sound('next_player', duration=sound_duration)
 
                         actual_player += 1
                         player_launch = 1
