@@ -492,6 +492,20 @@ class Screen(pygame.Surface):
             size = (info.current_w, info.current_h)
         return size, pygame.NOFRAME
 
+    def activate_window(self):
+        '''
+        The window without border of the full screen (a PC, a Pi 5 : see fullscreen_mode) given
+        the keyboard by the window manager : until then, its panels stayed above it and a click
+        was needed for the game to cover the whole screen (PC Linux). As after a video (mpv)
+        '''
+        if shutil.which('omxplayer') is not None:
+            return
+        try:
+            from include import cvideos    # pylint: disable=import-outside-toplevel
+            cvideos.give_back_keyboard()
+        except Exception as error:    # pylint: disable=broad-except
+            self.logs.debug(f"Window not activated ({error})")
+
     def log_window(self, moment):
         '''
         The window of the game as the system gives it (a PC, a Pi 5 : a window without border
@@ -705,6 +719,8 @@ class Screen(pygame.Surface):
         if self.fullscreen:
             size, self.flags = self.fullscreen_mode()
             self.screen = pygame.display.set_mode(size, self.flags | hidden_flag)    # Set fullscreen with actual resolution and depth (X : 32 bits, a depth asked is not followed)
+            if not self.hidden:
+                self.activate_window()
         else:
             self.screen = pygame.display.set_mode((self.res['x'], self.res['y']), pygame.RESIZABLE | hidden_flag) # Start windowed with settings
         self.log_window('hidden' if self.hidden else 'created')
@@ -1243,6 +1259,8 @@ class Screen(pygame.Surface):
                 self.screen = pygame.display.set_mode((self.res['x'], self.res['y']), pygame.RESIZABLE)
             self.hidden = False
             self.log_window('shown')
+            if self.fullscreen:
+                self.activate_window()
             # The window appears first with its normal size, then goes full screen : it is
             # drawn again until the window manager is done (longer while starting up)
             for _ in range(12):

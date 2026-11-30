@@ -398,7 +398,8 @@ def update_progress(key, unit=''):
             figure = f"{done * 100 // total} % ({done / 1048576:.0f} / {total / 1048576:.0f} Mo)" if total \
                 else f"{done / 1048576:.0f} Mo"
         else:
-            figure = f"{done} / {total}"
+            # The files installed : a percentage (« 1 / 327 » did not tell how far it was)
+            figure = f"{done * 100 // total} %" if total else f"{done}"
         if figure != shown[0]:
             shown[0] = figure
             display.message([f"{Lang.translate(key)} {figure}"], 0, None, 'middle')
@@ -751,6 +752,34 @@ def report_error(context):
 
 # Joueur suivant during « Retirez vos fléchettes » : the same buttons as its wait without a time
 NEXT_PLAYER_KEYS = ('PLAYERBUTTON', 'BTN_NEXTPLAYER', 'BTN_VALIDATE')
+# Retour while the darts are taken out or Joueur suivant is awaited : the last dart played again
+BACK_KEYS = ('BTN_BACK', 'BACKUPBUTTON')
+
+
+def back_to_last_dart():
+    '''
+    Retour after the last dart of a turn (« Retirez vos fléchettes », « Appuyez sur Joueur
+    suivant ») : the players as before this dart (its backup, game.backup_round at each dart),
+    the same dart to throw again, as Retour before the last dart. Before : Joueur suivant then
+    Retour, back to the darts of the player before. True : restored (the turn goes on)
+    '''
+    global players, back_count, post_dart, dart_stroke
+    restored = game.restore_round(player_launch)
+    if restored is None:
+        dmd.send_text(Lang.translate('Not available !'))
+        display.message([Lang.translate('Not available !')], None, None, 'middle', 'big')
+        logs.error("restore_round unavailable for this game !")
+        return False
+    logs.debug(f"Retour after the last dart : dart {player_launch} played again")
+    players = deepcopy(restored)
+    game.refresh_stats(players, actual_round)
+    dispatcher.publish('bounce_out', limit=['TARGET', 'STRIP', 'OTHER'])
+    dmd.send_text(Lang.translate('Bounce out !'))
+    display.message([Lang.translate('Bounce out !')], None, None, 'middle', 'big')
+    back_count = 0
+    post_dart = 0
+    dart_stroke = None
+    return True
 
 
 def wait_release(release_time, click_zones=None):
@@ -765,7 +794,7 @@ def wait_release(release_time, click_zones=None):
         left = int((end - time.monotonic()) * 1000)
         if left <= 0:
             return False
-        key = rpi.listen_inputs(['num', 'alpha', 'fx', 'arrows'], ['PLAYERBUTTON', 'single-click'],
+        key = rpi.listen_inputs(['num', 'alpha', 'fx', 'arrows'], ['PLAYERBUTTON', 'BACKUPBUTTON', 'single-click'],
                                 context='game', timeout=left)
         if key is False:
             return False
@@ -777,6 +806,9 @@ def wait_release(release_time, click_zones=None):
             logs.info(f"Retirez vos fléchettes : Joueur suivant pressed ({key}), "
                       f"{max(0, end - time.monotonic()):.1f} s before the end")
             return True
+        if key in BACK_KEYS:
+            # Retour : the last dart played again (see back_to_last_dart)
+            return 'back'
         if key not in (None, ''):
             logs.debug(f"Retirez vos fléchettes : {key} not taken")
 
@@ -2630,9 +2662,12 @@ try:
                         if release_time > 0:
                             dmd.send_text(Lang.translate("release-darts"))
                             display.message([Lang.translate('release-darts')], 0, None, 'middle', 'big')
-                            wait_release(release_time, ClickZones)
+                            released = wait_release(release_time, ClickZones)
                             # The darts touched while they are taken out : not those of the next player
                             rpi.drop_darts('while the darts were taken out')
+                            if released == 'back' and not players[actual_player].computer \
+                                    and early_player_button <= 0 and back_to_last_dart():
+                                continue
 
                     """
                     Need a bit of clarification
@@ -2663,6 +2698,7 @@ try:
                         # Game context, wait for PLAYERBUTTON only...
                         # (Autodarts : the darts taken out of the target are Joueur suivant)
                         rpi.autodarts_waiting = True
+                        back_wanted = False
                         while dart_stroke not in ('PLAYERBUTTON', 'BTN_NEXTPLAYER', 'BTN_VALIDATE') and net_status is None:
                             logs.debug("Waiting for player to push PLAYERBUTTON...")
                             if players[actual_player].computer:
@@ -2676,7 +2712,7 @@ try:
                                     dart_stroke = 'PLAYERBUTTON'
                             else:
                                 dart_stroke = rpi.listen_inputs(['num', 'alpha', 'fx', 'arrows'],
-                                            ['PLAYERBUTTON', 'single-click'],
+                                            ['PLAYERBUTTON', 'BACKUPBUTTON', 'single-click'],
                                             context='game',
                                             events=[(rpi.button_led_period('LIGHT_NEXTPLAYER'), 'STROBE', ['LIGHT_NEXTPLAYER']), (wait_event_time, 'EVENT', 'wait'), \
                                                     (wait_event_time * 2, 'SOUND', 'snoring')], video_process=played_video, sound_process=played_sound)
@@ -2688,6 +2724,13 @@ try:
                                 if Clicked:
                                     dart_stroke = Clicked
 
+                            # Retour : the last dart played again, as before the last dart (Joueur suivant,
+                            # then Retour, went back to the darts of the player before) ; not after
+                            # Joueur suivant pressed early (its other darts were counted as missed)
+                            if dart_stroke in BACK_KEYS and not players[actual_player].computer \
+                                    and early_player_button <= 0:
+                                back_wanted = True
+                                break
                             # L'utilisateur demande la fin de la partie sur le joueur ordinateur
                             if dart_stroke == 'TIMEOUT' or (dart_stroke in ('BTN_GAMEBUTTON', 'GAMEBUTTON', 'BTN_CANCEL')
                                                             and display.ask_quit_game() is True):
@@ -2698,6 +2741,11 @@ try:
                                                 game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
                                                 Set=Set, MaxSet=nb_sets)
                         rpi.autodarts_waiting = False
+
+                        if back_wanted:
+                            if back_to_last_dart():
+                                continue
+                            dart_stroke = 'PLAYERBUTTON'
 
                         if net_status is not None:
                             if net_client.play(actual_round, actual_player, player_launch, 'FINALPLAYERBUTTON') == 'TIMEOUT':

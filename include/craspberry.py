@@ -40,6 +40,8 @@ FINGER_MOUSE = 2.0
 # each touch first moves the pointer of the system, as a mouse not marked as a touch, just
 # before the finger (measured with a touchscreen : the same millisecond)
 POINTER_DELAY = 0.3
+# A mouse at rest this long (s) : its pointer hidden
+MOUSE_REST = 5
 # pylint: disable=no-member
 USEREVENT = pygame.USEREVENT
 # Events telling that the content of the window must be sent again (names depend on the
@@ -1070,7 +1072,10 @@ class Craspberry():
             count += 1
             if count % 1000 == 0:
                 count = 0
-                pygame.mouse.set_visible(False)
+                # The pointer hidden when the mouse rests (5 s without a motion) : hidden at each
+                # 1000 turns, it blinked while a mouse was moved (PC Linux), shown again at once
+                if time.monotonic() - getattr(self, 'last_mouse_motion', 0) > MOUSE_REST:
+                    pygame.mouse.set_visible(False)
 
             # Read buttons connected to GPIO
             inputs = self.read_buttons()
@@ -1350,6 +1355,7 @@ class Craspberry():
                         position = event.pos
                     return position
             elif event.type == pygame.MOUSEMOTION and not from_finger:
+                self.last_mouse_motion = time.monotonic()
                 # Shown if no finger follows (see POINTER_DELAY)
                 if getattr(self, 'pointer_pending', None) is None:
                     self.pointer_pending, self.pointer_motions = time.monotonic(), 0
