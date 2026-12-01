@@ -7726,3 +7726,159 @@ msgstr "Niveau"
 
 msgid "player-colour-auto-hint"
 msgstr "Kleur Auto: die van zijn plaats in de speelvolgorde (in teams: die van zijn team)"
+
+msgid "player-field-photo"
+msgstr "Foto"
+
+msgid "player-photo-webcam"
+msgstr "Webcam"
+
+msgid "player-photo-phone"
+msgstr "Telefoon"
+
+msgid "player-photo-no-camera"
+msgstr "Geen webcam aangesloten"
+
+msgid "player-photo-title"
+msgstr "Webcamfoto"
+
+msgid "player-photo-hint"
+msgstr "Zet je gezicht in de cirkel en kies Foto maken"
+
+msgid "player-photo-check"
+msgstr "Vind je hem mooi?"
+
+msgid "player-photo-starting"
+msgstr "Webcam start…"
+
+msgid "player-photo-take"
+msgstr "Foto maken"
+
+msgid "player-photo-again"
+msgstr "Opnieuw"
+
+msgid "player-photo-keep"
+msgstr "Bewaren"
+
+msgid "player-photo-error"
+msgstr "De foto kon niet bewaard worden"
+
+msgid "player-phone-no-server"
+msgstr "De site van de kast antwoordt niet"
+
+msgid "player-phone-title"
+msgstr "Foto vanaf een telefoon"
+
+msgid "player-phone-scan"
+msgstr "Scan met een telefoon op dezelfde wifi: foto, tekening of avatar"
+
+msgid "player-phone-done"
+msgstr "Klaar"
+
+msgid "player-phone-received"
+msgstr "Ontvangen!"
+
+msgid "avatars-own"
+msgstr "Foto's en tekeningen"
+
+msgid "players-web-title"
+msgstr "Spelers"
+
+msgid "players-web-choose"
+msgstr "Kies je speler"
+
+msgid "players-web-none"
+msgstr "Geen speler bekend op de kast"
+
+msgid "players-web-photo"
+msgstr "Foto"
+
+msgid "players-web-take"
+msgstr "Foto maken"
+
+msgid "players-web-gallery"
+msgstr "Afbeelding kiezen"
+
+msgid "players-web-drag"
+msgstr "Sleep de foto en zoom in om je gezicht in de cirkel te zetten"
+
+msgid "players-web-zoom"
+msgstr "Zoom"
+
+msgid "players-web-send"
+msgstr "Op de kast zetten"
+
+msgid "players-web-draw"
+msgstr "Tekenen"
+
+msgid "players-web-eraser"
+msgstr "Gum"
+
+msgid "players-web-fill"
+msgstr "Vullen"
+
+msgid "players-web-undo"
+msgstr "Lijn ongedaan maken"
+
+msgid "players-web-clear"
+msgstr "Alles wissen"
+
+msgid "players-web-avatars"
+msgstr "Avatars"
+
+msgid "players-web-current"
+msgstr "Huidige avatar"
+
+msgid "players-web-sending"
+msgstr "Versturen…"
+
+msgid "players-web-sent"
+msgstr "Het staat op de kast!"
+
+msgid "players-web-error"
+msgstr "Niet verstuurd, probeer opnieuw"
+
+msgid "player-image-delete"
+msgstr "Deze afbeelding verwijderen? (definitief)"
+
+msgid "player-image-keep"
+msgstr "Nee, bewaren"
+
+msgid "player-image-delete-yes"
+msgstr "Ja, verwijderen"
+
+msgid "player-photo-file"
+msgstr "Bestand"
+
+msgid "player-file-title"
+msgstr "Afbeelding van een USB-stick of map"
+
+msgid "player-file-hint"
+msgstr "Kies een afbeelding, of een map om al zijn afbeeldingen toe te voegen"
+
+msgid "player-file-none"
+msgstr "Geen afbeelding in deze map"
+
+msgid "player-file-folder"
+msgstr "De {n} afbeeldingen van deze map toevoegen aan de avatars van het thema « {theme} »?"
+
+msgid "player-image-keep-out"
+msgstr "Nee"
+
+msgid "player-file-add-all"
+msgstr "Ja, voor alle spelers"
+
+msgid "player-file-copying"
+msgstr "Afbeeldingen kopiëren…"
+
+msgid "player-file-added"
+msgstr "{n} afbeeldingen toegevoegd"
+
+msgid "player-file-for-player"
+msgstr "Voor {name} (foto's en tekeningen)"
+
+msgid "player-file-for-all"
+msgstr "Voor alle spelers (avatars van het thema « {theme} »)"
+
+msgid "player-file-where"
+msgstr "Voor wie is deze afbeelding?"

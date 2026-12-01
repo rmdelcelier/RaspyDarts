@@ -7679,3 +7679,159 @@ msgstr "Nivel"
 
 msgid "player-colour-auto-hint"
 msgstr "Color Auto: el de su puesto en el orden de juego (por equipos: el de su equipo)"
+
+msgid "player-field-photo"
+msgstr "Foto"
+
+msgid "player-photo-webcam"
+msgstr "Webcam"
+
+msgid "player-photo-phone"
+msgstr "Teléfono"
+
+msgid "player-photo-no-camera"
+msgstr "Ninguna webcam conectada"
+
+msgid "player-photo-title"
+msgstr "Foto con la webcam"
+
+msgid "player-photo-hint"
+msgstr "Pon tu cara en el círculo y luego Hacer la foto"
+
+msgid "player-photo-check"
+msgstr "¿Te gusta?"
+
+msgid "player-photo-starting"
+msgstr "Iniciando la webcam…"
+
+msgid "player-photo-take"
+msgstr "Hacer la foto"
+
+msgid "player-photo-again"
+msgstr "Repetir"
+
+msgid "player-photo-keep"
+msgstr "Guardar"
+
+msgid "player-photo-error"
+msgstr "No se pudo guardar la foto"
+
+msgid "player-phone-no-server"
+msgstr "El sitio de la máquina no responde"
+
+msgid "player-phone-title"
+msgstr "Foto desde un teléfono"
+
+msgid "player-phone-scan"
+msgstr "Escanea con un teléfono en la misma Wi-Fi: foto, dibujo o avatar"
+
+msgid "player-phone-done"
+msgstr "Terminado"
+
+msgid "player-phone-received"
+msgstr "¡Recibido!"
+
+msgid "avatars-own"
+msgstr "Fotos y dibujos"
+
+msgid "players-web-title"
+msgstr "Jugadores"
+
+msgid "players-web-choose"
+msgstr "Elige tu jugador"
+
+msgid "players-web-none"
+msgstr "Ningún jugador conocido por la máquina"
+
+msgid "players-web-photo"
+msgstr "Foto"
+
+msgid "players-web-take"
+msgstr "Hacer una foto"
+
+msgid "players-web-gallery"
+msgstr "Elegir una imagen"
+
+msgid "players-web-drag"
+msgstr "Arrastra la foto y haz zoom para poner tu cara en el círculo"
+
+msgid "players-web-zoom"
+msgstr "Zoom"
+
+msgid "players-web-send"
+msgstr "Ponerlo en la máquina"
+
+msgid "players-web-draw"
+msgstr "Dibujar"
+
+msgid "players-web-eraser"
+msgstr "Goma"
+
+msgid "players-web-fill"
+msgstr "Rellenar"
+
+msgid "players-web-undo"
+msgstr "Deshacer el trazo"
+
+msgid "players-web-clear"
+msgstr "Borrar todo"
+
+msgid "players-web-avatars"
+msgstr "Avatares"
+
+msgid "players-web-current"
+msgstr "Avatar actual"
+
+msgid "players-web-sending"
+msgstr "Enviando…"
+
+msgid "players-web-sent"
+msgstr "¡Está en la máquina!"
+
+msgid "players-web-error"
+msgstr "No enviado, inténtalo de nuevo"
+
+msgid "player-image-delete"
+msgstr "¿Borrar esta imagen? (definitivo)"
+
+msgid "player-image-keep"
+msgstr "No, guardarla"
+
+msgid "player-image-delete-yes"
+msgstr "Sí, borrarla"
+
+msgid "player-photo-file"
+msgstr "Archivo"
+
+msgid "player-file-title"
+msgstr "Imagen desde una memoria USB o una carpeta"
+
+msgid "player-file-hint"
+msgstr "Elige una imagen, o una carpeta para añadir todas sus imágenes"
+
+msgid "player-file-none"
+msgstr "Ninguna imagen en esta carpeta"
+
+msgid "player-file-folder"
+msgstr "¿Añadir las {n} imágenes de esta carpeta a los avatares del tema « {theme} »?"
+
+msgid "player-image-keep-out"
+msgstr "No"
+
+msgid "player-file-add-all"
+msgstr "Sí, para todos los jugadores"
+
+msgid "player-file-copying"
+msgstr "Copiando las imágenes…"
+
+msgid "player-file-added"
+msgstr "{n} imágenes añadidas"
+
+msgid "player-file-for-player"
+msgstr "Para {name} (fotos y dibujos)"
+
+msgid "player-file-for-all"
+msgstr "Para todos los jugadores (avatares del tema « {theme} »)"
+
+msgid "player-file-where"
+msgstr "¿Para quién es esta imagen?"

@@ -7944,3 +7944,159 @@ msgstr "Level"
 
 msgid "player-colour-auto-hint"
 msgstr "Auto colour: the one of the player's place in the order of play (in teams: the one of the team)"
+
+msgid "player-field-photo"
+msgstr "Photo"
+
+msgid "player-photo-webcam"
+msgstr "Webcam"
+
+msgid "player-photo-phone"
+msgstr "Phone"
+
+msgid "player-photo-no-camera"
+msgstr "No webcam plugged in"
+
+msgid "player-photo-title"
+msgstr "Webcam photo"
+
+msgid "player-photo-hint"
+msgstr "Put your face in the circle, then Take the photo"
+
+msgid "player-photo-check"
+msgstr "Do you like it?"
+
+msgid "player-photo-starting"
+msgstr "Starting the webcam…"
+
+msgid "player-photo-take"
+msgstr "Take the photo"
+
+msgid "player-photo-again"
+msgstr "Again"
+
+msgid "player-photo-keep"
+msgstr "Keep"
+
+msgid "player-photo-error"
+msgstr "The photo could not be kept"
+
+msgid "player-phone-no-server"
+msgstr "The site of the cabinet does not answer"
+
+msgid "player-phone-title"
+msgstr "Photo from a phone"
+
+msgid "player-phone-scan"
+msgstr "Scan with a phone on the same Wi-Fi: photo, drawing or avatar"
+
+msgid "player-phone-done"
+msgstr "Done"
+
+msgid "player-phone-received"
+msgstr "Received!"
+
+msgid "avatars-own"
+msgstr "Photos and drawings"
+
+msgid "players-web-title"
+msgstr "Players"
+
+msgid "players-web-choose"
+msgstr "Choose your player"
+
+msgid "players-web-none"
+msgstr "No player known by the cabinet"
+
+msgid "players-web-photo"
+msgstr "Photo"
+
+msgid "players-web-take"
+msgstr "Take a photo"
+
+msgid "players-web-gallery"
+msgstr "Choose a picture"
+
+msgid "players-web-drag"
+msgstr "Drag the photo and zoom to put your face in the circle"
+
+msgid "players-web-zoom"
+msgstr "Zoom"
+
+msgid "players-web-send"
+msgstr "Put it on the cabinet"
+
+msgid "players-web-draw"
+msgstr "Draw"
+
+msgid "players-web-eraser"
+msgstr "Eraser"
+
+msgid "players-web-fill"
+msgstr "Fill"
+
+msgid "players-web-undo"
+msgstr "Undo the stroke"
+
+msgid "players-web-clear"
+msgstr "Clear all"
+
+msgid "players-web-avatars"
+msgstr "Avatars"
+
+msgid "players-web-current"
+msgstr "Current avatar"
+
+msgid "players-web-sending"
+msgstr "Sending…"
+
+msgid "players-web-sent"
+msgstr "It is on the cabinet!"
+
+msgid "players-web-error"
+msgstr "Not sent, try again"
+
+msgid "player-image-delete"
+msgstr "Delete this picture? (permanent)"
+
+msgid "player-image-keep"
+msgstr "No, keep it"
+
+msgid "player-image-delete-yes"
+msgstr "Yes, delete it"
+
+msgid "player-photo-file"
+msgstr "File"
+
+msgid "player-file-title"
+msgstr "Picture from a USB key or a folder"
+
+msgid "player-file-hint"
+msgstr "Choose a picture, or a folder to add all its pictures"
+
+msgid "player-file-none"
+msgstr "No picture in this folder"
+
+msgid "player-file-folder"
+msgstr "Add the {n} pictures of this folder to the avatars of the theme « {theme} »?"
+
+msgid "player-image-keep-out"
+msgstr "No"
+
+msgid "player-file-add-all"
+msgstr "Yes, for all the players"
+
+msgid "player-file-copying"
+msgstr "Copying the pictures…"
+
+msgid "player-file-added"
+msgstr "{n} pictures added"
+
+msgid "player-file-for-player"
+msgstr "For {name} (photos and drawings)"
+
+msgid "player-file-for-all"
+msgstr "For all the players (avatars of the theme « {theme} »)"
+
+msgid "player-file-where"
+msgstr "Who is this picture for?"

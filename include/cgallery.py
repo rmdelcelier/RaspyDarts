@@ -8,6 +8,7 @@ Each game is a folder of the pictures and of the videos (see ccamera.folder_tree
     <date>/<game>  or  <game>/<date>   (directory_order of [Camera])
 Pages : all the games, one game ; each memory can be seen, downloaded, printed, deleted,
 a game can be downloaded (one by one, or a ZIP) or deleted. In the language of the borne.
+Also the page Joueurs (/joueurs : the avatars of the players from a phone, include/cplayersweb.py).
 
 Password : set on the gallery screen of the borne. Only its hash is kept, in password of
 [Gallery] (any character can be used, '%' included). Without one, all is allowed and every
@@ -31,6 +32,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.parse
 import zipfile
 from http import cookies
@@ -39,8 +41,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT_DIR)
 from include import cpaths  # noqa: E402
+from include import cplayersweb  # noqa: E402
 
 PORT = 8080
+# Changed with what the server answers (pages added) : the game starts the new one in place of a
+# server still running an older version (see ensure_current)
+VERSION = 3
 PHOTOS = ('.jpg', '.jpeg', '.png')
 VIDEOS = ('.mp4',)
 THUMB_SIZE = 360
@@ -126,6 +132,40 @@ def running():
             return True
     except OSError:
         return False
+
+
+def served_version():
+    '''
+    The version of the server running (0 : older than VERSION 2, None : none running)
+    '''
+    import urllib.request    # pylint: disable=import-outside-toplevel
+    try:
+        with urllib.request.urlopen(f'http://127.0.0.1:{PORT}/version', timeout=1) as reply:
+            return int(reply.read().decode().strip() or 0)
+    except (OSError, ValueError):
+        return 0 if running() else None
+
+
+def ensure_current(logs=None):
+    '''
+    The server running, in this version (after an update, the one started before is replaced)
+    '''
+    version = served_version()
+    if version is not None and version != VERSION:
+        if logs is not None:
+            logs.info(f"Gallery : version {version} running, {VERSION} started in its place")
+        subprocess.run(['systemctl', '--user', 'stop', 'raspydarts-gallery'], capture_output=True, timeout=10, check=False)
+        for _wait in range(20):
+            if not running():
+                break
+            time.sleep(0.1)
+    ensure_running(logs)
+    # Ready to answer : the QR code shown is scanned at once
+    for _wait in range(30):
+        if running():
+            return True
+        time.sleep(0.1)
+    return False
 
 
 def ensure_running(logs=None):
@@ -454,6 +494,8 @@ class Handler(BaseHTTPRequestHandler):
         conf = settings()
         _ = conf['_']
         url = urllib.parse.urlsplit(self.path)
+        if url.path == '/version':
+            return self.send(200, str(VERSION), 'text/plain; charset=utf-8')
         access = self.allowed(conf, urllib.parse.parse_qs(url.query))
         if access is None:
             return
@@ -483,6 +525,9 @@ class Handler(BaseHTTPRequestHandler):
                                       f'<img src="{source}" style="width:100%"></body></html>')
             if parts[0] == 'zip' and len(parts) == 2:
                 return self.zip(conf, parts[1])
+            # Page Joueurs (include/cplayersweb.py)
+            if parts[0] in ('joueurs', 'joueurs-img', 'joueurs-own') and cplayersweb.get(self, conf, parts):
+                return None
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             return self.send(500, page(conf, _('gallery-error'), f'<p class="big">{html.escape(str(error))}</p>'))
         self.not_found(conf)
@@ -492,6 +537,17 @@ class Handler(BaseHTTPRequestHandler):
         url = urllib.parse.urlsplit(self.path)
         query = urllib.parse.parse_qs(url.query)
         length = int(self.headers.get('Content-Length', '0') or 0)
+        if url.path.startswith('/joueurs/'):
+            # Page Joueurs : an image as body (include/cplayersweb.py)
+            if length > cplayersweb.MAX_UPLOAD:
+                return self.send(413, 'too large', 'text/plain; charset=utf-8')
+            body = self.rfile.read(length) if length else b''
+            if not self.allowed(conf, {}):
+                return self.send(403, 'forbidden', 'text/plain; charset=utf-8')
+            parts = [urllib.parse.unquote(part) for part in url.path.strip('/').split('/') if part]
+            if not cplayersweb.post(self, conf, parts, body):
+                self.send(404, 'not found', 'text/plain; charset=utf-8')
+            return None
         form = urllib.parse.parse_qs(self.rfile.read(length).decode('utf-8', 'replace')) if length else {}
         if url.path == '/login':
             target = query.get('next', ['/'])[0]

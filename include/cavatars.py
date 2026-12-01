@@ -1,12 +1,21 @@
 '''
 Avatars of the players (the screen Nom des joueurs, include/cplayersscreen.py) : the images of the game
 (images/avatars/<category>/*.png, 512 x 512, round), the one chosen for each player kept in
-~/.raspydarts/avatars.json ({name : 'category/file.png'}). A player without one has his own among them,
-always the same (drawn from his name) ; the robots have theirs, one by level (robots_espace).
+~/.raspydarts/avatars.json ({name : 'category/file.png' or the full path of one of his images}). A
+player without one has his own among them, always the same (drawn from his name) ; the robots have
+theirs, one by level (robots_espace).
+
+His own images (photos of the webcam, photos and drawings sent from a phone, include/cplayersweb.py)
+are in ~/.raspydarts/avatars/, round as the others, all kept until the player deletes them. The file of
+the choices is written by the game and by the server of the phones : read again when it changed,
+before each change.
 '''
 import hashlib
 import json
 import os
+import re
+import time
+import unicodedata
 
 from include import cpaths
 
@@ -15,6 +24,12 @@ CHOSEN_FILE = 'avatars.json'
 # The categories offered to the players, in this order (robots_espace : the robots only)
 CATEGORIES = ('humains', 'animaux', 'fun_generiques', 'vehicules')
 ROBOTS = 'robots_espace'
+# The images of the players (their photos and drawings) : all kept, deleted by the player only
+OWN_DIR_NAME = 'avatars'
+# The avatars of a theme (for all its players, first in the list) : themes/<theme>/avatars/<folder>/
+THEME_DIR_NAME = 'avatars'
+IMAGES = ('.png', '.jpg', '.jpeg')
+SIZE = 512
 # The levels of the robots : the mark before their name (raspydarts.py makes them play by it, see
 # Screen.pnj_name), the text of their level, their avatar
 ROBOT_LEVELS = (('[NoOb]', 'robot-level-1', 'robot_rose.png'),
@@ -81,6 +96,195 @@ def robot_name(name, level):
     return base if level is None else f"{ROBOT_LEVELS[level][0]}{base}"
 
 
+def current_theme_dir():
+    '''
+    The folder of the theme of the borne, from its configuration (the server of the phones : the
+    game knows it, screen.file_class.theme_dir)
+    '''
+    import configparser    # pylint: disable=import-outside-toplevel
+    config = configparser.ConfigParser(inline_comment_prefixes='#', interpolation=None)
+    config.optionxform = str
+    path_ = os.path.join(cpaths.user_dir(), cpaths.CONFIG_NAME)
+    if not os.path.isfile(path_):
+        path_ = os.path.join(cpaths.user_dir(), cpaths.OLD_CONFIG_NAME)
+    config.read(path_, encoding='utf-8')
+    theme = config['SectionGlobals'].get('colorset', '') if config.has_section('SectionGlobals') else ''
+    theme = str(theme).strip()
+    return os.path.join(cpaths.user_dir(), 'themes', theme) if theme else None
+
+
+def theme_categories(theme_dir):
+    '''
+    [(folder, [full paths])] : the avatars of a theme by folder (the images directly in its folder
+    avatars : one named after the theme)
+    '''
+    if not theme_dir:
+        return []
+    base = os.path.join(theme_dir, THEME_DIR_NAME)
+    found = []
+    try:
+        names = sorted(os.listdir(base), key=str.casefold)
+    except OSError:
+        return []
+    loose = sorted(name for name in names if name.lower().endswith(IMAGES) and os.path.isfile(os.path.join(base, name)))
+    if loose:
+        found.append((os.path.basename(theme_dir.rstrip(os.sep)), [os.path.join(base, name) for name in loose]))
+    for name in names:
+        folder = os.path.join(base, name)
+        if os.path.isdir(folder):
+            files = sorted(file for file in os.listdir(folder) if file.lower().endswith(IMAGES))
+            if files:
+                found.append((name, [os.path.join(folder, file) for file in files]))
+    return found
+
+
+def is_theme(path_, theme_dir):
+    '''
+    An avatar of this theme
+    '''
+    if not path_ or not theme_dir or not os.path.isabs(path_):
+        return False
+    base = os.path.abspath(os.path.join(theme_dir, THEME_DIR_NAME))
+    return os.path.abspath(path_).startswith(base + os.sep)
+
+
+def folder_name(name):
+    '''
+    A name of folder (the folder of a USB key copied in a theme) : readable, without what a file
+    system refuses
+    '''
+    cleaned = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', '_', str(name)).strip(' ._')
+    return cleaned[:40] or 'avatars'
+
+
+def import_to_theme(files, theme_dir, category):
+    '''
+    Images (a USB key, a folder) copied in the avatars of a theme, folder category : made round,
+    512 x 512 (the same look as the others, light). The paths written (a file which is not an image
+    left out)
+    '''
+    from PIL import Image    # pylint: disable=import-outside-toplevel
+    target_dir = os.path.join(theme_dir, THEME_DIR_NAME, folder_name(category))
+    os.makedirs(target_dir, exist_ok=True)
+    written = []
+    for file in files:
+        stem = folder_name(os.path.splitext(os.path.basename(file))[0])
+        target = os.path.join(target_dir, f"{stem}.png")
+        try:
+            with Image.open(file) as picture:
+                picture.load()
+                temporary = f"{target}.tmp"
+                round_image(picture).save(temporary, 'PNG', optimize=True)
+            os.replace(temporary, target)
+            written.append(target)
+        except Exception:    # pylint: disable=broad-except
+            continue
+    return written
+
+
+def own_dir():
+    return os.path.join(cpaths.user_dir(), OWN_DIR_NAME)
+
+
+def own_prefix(name):
+    '''
+    The start of the files of the images of a player : his name readable, and a part of its hash
+    (two names written alike stay apart)
+    '''
+    key = shown_name(name).casefold()
+    plain = unicodedata.normalize('NFKD', key).encode('ascii', 'ignore').decode()
+    readable = re.sub(r'[^a-z0-9]+', '_', plain).strip('_')[:20] or 'joueur'
+    return f"{readable}-{hashlib.md5(key.encode('utf-8')).hexdigest()[:8]}-"
+
+
+def own_images(name):
+    '''
+    The images of a player (full paths), the last first
+    '''
+    prefix = own_prefix(name)
+    try:
+        files = [file for file in os.listdir(own_dir()) if file.startswith(prefix) and file.endswith('.png')]
+    except OSError:
+        return []
+    return [os.path.join(own_dir(), file) for file in sorted(files, reverse=True)]
+
+
+def is_own(path_):
+    '''
+    An image of a player (in OWN_DIR_NAME), not one of the game
+    '''
+    return bool(path_) and os.path.isabs(path_) and os.path.dirname(os.path.abspath(path_)) == os.path.abspath(own_dir())
+
+
+def round_image(picture):
+    '''
+    A picture (PIL) made an avatar : its middle square, SIZE x SIZE, round (the corners transparent,
+    the edge smooth)
+    '''
+    from PIL import Image, ImageDraw    # pylint: disable=import-outside-toplevel
+    picture = picture.convert('RGBA')
+    side = min(picture.size)
+    left, top = (picture.width - side) // 2, (picture.height - side) // 2
+    picture = picture.crop((left, top, left + side, top + side)).resize((SIZE, SIZE), Image.LANCZOS)
+    mask = Image.new('L', (SIZE * 4, SIZE * 4), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, SIZE * 4 - 1, SIZE * 4 - 1), fill=255)
+    mask = mask.resize((SIZE, SIZE), Image.LANCZOS)
+    alpha = Image.new('L', (SIZE, SIZE), 0)
+    alpha.paste(picture.getchannel('A'), (0, 0), mask)
+    picture.putalpha(alpha)
+    return picture
+
+
+def save_own(name, picture):
+    '''
+    A photo or a drawing (PIL) kept as an image of the player : its full path (none is deleted
+    here : only the player deletes them, the bin of « Modifier le joueur »)
+    '''
+    os.makedirs(own_dir(), exist_ok=True)
+    target = os.path.join(own_dir(), f"{own_prefix(name)}{time.strftime('%Y%m%d%H%M%S')}{int(time.time() * 1000) % 1000:03d}.png")
+    temporary = f"{target}.tmp"
+    round_image(picture).save(temporary, 'PNG', optimize=True)
+    os.replace(temporary, target)
+    return target
+
+
+def delete_own(path_):
+    '''
+    A photo or a drawing of a player deleted (only one of theirs), and forgotten where it was chosen
+    '''
+    if not is_own(path_):
+        return
+    try:
+        os.remove(path_)
+    except OSError:
+        pass
+    avatars = Avatars()
+    gone = [key for key, value in avatars.chosen.items() if value == path_]
+    for key in gone:
+        avatars.chosen.pop(key)
+    if gone:
+        avatars.save()
+
+
+def rename_own(old, new, current=None):
+    '''
+    The images of a player renamed : named after his new name. The new path of current
+    '''
+    renamed = current
+    old_prefix, new_prefix = own_prefix(old), own_prefix(new)
+    if old_prefix == new_prefix:
+        return current
+    for path_ in own_images(old):
+        target = os.path.join(own_dir(), new_prefix + os.path.basename(path_)[len(old_prefix):])
+        try:
+            os.replace(path_, target)
+        except OSError:
+            continue
+        if path_ == current:
+            renamed = target
+    return renamed
+
+
 class Avatars:
     '''
     The avatars chosen, read once (and written at each choice)
@@ -88,6 +292,18 @@ class Avatars:
     def __init__(self, logs=None):
         self.logs = logs
         self.file = os.path.join(cpaths.user_dir(), CHOSEN_FILE)
+        self.chosen = {}
+        self.stamp = None
+        self.load()
+
+    def mtime(self):
+        try:
+            return os.path.getmtime(self.file)
+        except OSError:
+            return None
+
+    def load(self):
+        self.stamp = self.mtime()
         self.chosen = {}
         try:
             with open(self.file, encoding='utf-8') as file:
@@ -97,12 +313,22 @@ class Avatars:
         except (OSError, ValueError):
             pass
 
+    def refresh(self):
+        '''
+        Read again if the file changed (a phone sent an image) : True if it did
+        '''
+        if self.mtime() != self.stamp:
+            self.load()
+            return True
+        return False
+
     def save(self):
         try:
             temporary = f"{self.file}.tmp"
             with open(temporary, 'w', encoding='utf-8') as file:
                 json.dump(self.chosen, file, ensure_ascii=False, indent=2, sort_keys=True)
             os.replace(temporary, self.file)
+            self.stamp = self.mtime()
         except OSError as error:
             if self.logs is not None:
                 self.logs.error(f"Avatars not written ({error})")
@@ -151,6 +377,7 @@ class Avatars:
         '''
         The avatar of a player chosen ('category/file.png' ; None : his own again)
         '''
+        self.refresh()
         key = self.key(name) if robot_level(name) is None else self.robot_key(name)
         if relative is None:
             self.chosen.pop(key, None)
@@ -162,11 +389,17 @@ class Avatars:
         '''
         The avatar follows a player renamed (or made a robot, or a player again)
         '''
+        self.refresh()
         value = self.chosen_of(old)
         if value is None:
             return
-        self.chosen.pop(self.key(old) if robot_level(old) is None else self.robot_key(old), None)
+        old_key = self.key(old) if robot_level(old) is None else self.robot_key(old)
+        new_key = self.key(new) if robot_level(new) is None else self.robot_key(new)
+        self.chosen.pop(old_key, None)
         # A robot's avatar is not a player's : not carried over between them
         if (robot_level(old) is None) == (robot_level(new) is None):
-            self.chosen[self.key(new) if robot_level(new) is None else self.robot_key(new)] = value
+            if is_own(value):
+                # His images are named after him : renamed with him
+                value = rename_own(old, new, value)
+            self.chosen[new_key] = value
         self.save()

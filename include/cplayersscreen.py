@@ -16,6 +16,7 @@ import itertools
 import math
 import os
 import random
+import time
 
 import pygame
 
@@ -45,11 +46,19 @@ ADD, ROBOT, SETS, MODE, BACK, SHAKE, FINAL = 101, 102, 201, 202, 301, 302, 303
 TILE_RATIO = 1.28
 # The editor of a tile : its fields, its buttons, the avatars (AVATAR + their index)
 NAME, COLOUR, KIND, CANCEL, TAKE_OUT, OK, AVATAR = 1, 2, 3, 10, 11, 12, 1000
+# The line Photo of the editor : the webcam of the borne, a phone (QR code of the page Joueurs)
+PHOTO_CAM, PHOTO_PHONE, PHOTO_FILE = 4, 5, 6
+# The button to delete one of his photos or drawings (bottom right of it) : TRASH + its index
+TRASH = 3000
+# The selfie : the webcam read this often (ms), the seconds counted before the photo
+SELFIE_FRAME = 100
+SELFIE_COUNT = 3
 # The avatars in the editor : columns of the list
 PICK_COLUMNS = 8
 REMOVE_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_remove.png')
 # A player of the bank without an avatar chosen (his own is drawn among them)
 RANDOM_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_random.png')
+TRASH_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_delete_image.png')
 
 
 def shake(players, recent):
@@ -291,10 +300,13 @@ class PlayersScreen:
                 selected = FINAL
             screen.update_screen()
 
-            key = screen.rpi.listen_inputs(['alpha', 'num', 'fx', 'math', 'arrows'],
-                                           ['PLAYERBUTTON', 'BACKUPBUTTON', 'GAMEBUTTON', 'EXTRABUTTON', 'escape', 'enter',
-                                            'backspace', 'tab', 'TOGGLEFULLSCREEN', 'space', 'single-click'],
-                                           events=[(screen.wait_event_time, 'EVENT', 'wait')])
+            key = self.wait_key(['alpha', 'num', 'fx', 'math', 'arrows'],
+                                ['PLAYERBUTTON', 'BACKUPBUTTON', 'GAMEBUTTON', 'EXTRABUTTON', 'escape', 'enter',
+                                 'backspace', 'tab', 'TOGGLEFULLSCREEN', 'space', 'single-click'],
+                                events=[(screen.wait_event_time, 'EVENT', 'wait')])
+            if key is False:
+                # A phone sent an image : the tiles drawn again
+                continue
             # The button of a tile is in it : the click on the button first
             clicked = screen.is_clicked({ident: rect for ident, rect in zones.items() if ident > REMOVE}, key) \
                 or screen.is_clicked(zones, key)
@@ -406,6 +418,230 @@ class PlayersScreen:
             number += 1
         players.append(cavatars.robot_name(f"{self.translate('robot-name')} {number}", level))
         return True
+
+    def wait_key(self, *args, **kwargs):
+        '''
+        An input, as listen_inputs ; False : the avatars changed meanwhile (a phone sent one, the
+        page Joueurs), the screen to draw again. The file looked at every second
+        '''
+        while True:
+            key = self.screen.rpi.listen_inputs(*args, timeout=1000, **kwargs)
+            if key is not False:
+                return key
+            if self.avatars.refresh():
+                return False
+
+    def selfie(self, name):
+        '''
+        A photo of the player by the webcam of the borne : the picture shown live in a circle,
+        Prendre la photo (a count of SELFIE_COUNT seconds), then Garder or Refaire. The file of the
+        image kept (round, with his images), None : none
+        '''
+        screen = self.screen
+        translate = self.translate
+        camera = getattr(screen, 'camera', None)
+        if camera is None or not camera.is_connected():
+            screen.message([translate('player-photo-no-camera')], 2500, 'menu-ko', 'middle', 'big')
+            return None
+        from include import ccamera    # pylint: disable=import-outside-toplevel
+        side = int(screen.res['y'] * 0.62)
+        circle = pygame.Rect((screen.res['x'] - side) // 2, int(2.9 * screen.res_y_16), side, side)
+        # The picture shown round, as the avatar it gives
+        mask = pygame.Surface((side, side), pygame.SRCALPHA)
+        mask.fill((0, 0, 0, 0))
+        pygame.draw.circle(mask, (255, 255, 255, 255), (side // 2, side // 2), side // 2)
+        frame = taken = None
+        stamp = None
+        count_end = None
+        selected = OK
+        camera.camera_start()
+        try:
+            while True:
+                if taken is None:
+                    path = ccamera.RECORDER.last_picture()
+                    try:
+                        mtime = os.path.getmtime(path) if path else None
+                    except OSError:
+                        mtime = None
+                    if mtime is not None and mtime != stamp:
+                        stamp = mtime
+                        try:
+                            frame = self.square_picture(pygame.image.load(path), camera)
+                        except (pygame.error, OSError):
+                            pass
+                    if count_end is not None and time.monotonic() >= count_end:
+                        # The photo : the last picture of the webcam
+                        taken, count_end, selected = frame, None, OK
+                screen.display_background()
+                screen.menu_header(translate('player-photo-title'), translate('player-photo-hint' if taken is None else 'player-photo-check'))
+                shown = taken if taken is not None else frame
+                if shown is not None:
+                    round_picture = pygame.transform.smoothscale(shown, (side, side)).convert_alpha()
+                    round_picture.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+                    screen.screen.blit(round_picture, circle.topleft)
+                else:
+                    pygame.draw.circle(screen.screen, screen.colorset['menu-buttons'], circle.center, side // 2)
+                    screen.blit_text2(translate('player-photo-starting'), circle.inflate(-side // 5, -side // 2),
+                                      color=screen.colorset['menu-text-black'])
+                pygame.draw.circle(screen.screen, screen.colorset['menu-border'], circle.center, side // 2, 4)
+                if count_end is not None:
+                    number = str(max(1, int(count_end - time.monotonic()) + 1))
+                    screen.blit_text2(number, circle.inflate(-side // 3, -side // 3), color=(255, 255, 255))
+                zones = {CANCEL: pygame.Rect(screen.display_button(selected == CANCEL, 'cancel', special='escape'))}
+                if taken is None:
+                    zones[OK] = pygame.Rect(screen.display_button(selected == OK, 'player-photo-take', special='return'))
+                else:
+                    zones[TAKE_OUT] = pygame.Rect(screen.display_button(selected == TAKE_OUT, 'player-photo-again', special='refresh'))
+                    zones[OK] = pygame.Rect(screen.display_button(selected == OK, 'player-photo-keep', special='return'))
+                screen.update_screen()
+                key = screen.rpi.listen_inputs(['arrows'], ['escape', 'enter', 'space', 'single-click', 'PLAYERBUTTON',
+                                                            'BACKUPBUTTON', 'GAMEBUTTON'], context='editing',
+                                               timeout=SELFIE_FRAME)
+                clicked = screen.is_clicked(zones, key)
+                if clicked:
+                    selected, key = clicked, 'enter'
+                if key is False:
+                    continue
+                if key in LEFT_KEYS + RIGHT_KEYS + UP_KEYS + DOWN_KEYS:
+                    order = [ident for ident in (CANCEL, TAKE_OUT, OK) if ident in zones]
+                    selected = order[(order.index(selected) + (1 if key in RIGHT_KEYS + DOWN_KEYS else -1)) % len(order)] \
+                        if selected in order else OK
+                elif key in ESCAPE_KEYS or (key in ENTER_KEYS and selected == CANCEL):
+                    return None
+                elif key in ENTER_KEYS and selected == TAKE_OUT:
+                    taken, selected = None, OK
+                elif key in ENTER_KEYS and selected == OK:
+                    if taken is None:
+                        if frame is not None and count_end is None:
+                            count_end = time.monotonic() + SELFIE_COUNT
+                        continue
+                    return self.keep_picture(name, taken)
+        finally:
+            camera.camera_stop()
+
+    @staticmethod
+    def square_picture(picture, camera):
+        '''
+        The middle square of a picture of the webcam, turned as the webcam is set
+        '''
+        width, height = picture.get_size()
+        side = min(width, height)
+        square = picture.subsurface(pygame.Rect((width - side) // 2, (height - side) // 2, side, side)).copy()
+        return pygame.transform.flip(square, bool(getattr(camera, 'flip_horizontal', False)),
+                                     bool(getattr(camera, 'flip_vertical', False)))
+
+    def keep_picture(self, name, surface):
+        '''
+        A picture (pygame) kept as an image of the player : its file, None if it could not be
+        '''
+        try:
+            from PIL import Image    # pylint: disable=import-outside-toplevel
+            picture = Image.frombytes('RGB', surface.get_size(), pygame.image.tostring(surface, 'RGB'))
+            return cavatars.save_own(name, picture)
+        except Exception as error:    # pylint: disable=broad-except
+            self.screen.logs.error(f"Players : photo not kept ({error})")
+            self.screen.message([self.translate('player-photo-error')], 2500, 'menu-ko', 'middle', 'big')
+            return None
+
+    def theme_dir(self):
+        return getattr(self.screen.file_class, 'theme_dir', None)
+
+    def from_file(self, name):
+        '''
+        An image or a folder of images chosen in the explorer (USB keys, any folder of the card) :
+        an image for this player (his photos and drawings) or for all the players (the avatars of
+        the theme, the folder named after the one it comes from) ; a folder : all its images for all
+        the players. The avatar now (an image for him ; the first image added for all), None : none
+        '''
+        screen = self.screen
+        translate = self.translate
+        from include import cexplorer    # pylint: disable=import-outside-toplevel
+        chosen = cexplorer.explore(screen, translate('player-file-title'), None, kinds=cexplorer.IMAGES, pick_folder=True,
+                                   subtitle=translate('player-file-hint'))
+        if not chosen or not isinstance(chosen, str) or not os.path.exists(chosen):
+            return None
+        theme_dir = self.theme_dir()
+        theme = os.path.basename(theme_dir.rstrip(os.sep)) if theme_dir else ''
+        if os.path.isdir(chosen):
+            files = [os.path.join(chosen, file) for file in sorted(os.listdir(chosen))
+                     if file.lower().endswith(cexplorer.IMAGES) and os.path.isfile(os.path.join(chosen, file))]
+            if not files or not theme_dir:
+                screen.message([translate('player-file-none')], 2000, 'menu-ko', 'middle', 'big')
+                return None
+            question = translate('player-file-folder').replace('{n}', str(len(files))).replace('{theme}', theme)
+            if self.pick_list(question, [('no', translate('player-image-keep-out'), None),
+                                         ('yes', translate('player-file-add-all'), files[0])], 'yes') != 'yes':
+                return None
+            screen.message([translate('player-file-copying')], 300, None, 'middle', 'big')
+            written = cavatars.import_to_theme(files, theme_dir, os.path.basename(chosen.rstrip(os.sep)))
+            screen.message([translate('player-file-added').replace('{n}', str(len(written)))], 1500, 'menu-ok', 'middle', 'big')
+            return written[0] if written else None
+        # One image : for him or for all
+        choices = [('player', translate('player-file-for-player').replace('{name}', name), chosen)]
+        if theme_dir:
+            choices.append(('theme', translate('player-file-for-all').replace('{theme}', theme), chosen))
+        where = self.pick_list(translate('player-file-where'), choices, 'player')
+        if where == 'player':
+            try:
+                from PIL import Image    # pylint: disable=import-outside-toplevel
+                with Image.open(chosen) as picture:
+                    picture.load()
+                    return cavatars.save_own(name, picture)
+            except Exception as error:    # pylint: disable=broad-except
+                screen.logs.error(f"Players : image {chosen} not kept ({error})")
+                screen.message([translate('player-photo-error')], 2500, 'menu-ko', 'middle', 'big')
+                return None
+        if where == 'theme':
+            written = cavatars.import_to_theme([chosen], theme_dir, os.path.basename(os.path.dirname(chosen)))
+            return written[0] if written else None
+        return None
+
+    def phone(self, name):
+        '''
+        The QR code of the page Joueurs of this player (the server of the gallery, include/cplayersweb.py) :
+        a phone on the same network sends a photo, a drawing or chooses an avatar. Closed by the
+        player, or as soon as the image came. Its file, None : nothing came
+        '''
+        screen = self.screen
+        translate = self.translate
+        import urllib.parse    # pylint: disable=import-outside-toplevel
+        import qrcode    # pylint: disable=import-outside-toplevel
+        from include import cgallery    # pylint: disable=import-outside-toplevel
+        if not cgallery.ensure_current(screen.logs):
+            screen.message([translate('player-phone-no-server')], 2500, 'menu-ko', 'middle', 'big')
+            return None
+        stored = str(screen.config.config.get('Gallery', {}).get('password', '')).strip()
+        url = f"http://{cgallery.local_ip()}:{cgallery.PORT}/joueurs/{urllib.parse.quote(name, safe='')}"
+        if stored:
+            url += f"?k={cgallery.token(stored)}"
+        picture = qrcode.make(url)
+        picture = (picture.get_image() if hasattr(picture, 'get_image') else picture).convert('RGB')
+        side = int(screen.res['y'] * 0.5)
+        code = pygame.transform.scale(pygame.image.fromstring(picture.tobytes(), picture.size, 'RGB'), (side, side))
+        before = self.avatars.chosen_of(name)
+        while True:
+            screen.display_background()
+            screen.menu_header(translate('player-phone-title'), name)
+            top = int(2.8 * screen.res_y_16)
+            screen.blit(code, ((screen.res['x'] - side) // 2, top))
+            line = int(0.7 * screen.res_y_16)
+            text = pygame.Rect(screen.res_x_16, top + side + screen.res_y_16 // 3, 14 * screen.res_x_16, line)
+            screen.blit_text2(translate('player-phone-scan'), text, color=screen.colorset['menu-text-white'])
+            screen.blit_text2(url.split('?')[0], text.move(0, line), color=screen.colorset['menu-text-white'])
+            zones = {OK: pygame.Rect(screen.display_button(True, 'player-phone-done', special='return'))}
+            screen.update_screen()
+            key = self.wait_key(['arrows'], ['escape', 'enter', 'space', 'single-click', 'PLAYERBUTTON', 'BACKUPBUTTON',
+                                             'GAMEBUTTON'], context='editing')
+            if key is False:
+                now = self.avatars.chosen_of(name)
+                if now != before:
+                    # Came from the phone : shown at once in the editor
+                    screen.message([translate('player-phone-received')], 1200, 'menu-ok', 'middle', 'big')
+                    return now
+                continue
+            if screen.is_clicked(zones, key) or key in ENTER_KEYS + ESCAPE_KEYS:
+                now = self.avatars.chosen_of(name)
+                return now if now != before else None
 
     def pick_level(self, level):
         '''
@@ -527,13 +763,21 @@ class PlayersScreen:
 
         while True:
             robot = level is not None
-            groups = cavatars.categories(robot)
+            groups = [(category, [f"{category}/{file}" for file in files]) for category, files in cavatars.categories(robot)]
+            if not robot:
+                # His photos and drawings first (the webcam, a phone)
+                own = list(dict.fromkeys(cavatars.own_images(old) + cavatars.own_images(name)))
+                # The avatars of the theme first among the avatars (for all its players)
+                for category, files in reversed(cavatars.theme_categories(self.theme_dir())):
+                    groups.insert(0, (f"theme:{category}", files))
+                if own:
+                    groups.insert(0, ('own', own))
             # The list of the avatars : (header or row of relatives), their flat order
             rows, flat = [], []
             for category, files in groups:
                 rows.append(('header', category))
                 for start in range(0, len(files), PICK_COLUMNS):
-                    row = [f"{category}/{file}" for file in files[start:start + PICK_COLUMNS]]
+                    row = files[start:start + PICK_COLUMNS]
                     rows.append(('row', row))
                     flat.extend(row)
             screen.display_background()
@@ -543,7 +787,13 @@ class PlayersScreen:
             preview = pygame.Rect(int(0.7 * screen.res_x_16), int(3 * screen.res_y_16), int(3.6 * screen.res_x_16),
                                   int(3.6 * screen.res_x_16 * TILE_RATIO))
             shown = cavatars.robot_name(name, level)
-            file = cavatars.path(avatar) if avatar else self.avatars.default_of(shown)
+            # The image under the cursor shown on the tile while it is on the list (chosen with
+            # Enter or a click : the tile shows the one chosen again once the cursor left the list)
+            hovered = selected - TRASH if selected >= TRASH else selected - AVATAR
+            if selected >= AVATAR and 0 <= hovered < len(flat):
+                file = cavatars.path(flat[hovered])
+            else:
+                file = cavatars.path(avatar) if avatar else self.avatars.default_of(shown)
             self.draw_tile(preview, False, name, file, colour, index,
                            translate(cavatars.ROBOT_LEVELS[level][1]) if robot else None)
             # The fields : name, colour, level of a robot
@@ -554,12 +804,26 @@ class PlayersScreen:
             fields = [(NAME, 'player-field-name', name), (COLOUR, 'player-field-colour', None)]
             if robot:
                 fields.append((KIND, 'player-field-level', translate(cavatars.ROBOT_LEVELS[level][1])))
+            else:
+                # A photo : the webcam of the borne (when there is one), a phone
+                fields.append((PHOTO_CAM, 'player-field-photo', translate('player-photo-webcam')))
+                fields.append((PHOTO_PHONE, None, translate('player-photo-phone')))
+                fields.append((PHOTO_FILE, None, translate('player-photo-file')))
             last_field = fields[-1][0]
-            for row, (ident, label, value) in enumerate(fields):
+            row = -1
+            for ident, label, value in fields:
+                if ident not in (PHOTO_PHONE, PHOTO_FILE):
+                    row += 1
                 top = int((2.9 + row * 0.95) * screen.res_y_16)
-                screen.blit_text2(translate(label), pygame.Rect(left, top, label_width, height),
-                                  color=screen.colorset['menu-text-white'], align='Left')
+                if label:
+                    screen.blit_text2(translate(label), pygame.Rect(left, top, label_width, height),
+                                      color=screen.colorset['menu-text-white'], align='Left')
                 box = pygame.Rect(left + label_width, top, width - label_width, height)
+                if ident in (PHOTO_CAM, PHOTO_PHONE, PHOTO_FILE):
+                    # The three side by side
+                    third = (box.width - 24) // 3
+                    place = (PHOTO_CAM, PHOTO_PHONE, PHOTO_FILE).index(ident)
+                    box = pygame.Rect(box.x + place * (third + 12), top, third, height)
                 active = selected == ident
                 screen.new_blit_rect2(box, screen.colorset['menu-selected'] if active else screen.colorset['menu-buttons'], corners='All')
                 if active:
@@ -582,7 +846,7 @@ class PlayersScreen:
                 zones[ident] = box
             # A band : what Auto gives (the colour of the place in the order of the game ; in teams,
             # the one of the team : not known here, the game and its options chosen after)
-            band_top = 2.9 + len(fields) * 0.95
+            band_top = 2.9 + (row + 1) * 0.95
             band = pygame.Rect(left, int(band_top * screen.res_y_16), width, int(0.7 * screen.res_y_16))
             screen.new_blit_rect2(band, screen.colorset['menu-alternate'], corners='All')
             screen.blit_text2(translate('player-colour-auto-hint'), band.inflate(-24, -6), color=screen.colorset['menu-text'],
@@ -614,7 +878,8 @@ class PlayersScreen:
                         (kind == 'header' and number + 1 < len(rows) and y + header + cell > area.bottom):
                     break
                 if kind == 'header':
-                    screen.blit_text2(translate(f"avatars-{row}"), pygame.Rect(area.x, y, area.width, header),
+                    title = row[len('theme:'):] if row.startswith('theme:') else translate(f"avatars-{row}")
+                    screen.blit_text2(title, pygame.Rect(area.x, y, area.width, header),
                                       color=screen.colorset['menu-text-white'], align='Left')
                     pygame.draw.line(screen.screen, screen.colorset['menu-border'], (area.x, y + header - 3),
                                      (area.right, y + header - 3), 2)
@@ -631,6 +896,10 @@ class PlayersScreen:
                     if selected == ident:
                         pygame.draw.circle(screen.screen, screen.colorset['menu-border'], rect.center, cell // 2, 5)
                     zones[ident] = rect
+                    if cavatars.is_own(relative):
+                        # His photos and drawings : the button to delete them, bottom right
+                        trash = self.trash_button(rect, selected == TRASH + flat.index(relative))
+                        zones[TRASH + flat.index(relative)] = trash
                 y += cell + gap
             screen.screen.set_clip(clip)
             # The buttons
@@ -640,35 +909,54 @@ class PlayersScreen:
             zones[OK] = pygame.Rect(screen.display_button(selected == OK, 'player-validate', special='return'))
             screen.update_screen()
 
-            key = screen.rpi.listen_inputs(['alpha', 'num', 'fx', 'math', 'arrows'],
-                                           ['escape', 'enter', 'backspace', 'tab', 'TOGGLEFULLSCREEN', 'single-click'])
-            clicked = screen.is_clicked(zones, key)
+            key = self.wait_key(['alpha', 'num', 'fx', 'math', 'arrows'],
+                                ['escape', 'enter', 'backspace', 'tab', 'TOGGLEFULLSCREEN', 'single-click'])
+            # The button to delete an image is on it : the click on the button first
+            clicked = screen.is_clicked({ident: rect for ident, rect in zones.items() if ident >= TRASH}, key) \
+                or screen.is_clicked(zones, key)
+            if key is False:
+                # A phone sent an image (the page Joueurs) : his avatar now
+                avatar = self.avatars.chosen_of(old) if robot else (self.avatars.chosen_of(name) or self.avatars.chosen_of(old))
+                continue
             if clicked:
                 selected = clicked
                 key = 'enter'
             elif key in LEFT_KEYS + RIGHT_KEYS:
                 # Right and left : everything in reading order (fields, avatars, buttons), round : a
                 # knob goes through it all (the colour and the player chosen with Enter)
-                order = [ident for ident, _label, _value in fields] + [AVATAR + number for number in range(len(flat))] \
+                # (each photo or drawing followed by its button to delete it)
+                order = [ident for ident, _label, _value in fields] \
+                    + [box for number in range(len(flat)) for box in (AVATAR + number, TRASH + number) if box in zones or box < TRASH] \
                     + [ident for ident in (CANCEL, TAKE_OUT, OK) if ident in zones]
                 if selected in order:
                     selected = order[(order.index(selected) + (1 if key in RIGHT_KEYS else -1)) % len(order)]
                 continue
             elif selected >= AVATAR and key in UP_KEYS + DOWN_KEYS:
-                # In the list : up and down by a row ; out of it at its ends
-                position = selected - AVATAR + (PICK_COLUMNS if key in DOWN_KEYS else -PICK_COLUMNS)
-                if position < 0:
-                    selected = last_field
-                elif position >= len(flat):
+                # In the list : up and down by a row as drawn (each folder starts its own rows ; from
+                # the button of an image : as from it), the column kept as far as the row goes ; out
+                # of it at its ends
+                lines = [[flat.index(item) for item in row] for kind, row in rows if kind == 'row']
+                item = selected - TRASH if selected >= TRASH else selected - AVATAR
+                line = next(number for number, items in enumerate(lines) if item in items)
+                column = lines[line].index(item)
+                line += 1 if key in DOWN_KEYS else -1
+                if line < 0:
+                    # (the line Photo : the button above the column)
+                    selected = (PHOTO_CAM, PHOTO_PHONE, PHOTO_FILE)[min(2, column * 3 // PICK_COLUMNS)] \
+                        if last_field == PHOTO_FILE else last_field
+                elif line >= len(lines):
                     selected = OK
                 else:
-                    selected = AVATAR + position
+                    selected = AVATAR + lines[line][min(column, len(lines[line]) - 1)]
                 continue
-            elif key in DOWN_KEYS and selected == last_field:
-                selected = AVATAR + (flat.index(avatar) if avatar in flat else 0)
+            elif key in DOWN_KEYS and selected in (last_field, PHOTO_CAM, PHOTO_PHONE) and flat:
+                # Into the list : its first row (his photos and drawings first), under the button
+                place = (PHOTO_CAM, PHOTO_PHONE, PHOTO_FILE).index(selected) if selected in (PHOTO_CAM, PHOTO_PHONE, PHOTO_FILE) else 0
+                selected = AVATAR + min(place * PICK_COLUMNS // 3, len(rows[1][1]) - 1)
                 continue
-            elif key in UP_KEYS and selected in (CANCEL, TAKE_OUT, OK):
-                selected = AVATAR + (flat.index(avatar) if avatar in flat else max(0, len(flat) - 1))
+            elif key in UP_KEYS and selected in (CANCEL, TAKE_OUT, OK) and flat:
+                # Into the list : its last row
+                selected = AVATAR + [flat.index(item) for kind, row in rows if kind == 'row' for item in row][-len(rows[-1][1])]
                 continue
             elif key in UP_KEYS + DOWN_KEYS:
                 # The fields and the buttons (Enter on an avatar is not a move : it chose it)
@@ -691,10 +979,45 @@ class PlayersScreen:
                 chosen = self.colour_list(None, index, {})
                 if chosen is not False:
                     colour = chosen
+            elif key in ENTER_KEYS and selected == PHOTO_CAM and not robot:
+                taken = self.selfie(name)
+                if taken:
+                    avatar = taken
+            elif key in ENTER_KEYS and selected == PHOTO_FILE and not robot:
+                added = self.from_file(name)
+                if added:
+                    avatar = added
+                    selected = AVATAR
+            elif key in ENTER_KEYS and selected == PHOTO_PHONE and not robot:
+                sent = self.phone(name)
+                if sent:
+                    avatar = sent
             elif key in ENTER_KEYS and selected == KIND and robot:
                 chosen = self.pick_level(level)
                 if chosen is not None:
                     level = chosen
+            elif key in ENTER_KEYS and selected >= TRASH and selected - TRASH < len(flat):
+                # One of his photos or drawings deleted, once confirmed
+                number = selected - TRASH
+                file = flat[number]
+                answer = self.pick_list(translate('player-image-delete'),
+                                        [('no', translate('player-image-keep'), None),
+                                         ('yes', translate('player-image-delete-yes'), file)], 'no')
+                if answer == 'yes':
+                    was_chosen = file in (self.avatars.chosen_of(old), self.avatars.chosen_of(name))
+                    cavatars.delete_own(file)
+                    # The cursor and the tile on the closest image : among his photos and drawings
+                    # (first in the list) the next one (now at this place), the previous one if it
+                    # was the last ; none left : the first avatar of the list (not the one drawn
+                    # from his name, far in it)
+                    remaining = [other for other in flat if other != file]
+                    others = [other for other in remaining if cavatars.is_own(other)]
+                    following = others[min(number, len(others) - 1)] if others else (remaining[0] if remaining else None)
+                    selected = AVATAR + remaining.index(following) if following else PHOTO_PHONE
+                    if following:
+                        avatar = following
+                        if was_chosen:
+                            self.avatars.choose(old, following)
             elif key in ENTER_KEYS and selected >= AVATAR and selected - AVATAR < len(flat):
                 avatar = flat[selected - AVATAR]
 
@@ -702,6 +1025,22 @@ class PlayersScreen:
         if colour is None:
             return 'Auto'
         return next((key for key, value in self.colors if tuple(value) == tuple(colour)), 'Auto')
+
+    def trash_button(self, rect, selected):
+        '''
+        The button to delete a photo or a drawing, on the bottom right of it : its rect
+        '''
+        side = max(20, int(rect.width * 0.3))
+        button = pygame.Rect(rect.right - side, rect.bottom - side, side, side)
+        if selected:
+            pygame.draw.rect(self.screen.screen, self.screen.colorset['menu-border'], button.inflate(10, 10), 3,
+                             border_radius=side // 4)
+        icon = self.image(TRASH_ICON, side) if os.path.isfile(TRASH_ICON) else None
+        if icon is not None:
+            self.screen.blit(icon, button.topleft)
+        else:
+            pygame.draw.rect(self.screen.screen, (200, 30, 30), button, border_radius=side // 4)
+        return button
 
     def take_out_button(self, selected):
         '''
