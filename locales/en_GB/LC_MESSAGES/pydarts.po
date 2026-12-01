@@ -7871,3 +7871,76 @@ msgstr "The update enlarged the video memory of the Raspberry Pi: the webcam wil
 
 msgid "reboot-cma-later"
 msgstr "Taken into account at the next start of the cabinet"
+
+msgid "players-add-player"
+msgstr "Add a player"
+
+msgid "players-add-robot"
+msgstr "Add a robot"
+
+
+
+
+
+msgid "player-action-remove"
+msgstr "Take out of the game"
+
+msgid "robot-level-1"
+msgstr "Noob robot"
+
+msgid "robot-level-2"
+msgstr "Beginner robot"
+
+msgid "robot-level-3"
+msgstr "Intermediate robot"
+
+msgid "robot-level-4"
+msgstr "Pro robot"
+
+msgid "robot-level-5"
+msgstr "Expert robot"
+
+
+msgid "robot-name"
+msgstr "Robot"
+
+
+
+msgid "avatars-humains"
+msgstr "Players"
+
+msgid "avatars-animaux"
+msgstr "Animals"
+
+
+
+msgid "avatars-vehicules"
+msgstr "Vehicles"
+
+msgid "players-tiles-subtitle"
+msgstr "Choose a tile to change the player, + to add, the red cross to take out"
+
+msgid "player-edit-title"
+msgstr "Change the player"
+
+msgid "player-field-name"
+msgstr "Name"
+
+msgid "player-field-colour"
+msgstr "Colour"
+
+
+msgid "player-validate"
+msgstr "Confirm"
+
+msgid "avatars-fun_generiques"
+msgstr "Fun"
+
+msgid "avatars-robots_espace"
+msgstr "Robots"
+
+msgid "player-field-level"
+msgstr "Level"
+
+msgid "player-colour-auto-hint"
+msgstr "Auto colour: the one of the player's place in the order of play (in teams: the one of the team)"

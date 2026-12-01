@@ -7330,3 +7330,76 @@ msgstr "La mise à jour a agrandi la mémoire vidéo du Raspberry Pi : la webcam
 
 msgid "reboot-cma-later"
 msgstr "Pris en compte au prochain démarrage de la borne"
+
+msgid "players-add-player"
+msgstr "Ajouter un joueur"
+
+msgid "players-add-robot"
+msgstr "Ajouter un robot"
+
+
+
+
+
+msgid "player-action-remove"
+msgstr "Retirer de la partie"
+
+msgid "robot-level-1"
+msgstr "Robot Noob"
+
+msgid "robot-level-2"
+msgstr "Robot Débutant"
+
+msgid "robot-level-3"
+msgstr "Robot Intermédiaire"
+
+msgid "robot-level-4"
+msgstr "Robot Pro"
+
+msgid "robot-level-5"
+msgstr "Robot Expert"
+
+
+msgid "robot-name"
+msgstr "Robot"
+
+
+
+msgid "avatars-humains"
+msgstr "Joueurs"
+
+msgid "avatars-animaux"
+msgstr "Animaux"
+
+
+
+msgid "avatars-vehicules"
+msgstr "Véhicules"
+
+msgid "players-tiles-subtitle"
+msgstr "Choisissez une tuile pour modifier le joueur, + pour ajouter, la croix rouge pour retirer"
+
+msgid "player-edit-title"
+msgstr "Modifier le joueur"
+
+msgid "player-field-name"
+msgstr "Nom"
+
+msgid "player-field-colour"
+msgstr "Couleur"
+
+
+msgid "player-validate"
+msgstr "Valider"
+
+msgid "avatars-fun_generiques"
+msgstr "Fun"
+
+msgid "avatars-robots_espace"
+msgstr "Robots"
+
+msgid "player-field-level"
+msgstr "Niveau"
+
+msgid "player-colour-auto-hint"
+msgstr "Couleur Auto : celle de sa place dans l'ordre de jeu (en équipes : celle de son équipe)"

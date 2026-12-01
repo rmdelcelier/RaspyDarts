@@ -7601,3 +7601,76 @@ msgstr "Das Update hat den Videospeicher des Raspberry Pi vergrößert: Die Webc
 
 msgid "reboot-cma-later"
 msgstr "Wird beim nächsten Start des Automaten übernommen"
+
+msgid "players-add-player"
+msgstr "Spieler hinzufügen"
+
+msgid "players-add-robot"
+msgstr "Roboter hinzufügen"
+
+
+
+
+
+msgid "player-action-remove"
+msgstr "Aus dem Spiel nehmen"
+
+msgid "robot-level-1"
+msgstr "Roboter Noob"
+
+msgid "robot-level-2"
+msgstr "Roboter Anfänger"
+
+msgid "robot-level-3"
+msgstr "Roboter Fortgeschritten"
+
+msgid "robot-level-4"
+msgstr "Roboter Profi"
+
+msgid "robot-level-5"
+msgstr "Roboter Experte"
+
+
+msgid "robot-name"
+msgstr "Roboter"
+
+
+
+msgid "avatars-humains"
+msgstr "Spieler"
+
+msgid "avatars-animaux"
+msgstr "Tiere"
+
+
+
+msgid "avatars-vehicules"
+msgstr "Fahrzeuge"
+
+msgid "players-tiles-subtitle"
+msgstr "Wähle eine Kachel, um den Spieler zu ändern, + zum Hinzufügen, das rote Kreuz zum Entfernen"
+
+msgid "player-edit-title"
+msgstr "Spieler ändern"
+
+msgid "player-field-name"
+msgstr "Name"
+
+msgid "player-field-colour"
+msgstr "Farbe"
+
+
+msgid "player-validate"
+msgstr "Bestätigen"
+
+msgid "avatars-fun_generiques"
+msgstr "Spaß"
+
+msgid "avatars-robots_espace"
+msgstr "Roboter"
+
+msgid "player-field-level"
+msgstr "Stufe"
+
+msgid "player-colour-auto-hint"
+msgstr "Farbe Auto: die seines Platzes in der Spielreihenfolge (im Team: die seines Teams)"

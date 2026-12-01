@@ -2574,11 +2574,27 @@ class Screen(pygame.Surface):
         return list(cells[(position + (1 if key in RIGHT_KEYS else -1)) % len(cells)])
 
     @with_look('players')
-    def players_menu(self, favorites, context='game', bank=None, sets=None, competition_mode=False, colors_available = None, players_color = None):
+    def players_menu(self, favorites, context='game', bank=None, sets=None, competition_mode=False, colors_available=None, players_color=None):
         '''
-        Player Names menu
+        Nom des joueurs : the players as tiles with their avatars (include/cplayersscreen.py). The list
+        of before (players_menu_classic) if it fails
+        '''
+        try:
+            from include.cplayersscreen import PlayersScreen    # pylint: disable=import-outside-toplevel
+            return PlayersScreen(self).run(favorites, context, bank, sets, competition_mode, colors_available, players_color)
+        except Exception as error:    # pylint: disable=broad-except
+            self.logs.error(f"Players as tiles unavailable : {error}")
+            import traceback    # pylint: disable=import-outside-toplevel
+            self.logs.error(traceback.format_exc())
+            return self.players_menu_classic(favorites, context, bank, sets, competition_mode, colors_available, players_color)
+
+    def players_menu_classic(self, favorites, context='game', bank=None, sets=None, competition_mode=False, colors_available = None, players_color = None):
+        '''
+        Player Names menu (the list of before : see players_menu)
         '''
         players = []
+        # The orders given by Mélanger (include/cplayersscreen.py, shake)
+        shaken = []
         player_color = []
         nb_players = 0
 
@@ -2802,7 +2818,9 @@ class Screen(pygame.Surface):
             if key_pressed in TAB_KEYS or (key_pressed in ENTER_KEYS and selected == nb_elements + 2 and btn_random):
                 # Randomize players
                 self.play_sound('shakeitbaby')
-                random.shuffle(players)
+                # Never the same order again (two players : they change places at each press)
+                from include.cplayersscreen import shake
+                shake(players, shaken)
 
             elif key_pressed in EXTRA_KEYS and selected <= nb_elements:
                 # Set player as computer

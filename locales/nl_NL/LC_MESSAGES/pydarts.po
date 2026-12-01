@@ -7653,3 +7653,76 @@ msgstr "De update heeft het videogeheugen van de Raspberry Pi vergroot: de webca
 
 msgid "reboot-cma-later"
 msgstr "Wordt toegepast bij de volgende start van de kast"
+
+msgid "players-add-player"
+msgstr "Speler toevoegen"
+
+msgid "players-add-robot"
+msgstr "Robot toevoegen"
+
+
+
+
+
+msgid "player-action-remove"
+msgstr "Uit het spel halen"
+
+msgid "robot-level-1"
+msgstr "Robot Noob"
+
+msgid "robot-level-2"
+msgstr "Robot Beginner"
+
+msgid "robot-level-3"
+msgstr "Robot Gevorderd"
+
+msgid "robot-level-4"
+msgstr "Robot Pro"
+
+msgid "robot-level-5"
+msgstr "Robot Expert"
+
+
+msgid "robot-name"
+msgstr "Robot"
+
+
+
+msgid "avatars-humains"
+msgstr "Spelers"
+
+msgid "avatars-animaux"
+msgstr "Dieren"
+
+
+
+msgid "avatars-vehicules"
+msgstr "Voertuigen"
+
+msgid "players-tiles-subtitle"
+msgstr "Kies een tegel om de speler te wijzigen, + om toe te voegen, het rode kruis om te verwijderen"
+
+msgid "player-edit-title"
+msgstr "Speler wijzigen"
+
+msgid "player-field-name"
+msgstr "Naam"
+
+msgid "player-field-colour"
+msgstr "Kleur"
+
+
+msgid "player-validate"
+msgstr "Bevestigen"
+
+msgid "avatars-fun_generiques"
+msgstr "Fun"
+
+msgid "avatars-robots_espace"
+msgstr "Robots"
+
+msgid "player-field-level"
+msgstr "Niveau"
+
+msgid "player-colour-auto-hint"
+msgstr "Kleur Auto: die van zijn plaats in de speelvolgorde (in teams: die van zijn team)"
