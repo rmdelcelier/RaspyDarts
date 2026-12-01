@@ -592,6 +592,27 @@ const MENUS_DATA = {
     "button-radius": "max",
     "border-size": 3,
     "padding": 2,
+    "tile-bg": null,
+    "tile-selected": null,
+    "tile-text": null,
+    "tile-text-selected": null,
+    "tile-border": null,
+    "tile-radius": null,
+    "tile-border-size": 12,
+    "tile-avatar": 74,
+    "tile-name": "Bottom",
+    "tile-name-size": 20,
+    "tile-name-width": 100,
+    "tile-name-x": 0,
+    "tile-name-y": 0,
+    "tile-remove": "TopRight",
+    "tile-remove-x": 0,
+    "tile-remove-y": 0,
+    "tile-remove-size": 20,
+    "tile-round-x": 0,
+    "tile-round-y": 0,
+    "tile-ring": null,
+    "tile-ring-size": 6,
     "color-black": [
      0,
      0,
@@ -1079,6 +1100,27 @@ const MENUS_DATA = {
     "button-radius": "max",
     "border-size": 0,
     "padding": 2,
+    "tile-bg": null,
+    "tile-selected": null,
+    "tile-text": null,
+    "tile-text-selected": null,
+    "tile-border": null,
+    "tile-radius": null,
+    "tile-border-size": 12,
+    "tile-avatar": 74,
+    "tile-name": "Bottom",
+    "tile-name-size": 20,
+    "tile-name-width": 100,
+    "tile-name-x": 0,
+    "tile-name-y": 0,
+    "tile-remove": "TopRight",
+    "tile-remove-x": 0,
+    "tile-remove-y": 0,
+    "tile-remove-size": 20,
+    "tile-round-x": 0,
+    "tile-round-y": 0,
+    "tile-ring": null,
+    "tile-ring-size": 6,
     "color-black": [
      0,
      0,
@@ -2395,7 +2437,7 @@ const MENUS_DATA = {
    "online-write": "Écrire",
    "parameters": "Paramètres",
    "players-bank": "Banque de prénoms",
-   "players-names": "Nom des joueurs",
+   "players-names": "Choix des joueurs",
    "players-names-subtitle": "Appuyez sur + pour ajouter, - pour supprimer, / pour joueur ordinateur, * pour la couleur du joueur, <Tab> pour mélanger",
    "raspy2dmd": "Afficheur DMD (Raspy2DMD)",
    "realy-stop": "Voulez-vous vraiment quitter ?",
@@ -2477,6 +2519,7 @@ const MENUS_DATA = {
    "theme-plate-players": "Couleurs des joueurs",
    "theme-plate-settings": "Listes de réglages et messages d'état",
    "theme-plate-shortcuts": "Raccourcis et alignement des textes",
+   "theme-plate-tiles": "Tuiles des joueurs",
    "theme-position-bottom": "Marge en bas",
    "theme-position-left": "Marge à gauche",
    "theme-position-right": "Marge à droite",
@@ -2488,6 +2531,17 @@ const MENUS_DATA = {
    "theme-save-question": "Enregistrer le thème ?",
    "theme-shortcut-keys": "Touches F1, F2…",
    "theme-shortcut-none": "Aucun raccourci",
+   "theme-tile-auto": "Auto",
+   "theme-tile-name-bottom": "Sous l'avatar",
+   "theme-tile-name-hidden": "Masqué",
+   "theme-tile-name-top": "Au-dessus de l'avatar",
+   "theme-tile-remove-bottom-left": "En bas à gauche",
+   "theme-tile-remove-bottom-right": "En bas à droite",
+   "theme-tile-remove-free": "Position libre",
+   "theme-tile-remove-top-left": "En haut à gauche",
+   "theme-tile-remove-top-right": "En haut à droite",
+   "theme-tile-round": "Rond parfait",
+   "theme-tile-round-place": "Position du rond",
    "theme-transparent": "Transparente",
    "theme-valign-bottom": "En bas",
    "theme-valign-top": "En haut",
@@ -2643,7 +2697,7 @@ const MENUS_DATA = {
    "online-write": "Write",
    "parameters": "Settings",
    "players-bank": "Name bank",
-   "players-names": "Players names",
+   "players-names": "Choice of players",
    "players-names-subtitle": "Press + to add, - to remove, / for computer player, * for player color, <Tab> to shuffle",
    "raspy2dmd": "DMD Display (Raspy2DMD)",
    "realy-stop": "Do you really want to quit?",
@@ -2725,6 +2779,7 @@ const MENUS_DATA = {
    "theme-plate-players": "Colours of the players",
    "theme-plate-settings": "Lists of settings and state messages",
    "theme-plate-shortcuts": "Shortcuts and alignment of the texts",
+   "theme-plate-tiles": "Player tiles",
    "theme-position-bottom": "Bottom margin",
    "theme-position-left": "Left margin",
    "theme-position-right": "Right margin",
@@ -2736,6 +2791,17 @@ const MENUS_DATA = {
    "theme-save-question": "Save the theme?",
    "theme-shortcut-keys": "Keys F1, F2…",
    "theme-shortcut-none": "No shortcut",
+   "theme-tile-auto": "Auto",
+   "theme-tile-name-bottom": "Under the avatar",
+   "theme-tile-name-hidden": "Hidden",
+   "theme-tile-name-top": "Above the avatar",
+   "theme-tile-remove-bottom-left": "Bottom left",
+   "theme-tile-remove-bottom-right": "Bottom right",
+   "theme-tile-remove-free": "Free position",
+   "theme-tile-remove-top-left": "Top left",
+   "theme-tile-remove-top-right": "Top right",
+   "theme-tile-round": "Perfect circle",
+   "theme-tile-round-place": "Place of the circle",
    "theme-transparent": "Transparent",
    "theme-valign-bottom": "Bottom",
    "theme-valign-top": "Top",
@@ -2891,7 +2957,7 @@ const MENUS_DATA = {
    "online-write": "Schreiben",
    "parameters": "Parameter",
    "players-bank": "Namenbank",
-   "players-names": "Spielernamen",
+   "players-names": "Spielerauswahl",
    "players-names-subtitle": "Drücken Sie + zum Hinzufügen, - zum Entfernen, / für KI-Spieler, * für Spielerfarbe, <Tab> zum Mischen",
    "raspy2dmd": "DMD-Bildschirm (Raspy2DMD)",
    "realy-stop": "Möchten Sie wirklich beenden?",
@@ -2973,6 +3039,7 @@ const MENUS_DATA = {
    "theme-plate-players": "Spielerfarben",
    "theme-plate-settings": "Einstellungslisten und Statusmeldungen",
    "theme-plate-shortcuts": "Tastenkürzel und Textausrichtung",
+   "theme-plate-tiles": "Spielerkacheln",
    "theme-position-bottom": "Rand unten",
    "theme-position-left": "Rand links",
    "theme-position-right": "Rand rechts",
@@ -2984,6 +3051,17 @@ const MENUS_DATA = {
    "theme-save-question": "Thema speichern?",
    "theme-shortcut-keys": "Tasten F1, F2…",
    "theme-shortcut-none": "Kein Kürzel",
+   "theme-tile-auto": "Auto",
+   "theme-tile-name-bottom": "Unter dem Avatar",
+   "theme-tile-name-hidden": "Ausgeblendet",
+   "theme-tile-name-top": "Über dem Avatar",
+   "theme-tile-remove-bottom-left": "Unten links",
+   "theme-tile-remove-bottom-right": "Unten rechts",
+   "theme-tile-remove-free": "Freie Position",
+   "theme-tile-remove-top-left": "Oben links",
+   "theme-tile-remove-top-right": "Oben rechts",
+   "theme-tile-round": "Perfekter Kreis",
+   "theme-tile-round-place": "Position des Kreises",
    "theme-transparent": "Transparent",
    "theme-valign-bottom": "Unten",
    "theme-valign-top": "Oben",
@@ -3139,7 +3217,7 @@ const MENUS_DATA = {
    "online-write": "Escribir",
    "parameters": "Parámetros",
    "players-bank": "Banco de nombres",
-   "players-names": "Nombres de los jugadores",
+   "players-names": "Elección de jugadores",
    "players-names-subtitle": "Pulse + para añadir, - para eliminar, / para jugador IA, * para el color del jugador, <Tab> para mezclar",
    "raspy2dmd": "Pantalla DMD (Raspy2DMD)",
    "realy-stop": "¿Realmente desea salir?",
@@ -3221,6 +3299,7 @@ const MENUS_DATA = {
    "theme-plate-players": "Colores de los jugadores",
    "theme-plate-settings": "Listas de ajustes y mensajes de estado",
    "theme-plate-shortcuts": "Atajos y alineación de los textos",
+   "theme-plate-tiles": "Fichas de jugadores",
    "theme-position-bottom": "Margen inferior",
    "theme-position-left": "Margen izquierdo",
    "theme-position-right": "Margen derecho",
@@ -3232,6 +3311,17 @@ const MENUS_DATA = {
    "theme-save-question": "¿Guardar el tema?",
    "theme-shortcut-keys": "Teclas F1, F2…",
    "theme-shortcut-none": "Sin atajo",
+   "theme-tile-auto": "Auto",
+   "theme-tile-name-bottom": "Debajo del avatar",
+   "theme-tile-name-hidden": "Oculto",
+   "theme-tile-name-top": "Encima del avatar",
+   "theme-tile-remove-bottom-left": "Abajo a la izquierda",
+   "theme-tile-remove-bottom-right": "Abajo a la derecha",
+   "theme-tile-remove-free": "Posición libre",
+   "theme-tile-remove-top-left": "Arriba a la izquierda",
+   "theme-tile-remove-top-right": "Arriba a la derecha",
+   "theme-tile-round": "Círculo perfecto",
+   "theme-tile-round-place": "Posición del círculo",
    "theme-transparent": "Transparente",
    "theme-valign-bottom": "Abajo",
    "theme-valign-top": "Arriba",
@@ -3387,7 +3477,7 @@ const MENUS_DATA = {
    "online-write": "Scrivi",
    "parameters": "Parametri",
    "players-bank": "Banca dei nomi",
-   "players-names": "Nomi dei giocatori",
+   "players-names": "Scelta dei giocatori",
    "players-names-subtitle": "Premi + per aggiungere, - per rimuovere, / per IA, * per il colore del giocatore, <Tab> per mescolare",
    "raspy2dmd": "Schermo DMD (Raspy2DMD)",
    "realy-stop": "Vuoi davvero uscire?",
@@ -3469,6 +3559,7 @@ const MENUS_DATA = {
    "theme-plate-players": "Colori dei giocatori",
    "theme-plate-settings": "Elenchi di impostazioni e messaggi di stato",
    "theme-plate-shortcuts": "Scorciatoie e allineamento dei testi",
+   "theme-plate-tiles": "Tessere dei giocatori",
    "theme-position-bottom": "Margine inferiore",
    "theme-position-left": "Margine sinistro",
    "theme-position-right": "Margine destro",
@@ -3480,6 +3571,17 @@ const MENUS_DATA = {
    "theme-save-question": "Salvare il tema?",
    "theme-shortcut-keys": "Tasti F1, F2…",
    "theme-shortcut-none": "Nessuna scorciatoia",
+   "theme-tile-auto": "Auto",
+   "theme-tile-name-bottom": "Sotto l'avatar",
+   "theme-tile-name-hidden": "Nascosto",
+   "theme-tile-name-top": "Sopra l'avatar",
+   "theme-tile-remove-bottom-left": "In basso a sinistra",
+   "theme-tile-remove-bottom-right": "In basso a destra",
+   "theme-tile-remove-free": "Posizione libera",
+   "theme-tile-remove-top-left": "In alto a sinistra",
+   "theme-tile-remove-top-right": "In alto a destra",
+   "theme-tile-round": "Cerchio perfetto",
+   "theme-tile-round-place": "Posizione del cerchio",
    "theme-transparent": "Trasparente",
    "theme-valign-bottom": "In basso",
    "theme-valign-top": "In alto",
@@ -3635,7 +3737,7 @@ const MENUS_DATA = {
    "online-write": "Schrijven",
    "parameters": "Parameters",
    "players-bank": "Namenbank",
-   "players-names": "Namen spelers",
+   "players-names": "Spelerskeuze",
    "players-names-subtitle": "Druk op + om toe te voegen, - om te verwijderen, / voor computerspeler, * voor spelerkleur, <Tab> om te schudden",
    "raspy2dmd": "DMD-display (Raspy2DMD)",
    "realy-stop": "Weet u zeker dat u wilt afsluiten?",
@@ -3717,6 +3819,7 @@ const MENUS_DATA = {
    "theme-plate-players": "Kleuren van de spelers",
    "theme-plate-settings": "Instellingslijsten en statusberichten",
    "theme-plate-shortcuts": "Sneltoetsen en uitlijning van de teksten",
+   "theme-plate-tiles": "Spelertegels",
    "theme-position-bottom": "Marge onder",
    "theme-position-left": "Marge links",
    "theme-position-right": "Marge rechts",
@@ -3728,6 +3831,17 @@ const MENUS_DATA = {
    "theme-save-question": "Thema opslaan?",
    "theme-shortcut-keys": "Toetsen F1, F2…",
    "theme-shortcut-none": "Geen sneltoets",
+   "theme-tile-auto": "Auto",
+   "theme-tile-name-bottom": "Onder de avatar",
+   "theme-tile-name-hidden": "Verborgen",
+   "theme-tile-name-top": "Boven de avatar",
+   "theme-tile-remove-bottom-left": "Linksonder",
+   "theme-tile-remove-bottom-right": "Rechtsonder",
+   "theme-tile-remove-free": "Vrije positie",
+   "theme-tile-remove-top-left": "Linksboven",
+   "theme-tile-remove-top-right": "Rechtsboven",
+   "theme-tile-round": "Perfecte cirkel",
+   "theme-tile-round-place": "Positie van de cirkel",
    "theme-transparent": "Transparant",
    "theme-valign-bottom": "Onder",
    "theme-valign-top": "Boven",
@@ -6176,6 +6290,141 @@ const MENUS_DATA = {
     ]
    },
    {
+    "name": "theme-plate-tiles",
+    "tags": [
+     "tile-selected",
+     "tile-text-selected",
+     "tile-border",
+     "tile-bg",
+     "tile-text",
+     "tile-remove",
+     "tile-remove-size",
+     "tile-ring",
+     "tile-radius",
+     "tile-round-position",
+     "tile-border-size",
+     "tile-avatar",
+     "tile-ring-size",
+     "tile-name",
+     "tile-name-size",
+     "tile-name-width"
+    ],
+    "points": [
+     [
+      "tile-selected",
+      0.1,
+      0.68
+     ],
+     [
+      "tile-text-selected",
+      0.19,
+      0.62
+     ],
+     [
+      "tile-border",
+      0.065,
+      0.45
+     ],
+     [
+      "tile-bg",
+      0.42,
+      0.69
+     ],
+     [
+      "tile-text",
+      0.5,
+      0.62
+     ],
+     [
+      "tile-remove",
+      0.29,
+      0.32
+     ],
+     [
+      "tile-remove-size",
+      0.28,
+      0.33
+     ],
+     [
+      "tile-ring",
+      0.08,
+      0.5
+     ],
+     [
+      "tile-radius",
+      0.925,
+      0.29
+     ],
+     [
+      "tile-round-position",
+      0.9,
+      0.3
+     ],
+     [
+      "tile-border-size",
+      0.935,
+      0.5
+     ],
+     [
+      "tile-avatar",
+      0.56,
+      0.4
+     ],
+     [
+      "tile-ring-size",
+      0.6,
+      0.45
+     ],
+     [
+      "tile-name",
+      0.81,
+      0.62
+     ],
+     [
+      "tile-name-size",
+      0.86,
+      0.6
+     ],
+     [
+      "tile-name-width",
+      0.72,
+      0.62
+     ]
+    ],
+    "drawing": [
+     {
+      "op": "fill"
+     },
+     {
+      "op": "shapedTile",
+      "x": 0.06,
+      "y": 0.27,
+      "w": 0.26,
+      "h": 0.46,
+      "label": "Rémi",
+      "kind": "chosen"
+     },
+     {
+      "op": "shapedTile",
+      "x": 0.37,
+      "y": 0.27,
+      "w": 0.26,
+      "h": 0.46,
+      "label": "Maïté",
+      "kind": "player"
+     },
+     {
+      "op": "shapedTile",
+      "x": 0.68,
+      "y": 0.27,
+      "w": 0.26,
+      "h": 0.46,
+      "label": "Ajouter un joueur",
+      "kind": "add"
+     }
+    ]
+   },
+   {
     "name": "theme-plate-shortcuts",
     "tags": [
      "main-sub-menu-shortcuts",
@@ -6347,6 +6596,7 @@ const MENUS_DATA = {
     "circle": "disque de couleur fixe color, centre (cx, cy), rayon r",
     "line": "trait de tag (ou color), de (x1, y1) a (x2, y2), epaisseur width",
     "shapedRow": "item de menu avec les formes du moment, s = referenceHeight (1080). Arrondi R : border-radius 'max' -> h / 2, sinon min(h / 2, border-radius / s) (une valeur illisible : 0). chosen : contour menu-border d'epaisseur B = 2 x border-size / s (si B > 0, arrondi R), puis l'interieur = le rectangle reduit de B + P de chaque cote (P = 2 x padding / s), plein de menu-selected, arrondi max(0, R - B - P), texte label (size 0.6) en menu-text-white dans l'interieur. Sinon : plein de menu-buttons arrondi R, texte label en menu-text-black",
+    "shapedTile": "tuile de l'ecran des joueurs (include/cplayersscreen.py tile_look et tile_layout) ; kind : chosen (tile-selected, texte tile-text-selected, joueur player1), player (tile-bg, tile-text, joueur player2), add (tile-bg, un rond et un + au lieu de l'avatar). Couleurs a Auto (None) : tile-bg = menu-buttons, tile-selected = menu-selected, tile-text = menu-text-black, tile-text-selected = menu-text-white ; Transparente (r, g, b, 0) : fond non dessine. Arrondi : tile-radius % de h (None : min(0,12 h, border-radius x h / (0,41 x 1080))). Bordure : epaisseur tile-border-size x w / 340 (+ max(2, un quart) pour chosen), couleur tile-border, sinon celle du joueur (add : menu-border). Avatar : carre de cote min(w x tile-avatar / 100, h x 0,6 x tile-avatar / 74 ; 0,8 si le nom est masque), centre en largeur, jamais hors de la tuile ; un anneau derriere (voir plus loin). Nom (hauteur 0,2 h, texte 0,6 de cette hauteur) : tile-name Bottom sous l'avatar (avatar a 0,07 h du haut, nom 0,04 h dessous), Top au-dessus (nom a 0,06 h du haut, avatar 0,03 h dessous), Hidden : pas de nom, avatar centre. Hauteur du nom : tile-name-size % de h (x 0,75 avec le niveau d'un robot), largeur tile-name-width % de w moins 2 bordures, centree sur la tuile (au-dela de 100 : le nom deborde) ; puis deplace de tile-name-x % de w et tile-name-y % de h. Couleur de texte ou de bordure Transparente : non dessinee. Bouton de retrait (kind chosen et player) : rectangle rouge (210, 30, 30) de cote 0,2 w (hauteur x 116 / 145), a 0,2 x cote du coin tile-remove (TopRight, TopLeft, BottomRight, BottomLeft), puis deplace de tile-remove-x % de w et tile-remove-y % de h, un trait blanc au milieu ; son cote : tile-remove-size % de w. tile-radius 'round' : fond et bordure en cercle parfait de diametre min(w, h), centre deplace de tile-round-x % de w et tile-round-y % de h. Anneau autour de l'avatar : disque de couleur tile-ring (None : la couleur du joueur ; Transparente : rien) de rayon cote x (0,5 + tile-ring-size / 100) ; tile-ring-size 0 : pas d'anneau",
     "shapedButton": "bouton du bas : plein de menu-buttons, arrondi button-radius 'max' -> h / 2, sinon min(h / 2, 2 x button-radius / s) (une valeur illisible : 0) ; texte label (size 0.6) en menu-text-black",
     "exampleRow": "item de menu dessine comme le theme : box menu-buttons (arrondi radius). Raccourci = valeur de <prefix>-shortcuts : '' -> 'F1', None -> pas de raccourci, sinon ce texte. Avec raccourci : a gauche un rectangle de hauteur h et de largeur shortcutRatio x h (en pixels), box menu-shortcut (arrondi radius) et le raccourci en menu-text-white (size 0.6). Le texte : le reste de l'item, moins les marges <prefix>-text-position (gauche, droite, haut, bas, en % de cette boite, chacune ramenee entre 0 et 90 ; si deux marges opposees depassent 90 a elles deux, la seconde (droite, bas) est reduite d'autant ; une valeur illisible : pas de marge) ; label en menu-text-black, size 0.55, height = la hauteur de l'item (avant les marges), align = <prefix>-text-align, valign = <prefix>-text-valign (en minuscules ; center sinon)"
    },
@@ -6367,7 +6617,8 @@ const MENUS_DATA = {
      "theme-plate-description",
      "theme-plate-messages",
      "theme-plate-shortcuts",
-     "theme-plate-borders"
+     "theme-plate-borders",
+     "theme-plate-tiles"
     ]
    ],
    [
@@ -6406,8 +6657,14 @@ const MENUS_DATA = {
    "bg-round-nb-header",
    "game-table",
    "game-alt-headers",
-   "game-inactive"
+   "game-inactive",
+   "tile-bg",
+   "tile-selected",
+   "tile-text",
+   "tile-text-selected",
+   "tile-border"
   ],
+  "transparentEverywhere": true,
   "shortcutTags": [
    "main-sub-menu-shortcuts",
    "parametrage-menu-shortcuts",
@@ -6488,7 +6745,14 @@ const MENUS_DATA = {
    "border-size",
    "padding",
    "border-radius",
-   "button-radius"
+   "button-radius",
+   "tile-radius",
+   "tile-border-size",
+   "tile-avatar",
+   "tile-name-size",
+   "tile-name-width",
+   "tile-remove-size",
+   "tile-ring-size"
   ],
   "radiusTags": [
    "border-radius",
@@ -6498,7 +6762,20 @@ const MENUS_DATA = {
    "border-size": 15,
    "padding": 15,
    "border-radius": 40,
-   "button-radius": 40
+   "button-radius": 40,
+   "tile-radius": 50,
+   "tile-border-size": 30,
+   "tile-avatar": 95,
+   "tile-name-size": 60,
+   "tile-name-width": 300,
+   "tile-name-x": 100,
+   "tile-name-y": 100,
+   "tile-remove-x": 100,
+   "tile-remove-y": 100,
+   "tile-remove-size": 60,
+   "tile-round-x": 50,
+   "tile-round-y": 50,
+   "tile-ring-size": 30
   },
   "palette": [
    [
@@ -6652,6 +6929,113 @@ const MENUS_DATA = {
     109
    ]
   ],
-  "file": "Colorset_perso.cfg"
+  "file": "Colorset_perso.cfg",
+  "tileColourTags": [
+   "tile-bg",
+   "tile-selected",
+   "tile-text",
+   "tile-text-selected",
+   "tile-border",
+   "tile-ring"
+  ],
+  "tileAuto": {
+   "tile-bg": "menu-buttons",
+   "tile-selected": "menu-selected",
+   "tile-text": "menu-text-black",
+   "tile-text-selected": "menu-text-white"
+  },
+  "tileNameTag": "tile-name",
+  "tileNameChoices": [
+   [
+    "Bottom",
+    "theme-tile-name-bottom"
+   ],
+   [
+    "Top",
+    "theme-tile-name-top"
+   ],
+   [
+    "Hidden",
+    "theme-tile-name-hidden"
+   ],
+   [
+    "Free",
+    "theme-tile-remove-free"
+   ]
+  ],
+  "shapeMinima": {
+   "tile-avatar": 30,
+   "tile-name-size": 5,
+   "tile-name-width": 30,
+   "tile-name-x": -100,
+   "tile-name-y": -100,
+   "tile-remove-x": -100,
+   "tile-remove-y": -100,
+   "tile-remove-size": 5,
+   "tile-round-x": -50,
+   "tile-round-y": -50,
+   "tile-ring-size": 0
+  },
+  "percentTags": [
+   "tile-radius",
+   "tile-avatar",
+   "tile-name-size",
+   "tile-name-width",
+   "tile-name-x",
+   "tile-name-y",
+   "tile-remove-x",
+   "tile-remove-y",
+   "tile-remove-size",
+   "tile-round-x",
+   "tile-round-y",
+   "tile-ring-size"
+  ],
+  "tileRemoveTag": "tile-remove",
+  "tileRemoveChoices": [
+   [
+    "TopRight",
+    "theme-tile-remove-top-right"
+   ],
+   [
+    "TopLeft",
+    "theme-tile-remove-top-left"
+   ],
+   [
+    "BottomRight",
+    "theme-tile-remove-bottom-right"
+   ],
+   [
+    "BottomLeft",
+    "theme-tile-remove-bottom-left"
+   ],
+   [
+    "Free",
+    "theme-tile-remove-free"
+   ]
+  ],
+  "tileRemoveOffsets": [
+   "tile-remove-x",
+   "tile-remove-y"
+  ],
+  "tileNameOffsets": [
+   "tile-name-x",
+   "tile-name-y"
+  ],
+  "tileRoundOffsets": [
+   "tile-round-x",
+   "tile-round-y"
+  ],
+  "tileRadiusTag": "tile-radius",
+  "tileRadiusChoices": [
+   [
+    "value",
+    "theme-value"
+   ],
+   [
+    "round",
+    "theme-tile-round"
+   ]
+  ],
+  "tileRoundTag": "tile-round-position"
  }
 };

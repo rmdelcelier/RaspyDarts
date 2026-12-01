@@ -346,6 +346,9 @@ class Painter:
         if '*' in value:
             name, _, factor = value.partition('*')
             base = self.color(name.strip(), None)
+            if base and len(base) > 3 and base[3] == 0:
+                # Transparente stays transparent, lighter or not
+                return base
             try:
                 return tuple(int(min(255, part * float(factor))) for part in base[:3]) if base else default
             except ValueError:
@@ -560,6 +563,9 @@ class Painter:
         # pos_x : a narrow place, margins of the theme, the text went out of its button)
         margin = rect.height * 0.08
         room = min(area.width * 0.94, area.width - 2 * margin)
+        if isinstance(color, (tuple, list)) and len(color) > 3 and color[3] == 0:
+            # A colour chosen Transparente : the text not written (the fonts do not use the alpha)
+            return
         while True:
             font = self.screen.font(path, size)
             # The fonts are shared (Screen.font) : bold for this text only

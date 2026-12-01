@@ -37,8 +37,9 @@ CONTINUE_KEYS = ['continue', 'BTN_NEXTPLAYER', 'S2']
 TAB_KEYS = ['tab', 'shake']
 TARGET_VOLUME_KEYS = ('S14', 'S8', 'S7')
 
-MAX_PLAYERS = 16
-# The boxes of the screen (numbers : the arrows sort them) : the players 1 to 16, their buttons to take
+# The most players in a game (the games and the colours of the theme : 12) ; Joueurs favoris : no limit
+MAX_PLAYERS = 12
+# The boxes of the screen (numbers : the arrows sort them) : the players 1 to 100, their buttons to take
 # them out REMOVE + n, the others
 REMOVE = 400
 ADD, ROBOT, SETS, MODE, BACK, SHAKE, FINAL = 101, 102, 201, 202, 301, 302, 303
@@ -85,6 +86,131 @@ def shake(players, recent):
             random.shuffle(new)
     players[:] = new
     recent.append(tuple(new))
+
+
+# The look of the tiles (Personnaliser le thème > Tuiles, include/cthemeeditor.py) : tags of the
+# Colorset. Colours : None = Auto (the one of the menus ; the border : the colour of the player)
+TILE_COLOURS = {'tile-bg': 'menu-buttons', 'tile-selected': 'menu-selected', 'tile-text': 'menu-text-black',
+                'tile-text-selected': 'menu-text-white', 'tile-border': None,
+                # The ring around the avatar : Auto = the colour of the player
+                'tile-ring': None}
+# Shapes : rounding (% of the height of the tile ; None : the rounding of the theme, border-radius),
+# border (pixels of a tile 340 pixels wide), avatar (% of the width of the tile), place of the name ;
+# their values when the theme gives none
+TILE_SHAPES = {'tile-radius': None, 'tile-border-size': 12, 'tile-avatar': 74, 'tile-name': 'Bottom',
+               # The name : its height (% of the tile), its width (% of the tile : beyond 100, a long name
+               # goes over the edges), moved finely (% of the width, of the height : out of the tile too)
+               'tile-name-size': 20, 'tile-name-width': 100, 'tile-name-x': 0, 'tile-name-y': 0,
+               # The button to take a player out : its corner, then moved freely (% of the width, of the height),
+               # its size (% of the width of the tile)
+               'tile-remove': 'TopRight', 'tile-remove-x': 0, 'tile-remove-y': 0, 'tile-remove-size': 20,
+               # A round tile (tile-radius 'round') : the circle moved from the middle (% of the width, height)
+               'tile-round-x': 0, 'tile-round-y': 0,
+               # The ring of the colour of the player around the avatar : its thickness (% of the avatar ; 0 : none)
+               'tile-ring-size': 6}
+TILE_NAMES = ('Bottom', 'Top', 'Hidden')
+TILE_CORNERS = ('TopRight', 'TopLeft', 'BottomRight', 'BottomLeft')
+# The width of the tile the border is given for
+TILE_REFERENCE = 340
+
+
+def colour_of(value):
+    '''
+    A colour of the Colorset : (r, g, b) or (r, g, b, 0) (Transparente) ; None : none
+    '''
+    if isinstance(value, (tuple, list)) and len(value) >= 3:
+        return tuple(int(part) for part in value[:4])
+    return None
+
+
+def tile_look(values):
+    '''
+    The look of the tiles from the tags of the Colorset (values : a dict of tags) : the colours
+    (Auto : the colour of the menus) and the shapes
+    '''
+    look = {}
+    for tag, fallback in TILE_COLOURS.items():
+        look[tag] = colour_of(values.get(tag)) or (colour_of(values.get(fallback)) if fallback else None)
+    for tag, default in TILE_SHAPES.items():
+        value = values.get(tag)
+        if tag == 'tile-name':
+            look[tag] = value if value in TILE_NAMES else default
+        elif tag == 'tile-remove':
+            look[tag] = value if value in TILE_CORNERS else default
+        elif tag == 'tile-radius' and value == 'round':
+            look[tag] = 'round'
+        elif value is None:
+            look[tag] = default
+        else:
+            try:
+                look[tag] = int(value)
+            except (TypeError, ValueError):
+                look[tag] = default
+    return look
+
+
+def tile_layout(rect, look, selected, detail=False):
+    '''
+    The places in a tile : rounding, border width, avatar (a square), name and detail (the level of a
+    robot) ; the name above or under the avatar, or none, moved finely ; the button to take the player
+    out (in its corner)
+    '''
+    # The shape drawn (frame) : the tile, or a perfect circle (round), moved as chosen
+    if look['tile-radius'] == 'round':
+        side = min(rect.width, rect.height)
+        frame = pygame.Rect(0, 0, side, side)
+        frame.center = (rect.centerx + int(rect.width * look['tile-round-x'] / 100),
+                        rect.centery + int(rect.height * look['tile-round-y'] / 100))
+        radius = side // 2
+    else:
+        frame = pygame.Rect(rect)
+        # (None : the rounding of the theme, given by the screen which draws)
+        radius = None if look['tile-radius'] is None else int(rect.height * max(0, min(50, look['tile-radius'])) / 100)
+    border = max(0, int(look['tile-border-size'] * rect.width / TILE_REFERENCE))
+    if selected and border:
+        border += max(2, border // 4)
+    name_place = look['tile-name']
+    share = max(30, min(95, look['tile-avatar'])) / 100
+    size = int(min(rect.width * share, rect.height * (0.6 if name_place != 'Hidden' else 0.8) * share / 0.74))
+    name_height = int(rect.height * max(5, min(60, look['tile-name-size'])) / 100 * (0.75 if detail else 1))
+    detail_height = int(rect.height * 0.1) if detail else 0
+    # The place of the name : as wide as the tile (inside its border), or wider (it goes over)
+    name_width = max(1, int(rect.width * max(30, min(300, look['tile-name-width'])) / 100) - 2 * border)
+    inner = pygame.Rect(rect.centerx - name_width // 2, rect.y, name_width, rect.height)
+    # The avatar never out of the tile : as large as the place left by the name allows
+    margin = int(rect.height * 0.05) + border
+    if name_place == 'Top':
+        name = pygame.Rect(inner.x, rect.y + int(rect.height * 0.06), inner.width, name_height)
+        detail_rect = pygame.Rect(inner.x, name.bottom, inner.width, detail_height)
+        avatar_top = (detail_rect.bottom if detail else name.bottom) + int(rect.height * 0.03)
+        size = max(1, min(size, rect.bottom - margin - avatar_top))
+        avatar = pygame.Rect(rect.centerx - size // 2, avatar_top, size, size)
+    elif name_place == 'Hidden':
+        size = max(1, min(size, rect.height - 2 * margin))
+        avatar = pygame.Rect(rect.centerx - size // 2, rect.centery - size // 2, size, size)
+        name = detail_rect = None
+    else:
+        top = rect.y + int(rect.height * 0.07)
+        size = max(1, min(size, rect.bottom - margin - name_height - detail_height - int(rect.height * 0.04) - top))
+        avatar = pygame.Rect(rect.centerx - size // 2, top, size, size)
+        name = pygame.Rect(inner.x, avatar.bottom + int(rect.height * 0.04), inner.width, name_height)
+        detail_rect = pygame.Rect(inner.x, name.bottom, inner.width, detail_height)
+    if name is not None:
+        # Moved finely (the detail with it)
+        shift = (int(rect.width * look['tile-name-x'] / 100), int(rect.height * look['tile-name-y'] / 100))
+        name = name.move(shift)
+        detail_rect = detail_rect.move(shift)
+    # The button to take the player out, in its corner
+    side = max(12, int(rect.width * max(5, min(60, look['tile-remove-size'])) / 100))
+    high = int(side * 116 / 145)
+    corner = look['tile-remove']
+    remove_x = rect.right - side - int(side * 0.2) if corner.endswith('Right') else rect.x + int(side * 0.2)
+    remove_y = rect.y + int(side * 0.2) if corner.startswith('Top') else rect.bottom - high - int(side * 0.2)
+    remove_x += int(rect.width * look['tile-remove-x'] / 100)
+    remove_y += int(rect.height * look['tile-remove-y'] / 100)
+    return {'radius': radius, 'frame': frame, 'border': border, 'avatar': avatar, 'name': name,
+            'detail': detail_rect if detail else None,
+            'remove': pygame.Rect(remove_x, remove_y, side, high)}
 
 
 class PlayersScreen:
@@ -136,19 +262,36 @@ class PlayersScreen:
         ('player', 'robot') : a tile to add one
         '''
         screen = self.screen
-        colorset = screen.colorset
-        radius = screen.get_radius(rect.height * 0.12)
-        screen.new_blit_rect2(rect, colorset['menu-selected'] if selected else colorset['menu-buttons'],
-                              corners='All', border_radius=radius)
-        width = max(3, int(rect.width * 0.035)) + (3 if selected else 0)
-        border = tuple(chosen_colour)[:3] if chosen_colour is not None and adding is None else self.theme_colour()
-        pygame.draw.rect(screen.screen, border, rect, width, border_radius=radius)
-        text_color = colorset['menu-text-white'] if selected else colorset['menu-text-black']
-        size = int(min(rect.width * 0.74, rect.height * 0.6))
-        place = pygame.Rect(rect.centerx - size // 2, rect.y + int(rect.height * 0.07), size, size)
+        look = tile_look(screen.colorset)
+        layout = tile_layout(rect, look, selected, bool(detail))
+        # The rounding chosen (Tuiles), else the one of the theme
+        radius = layout['radius'] if layout['radius'] is not None else screen.get_radius(rect.height * 0.12)
+        # (the tile itself, or its circle)
+        frame = layout['frame']
+        background = look['tile-selected' if selected else 'tile-bg']
+        if background is not None and not (len(background) > 3 and background[3] == 0):
+            screen.new_blit_rect2(frame, background[:3], corners='All', border_radius=radius)
+        width = layout['border']
+        # The border : the one of the theme (Tuiles), else the colour of the player (Auto : the one of
+        # the theme)
+        if look['tile-border'] is not None:
+            border = look['tile-border']
+        else:
+            border = tuple(chosen_colour)[:3] if chosen_colour is not None and adding is None else self.theme_colour()
+        if width and not (len(border) > 3 and border[3] == 0):
+            pygame.draw.rect(screen.screen, border[:3], frame, width, border_radius=radius)
+        text_color = (look['tile-text-selected'] if selected else look['tile-text']) or screen.colorset['menu-text-black']
+        # (Transparente : no text)
+        hidden_text = len(text_color) > 3 and text_color[3] == 0
+        place = layout['avatar']
+        size = place.width
         if adding is None:
-            # The disc of the colour of the player behind the avatar (a ring around it)
-            pygame.draw.circle(screen.screen, self.game_colour(chosen_colour, position), place.center, int(size * 0.53))
+            # The disc of the colour of the player behind the avatar (a ring around it) : its colour (Auto :
+            # the one of the player) and its thickness (Tuiles)
+            ring = look['tile-ring'] or self.game_colour(chosen_colour, position)
+            thickness = max(0, min(30, look['tile-ring-size']))
+            if thickness and not (len(ring) > 3 and ring[3] == 0):
+                pygame.draw.circle(screen.screen, ring[:3], place.center, int(size * (0.5 + thickness / 100)))
         avatar = self.image(file, size) if file is not None else None
         if avatar is not None:
             if adding is not None:
@@ -156,25 +299,25 @@ class PlayersScreen:
                 avatar.set_alpha(110)
             screen.blit(avatar, place.topleft)
         if adding is not None:
-            # A big + over (or in place of) the avatar
+            # A big + over (or in place of) the avatar (of the colour of the border ; a transparent one :
+            # the colour of the theme)
+            border = border[:3] if not (len(border) > 3 and border[3] == 0) else self.theme_colour()
             pygame.draw.circle(screen.screen, border, place.center, max(4, size // 2), max(3, size // 24))
             plus, thickness = max(6, size // 4), max(4, size // 14)
             pygame.draw.rect(screen.screen, border, (place.centerx - plus, place.centery - thickness // 2, 2 * plus, thickness))
             pygame.draw.rect(screen.screen, border, (place.centerx - thickness // 2, place.centery - plus, thickness, 2 * plus))
-        name_top = place.bottom + int(rect.height * 0.04)
-        name_height = int(rect.height * (0.15 if detail else 0.2))
-        screen.blit_text2(label, pygame.Rect(rect.x + width, name_top, rect.width - 2 * width, name_height), color=text_color)
-        if detail:
-            screen.blit_text2(detail, pygame.Rect(rect.x + width, name_top + name_height, rect.width - 2 * width,
-                                                  int(rect.height * 0.1)), color=text_color)
+        if layout['name'] is not None and not hidden_text:
+            screen.blit_text2(label, layout['name'], color=text_color[:3])
+        if detail and layout['detail'] is not None and not hidden_text:
+            screen.blit_text2(detail, layout['detail'], color=text_color[:3])
 
     def remove_button(self, tile_rect, selected):
         '''
-        The button to take a player out of the game, on the top right corner of his tile : its rect
+        The button to take a player out of the game, in a corner of his tile (Tuiles : the top right
+        one by default) : its rect
         '''
-        side = max(24, int(tile_rect.width * 0.2))
-        height = int(side * 116 / 145)
-        rect = pygame.Rect(tile_rect.right - side - int(side * 0.2), tile_rect.y + int(side * 0.2), side, height)
+        rect = tile_layout(tile_rect, tile_look(self.screen.colorset), False)['remove']
+        side, height = rect.width, rect.height
         icon = self.image(REMOVE_ICON, side, height) if os.path.isfile(REMOVE_ICON) else None
         if selected:
             # Chosen : a thin frame close around the icon
@@ -270,7 +413,7 @@ class PlayersScreen:
             if shown_count != count:
                 screen.dmd.send_text(f"{count} joueur" + ('s' if count > 1 else ''))
                 shown_count = count
-            can_add = not online and (context == 'pref' or count < MAX_PLAYERS)
+            can_add = not online and (context in ('pref', 'bank') or count < MAX_PLAYERS)
             items = list(range(1, count + 1)) + ([ADD, ROBOT] if can_add else [])
             screen.display_background()
             screen.menu_header(translate('players-names'), translate('players-tiles-subtitle'))
@@ -278,7 +421,7 @@ class PlayersScreen:
             rects = dict(zip(items, self.layout(len(items), area)))
             zones = {}
             for ident, rect in rects.items():
-                if ident <= MAX_PLAYERS:
+                if ident < ADD:
                     self.player_tile(rect, selected == ident, players, ident, players_color)
                     if count > 1:
                         zones[REMOVE + ident] = self.remove_button(rect, selected == REMOVE + ident)
@@ -313,7 +456,7 @@ class PlayersScreen:
             if clicked:
                 selected = clicked
                 key = 'enter'
-            order = [box for ident in items for box in ((ident, REMOVE + ident) if ident <= MAX_PLAYERS and count > 1 else (ident,))]
+            order = [box for ident in items for box in ((ident, REMOVE + ident) if ident < ADD and count > 1 else (ident,))]
             # Right and left : everything in reading order (Manches, Mode, the tiles each followed by
             # its button to take the player out, the buttons), round : a knob goes through it all
             order = [ident for ident in [SETS, MODE] + order + [BACK, SHAKE, FINAL] if ident in zones]
@@ -333,7 +476,7 @@ class PlayersScreen:
             if isinstance(key, str) and key.startswith('F') and key[1:].isdigit() and 1 <= int(key[1:]) <= count:
                 selected = int(key[1:])
                 key = 'enter'
-            player = selected if selected <= MAX_PLAYERS else None
+            player = selected if selected < ADD else None
 
             # The screen left
             if key in ESCAPE_KEYS or (key in ENTER_KEYS and selected == BACK):

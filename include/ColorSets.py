@@ -9,6 +9,31 @@ ColorSet['clear'] = {
     'border-size': 3,
     'padding': 2,
 
+    # Tiles of the screen of the players (Personnaliser le thème > Tuiles) : None = Auto (the colours
+    # of the menus ; the border : the colour of the player ; the rounding : the one of the theme) ;
+    # rounding and avatar in %, border in pixels
+    'tile-bg': None,
+    'tile-selected': None,
+    'tile-text': None,
+    'tile-text-selected': None,
+    'tile-border': None,
+    'tile-radius': None,
+    'tile-border-size': 12,
+    'tile-avatar': 74,
+    'tile-name': 'Bottom',
+    'tile-name-size': 20,
+    'tile-name-width': 100,
+    'tile-name-x': 0,
+    'tile-name-y': 0,
+    'tile-remove': 'TopRight',
+    'tile-remove-x': 0,
+    'tile-remove-y': 0,
+    'tile-remove-size': 20,
+    'tile-round-x': 0,
+    'tile-round-y': 0,
+    'tile-ring': None,
+    'tile-ring-size': 6,
+
     'color-black': (0, 0, 0), # Black RVB color
 
     # Backgrounds

@@ -32,7 +32,7 @@ msgid "player-name"
 msgstr "Nom du joueur"
 
 msgid "players-names"
-msgstr "Nom des joueurs"
+msgstr "Choix des joueurs"
 
 msgid "players"
 msgstr "Joueurs"
@@ -7377,7 +7377,7 @@ msgid "avatars-vehicules"
 msgstr "Véhicules"
 
 msgid "players-tiles-subtitle"
-msgstr "Choisissez une tuile pour modifier le joueur, + pour ajouter, la croix rouge pour retirer"
+msgstr "Choisissez une tuile pour modifier le joueur, + pour ajouter, - pour retirer, * pour changer sa couleur"
 
 msgid "player-edit-title"
 msgstr "Modifier le joueur"
@@ -7559,3 +7559,39 @@ msgstr "Pour tous les joueurs (avatars du thème « {theme} »)"
 
 msgid "player-file-where"
 msgstr "Pour qui est cette image ?"
+
+msgid "theme-plate-tiles"
+msgstr "Tuiles des joueurs"
+
+msgid "theme-tile-auto"
+msgstr "Auto"
+
+msgid "theme-tile-name-bottom"
+msgstr "Sous l'avatar"
+
+msgid "theme-tile-name-top"
+msgstr "Au-dessus de l'avatar"
+
+msgid "theme-tile-name-hidden"
+msgstr "Masqué"
+
+msgid "theme-tile-remove-top-right"
+msgstr "En haut à droite"
+
+msgid "theme-tile-remove-top-left"
+msgstr "En haut à gauche"
+
+msgid "theme-tile-remove-bottom-right"
+msgstr "En bas à droite"
+
+msgid "theme-tile-remove-bottom-left"
+msgstr "En bas à gauche"
+
+msgid "theme-tile-remove-free"
+msgstr "Position libre"
+
+msgid "theme-tile-round"
+msgstr "Rond parfait"
+
+msgid "theme-tile-round-place"
+msgstr "Position du rond"

@@ -25,13 +25,13 @@ CHOSEN = (255, 200, 0)
 ARROW = (255, 200, 0)
 # Background of a mock-up without its own colour
 MOCKUP_BACKGROUND = (40, 40, 44)
-# The colours of backgrounds (boxes, strips, cells) which can be Transparente : (r, g, b, 0),
-# the box not drawn (its colour kept where it is drawn otherwise)
-# (not those which colour texts too : menu-ok, menu-ko, game-headers, menu-shortcut...)
+# Transparente : (r, g, b, 0), offered for every colour (the choice of the user, what it gives
+# included : a colour of texts too). For these backgrounds (boxes, strips, cells) the box is not drawn
+# (its colour kept where it is drawn otherwise)
 TRANSPARENT_ALLOWED = ('menu-buttons', 'menu-item-black', 'menu-item-white', 'menu-selected', 'menu-inactive',
                        'menu-alternate', 'message-bg', 'description-bg', 'bob27-bg', 'bg-darts-nb',
                        'bg-darts-nb-header', 'bg-round-nb', 'bg-round-nb-header', 'game-table', 'game-alt-headers',
-                       'game-inactive')
+                       'game-inactive', 'tile-bg', 'tile-selected', 'tile-text', 'tile-text-selected', 'tile-border')
 # Palette : rows of 6
 PALETTE = [(255, 255, 255), (214, 214, 214), (160, 160, 160), (100, 100, 100), (48, 48, 48), (0, 0, 0),
            (255, 0, 0), (194, 1, 1), (128, 0, 0), (255, 128, 0), (255, 215, 0), (255, 255, 0),
@@ -41,6 +41,21 @@ PALETTE = [(255, 255, 255), (214, 214, 214), (160, 160, 160), (100, 100, 100), (
 # Tags which can be None (the code draws nothing then)
 NONE_ALLOWED = ('menu-header', 'game-bg', 'game-option', 'game-type', 'game-darts', 'fighters-dead-player',
                 'suggestion-color-allplayer')
+# The tiles of the screen of the players (include/cplayersscreen.py) : their colours can be Auto (None :
+# the colour of the menus ; the border : the colour of the player), their shapes are numbers (%)
+TILE_COLOUR_TAGS = ('tile-bg', 'tile-selected', 'tile-text', 'tile-text-selected', 'tile-border', 'tile-ring')
+TILE_AUTO = {'tile-bg': 'menu-buttons', 'tile-selected': 'menu-selected', 'tile-text': 'menu-text-black',
+             'tile-text-selected': 'menu-text-white'}
+TILE_NAME_TAG = 'tile-name'
+TILE_NAME_CHOICES = (('Bottom', 'theme-tile-name-bottom'), ('Top', 'theme-tile-name-top'),
+                     ('Hidden', 'theme-tile-name-hidden'), ('Free', 'theme-tile-remove-free'))
+# tile-radius : a value, a perfect circle, its place
+TILE_RADIUS_CHOICES = (('value', 'theme-value'), ('round', 'theme-tile-round'))
+# The corner of the button to take a player out
+TILE_REMOVE_TAG = 'tile-remove'
+TILE_REMOVE_CHOICES = (('TopRight', 'theme-tile-remove-top-right'), ('TopLeft', 'theme-tile-remove-top-left'),
+                       ('BottomRight', 'theme-tile-remove-bottom-right'), ('BottomLeft', 'theme-tile-remove-bottom-left'),
+                       ('Free', 'theme-tile-remove-free'))
 # Shortcuts and alignment of the texts (not colours)
 SHORTCUT_TAGS = ('main-sub-menu-shortcuts', 'parametrage-menu-shortcuts', 'players-menu-shortcuts',
                  'game-options-menu-shortcuts')
@@ -58,9 +73,27 @@ EXAMPLES = (('main-sub-menu', 'Partie simple'), ('parametrage-menu', 'Paramétra
             ('players-menu', 'Joueur 1'), ('game-options-menu', 'Nombre de tours'))
 # Shapes (not colours) : thickness of the border and margin of the item chosen, rounding of the
 # buttons and frames of the menus and of the buttons at the bottom ('max' : round)
-SHAPE_TAGS = ('border-size', 'padding', 'border-radius', 'button-radius')
+SHAPE_TAGS = ('border-size', 'padding', 'border-radius', 'button-radius', 'tile-radius', 'tile-border-size', 'tile-avatar',
+              'tile-name-size', 'tile-name-width', 'tile-remove-size', 'tile-ring-size')
+# The free place of the name (Position libre of tile-name), and of a round tile (Position du rond of tile-radius)
+TILE_NAME_OFFSETS = ('tile-name-x', 'tile-name-y')
+TILE_ROUND_OFFSETS = ('tile-round-x', 'tile-round-y')
+TILE_RADIUS_TAG = 'tile-radius'
+# The place of the circle of a round tile : its own tag (its two sliders)
+TILE_ROUND_TAG = 'tile-round-position'
+# The free place of the button to take a player out (Position libre of tile-remove) : moved from its corner
+TILE_REMOVE_OFFSETS = ('tile-remove-x', 'tile-remove-y')
 RADIUS_TAGS = ('border-radius', 'button-radius')
-SHAPE_LIMITS = {'border-size': 15, 'padding': 15, 'border-radius': 40, 'button-radius': 40}
+SHAPE_LIMITS = {'border-size': 15, 'padding': 15, 'border-radius': 40, 'button-radius': 40,
+                'tile-radius': 50, 'tile-border-size': 30, 'tile-avatar': 95, 'tile-name-size': 60, 'tile-name-width': 300,
+                'tile-name-x': 100, 'tile-name-y': 100, 'tile-remove-x': 100, 'tile-remove-y': 100, 'tile-remove-size': 60,
+                'tile-round-x': 50, 'tile-round-y': 50, 'tile-ring-size': 30}
+# Their smallest values, and those given in % (the others : in pixels)
+SHAPE_MINIMA = {'tile-avatar': 30, 'tile-name-size': 5, 'tile-name-width': 30, 'tile-name-x': -100, 'tile-name-y': -100,
+                'tile-remove-x': -100, 'tile-remove-y': -100, 'tile-remove-size': 5, 'tile-round-x': -50, 'tile-round-y': -50,
+                'tile-ring-size': 0}
+PERCENT_TAGS = ('tile-radius', 'tile-avatar', 'tile-name-size', 'tile-name-width', 'tile-name-x', 'tile-name-y', 'tile-remove-x',
+                'tile-remove-y', 'tile-remove-size', 'tile-round-x', 'tile-round-y', 'tile-ring-size')
 
 # Plates : (name, drawer, tags on the left [(tag, x, y)], tags on the right) ; x, y : the point
 # of the mock-up the arrow goes to (parts of the mock-up)
@@ -106,6 +139,12 @@ PLATES = (
     ('theme-plate-borders', 'draw_borders',
      [('border-size', 0.25, 0.26), ('padding', 0.3, 0.32)],
      [('border-radius', 0.88, 0.5), ('button-radius', 0.8, 0.84)]),
+    ('theme-plate-tiles', 'draw_tiles',
+     [('tile-selected', 0.1, 0.68), ('tile-text-selected', 0.19, 0.62), ('tile-border', 0.065, 0.45),
+      ('tile-bg', 0.42, 0.69), ('tile-text', 0.5, 0.62), ('tile-remove', 0.29, 0.32), ('tile-remove-size', 0.28, 0.33),
+      ('tile-ring', 0.08, 0.5)],
+     [('tile-radius', 0.925, 0.29), ('tile-round-position', 0.9, 0.3), ('tile-border-size', 0.935, 0.5), ('tile-avatar', 0.56, 0.4),
+      ('tile-ring-size', 0.6, 0.45), ('tile-name', 0.81, 0.62), ('tile-name-size', 0.86, 0.6), ('tile-name-width', 0.72, 0.62)]),
     ('theme-plate-shortcuts', 'draw_shortcuts',
      [('main-sub-menu-shortcuts', 0.08, 0.15), ('main-sub-menu-text-position', 0.3, 0.15),
       ('parametrage-menu-shortcuts', 0.08, 0.4), ('parametrage-menu-text-position', 0.3, 0.4),
@@ -120,7 +159,7 @@ PLATES = (
 
 # The plates by use : those of the menus, those of the games (a panel each on the first page)
 GROUPS = (('theme-group-menus', ('theme-plate-menus', 'theme-plate-settings', 'theme-plate-description',
-                                 'theme-plate-messages', 'theme-plate-shortcuts', 'theme-plate-borders')),
+                                 'theme-plate-messages', 'theme-plate-shortcuts', 'theme-plate-borders', 'theme-plate-tiles')),
           ('theme-group-games', ('theme-plate-game', 'theme-plate-players', 'theme-plate-games',
                                  'theme-plate-bob27', 'theme-plate-fighters')))
 # The third panel : what makes the look of the theme besides its colours (their screens in
@@ -687,7 +726,8 @@ class ThemeEditor:
                 text_x = swatch.right + 6 if side == 'left' else swatch.x - 6 - text.get_width()
                 screen.screen.blit(text, (text_x, rect.y + (rect.height - text.get_height()) // 2))
                 # The arrow to what it colours
-                target = (int(mockup.x + mockup.width * point_x), int(mockup.y + mockup.height * point_y))
+                target = self.live_point(drawer, tag, mockup) or \
+                    (int(mockup.x + mockup.width * point_x), int(mockup.y + mockup.height * point_y))
                 start = (rect.right, rect.centery) if side == 'left' else (rect.x, rect.centery)
                 self.arrow(start, target, CHOSEN if chosen else (150, 150, 150), 3 if chosen else 1)
         # Help, at the bottom
@@ -711,12 +751,33 @@ class ThemeEditor:
             return
         if tag in SHAPE_TAGS:
             pygame.draw.rect(self.screen.screen, (30, 30, 30), rect)
-            text = font.render('M' if value == 'max' else str(value), True, (255, 255, 255))
+            # (None : the value of the theme, Auto)
+            text = font.render('M' if value == 'max' else ('A' if value is None else ('R' if value == 'round' else str(value))),
+                               True, (255, 255, 255))
             self.screen.screen.blit(text, text.get_rect(center=rect.center))
             return
-        if tag in SHORTCUT_TAGS + ALIGN_TAGS + VALIGN_TAGS:
+        if tag == TILE_ROUND_TAG:
             pygame.draw.rect(self.screen.screen, (30, 30, 30), rect)
-            label = {'Left': 'G', 'Center': 'C', 'Right': 'D', 'Top': 'H', 'Bottom': 'B', None: '-', '': 'F'}.get(value, str(value)[:2])
+            moved = any(self.work.get(offset) for offset in TILE_ROUND_OFFSETS)
+            text = font.render('L' if moved else '0', True, (255, 255, 255))
+            self.screen.screen.blit(text, text.get_rect(center=rect.center))
+            return
+        if tag in TILE_COLOUR_TAGS and self.work.get(tag) is None:
+            # Auto : the colour of the menus it follows (the border : the colour of the player), an A
+            fallback = self.color(TILE_AUTO[tag]) if tag in TILE_AUTO else None
+            pygame.draw.rect(self.screen.screen, fallback or (30, 30, 30), rect)
+            pygame.draw.rect(self.screen.screen, (255, 255, 255), rect, 1)
+            text = font.render('A', True, (0, 0, 0) if fallback and sum(fallback) > 380 else (255, 255, 255))
+            self.screen.screen.blit(text, text.get_rect(center=rect.center))
+            return
+        if tag in SHORTCUT_TAGS + ALIGN_TAGS + VALIGN_TAGS + (TILE_NAME_TAG, TILE_REMOVE_TAG):
+            pygame.draw.rect(self.screen.screen, (30, 30, 30), rect)
+            if tag == TILE_REMOVE_TAG and any(self.work.get(offset) for offset in TILE_REMOVE_OFFSETS):
+                value = 'Free'
+            if tag == TILE_NAME_TAG and value != 'Hidden' and any(self.work.get(offset) for offset in TILE_NAME_OFFSETS):
+                value = 'Free'
+            label = {'Left': 'G', 'Free': 'L', 'Center': 'C', 'Right': 'D', 'Top': 'H', 'Bottom': 'B', None: '-', '': 'F', 'Hidden': '-', 'TopRight': 'HD',
+                     'TopLeft': 'HG', 'BottomRight': 'BD', 'BottomLeft': 'BG'}.get(value, str(value)[:2])
             text = font.render(label, True, (255, 255, 255))
             self.screen.screen.blit(text, text.get_rect(center=rect.center))
             return
@@ -970,6 +1031,117 @@ class ThemeEditor:
                              border_radius=self.radius('button-radius', button, scale * 2))
         self.text(label, button, 'menu-text-black')
 
+    def tile_area(self, mockup, index):
+        '''
+        The place of a tile of the mock-up Tuiles (0 : the player chosen, 1 : another, 2 : Ajouter)
+        '''
+        # As high for their width as those of the screen of the players (TILE_RATIO 1.28)
+        return self.part(mockup, 0.06 + index * 0.31, 0.27, 0.26, 0.46)
+
+    def live_point(self, drawer, tag, mockup):
+        '''
+        The point an arrow of the plate Tuiles goes to, where it is drawn now (the button, the name, the
+        shape follow their values) ; None : its fixed point
+        '''
+        if drawer != 'draw_tiles' or not tag.startswith('tile-'):
+            return None
+        from include import cplayersscreen    # pylint: disable=import-outside-toplevel
+        look = cplayersscreen.tile_look(self.work)
+        index = {'tile-remove': 0, 'tile-remove-size': 0, 'tile-name': 1, 'tile-name-size': 1, 'tile-name-width': 2,
+                 'tile-avatar': 1, 'tile-radius': 2, 'tile-border-size': 2, 'tile-round-position': 2, 'tile-ring': 0,
+                 'tile-ring-size': 1}.get(tag)
+        if index is None:
+            return None
+        area = self.tile_area(mockup, index)
+        layout = cplayersscreen.tile_layout(area, look, index == 0)
+        frame = layout['frame']
+        if tag.startswith('tile-remove'):
+            return layout['remove'].center
+        if tag.startswith('tile-name'):
+            return layout['name'].center if layout['name'] is not None else layout['avatar'].midtop
+        if tag == 'tile-round-position':
+            return frame.center
+        if tag.startswith('tile-ring'):
+            ring = int(layout['avatar'].width * (0.5 + max(0, look['tile-ring-size']) / 200))
+            centre = layout['avatar'].center
+            return (centre[0] - ring, centre[1]) if tag == 'tile-ring' else (centre[0] + ring, centre[1])
+        if tag == 'tile-avatar':
+            return (layout['avatar'].centerx, layout['avatar'].y + layout['avatar'].height // 5)
+        if tag == 'tile-border-size':
+            return (frame.right - max(1, layout['border']) // 2, frame.centery)
+        radius = layout['radius'] if layout['radius'] is not None else int(frame.height * 0.12)
+        corner = int(radius * 0.29)
+        return (frame.right - corner, frame.y + corner)
+
+    def draw_tiles(self, mockup):
+        '''
+        Three tiles of the screen of the players : a player chosen, another one, a tile to add one
+        '''
+        self.draw_background(mockup)
+        for index, (label, kind) in enumerate((('Rémi', 'chosen'), ('Maïté', 'player'), ('Ajouter un joueur', 'add'))):
+            self.shaped_tile(self.tile_area(mockup, index), label, kind)
+
+    def shaped_tile(self, area, label, kind):
+        '''
+        A tile with the look of the moment (include/cplayersscreen.py tile_look, tile_layout) : its
+        background, its border (Auto : the colour of the player), the disc of the colour of the player
+        and a round avatar (a + for a tile to add one), its name
+        '''
+        from include import cplayersscreen    # pylint: disable=import-outside-toplevel
+        look = cplayersscreen.tile_look(self.work)
+        chosen = kind == 'chosen'
+        layout = cplayersscreen.tile_layout(area, look, chosen)
+        if layout['radius'] is None:
+            # The rounding of the theme (border-radius, scaled as the mock-up)
+            layout['radius'] = min(int(area.height * 0.12), self.radius('border-radius', area, self.mockup_scale(area)))
+        # (the tile, or its circle)
+        frame = layout['frame']
+        surface = self.screen.screen
+        background = look['tile-selected' if chosen else 'tile-bg']
+        if background is not None and not (len(background) > 3 and background[3] == 0):
+            pygame.draw.rect(surface, background[:3], frame, border_radius=layout['radius'])
+        player = self.color('player1' if chosen else 'player2') or (200, 200, 200)
+        chosen_border = look['tile-border']
+        transparent_border = chosen_border is not None and len(chosen_border) > 3 and chosen_border[3] == 0
+        border = chosen_border[:3] if chosen_border is not None and not transparent_border else (
+            player if kind != 'add' else (self.color('menu-border') or (200, 200, 200)))
+        if layout['border'] and not transparent_border:
+            pygame.draw.rect(surface, border, frame, layout['border'], border_radius=layout['radius'])
+        avatar = layout['avatar']
+        if kind == 'add':
+            pygame.draw.circle(surface, border, avatar.center, avatar.width // 2, max(2, avatar.width // 24))
+            plus, thickness = avatar.width // 4, max(3, avatar.width // 14)
+            pygame.draw.rect(surface, border, (avatar.centerx - plus, avatar.centery - thickness // 2, 2 * plus, thickness))
+            pygame.draw.rect(surface, border, (avatar.centerx - thickness // 2, avatar.centery - plus, thickness, 2 * plus))
+        else:
+            ring = look['tile-ring'] or player
+            thickness = max(0, min(30, look['tile-ring-size']))
+            if thickness and not (len(ring) > 3 and ring[3] == 0):
+                pygame.draw.circle(surface, ring[:3], avatar.center, int(avatar.width * (0.5 + thickness / 100)))
+            pygame.draw.circle(surface, (40, 52, 90), avatar.center, avatar.width // 2)
+            pygame.draw.circle(surface, (236, 196, 160), (avatar.centerx, avatar.centery - avatar.width // 10), avatar.width // 5)
+        if kind != 'add':
+            # The button to take the player out, in its corner
+            remove = layout['remove']
+            pygame.draw.rect(surface, (210, 30, 30), remove, border_radius=max(2, remove.width // 5))
+            pygame.draw.rect(surface, (255, 255, 255), (remove.x + remove.width // 4, remove.centery - max(1, remove.height // 12),
+                                                        remove.width // 2, max(2, remove.height // 6)))
+        if layout['name'] is not None:
+            color = look['tile-text-selected' if chosen else 'tile-text']
+            if color is not None and not (len(color) > 3 and color[3] == 0):
+                font = self.screen.font(self.screen.defaultfontpath, max(8, int(layout['name'].height * 0.6)))
+                rendered = font.render(label, True, color[:3])
+                if rendered.get_width() > layout['name'].width - 4:
+                    rendered = pygame.transform.smoothscale(rendered, (max(1, layout['name'].width - 4), rendered.get_height()))
+                surface.blit(rendered, rendered.get_rect(center=layout['name'].center))
+
+    def mockup_scale(self, area):
+        '''
+        The pixels of the game in the mock-up (its tiles : a tile of the screen of the players is about
+        440 pixels high on a screen 1080 pixels high)
+        '''
+        return area.height / (self.size[1] * 0.41)
+
     def draw_shortcuts(self, mockup):
         self.draw_background(mockup)
         for index, (prefix, label) in enumerate(EXAMPLES):
@@ -1017,7 +1189,7 @@ class ThemeEditor:
                 if values is not None:
                     self.set(tag, values)
             return
-        if tag in SHAPE_TAGS:
+        if tag in SHAPE_TAGS and tag != TILE_RADIUS_TAG:
             values = [['value', self.translate('theme-value')]]
             if tag in RADIUS_TAGS:
                 values.append(['max', self.translate('theme-round-max')])
@@ -1028,14 +1200,86 @@ class ThemeEditor:
             if chosen in ('origin', 'max'):
                 self.set(tag, chosen)
             elif chosen == 'value':
-                current = self.work.get(tag)
-                current = int(current) if isinstance(current, (int, float)) else 10
-                number = screen.slider(f"{tag} (px)", min(current, SHAPE_LIMITS[tag]), 0, SHAPE_LIMITS[tag], step=1)
-                if number != 'escape':
-                    self.set(tag, int(number))
+                self.live_sliders([tag])
             return
-        if tag in SHORTCUT_TAGS + ALIGN_TAGS + VALIGN_TAGS:
-            choices = SHORTCUT_CHOICES if tag in SHORTCUT_TAGS else (VALIGN_CHOICES if tag in VALIGN_TAGS else ALIGN_CHOICES)
+        if tag == TILE_RADIUS_TAG:
+            # A value (seen as it moves), a perfect circle, the place of the circle
+            values = [[name, self.translate(text)] for name, text in TILE_RADIUS_CHOICES]
+            values.append(['origin', self.translate('theme-origin-value')])
+            values.append(['escape', self.translate('back')])
+            chosen = screen.dropdown(screen.res['x'] * 6 / 16, 3 * screen.res_y_16, values,
+                                     navigate='round' if self.work.get(tag) == 'round' else 'value')
+            if chosen in (None, False, 'escape'):
+                return
+            if chosen == 'origin':
+                self.set(tag, 'origin')
+            elif chosen == 'round':
+                self.set(tag, 'round')
+            else:
+                if self.work.get(tag) == 'round':
+                    self.work[tag] = 12
+                self.live_sliders([tag])
+            return
+        if tag == TILE_ROUND_TAG:
+            # The place of the circle (a round tile ; the tile made round if it is not)
+            values = [['place', self.translate('theme-tile-round-place')], ['origin', self.translate('theme-origin-value')],
+                      ['escape', self.translate('back')]]
+            chosen = screen.dropdown(screen.res['x'] * 6 / 16, 3 * screen.res_y_16, values, navigate='place')
+            if chosen == 'origin':
+                for offset in TILE_ROUND_OFFSETS:
+                    self.set(offset, 'origin')
+            elif chosen == 'place':
+                if self.work.get(TILE_RADIUS_TAG) != 'round':
+                    self.set(TILE_RADIUS_TAG, 'round')
+                self.live_sliders(list(TILE_ROUND_OFFSETS))
+            return
+        if tag == TILE_NAME_TAG:
+            # Under, above the avatar, hidden, or Position libre : moved with two sliders
+            values = [[name, self.translate(text)] for name, text in TILE_NAME_CHOICES]
+            values.append(['origin', self.translate('theme-origin-value')])
+            values.append(['escape', self.translate('back')])
+            moved = any(self.work.get(offset) for offset in TILE_NAME_OFFSETS)
+            chosen = screen.dropdown(screen.res['x'] * 6 / 16, 3 * screen.res_y_16, values,
+                                     navigate='Free' if moved else self.work.get(tag))
+            if chosen in (None, False, 'escape'):
+                return
+            if chosen == 'Free':
+                if self.work.get(tag) == 'Hidden':
+                    self.set(tag, 'Bottom')
+                self.live_sliders(list(TILE_NAME_OFFSETS))
+            elif chosen == 'origin':
+                for name in (tag,) + TILE_NAME_OFFSETS:
+                    self.set(name, 'origin')
+            else:
+                self.set(tag, chosen)
+                for offset in TILE_NAME_OFFSETS:
+                    self.set(offset, 0)
+            return
+        if tag == TILE_REMOVE_TAG:
+            # A corner, or Position libre : moved from its corner with two sliders (seen as it moves)
+            values = [[name, self.translate(text)] for name, text in TILE_REMOVE_CHOICES]
+            values.append(['origin', self.translate('theme-origin-value')])
+            values.append(['escape', self.translate('back')])
+            moved = any(self.work.get(offset) for offset in TILE_REMOVE_OFFSETS)
+            chosen = screen.dropdown(screen.res['x'] * 6 / 16, 3 * screen.res_y_16, values,
+                                     navigate='Free' if moved else self.work.get(tag))
+            if chosen in (None, False, 'escape'):
+                return
+            if chosen == 'Free':
+                self.live_sliders(list(TILE_REMOVE_OFFSETS))
+            elif chosen == 'origin':
+                for name in (tag,) + TILE_REMOVE_OFFSETS:
+                    self.set(name, 'origin')
+            else:
+                # In this corner exactly
+                self.set(tag, chosen)
+                for offset in TILE_REMOVE_OFFSETS:
+                    self.set(offset, 0)
+            return
+        if tag in SHORTCUT_TAGS + ALIGN_TAGS + VALIGN_TAGS + (TILE_NAME_TAG, TILE_REMOVE_TAG):
+            choices = SHORTCUT_CHOICES if tag in SHORTCUT_TAGS else (
+                VALIGN_CHOICES if tag in VALIGN_TAGS else (TILE_NAME_CHOICES if tag == TILE_NAME_TAG else (
+                    TILE_REMOVE_CHOICES if tag == TILE_REMOVE_TAG else ALIGN_CHOICES)))
             values = [[str(index), self.translate(text)] for index, (_value, text) in enumerate(choices)]
             values.append(['origin', self.translate('theme-origin-value')])
             values.append(['escape', self.translate('back')])
@@ -1167,6 +1411,144 @@ class ThemeEditor:
                     put(active, values[active] + change)
             clock.tick(30)
 
+    def live_sliders(self, tags):
+        '''
+        Sliders of values (shapes, places : numbers) in a band at the bottom of the plate, the mock-up
+        drawn again at each change : what they give seen as they move. Up / down : a slider, then OK
+        and Annuler ; left / right, the wheel of a knob : its value (by 5 with Maj) ; the mouse drags
+        or clicks. OK : kept, Annuler / Échap : the values of before
+        '''
+        screen = self.screen
+        translate = self.translate
+        width, height = self.size
+        before = {tag: self.work.get(tag) for tag in tags}
+        changed_before = self.changed
+        perso_before = {tag: self.perso[tag] for tag in tags if tag in self.perso}
+        limits = [(SHAPE_MINIMA.get(tag, 0), SHAPE_LIMITS.get(tag, 100)) for tag in tags]
+        values = []
+        for tag, (lowest, highest) in zip(tags, limits):
+            value = self.work.get(tag)
+            values.append(max(lowest, min(highest, int(value))) if isinstance(value, (int, float)) and not isinstance(value, bool)
+                          else max(lowest, min(highest, 0 if lowest < 0 else 10)))
+        count = len(tags)
+        row = int(height * 0.72 / 16)
+        panel = pygame.Rect(int(width * 2.5 / 16), height - row * (count + 1) - int(height * 0.5 / 16), int(width * 11 / 16),
+                            row * (count + 1) + int(height * 0.4 / 16))
+        bars = [pygame.Rect(panel.x + int(panel.width * 0.3), panel.y + int(row * (index + 0.5)), int(panel.width * 0.5),
+                            max(8, row // 4)) for index in range(count)]
+        ok = pygame.Rect(panel.right - int(panel.width * 0.36), panel.y + row * count + int(row * 0.25), int(panel.width * 0.16),
+                         int(row * 0.85))
+        cancel = pygame.Rect(panel.right - int(panel.width * 0.18), ok.y, ok.width, ok.height)
+        font = screen.font(screen.defaultfontpath, max(12, int(row * 0.5)))
+        active = 0
+        dragging = None
+        clock = pygame.time.Clock()
+
+        def value_at(index, pos_x):
+            lowest, highest = limits[index]
+            bar = bars[index]
+            return max(lowest, min(highest, round(lowest + (pos_x - bar.x) / bar.width * (highest - lowest))))
+
+        def put(index, value):
+            lowest, highest = limits[index]
+            values[index] = max(lowest, min(highest, int(value)))
+            self.work[tags[index]] = values[index]
+
+        def draw():
+            # The plate with the values of the moment, then the band of the sliders over it
+            if getattr(self, 'redraw', None) is not None:
+                self.redraw()
+            pygame.draw.rect(screen.screen, (20, 20, 20), panel, border_radius=14)
+            pygame.draw.rect(screen.screen, (200, 200, 200), panel, 2, border_radius=14)
+            for index, bar in enumerate(bars):
+                lowest, highest = limits[index]
+                unit = '%' if tags[index] in PERCENT_TAGS else 'px'
+                text = font.render(f"{tags[index]} ({unit})", True, (255, 255, 255))
+                screen.screen.blit(text, (panel.x + 16, bar.centery - text.get_height() // 2))
+                pygame.draw.rect(screen.screen, (90, 90, 90), bar, border_radius=bar.height // 2)
+                share = (values[index] - lowest) / max(1, highest - lowest)
+                filled = pygame.Rect(bar.x, bar.y, int(share * bar.width), bar.height)
+                pygame.draw.rect(screen.screen, CHOSEN if index == active else (150, 150, 150), filled, border_radius=bar.height // 2)
+                if index == active:
+                    pygame.draw.rect(screen.screen, CHOSEN, bar.inflate(6, 6), 2, border_radius=bar.height)
+                knob_x = bar.x + int(share * bar.width)
+                pygame.draw.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
+                pygame.draw.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
+                number = font.render(f"{values[index]} {unit}", True, (255, 255, 255))
+                screen.screen.blit(number, (bar.right + bar.height + 14, bar.centery - number.get_height() // 2))
+            for number, (rect, text) in enumerate(((ok, 'OK'), (cancel, translate('theme-cancel'))), count):
+                pygame.draw.rect(screen.screen, (90, 80, 30) if active == number else (70, 70, 70), rect, border_radius=10)
+                if active == number:
+                    pygame.draw.rect(screen.screen, CHOSEN, rect, 3, border_radius=10)
+                rendered = font.render(text, True, (255, 255, 255))
+                screen.screen.blit(rendered, rendered.get_rect(center=rect.center))
+            screen.update_screen()
+
+        def finish(keep):
+            if keep:
+                for index, tag in enumerate(tags):
+                    self.set(tag, values[index])
+                return
+            for tag in tags:
+                self.work[tag] = before[tag]
+                if tag in perso_before:
+                    self.perso[tag] = perso_before[tag]
+                else:
+                    self.perso.pop(tag, None)
+            self.changed = changed_before
+
+        pygame.event.clear()
+        dirty = True
+        while True:
+            if dirty:
+                draw()
+                dirty = False
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return finish(False)
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    if ok.collidepoint(event.pos):
+                        return finish(True)
+                    if cancel.collidepoint(event.pos):
+                        return finish(False)
+                    for index, bar in enumerate(bars):
+                        if bar.inflate(bar.height * 2, bar.height * 3).collidepoint(event.pos):
+                            active, dragging = index, index
+                            put(index, value_at(index, event.pos[0]))
+                            dirty = True
+                elif event.type == pygame.MOUSEBUTTONDOWN and event.button in (4, 5) and active < count:
+                    put(active, values[active] + (1 if event.button == 4 else -1))
+                    dirty = True
+                elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+                    dragging = None
+                elif event.type == pygame.MOUSEMOTION and dragging is not None:
+                    put(dragging, value_at(dragging, event.pos[0]))
+                    dirty = True
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        return finish(False)
+                    if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                        return finish(active != count + 1)
+                    moved = slider_key(event, active, count)
+                    if moved is not None:
+                        active = moved
+                    elif event.key in (pygame.K_LEFT, pygame.K_RIGHT) and active < count:
+                        step = 5 if event.mod & pygame.KMOD_SHIFT else 1
+                        put(active, values[active] + (step if event.key == pygame.K_RIGHT else -step))
+                    dirty = True
+            # The buttons, the wheel of a knob and the target
+            button = menu_button(screen)
+            if button:
+                done, active, change = slider_button(button, active, count)
+                if done == 'ok':
+                    return finish(True)
+                if done == 'cancel':
+                    return finish(False)
+                if change:
+                    put(active, values[active] + change)
+                dirty = True
+            clock.tick(30)
+
     def set(self, tag, value):
         if value == 'origin':
             self.perso.pop(tag, None)
@@ -1182,10 +1564,10 @@ class ThemeEditor:
         thème, Aucune (if it can be None). Returns the colour, None (Aucune), 'origin', or 'back'
         '''
         buttons = ['fine', 'origin'] + (['none'] if tag in NONE_ALLOWED else []) + \
-            (['transparent'] if tag in TRANSPARENT_ALLOWED else [])
+            ['transparent']
         current = 'transparent' if self.transparent(tag) else self.color(tag)
         chosen = pick_color(self.screen, self.keys, tag, current, buttons,
-                            lambda name: self.translate(f'theme-{name}'),
+                            lambda name: self.translate('theme-tile-auto' if name == 'none' and tag in TILE_COLOUR_TAGS else f'theme-{name}'),
                             redraw=lambda: self.redraw() if getattr(self, 'redraw', None) is not None else None)
         if chosen == 'transparent':
             # Its colour kept under it (where its box is drawn otherwise than as a box)

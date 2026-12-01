@@ -1093,6 +1093,10 @@ class Screen(pygame.Surface):
             
         if color is None:
             color = self.colorset['menu-text-white']
+        if isinstance(color, (tuple, list)) and len(color) > 3 and color[3] == 0 and not render_only:
+            # A colour chosen Transparente (Personnaliser le thème) : the text not written (the fonts
+            # do not use the alpha of a colour)
+            return None
 
         try:
             text = self.lang.translate(text, game)
@@ -2826,7 +2830,7 @@ class Screen(pygame.Surface):
                 # Set player as computer
                 players[selected - 1] = self.pnj_name(players[selected - 1])
 
-            elif key_pressed in PLUS_KEYS and (context == 'pref' or nb_elements < 16):
+            elif key_pressed in PLUS_KEYS and (context == 'pref' or nb_elements < 12):
                 # Add a player
                 i = nb_elements + 1
                 while True:

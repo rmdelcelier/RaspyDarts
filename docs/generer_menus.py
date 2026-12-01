@@ -30,7 +30,9 @@ LANGUAGES = {'fr': 'fr_FR', 'en': 'en_GB', 'de': 'de_DE', 'es': 'es_ES', 'it': '
 # Personnaliser le theme (include/cthemeeditor.py) : ce que le configurateur en reprend
 THEME_EDITOR = ('PLATES', 'GROUPS', 'NONE_ALLOWED', 'TRANSPARENT_ALLOWED', 'SHORTCUT_TAGS', 'SHORTCUT_CHOICES', 'ALIGN_TAGS', 'ALIGN_CHOICES',
                 'VALIGN_TAGS', 'VALIGN_CHOICES', 'POSITION_TAGS', 'SHAPE_TAGS', 'RADIUS_TAGS', 'SHAPE_LIMITS', 'PALETTE',
-                'PERSO_NAME')
+                'PERSO_NAME', 'TILE_COLOUR_TAGS', 'TILE_AUTO', 'TILE_NAME_TAG', 'TILE_NAME_CHOICES', 'SHAPE_MINIMA',
+                'PERCENT_TAGS', 'TILE_REMOVE_TAG', 'TILE_REMOVE_CHOICES', 'TILE_REMOVE_OFFSETS', 'TILE_NAME_OFFSETS',
+                'TILE_ROUND_OFFSETS', 'TILE_RADIUS_TAG', 'TILE_RADIUS_CHOICES', 'TILE_ROUND_TAG')
 # Taille des vignettes (le plus grand cote) : fonds, logos
 BACKGROUND_SIZE = 1280
 LOGO_SIZE = 256
@@ -70,13 +72,31 @@ def theme_editor():
     return {'plates': plates, 'mockup': MOCKUP_FORMAT, 'groups': [[name, list(names)] for name, names in values['GROUPS']],
             'noneAllowed': list(values['NONE_ALLOWED']),
             # Transparente : (r, g, b, 0) dans Colorset_perso.cfg, la case non dessinee
-            'transparentAllowed': list(values['TRANSPARENT_ALLOWED']), 'shortcutTags': list(values['SHORTCUT_TAGS']),
+            'transparentAllowed': list(values['TRANSPARENT_ALLOWED']),
+            # Transparente proposee pour toutes les couleurs (transparentAllowed : les fonds non dessines)
+            'transparentEverywhere': True, 'shortcutTags': list(values['SHORTCUT_TAGS']),
             'shortcutChoices': [list(item) for item in values['SHORTCUT_CHOICES']],
             'alignTags': list(values['ALIGN_TAGS']), 'alignChoices': [list(item) for item in values['ALIGN_CHOICES']],
             'valignTags': list(values['VALIGN_TAGS']), 'valignChoices': [list(item) for item in values['VALIGN_CHOICES']],
             'positionTags': list(values['POSITION_TAGS']), 'shapeTags': list(values['SHAPE_TAGS']),
             'radiusTags': list(values['RADIUS_TAGS']), 'shapeLimits': values['SHAPE_LIMITS'],
-            'palette': [list(color) for color in values['PALETTE']], 'file': values['PERSO_NAME']}
+            'palette': [list(color) for color in values['PALETTE']], 'file': values['PERSO_NAME'],
+            # Tuiles des joueurs : couleurs a Auto (None : celle des menus de TILE_AUTO ; tile-border : la
+            # couleur du joueur), place du nom, minima et formes en % (les autres : en pixels)
+            'tileColourTags': list(values['TILE_COLOUR_TAGS']), 'tileAuto': values['TILE_AUTO'],
+            'tileNameTag': values['TILE_NAME_TAG'], 'tileNameChoices': [list(item) for item in values['TILE_NAME_CHOICES']],
+            'shapeMinima': values['SHAPE_MINIMA'], 'percentTags': list(values['PERCENT_TAGS']),
+            'tileRemoveTag': values['TILE_REMOVE_TAG'], 'tileRemoveChoices': [list(item) for item in values['TILE_REMOVE_CHOICES']],
+            # Free (Position libre) : tile-remove-x et tile-remove-y (curseurs, % ; bornes dans shapeLimits et shapeMinima),
+            # un coin choisi les remet a 0
+            'tileRemoveOffsets': list(values['TILE_REMOVE_OFFSETS']),
+            # tile-name : Free = tile-name-x / tile-name-y ; tile-radius : value (%) ou round (cercle parfait, 'round') ;
+            # tileRoundTag (tile-round-position) : etiquette sans valeur propre, ses curseurs tile-round-x / tile-round-y
+            # (la tuile mise en rond) ; un choix de coin ou de place remet les decalages a 0.
+            # Les fleches de la planche Tuiles suivent ce qu'elles montrent (le bouton, le nom, la forme)
+            'tileNameOffsets': list(values['TILE_NAME_OFFSETS']), 'tileRoundOffsets': list(values['TILE_ROUND_OFFSETS']),
+            'tileRadiusTag': values['TILE_RADIUS_TAG'], 'tileRadiusChoices': [list(item) for item in values['TILE_RADIUS_CHOICES']],
+            'tileRoundTag': values['TILE_ROUND_TAG']}
 
 
 # Maquettes de Personnaliser le theme : chaque draw_* de cthemeeditor joue sur un enregistreur
@@ -109,6 +129,28 @@ MOCKUP_FORMAT = {
                      "chaque cote (P = 2 x padding / s), plein de menu-selected, arrondi max(0, R - B - P), texte label "
                      "(size 0.6) en menu-text-white dans l'interieur. Sinon : plein de menu-buttons arrondi R, texte "
                      "label en menu-text-black",
+        'shapedTile': "tuile de l'ecran des joueurs (include/cplayersscreen.py tile_look et tile_layout) ; kind : "
+                      "chosen (tile-selected, texte tile-text-selected, joueur player1), player (tile-bg, tile-text, "
+                      "joueur player2), add (tile-bg, un rond et un + au lieu de l'avatar). Couleurs a Auto (None) : "
+                      "tile-bg = menu-buttons, tile-selected = menu-selected, tile-text = menu-text-black, "
+                      "tile-text-selected = menu-text-white ; Transparente (r, g, b, 0) : fond non dessine. Arrondi : "
+                      "tile-radius % de h (None : min(0,12 h, border-radius x h / (0,41 x 1080))). Bordure : epaisseur "
+                      "tile-border-size x w / 340 (+ max(2, un quart) pour chosen), couleur tile-border, sinon celle du "
+                      "joueur (add : menu-border). Avatar : carre de cote min(w x tile-avatar / 100, h x 0,6 x "
+                      "tile-avatar / 74 ; 0,8 si le nom est masque), centre en largeur, jamais hors de la tuile ; un "
+                      "anneau derriere (voir plus loin). Nom (hauteur 0,2 h, texte 0,6 de "
+                      "cette hauteur) : tile-name Bottom sous l'avatar (avatar a 0,07 h du haut, nom 0,04 h dessous), "
+                      "Top au-dessus (nom a 0,06 h du haut, avatar 0,03 h dessous), Hidden : pas de nom, avatar centre. "
+                      "Hauteur du nom : tile-name-size % de h (x 0,75 avec le niveau d'un robot), largeur tile-name-width % "
+                      "de w moins 2 bordures, centree sur la tuile (au-dela de 100 : le nom deborde) ; puis deplace de "
+                      "tile-name-x % de w et tile-name-y % de h. Couleur de texte ou de bordure Transparente : non "
+                      "dessinee. Bouton de retrait (kind chosen et player) : rectangle rouge (210, 30, 30) de cote "
+                      "0,2 w (hauteur x 116 / 145), a 0,2 x cote du coin tile-remove (TopRight, TopLeft, BottomRight, "
+                      "BottomLeft), puis deplace de tile-remove-x % de w et tile-remove-y % de h, un trait blanc au milieu ; son cote : "
+                      "tile-remove-size % de w. tile-radius 'round' : fond et bordure en cercle parfait de diametre "
+                      "min(w, h), centre deplace de tile-round-x % de w et tile-round-y % de h. Anneau autour de l'avatar : "
+                      "disque de couleur tile-ring (None : la couleur du joueur ; Transparente : rien) de rayon "
+                      "cote x (0,5 + tile-ring-size / 100) ; tile-ring-size 0 : pas d'anneau",
         'shapedButton': "bouton du bas : plein de menu-buttons, arrondi button-radius 'max' -> h / 2, sinon "
                         "min(h / 2, 2 x button-radius / s) (une valeur illisible : 0) ; texte label (size 0.6) en menu-text-black",
         'exampleRow': "item de menu dessine comme le theme : box menu-buttons (arrondi radius). Raccourci = valeur de "
@@ -243,6 +285,9 @@ def mockup_drawings():
 
         def shaped_button(self, button, label, scale):
             ops.append({'op': 'shapedButton', **_area(button), 'label': label})
+
+        def shaped_tile(self, area, label, kind):
+            ops.append({'op': 'shapedTile', **_area(area), 'label': label, 'kind': kind})
 
         def example_row(self, prefix, label, row, values=None):
             ops.append({'op': 'exampleRow', **_area(row), 'prefix': prefix, 'label': label, 'radius': _length(6)})

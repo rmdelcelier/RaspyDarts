@@ -32,7 +32,7 @@ msgid "player-name"
 msgstr "Nombre del jugador"
 
 msgid "players-names"
-msgstr "Nombres de los jugadores"
+msgstr "Elección de jugadores"
 
 msgid "players"
 msgstr "Jugadores"
@@ -7653,7 +7653,7 @@ msgid "avatars-vehicules"
 msgstr "Vehículos"
 
 msgid "players-tiles-subtitle"
-msgstr "Elige una ficha para cambiar el jugador, + para añadir, la cruz roja para quitar"
+msgstr "Elige una ficha para cambiar el jugador, + para añadir, - para quitar, * para cambiar su color"
 
 msgid "player-edit-title"
 msgstr "Cambiar el jugador"
@@ -7835,3 +7835,39 @@ msgstr "Para todos los jugadores (avatares del tema « {theme} »)"
 
 msgid "player-file-where"
 msgstr "¿Para quién es esta imagen?"
+
+msgid "theme-plate-tiles"
+msgstr "Fichas de jugadores"
+
+msgid "theme-tile-auto"
+msgstr "Auto"
+
+msgid "theme-tile-name-bottom"
+msgstr "Debajo del avatar"
+
+msgid "theme-tile-name-top"
+msgstr "Encima del avatar"
+
+msgid "theme-tile-name-hidden"
+msgstr "Oculto"
+
+msgid "theme-tile-remove-top-right"
+msgstr "Arriba a la derecha"
+
+msgid "theme-tile-remove-top-left"
+msgstr "Arriba a la izquierda"
+
+msgid "theme-tile-remove-bottom-right"
+msgstr "Abajo a la derecha"
+
+msgid "theme-tile-remove-bottom-left"
+msgstr "Abajo a la izquierda"
+
+msgid "theme-tile-remove-free"
+msgstr "Posición libre"
+
+msgid "theme-tile-round"
+msgstr "Círculo perfecto"
+
+msgid "theme-tile-round-place"
+msgstr "Posición del círculo"

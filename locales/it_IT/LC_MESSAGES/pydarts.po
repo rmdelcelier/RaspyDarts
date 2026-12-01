@@ -32,7 +32,7 @@ msgid "player-name"
 msgstr "Nome del giocatore"
 
 msgid "players-names"
-msgstr "Nomi dei giocatori"
+msgstr "Scelta dei giocatori"
 
 msgid "players"
 msgstr "Giocatori"
@@ -7715,7 +7715,7 @@ msgid "avatars-vehicules"
 msgstr "Veicoli"
 
 msgid "players-tiles-subtitle"
-msgstr "Scegli una tessera per cambiare il giocatore, + per aggiungere, la croce rossa per togliere"
+msgstr "Scegli una tessera per cambiare il giocatore, + per aggiungere, - per togliere, * per cambiare il colore"
 
 msgid "player-edit-title"
 msgstr "Modifica il giocatore"
@@ -7897,3 +7897,39 @@ msgstr "Per tutti i giocatori (avatar del tema « {theme} »)"
 
 msgid "player-file-where"
 msgstr "Per chi è questa immagine?"
+
+msgid "theme-plate-tiles"
+msgstr "Tessere dei giocatori"
+
+msgid "theme-tile-auto"
+msgstr "Auto"
+
+msgid "theme-tile-name-bottom"
+msgstr "Sotto l'avatar"
+
+msgid "theme-tile-name-top"
+msgstr "Sopra l'avatar"
+
+msgid "theme-tile-name-hidden"
+msgstr "Nascosto"
+
+msgid "theme-tile-remove-top-right"
+msgstr "In alto a destra"
+
+msgid "theme-tile-remove-top-left"
+msgstr "In alto a sinistra"
+
+msgid "theme-tile-remove-bottom-right"
+msgstr "In basso a destra"
+
+msgid "theme-tile-remove-bottom-left"
+msgstr "In basso a sinistra"
+
+msgid "theme-tile-remove-free"
+msgstr "Posizione libera"
+
+msgid "theme-tile-round"
+msgstr "Cerchio perfetto"
+
+msgid "theme-tile-round-place"
+msgstr "Posizione del cerchio"

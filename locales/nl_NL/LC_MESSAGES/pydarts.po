@@ -32,7 +32,7 @@ msgid "player-name"
 msgstr "Naam speler"
 
 msgid "players-names"
-msgstr "Namen spelers"
+msgstr "Spelerskeuze"
 
 msgid "players"
 msgstr "Spelers"
@@ -7700,7 +7700,7 @@ msgid "avatars-vehicules"
 msgstr "Voertuigen"
 
 msgid "players-tiles-subtitle"
-msgstr "Kies een tegel om de speler te wijzigen, + om toe te voegen, het rode kruis om te verwijderen"
+msgstr "Kies een tegel om de speler te wijzigen, + om toe te voegen, - om te verwijderen, * voor de kleur"
 
 msgid "player-edit-title"
 msgstr "Speler wijzigen"
@@ -7882,3 +7882,39 @@ msgstr "Voor alle spelers (avatars van het thema « {theme} »)"
 
 msgid "player-file-where"
 msgstr "Voor wie is deze afbeelding?"
+
+msgid "theme-plate-tiles"
+msgstr "Spelertegels"
+
+msgid "theme-tile-auto"
+msgstr "Auto"
+
+msgid "theme-tile-name-bottom"
+msgstr "Onder de avatar"
+
+msgid "theme-tile-name-top"
+msgstr "Boven de avatar"
+
+msgid "theme-tile-name-hidden"
+msgstr "Verborgen"
+
+msgid "theme-tile-remove-top-right"
+msgstr "Rechtsboven"
+
+msgid "theme-tile-remove-top-left"
+msgstr "Linksboven"
+
+msgid "theme-tile-remove-bottom-right"
+msgstr "Rechtsonder"
+
+msgid "theme-tile-remove-bottom-left"
+msgstr "Linksonder"
+
+msgid "theme-tile-remove-free"
+msgstr "Vrije positie"
+
+msgid "theme-tile-round"
+msgstr "Perfecte cirkel"
+
+msgid "theme-tile-round-place"
+msgstr "Positie van de cirkel"
