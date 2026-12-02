@@ -5839,7 +5839,7 @@ msgstr "Voorbeeld: voorbereiding 45 %"
 
 
 msgid "edit-screens-panel-buttons"
-msgstr "Knoppen en sneltoetsen"
+msgstr "Achtergronden, knoppen en sneltoetsen"
 
 msgid "edit-screens-panel-theme"
 msgstr "Thema"
@@ -7963,3 +7963,34 @@ msgstr "Afbeelding"
 
 msgid "editor-background-animated"
 msgstr "Geanimeerde achtergrond"
+
+msgid "ghost-of"
+msgstr "Robot van {name}"
+
+
+msgid "robot-ghost"
+msgstr "Robot van een speler"
+
+msgid "ghost-darts"
+msgstr "{n} pijlen"
+
+msgid "ghost-none"
+msgstr "Nog geen speler heeft genoeg opgeslagen pijlen ({n}): zijn robot leert tijdens het spelen (spellen die de segmenten verlichten, 301, 501…)"
+
+msgid "ghost-pick"
+msgstr "De robot van welke speler?"
+
+msgid "editor-info-version"
+msgstr "Volledige versie"
+
+msgid "editor-info-rpi_version"
+msgstr "Raspberry-model"
+
+msgid "editor-info-ips"
+msgstr "IP-adressen"
+
+msgid "editor-delete-button"
+msgstr "De knop ‘{name}’ verwijderen?"
+
+msgid "editor-delete-shown"
+msgstr "‘{name}’ niet meer op dit scherm tonen?"

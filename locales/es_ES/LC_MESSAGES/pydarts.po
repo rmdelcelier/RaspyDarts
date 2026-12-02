@@ -5790,7 +5790,7 @@ msgstr "Ejemplo: preparación 45 %"
 
 
 msgid "edit-screens-panel-buttons"
-msgstr "Botones y atajos"
+msgstr "Fondos, botones y atajos"
 
 msgid "edit-screens-panel-theme"
 msgstr "Tema"
@@ -7916,3 +7916,34 @@ msgstr "Imagen"
 
 msgid "editor-background-animated"
 msgstr "Fondo animado"
+
+msgid "ghost-of"
+msgstr "Robot de {name}"
+
+
+msgid "robot-ghost"
+msgstr "Robot de un jugador"
+
+msgid "ghost-darts"
+msgstr "{n} dardos"
+
+msgid "ghost-none"
+msgstr "Ningún jugador tiene aún suficientes dardos registrados ({n}): su robot aprende jugando (juegos que iluminan los segmentos, 301, 501…)"
+
+msgid "ghost-pick"
+msgstr "¿El robot de qué jugador?"
+
+msgid "editor-info-version"
+msgstr "Versión completa"
+
+msgid "editor-info-rpi_version"
+msgstr "Modelo de Raspberry"
+
+msgid "editor-info-ips"
+msgstr "Direcciones IP"
+
+msgid "editor-delete-button"
+msgstr "¿Eliminar el botón «{name}»?"
+
+msgid "editor-delete-shown"
+msgstr "¿Dejar de mostrar «{name}» en esta pantalla?"

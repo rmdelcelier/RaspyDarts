@@ -257,6 +257,7 @@ from include import cclient
 from include import caccount
 from include import cscores
 from include import ccamera
+from include import cghost
 from include import cchat
 from include import cspectator
 from include import cgallery
@@ -1819,7 +1820,13 @@ try:
                     
                 players[ident].name = all_players[ident]
                 
-                if all_players[ident].find("]") != -1:
+                if cghost.is_ghost(all_players[ident]):
+                    # The ghost of a player (include/cghost.py) : the computer throwing as he does
+                    players[ident].computer = True
+                    players[ident].level = 3
+                    players[ident].ghost = cghost.source_of(all_players[ident])
+                    players[ident].name = Lang.translate('ghost-of').replace('{name}', players[ident].ghost)
+                elif all_players[ident].find("]") != -1:
                     players[ident].computer = True
                     if all_players[ident].find('[NoOb]') != -1:
                         players[ident].level = 1
@@ -1932,6 +1939,8 @@ try:
             dart_stroke = None
             # Increment the number of Match done
             match_qty += 1
+            # The ghosts read their players' darts again (those of the last game counted)
+            cghost.forget()
             # Backup of the Hit for a usage in following round
             prev_dart_stroke = None
             back_count = 0
@@ -2152,7 +2161,11 @@ try:
                                       'VOLUME-UP', 'VOLUME-DOWN', 'VOLUME-MUTE', 'enter', 'single-click', 'escape', 'space'],
                                       context='game', timeout=pnj_time, video_process=played_video, sound_process=played_sound)
                                 if dart_stroke is False :    # Time out reached : PNJ has to play
-                                    PnJ = game.pnj_score(players, actual_player, players[actual_player].level, player_launch)
+                                    if getattr(players[actual_player], 'ghost', None):
+                                        # A ghost : at what the game lights, as his player throws
+                                        PnJ = cghost.dart(players[actual_player].ghost, rpi.target_leds)
+                                    else:
+                                        PnJ = game.pnj_score(players, actual_player, players[actual_player].level, player_launch)
                                     if PnJ == 'PNE' or PnJ == 'TB' :    # Simplier to treate TB here than on each game, considered as MISS
                                         dart_stroke = 'MISS'
                                     else:
@@ -2485,6 +2498,9 @@ try:
                         logs.debug(f"You pushed {dart_stroke}")
 
                         players[actual_player].add_histo(dart_stroke)
+                        if not players[actual_player].computer and not magickey:
+                            # What he aimed at (the segments lit) and where it landed : his ghost learns
+                            cghost.record(players[actual_player].name, rpi.target_leds, dart_stroke.upper(), logs)
                         # The only count of the darts for the averages (PPD, PPR) : before the game uses them
                         players[actual_player].count_dart()
                         # POST DART CHECKS

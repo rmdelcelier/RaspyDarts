@@ -6057,7 +6057,7 @@ msgstr "Example: preparing 45 %"
 
 
 msgid "edit-screens-panel-buttons"
-msgstr "Buttons and shortcuts"
+msgstr "Backgrounds, buttons and shortcuts"
 
 msgid "edit-screens-panel-theme"
 msgstr "Theme"
@@ -8181,3 +8181,34 @@ msgstr "Picture"
 
 msgid "editor-background-animated"
 msgstr "Animated background"
+
+msgid "ghost-of"
+msgstr "Robot of {name}"
+
+
+msgid "robot-ghost"
+msgstr "Robot of a player"
+
+msgid "ghost-darts"
+msgstr "{n} darts"
+
+msgid "ghost-none"
+msgstr "No player has enough darts recorded yet ({n}): his robot learns as he plays (games which light the segments, 301, 501…)"
+
+msgid "ghost-pick"
+msgstr "The robot of which player?"
+
+msgid "editor-info-version"
+msgstr "Full version"
+
+msgid "editor-info-rpi_version"
+msgstr "Raspberry model"
+
+msgid "editor-info-ips"
+msgstr "IP addresses"
+
+msgid "editor-delete-button"
+msgstr "Delete the button “{name}”?"
+
+msgid "editor-delete-shown"
+msgstr "Stop showing “{name}” on this screen?"

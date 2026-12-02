@@ -24,6 +24,8 @@ CHOSEN_FILE = 'avatars.json'
 # The categories offered to the players, in this order (robots_espace : the robots only)
 CATEGORIES = ('humains', 'animaux', 'fun_generiques', 'vehicules')
 ROBOTS = 'robots_espace'
+# The mark of the ghost of a player (include/cghost.py MARK)
+GHOST_MARK = '[GhosT]'
 # The images of the players (their photos and drawings) : all kept, deleted by the player only
 OWN_DIR_NAME = 'avatars'
 # The avatars of a theme (for all its players, first in the list) : themes/<theme>/avatars/<folder>/
@@ -85,7 +87,10 @@ def shown_name(name):
     The name of a player without the mark of a robot
     '''
     level = robot_level(name)
-    return str(name)[len(ROBOT_LEVELS[level][0]):] if level is not None else str(name)
+    if level is not None:
+        return str(name)[len(ROBOT_LEVELS[level][0]):]
+    # The ghost of a player (include/cghost.py) : his name (his avatar is his)
+    return str(name)[len(GHOST_MARK):] if str(name).startswith(GHOST_MARK) else str(name)
 
 
 def robot_name(name, level):

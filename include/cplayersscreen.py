@@ -20,7 +20,7 @@ import time
 
 import pygame
 
-from include import cavatars, cpaths
+from include import cavatars, cghost, cpaths
 
 # Keys (the same lists as include/cscreen.py)
 ENTER_KEYS = ['enter', 'BTN_GAMEBUTTON', 'BTN_VALIDATE', 'SB', 'DB', 'BTN_NEXTPLAYER']
@@ -347,8 +347,13 @@ class PlayersScreen:
     def player_tile(self, rect, selected, players, index, players_color):
         name = players[index - 1]
         level = cavatars.robot_level(name)
-        self.draw_tile(rect, selected, cavatars.shown_name(name), self.avatars.of(name), (players_color or {}).get(name),
-                       index, self.translate(cavatars.ROBOT_LEVELS[level][1]) if level is not None else None)
+        label, detail = cavatars.shown_name(name), None
+        if cghost.is_ghost(name):
+            # « Robot de Rémi » : as the game names it (not two tiles named Rémi)
+            label = self.translate('ghost-of').replace('{name}', cghost.source_of(name))
+        elif level is not None:
+            detail = self.translate(cavatars.ROBOT_LEVELS[level][1])
+        self.draw_tile(rect, selected, label, self.avatars.of(name), (players_color or {}).get(name), index, detail)
 
     def layout(self, count, area):
         '''
@@ -572,6 +577,10 @@ class PlayersScreen:
                     sets = int(value)
             elif key in ENTER_KEYS and selected == MODE:
                 competition_mode = not competition_mode
+            elif key in ENTER_KEYS and player is not None and cghost.is_ghost(players[player - 1]):
+                # A ghost : its colour only (its name and its avatar are those of its player)
+                if players_color is not None:
+                    self.colour_list(players, player, players_color)
             elif key in ENTER_KEYS and player is not None:
                 if self.edit(players, player, players_color, count > 1) == 'removed':
                     selected = max(1, min(player, len(players)))
@@ -678,9 +687,11 @@ class PlayersScreen:
         '''
         A robot added (« Robot n ») at the level chosen in a list. True : added
         '''
-        level = self.pick_level(None)
+        level = self.pick_level(None, ghost=True)
         if level is None:
             return False
+        if level == 'ghost':
+            return self.add_ghost(players)
         number = 1
         names = [cavatars.shown_name(player).casefold() for player in players]
         while f"{self.translate('robot-name')} {number}".casefold() in names:
@@ -912,14 +923,43 @@ class PlayersScreen:
                 now = self.avatars.chosen_of(name)
                 return now if now != before else None
 
-    def pick_level(self, level):
+    def pick_level(self, level, ghost=False):
         '''
-        The level of a robot chosen in a list (each with its avatar), None : given up
+        The level of a robot chosen in a list (each with its avatar) ; ghost : the ghost of a player
+        too ('ghost'). None : given up
         '''
-        return self.pick_list(self.translate('player-field-level'),
-                              [(number, self.translate(text), cavatars.path(f"{cavatars.ROBOTS}/{image}"))
-                               for number, (_mark, text, image) in enumerate(cavatars.ROBOT_LEVELS)],
-                              2 if level is None else level)
+        items = [(number, self.translate(text), cavatars.path(f"{cavatars.ROBOTS}/{image}"))
+                 for number, (_mark, text, image) in enumerate(cavatars.ROBOT_LEVELS)]
+        if ghost:
+            items.append(('ghost', self.translate('robot-ghost'), cavatars.path(f"{cavatars.ROBOTS}/astronaute.png")))
+        return self.pick_list(self.translate('player-field-level'), items, 2 if level is None else level)
+
+    def add_ghost(self, players):
+        '''
+        The ghost of a player (include/cghost.py) added : one of those whose darts are known (enough of
+        them : cghost.NEEDED), each with his avatar and his darts. True : added
+        '''
+        screen = self.screen
+        known = []
+        candidates = [name for name in players if cavatars.robot_level(name) is None and not cghost.is_ghost(name)]
+        for option, section in (('localplayers', 'SectionAdvanced'), ('firstnames', 'Favorites')):
+            candidates += [name.strip() for name in str(screen.config.get_value(section, option) or '').split(',')]
+        for name in candidates:
+            if name and name.casefold() not in [item.casefold() for item in known]:
+                known.append(name)
+        items = []
+        for name in known:
+            darts = cghost.count(name)
+            if darts >= cghost.NEEDED and cghost.ghost_name(name) not in players:
+                items.append((name, f"{name} ({self.translate('ghost-darts').replace('{n}', str(darts))})", self.avatars.of(name)))
+        if not items:
+            screen.message([self.translate('ghost-none').replace('{n}', str(cghost.NEEDED))], 8000, 'menu-ko', 'middle', 'big')
+            return False
+        chosen = self.pick_list(self.translate('ghost-pick'), items)
+        if chosen is None:
+            return False
+        players.append(cghost.ghost_name(chosen))
+        return True
 
     def pick_list(self, title, items, current=None):
         '''

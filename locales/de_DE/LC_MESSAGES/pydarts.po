@@ -5785,7 +5785,7 @@ msgstr "Beispiel: Vorbereitung 45 %"
 
 
 msgid "edit-screens-panel-buttons"
-msgstr "Tasten und Kürzel"
+msgstr "Hintergründe, Tasten und Tastenkürzel"
 
 msgid "edit-screens-panel-theme"
 msgstr "Thema"
@@ -7911,3 +7911,34 @@ msgstr "Bild"
 
 msgid "editor-background-animated"
 msgstr "Animierter Hintergrund"
+
+msgid "ghost-of"
+msgstr "Roboter von {name}"
+
+
+msgid "robot-ghost"
+msgstr "Roboter eines Spielers"
+
+msgid "ghost-darts"
+msgstr "{n} Darts"
+
+msgid "ghost-none"
+msgstr "Noch kein Spieler hat genug aufgezeichnete Darts ({n}): sein Roboter lernt beim Spielen (Spiele, die die Segmente beleuchten, 301, 501…)"
+
+msgid "ghost-pick"
+msgstr "Der Roboter welches Spielers?"
+
+msgid "editor-info-version"
+msgstr "Vollständige Version"
+
+msgid "editor-info-rpi_version"
+msgstr "Raspberry-Modell"
+
+msgid "editor-info-ips"
+msgstr "IP-Adressen"
+
+msgid "editor-delete-button"
+msgstr "Die Taste „{name}“ löschen?"
+
+msgid "editor-delete-shown"
+msgstr "„{name}“ auf diesem Bildschirm nicht mehr anzeigen?"

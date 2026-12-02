@@ -8338,10 +8338,11 @@ class Screen(pygame.Surface):
             return None
         return key
 
-    def ask_yes_no(self, question, explanation=None, cancel=False):
+    def ask_yes_no(self, question, explanation=None, cancel=False, default_no=False):
         '''
         A question answered by Yes or No (menu question of the files : its look), back : No
-        (cancel : None, nothing is done). explanation : under the question (subtitle)
+        (cancel : None, nothing is done). explanation : under the question (subtitle) ; default_no :
+        No chosen at first (a deletion : not done by a Valider too quick)
         '''
         items = [{'id': 'yes', 'action': 'yes', 'text': 'yes', 'shortcut': 'F1'},
                  {'id': 'no', 'action': 'no', 'text': 'no', 'shortcut': 'F2'}]
@@ -8350,7 +8351,7 @@ class Screen(pygame.Surface):
         self.current_look = None
         try:
             answer = self.run_menu('question', items, items + [escape], title=question,
-                                   subtitle=explanation).get('id')
+                                   subtitle=explanation, initial='no' if default_no else None).get('id')
             return None if answer == 'cancel' else answer == 'yes'
         finally:
             self.current_look = previous
@@ -8968,10 +8969,7 @@ class Screen(pygame.Surface):
         title = title or self.menu_text_look(name, 'title')[0]
         subtitle = subtitle or self.menu_text_look(name, 'subtitle')[0]
         show_version = menu.get('show_version') or False
-        info = [str(value) for value in cmenus.as_list(menu.get('info'))]
-        if getattr(self, 'capturing', False):
-            # A capture for RaspyHub (include/ccapture.py) : not the addresses of the borne
-            info = [value for value in info if value != 'ips']
+        info = self.menu_info(menu)
         remember = bool(menu.get('remember'))
         layout = str(menu.get('layout') or 'list')
         keys = {direction: set(menus.keys(direction)) for direction in
@@ -9063,7 +9061,7 @@ class Screen(pygame.Surface):
             if full:
                 # Background, title and informations : drawn once, then kept from one display
                 # to the next (copying the whole screen each time made the return slower)
-                cache_key = (name, title, subtitle, repr(show_version), tuple(info), tuple(self.screen.get_size()),
+                cache_key = (name, title, subtitle, repr(show_version), repr(info), tuple(self.screen.get_size()),
                              getattr(self.file_class, 'theme_dir', None), self.background)
                 pristine = self.menu_backgrounds.get(cache_key)
                 if pristine is None:
@@ -9071,12 +9069,8 @@ class Screen(pygame.Surface):
                     self.menu_version(show_version)
                     if title:
                         self.menu_header(title, subtitle)
-                    if 'ips' in info:
-                        self.display_ips()
-                    if 'rpi_version' in info:
-                        self.display_rpi_version()
-                    if 'version' in info:
-                        self.display_version()
+                    # The informations of the band at the top (their places : Boutons et raccourcis)
+                    self.draw_info(info)
                     pristine = self.screen.copy()
                     # A few menus only : one screen is several MB
                     while len(self.menu_backgrounds) >= MENU_BACKGROUNDS:
@@ -9382,7 +9376,7 @@ class Screen(pygame.Surface):
         theme_show = shortcuts.get('show')
         shortcuts['show'] = theme_show or Screen.revealed
         show_version = menu.get('show_version') or False
-        info = [str(value) for value in cmenus.as_list(menu.get('info'))]
+        info = self.menu_info(menu)
         remember = bool(menu.get('remember'))
         keys = {direction: set(menus.keys(direction)) for direction in
                 ('up', 'down', 'left', 'right', 'next', 'previous', 'validate', 'back')}
@@ -9484,7 +9478,7 @@ class Screen(pygame.Surface):
                 rects = {index: pygame.Rect(rect) for index, rect in layout.items()}
                 cache_key = (name, 'styled', title, subtitle, repr(menu.get('background')), repr(self.menu_text_look(name, 'title')),
                              repr(self.menu_text_look(name, 'subtitle')), repr(show_version),
-                             tuple(info), tuple(self.screen.get_size()), getattr(self.file_class, 'theme_dir', None), self.background)
+                             repr(info), tuple(self.screen.get_size()), getattr(self.file_class, 'theme_dir', None), self.background)
                 pristine = self.menu_backgrounds.get(cache_key)
                 if pristine is None:
                     # The animated background drawing on its layer (a drawn effect, an animated
@@ -9504,12 +9498,8 @@ class Screen(pygame.Surface):
                     self.menu_version(show_version)
                     if title or subtitle:
                         self.styled_title(name, title, subtitle)
-                    if 'ips' in info:
-                        self.display_ips()
-                    if 'rpi_version' in info:
-                        self.display_rpi_version()
-                    if 'version' in info:
-                        self.display_version()
+                    # The informations of the band at the top (their places : Boutons et raccourcis)
+                    self.draw_info(info)
                     pristine = self.screen.copy()
                     while len(self.menu_backgrounds) >= MENU_BACKGROUNDS:
                         self.menu_backgrounds.pop(next(iter(self.menu_backgrounds)))
@@ -12757,24 +12747,80 @@ class Screen(pygame.Surface):
         font = self.menu_painter().font_path(None if self.font_chosen() else look.get('font'))
         self.blit_text(f"V{self.config.pyDartsVersion[0:3]}", rect.x, rect.y, rect.width, rect.height, tuple(color[:3]), dafont=font)
 
-    def display_version(self):
+    # The informations of the band at the top of a menu (info of the menus : names, or {name, place})
+    INFO_NAMES = ('version', 'rpi_version', 'ips')
+
+    def menu_info(self, menu):
+        '''
+        The informations a menu shows : [(name, place or None)] (a capture for RaspyHub : not the
+        addresses of the borne)
+        '''
+        found = []
+        for value in cmenus.as_list(menu.get('info')):
+            name, place = (str(value.get('name')), value.get('place')) if isinstance(value, dict) else (str(value), None)
+            if name in self.INFO_NAMES and not (name == 'ips' and getattr(self, 'capturing', False)):
+                found.append((name, place if isinstance(place, dict) else None))
+        return found
+
+    def info_rect(self, name, place=None):
+        '''
+        The box of an information : its place (moved in Boutons et raccourcis), else the one of always
+        '''
+        if isinstance(place, dict):
+            units = cmenustyle.Units(self.screen.get_size(), self.menus().data.get('resolution'))
+            return pygame.Rect(cmenustyle.place_rect(place, units))
+        width, height = self.res['x'], self.res['y']
+        if name == 'version':
+            return pygame.Rect(self.margin, int(height * 1.05 / 30), int(width * 1.9 / 16), int(height * 0.9 / 30))
+        top = 1.05 if name == 'rpi_version' else 2.05
+        return pygame.Rect(int(width * 3 / 4), int(height * top / 30), int(width / 4 - self.margin), int(height * 0.9 / 30))
+
+    def draw_info(self, info):
+        # Each one written from the left of its box (as in the editor), placed or not
+        for name, place in info:
+            self.draw_info_item(name, self.info_rect(name, place))
+
+    def draw_info_item(self, name, rect=None):
+        '''
+        An information in its box (rect None : as always)
+        '''
+        if name == 'version':
+            self.display_version(rect)
+        elif name == 'rpi_version':
+            self.display_rpi_version(rect)
+        elif name == 'ips':
+            self.display_ips(rect=rect)
+
+    def display_version(self, rect=None):
+        if rect is not None:
+            self.blit_text(self.config.pyDartsFullVersion, rect.x, rect.y, rect.width, rect.height,
+                           self.colorset['menu-text-black'], align='Left', margin=False)
+            return
         self.blit_text(self.config.pyDartsFullVersion, self.margin, \
             self.res['y'] * 1.05 / 30, self.res['x'] * 1.9 / 16, \
             self.res['y'] * 0.9 / 30, self.colorset['menu-text-black'], align='Left', margin=False)
 
-    def display_rpi_version(self):
+    def display_rpi_version(self, rect=None):
         '''
         Display version of raspydarts on top
         '''
+        if rect is not None:
+            self.blit_text(self.config.rpi_version, rect.x, rect.y, rect.width, rect.height,
+                           self.colorset['menu-text-black'], align='Left', margin=False)
+            return
         self.blit_text(self.config.rpi_version, self.res['x'] * 3 / 4, \
                 self.res['y'] * 1.05 / 30, self.res['x'] / 4 - self.margin, \
                 self.res['y'] * 0.9 / 30, self.colorset['menu-text-black'], align='Right', margin=False)
 
-    def display_ips(self, big=False):
+    def display_ips(self, big=False, rect=None):
         '''
-        Display ip address on top
+        Display ip address on top (rect : in this box only, placed in Boutons et raccourcis)
         '''
         index = 0
+        if rect is not None:
+            self.blit_text(' / '.join(ip[1] for ip in self.ips), rect.x, rect.y, rect.width, rect.height,
+                           self.colorset['menu-text-black'], align='Left', margin=False)
+            return
         if big:
             # Above the logo « Raspy2DMD » of the background (bottom right, from 13/16 of the
             # height) : the last address ends at 12.7/16, the others are stacked above it

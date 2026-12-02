@@ -123,6 +123,12 @@ class Editor:
             if button.get('visible', True) is not False and button.get('footer') in screen.FOOTERS:
                 rect = screen.menu_footer_rect(button)
                 self.items.append({'button': self.clean(button), 'rect': rect, 'footer': True, 'start': pygame.Rect(rect)})
+        # The informations of the band at the top (full version, model, addresses) : placed, deleted,
+        # added as the version
+        for info_name, info_place in screen.menu_info(self.menu):
+            rect = screen.info_rect(info_name, info_place)
+            self.items.append({'button': {'id': f'info-{info_name}', 'info': info_name}, 'rect': rect,
+                               'start': pygame.Rect(rect), 'placed': info_place is not None})
         self.version_shown = self.menu.get('show_version') or False
         if self.version_shown:
             self.items.append({'button': {'id': VERSION_ID, 'version': True},
@@ -182,6 +188,8 @@ class Editor:
     def button_name(self, button):
         if button.get('version'):
             return self.translate('editor-version')
+        if button.get('info'):
+            return self.translate(f"editor-info-{button['info']}")
         if button.get('title'):
             return self.translate('editor-title-band')
         # A favorite : the name of its game, as on the screen
@@ -282,6 +290,10 @@ class Editor:
             if button.get('version'):
                 # The version, as the menu shows it, filling its box
                 screen.draw_version(item['rect'], self.version_shown or True)
+                continue
+            if button.get('info'):
+                # An information of the band at the top, in its box
+                screen.draw_info_item(button['info'], item['rect'])
                 continue
             if button.get('title'):
                 # The band of the title : untouched, as the screen shows it ; else as it will be saved
@@ -656,6 +668,14 @@ class Editor:
                                       ['all', self.translate('editor-background-all')]], navigate='this')
         if where in (None, False, 'escape'):
             return
+        if where == 'all':
+            # The other screens with a background of their own : said first, they take this one
+            menus = self.screen.menus().data.get('menus') or {}
+            own = [self.translate(text) for name, text in SCREENS if name != self.name
+                   and isinstance(menus.get(name), dict) and menus[name].get('background') is not None]
+            if own and not self.screen.ask_yes_no(self.translate('screens-background-replace')
+                                                  .replace('{screens}', ', '.join(own))):
+                return
         self.backdrop_all = where == 'all'
         if block != self.backdrop or self.backdrop_all:
             self.backdrop = block
@@ -686,7 +706,8 @@ class Editor:
         name = self.button_name(button)
         choice = None
         # The version and the panel of the players online : only placed ; the title : renamed too
-        full = not button.get('version') and not button.get('title') and button.get('action') != 'online_players'
+        full = not button.get('version') and not button.get('title') and not button.get('info') \
+            and button.get('action') != 'online_players'
         while True:
             items = [{'id': 'move', 'action': 'move', 'text': 'editor-move'},
                      {'id': 'resize', 'action': 'resize', 'text': 'editor-resize'}]
@@ -738,17 +759,27 @@ class Editor:
             if choice in ('move', 'resize'):
                 self.mode = choice
                 self.handle = 4
-            elif choice == 'delete' and self.screen.ask_yes_no(f"{self.translate('editor-delete-confirm')} ({name})"):
+            elif choice == 'delete' and self.screen.ask_yes_no(self.delete_question(button, name), default_no=True):
                 ident = self.menus.button_id(button)
                 if button.get('action') == 'restart':
                     # Redémarrer RaspyDarts : hidden again (its shortcut kept), not removed
                     self.hidden_again.add(ident)
-                elif not item.get('new') and not button.get('version') and not button.get('title'):
+                elif not item.get('new') and not button.get('version') and not button.get('title') and not button.get('info'):
                     self.removed.append(ident)
                 del self.items[self.selected - 1]
                 self.selected = max(1, min(self.selected, len(self.items)))
                 self.changed = True
             return
+
+    def delete_question(self, button, name):
+        '''
+        The question before deleting an element, as what it is : a button, or something shown (an
+        information of the band at the top, the version, the band of the title, the panel of the
+        players online)
+        '''
+        shown = button.get('version') or button.get('info') or button.get('title')             or button.get('action') == 'online_players'
+        key = 'editor-delete-shown' if shown else 'editor-delete-button'
+        return self.translate(key).replace('{name}', name or self.translate('editor-no-name'))
 
     def rename_title(self, button):
         '''
@@ -1451,6 +1482,11 @@ class Editor:
             if 'online_players' not in actions:
                 choices.append((self.translate('online-players-panel'),
                                 {'id': 'online-players', 'action': 'online_players', 'text': 'online-players-panel'}))
+        # The informations of the band at the top, deleted before (or never there)
+        present_info = {item['button'].get('info') for item in self.items}
+        for info_name in self.screen.INFO_NAMES:
+            if info_name not in present_info:
+                choices.append((self.translate(f'editor-info-{info_name}'), {'id': f'info-{info_name}', 'info': info_name}))
         # The band of the title, deleted before (or never there) : with the title of always
         if not any(item['button'].get('title') for item in self.items):
             text = cmenus.Menus(self.screen.logs, None, None).menu(self.name).get('title') or 'game-type-menu'
@@ -1515,6 +1551,9 @@ class Editor:
         if button.get('version'):
             # The version : the size it has by default
             rect = self.screen.menu_version_rect(True)
+        if button.get('info'):
+            # An information : the size it has by default
+            rect = self.screen.info_rect(button['info'])
         if button.get('title'):
             # The title : back at the top, as the header of always
             rect = pygame.Rect(0, int(self.size[1] / 30), self.size[0], int(self.size[1] / 15))
@@ -1563,6 +1602,18 @@ class Editor:
             menu = menus.get(self.name) if isinstance(menus.get(self.name), dict) else {}
             menus[self.name] = menu
             placed = {self.menus.button_id(item['button']): item for item in self.items}
+            # The informations of the band at the top : in info (their names ; a place once moved)
+            infos = [item for item in self.items if item['button'].get('info')]
+            for item in infos:
+                placed.pop(self.menus.button_id(item['button']), None)
+            if infos or self.menu.get('info') is not None:
+                entries = []
+                for item in infos:
+                    if item.get('new') or item.get('placed') or item['rect'] != item.get('start'):
+                        entries.append({'name': item['button']['info'], 'place': self.place_of(item['rect'])})
+                    else:
+                        entries.append(item['button']['info'])
+                menu['info'] = entries
             # The version : in show_version (its colour and font kept), not in the buttons
             version = placed.pop(VERSION_ID, None)
             if version is not None:
@@ -1666,7 +1717,7 @@ def background_for_all(content, block):
 # A tuple : its items side by side on one line
 # Fond animé, Vidéo d'introduction and Police : in Personnaliser le thème (its panel Général)
 SCREENS_PANELS = (('edit-screens-panel-buttons', None), ('edit-screens-panel-theme',
-                  ('theme', 'theme-colors', 'screens-background', ('theme-create', 'theme-delete'),
+                  ('theme', 'theme-colors', ('theme-create', 'theme-delete'),
                    ('theme-export', 'theme-import'))))
 
 
@@ -1736,16 +1787,11 @@ def look_values(screen):
     '''
     translate = screen.lang.translate
     globals_ = screen.config.config['SectionGlobals']
-    try:
-        everywhere = (screen.menus().data.get('defaults') or {}).get('background')
-    except Exception:    # pylint: disable=broad-except
-        everywhere = None
     values = {'theme': str(globals_.get('colorset') or ''),
               'font': str(globals_.get('font') or '').replace('.ttf', ''),
-              'screens-background': background_text(screen, everywhere),
               'intro-video': translate(f'intro-video-{intro_state(screen)}')}
     texts = {'theme': translate('colorset'), 'theme-colors': translate('theme-customize'),
-             'screens-background': translate('screens-background'), 'font': translate('font'),
+             'font': translate('font'),
              'theme-export': translate('theme-export'), 'theme-import': translate('theme-import'),
              'theme-create': translate('theme-create'), 'theme-delete': translate('theme-delete'),
              'intro-video': translate('intro-video')}
@@ -1834,8 +1880,6 @@ def screens_choice(screen, keys, name):
                                  special='font', navigate=globals_.get('font'))
         if chosen != 'escape':
             screen.apply_look(font=chosen)
-    elif name == 'screens-background':
-        screens_background_menu(screen, keys)
     elif name == 'intro-video':
         intro_video_menu(screen)
     elif name in ('theme-export', 'theme-import'):
@@ -2079,23 +2123,3 @@ def write_theme_menus(screen, change, quiet=False):
     screen.menu_backgrounds.clear()
     screen.menu_composites.clear()
     return True
-
-
-def screens_background_menu(screen, keys):
-    '''
-    Modifier les écrans > Fond des écrans : the background of all the screens (the theme, an image, an
-    animated background), in the menus of the theme. The screens with a background of their own
-    (Boutons et raccourcis) are said first : they follow this one once it is saved
-    '''
-    translate = screen.lang.translate
-    menus = screen.menus()
-    current = (menus.data.get('defaults') or {}).get('background')
-    block = choose_background(screen, keys, current, translate('screens-background'))
-    if block is False:
-        return
-    own = [translate(text) for name, text in SCREENS
-           if isinstance((menus.data.get('menus') or {}).get(name), dict) and menus.data['menus'][name].get('background') is not None]
-    if own and not screen.ask_yes_no(translate('screens-background-replace').replace('{screens}', ', '.join(own))):
-        return
-    if write_theme_menus(screen, lambda content: background_for_all(content, block)):
-        screen.message([translate('editor-saved')], 1500, None, 'middle', 'big')

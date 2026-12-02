@@ -192,8 +192,9 @@ class PlayersEditor(cmenueditor.Editor):
             elif choice == 'reset':
                 item['rect'] = pygame.Rect(self.defaults[place])
                 self.changed = True
-            elif choice == 'delete' and self.screen.ask_yes_no(f"{self.translate('editor-delete-confirm')} "
-                                                               f"({self.button_name(item['button'])})"):
+            elif choice == 'delete' and self.screen.ask_yes_no(self.translate('editor-delete-button')
+                                                               .replace('{name}', self.button_name(item['button'])),
+                                                               default_no=True):
                 self.hidden.add(place)
                 del self.items[self.selected - 1]
                 self.selected = max(1, min(self.selected, len(self.items)))
