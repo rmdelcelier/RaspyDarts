@@ -345,13 +345,20 @@ class Avatars:
 
     def of(self, name):
         '''
-        The file of the avatar of a player : the one chosen, a robot's, else his own among the
-        avatars (drawn from his name : always the same)
+        The file of the avatar of a player : the one chosen, a robot's, the one of his account online
+        (fetched in an online game), else his own among the avatars (drawn from his name : always the
+        same)
         '''
         level = robot_level(name)
         chosen = path(self.chosen.get(self.key(name) if level is None else self.robot_key(name)))
         if chosen is not None:
             return chosen
+        if level is None:
+            # A player online : the avatar of his account (include/conlineavatars.py), if fetched
+            from include import conlineavatars    # pylint: disable=import-outside-toplevel
+            online = conlineavatars.cached(shown_name(name))
+            if online is not None:
+                return online
         return self.default_of(name)
 
     @staticmethod

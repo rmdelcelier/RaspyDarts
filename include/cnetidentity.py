@@ -100,6 +100,9 @@ def network_players(display, players_bank=None, players_color=None, colors_avail
                                                       colors_available=colors_available, players_color=players_color)
     if selected == 'escape':
         return 1, 'escape', False
+    # The avatar of the account (chosen for its player, maybe just now) : on the server for the others
+    from include import conlineavatars
+    conlineavatars.send_mine(session, label, getattr(display, 'logs', None))
     guests = []
     for name in selected:
         if not isinstance(name, str):

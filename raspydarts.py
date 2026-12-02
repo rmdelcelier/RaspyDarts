@@ -1726,6 +1726,10 @@ try:
                 # Display starting page with a few game info
                 all_players = display.starting(net_client, net_status, local_players, netgamename, Game.replace(' ', '_'),
                                                getattr(choosed_game, 'check_players_allowed', lambda n: True) if net_status == 'YOUAREMASTER' else None)
+                if isinstance(all_players, list):
+                    # The avatars of the accounts of the other bornes, fetched while the game starts
+                    from include import conlineavatars
+                    conlineavatars.fetch([name for name in all_players if name not in local_players], logs)
                 if all_players == -2:
                     # READY was rejected: no player names were added by this connection.
                     net_client.close_host()
