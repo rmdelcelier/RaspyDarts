@@ -164,7 +164,7 @@ GROUPS = (('theme-group-menus', ('theme-plate-menus', 'theme-plate-settings', 't
                                  'theme-plate-bob27', 'theme-plate-fighters')))
 # The third panel : what makes the look of the theme besides its colours (their screens in
 # include/cmenueditor.py, screens_choice), each with its value of the moment
-GENERAL = ('theme-group-general', ('animated-background', 'intro-video', 'font'))
+GENERAL = ('theme-group-general', ('intro-video', 'font'))
 PANELS = GROUPS + (GENERAL,)
 
 

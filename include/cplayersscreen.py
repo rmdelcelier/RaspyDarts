@@ -60,6 +60,13 @@ REMOVE_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_remove.pn
 # A player of the bank without an avatar chosen (his own is drawn among them)
 RANDOM_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_random.png')
 TRASH_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_delete_image.png')
+# Boutons et raccourcis > Choix des joueurs (include/cplayerseditor.py) : the elements which can be
+# moved and resized (their places in the menus of the theme : menus > players > places, parts of the
+# screen), and the images which can be changed (menus > players > images)
+PLACES = ('sets', 'mode', 'tiles', 'back', 'shake', 'final')
+IMAGES = ('remove', 'add_player', 'add_robot')
+# Those which can be taken off the screen (menus > players > hidden ; their keys still work)
+REMOVABLE = ('sets', 'mode', 'shake')
 
 
 def shake(players, recent):
@@ -292,13 +299,19 @@ class PlayersScreen:
             thickness = max(0, min(30, look['tile-ring-size']))
             if thickness and not (len(ring) > 3 and ring[3] == 0):
                 pygame.draw.circle(screen.screen, ring[:3], place.center, int(size * (0.5 + thickness / 100)))
-        avatar = self.image(file, size) if file is not None else None
+        # A tile to add one : the image chosen in Boutons et raccourcis, shown as it is
+        own = getattr(self, 'images_shown', {}).get('add_player' if adding == 'player' else 'add_robot') if adding else None
+        if own:
+            picture = self.image(own, size)
+            if picture is not None:
+                screen.blit(picture, place.topleft)
+        avatar = self.image(file, size) if file is not None and not own else None
         if avatar is not None:
             if adding is not None:
                 avatar = avatar.copy()
                 avatar.set_alpha(110)
             screen.blit(avatar, place.topleft)
-        if adding is not None:
+        if adding is not None and not own:
             # A big + over (or in place of) the avatar (of the colour of the border ; a transparent one :
             # the colour of the theme)
             border = border[:3] if not (len(border) > 3 and border[3] == 0) else self.theme_colour()
@@ -318,7 +331,8 @@ class PlayersScreen:
         '''
         rect = tile_layout(tile_rect, tile_look(self.screen.colorset), False)['remove']
         side, height = rect.width, rect.height
-        icon = self.image(REMOVE_ICON, side, height) if os.path.isfile(REMOVE_ICON) else None
+        icon_file = getattr(self, 'images_shown', {}).get('remove') or REMOVE_ICON
+        icon = self.image(icon_file, side, height) if os.path.isfile(icon_file) else None
         if selected:
             # Chosen : a thin frame close around the icon
             pygame.draw.rect(self.screen.screen, self.screen.colorset['menu-border'], rect.inflate(10, 10), 3,
@@ -359,22 +373,81 @@ class PlayersScreen:
             rects.append(pygame.Rect(left + shift + column * (width + gap), top + row * (height + gap), width, height))
         return rects
 
-    def side_boxes(self, sets, competition_mode, context, selected):
+    # ------------------------------------------------------------------ places and images (Boutons et raccourcis)
+    def default_places(self):
         '''
-        Sets and Mode on the left (as before) : their rects {id : rect}
+        The places of the elements of the screen as the game draws them {name : rect}
+        '''
+        screen = self.screen
+        side = screen.res_x_16
+        # The buttons at the bottom where Screen.display_button puts them
+        footer = {name: pygame.Rect(screen.footer_rect(special)) for name, special in
+                  (('back', 'escape'), ('shake', 'refresh'), ('final', 'return'))}
+        places = {'sets': pygame.Rect(side // 2, 3 * screen.res_y_16, 2 * side, 2 * side),
+                  'mode': pygame.Rect(side // 2, 7 * screen.res_y_16, 2 * side, 2 * side),
+                  'tiles': pygame.Rect(3 * side, int(2.9 * screen.res_y_16), 12 * side, int(10.6 * screen.res_y_16))}
+        places.update(footer)
+        return places
+
+    def menu_part(self):
+        '''
+        What the menus of the theme say of this screen (menus > players)
+        '''
+        try:
+            return self.screen.menus().menu('players') or {}
+        except Exception:    # pylint: disable=broad-except
+            return {}
+
+    def places(self, chosen=None):
+        '''
+        The places of the elements : those chosen in Boutons et raccourcis (chosen : those being edited),
+        else those of the game
+        '''
+        width, height = self.screen.res['x'], self.screen.res['y']
+        places = self.default_places()
+        given = chosen if chosen is not None else (self.menu_part().get('places') or {})
+        for name, place in given.items():
+            if name in places and isinstance(place, dict):
+                try:
+                    places[name] = pygame.Rect(int(float(place['x']) * width), int(float(place['y']) * height),
+                                               max(8, int(float(place['width']) * width)), max(8, int(float(place['height']) * height)))
+                except (KeyError, TypeError, ValueError):
+                    continue
+        return places
+
+    def image_file(self, name, images=None):
+        '''
+        The file of an image chosen in Boutons et raccourcis (images : those being edited), None : the
+        one of the game
+        '''
+        given = images if images is not None else (self.menu_part().get('images') or {})
+        path = given.get(name) if isinstance(given, dict) else None
+        if not path:
+            return None
+        try:
+            return self.screen.menu_painter().image_path(path)
+        except Exception:    # pylint: disable=broad-except
+            return None
+
+    def side_boxes(self, sets, competition_mode, context, selected, places=None, hidden=()):
+        '''
+        Sets and Mode (a title on top, the value under it) at their places : their rects {id : rect}
         '''
         screen = self.screen
         colorset = screen.colorset
+        places = places or self.places()
         zones = {}
         boxes = [(SETS, 'sets', str(sets))]
         if context == 'game':
             boxes.append((MODE, 'mode', 'competition' if competition_mode else 'leisure'))
-        for index, (ident, title, value) in enumerate(boxes):
-            top = (3 + 4 * index) * screen.res_y_16
-            rect = pygame.Rect(screen.res_x_16 // 2, top, 2 * screen.res_x_16, screen.res_x_16)
+        for ident, title, value in boxes:
+            if ('sets' if ident == SETS else 'mode') in hidden:
+                continue
+            place = places['sets' if ident == SETS else 'mode']
+            rect = pygame.Rect(place.x, place.y, place.width, place.height // 2)
             screen.new_blit_rect2(rect, colorset['menu-alternate'], corners='Top')
             screen.blit_text2(title, rect, color=colorset['menu-text'])
-            rect2 = pygame.Rect(rect.x, top + screen.res_x_16, rect.width, screen.res_x_16)
+            rect2 = pygame.Rect(rect.x, rect.bottom, rect.width, place.height - rect.height)
             if selected == ident:
                 screen.new_blit_rect2(rect2, colorset['menu-selected'], padding=colorset['padding'],
                                       border_size=colorset['border-size'], border_color=colorset['menu-border'], corners='Bottom')
@@ -415,30 +488,7 @@ class PlayersScreen:
                 shown_count = count
             can_add = not online and (context in ('pref', 'bank') or count < MAX_PLAYERS)
             items = list(range(1, count + 1)) + ([ADD, ROBOT] if can_add else [])
-            screen.display_background()
-            screen.menu_header(translate('players-names'), translate('players-tiles-subtitle'))
-            area = pygame.Rect(3 * screen.res_x_16, int(2.9 * screen.res_y_16), 12 * screen.res_x_16, int(10.6 * screen.res_y_16))
-            rects = dict(zip(items, self.layout(len(items), area)))
-            zones = {}
-            for ident, rect in rects.items():
-                if ident < ADD:
-                    self.player_tile(rect, selected == ident, players, ident, players_color)
-                    if count > 1:
-                        zones[REMOVE + ident] = self.remove_button(rect, selected == REMOVE + ident)
-                else:
-                    adding = 'player' if ident == ADD else 'robot'
-                    file = self.avatars.of(f"{cavatars.ROBOT_LEVELS[2][0]}Robot") if adding == 'robot' else None
-                    self.draw_tile(rect, selected == ident, translate('players-add-robot' if adding == 'robot' else 'players-add-player'),
-                                   file, adding=adding)
-                zones[ident] = rect
-            if sets is not None:
-                zones.update(self.side_boxes(sets, competition_mode, context, selected))
-            fast = bool(screen.config.get_value('SectionGlobals', 'fast_games_mode', False)) and context in ('game', 'netcreate', 'netjoin')
-            zones[BACK] = pygame.Rect(screen.display_button(selected == BACK, 'main-menu' if fast else 'back', special='escape'))
-            if count > 1 and not online:
-                zones[SHAKE] = pygame.Rect(screen.display_button(selected == SHAKE, 'shake', special='refresh'))
-            final = 'continue' if context not in ('pref', 'bank') else 'save'
-            zones[FINAL] = pygame.Rect(screen.display_button(selected == FINAL, final, special='return'))
+            zones = self.draw_screen(players, players_color, items, selected, sets, competition_mode, context, online)
             if selected not in zones:
                 selected = FINAL
             screen.update_screen()
@@ -525,6 +575,82 @@ class PlayersScreen:
             elif key in ENTER_KEYS and player is not None:
                 if self.edit(players, player, players_color, count > 1) == 'removed':
                     selected = max(1, min(player, len(players)))
+
+    def hidden(self, hidden=None):
+        '''
+        The elements taken off the screen (hidden : those being edited)
+        '''
+        given = hidden if hidden is not None else (self.menu_part().get('hidden') or [])
+        return {name for name in given if name in REMOVABLE} if isinstance(given, (list, tuple, set)) else set()
+
+    def draw_background(self, background=False):
+        '''
+        The background of the screen : the one chosen in Boutons et raccourcis (background : the one
+        being edited ; None : the theme), else the one of the theme
+        '''
+        screen = self.screen
+        block = self.menu_part().get('background') if background is False else background
+        if isinstance(block, dict) and isinstance(block.get('animated'), dict):
+            animated = getattr(screen, 'bganim', None)
+            if background is False and animated is not None and animated.mode:
+                # Shown by the animated background (its layer)
+                screen.display_background()
+                return
+            from include import cbgchooser    # pylint: disable=import-outside-toplevel
+            still = cbgchooser.still_of(screen, block['animated'], screen.screen.get_size())
+            if still is not None:
+                screen.screen.blit(still, (0, 0))
+                return
+            block = None
+        if block:
+            from include import cmenustyle    # pylint: disable=import-outside-toplevel
+            if isinstance(block, dict):
+                block = cmenustyle.merge({'fit': 'cover'}, block)
+            try:
+                screen.screen.fill((0, 0, 0))
+                screen.screen.blit(screen.menu_painter().background(block, screen.screen.get_size()), (0, 0))
+                return
+            except Exception as error:    # pylint: disable=broad-except
+                screen.logs.warning(f"Players : background {block} not shown ({error})")
+        screen.display_background()
+
+    def draw_screen(self, players, players_color, items, selected, sets, competition_mode, context, online,
+                    places=None, images=None, hidden=None, background=False):
+        '''
+        The whole screen : header, tiles, Manches and Mode, the buttons at the bottom, at their places
+        (places, images : those being edited in Boutons et raccourcis). Its zones {id : rect}
+        '''
+        screen = self.screen
+        translate = self.translate
+        places = places or self.places()
+        hidden = self.hidden(hidden)
+        self.images_shown = {name: self.image_file(name, images) for name in IMAGES}
+        count = len(players)
+        self.draw_background(background)
+        screen.menu_header(translate('players-names'), translate('players-tiles-subtitle'))
+        rects = dict(zip(items, self.layout(len(items), places['tiles'])))
+        zones = {}
+        for ident, rect in rects.items():
+            if ident < ADD:
+                self.player_tile(rect, selected == ident, players, ident, players_color)
+                if count > 1:
+                    zones[REMOVE + ident] = self.remove_button(rect, selected == REMOVE + ident)
+            else:
+                adding = 'player' if ident == ADD else 'robot'
+                file = self.avatars.of(f"{cavatars.ROBOT_LEVELS[2][0]}Robot") if adding == 'robot' else None
+                self.draw_tile(rect, selected == ident, translate('players-add-robot' if adding == 'robot' else 'players-add-player'),
+                               file, adding=adding)
+            zones[ident] = rect
+        if sets is not None:
+            zones.update(self.side_boxes(sets, competition_mode, context, selected, places, hidden))
+        fast = bool(screen.config.get_value('SectionGlobals', 'fast_games_mode', False)) and context in ('game', 'netcreate', 'netjoin')
+        zones[BACK] = pygame.Rect(screen.display_button(selected == BACK, 'main-menu' if fast else 'back', special='escape',
+                                                        rect=places['back']))
+        if count > 1 and not online and 'shake' not in hidden:
+            zones[SHAKE] = pygame.Rect(screen.display_button(selected == SHAKE, 'shake', special='refresh', rect=places['shake']))
+        final = 'continue' if context not in ('pref', 'bank') else 'save'
+        zones[FINAL] = pygame.Rect(screen.display_button(selected == FINAL, final, special='return', rect=places['final']))
+        return zones
 
     # ------------------------------------------------------------------ actions
     def add_player(self, players, bank):

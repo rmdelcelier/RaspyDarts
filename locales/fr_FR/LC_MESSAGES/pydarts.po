@@ -7595,3 +7595,48 @@ msgstr "Rond parfait"
 
 msgid "theme-tile-round-place"
 msgstr "Position du rond"
+
+msgid "editor-screen-players"
+msgstr "Choix des joueurs"
+
+msgid "players-editor-tiles"
+msgstr "Zone des tuiles"
+
+msgid "players-editor-image-remove"
+msgstr "Image du bouton de retrait"
+
+msgid "players-editor-image-add-player"
+msgstr "Image de « Ajouter un joueur »"
+
+msgid "players-editor-image-add-robot"
+msgstr "Image de « Ajouter un robot »"
+
+msgid "players-editor-reset-one"
+msgstr "Remettre à sa place"
+
+msgid "players-editor-reset-all"
+msgstr "Tout remettre à sa place"
+
+
+
+
+msgid "players-editor-put-back"
+msgstr "Remettre un élément retiré"
+
+msgid "editor-background-this"
+msgstr "Pour cet écran seulement"
+
+msgid "editor-background-all"
+msgstr "Appliquer ce fond à tous les écrans"
+
+msgid "screens-background"
+msgstr "Fond des écrans"
+
+msgid "screens-background-replace"
+msgstr "Ces écrans ont un fond à eux : {screens}. Ils prendront ce fond. Continuer ?"
+
+msgid "editor-background-image"
+msgstr "Image"
+
+msgid "editor-background-animated"
+msgstr "Fond animé"

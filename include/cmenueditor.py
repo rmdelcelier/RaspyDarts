@@ -30,7 +30,7 @@ except ImportError:
 
 # Menus the editor changes (name of the menu, text of the list of the screens)
 SCREENS = (('main', 'editor-screen-main'), ('miscellaneous', 'editor-screen-miscellaneous'),
-           ('settings', 'editor-screen-settings'))
+           ('settings', 'editor-screen-settings'), ('players', 'editor-screen-players'))
 # Steps of a move or a resize, in parts of the screen (0 : one pixel ; + and - change it)
 STEPS = (0, 0.0025, 0.005, 0.01, 0.02, 0.05)
 FIRST_STEP = 3
@@ -117,6 +117,12 @@ class Editor:
         for index, button in enumerate(shown, 1):
             if index in rects:
                 self.items.append({'button': self.clean(button), 'rect': pygame.Rect(rects[index])})
+        # The buttons at the bottom (Retour, Vérifier les mises à jour...) : placed and changed as the
+        # others ; written with a place only once moved (their place of always kept until then)
+        for button in self.menus.buttons(name):
+            if button.get('visible', True) is not False and button.get('footer') in screen.FOOTERS:
+                rect = screen.menu_footer_rect(button)
+                self.items.append({'button': self.clean(button), 'rect': rect, 'footer': True, 'start': pygame.Rect(rect)})
         self.version_shown = self.menu.get('show_version') or False
         if self.version_shown:
             self.items.append({'button': {'id': VERSION_ID, 'version': True},
@@ -190,7 +196,15 @@ class Editor:
         block = self.backdrop
         # On black : a background with transparency let the screen before show through
         screen.screen.fill((0, 0, 0))
-        if block is not None:
+        if isinstance(block, dict) and isinstance(block.get('animated'), dict):
+            # An animated background : seen still here
+            from include import cbgchooser    # pylint: disable=import-outside-toplevel
+            still = cbgchooser.still_of(screen, block['animated'], self.size)
+            if still is not None:
+                screen.screen.blit(still, (0, 0))
+            else:
+                screen.display_background()
+        elif block is not None:
             block = cmenustyle.merge({'fit': 'cover'}, block) if isinstance(block, dict) else block
             screen.screen.blit(screen.menu_painter().background(block, self.size), (0, 0))
         else:
@@ -277,6 +291,11 @@ class Editor:
             if button.get('action') == 'online_players':
                 # The panel of the players online as it will be shown, at its size
                 screen.online_players_panel(item['rect'], index == self.selected)
+                continue
+            if item.get('footer'):
+                # A button at the bottom : as the menu shows it
+                state = getattr(self, 'forced_state', None) if index == self.selected else None
+                screen.draw_menu_footer(self.menu, button, index == self.selected, rect=item['rect'], state=state)
                 continue
             shown = screen.favorite_button(button) if self.name == 'main' else button
             style = screen.button_style(self.menu, shown)
@@ -604,11 +623,7 @@ class Editor:
 
     # ------------------------------------------------------------------ background
     def backdrop_name(self, block):
-        if block is None:
-            return self.translate('editor-background-theme')
-        # Its folder kept (background.png of the theme and of the game) : images/ left out
-        name = str(block.get('image') or block.get('color') or '') if isinstance(block, dict) else str(block)
-        return name[7:] if name.startswith('images/') else name
+        return background_text(self.screen, block)
 
     def image_file(self, path):
         '''
@@ -632,13 +647,17 @@ class Editor:
         The background of the menu : the one of the theme, or an image chosen in the explorer
         (shown at once under the buttons ; saved with the screen)
         '''
-        current = self.backdrop.get('image') if isinstance(self.backdrop, dict) else None
-        chosen = self.choose_image(self.translate('editor-background'), current,
-                                   [('theme', self.translate('editor-background-theme'), self.screen.background)], 'menus')
-        if chosen is None:
+        block = choose_background(self.screen, self.keys, self.backdrop, self.translate('editor-background'))
+        if block is False:
             return
-        block = None if chosen == 'theme' else {'image': chosen, 'fit': 'cover'}
-        if block != self.backdrop:
+        # For this screen, or for all the screens of the menus (the defaults of the menus of the theme)
+        where = self.screen.dropdown(self.screen.res['x'] * 6 / 16, 3 * self.screen.res_y_16,
+                                     [['this', self.translate('editor-background-this')],
+                                      ['all', self.translate('editor-background-all')]], navigate='this')
+        if where in (None, False, 'escape'):
+            return
+        self.backdrop_all = where == 'all'
+        if block != self.backdrop or self.backdrop_all:
             self.backdrop = block
             self.changed = True
 
@@ -685,7 +704,9 @@ class Editor:
                           if state != 'disabled' or str(button.get('action') or '').startswith('favorite:')]
                 items += [{'id': f'color-{state}', 'action': f'color-{state}', 'text': f'editor-color-{state}',
                            'value': self.color_text(button, state)} for state in COLOR_STATES]
-            items.append({'id': 'delete', 'action': 'delete', 'text': 'editor-delete'})
+            if button.get('action') != 'back':
+                # (Retour : always there)
+                items.append({'id': 'delete', 'action': 'delete', 'text': 'editor-delete'})
             for number, entry in enumerate(items, 1):
                 entry['shortcut'] = f'F{number}'
             back = {'id': 'back', 'action': 'back', 'text': 'back', 'footer': 'left', 'shortcut': 'escape'}
@@ -1299,7 +1320,8 @@ class Editor:
         The buttons to arrange : all of them, or those whose centre is in the zone
         '''
         # The version and the title stay where they are
-        items = [item for item in self.items if not item['button'].get('version') and not item['button'].get('title')]
+        items = [item for item in self.items if not item['button'].get('version') and not item['button'].get('title')
+                 and not item.get('footer')]
         if not self.arrangement['inside']:
             return items
         return [item for item in items if self.zone.collidepoint(item['rect'].center)]
@@ -1578,7 +1600,8 @@ class Editor:
                     button = dict(item['button'])
                     for key in LAYOUT_KEYS:
                         button.pop(key, None)
-                    button['place'] = self.place_of(item['rect'])
+                    if not item.get('footer') or item['rect'] != item['start']:
+                        button['place'] = self.place_of(item['rect'])
                 buttons.append(button)
             # The buttons added : after the others, before those at the bottom
             at = next((index for index, button in enumerate(buttons) if button.get('footer')), len(buttons))
@@ -1589,7 +1612,9 @@ class Editor:
                 at += 1
             menu['buttons'] = buttons
             menu.pop('button_changes', None)
-            if self.backdrop != self.menu.get('background'):
+            if getattr(self, 'backdrop_all', False):
+                background_for_all(content, self.backdrop)
+            elif self.backdrop != self.menu.get('background'):
                 # Its background : its own image, or none (the one of the theme)
                 if self.backdrop is None:
                     menu.pop('background', None)
@@ -1619,11 +1644,30 @@ class Editor:
         return True
 
 
+def background_for_all(content, block):
+    '''
+    A background for all the screens of the menus (the menus of a theme : content) : in their defaults
+    (none : the one of the theme), those of the screens of Boutons et raccourcis left to follow it
+    '''
+    defaults = content.setdefault('defaults', {})
+    if block is None:
+        defaults.pop('background', None)
+    else:
+        defaults['background'] = block
+    if not defaults:
+        content.pop('defaults', None)
+    menus = content.get('menus') or {}
+    for name, _text in SCREENS:
+        if isinstance(menus.get(name), dict):
+            menus[name].pop('background', None)
+
+
 # Modifier les écrans : its two panels (as Personnaliser le thème)
 # A tuple : its items side by side on one line
 # Fond animé, Vidéo d'introduction and Police : in Personnaliser le thème (its panel Général)
 SCREENS_PANELS = (('edit-screens-panel-buttons', None), ('edit-screens-panel-theme',
-                  ('theme', 'theme-colors', ('theme-create', 'theme-delete'), ('theme-export', 'theme-import'))))
+                  ('theme', 'theme-colors', 'screens-background', ('theme-create', 'theme-delete'),
+                   ('theme-export', 'theme-import'))))
 
 
 def screens_entries():
@@ -1692,23 +1736,16 @@ def look_values(screen):
     '''
     translate = screen.lang.translate
     globals_ = screen.config.config['SectionGlobals']
-    video = str(globals_.get('animated_background') or '')
-    effect = str(globals_.get('animated_effect') or 'none')
-    scene = str(globals_.get('animated_scene') or 'none')
-    if video:
-        animated = os.path.basename(video)
-    elif scene != 'none':
-        animated = translate(f'animated-scene-{scene}')
-    elif effect != 'none':
-        animated = translate(f'animated-effect-{effect}')
-    else:
-        animated = translate('animated-background-none')
+    try:
+        everywhere = (screen.menus().data.get('defaults') or {}).get('background')
+    except Exception:    # pylint: disable=broad-except
+        everywhere = None
     values = {'theme': str(globals_.get('colorset') or ''),
               'font': str(globals_.get('font') or '').replace('.ttf', ''),
-              'animated-background': animated,
+              'screens-background': background_text(screen, everywhere),
               'intro-video': translate(f'intro-video-{intro_state(screen)}')}
     texts = {'theme': translate('colorset'), 'theme-colors': translate('theme-customize'),
-             'animated-background': translate('animated-background'), 'font': translate('font'),
+             'screens-background': translate('screens-background'), 'font': translate('font'),
              'theme-export': translate('theme-export'), 'theme-import': translate('theme-import'),
              'theme-create': translate('theme-create'), 'theme-delete': translate('theme-delete'),
              'intro-video': translate('intro-video')}
@@ -1797,8 +1834,8 @@ def screens_choice(screen, keys, name):
                                  special='font', navigate=globals_.get('font'))
         if chosen != 'escape':
             screen.apply_look(font=chosen)
-    elif name == 'animated-background':
-        animated_background_menu(screen, keys)
+    elif name == 'screens-background':
+        screens_background_menu(screen, keys)
     elif name == 'intro-video':
         intro_video_menu(screen)
     elif name in ('theme-export', 'theme-import'):
@@ -1807,6 +1844,10 @@ def screens_choice(screen, keys, name):
     elif name in ('theme-create', 'theme-delete'):
         from include import cthemefiles
         (cthemefiles.create_theme if name == 'theme-create' else cthemefiles.delete_theme)(screen, keys)
+    elif name == 'players':
+        # Choix des joueurs : its elements and images (include/cplayerseditor.py)
+        from include import cplayerseditor
+        cplayerseditor.PlayersEditor(screen, 'players', keys).run()
     else:
         Editor(screen, name, keys).run()
 
@@ -1956,9 +1997,105 @@ def animated_status(screen):
     return translate(f'animated-background-state-{state}')
 
 
-def animated_background_menu(screen, keys):
+def background_text(screen, block):
     '''
-    Modifier les écrans > Fond animé : its explorer (include/cbgchooser.py)
+    A background of the menus said in a few words : the theme, its image, the animated background
+    and its kind
+    '''
+    translate = screen.lang.translate
+    if block is None:
+        return translate('editor-background-theme')
+    if isinstance(block, dict) and isinstance(block.get('animated'), dict):
+        animated = block['animated']
+        kind = animated.get('type')
+        if kind == 'video':
+            return os.path.basename(str(animated.get('video') or ''))
+        if kind in ('scene', 'scene-effect'):
+            return translate(f"animated-scene-{animated.get('scene')}")
+        if kind == 'effect':
+            return translate(f"animated-effect-{animated.get('effect')}")
+        return translate('animated-background-none')
+    name = str(block.get('image') or block.get('color') or '') if isinstance(block, dict) else str(block)
+    return name[7:] if name.startswith('images/') else os.path.basename(name)
+
+
+def choose_background(screen, keys, current, title):
+    '''
+    A background chosen : the one of the theme, an image (the explorer), an animated background (its
+    screen, include/cbgchooser.py). The block of the menus (None : the theme) ; False : nothing chosen
     '''
     from include import cbgchooser    # pylint: disable=import-outside-toplevel
-    cbgchooser.choose(screen, keys)
+    translate = screen.lang.translate
+    animated = current.get('animated') if isinstance(current, dict) else None
+    values = [['theme', translate('editor-background-theme')], ['image', translate('editor-background-image')],
+              ['animated', translate('editor-background-animated')], ['escape', translate('back')]]
+    kind = screen.dropdown(screen.res['x'] * 6 / 16, 3 * screen.res_y_16, values,
+                           navigate='animated' if animated else ('image' if current else 'theme'))
+    if kind == 'theme':
+        return None
+    if kind == 'animated':
+        chosen = cbgchooser.choose(screen, keys, animated)
+        return False if chosen is None else {'animated': chosen}
+    if kind == 'image':
+        image = current.get('image') if isinstance(current, dict) else None
+        painter = screen.menu_painter()
+        chosen = cexplorer.explore(screen, title, painter.image_path(image) if image else None, ())
+        if not chosen:
+            return False
+        path = cexplorer.portable(screen, chosen, 'menus')
+        return False if path is None else {'image': path, 'fit': 'cover'}
+    return False
+
+
+def write_theme_menus(screen, change, quiet=False):
+    '''
+    The menus of the theme read, changed (change(content)), written (the file before kept as .bak),
+    read again by the game. True : written
+    '''
+    theme_dir = getattr(screen.file_class, 'theme_dir', None)
+    path = os.path.join(theme_dir, cmenus.THEME_FILE) if theme_dir else None
+    try:
+        if yaml is None or path is None:
+            raise RuntimeError('no PyYAML or no theme')
+        content = {}
+        if os.path.isfile(path):
+            with open(path, encoding='utf-8') as file:
+                content = yaml.safe_load(file) or {}
+        change(content)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if os.path.isfile(path):
+            shutil.copyfile(path, f'{path}.bak')
+        temporary = f'{path}.tmp'
+        with open(temporary, 'w', encoding='utf-8') as file:
+            yaml.safe_dump(content, file, allow_unicode=True, sort_keys=False, default_flow_style=False)
+        os.replace(temporary, path)
+        screen.logs.info(f"Menus : {path} written")
+    except Exception as error:    # pylint: disable=broad-except
+        screen.logs.error(f"Menus : {path} not written ({error})")
+        if not quiet:
+            screen.message([screen.lang.translate('editor-not-saved')], 2500, 'menu-ko', 'middle', 'big')
+        return False
+    screen.menus_read = None
+    screen.menu_backgrounds.clear()
+    screen.menu_composites.clear()
+    return True
+
+
+def screens_background_menu(screen, keys):
+    '''
+    Modifier les écrans > Fond des écrans : the background of all the screens (the theme, an image, an
+    animated background), in the menus of the theme. The screens with a background of their own
+    (Boutons et raccourcis) are said first : they follow this one once it is saved
+    '''
+    translate = screen.lang.translate
+    menus = screen.menus()
+    current = (menus.data.get('defaults') or {}).get('background')
+    block = choose_background(screen, keys, current, translate('screens-background'))
+    if block is False:
+        return
+    own = [translate(text) for name, text in SCREENS
+           if isinstance((menus.data.get('menus') or {}).get(name), dict) and menus.data['menus'][name].get('background') is not None]
+    if own and not screen.ask_yes_no(translate('screens-background-replace').replace('{screens}', ', '.join(own))):
+        return
+    if write_theme_menus(screen, lambda content: background_for_all(content, block)):
+        screen.message([translate('editor-saved')], 1500, None, 'middle', 'big')

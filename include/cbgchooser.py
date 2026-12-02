@@ -1,7 +1,8 @@
 """
-Modifier les écrans > Fond animé : the type of animated background first (none, drawn effect,
-animated background drawn, both, video or animated GIF), then only its settings, what it gives
-played on the right (live, while a list is gone through too) ; Sauvegarder keeps it, Retour
+Fond animé (the background of a screen in Boutons et raccourcis, or Fond des écrans) : the type of
+animated background first (none, drawn effect, animated background drawn, both, video or animated
+GIF), then only its settings, what it gives played on the right (live, while a list is gone through
+too) ; Valider gives them back (written by the one who asked, in the menus of the theme), Retour
 leaves it as it was. The video is chosen in the explorer (include/cexplorer.py), played in its
 preview.
 """
@@ -191,19 +192,6 @@ class StatusPreview(Preview):
         self.next = now + 1
 
 
-def settings_of(screen):
-    globals_ = screen.config.config['SectionGlobals']
-    return tuple(str(globals_.get(key) or default) for _name, key, _choices, _prefix, default in EFFECT_KEYS)
-
-
-def save(screen, **values):
-    globals_ = screen.config.config['SectionGlobals']
-    for key, value in values.items():
-        globals_[key] = value
-    screen.config.write_file()
-    screen.bganim.apply_settings()
-
-
 TYPES = ('none', 'effect', 'scene', 'scene-effect', 'video')
 # The lines of a colour : chosen in the palette of Personnaliser le thème (cthemeeditor.pick_color)
 COLOR_ROWS = ('effect-color', 'scene-color')
@@ -217,23 +205,20 @@ TYPE_ROWS = {'none': ('type',),
              'video': ('type', 'video', 'rate')}
 
 
-def load(screen):
+def load(animated=None):
     '''
-    The settings of the moment, as the screen shows them : the type, and each value
+    The settings given ({animated : ...} of a background ; none : a new one), as the screen shows
+    them : the type, and each value
     '''
-    globals_ = screen.config.config['SectionGlobals']
-    work = {'video': str(globals_.get('animated_background') or ''),
-            'scene': str(globals_.get('animated_scene') or 'none'),
-            'scene-color': str(globals_.get('animated_scene_color') or 'auto'),
-            'rate': str(globals_.get('animated_background_rate') or 'auto')}
-    for name, key, _choices, _prefix, default in EFFECT_KEYS:
-        work[name] = str(globals_.get(key) or default)
-    if work['video']:
-        work['type'] = 'video'
-    elif work['scene'] != 'none':
-        work['type'] = 'scene-effect' if work['effect'] != 'none' else 'scene'
-    else:
-        work['type'] = 'effect' if work['effect'] != 'none' else 'none'
+    animated = animated if isinstance(animated, dict) else {}
+    work = {'video': str(animated.get('video') or ''),
+            'scene': str(animated.get('scene') or 'none'),
+            'scene-color': str(animated.get('scene-color') or 'auto'),
+            'rate': str(animated.get('rate') or 'auto')}
+    for name, _key, _choices, _prefix, default in EFFECT_KEYS:
+        work[name] = str(animated.get(name) or default)
+    work['type'] = animated.get('type') if animated.get('type') in TYPES else (
+        'video' if work['video'] else ('scene' if work['scene'] != 'none' else ('effect' if work['effect'] != 'none' else 'none')))
     if work['scene'] == 'none':
         work['scene'] = SCENE_CHOICES[0]
     if work['effect'] == 'none':
@@ -241,19 +226,55 @@ def load(screen):
     return work
 
 
-def save_work(screen, work):
+def settings_of_work(work):
     '''
-    The settings written as the type says (what it does not use : none)
+    The settings to write ({animated : ...}) : what the type uses
     '''
     kind = work['type']
-    values = {'animated_background': work['video'] if kind == 'video' else '',
-              'animated_scene': work['scene'] if kind in ('scene', 'scene-effect') else 'none',
-              'animated_effect': work['effect'] if kind in ('effect', 'scene-effect') else 'none',
-              'animated_background_rate': work['rate'],
-              'animated_scene_color': work['scene-color']}
-    for name, key, _choices, _prefix, _default in EFFECT_KEYS[1:]:
-        values[key] = work[name]
-    save(screen, **values)
+    used = {'type': kind}
+    if kind == 'video':
+        used.update(video=work['video'], rate=work['rate'])
+    if kind in ('scene', 'scene-effect'):
+        used.update(scene=work['scene'], **{'scene-color': work['scene-color']})
+    if kind in ('effect', 'scene-effect'):
+        used.update({name: work[name] for name, *_rest in EFFECT_KEYS})
+    return used
+
+
+# A still picture of an animated background (the screens drawn by the game itself : no animation),
+# kept : {(settings, size) : surface}
+STILLS = {}
+
+
+def still_of(screen, animated, size):
+    '''
+    A still picture of these settings at this size : the first picture of the video, the animated
+    background drawn at a moment ; None : nothing of its own (an effect alone : over the theme)
+    '''
+    work = load(animated)
+    key = (repr(sorted(settings_of_work(work).items())), tuple(size))
+    if key in STILLS:
+        return STILLS[key]
+    picture = None
+    try:
+        if work['type'] == 'video' and work['video'] and os.path.isfile(work['video']):
+            path = cbganim.make_still(work['video'], size)
+            if path:
+                picture = pygame.transform.smoothscale(pygame.image.load(path).convert(), size)
+        elif work['type'] in ('scene', 'scene-effect'):
+            scene = ceffects.make_scene(work['scene'], size, LOGO, theme_color=screen.colorset.get('menu-selected'),
+                                        color=work['scene-color'])
+            if scene is not None:
+                picture = scene.background()
+                scene.step(0.6)
+                scene.draw(picture)
+    except Exception as error:    # pylint: disable=broad-except
+        screen.logs.warning(f"Animated background : no still picture ({error})")
+        picture = None
+    while len(STILLS) >= 4:
+        STILLS.pop(next(iter(STILLS)))
+    STILLS[key] = picture
+    return picture
 
 
 def preview_of(screen, box, work):
@@ -280,18 +301,17 @@ def preview_key(work):
                                          'effect-speed'))
 
 
-def choose(screen, keys):
+def choose(screen, keys, animated=None):
     '''
-    Modifier les écrans > Fond animé : the type first (none, drawn effect, animated background
-    drawn, both, video or animated GIF), then only its settings ; each line with a choice opens
-    its list (what it gives seen in the preview while going through it) ; Sauvegarder keeps it,
-    Retour leaves it as it was. The wheel of a knob goes from a line to the next
+    Fond animé : the type first (none, drawn effect, animated background drawn, both, video or
+    animated GIF), then only its settings ; each line with a choice opens its list (what it gives
+    seen in the preview while going through it) ; Valider gives the settings back ({type, ...}),
+    Retour : None. The wheel of a knob goes from a line to the next
     '''
     # pylint: disable=import-outside-toplevel
-    from include import cmenueditor
     from include.cscreen import DOWN_KEYS, LEFT_KEYS, RIGHT_KEYS, UP_KEYS
     translate = screen.lang.translate
-    work = load(screen)
+    work = load(animated)
     unit_x, unit_y = screen.res['x'] / 16, screen.res['y'] / 16
     box = pygame.Rect(int(8.6 * unit_x), int(2.6 * unit_y), int(6.6 * unit_x), int(8.6 * unit_y))
     inner = box.inflate(-int(unit_x / 3), -int(unit_y / 3))
@@ -322,18 +342,16 @@ def choose(screen, keys):
             if clicked is not False and clicked is not None:
                 selected, key = clicked, 'enter'
             if key in keys['escape']:
-                return
+                return None
             if key in DOWN_KEYS + RIGHT_KEYS:
                 selected = (selected + 1) % count
             elif key in UP_KEYS + LEFT_KEYS:
                 selected = (selected - 1) % count
             elif key in keys['enter'] + ['space']:
                 if selected == len(rows):
-                    return
+                    return None
                 if selected == len(rows) + 1:
-                    save_work(screen, work)
-                    screen.message([translate('animated-background-saved')], 1500, None, 'middle', 'big')
-                    return
+                    return settings_of_work(work)
                 name = rows[selected]
                 if name in COLOR_ROWS:
                     work[name] = choose_color(screen, keys, work, name, show)
@@ -461,6 +479,6 @@ def draw_screen(screen, work, rows, selected, box):
     cmenueditor.paragraph(screen, translate(f'animated-type-help-{work["type"]}'), help_rect, colorset['menu-text-white'])
     screen.new_blit_rect2(box, colorset['menu-buttons'], corners='All', border_radius=int(unit_y / 4))
     zones[len(rows)] = screen.display_button(selected == len(rows), 'back', special='escape')
-    zones[len(rows) + 1] = screen.display_button(selected == len(rows) + 1, 'save', special='return')
+    zones[len(rows) + 1] = screen.display_button(selected == len(rows) + 1, 'validate', special='return')
     screen.update_screen()
     return zones

@@ -379,6 +379,16 @@ def make_scene(name, size, logo=None, theme_color=None, color='auto'):
     return kind(size, logo, accent, chosen)
 
 
+def contrast(color):
+    '''
+    The colour of what is drawn over a background of this colour : the same hue, lighter on a dark
+    background, darker on a light one (always seen, black included)
+    '''
+    light = 0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2]
+    target, share = ((255, 255, 255), 0.75) if light < 140 else ((0, 0, 0), 0.7)
+    return tuple(int(part + (goal - part) * share) for part, goal in zip(color, target))
+
+
 class Scene:
     '''
     An animated background : background() its still part, step() / draw() as the effects
@@ -388,11 +398,13 @@ class Scene:
         self.width, self.height = size
         self.scale = self.height / 1080
         self.accent = accent
-        self.color = color
         self.logo_file = logo
         self.time = 0.0
-        # The plain colour behind : a dark shade of the colour chosen
-        self.back = tuple(int(value * 0.18) for value in color) if color else SCENE_COLOR
+        # The colour chosen : the background itself (black : black) ; what is drawn over it (stars,
+        # shapes, lights) in a colour seen on it, lighter on a dark background, darker on a light one
+        self.chosen = tuple(color[:3]) if color else None
+        self.back = self.chosen if self.chosen else SCENE_COLOR
+        self.color = contrast(self.chosen) if self.chosen else None
 
     def background(self):
         surface = pygame.Surface((self.width, self.height))
@@ -446,8 +458,8 @@ class NightSky(Scene):
     def background(self):
         surface = pygame.Surface((self.width, self.height))
         # Darker at the top
-        top = (4, 6, 20) if self.color is None else tuple(int(value * 0.04) for value in self.color)
-        low = (18, 18, 50) if self.color is None else tuple(int(value * 0.2) for value in self.color)
+        top = (4, 6, 20) if self.chosen is None else tuple(int(value * 0.6) for value in self.chosen)
+        low = (18, 18, 50) if self.chosen is None else self.chosen
         for row in range(0, self.height, 4):
             light = row / self.height
             surface.fill(tuple(int(a + (b - a) * light) for a, b in zip(top, low)), (0, row, self.width, 4))

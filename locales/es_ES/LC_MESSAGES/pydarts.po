@@ -7871,3 +7871,48 @@ msgstr "Círculo perfecto"
 
 msgid "theme-tile-round-place"
 msgstr "Posición del círculo"
+
+msgid "editor-screen-players"
+msgstr "Elección de jugadores"
+
+msgid "players-editor-tiles"
+msgstr "Zona de las fichas"
+
+msgid "players-editor-image-remove"
+msgstr "Imagen del botón de quitar"
+
+msgid "players-editor-image-add-player"
+msgstr "Imagen de « Añadir un jugador »"
+
+msgid "players-editor-image-add-robot"
+msgstr "Imagen de « Añadir un robot »"
+
+msgid "players-editor-reset-one"
+msgstr "Volver a su sitio"
+
+msgid "players-editor-reset-all"
+msgstr "Todo a su sitio"
+
+
+
+
+msgid "players-editor-put-back"
+msgstr "Volver a poner un elemento quitado"
+
+msgid "editor-background-this"
+msgstr "Solo para esta pantalla"
+
+msgid "editor-background-all"
+msgstr "Aplicar este fondo a todas las pantallas"
+
+msgid "screens-background"
+msgstr "Fondo de las pantallas"
+
+msgid "screens-background-replace"
+msgstr "Estas pantallas tienen un fondo propio: {screens}. Tomarán este. ¿Continuar?"
+
+msgid "editor-background-image"
+msgstr "Imagen"
+
+msgid "editor-background-animated"
+msgstr "Fondo animado"

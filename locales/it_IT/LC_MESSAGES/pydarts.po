@@ -7933,3 +7933,48 @@ msgstr "Cerchio perfetto"
 
 msgid "theme-tile-round-place"
 msgstr "Posizione del cerchio"
+
+msgid "editor-screen-players"
+msgstr "Scelta dei giocatori"
+
+msgid "players-editor-tiles"
+msgstr "Zona delle tessere"
+
+msgid "players-editor-image-remove"
+msgstr "Immagine del pulsante per togliere"
+
+msgid "players-editor-image-add-player"
+msgstr "Immagine di « Aggiungi un giocatore »"
+
+msgid "players-editor-image-add-robot"
+msgstr "Immagine di « Aggiungi un robot »"
+
+msgid "players-editor-reset-one"
+msgstr "Rimetti al suo posto"
+
+msgid "players-editor-reset-all"
+msgstr "Rimetti tutto al suo posto"
+
+
+
+
+msgid "players-editor-put-back"
+msgstr "Rimetti un elemento tolto"
+
+msgid "editor-background-this"
+msgstr "Solo per questa schermata"
+
+msgid "editor-background-all"
+msgstr "Applica questo sfondo a tutte le schermate"
+
+msgid "screens-background"
+msgstr "Sfondo delle schermate"
+
+msgid "screens-background-replace"
+msgstr "Queste schermate hanno uno sfondo proprio: {screens}. Prenderanno questo. Continuare?"
+
+msgid "editor-background-image"
+msgstr "Immagine"
+
+msgid "editor-background-animated"
+msgstr "Sfondo animato"

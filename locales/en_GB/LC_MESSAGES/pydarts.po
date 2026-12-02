@@ -8136,3 +8136,48 @@ msgstr "Perfect circle"
 
 msgid "theme-tile-round-place"
 msgstr "Place of the circle"
+
+msgid "editor-screen-players"
+msgstr "Choice of players"
+
+msgid "players-editor-tiles"
+msgstr "Zone of the tiles"
+
+msgid "players-editor-image-remove"
+msgstr "Picture of the take-out button"
+
+msgid "players-editor-image-add-player"
+msgstr "Picture of « Add a player »"
+
+msgid "players-editor-image-add-robot"
+msgstr "Picture of « Add a robot »"
+
+msgid "players-editor-reset-one"
+msgstr "Back to its place"
+
+msgid "players-editor-reset-all"
+msgstr "Everything back to its place"
+
+
+
+
+msgid "players-editor-put-back"
+msgstr "Put back an element taken off"
+
+msgid "editor-background-this"
+msgstr "For this screen only"
+
+msgid "editor-background-all"
+msgstr "Apply this background to all the screens"
+
+msgid "screens-background"
+msgstr "Background of the screens"
+
+msgid "screens-background-replace"
+msgstr "These screens have a background of their own: {screens}. They will take this one. Go on?"
+
+msgid "editor-background-image"
+msgstr "Picture"
+
+msgid "editor-background-animated"
+msgstr "Animated background"

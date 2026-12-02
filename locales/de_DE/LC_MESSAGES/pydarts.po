@@ -7866,3 +7866,48 @@ msgstr "Perfekter Kreis"
 
 msgid "theme-tile-round-place"
 msgstr "Position des Kreises"
+
+msgid "editor-screen-players"
+msgstr "Spielerauswahl"
+
+msgid "players-editor-tiles"
+msgstr "Kachelbereich"
+
+msgid "players-editor-image-remove"
+msgstr "Bild der Entfernen-Taste"
+
+msgid "players-editor-image-add-player"
+msgstr "Bild von « Spieler hinzufügen »"
+
+msgid "players-editor-image-add-robot"
+msgstr "Bild von « Roboter hinzufügen »"
+
+msgid "players-editor-reset-one"
+msgstr "Zurück an seinen Platz"
+
+msgid "players-editor-reset-all"
+msgstr "Alles zurück an seinen Platz"
+
+
+
+
+msgid "players-editor-put-back"
+msgstr "Entferntes Element zurücksetzen"
+
+msgid "editor-background-this"
+msgstr "Nur für diesen Bildschirm"
+
+msgid "editor-background-all"
+msgstr "Diesen Hintergrund auf alle Bildschirme anwenden"
+
+msgid "screens-background"
+msgstr "Hintergrund der Bildschirme"
+
+msgid "screens-background-replace"
+msgstr "Diese Bildschirme haben einen eigenen Hintergrund: {screens}. Sie übernehmen diesen. Weiter?"
+
+msgid "editor-background-image"
+msgstr "Bild"
+
+msgid "editor-background-animated"
+msgstr "Animierter Hintergrund"

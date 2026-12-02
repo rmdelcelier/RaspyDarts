@@ -349,6 +349,8 @@ class Screen(pygame.Surface):
         # QR codes generated (see draw_qrcode)
         self.qrcodes = {}
         self.camera = ccamera.Camera(self.config, self.display, logs, show_in_parametrage=True)
+        # The animated background of before (raspydarts.cfg) : into the theme, once
+        cbganim.migrate(self)
         self.bganim.apply_settings()
         # Raspy2DMD being installed (the game started again meanwhile) : in the indicator
         if self.raspy2dmd_installing():
@@ -3521,9 +3523,19 @@ class Screen(pygame.Surface):
             self.blit_text2(label if isinstance(label, str) else value, rect, text_color)
         return (rect.x, rect.y, rect.w, rect.h)
 
-    def display_button(self, selected, text, special):
+    def display_button(self, selected, text, special, rect=None):
         '''
-        Display buttons at bottom of menus : escape, save, continue, ...
+        Display buttons at bottom of menus : escape, save, continue, ... rect : drawn there (a place
+        chosen in Boutons et raccourcis, the screen of the players)
+        '''
+        if rect is not None:
+            return self.draw_footer_button(pygame.Rect(rect), selected, text)
+        return self.draw_footer_button(pygame.Rect(self.footer_rect(special)), selected, text)
+
+    def footer_rect(self, special):
+        '''
+        The place of a button at the bottom of the menus of always (escape : left, refresh : middle,
+        return : right ; tab : at the top)
         '''
 
         width = int(self.res['x'] / 8)
@@ -3542,8 +3554,39 @@ class Screen(pygame.Surface):
             pos_y = int(self.res['y'] / 32 * 29)
         height = self.res_y_16
 
-        rect = pygame.Rect(pos_x, pos_y, width, height)
+        return (pos_x, pos_y, width, height)
 
+    def menu_footer_rect(self, button):
+        '''
+        The place of a button at the bottom of a menu of the files : its own (moved in Boutons et
+        raccourcis), else the one of always
+        '''
+        place = button.get('place')
+        if isinstance(place, dict):
+            units = cmenustyle.Units(self.screen.get_size(), self.menus().data.get('resolution'))
+            return pygame.Rect(cmenustyle.place_rect(place, units))
+        return pygame.Rect(self.footer_rect(self.FOOTERS.get(button.get('footer'), 'return')))
+
+    def draw_menu_footer(self, menu, button, selected, rect=None, state=None):
+        '''
+        A button at the bottom of a menu of the files : at its place ; with a look of its own (Boutons
+        et raccourcis : its shape, colours, images, icon) drawn as the other buttons, else as always.
+        Its rect
+        '''
+        rect = pygame.Rect(rect) if rect is not None else self.menu_footer_rect(button)
+        text = self.button_text(button)
+        if any(key in button for key in self.STYLE_KEYS) or button.get('icon') or button.get('style'):
+            units = cmenustyle.Units(self.screen.get_size(), self.menus().data.get('resolution'))
+            self.menu_painter().draw_button(self.screen, rect, self.button_style(menu, button), self.lang.translate(text),
+                                            self.button_icon(button), state or ('selected' if selected else 'normal'), units)
+            return (rect.x, rect.y, rect.width, rect.height)
+        return self.draw_footer_button(rect, selected, text)
+
+    def draw_footer_button(self, rect, selected, text):
+        '''
+        A button of the bottom of the menus drawn in rect : its rect (x, y, w, h)
+        '''
+        height = rect.height
         if selected:
             background_color = self.colorset['menu-selected']
             text_color = self.colorset['menu-text-white']
@@ -8793,7 +8836,13 @@ class Screen(pygame.Surface):
         if str(menu.get('style') or 'classic') != 'classic' or menu.get('area') or menu.get('layout') == 'grid' or \
                 menu.get('zones') or isinstance(menu.get('show_version'), dict):
             return True
-        if menu.get('background') is not None or self.menu_text_look(name, 'title')[1] or \
+        # A background of its own (the one of all the screens, Fond des écrans, is drawn by the classic
+        # menus too : it does not change their look, the values of their buttons included)
+        try:
+            own = ((self.menus().data.get('menus') or {}).get(name) or {}).get('background')
+        except Exception:    # pylint: disable=broad-except
+            own = menu.get('background')
+        if own is not None or self.menu_text_look(name, 'title')[1] or \
                 self.menu_text_look(name, 'subtitle')[1]:
             return True
         if any(key in (menu.get('shortcuts') or {}) for key in ('color', 'position', 'size', 'font', 'background')):
@@ -8976,7 +9025,7 @@ class Screen(pygame.Surface):
                 # The activity indicator : drawn by itself over the screen, framed when selected
                 rects[index] = self.activities.focus_place(index == selected)
             elif index > nb_listed:
-                rects[index] = self.display_button(index == selected, self.button_text(button), self.FOOTERS[button['footer']])
+                rects[index] = self.draw_menu_footer(menu, button, index == selected)
             elif layout == 'tiles':
                 # The tiles of always : the logo of each button, in a row (logo_item)
                 rects[index] = self.logo_item((index, nb_listed, selected), str(button.get('logo') or ''), nb_listed, 'Center',
@@ -9368,8 +9417,7 @@ class Screen(pygame.Surface):
                 return
             if index > nb_listed:
                 button = shown[index - 1]
-                rects[index] = drawn[index] = pygame.Rect(self.display_button(index == selected, self.button_text(button),
-                                                                              self.FOOTERS[button['footer']]))
+                rects[index] = drawn[index] = pygame.Rect(self.draw_menu_footer(menu, button, index == selected))
                 looks[index] = index == selected
                 return
             if index in widgets:
@@ -9445,7 +9493,8 @@ class Screen(pygame.Surface):
                     # background drawn under the effect, see cbganim.make_base) ; painted here, it
                     # covered the effect (Dimitri, 20/11 : sparks on every screen but the main one)
                     layered = getattr(getattr(self, 'bganim', None), 'mode', None) == 'layer'
-                    if menu.get('background') is not None and not layered:
+                    own = menu.get('background')
+                    if own is not None and not layered and not (isinstance(own, dict) and 'animated' in own):
                         block = menu.get('background')
                         block = cmenustyle.merge({'fit': 'cover'}, block) if isinstance(block, dict) else block
                         self.screen.fill((0, 0, 0))
@@ -13567,6 +13616,16 @@ class Screen(pygame.Surface):
             block = self.menus().menu(look).get('background')
             if block is None and look in self.FOLLOW_MAIN:
                 block = self.menus().menu('main').get('background')
+            if isinstance(block, dict) and isinstance(block.get('animated'), dict):
+                # An animated background out of its menus (a screen drawn by the game) : still ; an
+                # effect alone : over the background of the theme
+                from include import cbgchooser    # pylint: disable=import-outside-toplevel
+                still = cbgchooser.still_of(self, block['animated'], self.screen.get_size())
+                if still is not None:
+                    self.screen.blit(still, (0, 0))
+                    self.pristine_background = None
+                    return
+                block = None
             if block is not None:
                 block = cmenustyle.merge({'fit': 'cover'}, block) if isinstance(block, dict) else block
                 self.screen.fill((0, 0, 0))

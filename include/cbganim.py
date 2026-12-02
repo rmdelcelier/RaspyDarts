@@ -19,10 +19,11 @@ temporary file checked then renamed ; paused during the games) are kept in
 ~/.raspydarts/cache/fond_anime. Until they are ready, and on the Pi too small for it, the
 background is a still picture of the video.
 
-Settings (raspydarts.cfg, SectionGlobals) : animated_background (the video, empty : none),
-animated_background_rate (auto, 30, 20, 10, still), animated_effect (a drawn effect, see
-include/ceffects.py : over the video, or alone over the background of the menu, its own image
-included) and its colour, amount and speed.
+Settings : in the menus of the theme (themes/<theme>/menu/menus.yaml), the background of a screen
+written {animated: {type, video, rate, scene, scene-color, effect, effect-color, effect-amount,
+effect-speed}} : in defaults (Fond des écrans : all the screens) or in the menu of one screen (its
+own, Boutons et raccourcis). The type (none, effect, scene, scene-effect, video) says what is used.
+They were in raspydarts.cfg (SectionGlobals animated_*) : moved once into the theme (migrate).
 """
 
 import hashlib
@@ -453,22 +454,46 @@ class AnimatedBackground:
         self.base_key = None
         self.use_frames = False
         self.last_step = time.time()
+        # The settings shown (see work_for)
+        self.work = None
         self.logs.info(f"Animated background : {self.machine['name']}, rate {self.machine['rate']} i/s, "
                        f"{self.machine['memory']} MB")
 
     # ------------------------------------------------------------------ settings
+    def block_of(self, name):
+        '''
+        The background of a screen in the menus of the theme (its own, else the one of all the
+        screens ; the screens before a game : else the one of the main screen)
+        '''
+        try:
+            menus = self.owner.menus()
+            block = menus.menu(name).get('background')
+            if block is None and name in getattr(self.owner, 'FOLLOW_MAIN', ()):
+                block = menus.menu('main').get('background')
+            return block
+        except Exception:    # pylint: disable=broad-except
+            return None
+
+    def work_for(self, name):
+        '''
+        The settings of the animated background of a screen : {} : none
+        '''
+        block = self.block_of(name)
+        if isinstance(block, dict) and isinstance(block.get('animated'), dict):
+            return dict(block['animated'])
+        return {}
+
     def settings(self):
-        config = self.owner.config
-        path = str(config.get_value('SectionGlobals', 'animated_background', False) or '').strip()
-        rate = str(config.get_value('SectionGlobals', 'animated_background_rate', False) or 'auto').strip()
+        work = self.work or {}
+        path = str(work.get('video') or '').strip() if work.get('type') == 'video' else ''
+        rate = str(work.get('rate') or 'auto').strip()
         return path, rate
 
     def effect_wanted(self):
-        config = self.owner.config
-        values = []
-        for key, default in (('animated_effect', 'none'), ('animated_effect_color', 'auto'),
-                             ('animated_effect_amount', 'normal'), ('animated_effect_speed', 'normal')):
-            values.append(str(config.get_value('SectionGlobals', key, False) or default).strip())
+        work = self.work or {}
+        values = [str(work.get('effect') or 'none') if work.get('type') in ('effect', 'scene-effect') else 'none']
+        for key, default in (('effect-color', 'auto'), ('effect-amount', 'normal'), ('effect-speed', 'normal')):
+            values.append(str(work.get(key) or default).strip())
         if values[0] not in ceffects.EFFECTS:
             values[0] = 'none'
         return tuple(values)
@@ -478,6 +503,9 @@ class AnimatedBackground:
         The video and the rate of the settings : its still picture at once, its frames read
         (prepared first if needed, in the background)
         '''
+        if self.work is None or self.depth == 0:
+            # Out of the screens : those of the main screen (the theme may have changed)
+            self.work = self.work_for('main')
         path, setting = self.settings()
         rate = wanted_rate(setting, self.machine)
         effect = self.effect_wanted()
@@ -486,9 +514,10 @@ class AnimatedBackground:
             self.effect_settings = effect
             self.effect = None
             self.redraw = True
-        scene = str(self.owner.config.get_value('SectionGlobals', 'animated_scene', False) or 'none').strip()
+        work = self.work or {}
+        scene = str(work.get('scene') or 'none').strip() if work.get('type') in ('scene', 'scene-effect') else 'none'
         scene = scene if scene in ceffects.SCENES else 'none'
-        color = str(self.owner.config.get_value('SectionGlobals', 'animated_scene_color', False) or 'auto').strip()
+        color = str(work.get('scene-color') or 'auto').strip()
         if (scene, color) != (self.scene_name, getattr(self, 'scene_color', 'auto')):
             self.scene_name = scene
             self.scene_color = color
@@ -612,12 +641,8 @@ class AnimatedBackground:
         This menu shows the video : one is chosen, the menu has no background of its own in the
         files of menus (the drawn effect is shown over its own background)
         '''
-        if not self.source:
-            return False
-        try:
-            return self.owner.menus().menu(name).get('background') is None
-        except Exception:    # pylint: disable=broad-except
-            return True
+        # (the settings are those of this screen : its video is its own)
+        return bool(self.source)
 
     def scope(self, name):
         return _Scope(self, name)
@@ -626,11 +651,15 @@ class AnimatedBackground:
         self.depth += 1
         if self.depth > 1:
             return
+        # The settings of this screen (its own animated background, else the one of all the screens)
+        work = self.work_for(name)
+        if work != self.work:
+            self.work = work
+            self.apply_settings()
         self.scope_ok = self.wanted(name)
-        try:
-            self.menu_own = self.owner.menus().menu(name).get('background') is not None
-        except Exception:    # pylint: disable=broad-except
-            self.menu_own = False
+        # A still background of its own (an image) : no animated background drawn under the effect
+        block = self.block_of(name)
+        self.menu_own = block is not None and not (isinstance(block, dict) and 'animated' in block)
         # The background under the effect : the one of this menu, made at its first drawing and
         # kept (the menus keep theirs : drawn again from their copy, the background not asked)
         self.base_key = (name, tuple(self.owner.screen.get_size()), getattr(self.owner.file_class, 'theme_dir', None),
@@ -993,3 +1022,42 @@ class _Scope:
     def __exit__(self, *args):
         self.animated.leave()
         return False
+
+
+# The settings of before, in raspydarts.cfg (SectionGlobals) : (key of the theme, key of the file, default)
+OLD_KEYS = (('video', 'animated_background', ''), ('rate', 'animated_background_rate', 'auto'),
+            ('scene', 'animated_scene', 'none'), ('scene-color', 'animated_scene_color', 'auto'),
+            ('effect', 'animated_effect', 'none'), ('effect-color', 'animated_effect_color', 'auto'),
+            ('effect-amount', 'animated_effect_amount', 'normal'), ('effect-speed', 'animated_effect_speed', 'normal'))
+
+
+def migrate(screen):
+    '''
+    The animated background of raspydarts.cfg (before) moved into the theme shown (the background of
+    all its screens, unless it has one), then removed from the file : the screen stays the same
+    '''
+    try:
+        globals_ = screen.config.config['SectionGlobals']
+        old = {theme_key: str(globals_.get(key) or default).strip() for theme_key, key, default in OLD_KEYS}
+        if old['video']:
+            kind = 'video'
+        elif old['scene'] != 'none':
+            kind = 'scene-effect' if old['effect'] != 'none' else 'scene'
+        else:
+            kind = 'effect' if old['effect'] != 'none' else 'none'
+        if kind == 'none':
+            return
+        from include import cmenueditor    # pylint: disable=import-outside-toplevel
+        old['type'] = kind
+
+        def change(content):
+            defaults = content.setdefault('defaults', {})
+            if defaults.get('background') is None:
+                defaults['background'] = {'animated': old}
+        if cmenueditor.write_theme_menus(screen, change, quiet=True):
+            for _theme_key, key, default in OLD_KEYS:
+                globals_[key] = default
+            screen.config.write_file()
+            screen.logs.info(f"Animated background : {kind} moved from raspydarts.cfg into the theme")
+    except Exception as error:    # pylint: disable=broad-except
+        screen.logs.error(f"Animated background : not moved into the theme ({error})")

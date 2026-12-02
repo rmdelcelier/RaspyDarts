@@ -133,13 +133,20 @@ def layout(menu, buttons, screen_size, resolution=None, selected=1):
         place = button.get('place')
         if not isinstance(place, dict):
             continue
-        width = units.length(place.get('width', '10%'), 'x')
-        height = units.length(place.get('height', '8%'), 'y')
-        anchor = ANCHORS.get(str(place.get('anchor') or 'top_left'), (0, 0))
-        pos_x = units.length(place.get('x', 0), 'x') - anchor[0] * width
-        pos_y = units.length(place.get('y', 0), 'y') - anchor[1] * height
-        rects[index] = (round_half_up(pos_x), round_half_up(pos_y), round_half_up(width), round_half_up(height))
+        rects[index] = place_rect(place, units)
     return rects, page, pages
+
+
+def place_rect(place, units):
+    '''
+    The rect of a free placement (section 7.5) : (x, y, width, height) in pixels
+    '''
+    width = units.length(place.get('width', '10%'), 'x')
+    height = units.length(place.get('height', '8%'), 'y')
+    anchor = ANCHORS.get(str(place.get('anchor') or 'top_left'), (0, 0))
+    pos_x = units.length(place.get('x', 0), 'x') - anchor[0] * width
+    pos_y = units.length(place.get('y', 0), 'y') - anchor[1] * height
+    return (round_half_up(pos_x), round_half_up(pos_y), round_half_up(width), round_half_up(height))
 
 
 def layout_zone(menu, buttons, flowing, units, selected=1):

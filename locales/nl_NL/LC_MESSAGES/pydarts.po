@@ -7918,3 +7918,48 @@ msgstr "Perfecte cirkel"
 
 msgid "theme-tile-round-place"
 msgstr "Positie van de cirkel"
+
+msgid "editor-screen-players"
+msgstr "Spelerskeuze"
+
+msgid "players-editor-tiles"
+msgstr "Zone van de tegels"
+
+msgid "players-editor-image-remove"
+msgstr "Afbeelding van de verwijderknop"
+
+msgid "players-editor-image-add-player"
+msgstr "Afbeelding van « Speler toevoegen »"
+
+msgid "players-editor-image-add-robot"
+msgstr "Afbeelding van « Robot toevoegen »"
+
+msgid "players-editor-reset-one"
+msgstr "Terug op zijn plaats"
+
+msgid "players-editor-reset-all"
+msgstr "Alles terug op zijn plaats"
+
+
+
+
+msgid "players-editor-put-back"
+msgstr "Verwijderd element terugzetten"
+
+msgid "editor-background-this"
+msgstr "Alleen voor dit scherm"
+
+msgid "editor-background-all"
+msgstr "Deze achtergrond op alle schermen toepassen"
+
+msgid "screens-background"
+msgstr "Achtergrond van de schermen"
+
+msgid "screens-background-replace"
+msgstr "Deze schermen hebben een eigen achtergrond: {screens}. Ze krijgen deze. Doorgaan?"
+
+msgid "editor-background-image"
+msgstr "Afbeelding"
+
+msgid "editor-background-animated"
+msgstr "Geanimeerde achtergrond"
