@@ -2049,8 +2049,9 @@ function buildButtonPanel(panel) {
   }
   // Aspect
   const look = fieldset(panel, t('look-title'), true);
+  // Un bouton du bas garde l'aspect du theme tant qu'il n'en a pas un a lui
   if (isFooter(id)) look.appendChild(el('p', { class: 'hint', text: t('look-footer') }));
-  else buildLookFields(look, id);
+  buildLookFields(look, id);
   panel.appendChild(el('div', { class: 'row', style: 'margin-top:10px' }, [
     el('button', { class: 'act danger', text: '🗑 ' + t('btn-del'), onclick: () => deleteButton(id) })]));
 }
@@ -2125,6 +2126,11 @@ function buildLookFields(parent, id) {
       setPath(ensureMenuStyle(), path, value);
       // Applique aussi aux autres : ce que les boutons de l'ecran avaient en propre s'efface
       if (menuButtons(screen).some(b => inlineHas(b, path))) ownButtons(screen).forEach(b => { if (inlineHas(b, path)) inlineSet(b, path, undefined); });
+      // Les boutons du bas (Retour, Verifier les mises a jour) ne suivent le style qu'avec un aspect a
+      // eux (Screen.draw_menu_footer) : ils recoivent la valeur, comme « Tous les boutons » du jeu
+      if (menuButtons(screen).some(b => L.isDict(b) && R.FOOTERS[b.footer])) {
+        ownButtons(screen).forEach(b => { if (L.isDict(b) && R.FOOTERS[b.footer]) inlineSet(b, path, value); });
+      }
     } else {
       editButton(id, b => inlineSet(b, path, value));
     }
@@ -2138,7 +2144,15 @@ function buildLookFields(parent, id) {
   // L'ecart entre la bordure et le fond (comme la marge du bouton choisi des menus classiques)
   adv(cell(shape, t('f-border-gap'), numberInput(get(['border', 'gap']), set(['border', 'gap']), 1, 0, 30)));
   parent.appendChild(shape);
-  adv(parent.appendChild(checkInput('f-shadow', get(['shadow']), v => set(['shadow'])(v || undefined))));
+  // Ombre : pour ce bouton seul, ecrite seulement si elle differe de son style (shadow: false
+  // retire l'ombre d'un style qui en a une, comme la ligne Ombre de l'editeur du jeu)
+  adv(parent.appendChild(checkInput('f-shadow', get(['shadow']), v => {
+    if (scope !== 'one') { set(['shadow'])(v || undefined); return; }
+    const now = menuInfo(screen);
+    const own = Object.assign({}, now.items.find(b => R.buttonId(b) === id) || buttonOf(id) || button);
+    delete own.shadow;
+    set(['shadow'])(Boolean(v) === Boolean(now.renderer.buttonStyle(now.menu, own).shadow) ? undefined : Boolean(v));
+  })));
   buttonImageFields(parent, get, set);
   backgroundFields(parent, get(['background']), set(['background']), t('f-background'), true);
   const fsText = fieldset(parent, t('f-text-look'), true);

@@ -399,7 +399,7 @@
         }
       });
       footers.forEach((button, i) => {
-        zones[listed.length + i + 1] = ctx.footerButton(listed.length + i + 1 === selected, this.buttonText(button), FOOTERS[button.footer]);
+        zones[listed.length + i + 1] = this.footer(menu, button, listed.length + i + 1 === selected, units0);
       });
       return { zones: zones, count: shown.length, styled: false, version: version, infos: infos };
     }
@@ -440,9 +440,22 @@
       }
     }
     footers.forEach((button, i) => {
-      zones[listed.length + i + 1] = ctx.footerButton(listed.length + i + 1 === selected, this.buttonText(button), FOOTERS[button.footer]);
+      zones[listed.length + i + 1] = this.footer(menu, button, listed.length + i + 1 === selected, units);
     });
     return { zones: zones, count: shown.length, styled: true, pages: result.pages, page: result.page, version: version, infos: infos };
+  };
+  // Screen.draw_menu_footer : un bouton du bas a sa place (la sienne une fois deplace dans
+  // l'editeur du jeu, sinon celle de toujours) ; avec un aspect a lui (forme, ombre, couleurs,
+  // images, icone), dessine comme les autres boutons, sinon comme toujours
+  Renderer.prototype.footer = function (menu, button, selected, units) {
+    const ctx = this.ctx;
+    const special = FOOTERS[button.footer];
+    const rect = L.isDict(button.place) ? L.placeRect(button.place, units) : ctx.footerRect(special);
+    if (STYLE_KEYS.some(k => k in button) || button.icon || button.style) {
+      return ctx.styledButton(rect, this.buttonStyle(menu, button, true), ctx.translate(this.buttonText(button)), buttonIcon(button),
+                              selected ? 'selected' : 'normal', units, null, {});
+    }
+    return ctx.footerButton(selected, this.buttonText(button), special, rect);
   };
   // Screen.styled_title
   Renderer.prototype.styledTitle = function (name, title, subtitle, units) {

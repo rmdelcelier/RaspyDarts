@@ -4416,6 +4416,21 @@ msgstr "afgeronde hoeken"
 msgid "editor-shape-pill"
 msgstr "rond (vierkante knop: cirkel)"
 
+msgid "editor-shadow"
+msgstr "Schaduw"
+
+msgid "editor-shadow-yes"
+msgstr "met schaduw"
+
+msgid "editor-shadow-no"
+msgstr "zonder schaduw"
+
+msgid "editor-apply-this"
+msgstr "Alleen voor deze knop"
+
+msgid "editor-apply-all"
+msgstr "Voor alle knoppen van het scherm"
+
 
 msgid "usb-pads"
 msgstr "Instellingen USB-knoppen, draaiknoppen en gamepads"

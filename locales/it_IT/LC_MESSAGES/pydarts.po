@@ -4296,6 +4296,21 @@ msgstr "angoli arrotondati"
 msgid "editor-shape-pill"
 msgstr "tondo (pulsante quadrato: cerchio)"
 
+msgid "editor-shadow"
+msgstr "Ombra"
+
+msgid "editor-shadow-yes"
+msgstr "con ombra"
+
+msgid "editor-shadow-no"
+msgstr "senza ombra"
+
+msgid "editor-apply-this"
+msgstr "Solo per questo pulsante"
+
+msgid "editor-apply-all"
+msgstr "Per tutti i pulsanti della schermata"
+
 msgid "usb-pads"
 msgstr "Configurazione pulsanti, manopole e gamepad USB"
 

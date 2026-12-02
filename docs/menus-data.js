@@ -1100,25 +1100,35 @@ const MENUS_DATA = {
     "button-radius": "max",
     "border-size": 0,
     "padding": 2,
-    "tile-bg": null,
+    "tile-bg": [
+     0,
+     0,
+     0,
+     0
+    ],
     "tile-selected": null,
     "tile-text": null,
     "tile-text-selected": null,
-    "tile-border": null,
-    "tile-radius": null,
+    "tile-border": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "tile-radius": "round",
     "tile-border-size": 12,
     "tile-avatar": 74,
-    "tile-name": "Bottom",
-    "tile-name-size": 20,
+    "tile-name": "Top",
+    "tile-name-size": 24,
     "tile-name-width": 100,
-    "tile-name-x": 0,
-    "tile-name-y": 0,
-    "tile-remove": "TopRight",
-    "tile-remove-x": 0,
-    "tile-remove-y": 0,
-    "tile-remove-size": 20,
+    "tile-name-x": 1,
+    "tile-name-y": 14,
+    "tile-remove": "BottomRight",
+    "tile-remove-x": -8,
+    "tile-remove-y": -11,
+    "tile-remove-size": 26,
     "tile-round-x": 0,
-    "tile-round-y": 0,
+    "tile-round-y": 10,
     "tile-ring": null,
     "tile-ring-size": 6,
     "color-black": [
@@ -1791,7 +1801,7 @@ const MENUS_DATA = {
       "style": "main",
       "show_version": {
        "x": 0.0047,
-       "y": 0.8472,
+       "y": 0.8463,
        "width": 0.1073,
        "height": 0.1102
       },
@@ -1799,7 +1809,8 @@ const MENUS_DATA = {
        "game-Ho_One",
        "netcreate",
        "netjoin"
-      ]
+      ],
+      "title": false
      },
      "miscellaneous": {
       "area": {
@@ -1822,58 +1833,144 @@ const MENUS_DATA = {
         "action": "favorite_players",
         "text": "favorites-players",
         "shortcut": "F1",
-        "cell": {
-         "row": 0,
-         "column": 0
+        "place": {
+         "x": 0.1443,
+         "y": 0.1556,
+         "width": 0.3521,
+         "height": 0.1111
         }
        },
        {
         "id": "games",
         "action": "favorite_games",
         "text": "favorites-games",
-        "shortcut": "F2"
+        "shortcut": "F2",
+        "place": {
+         "x": 0.5005,
+         "y": 0.1556,
+         "width": 0.3521,
+         "height": 0.1111
+        }
        },
        {
         "id": "servers",
         "action": "favorite_servers",
         "text": "favorites-servers",
-        "shortcut": "F3"
+        "shortcut": "F3",
+        "place": {
+         "x": 0.1443,
+         "y": 0.2713,
+         "width": 0.3521,
+         "height": 0.1111
+        }
        },
        {
         "id": "customization",
         "action": "customization",
         "text": "customization",
-        "shortcut": "F4"
+        "shortcut": "F4",
+        "place": {
+         "x": 0.5005,
+         "y": 0.2713,
+         "width": 0.3521,
+         "height": 0.1111
+        }
        },
        {
         "id": "animations",
         "action": "animations",
         "text": "animations",
-        "shortcut": "F5"
+        "shortcut": "F5",
+        "place": {
+         "x": 0.1443,
+         "y": 0.3861,
+         "width": 0.3521,
+         "height": 0.1111
+        }
        },
        {
         "id": "firstname-bank",
         "action": "players_bank",
         "text": "players-bank",
-        "shortcut": "F6"
+        "shortcut": "F6",
+        "place": {
+         "x": 0.5005,
+         "y": 0.3861,
+         "width": 0.3521,
+         "height": 0.1111
+        }
        },
        {
         "id": "setup",
         "action": "menu:settings",
         "text": "setup",
-        "shortcut": "F7"
+        "shortcut": "F7",
+        "place": {
+         "x": 0.1443,
+         "y": 0.5019,
+         "width": 0.3521,
+         "height": 0.1111
+        }
        },
        {
         "id": "backups",
         "action": "backups",
         "text": "backups",
-        "shortcut": "F8"
+        "shortcut": "F8",
+        "place": {
+         "x": 0.5005,
+         "y": 0.5019,
+         "width": 0.3521,
+         "height": 0.1111
+        }
        },
        {
         "id": "exhibition",
         "action": "exhibition",
         "text": "exhibition",
-        "shortcut": "F9"
+        "shortcut": "F9",
+        "place": {
+         "x": 0.1443,
+         "y": 0.6167,
+         "width": 0.3521,
+         "height": 0.1111
+        }
+       },
+       {
+        "id": "raspy2dmd",
+        "action": "raspy2dmd",
+        "text": "raspy2dmd",
+        "shortcut": "F10",
+        "place": {
+         "x": 0.5005,
+         "y": 0.6167,
+         "width": 0.3521,
+         "height": 0.1111
+        }
+       },
+       {
+        "id": "autodarts",
+        "action": "autodarts",
+        "text": "autodarts",
+        "shortcut": "F12",
+        "place": {
+         "x": 0.5005,
+         "y": 0.7324,
+         "width": 0.3521,
+         "height": 0.1111
+        }
+       },
+       {
+        "id": "edit-screens",
+        "action": "edit_screens",
+        "text": "edit-screens",
+        "shortcut": "F11",
+        "place": {
+         "x": 0.1443,
+         "y": 0.7324,
+         "width": 0.3521,
+         "height": 0.1111
+        }
        },
        {
         "id": "back",
@@ -1891,7 +1988,50 @@ const MENUS_DATA = {
       ],
       "layout": "tiles",
       "style": "miscellaneous",
-      "columns": 2
+      "columns": 2,
+      "title": {
+       "size": "auto",
+       "background": {
+        "color": "menu-header",
+        "opacity": 0.824
+       },
+       "text": "parameters",
+       "place": {
+        "x": 0.1443,
+        "y": 0.0333,
+        "width": 0.7083,
+        "height": 0.0667
+       }
+      },
+      "info": [
+       {
+        "name": "ips",
+        "place": {
+         "x": 0.9323,
+         "y": 0.9,
+         "width": 0.0443,
+         "height": 0.0315
+        }
+       },
+       {
+        "name": "rpi_version",
+        "place": {
+         "x": 0.9089,
+         "y": 0.8639,
+         "width": 0.0859,
+         "height": 0.0333
+        }
+       },
+       {
+        "name": "version",
+        "place": {
+         "x": 0.9115,
+         "y": 0.9315,
+         "width": 0.0885,
+         "height": 0.0333
+        }
+       }
+      ]
      },
      "games": {
       "style": "classic",
@@ -1928,8 +2068,8 @@ const MENUS_DATA = {
         "place": {
          "x": 0.1427,
          "y": 0.1546,
-         "width": 0.2302,
-         "height": 0.1741
+         "width": 0.1745,
+         "height": 0.2241
         }
        },
        {
@@ -1938,10 +2078,10 @@ const MENUS_DATA = {
         "text": "setup-pinsleds",
         "shortcut": "F2",
         "place": {
-         "x": 0.3828,
+         "x": 0.3214,
          "y": 0.1546,
-         "width": 0.2302,
-         "height": 0.1741
+         "width": 0.1745,
+         "height": 0.2241
         }
        },
        {
@@ -1950,10 +2090,10 @@ const MENUS_DATA = {
         "text": "setup-leds",
         "shortcut": "F3",
         "place": {
-         "x": 0.6229,
+         "x": 0.5,
          "y": 0.1546,
-         "width": 0.2302,
-         "height": 0.1741
+         "width": 0.1745,
+         "height": 0.2241
         }
        },
        {
@@ -1962,10 +2102,10 @@ const MENUS_DATA = {
         "text": "setup-couleurs-segments",
         "shortcut": "F4",
         "place": {
-         "x": 0.1427,
-         "y": 0.338,
-         "width": 0.2302,
-         "height": 0.1741
+         "x": 0.6786,
+         "y": 0.1546,
+         "width": 0.1745,
+         "height": 0.2241
         }
        },
        {
@@ -1974,10 +2114,10 @@ const MENUS_DATA = {
         "text": "setup-cam",
         "shortcut": "F5",
         "place": {
-         "x": 0.3828,
-         "y": 0.338,
-         "width": 0.2302,
-         "height": 0.1741
+         "x": 0.1427,
+         "y": 0.3824,
+         "width": 0.1745,
+         "height": 0.2241
         }
        },
        {
@@ -1985,10 +2125,33 @@ const MENUS_DATA = {
         "action": "usb_pads",
         "text": "usb-pads",
         "place": {
-         "x": 0.6229,
-         "y": 0.338,
-         "width": 0.2302,
-         "height": 0.1741
+         "x": 0.3214,
+         "y": 0.3824,
+         "width": 0.1745,
+         "height": 0.2241
+        }
+       },
+       {
+        "id": "coins",
+        "action": "coins",
+        "text": "coins",
+        "place": {
+         "x": 0.5,
+         "y": 0.3824,
+         "width": 0.1745,
+         "height": 0.2241
+        }
+       },
+       {
+        "id": "button-leds",
+        "action": "button_leds",
+        "text": "button-leds",
+        "shortcut": "F10",
+        "place": {
+         "x": 0.6786,
+         "y": 0.3824,
+         "width": 0.1745,
+         "height": 0.2241
         }
        },
        {
@@ -1997,10 +2160,10 @@ const MENUS_DATA = {
         "text": "test-buttons",
         "shortcut": "F6",
         "place": {
-         "x": 0.6229,
-         "y": 0.5213,
-         "width": 0.2302,
-         "height": 0.1741
+         "x": 0.2318,
+         "y": 0.6111,
+         "width": 0.1745,
+         "height": 0.2241
         }
        },
        {
@@ -2009,10 +2172,10 @@ const MENUS_DATA = {
         "text": "test-target",
         "shortcut": "F7",
         "place": {
-         "x": 0.1427,
-         "y": 0.5213,
-         "width": 0.2302,
-         "height": 0.1741
+         "x": 0.4104,
+         "y": 0.6111,
+         "width": 0.1745,
+         "height": 0.2241
         }
        },
        {
@@ -2021,10 +2184,10 @@ const MENUS_DATA = {
         "text": "test-toys",
         "shortcut": "F8",
         "place": {
-         "x": 0.3828,
-         "y": 0.5213,
-         "width": 0.2302,
-         "height": 0.1741
+         "x": 0.5891,
+         "y": 0.6111,
+         "width": 0.1745,
+         "height": 0.2241
         }
        },
        {
@@ -2034,7 +2197,7 @@ const MENUS_DATA = {
         "shortcut": "F9",
         "place": {
          "x": 0.8531,
-         "y": 0.8787,
+         "y": 0.9056,
          "width": 0.0984,
          "height": 0.0583
         },
@@ -2044,23 +2207,59 @@ const MENUS_DATA = {
         }
        },
        {
-        "id": "coins",
-        "action": "coins",
-        "text": "coins",
-        "place": {
-         "x": 0.3828,
-         "y": 0.7046,
-         "width": 0.2302,
-         "height": 0.1741
-        }
-       },
-       {
         "id": "back",
         "action": "back",
         "text": "back",
         "shortcut": "escape",
         "footer": "left"
        }
+      ],
+      "columns": 4,
+      "title": {
+       "size": "auto",
+       "background": {
+        "color": "menu-header",
+        "opacity": 0.824
+       },
+       "text": "setup",
+       "place": {
+        "x": 0.1427,
+        "y": 0.0333,
+        "width": 0.7104,
+        "height": 0.0667
+       }
+      }
+     },
+     "players": {
+      "places": {
+       "sets": {
+        "x": 0.0286,
+        "y": 0.8815,
+        "width": 0.087,
+        "height": 0.0815
+       },
+       "tiles": {
+        "x": 0.0,
+        "y": 0.1676,
+        "width": 1.0,
+        "height": 0.738
+       },
+       "back": {
+        "x": 0.7146,
+        "y": 0.9056,
+        "width": 0.125,
+        "height": 0.0574
+       },
+       "final": {
+        "x": 0.8542,
+        "y": 0.9056,
+        "width": 0.125,
+        "height": 0.0602
+       }
+      },
+      "hidden": [
+       "mode",
+       "shake"
       ]
      }
     },

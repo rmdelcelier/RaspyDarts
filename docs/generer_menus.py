@@ -457,6 +457,11 @@ def main():
         cfg = os.path.join(EXAMPLE_THEMES, theme, 'other', 'Colorset.cfg')
         if theme != 'clear' and os.path.isfile(cfg):
             colors.update(colorset_file(cfg))
+            # Ce qui a ete choisi dans Personnaliser le theme (other/Colorset_perso.cfg), par-dessus,
+            # comme le jeu le lit : le theme du site est celui de la borne
+            perso = os.path.join(EXAMPLE_THEMES, theme, 'other', 'Colorset_perso.cfg')
+            if os.path.isfile(perso):
+                colors.update(colorset_file(perso))
             if colors.get('font'):
                 font_file = os.path.basename(str(colors['font']))
                 source = os.path.join(EXAMPLE_THEMES, theme, 'font', font_file)

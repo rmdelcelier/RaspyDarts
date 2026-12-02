@@ -4300,6 +4300,21 @@ msgstr "esquinas redondeadas"
 msgid "editor-shape-pill"
 msgstr "redondo (botón cuadrado: círculo)"
 
+msgid "editor-shadow"
+msgstr "Sombra"
+
+msgid "editor-shadow-yes"
+msgstr "con sombra"
+
+msgid "editor-shadow-no"
+msgstr "sin sombra"
+
+msgid "editor-apply-this"
+msgstr "Solo para este botón"
+
+msgid "editor-apply-all"
+msgstr "Para todos los botones de la pantalla"
+
 msgid "usb-pads"
 msgstr "Configuración de botones, mandos y gamepads USB"
 

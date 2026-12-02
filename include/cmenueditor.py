@@ -721,6 +721,7 @@ class Editor:
                           {'id': 'shortcut', 'action': 'shortcut', 'text': 'editor-shortcut',
                            'value': self.shortcut_text(button)},
                           {'id': 'shape', 'action': 'shape', 'text': 'editor-shape', 'value': self.shape_text(button)},
+                          {'id': 'shadow', 'action': 'shadow', 'text': 'editor-shadow', 'value': self.shadow_text(button)},
                           {'id': 'icon', 'action': 'icon', 'text': 'editor-icon', 'value': self.icon_text(button)}]
                 items += [{'id': state, 'action': state, 'text': f'editor-image-{state}',
                            'value': self.state_image_text(button, state)} for state in STATES
@@ -740,8 +741,22 @@ class Editor:
             if choice == 'shortcut':
                 self.shortcut(item)
                 continue
-            if choice == 'shape':
-                self.shape(item)
+            # The look of the button : then for this button only, or for all the buttons of the screen
+            look = self.look_of(choice)
+            if look is not None:
+                before = copy.deepcopy(button)
+                if choice == 'shape':
+                    self.shape(item)
+                elif choice == 'shadow':
+                    self.shadow(item)
+                elif choice == 'icon':
+                    self.choose_icon(button)
+                elif choice in STATES:
+                    self.choose_state_image(button, choice)
+                else:
+                    self.choose_color(button, str(choice)[len('color-'):])
+                if button != before:
+                    self.offer_to_all(item, look)
                 continue
             if choice == 'name' and button.get('title'):
                 self.rename_title(button)
@@ -749,15 +764,6 @@ class Editor:
             if choice == 'name':
                 self.rename(button)
                 name = self.button_name(button)
-                continue
-            if choice == 'icon':
-                self.choose_icon(button)
-                continue
-            if choice in STATES:
-                self.choose_state_image(button, choice)
-                continue
-            if str(choice).startswith('color-'):
-                self.choose_color(button, str(choice)[len('color-'):])
                 continue
             if choice in ('move', 'resize'):
                 self.mode = choice
@@ -773,6 +779,75 @@ class Editor:
                 self.selected = max(1, min(self.selected, len(self.items)))
                 self.changed = True
             return
+
+    @staticmethod
+    def look_of(choice):
+        '''
+        What a line of the menu of a button changes in its look : 'shape', 'shadow', 'icon',
+        ('image', state), ('color', state) ; None : not its look
+        '''
+        if choice in ('shape', 'shadow', 'icon'):
+            return choice
+        if choice in STATES:
+            return ('image', choice)
+        if str(choice).startswith('color-'):
+            return ('color', str(choice)[len('color-'):])
+        return None
+
+    @staticmethod
+    def editable(item):
+        '''
+        A button of the screen whose look is changed in the editor, those at the bottom too
+        (Retour, Vérifier les mises à jour : drawn as the others once they have a look of their
+        own) ; not the version, the title, the informations of the band, the panel of the players
+        online
+        '''
+        button = item['button']
+        return not button.get('version') and not button.get('title')             and not button.get('info') and button.get('action') != 'online_players'
+
+    def offer_to_all(self, item, look):
+        '''
+        A look just changed on a button : for this button only, or the same on all the buttons of
+        the screen (each of them gets it, what they have of their own for it replaced)
+        '''
+        others = [other for other in self.items if other is not item and self.editable(other)]
+        if not others:
+            return
+        # (the list or the explorer before taken off the screen : the question over the editor)
+        self.draw(update=False)
+        where = self.screen.dropdown(self.screen.res['x'] * 6 / 16, 3 * self.screen.res_y_16,
+                                     [['this', self.translate('editor-apply-this')],
+                                      ['all', self.translate('editor-apply-all')]], navigate='this')
+        if where != 'all':
+            return
+        for other in others:
+            self.copy_look(item['button'], other['button'], look)
+        self.changed = True
+
+    def copy_look(self, source, target, look):
+        '''
+        A look of a button given to another : its shape, its shadow, the image of its shortcut, the
+        image or the colour of a state (the rest of the background of the other kept)
+        '''
+        if look in ('shape', 'shadow', 'icon'):
+            if look in source:
+                target[look] = copy.deepcopy(source[look])
+            else:
+                target.pop(look, None)
+            return
+        kind, state = look
+        keys = ('image', 'fit') if kind == 'image' else ('color',)
+        given = self.state_block(source, state)
+        block = dict(self.state_block(target, state))
+        for key in keys:
+            if key in given:
+                block[key] = copy.deepcopy(given[key])
+            else:
+                block.pop(key, None)
+        if kind == 'color' and state == 'normal':
+            # A colour written as color: on the button gives way to the one of its background
+            target.pop('color', None)
+        self.set_block(target, state, block)
 
     def delete_question(self, button, name):
         '''
@@ -1183,6 +1258,32 @@ class Editor:
             button.pop('shape', None)
         else:
             button['shape'] = chosen
+        self.changed = True
+
+    @staticmethod
+    def shadow_text(button):
+        '''
+        The shadow of a button : its own (with, without), or the one of its style
+        '''
+        if 'shadow' not in button:
+            return 'editor-shape-style'
+        return 'editor-shadow-yes' if button['shadow'] else 'editor-shadow-no'
+
+    def shadow(self, item):
+        '''
+        The shadow of a button (shadow: true / false on the button, as the configurator of the
+        site writes it), or the one of its style (the others of the screen)
+        '''
+        button = item['button']
+        values = [('style', 'editor-shape-style'), ('yes', 'editor-shadow-yes'), ('no', 'editor-shadow-no')]
+        current = 'style' if 'shadow' not in button else ('yes' if button['shadow'] else 'no')
+        chosen = self.screen.dropdown(self.screen.res['x'] * 6 / 16, 3 * self.screen.res_y_16, values, navigate=current)
+        if chosen in ('escape', current):
+            return
+        if chosen == 'style':
+            button.pop('shadow', None)
+        else:
+            button['shadow'] = chosen == 'yes'
         self.changed = True
 
     def shortcut(self, item):

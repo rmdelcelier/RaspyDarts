@@ -4295,6 +4295,21 @@ msgstr "abgerundete Ecken"
 msgid "editor-shape-pill"
 msgstr "rund (quadratischer Button: Kreis)"
 
+msgid "editor-shadow"
+msgstr "Schatten"
+
+msgid "editor-shadow-yes"
+msgstr "mit Schatten"
+
+msgid "editor-shadow-no"
+msgstr "ohne Schatten"
+
+msgid "editor-apply-this"
+msgstr "Nur für diese Schaltfläche"
+
+msgid "editor-apply-all"
+msgstr "Für alle Schaltflächen des Bildschirms"
+
 msgid "usb-pads"
 msgstr "USB-Tasten-, Drehregler- und Gamepad-Konfiguration"
 

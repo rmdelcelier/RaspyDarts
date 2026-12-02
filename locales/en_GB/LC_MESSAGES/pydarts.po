@@ -4300,6 +4300,21 @@ msgstr "rounded corners"
 msgid "editor-shape-pill"
 msgstr "round (square button: circle)"
 
+msgid "editor-shadow"
+msgstr "Shadow"
+
+msgid "editor-shadow-yes"
+msgstr "with a shadow"
+
+msgid "editor-shadow-no"
+msgstr "without a shadow"
+
+msgid "editor-apply-this"
+msgstr "For this button only"
+
+msgid "editor-apply-all"
+msgstr "For all the buttons of the screen"
+
 msgid "usb-pads"
 msgstr "USB buttons, knobs and gamepads setup"
 

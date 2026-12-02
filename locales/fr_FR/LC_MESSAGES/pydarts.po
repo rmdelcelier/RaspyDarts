@@ -4438,6 +4438,21 @@ msgstr "bords arrondis"
 msgid "editor-shape-pill"
 msgstr "rond (bouton carré : cercle)"
 
+msgid "editor-shadow"
+msgstr "Ombre"
+
+msgid "editor-shadow-yes"
+msgstr "avec ombre"
+
+msgid "editor-shadow-no"
+msgstr "sans ombre"
+
+msgid "editor-apply-this"
+msgstr "Pour ce bouton seulement"
+
+msgid "editor-apply-all"
+msgstr "Pour tous les boutons de l'écran"
+
 
 msgid "usb-pads"
 msgstr "Paramétrage boutons, molettes et manettes USB"

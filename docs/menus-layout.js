@@ -103,18 +103,21 @@
       if (name === '' || members.includes(selected)) { page = found.page; pages = found.pages; }
     }
     buttons.forEach((button, i) => {
-      const place = button.place;
-      if (!isDict(place)) return;
-      const width = units.length(place.width !== undefined ? place.width : '10%', 'x');
-      const height = units.length(place.height !== undefined ? place.height : '8%', 'y');
-      const anchor = ANCHORS[String(place.anchor || 'top_left')] || [0, 0];
-      const posX = units.length(place.x !== undefined ? place.x : 0, 'x') - anchor[0] * width;
-      const posY = units.length(place.y !== undefined ? place.y : 0, 'y') - anchor[1] * height;
-      rects[i + 1] = [roundHalfUp(posX), roundHalfUp(posY), roundHalfUp(width), roundHalfUp(height)];
+      if (isDict(button.place)) rects[i + 1] = placeRect(button.place, units);
     });
     const first = zones[''];
     return { rects: rects, page: page, pages: pages, zones: zones, rows: first.rows, cells: first.cells, columnW: first.grid.columnW,
              buttonH: first.grid.buttonH, grid: first.grid };
+  }
+
+  // cmenustyle.place_rect : le rectangle d'une place libre (x, y, width, height, anchor)
+  function placeRect(place, units) {
+    const width = units.length(place.width !== undefined ? place.width : '10%', 'x');
+    const height = units.length(place.height !== undefined ? place.height : '8%', 'y');
+    const anchor = ANCHORS[String(place.anchor || 'top_left')] || [0, 0];
+    const posX = units.length(place.x !== undefined ? place.x : 0, 'x') - anchor[0] * width;
+    const posY = units.length(place.y !== undefined ? place.y : 0, 'y') - anchor[1] * height;
+    return [roundHalfUp(posX), roundHalfUp(posY), roundHalfUp(width), roundHalfUp(height)];
   }
 
   // cmenustyle.layout_zone : les boutons d'une zone (flowing : leurs index)
@@ -296,7 +299,7 @@
     return { rects: rects, page: page, pages: pages.length, rows: count, cells: cells, grid: grid, members: flowing };
   }
 
-  const api = { merge: merge, roundHalfUp: roundHalfUp, roundHalfEven: roundHalfEven, Units: Units, layout: layout, ANCHORS: ANCHORS,
+  const api = { merge: merge, roundHalfUp: roundHalfUp, roundHalfEven: roundHalfEven, Units: Units, layout: layout, placeRect: placeRect, ANCHORS: ANCHORS,
                 LAYOUT_DEFAULTS: LAYOUT_DEFAULTS, GAP_DEFAULT: GAP_DEFAULT, isDict: isDict, zonesOf: zonesOf, SUBCELLS: SUBCELLS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.MenusLayout = api;
