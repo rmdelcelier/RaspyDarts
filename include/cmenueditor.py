@@ -659,9 +659,12 @@ class Editor:
         The background of the menu : the one of the theme, or an image chosen in the explorer
         (shown at once under the buttons ; saved with the screen)
         '''
+        under = self.screen.screen.copy()
         block = choose_background(self.screen, self.keys, self.backdrop, self.translate('editor-background'))
         if block is False:
             return
+        # (the list before taken off the screen : the next one is not drawn over it)
+        self.screen.screen.blit(under, (0, 0))
         # For this screen, or for all the screens of the menus (the defaults of the menus of the theme)
         where = self.screen.dropdown(self.screen.res['x'] * 6 / 16, 3 * self.screen.res_y_16,
                                      [['this', self.translate('editor-background-this')],

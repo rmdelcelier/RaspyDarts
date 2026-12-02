@@ -33,6 +33,9 @@ THEME_EDITOR = ('PLATES', 'GROUPS', 'NONE_ALLOWED', 'TRANSPARENT_ALLOWED', 'SHOR
                 'PERSO_NAME', 'TILE_COLOUR_TAGS', 'TILE_AUTO', 'TILE_NAME_TAG', 'TILE_NAME_CHOICES', 'SHAPE_MINIMA',
                 'PERCENT_TAGS', 'TILE_REMOVE_TAG', 'TILE_REMOVE_CHOICES', 'TILE_REMOVE_OFFSETS', 'TILE_NAME_OFFSETS',
                 'TILE_ROUND_OFFSETS', 'TILE_RADIUS_TAG', 'TILE_RADIUS_CHOICES', 'TILE_ROUND_TAG')
+# Choix des joueurs (include/cplayersscreen.py) : les images de l'apercu
+PLAYERS_PREVIEW = ('images/icons/player_remove.png', 'images/avatars/robots_espace/robot_steampunk.png',
+                   'images/avatars/humains/femme_01.png', 'images/avatars/animaux/aigle.png')
 # Taille des vignettes (le plus grand cote) : fonds, logos
 BACKGROUND_SIZE = 1280
 LOGO_SIZE = 256
@@ -47,6 +50,31 @@ def colorset_clear():
             if getattr(target.value, 'id', '') == 'ColorSet' and ast.literal_eval(target.slice) == 'clear':
                 return ast.literal_eval(node.value)
     raise SystemExit('ColorSet clear introuvable')
+
+
+def constants(module, names):
+    """ Des constantes d'un module du jeu, lues sans l'importer (sans pygame) """
+    tree = ast.parse(open(os.path.join(ROOT, 'include', module), encoding='utf-8').read())
+    values = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in names:
+            values[node.targets[0].id] = eval(compile(ast.Expression(node.value), module, 'eval'), {'tuple': tuple})  # noqa: S307
+    return values
+
+
+def animated_backgrounds():
+    """ Les fonds animes (include/cbgchooser.py, ceffects.py) : types, lignes de chaque type, choix ;
+    images fixes dans docs/assets/animated (docs/generer_fonds_animes.py) """
+    effects = constants('ceffects.py', ('EFFECTS', 'COLORS', 'AMOUNTS', 'SPEEDS', 'SCENES'))
+    chooser = constants('cbgchooser.py', ('TYPES', 'TYPE_ROWS'))
+    folder = os.path.join(ASSETS, 'animated')
+    stills = sorted(name for name in os.listdir(folder)) if os.path.isdir(folder) else []
+    return {'types': list(chooser['TYPES']), 'rows': {k: list(v) for k, v in chooser['TYPE_ROWS'].items()},
+            'scenes': [n for n in effects['SCENES'] if n != 'none'], 'effects': [n for n in effects['EFFECTS'] if n != 'none'],
+            'colors': list(effects['COLORS']), 'amounts': list(effects['AMOUNTS']), 'speeds': list(effects['SPEEDS']),
+            'rates': ['auto', '30', '20', '10', 'still'],
+            'defaults': {'scene-color': 'auto', 'effect-color': 'auto', 'effect-amount': 'normal', 'effect-speed': 'normal', 'rate': 'auto'},
+            'stills': {os.path.splitext(n)[0]: 'assets/animated/' + n for n in stills}}
 
 
 def theme_editor():
@@ -346,6 +374,10 @@ def images_of(folder, prefix):
                 if name.lower().endswith(('.png', '.jpg', '.jpeg')):
                     full = os.path.join(root, name)
                     found[os.path.relpath(full, folder).replace('\\', '/')] = full
+    if prefix == 'official':
+        # Choix des joueurs : le bouton de retrait et quelques avatars pour l'apercu
+        for relative in PLAYERS_PREVIEW:
+            found[relative] = os.path.join(folder, relative)
     return found
 
 
@@ -457,12 +489,16 @@ def main():
         elif isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_.-]+', value):
             keys.add(value)
     collect(defaults)
+    keys.update(['sets', 'mode', 'leisure', 'competition', 'shake', 'players-tiles-subtitle', 'players-add-player',
+                 'players-add-robot', 'robot-name', 'robot-level-3', 'editor-screen-players', 'players-editor-tiles',
+                 'players-editor-image-remove', 'players-editor-image-add-player', 'players-editor-image-add-robot',
+                 'players-editor-reset-one', 'editor-delete-shown', 'editor-delete-button', 'players-editor-reset'])
     keys.update(['back', 'save', 'continue', 'yes', 'no', 'game-list', 'players-names', 'players-names-subtitle',
                  'game-options', 'game-type-menu', 'categories', 'exit', 'realy-stop'])
     texts = {}
     for lang, lang_dir in LANGUAGES.items():
         all_texts = po_texts(lang_dir)
-        prefixed = {key for key in all_texts if key.startswith(('game-type', 'favorite', 'dmd-', 'theme-'))}
+        prefixed = {key for key in all_texts if key.startswith(('game-type', 'favorite', 'dmd-', 'theme-', 'animated-', 'editor-background', 'screens-background'))}
         texts[lang] = {key: all_texts[key] for key in sorted(keys | prefixed) if key in all_texts and all_texts[key]}
 
     data = {
@@ -478,6 +514,7 @@ def main():
         'layoutDefaults': cmenustyle.LAYOUT_DEFAULTS,
         'gapDefault': cmenustyle.GAP_DEFAULT,
         'themeEditor': theme_editor(),
+        'animated': animated_backgrounds(),
     }
     with open(os.path.join(DOCS, 'menus-data.js'), 'w', encoding='utf-8', newline='\n') as file:
         file.write('// Genere par docs/generer_menus.py : ne pas modifier a la main\n')

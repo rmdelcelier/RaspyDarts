@@ -138,6 +138,7 @@
     }
     return null;
   }
+  const INFO_NAMES = ['version', 'rpi_version', 'ips'];
   function asList(value) { return value === null || value === undefined ? [] : (Array.isArray(value) ? value : [value]); }
 
   function Renderer(data, merged, setup) {
@@ -275,6 +276,17 @@
     if ('menu-text' in this.chosenPerso() && 'color' in look && this.visibleColor(look.color)) look.color = 'menu-text';
     return look;
   };
+  // Screen.menu_info : les informations du bandeau du haut, [[nom, place ou null]] (info : des
+  // noms, ou {name, place} une fois deplacees dans l'editeur)
+  Renderer.prototype.infoItems = function (menu) {
+    const found = [];
+    for (const value of asList(menu.info)) {
+      const name = L.isDict(value) ? String(value.name) : String(value);
+      const place = L.isDict(value) && L.isDict(value.place) ? value.place : null;
+      if (INFO_NAMES.includes(name) && !found.some(f => f[0] === name)) found.push([name, place]);
+    }
+    return found;
+  };
   Renderer.prototype.chosenVersion = function (show) {
     // La version (Screen.draw_version) : la police choisie passe avant la sienne
     if (!L.isDict(show) || !this.fontChosen()) return show;
@@ -297,7 +309,10 @@
   Renderer.prototype.styled = function (name, menu, items) {
     if (String(menu.style || 'classic') !== 'classic' || menu.area || menu.layout === 'grid' || menu.zones ||
         (menu.show_version && typeof menu.show_version === 'object')) return true;
-    if (menu.background !== undefined && menu.background !== null) return true;
+    // Un fond a lui (celui de tous les ecrans, dans defaults, est aussi dessine par les menus
+    // classiques sans changer leur allure : Screen.menu_styled)
+    const own = (((this.menus.menus || {})[name]) || {}).background;
+    if (own !== undefined && own !== null) return true;
     if (Object.keys(this.textLook(name, 'title')[1]).length || Object.keys(this.textLook(name, 'subtitle')[1]).length) return true;
     if (['color', 'position', 'size', 'font', 'background'].some(k => k in (menu.shortcuts || {}))) return true;
     for (const button of items) {
@@ -359,15 +374,17 @@
     if (!(selected >= 0 && selected <= shown.length)) selected = 1;
     const title = this.textLook(name, 'title')[0];
     const subtitle = this.textLook(name, 'subtitle')[0];
-    const info = asList(menu.info).map(String);
+    const info = this.infoItems(menu);
     const zones = {};
     const units0 = new L.Units([ctx.width, ctx.height], this.menus.resolution);
     let version = null;
     if (!this.styled(name, menu, items)) {
-      ctx.background();
+      // Le fond de tous les ecrans s'il y en a un (Screen.paint_background), sinon celui du theme
+      if (menu.background !== undefined && menu.background !== null) ctx.background(menu.background);
+      else ctx.background();
       if (menu.show_version) version = ctx.version(this.chosenVersion(menu.show_version), units0);
       if (title) ctx.classicHeader(title, subtitle);
-      ctx.info(info);
+      const infos = ctx.info(info, units0);
       const layout = String(menu.layout || 'list');
       let space = 0;
       listed.forEach((button, i) => {
@@ -384,7 +401,7 @@
       footers.forEach((button, i) => {
         zones[listed.length + i + 1] = ctx.footerButton(listed.length + i + 1 === selected, this.buttonText(button), FOOTERS[button.footer]);
       });
-      return { zones: zones, count: shown.length, styled: false, version: version };
+      return { zones: zones, count: shown.length, styled: false, version: version, infos: infos };
     }
     // Menu dessine par les styles (run_styled_menu)
     const units = new L.Units([ctx.width, ctx.height], this.menus.resolution);
@@ -397,7 +414,7 @@
     else ctx.background();
     if (menu.show_version) version = ctx.version(this.chosenVersion(menu.show_version), units);
     this.styledTitle(name, title, subtitle, units);
-    ctx.info(info);
+    const infos = ctx.info(info, units);
     const result = L.layout(menu, listed, [ctx.width, ctx.height], this.menus.resolution, Math.max(1, Math.min(selected, listed.length || 1)));
     const order = Object.keys(result.rects).map(Number).sort((a, b) => (a === selected) - (b === selected));
     for (const index of order) {
@@ -425,7 +442,7 @@
     footers.forEach((button, i) => {
       zones[listed.length + i + 1] = ctx.footerButton(listed.length + i + 1 === selected, this.buttonText(button), FOOTERS[button.footer]);
     });
-    return { zones: zones, count: shown.length, styled: true, pages: result.pages, page: result.page, version: version };
+    return { zones: zones, count: shown.length, styled: true, pages: result.pages, page: result.page, version: version, infos: infos };
   };
   // Screen.styled_title
   Renderer.prototype.styledTitle = function (name, title, subtitle, units) {
@@ -595,25 +612,236 @@
       return { zones: zones, count: rows.length + 3 };
     });
   };
+  // ------------------------------------------------------------------ Choix des joueurs
+  // include/cplayersscreen.py : les tuiles des joueurs (tile_look, tile_layout, draw_tile), Manches
+  // et Mode (side_boxes), les boutons du bas, a leurs places (menus > players > places : parts de
+  // l'ecran), sans les elements retires (hidden), avec les images choisies (images)
+  const PLAYERS_PLACES = ['sets', 'mode', 'tiles', 'back', 'shake', 'final'];
+  const PLAYERS_REMOVABLE = ['sets', 'mode', 'shake'];
+  const PLAYERS_IMAGES = ['remove', 'add_player', 'add_robot'];
+  const TILE_RATIO = 1.28, TILE_REFERENCE = 340;
+  const TILE_COLOURS = { 'tile-bg': 'menu-buttons', 'tile-selected': 'menu-selected', 'tile-text': 'menu-text-black',
+                         'tile-text-selected': 'menu-text-white', 'tile-border': null, 'tile-ring': null };
+  const TILE_SHAPES = { 'tile-radius': null, 'tile-border-size': 12, 'tile-avatar': 74, 'tile-name': 'Bottom', 'tile-name-size': 20,
+                        'tile-name-width': 100, 'tile-name-x': 0, 'tile-name-y': 0, 'tile-remove': 'TopRight', 'tile-remove-x': 0,
+                        'tile-remove-y': 0, 'tile-remove-size': 20, 'tile-round-x': 0, 'tile-round-y': 0, 'tile-ring-size': 6 };
+  const TILE_NAMES = ['Bottom', 'Top', 'Hidden'], TILE_CORNERS = ['TopRight', 'TopLeft', 'BottomRight', 'BottomLeft'];
+  const PLAYER_IMAGES = { remove: 'images/icons/player_remove.png', robot: 'images/avatars/robots_espace/robot_steampunk.png',
+                          avatars: ['images/avatars/humains/femme_01.png', 'images/avatars/animaux/aigle.png'] };
+  const int = Math.trunc;
+  function colourOf(value) { return Array.isArray(value) && value.length >= 3 ? value.map(Number).slice(0, 4) : null; }
+  const transparent = (c) => !!c && c.length > 3 && c[3] === 0;
+  function tileLook(values) {
+    const look = {};
+    for (const [tag, fallback] of Object.entries(TILE_COLOURS)) look[tag] = colourOf(values[tag]) || (fallback ? colourOf(values[fallback]) : null);
+    for (const [tag, def] of Object.entries(TILE_SHAPES)) {
+      const value = values[tag];
+      if (tag === 'tile-name') look[tag] = TILE_NAMES.includes(value) ? value : def;
+      else if (tag === 'tile-remove') look[tag] = TILE_CORNERS.includes(value) ? value : def;
+      else if (tag === 'tile-radius' && value === 'round') look[tag] = 'round';
+      else if (value === null || value === undefined) look[tag] = def;
+      else { const n = parseInt(value, 10); look[tag] = Number.isNaN(n) ? def : n; }
+    }
+    return look;
+  }
+  const clampN = (v, low, high) => Math.max(low, Math.min(high, v));
+  function tileLayout(rect, look, selected, detail) {
+    const [x, y, w, h] = rect, cx = x + int(w / 2), cy = y + int(h / 2), right = x + w, bottom = y + h;
+    let frame, radius;
+    if (look['tile-radius'] === 'round') {
+      const side = Math.min(w, h);
+      const fx = cx + int(w * look['tile-round-x'] / 100), fy = cy + int(h * look['tile-round-y'] / 100);
+      frame = [fx - int(side / 2), fy - int(side / 2), side, side];
+      radius = int(side / 2);
+    } else {
+      frame = rect.slice();
+      radius = look['tile-radius'] === null ? null : int(h * clampN(look['tile-radius'], 0, 50) / 100);
+    }
+    let border = Math.max(0, int(look['tile-border-size'] * w / TILE_REFERENCE));
+    if (selected && border) border += Math.max(2, int(border / 4));
+    const place = look['tile-name'];
+    const share = clampN(look['tile-avatar'], 30, 95) / 100;
+    let size = int(Math.min(w * share, h * (place !== 'Hidden' ? 0.6 : 0.8) * share / 0.74));
+    const nameH = int(h * clampN(look['tile-name-size'], 5, 60) / 100 * (detail ? 0.75 : 1));
+    const detailH = detail ? int(h * 0.1) : 0;
+    const nameW = Math.max(1, int(w * clampN(look['tile-name-width'], 30, 300) / 100) - 2 * border);
+    const innerX = cx - int(nameW / 2);
+    const margin = int(h * 0.05) + border;
+    let avatar, name = null, detailRect = null;
+    if (place === 'Top') {
+      name = [innerX, y + int(h * 0.06), nameW, nameH];
+      detailRect = [innerX, name[1] + nameH, nameW, detailH];
+      const top = (detail ? detailRect[1] + detailH : name[1] + nameH) + int(h * 0.03);
+      size = Math.max(1, Math.min(size, bottom - margin - top));
+      avatar = [cx - int(size / 2), top, size, size];
+    } else if (place === 'Hidden') {
+      size = Math.max(1, Math.min(size, h - 2 * margin));
+      avatar = [cx - int(size / 2), cy - int(size / 2), size, size];
+    } else {
+      const top = y + int(h * 0.07);
+      size = Math.max(1, Math.min(size, bottom - margin - nameH - detailH - int(h * 0.04) - top));
+      avatar = [cx - int(size / 2), top, size, size];
+      name = [innerX, top + size + int(h * 0.04), nameW, nameH];
+      detailRect = [innerX, name[1] + nameH, nameW, detailH];
+    }
+    if (name) {
+      const sx = int(w * look['tile-name-x'] / 100), sy = int(h * look['tile-name-y'] / 100);
+      name = [name[0] + sx, name[1] + sy, name[2], name[3]];
+      detailRect = [detailRect[0] + sx, detailRect[1] + sy, detailRect[2], detailRect[3]];
+    }
+    const side = Math.max(12, int(w * clampN(look['tile-remove-size'], 5, 60) / 100));
+    const high = int(side * 116 / 145);
+    const corner = look['tile-remove'];
+    let rx = corner.endsWith('Right') ? right - side - int(side * 0.2) : x + int(side * 0.2);
+    let ry = corner.startsWith('Top') ? y + int(side * 0.2) : bottom - high - int(side * 0.2);
+    rx += int(w * look['tile-remove-x'] / 100); ry += int(h * look['tile-remove-y'] / 100);
+    return { radius: radius, frame: frame, border: border, avatar: avatar, name: name, detail: detail ? detailRect : null, remove: [rx, ry, side, high] };
+  }
+  Renderer.prototype.playersPart = function () { return this.menu('players'); };
+  Renderer.prototype.playersDefaultPlaces = function () {
+    const ctx = this.ctx, side = ctx.res_x_16, ry = ctx.res_y_16;
+    return { sets: [int(side / 2), 3 * ry, 2 * side, 2 * side], mode: [int(side / 2), 7 * ry, 2 * side, 2 * side],
+             tiles: [3 * side, int(2.9 * ry), 12 * side, int(10.6 * ry)],
+             back: ctx.footerRect('escape'), shake: ctx.footerRect('refresh'), final: ctx.footerRect('return') };
+  };
+  Renderer.prototype.playersPlaces = function (given) {
+    const ctx = this.ctx, places = this.playersDefaultPlaces();
+    const chosen = given || this.playersPart().places || {};
+    for (const [name, place] of Object.entries(L.isDict(chosen) ? chosen : {})) {
+      if (!(name in places) || !L.isDict(place)) continue;
+      const v = ['x', 'y', 'width', 'height'].map(k => parseFloat(place[k]));
+      if (v.some(Number.isNaN)) continue;
+      places[name] = [int(v[0] * ctx.width), int(v[1] * ctx.height), Math.max(8, int(v[2] * ctx.width)), Math.max(8, int(v[3] * ctx.height))];
+    }
+    return places;
+  };
+  Renderer.prototype.playersHidden = function () {
+    const given = this.playersPart().hidden;
+    return Array.isArray(given) ? given.filter(n => PLAYERS_REMOVABLE.includes(n)) : [];
+  };
+  Renderer.prototype.playersImage = function (name) {
+    const images = this.playersPart().images;
+    const path = L.isDict(images) ? images[name] : null;
+    return path ? this.imageUrl(String(path)) : null;
+  };
+  function tilesLayout(count, area) {
+    const [ax, ay, aw, ah] = area;
+    const gap = Math.max(6, int(aw * 0.012));
+    let best = null;
+    for (let columns = 2; columns < 9; columns++) {
+      const rows = Math.ceil(count / columns);
+      const width = Math.min((aw - (columns - 1) * gap) / columns, ((ah - (rows - 1) * gap) / rows) / TILE_RATIO);
+      if (best === null || width > best[0]) best = [width, columns, rows];
+    }
+    const width = int(best[0]), columns = best[1], rows = best[2], height = int(width * TILE_RATIO);
+    const left = ax + Math.floor((aw - (columns * width + (columns - 1) * gap)) / 2);
+    const top = ay + Math.floor((ah - (rows * height + (rows - 1) * gap)) / 2);
+    const rects = [];
+    for (let i = 0; i < count; i++) {
+      const row = Math.floor(i / columns), column = i % columns;
+      const shift = Math.floor((columns - Math.min(columns, count - row * columns)) * (width + gap) / 2);
+      rects.push([left + shift + column * (width + gap), top + row * (height + gap), width, height]);
+    }
+    return rects;
+  }
+  Renderer.prototype.drawTile = function (rect, selected, label, avatarUrl, colour, position, detail, adding) {
+    const ctx = this.ctx, look = tileLook(ctx.colors), layout = tileLayout(rect, look, selected, !!detail);
+    const br = ctx.colors['border-radius'];
+    const themeRadius = (v) => (br === 'max' ? int(v) : Math.min(int(v), int(Number(br) || 0)));
+    const radius = layout.radius !== null ? layout.radius : themeRadius(rect[3] * 0.12);
+    const frame = layout.frame;
+    const background = look[selected ? 'tile-selected' : 'tile-bg'];
+    if (background && !transparent(background)) ctx.blitRect2(frame, background.slice(0, 3), { corners: 'All', radius: radius });
+    const theme = (colourOf(ctx.colors['menu-border']) || [255, 255, 255]).slice(0, 3);
+    let border = look['tile-border'] || (colour && !adding ? colour.slice(0, 3) : theme);
+    if (layout.border && !transparent(border)) ctx.roundRect(frame, [radius, radius, radius, radius], null, `rgb(${border.slice(0, 3).join(',')})`, layout.border);
+    const textColor = (selected ? look['tile-text-selected'] : look['tile-text']) || colourOf(ctx.colors['menu-text-black']) || [0, 0, 0];
+    const place = layout.avatar, size = place[2], center = [place[0] + int(size / 2), place[1] + int(size / 2)];
+    if (!adding) {
+      const ring = look['tile-ring'] || colour || theme;
+      const thickness = clampN(look['tile-ring-size'], 0, 30);
+      if (thickness && !transparent(ring)) ctx.circle(center, int(size * (0.5 + thickness / 100)), ring.slice(0, 3));
+    }
+    const own = adding ? this.playersImage(adding === 'player' ? 'add_player' : 'add_robot') : null;
+    if (own) ctx.imageAt(own, place);
+    if (avatarUrl && !own) ctx.imageAt(avatarUrl, place, adding ? 110 : undefined);
+    if (adding && !own) {
+      const b = transparent(border) ? theme : border.slice(0, 3);
+      ctx.circle(center, Math.max(4, int(size / 2)), b, Math.max(3, int(size / 24)));
+      const plus = Math.max(6, int(size / 4)), thick = Math.max(4, int(size / 14));
+      ctx.fillRect([center[0] - plus, center[1] - int(thick / 2), 2 * plus, thick], b);
+      ctx.fillRect([center[0] - int(thick / 2), center[1] - plus, thick, 2 * plus], b);
+    }
+    if (layout.name && !transparent(textColor)) ctx.blitText(label, ...layout.name, textColor.slice(0, 3));
+    if (detail && layout.detail && !transparent(textColor)) ctx.blitText(detail, ...layout.detail, textColor.slice(0, 3));
+    return layout;
+  };
+  Renderer.prototype.removeButton = function (tileRect, selected) {
+    const ctx = this.ctx, rect = tileLayout(tileRect, tileLook(ctx.colors), false, false).remove;
+    if (selected) ctx.roundRect([rect[0] - 5, rect[1] - 5, rect[2] + 10, rect[3] + 10], Array(4).fill(int(rect[2] / 4)), null,
+                                `rgb(${(colourOf(ctx.colors['menu-border']) || [255, 255, 255]).slice(0, 3).join(',')})`, 3);
+    const own = this.playersImage('remove');
+    if (!ctx.imageAt(own || this.imageUrl(PLAYER_IMAGES.remove), rect)) {
+      ctx.blitRect2(rect, [200, 30, 30], { corners: 'All', radius: int(rect[2] / 4), alpha: 255 });
+      ctx.blitText('-', ...rect, [255, 255, 255]);
+    }
+    return rect;
+  };
+  Renderer.prototype.sideBoxes = function (places, hidden, selected) {
+    const ctx = this.ctx, zones = {};
+    for (const [name, title, value] of [['sets', 'sets', '1'], ['mode', 'mode', 'leisure']]) {
+      if (hidden.includes(name)) continue;
+      const p = places[name];
+      const rect = [p[0], p[1], p[2], int(p[3] / 2)];
+      ctx.blitRect2(rect, ctx.color('menu-alternate'), { corners: 'Top' });
+      ctx.blitText(title, ...rect, ctx.color('menu-text'));
+      const rect2 = [rect[0], rect[1] + rect[3], rect[2], p[3] - rect[3]];
+      if (selected === name) {
+        ctx.blitRect2(rect2, ctx.color('menu-selected'), { padding: Number(ctx.colors.padding) || 0, borderSize: Number(ctx.colors['border-size']) || 0,
+                                                          borderColor: ctx.color('menu-border'), corners: 'Bottom' });
+      } else ctx.blitRect2(rect2, ctx.color('menu-header'), { alpha: 166, corners: 'Bottom' });
+      ctx.blitText(value, ...rect2, ctx.color('menu-text'));
+      zones[name] = p;
+    }
+    return zones;
+  };
+  // selected : un element (sets, mode, tiles, back, shake, final) montre dans l'etat choisi ; la
+  // tuile choisie : la premiere
   Renderer.prototype.drawPlayers = function (selected) {
     const ctx = this.ctx;
     return this.withSkin('players', () => {
-      this.screenFrame('players', 'players-names', 'players-names-subtitle');
-      const names = this.players && this.players.length ? this.players : ['Rémi', 'Bob'];
-      const zones = {};
-      names.forEach((n, i) => {
-        const h = Math.trunc(ctx.height / 14);
-        const rect = [Math.trunc(ctx.width / 4), Math.trunc(ctx.height * 3 / 16) + i * (h + ctx.margin), Math.trunc(ctx.width * 7 / 16), h];
-        ctx.blitRect2(rect, i + 1 === selected ? ctx.color('menu-selected') : ctx.color('menu-buttons'), { corners: 'All' });
-        ctx.blitText(n, ...rect, i + 1 === selected ? ctx.color('menu-text-white') : ctx.color('menu-text-black'));
-        zones[i + 1] = rect;
+      this.screenFrame('players', 'players-names', 'players-tiles-subtitle');
+      const places = this.playersPlaces(), hidden = this.playersHidden();
+      const players = this.players && this.players.length ? this.players : ['Rémi', 'Julie'];
+      const items = players.map((n, i) => ['player', n, i]).concat([['add', 'player'], ['add', 'robot']]);
+      const rects = tilesLayout(items.length + 1, places.tiles);
+      // (un robot de niveau 3 apres les joueurs, comme sur la borne)
+      const robot = [['robot', ctx.translate('robot-name') + ' 1', players.length]];
+      const shown = items.slice(0, players.length).concat(robot, items.slice(players.length));
+      shown.forEach((item, i) => {
+        const rect = rects[i];
+        if (item[0] === 'add') {
+          this.drawTile(rect, false, item[1] === 'robot' ? 'players-add-robot' : 'players-add-player',
+                        item[1] === 'robot' ? this.imageUrl(PLAYER_IMAGES.robot) : null, null, 1, null, item[1]);
+          return;
+        }
+        const position = i + 1;
+        const colour = colourOf(ctx.colors['player' + position]);
+        const avatar = item[0] === 'robot' ? PLAYER_IMAGES.robot : PLAYER_IMAGES.avatars[i % PLAYER_IMAGES.avatars.length];
+        this.drawTile(rect, selected === 'tiles' && i === 0, item[1], this.imageUrl(avatar), colour, position,
+                      item[0] === 'robot' ? 'robot-level-3' : null, null);
+        this.removeButton(rect, false);
       });
-      zones[names.length + 1] = ctx.footerButton(names.length + 1 === selected, 'back', 'escape');
-      zones[names.length + 2] = ctx.footerButton(names.length + 2 === selected, 'continue', 'return');
-      return { zones: zones, count: names.length + 2 };
+      const zones = this.sideBoxes(places, hidden, selected);
+      zones.tiles = places.tiles;
+      zones.back = ctx.footerButton(selected === 'back', 'back', 'escape', places.back);
+      if (!hidden.includes('shake')) zones.shake = ctx.footerButton(selected === 'shake', 'shake', 'refresh', places.shake);
+      zones.final = ctx.footerButton(selected === 'final', 'continue', 'return', places.final);
+      return { zones: zones, count: Object.keys(zones).length, players: true, places: places, hidden: hidden, defaults: this.playersDefaultPlaces() };
     });
   };
 
-  root.MenusRender = { Renderer: Renderer, combine: combine, merge: merge, buttonId: buttonId, buttonIcon: buttonIcon, FOOTERS: FOOTERS,
+  root.MenusRender = { Renderer: Renderer, combine: combine, merge: merge, buttonId: buttonId, buttonIcon: buttonIcon, FOOTERS: FOOTERS, INFO_NAMES: INFO_NAMES,
+                       PLAYERS_PLACES: PLAYERS_PLACES, PLAYERS_REMOVABLE: PLAYERS_REMOVABLE, PLAYERS_IMAGES: PLAYERS_IMAGES,
                        LANGUAGES: LANGUAGES, STYLE_KEYS: STYLE_KEYS };
 })(typeof window !== 'undefined' ? window : globalThis);

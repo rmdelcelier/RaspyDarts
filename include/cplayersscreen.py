@@ -976,44 +976,48 @@ class PlayersScreen:
         panel = pygame.Rect((screen.res['x'] - width) // 2, 0, width, line * (shown + 1) + 16)
         panel.centery = screen.res['y'] // 2
         under = screen.screen.copy()
-        first = 0
-        while True:
-            first = min(max(first, selected - shown + 1), selected)
+        try:
+            first = 0
+            while True:
+                first = min(max(first, selected - shown + 1), selected)
+                screen.screen.blit(under, (0, 0))
+                radius = screen.get_radius(line // 3)
+                # The colours of the boxes Manches and Mode (a title on them)
+                screen.new_blit_rect2(panel, colorset['menu-alternate'], alpha=255, corners='All', border_radius=radius)
+                pygame.draw.rect(screen.screen, colorset['menu-border'], panel, 3, border_radius=radius)
+                screen.blit_text2(title, pygame.Rect(panel.x + 8, panel.y + 8, panel.width - 16, line), color=colorset['menu-text'])
+                zones = {}
+                for row, number in enumerate(range(first, min(len(items), first + shown))):
+                    _value, text, image = items[number]
+                    rect = pygame.Rect(panel.x + 8, panel.y + 8 + line * (row + 1), panel.width - 16, line - 4)
+                    active = number == selected
+                    screen.new_blit_rect2(rect, colorset['menu-selected'] if active else colorset['menu-buttons'], corners='All')
+                    if active:
+                        pygame.draw.rect(screen.screen, colorset['menu-border'], rect, 3, border_radius=8)
+                    side = rect.height - 8
+                    picture = self.image(image, side) if image else None
+                    if picture is not None:
+                        screen.blit(picture, (rect.x + 8, rect.y + 4))
+                    screen.blit_text2(text, pygame.Rect(rect.x + side + 20, rect.y, rect.width - side - 28, rect.height),
+                                      color=colorset['menu-text-white' if active else 'menu-text-black'], align='Left')
+                    zones[number + 1] = rect
+                screen.update_screen()
+                key = screen.rpi.listen_inputs(['arrows'], ['PLAYERBUTTON', 'BACKUPBUTTON', 'GAMEBUTTON', 'EXTRABUTTON', 'escape',
+                                                            'enter', 'space', 'single-click'], context='editing')
+                clicked = screen.is_clicked(zones, key)
+                if clicked:
+                    return items[clicked - 1][0]
+                if key in ENTER_KEYS:
+                    return items[selected][0]
+                if key in ESCAPE_KEYS:
+                    return None
+                if key in UP_KEYS + LEFT_KEYS:
+                    selected = (selected - 1) % len(items)
+                elif key in DOWN_KEYS + RIGHT_KEYS:
+                    selected = (selected + 1) % len(items)
+        finally:
+            # The screen under it put back (a list opened right after does not show this one)
             screen.screen.blit(under, (0, 0))
-            radius = screen.get_radius(line // 3)
-            # The colours of the boxes Manches and Mode (a title on them)
-            screen.new_blit_rect2(panel, colorset['menu-alternate'], alpha=255, corners='All', border_radius=radius)
-            pygame.draw.rect(screen.screen, colorset['menu-border'], panel, 3, border_radius=radius)
-            screen.blit_text2(title, pygame.Rect(panel.x + 8, panel.y + 8, panel.width - 16, line), color=colorset['menu-text'])
-            zones = {}
-            for row, number in enumerate(range(first, min(len(items), first + shown))):
-                _value, text, image = items[number]
-                rect = pygame.Rect(panel.x + 8, panel.y + 8 + line * (row + 1), panel.width - 16, line - 4)
-                active = number == selected
-                screen.new_blit_rect2(rect, colorset['menu-selected'] if active else colorset['menu-buttons'], corners='All')
-                if active:
-                    pygame.draw.rect(screen.screen, colorset['menu-border'], rect, 3, border_radius=8)
-                side = rect.height - 8
-                picture = self.image(image, side) if image else None
-                if picture is not None:
-                    screen.blit(picture, (rect.x + 8, rect.y + 4))
-                screen.blit_text2(text, pygame.Rect(rect.x + side + 20, rect.y, rect.width - side - 28, rect.height),
-                                  color=colorset['menu-text-white' if active else 'menu-text-black'], align='Left')
-                zones[number + 1] = rect
-            screen.update_screen()
-            key = screen.rpi.listen_inputs(['arrows'], ['PLAYERBUTTON', 'BACKUPBUTTON', 'GAMEBUTTON', 'EXTRABUTTON', 'escape',
-                                                        'enter', 'space', 'single-click'], context='editing')
-            clicked = screen.is_clicked(zones, key)
-            if clicked:
-                return items[clicked - 1][0]
-            if key in ENTER_KEYS:
-                return items[selected][0]
-            if key in ESCAPE_KEYS:
-                return None
-            if key in UP_KEYS + LEFT_KEYS:
-                selected = (selected - 1) % len(items)
-            elif key in DOWN_KEYS + RIGHT_KEYS:
-                selected = (selected + 1) % len(items)
 
     @staticmethod
     def remove(players, index, players_color):

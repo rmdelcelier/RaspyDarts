@@ -212,6 +212,10 @@
     const ctx = this.ctx;
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, this.width, this.height);
+    if (block && typeof block === 'object' && block.animated && typeof block.animated === 'object') {
+      this.animatedBackground(block.animated);
+      return;
+    }
     if (block !== undefined && block !== null) {
       // Fond du fichier de menus : Painter.background, cover par defaut
       const settings = (typeof block === 'string') ? (/[/.]/.test(block) && /\.(png|jpe?g|webp)$/i.test(block) ? { image: block } : { color: block })
@@ -221,6 +225,31 @@
     }
     const img = image(this.imageUrl(this.themeBackground));
     if (img) ctx.drawImage(img, 0, 0, this.width, this.height);
+  };
+  // Un fond anime ({animated: {type, scene, effect...}}) : l'image fixe que montrent les ecrans
+  // dessines par le jeu (cbgchooser.still_of) : la scene, l'effet pose dessus ; un effet seul : sur
+  // le fond du theme ; une video : le fond du theme (son image n'est pas sur le site)
+  Context.prototype.animatedBackground = function (animated) {
+    const ctx = this.ctx;
+    const stills = MenusDraw.animatedStills || {};
+    const kind = String(animated.type || '');
+    const scene = ['scene', 'scene-effect'].includes(kind) ? image(stills['scene-' + animated.scene]) : null;
+    if (scene && scene.complete && !scene.failed) ctx.drawImage(scene, 0, 0, this.width, this.height);
+    else {
+      const img = image(this.imageUrl(this.themeBackground));
+      if (img && img.complete && !img.failed) ctx.drawImage(img, 0, 0, this.width, this.height);
+    }
+    if (['effect', 'scene-effect'].includes(kind)) {
+      const effect = image(stills['effect-' + animated.effect]);
+      if (effect && effect.complete && !effect.failed) ctx.drawImage(effect, 0, 0, this.width, this.height);
+    }
+    if (kind === 'video') {
+      const name = String(animated.video || '').split(/[\\/]/).pop();
+      const h = Math.trunc(this.height / 22);
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillRect(0, this.height - 2 * h, this.width, 2 * h);
+      this.blitText('▶ ' + (name || '…'), 0, this.height - 2 * h, this.width, 2 * h, [255, 255, 255]);
+    }
   };
   // Screen.menu_version : show_version: true (a droite, comme toujours) ou un bloc de sa place
   // et de son aspect ({x, y, width, height, color, font}) ; renvoie sa place
@@ -235,22 +264,30 @@
     this.blitText('V4.6', x, y, w, h, this.color(look.color, null) || this.color('menu-text-white'), { font: !font || /\.(ttf|otf)$/i.test(font) ? font : font + '.ttf' });
     return [x, y, w, h];
   };
-  Context.prototype.info = function (items) {
+  // Screen.info_rect : la case d'une information du bandeau du haut (sa place si elle a ete
+  // deplacee, sinon celle de toujours)
+  Context.prototype.infoRect = function (name, place, units) {
+    if (place && typeof place === 'object') {
+      return [Math.trunc(units.length(place.x || 0, 'x')), Math.trunc(units.length(place.y || 0, 'y')),
+              Math.trunc(units.length(place.width === undefined ? '10%' : place.width, 'x')),
+              Math.trunc(units.length(place.height === undefined ? '3%' : place.height, 'y'))];
+    }
+    const W = this.width, H = this.height;
+    if (name === 'version') return [this.margin, Math.trunc(H * 1.05 / 30), Math.trunc(W * 1.9 / 16), Math.trunc(H * 0.9 / 30)];
+    const top = name === 'rpi_version' ? 1.05 : 2.05;
+    return [Math.trunc(W * 3 / 4), Math.trunc(H * top / 30), Math.trunc(W / 4 - this.margin), Math.trunc(H * 0.9 / 30)];
+  };
+  // Screen.draw_info : chacune ecrite depuis la gauche de sa case ; leurs cases
+  Context.prototype.info = function (items, units) {
     const c = this.color('menu-text-black');
-    if (items.includes('version')) {
-      this.blitText('V4.6.1_20261016', this.margin, this.height * 1.05 / 30, this.width * 1.9 / 16, this.height * 0.9 / 30, c,
-                    { align: 'Left', margin: false });
+    const texts = { version: 'V4.6.7_20261128', rpi_version: 'Pi 3 Model B Plus Rev 1.3', ips: '192.168.1.120' };
+    const rects = {};
+    for (const [name, place] of items) {
+      const rect = this.infoRect(name, place, units);
+      this.blitText(texts[name], rect[0], rect[1], rect[2], rect[3], c, { align: 'Left', margin: false });
+      rects[name] = rect;
     }
-    if (items.includes('rpi_version')) {
-      this.blitText('Pi 3 Model B Plus Rev 1.3', this.width * 3 / 4, this.height * 1.05 / 30, this.width / 4 - this.margin,
-                    this.height * 0.9 / 30, c, { align: 'Right', margin: false });
-    }
-    if (items.includes('ips')) {
-      this.blitText('192.168.1.120', this.width * 3 / 4, this.height * 2.05 / 30, this.width / 4 - this.margin,
-                    this.height * 0.9 / 30, c, { align: 'Right', margin: false });
-      this.blitText('192.168.1.120', 0, this.height * 2.05 / 30, this.width / 4 - this.margin, this.height * 0.9 / 30, c,
-                    { align: 'Left', margin: false });
-    }
+    return rects;
   };
   // Screen.classic_header
   Context.prototype.classicHeader = function (text, subtext) {
@@ -333,15 +370,20 @@
     }
   };
   // Screen.display_button : boutons du bas (Retour, Enregistrer...)
-  Context.prototype.footerButton = function (selected, text, special) {
+  // Screen.footer_rect : la place d'un bouton du bas des menus de toujours
+  Context.prototype.footerRect = function (special) {
     const width = Math.trunc(this.width / 8);
     let posX;
     if (special === 'tab1' || special === 'escape') posX = Math.trunc(this.width / 8);
     else if (special === 'tab2' || special === 'refresh') posX = Math.trunc(this.width / 2 - width / 2);
     else posX = Math.trunc(this.width * 7 / 8 - width);
     const posY = special.startsWith('tab') ? Math.trunc(this.height / 32 * 3.5) : Math.trunc(this.height / 32 * 29);
-    const height = this.res_y_16;
-    const rect = [posX, posY, width, height];
+    return [posX, posY, width, this.res_y_16];
+  };
+  // Screen.display_button : un bouton du bas (a sa place de toujours, ou dans rect)
+  Context.prototype.footerButton = function (selected, text, special, place) {
+    const rect = place ? place.slice() : this.footerRect(special);
+    const height = rect[3];
     let bg, textColor, border = null, borderSize = 0, padding = 0;
     if (selected) {
       bg = this.color('menu-selected'); textColor = this.color('menu-text-white'); border = this.color('menu-border');
@@ -353,6 +395,27 @@
     this.blitRect2(rect, bg, { padding: padding, borderColor: border, borderSize: borderSize, corners: 'All', radius: radius });
     this.blitText(text, ...rect, textColor);
     return rect;
+  };
+  // Une image dans un rectangle (alpha : 0 a 255), si elle est chargee
+  Context.prototype.imageAt = function (url, rect, alpha) {
+    const img = image(url);
+    if (!img || !img.complete || img.failed || !img.naturalWidth) return false;
+    const ctx = this.ctx;
+    ctx.save();
+    if (alpha !== undefined) ctx.globalAlpha = alpha / 255;
+    ctx.drawImage(img, rect[0], rect[1], rect[2], rect[3]);
+    ctx.restore();
+    return true;
+  };
+  Context.prototype.circle = function (center, radius, color, lineWidth) {
+    const ctx = this.ctx;
+    ctx.beginPath();
+    ctx.arc(center[0], center[1], Math.max(0, radius), 0, Math.PI * 2);
+    if (lineWidth) { ctx.lineWidth = lineWidth; ctx.strokeStyle = rgba(color); ctx.stroke(); } else { ctx.fillStyle = rgba(color); ctx.fill(); }
+  };
+  Context.prototype.fillRect = function (rect, color) {
+    this.ctx.fillStyle = rgba(color);
+    this.ctx.fillRect(rect[0], rect[1], rect[2], rect[3]);
   };
   // Screen.logo_item : les tuiles classiques (logos)
   Context.prototype.logoItem = function (index, total, selected, logoUrl, perLine, align, opts) {
