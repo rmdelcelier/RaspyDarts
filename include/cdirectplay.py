@@ -14,6 +14,7 @@ Without players : the screen of the players first, then the game.
 """
 
 import argparse
+import ast
 import os
 import sys
 
@@ -33,6 +34,21 @@ class Quiet:
         if name in ('warning', 'error'):
             return lambda text, *args, **kwargs: print(text, file=sys.stderr)
         return lambda *args, **kwargs: None
+
+
+def option_value(text):
+    '''
+    A value of --option as the options saved for a game are read (True, False, 501...) : the text
+    « False » kept as text would switch the option on
+    '''
+    lowered = text.lower()
+    if lowered in ('true', 'false'):
+        return lowered == 'true'
+    try:
+        value = ast.literal_eval(text)
+    except (ValueError, SyntaxError):
+        return text
+    return value if isinstance(value, (bool, int, float)) else text
 
 
 def games():
@@ -107,7 +123,7 @@ def parse(argv):
     for option in args.options:
         key, _sep, value = str(option).partition('=')
         if key.strip():
-            request['options'][key.strip()] = value.strip()
+            request['options'][key.strip()] = option_value(value.strip())
     if args.favorite:
         request['favorite'] = str(args.favorite).strip()
     else:

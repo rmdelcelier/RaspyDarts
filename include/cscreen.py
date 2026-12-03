@@ -13285,8 +13285,7 @@ class Screen(pygame.Surface):
 
         self.reset_background()
 
-        game_background = f"background_{logo.replace(' ', '_').split('.')[0]}"
-        game_background = self.file_class.get_full_filename(game_background, 'images')
+        game_background = self.game_background_file(logo)
         self.display_background(image=game_background, veil=self.colorset['game-bg'])
         if self.game_type == 'online' and self.t_event is not None:
             self.create_thread(rect_array=[(int(self.res_x / 2 - 110), self.margin + int(self.res_y / 5), int(self.res_y / 36), int(self.res_y / 36))])
@@ -13617,6 +13616,50 @@ class Screen(pygame.Surface):
             self.update_screen()    # refresh screen if requested
         if wait:
             pygame.time.wait(wait)    # Wait if requested
+
+    GAMES_BACKGROUND = 'background_games'
+
+    @staticmethod
+    def game_background_name(logo):
+        ''' The name of the background of a game (background_<game>), from its logo '''
+        return f"background_{str(logo).replace(' ', '_').replace('!', '').split('.')[0]}"
+
+    def game_background_file(self, logo):
+        '''
+        The background of a game : the one of this game in the theme (Modifier les écrans > Fond des
+        jeux), else the one of the theme for all the games, else the one of this game (yours, then the
+        official one) ; None : the background of the theme. An image taken at random in a folder :
+        the same one all along the game
+        '''
+        if logo is None:
+            return None
+        name = self.game_background_name(logo)
+        files = self.file_class
+        remembered = getattr(files, 'remembered', None)
+        key = ('game-background', name, getattr(files, 'theme_dir', None))
+        if remembered is not None and key in remembered:
+            return remembered[key]
+        found = None
+        for candidate in (name, self.GAMES_BACKGROUND):
+            if self.in_theme_images(candidate):
+                found = files.get_full_filename(candidate, 'images')
+                break
+        else:
+            found = files.get_full_filename(name, 'images')
+        if remembered is not None:
+            remembered[key] = found
+        return found
+
+    def in_theme_images(self, name):
+        ''' An image (or a folder of images) of this name in the folder of images of the theme '''
+        theme_dir = getattr(self.file_class, 'theme_dir', None)
+        if not theme_dir:
+            return False
+        folder = os.path.join(theme_dir, 'images')
+        if os.path.isdir(os.path.join(folder, name)) and os.listdir(os.path.join(folder, name)):
+            return True
+        extensions = self.file_class.config.dirs.get('images', (None, ()))[1]
+        return any(os.path.isfile(os.path.join(folder, f'{name}.{extension}')) for extension in extensions)
 
     def display_background(self, image=None, rect=None, display_version=False, veil=None):
         '''
@@ -14549,6 +14592,10 @@ class Screen(pygame.Surface):
         '''
         Show the player icon on the top right of the screen
         '''
+        # The display « Moderne » of the game shows it in its own way (include/cmodern.py)
+        hook = getattr(self, 'modern_press', None)
+        if hook is not None and hook(txt):
+            return
         # A message as the others : Animation des messages (its strip 3 times as high), Fond des
         # messages
         effect = None if getattr(self, 'competition', False) else             cmessageanim.choose(self.config.get_value('SectionGlobals', 'message_animation', False))

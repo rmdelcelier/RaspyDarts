@@ -749,8 +749,7 @@ class Game(cgame.Game):
         header_bg = (35, 38, 48)      
         grid_border_color = (60, 65, 78) 
 
-        game_background = f"background_{logo.replace('_', '_').replace('!', '').split('.')[0]}"
-        game_background = self.display.file_class.get_full_filename(game_background, 'images')
+        game_background = self.display.game_background_file(logo)
         # The background under its veil : copied from the cache after the first time
         self.display.display_background(image=game_background, veil=self.display.colorset['game-bg'])
 

@@ -955,7 +955,7 @@ msgid "release-darts"
 msgstr "Retire los dardos"
 
 msgid "release-darts-and-press-player"
-msgstr "Retire los dardos y pulse el botón \"Player\""
+msgstr "Retire los dardos y pulse Siguiente jugador"
 
 msgid "version-mismatch"
 msgstr "¡Atención! Su versión de Raspydarts no coincide con la del servidor."
@@ -7962,3 +7962,90 @@ msgstr "¿Eliminar el botón «{name}»?"
 
 msgid "editor-delete-shown"
 msgstr "¿Dejar de mostrar «{name}» en esta pantalla?"
+
+msgid "ho_one-display-modern"
+msgstr "Moderna"
+
+msgid "modern-round"
+msgstr "Ronda {n} / {max}"
+
+msgid "modern-round-short"
+msgstr "R"
+
+msgid "modern-progress"
+msgstr "Progreso"
+
+msgid "modern-stats"
+msgstr "Estadísticas"
+
+msgid "modern-ppr"
+msgstr "Puntos por ronda"
+
+msgid "modern-ppd"
+msgstr "Puntos por dardo"
+
+msgid "modern-best"
+msgstr "Mejor ronda"
+
+msgid "modern-darts"
+msgstr "Dardos"
+
+msgid "modern-usual"
+msgstr "Normalmente"
+
+msgid "modern-hits"
+msgstr "Sus dardos"
+
+msgid "modern-on"
+msgstr "al {n}"
+
+msgid "modern-team"
+msgstr "Equipo {n}"
+
+msgid "modern-total"
+msgstr "Total {n}"
+
+msgid "modern-frozen"
+msgstr "Congelado"
+
+msgid "modern-zap-who"
+msgstr "¿A quién vas a zapear?"
+
+msgid "modern-finish"
+msgstr "Para cerrar"
+
+msgid "modern-frozen-why"
+msgstr "{mate} {score} ≥ {total} rival"
+
+msgid "modern-set"
+msgstr "Set {n} / {max}"
+
+msgid "modern-online"
+msgstr "En línea"
+
+msgid "modern-decimal"
+msgstr ","
+
+msgid "modern-rank-1"
+msgstr "1.º"
+
+msgid "modern-rank-2"
+msgstr "2.º"
+
+msgid "modern-rank-3"
+msgstr "3.º"
+
+msgid "modern-rank-n"
+msgstr "{n}.º"
+
+msgid "game-backgrounds"
+msgstr "Fondos de los juegos"
+
+msgid "game-backgrounds-all"
+msgstr "Todos los juegos"
+
+msgid "game-backgrounds-count"
+msgstr "{n} juegos"
+
+msgid "game-backgrounds-default"
+msgstr "Fondo predeterminado"

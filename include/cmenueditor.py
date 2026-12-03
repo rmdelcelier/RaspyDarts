@@ -1821,7 +1821,7 @@ def background_for_all(content, block):
 # A tuple : its items side by side on one line
 # Fond animé, Vidéo d'introduction and Police : in Personnaliser le thème (its panel Général)
 SCREENS_PANELS = (('edit-screens-panel-buttons', None), ('edit-screens-panel-theme',
-                  ('theme', 'theme-colors', ('theme-create', 'theme-delete'),
+                  ('theme', 'theme-colors', 'game-backgrounds', ('theme-create', 'theme-delete'),
                    ('theme-export', 'theme-import'))))
 
 
@@ -1898,7 +1898,10 @@ def look_values(screen):
              'font': translate('font'),
              'theme-export': translate('theme-export'), 'theme-import': translate('theme-import'),
              'theme-create': translate('theme-create'), 'theme-delete': translate('theme-delete'),
-             'intro-video': translate('intro-video')}
+             'intro-video': translate('intro-video'), 'game-backgrounds': translate('game-backgrounds')}
+    if getattr(screen, 'file_class', None) is not None:
+        from include import cgamebackgrounds    # pylint: disable=import-outside-toplevel
+        values['game-backgrounds'] = cgamebackgrounds.state_text(screen)
     return values, texts
 
 
@@ -1986,6 +1989,10 @@ def screens_choice(screen, keys, name):
             screen.apply_look(font=chosen)
     elif name == 'intro-video':
         intro_video_menu(screen)
+    elif name == 'game-backgrounds':
+        # The backgrounds of the games in this theme (include/cgamebackgrounds.py)
+        from include import cgamebackgrounds
+        cgamebackgrounds.menu(screen, keys)
     elif name in ('theme-export', 'theme-import'):
         from include import cthemefiles
         (cthemefiles.export_theme if name == 'theme-export' else cthemefiles.import_theme)(screen, keys)

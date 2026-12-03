@@ -955,7 +955,7 @@ msgid "release-darts"
 msgstr "Raccogli i darts"
 
 msgid "release-darts-and-press-player"
-msgstr "Raccogli i darts e premi il pulsante \"Player\""
+msgstr "Raccogli i darts e premi Giocatore successivo"
 
 msgid "version-mismatch"
 msgstr "Attenzione! La tua versione di Raspydarts non corrisponde a quella del server."
@@ -8024,3 +8024,90 @@ msgstr "Eliminare il pulsante «{name}»?"
 
 msgid "editor-delete-shown"
 msgstr "Non mostrare più «{name}» in questa schermata?"
+
+msgid "ho_one-display-modern"
+msgstr "Moderna"
+
+msgid "modern-round"
+msgstr "Turno {n} / {max}"
+
+msgid "modern-round-short"
+msgstr "T"
+
+msgid "modern-progress"
+msgstr "Progressione"
+
+msgid "modern-stats"
+msgstr "Statistiche"
+
+msgid "modern-ppr"
+msgstr "Punti per volée"
+
+msgid "modern-ppd"
+msgstr "Punti per freccetta"
+
+msgid "modern-best"
+msgstr "Miglior volée"
+
+msgid "modern-darts"
+msgstr "Freccette"
+
+msgid "modern-usual"
+msgstr "Di solito"
+
+msgid "modern-hits"
+msgstr "Le sue freccette"
+
+msgid "modern-on"
+msgstr "al {n}"
+
+msgid "modern-team"
+msgstr "Squadra {n}"
+
+msgid "modern-total"
+msgstr "Totale {n}"
+
+msgid "modern-frozen"
+msgstr "Congelato"
+
+msgid "modern-zap-who"
+msgstr "Chi zapperai?"
+
+msgid "modern-finish"
+msgstr "Per chiudere"
+
+msgid "modern-frozen-why"
+msgstr "{mate} {score} ≥ {total} avversari"
+
+msgid "modern-set"
+msgstr "Set {n} / {max}"
+
+msgid "modern-online"
+msgstr "Online"
+
+msgid "modern-decimal"
+msgstr ","
+
+msgid "modern-rank-1"
+msgstr "1°"
+
+msgid "modern-rank-2"
+msgstr "2°"
+
+msgid "modern-rank-3"
+msgstr "3°"
+
+msgid "modern-rank-n"
+msgstr "{n}°"
+
+msgid "game-backgrounds"
+msgstr "Sfondi dei giochi"
+
+msgid "game-backgrounds-all"
+msgstr "Tutti i giochi"
+
+msgid "game-backgrounds-count"
+msgstr "{n} giochi"
+
+msgid "game-backgrounds-default"
+msgstr "Sfondo predefinito"

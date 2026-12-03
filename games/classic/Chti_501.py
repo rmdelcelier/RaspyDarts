@@ -1150,8 +1150,7 @@ class Game(cgame.Game):
         right_mid_x = right_x + (self.display.res['x'] - right_x) / 2
         right_mid_width = (self.display.res['x'] - right_x) / 2
 
-        game_background = f"background_{logo.replace('_', '_').replace('!', '').split('.')[0]}"
-        game_background = self.display.file_class.get_full_filename(game_background, 'images')
+        game_background = self.display.game_background_file(logo)
         # The background under its veil : copied from the cache after the first time
         self.display.display_background(image=game_background, veil=self.display.colorset['game-bg'])
 

@@ -508,8 +508,7 @@ class Game(cgame.Game):
         self.states = self.compute_states(nb_hits, nb_miss)
         self.score = score
 
-        game_background = f"background_{logo}"
-        game_background = self.display.file_class.get_full_filename(game_background, 'images')
+        game_background = self.display.game_background_file(logo)
         if game_background is not None:
             self.display.display_background(image=game_background)
             self.display.save_background()

@@ -1945,6 +1945,13 @@ try:
             match_qty += 1
             # The ghosts read their players' darts again (those of the last game counted)
             cghost.forget()
+            # The display « Moderne » prepares the avatars of the players in the background
+            modern_prepare = getattr(game, 'modern_prepare', None)
+            if modern_prepare is not None:
+                try:
+                    modern_prepare(players)
+                except Exception as error:    # pylint: disable=broad-except
+                    logs.warning(f"Moderne : avatars not prepared ({error})")
             # Backup of the Hit for a usage in following round
             prev_dart_stroke = None
             back_count = 0
@@ -2074,7 +2081,10 @@ try:
                     dmd_turn_text = game.dmd_turn_text(players, actual_round, actual_player)
                     dmd.send_text(dmd_turn_text)
                     logs.debug(f"Display {dmd_turn_text}")
-                    if handler['announcement'] is None:
+                    # The display « Moderne » : no band with the name, the card of the player takes the
+                    # screen at once (its animation), nothing to wait for
+                    modern_display = getattr(game, 'display_mode', None) == 'modern'
+                    if handler['announcement'] is None and not modern_display:
                         display.message([players[actual_player].name], 0, None, 'middle', 'big')
                     # Play sound for first dart (playername otherwise default)
                     display.sound_start_round(players[actual_player].name, play_firstname=play_firstname)
@@ -2086,7 +2096,8 @@ try:
                             light_turn(players[actual_player])
                             turn_lit = True
                         # Time to read the name, cut by the first dart
-                        rpi.hold(1.5)
+                        if not modern_display:
+                            rpi.hold(1.5)
 
                 ##############
                 #
@@ -2709,7 +2720,10 @@ try:
                         dispatcher.publish('release', limit=['TARGET', 'STRIP', 'OTHER'])
                         if release_time > 0:
                             dmd.send_text(Lang.translate("release-darts"))
-                            display.message([Lang.translate('release-darts')], 0, None, 'middle', 'big')
+                            # The display « Moderne » : its band with the time left going round
+                            modern_press = getattr(display, 'modern_press', None)
+                            if not (modern_press is not None and modern_press(Lang.translate('release-darts'), release_time / 1000)):
+                                display.message([Lang.translate('release-darts')], 0, None, 'middle', 'big')
                             released = wait_release(release_time, ClickZones)
                             # The darts touched while they are taken out : not those of the next player
                             rpi.drop_darts('while the darts were taken out')

@@ -955,7 +955,7 @@ msgid "release-darts"
 msgstr "Verwijder de pijlen"
 
 msgid "release-darts-and-press-player"
-msgstr "Verwijder de pijlen en druk op de knop \"Player\""
+msgstr "Verwijder de pijlen en druk op Volgende speler"
 
 msgid "version-mismatch"
 msgstr "Let op! Uw Raspydarts-versie komt niet overeen met die van de server."
@@ -8009,3 +8009,90 @@ msgstr "De knop ‘{name}’ verwijderen?"
 
 msgid "editor-delete-shown"
 msgstr "‘{name}’ niet meer op dit scherm tonen?"
+
+msgid "ho_one-display-modern"
+msgstr "Modern"
+
+msgid "modern-round"
+msgstr "Ronde {n} / {max}"
+
+msgid "modern-round-short"
+msgstr "R"
+
+msgid "modern-progress"
+msgstr "Voortgang"
+
+msgid "modern-stats"
+msgstr "Statistieken"
+
+msgid "modern-ppr"
+msgstr "Punten per beurt"
+
+msgid "modern-ppd"
+msgstr "Punten per pijl"
+
+msgid "modern-best"
+msgstr "Beste beurt"
+
+msgid "modern-darts"
+msgstr "Pijlen"
+
+msgid "modern-usual"
+msgstr "Normaal"
+
+msgid "modern-hits"
+msgstr "Zijn pijlen"
+
+msgid "modern-on"
+msgstr "op {n}"
+
+msgid "modern-team"
+msgstr "Team {n}"
+
+msgid "modern-total"
+msgstr "Totaal {n}"
+
+msgid "modern-frozen"
+msgstr "Bevroren"
+
+msgid "modern-zap-who"
+msgstr "Wie ga je zappen?"
+
+msgid "modern-finish"
+msgstr "Uitgooien"
+
+msgid "modern-frozen-why"
+msgstr "{mate} {score} ≥ {total} tegenstander"
+
+msgid "modern-set"
+msgstr "Set {n} / {max}"
+
+msgid "modern-online"
+msgstr "Online"
+
+msgid "modern-decimal"
+msgstr ","
+
+msgid "modern-rank-1"
+msgstr "1e"
+
+msgid "modern-rank-2"
+msgstr "2e"
+
+msgid "modern-rank-3"
+msgstr "3e"
+
+msgid "modern-rank-n"
+msgstr "{n}e"
+
+msgid "game-backgrounds"
+msgstr "Spelachtergronden"
+
+msgid "game-backgrounds-all"
+msgstr "Alle spellen"
+
+msgid "game-backgrounds-count"
+msgstr "{n} spellen"
+
+msgid "game-backgrounds-default"
+msgstr "Standaardachtergrond"

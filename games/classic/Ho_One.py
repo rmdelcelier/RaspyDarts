@@ -7,6 +7,7 @@ Game by ... poilou !
 
 import collections  # To use OrderedDict to sort players from the last score they add
 import random       # For PNJ
+import time
 import pygame
 
 from copy import deepcopy
@@ -28,10 +29,11 @@ LOGO = 'Ho_One.png'
 # Columns headers - 9 colonnes au total (SCORE séparé des colonnes Z, A, P)
 HEADERS = ['D1', 'D2', 'D3', '', 'Rnd', 'Z', 'A', 'P', 'SCORE']
 # Dictionnay of options - will be used at the initial screen
-OPTIONS = {'theme': 'default', 'startingat': 301, 'display': 'classic', 'max_round': 20, 'double_in': False, 'double_out': False, \
+OPTIONS = {'theme': 'default', 'startingat': 301, 'display': 'modern', 'max_round': 20, 'double_in': False, 'double_out': False, \
         'master_in': False, 'master_out': False, 'league': False, 'split_bull': True, 'zap': False, 'equal': False, 'colorised' : True}
 
-OPTION_CHOICES = {'display': [('horizontal', 'ho_one-display-horizontal'), ('classic', 'ho_one-display-classic')]}
+OPTION_CHOICES = {'display': [('modern', 'ho_one-display-modern'), ('horizontal', 'ho_one-display-horizontal'),
+                              ('classic', 'ho_one-display-classic')]}
 
 # Dictionnary of stats and dislay order
 GAME_RECORDS = {'Points Per Round':'DESC', 'Points Per Dart':'DESC'}
@@ -93,7 +95,10 @@ class Game(cgame.Game):
         self.infos = ""
         self.winner = None
         
-        self.display_mode = options.get('display', 'classic')
+        # Moderne by default ; the display saved by the player is kept (its options in the config)
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_usual = {}
         
         self.debug_info = False
         self.debug_record = False
@@ -137,6 +142,8 @@ class Game(cgame.Game):
         self.frozen = False
         self.possible_hits = []
         self.possible_zaps = []
+        # (for the display « Moderne » : who can be zapped, and with what)
+        self.modern_zaps = []
 
         if len(players[actual_player].columns) < len(self.headers):
             players[actual_player].columns = []
@@ -242,6 +249,7 @@ class Game(cgame.Game):
                             leds.extend(f'{key}#{players[p.ident].color}' for key in zapping)
                             self.possible_zaps.extend(f'{key}' for key in zapping)
                             self.possible_zaps.append(f'@{p.ident}|')
+                            self.modern_zaps.append((p.ident, list(zapping)))
                             
                             for i, zap_hit in enumerate(zapping):
                                 target_col = 5 + i
@@ -649,6 +657,8 @@ class Game(cgame.Game):
         self.display.blit_text(score, pos_x, pos_y + heading_height, width, height - heading_height, color=self.display.colorset['game-score'], align='Right')
 
     def refresh_game_screen(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern':
+            return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
         if self.display_mode == 'horizontal':
             return self.refresh_game_screen_horizontal(players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo, OnScreenButtons, showScores, end_of_game, endOfSet, Set, MaxSet)
         else:
@@ -691,8 +701,7 @@ class Game(cgame.Game):
     
             ppdr_x = right_x + int(self.display.res['x'] * 3 / 32)
     
-            game_background = f"background_{logo.replace('_', '_').replace('!', '').split('.')[0]}"
-            game_background = self.display.file_class.get_full_filename(game_background, 'images')
+            game_background = self.display.game_background_file(logo)
             self.display.display_background(image=game_background, veil=self.display.colorset['game-bg'])
     
             self.display.blit_text(f"Round", right_x, right_y, int(right_width / 3), right_height, color=self.display.colorset['game-round'], align='Left', valign='top', margin=False)
@@ -941,6 +950,180 @@ class Game(cgame.Game):
             else:
                 return [[], [screenshot1, rect1], [screenshot2, rect2], [screenshot3, rect3], [screenshot4, rect4], [screenshot5, rect5], [screenshot6, rect6]]
 
+    # ------------------------------------------------------------------ display « Moderne »
+    def refresh_game_screen_modern(self, players, actual_round, max_round, actual_player, logo, on_screen_buttons, end_of_game, set_number, max_set):
+        '''
+        The display « Moderne » (include/cmodern.py) : drawn from modern_data, its animations done
+        while the darts are read. No zones for display_hit (the dart is shown when the screen is
+        drawn again)
+        '''
+        if self.modern is None:
+            from include import cmodern    # pylint: disable=import-outside-toplevel
+            self.modern = cmodern.ModernBoard(self.display)
+        started = time.perf_counter()
+        data = self.modern_data(players, actual_round, max_round, actual_player, logo, end_of_game, set_number, max_set)
+        self.logs.debug(f"Moderne : data in {int((time.perf_counter() - started) * 1000)} ms")
+        self.modern.draw(data)
+        click = []
+        if on_screen_buttons and not end_of_game:
+            click = self.onscreen_buttons()
+            # The buttons kept in the still part of the screen (the animations draw over it)
+            for zone in click or []:
+                try:
+                    area = pygame.Rect(zone[0], zone[1], zone[2], zone[3])
+                    self.modern.base.blit(self.display.screen, area, area)
+                except (TypeError, IndexError, ValueError):
+                    pass
+            self.display.update_screen()
+            self.modern.take_samples()
+        if end_of_game:
+            return self.display.end_of_game_menu()
+        return [click] + [[None, None] for _ in range(6)]
+
+    def modern_prepare(self, players):
+        '''
+        At the start of the game (before its video) : the display « Moderne » made ready, the avatars
+        of the players prepared in another thread
+        '''
+        if self.display_mode != 'modern':
+            return
+        from include import cavatars, cmodern    # pylint: disable=import-outside-toplevel
+        if self.modern is None:
+            self.modern = cmodern.ModernBoard(self.display)
+        avatars = cavatars.Avatars()
+        self.modern.preload([{'name': player.name, 'avatar': avatars.of(player.name)} for player in players],
+                            teams=bool(self.league and len(players) == 4))
+
+    def modern_webcam(self):
+        '''
+        The webcam shown instead of the avatar : connected and recording (a fresh picture)
+        '''
+        try:
+            from include import ccamera    # pylint: disable=import-outside-toplevel
+            return ccamera.RECORDER.last_picture() is not None
+        except Exception:    # pylint: disable=broad-except
+            return False
+
+    def modern_number(self, value):
+        separator = self.display.lang.translate('modern-decimal')
+        return f"{float(value):.1f}".replace('.', separator if separator != 'modern-decimal' else '.')
+
+    def modern_volley(self, darts):
+        return sum(self.score_map.get(dart, 0) for dart in darts if dart)
+
+    def modern_data(self, players, actual_round, max_round, actual_player, logo, end_of_game, set_number, max_set):
+        '''
+        What the display « Moderne » shows (see include/cmodern.py)
+        '''
+        from include import cavatars    # pylint: disable=import-outside-toplevel
+        lang = self.display.lang
+        game = 'Ho_One'
+        avatars = cavatars.Avatars()
+        start = self.starting_at or 1
+        scores = [player.score for player in players]
+        teams = None
+        if self.league and len(players) == 4:
+            teams = []
+            for team in (0, 1):
+                members = [team, team + 2]
+                teams.append({'label': lang.translate('modern-team').replace('{n}', str(team + 1)),
+                              'color': players[team].color, 'members': members,
+                              'total': sum(players[member].score for member in members)})
+        entries = []
+        for index, player in enumerate(players):
+            entry = {'name': player.name, 'color': player.color, 'avatar': avatars.of(player.name),
+                     'score': player.score, 'big': player.score,
+                     'rank': 1 + sum(1 for score in scores if score < player.score),
+                     'race': (start - player.score) / start}
+            if teams is not None:
+                team = index % 2
+                entry['team'] = team
+                entry['team_color'] = teams[team]['color']
+                mate = players[self.mate(index, len(players))]
+                other = teams[1 - team]['total']
+                if mate.score >= other:
+                    entry['frozen'] = True
+                    entry['frozen_why'] = lang.translate('modern-frozen-why').replace('{mate}', mate.name) \
+                        .replace('{score}', str(mate.score)).replace('{total}', str(other))
+            # Zapped (option Zap) : sent back to the start by the one who plays (his card shakes)
+            entry['zapped'] = bool(getattr(player, 'has_been_zapped', False))
+            entries.append(entry)
+        player = players[actual_player]
+        current = entries[actual_player]
+        current['darts'] = list(player.darts[:3]) if player.darts else [None, None, None]
+        current['checkout'] = ' / '.join(self.possible_hits[:2]) if self.possible_hits and not end_of_game else ''
+        # The webcam all along in the online games ; in a local game, its photos of the memories only
+        online = self.display.game_type == 'online'
+        current['webcam'] = online and self.modern_webcam()
+        # His volleys : the last ones, the one being played highlighted
+        short = lang.translate('modern-round-short')
+        volleys = []
+        for number in range(max(1, actual_round - 5), actual_round + 1):
+            if number - 1 >= len(player.rounds):
+                break
+            darts = [dart for dart in player.rounds[number - 1][:3] if dart]
+            if number == actual_round and not darts:
+                continue
+            volleys.append((f'{short}{number}', '  '.join(darts), self.modern_volley(darts), number == actual_round))
+        # His statistics (those of the classic display), his best volley, his usual average
+        best = max([self.modern_volley(darts[:3]) for darts in player.rounds[:actual_round]] + [0])
+        stats = [(lang.translate('modern-ppr'), self.modern_number(player.show_ppr()), False),
+                 (lang.translate('modern-ppd'), self.modern_number(player.show_ppd()), False),
+                 (lang.translate('modern-best'), str(best), True),
+                 (lang.translate('modern-darts'), str(player.stat_darts), False)]
+        if player.name not in self.modern_usual:
+            try:
+                self.modern_usual[player.name] = float(ctrophies.player_average_ppd(player.name, 'ho-one')) * 3
+            except Exception:    # pylint: disable=broad-except
+                self.modern_usual[player.name] = 0.0
+        usual_value = self.modern_usual[player.name]
+        usual = None
+        if usual_value > 0:
+            better = (float(player.show_ppr()) >= usual_value) if player.stat_darts >= 3 else None
+            usual = (lang.translate('modern-usual'), self.modern_number(usual_value), better)
+        # The segments he hit, the number he hit most
+        hits = {hit: values[0] for hit, values in (player.all_darts or {}).items()
+                if isinstance(values, (list, tuple)) and values and values[0]}
+        by_number = {}
+        for hit, count in hits.items():
+            if len(hit) > 1 and hit[0] in 'SDT' and hit[1:].isdigit():
+                by_number[int(hit[1:])] = by_number.get(int(hit[1:]), 0) + count
+        best_number = None
+        if by_number:
+            number, count = max(by_number.items(), key=lambda item: item[1])
+            best_number = (lang.translate('modern-on').replace('{n}', str(number)), f'{count} / {sum(hits.values())}')
+        # The options of the game, at the top
+        options = [str(self.starting_at)]
+        for option, value in self.options.items():
+            # (an option given as text : the command line, a favorite)
+            if isinstance(value, str) and value.lower() in ('true', 'false'):
+                value = value.lower() == 'true'
+            if option in ('theme', 'display', 'colorised', 'startingat', 'max_round') or value is False or value in (None, ''):
+                continue
+            label = lang.translate(f'{game}-{option}', game)
+            options.append(label if value is True else f'{label} : {value}')
+        if max_set and int(max_set) > 1:
+            options.append(lang.translate('modern-set').replace('{n}', str(set_number)).replace('{max}', str(max_set)))
+        if self.display.game_type == 'online':
+            options.append(lang.translate('modern-online'))
+        step = 100 if start <= 600 else (250 if start <= 1500 else 500)
+        background = self.display.game_background_file(logo)
+        # Who he can zap (option Zap) : the segments which bring him to the score of each
+        zaps = []
+        if self.zap and not end_of_game:
+            for ident, darts in getattr(self, 'modern_zaps', []):
+                if 0 <= ident < len(entries) and darts:
+                    victim = entries[ident]
+                    zaps.append({'name': victim['name'], 'color': victim['color'], 'avatar': victim['avatar'],
+                                 'score': victim['score'], 'hits': darts[:3]})
+        return {'players': entries, 'zaps': zaps, 'current': actual_player, 'teams': teams, 'end': end_of_game, 'online': online,
+                'options': options, 'background': background,
+                'round': lang.translate('modern-round').replace('{n}', str(actual_round)).replace('{max}', str(max_round)),
+                'gauge': (start - player.score) / start, 'gauge_start': str(self.starting_at), 'gauge_end': '0',
+                'volleys': volleys, 'stats': stats, 'usual': usual, 'hits': hits, 'best_number': best_number,
+                'race_start': str(self.starting_at),
+                'race_marks': [(mark, (start - mark) / start) for mark in range(step, start, step)]}
+
     def draw_rect(self, rect, color):
         col = self.display.colorset[color]
         pygame.draw.line(self.display.screen, col, (rect[0], rect[1]), (rect[0] + rect[2], rect[1]), 2)
@@ -1075,8 +1258,7 @@ class Game(cgame.Game):
         header_bg = (35, 38, 48)      
         grid_border_color = (60, 65, 78) 
 
-        game_background = f"background_{logo.replace('_', '_').replace('!', '').split('.')[0]}"
-        game_background = self.display.file_class.get_full_filename(game_background, 'images')
+        game_background = self.display.game_background_file(logo)
         if game_background is not None:
             self.display.display_background(image=game_background)
             self.display.save_background()

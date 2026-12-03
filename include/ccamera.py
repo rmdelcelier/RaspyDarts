@@ -113,10 +113,11 @@ FIRST_PICTURE_AFTER = 10
 def _die_with_parent():
     '''
     In the child, before ffmpeg starts : killed if the game is gone (killed, crashed),
-    else it keeps the webcam busy
+    else it keeps the webcam busy. SIGKILL : on SIGTERM, ffmpeg once stayed stuck while quitting
+    (a futex, for hours), the webcam busy until it was killed by hand
     '''
     try:
-        ctypes.CDLL('libc.so.6').prctl(1, signal.SIGTERM)    # PR_SET_PDEATHSIG
+        ctypes.CDLL('libc.so.6').prctl(1, signal.SIGKILL)    # PR_SET_PDEATHSIG
     except OSError:
         pass
 
@@ -476,6 +477,9 @@ class Recorder:
 
 
 RECORDER = Recorder()
+# The photos of the memories shown by the screen of the game instead of a window (the display
+# « Moderne », include/cmodern.py) : called with the photo and its time (ms), True if it shows it
+MEMORY_SINK = None
 
 # The H.264 encoder of the Pi runs out of memory with several encodings at once : the
 # full size clips are made one at a time (the live clips use one encoding all along)
@@ -1127,10 +1131,18 @@ class Camera:
                         calque = self.filter_layer(path_of_filter, picture_shot.get_size())
                         picture_shot.blit(calque, (0, 0))
 
-                    # Look at me !
-                    popup = self.popup_picture(picture_shot, f"{time.monotonic_ns()}")
-                    show_in_turn(lambda path=popup: self.show_image_popup(path, fullscreen=self.fullscreen, duree=self.duree),
-                                 after=lambda path=popup: os.path.exists(path) and os.remove(path))
+                    # Look at me ! (in the screen of the game if it shows it, else in a window)
+                    sink = MEMORY_SINK
+                    shown = False
+                    if sink is not None:
+                        try:
+                            shown = bool(sink(picture_shot.copy(), self.duree))
+                        except Exception as error:    # pylint: disable=broad-except
+                            self.logs.warning(f"Memory not shown by the game ({error})")
+                    if not shown:
+                        popup = self.popup_picture(picture_shot, f"{time.monotonic_ns()}")
+                        show_in_turn(lambda path=popup: self.show_image_popup(path, fullscreen=self.fullscreen, duree=self.duree),
+                                     after=lambda path=popup: os.path.exists(path) and os.remove(path))
 
                     # save
                     photo = f"{directory_default_name}/{pictureName}.jpg"

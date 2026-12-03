@@ -2129,8 +2129,7 @@ class Game(cgame.Game):
         display = self.display
         display.define_constants(len(players))
         display.reset_background()
-        background = display.file_class.get_full_filename(f"background_{logo.replace(' ', '_').split('.')[0]}", \
-                'images')
+        background = display.game_background_file(logo)
         if background is not None:
             display.display_background(image=background)
         else:

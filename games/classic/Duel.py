@@ -722,8 +722,7 @@ class Game(cgame.Game):
         header_bg = (30, 34, 45)
         border_col = (55, 62, 78)
 
-        game_background = f"background_{logo.replace('!', '').split('.')[0]}"
-        game_background = self.display.file_class.get_full_filename(game_background, 'images')
+        game_background = self.display.game_background_file(logo)
         if game_background is not None:
             self.display.display_background(image=game_background)
             self.display.save_background()
