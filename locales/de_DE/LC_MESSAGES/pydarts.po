@@ -7105,30 +7105,36 @@ msgstr "Teilnahme am künstlerischen Schaffen: ein Thema auf RaspyHub teilen"
 
 msgid "Description-Fiesta"
 msgstr ""
-"Eine Reihe von Mini-Spielen: Vermeiden Sie die Punkte!\n"
+"Fiesta und Challenge vereint: 40 verschiedene Mini-Spiele!\n"
 "\n"
-"Jede Runde ist ein zufällig gezogenes Mini-Spiel aus 20 (Volltreffer,\n"
-"Count-Up, Mehr oder weniger, Null-Uhr, Einziger Wurf...).\n"
-"Gewinner ist der Spieler mit den wenigsten Punkten am Ende.\n"
+"Jede Runde ist ein zufällig gezogenes Minispiel oder eine Aufgabe (Volltreffer, Count-Up,\n"
+"Mehr oder weniger, Stoppuhr null, Folge-Aufgabe, 777-Aufgabe, Blinde-Stoppuhr-Aufgabe...).\n"
+"\n"
+"Standardmäßig: erziele möglichst viele Punkte (+2 für das beste Ergebnis, +1 für\n"
+"das zweitbeste, 0 für die anderen, x2 in der letzten Runde)\n"
+"\n"
+"Die höchste Punktzahl gewinnt!\n"
+"\n"
+"Zwischen den Runden wird eine Übersicht angezeigt.\n"
 "-----\n"
-"In jeder Runde erhalten der oder die Spieler mit dem niedrigsten\n"
-"Ergebnis (oder die die Aufgabe nicht schaffen) 1 Punkt.\n"
-"Letzte Runde: Sie zählt doppelt.\n"
-"Teufelsmodus: Er wird zufällig für einen Spieler aktiviert, die Regeln\n"
-"werden härter und die Strafe verdoppelt.\n"
+"Standardmäßig: erziele möglichst viele Punkte (+2 für das beste Ergebnis, +1 für das\n"
+"zweitbeste, 0 für die anderen). Die höchste Punktzahl gewinnt.\n"
+"\n"
+"Im Strafmodus: der oder die Verlierer der Runde bekommen eine Strafe\n"
+"(+1 Punkt, die anderen keine). Die niedrigste Punktzahl gewinnt.\n"
+"\n"
+"Stoppuhr-Aufgaben: auf die Tausendstelsekunde genau, Überschreiten oder MISS = 2 s Strafe\n"
 "\n"
 "OPTIONEN\n"
-"Runden: Anzahl der gespielten Mini-Spiele\n"
-"Teufelsmodus: schaltet den Teufelsmodus ein\n"
-"Chance auf Teufelsmodus: Wahrscheinlichkeit (%) für jeden Spieler und\n"
-"jede Runde\n"
-"Mini-Spiele auf Zeit: erlaubt Null-Uhr, Blitzzone und Spielautomat (nie\n"
-"online)\n"
-"Mini-Spiele wählen: In jeder Runde werfen Sie einen Pfeil auf die Nummer\n"
-"des Mini-Spiels (Bull = Zufall). Nie online.\n"
-"Trinkmodus: Punkte zum Trinken statt Strafpunkten\n"
-"SOLO: Jedes Mini-Spiel hat ein Ziel, Sie erhalten einen Punkt, wenn Sie\n"
-"es verfehlen."
+"- Anzahl der Runden: Zahl der gespielten Mini-Spiele / Aufgaben\n"
+"- Teufelsmodus: schaltet den Teufelsmodus ein\n"
+"- Chance auf Teufelsmodus: Wahrscheinlichkeit (in %) für jeden Spieler und jede Runde\n"
+"- Mini-Spiele auf Zeit: erlaubt Stoppuhr null, Blitzzone, Spielautomat, ...\n"
+"- Mini-Spiele wählen: wähle, welches Minispiel du spielen willst\n"
+"- Challenge-Aufgaben: nimmt die Aufgaben aus Challenge auf\n"
+"- Nur Aufgaben mit 3 Darts: lässt die 1-Dart-Aufgaben weg\n"
+"- Trinkmodus: zeigt Getränke statt Punkte\n"
+"- Strafe: die Verlierer bekommen eine Strafe (+1). Die niedrigste Punktzahl gewinnt"
 
 msgid "Fiesta-max_round"
 msgstr "Runden"
@@ -8761,3 +8767,261 @@ msgstr "Am Bull"
 
 msgid "modern-horse-tohit"
 msgstr "Treffen zum Weiterkommen"
+
+msgid "Fiesta-include_challenge"
+msgstr "Challenge-Aufgaben"
+
+msgid "Fiesta-three_darts_only"
+msgstr "Nur Aufgaben mit 3 Darts"
+
+msgid "Fiesta-penalty_mode"
+msgstr "Strafmodus"
+
+msgid "Fiesta-name-CHALLENGE_SUITE"
+msgstr "FOLGE-AUFGABE ({suite_label})"
+
+msgid "Fiesta-rule-CHALLENGE_SUITE"
+msgstr "Triff die Zahlen der Folge: {suite_label}"
+
+msgid "Fiesta-devil-CHALLENGE_SUITE"
+msgstr "Triff die Folge der Reihe nach (nächste: {next_num})"
+
+msgid "Fiesta-name-CHALLENGE_VOISINS"
+msgstr "NACHBARN-AUFGABE ({voisin_label})"
+
+msgid "Fiesta-rule-CHALLENGE_VOISINS"
+msgstr "Triff die beleuchteten Nachbarn: {voisin_label}"
+
+msgid "Fiesta-devil-CHALLENGE_VOISINS"
+msgstr "Alle 3 Nachbarn müssen in dieser Runde getroffen werden!"
+
+msgid "Fiesta-name-CHALLENGE_MULTIPLE"
+msgstr "VIELFACHES-VON-{mult}-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_MULTIPLE"
+msgstr "Erziele möglichst viele Vielfache von {mult}"
+
+msgid "Fiesta-devil-CHALLENGE_MULTIPLE"
+msgstr "Nur Doppel, Triple oder Bulls, die Vielfache von {mult} sind, zählen"
+
+msgid "Fiesta-name-CHALLENGE_PARITE"
+msgstr "{parity}-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_PARITE"
+msgstr "Erziele Punkte auf {parity} Zahlen"
+
+msgid "Fiesta-devil-CHALLENGE_PARITE"
+msgstr "Nur {parity} Zahlen, Bull verboten!"
+
+msgid "Fiesta-name-CHALLENGE_COULEUR"
+msgstr "FARBE-{color_name}-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_COULEUR"
+msgstr "Erziele Punkte im Bereich {color_name}"
+
+msgid "Fiesta-devil-CHALLENGE_COULEUR"
+msgstr "Nur Doppel und Triple im Bereich {color_name} zählen"
+
+msgid "Fiesta-name-CHALLENGE_BOMBE"
+msgstr "BOMBEN-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_BOMBE"
+msgstr "Meide die 10 Bomben und das Bull (2 s blinkend): +1 Pkt pro sicheres Ziel"
+
+msgid "Fiesta-devil-CHALLENGE_BOMBE"
+msgstr "10 Bomben oder Bull (2 s blinkend): Punkte auf 0 und Ende des Zugs!"
+
+msgid "Fiesta-name-CHALLENGE_ANIMAL"
+msgstr "TIER-AUFGABE ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_ANIMAL"
+msgstr "Triff die Zahl des Tiers: {animal} (+1 Pkt)"
+
+msgid "Fiesta-devil-CHALLENGE_ANIMAL"
+msgstr "Nur Doppel und Triple von {animal} bringen +1 Pkt!"
+
+msgid "Fiesta-name-CHALLENGE_777"
+msgstr "777-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_777"
+msgstr "Komm 777 so nah wie möglich, ohne darüber zu gehen ({start_777} -> {target_777}): BUST = 0 Pkt"
+
+msgid "Fiesta-devil-CHALLENGE_777"
+msgstr "Über {target_777} = BUST (0 Pkt) und Ende des Zugs!"
+
+msgid "Fiesta-name-CHALLENGE_SUP_INF"
+msgstr "TREPPEN-AUFGABE {sup_inf_sign}"
+
+msgid "Fiesta-rule-CHALLENGE_SUP_INF"
+msgstr "Jeder Dart muss {sup_inf_label} der vorherige sein"
+
+msgid "Fiesta-devil-CHALLENGE_SUP_INF"
+msgstr "Ein Fehlschlag setzt die Punkte der Runde auf 0!"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE_BASE"
+msgstr "GLÜCKS-AUFGABE x1/x2/x3"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE_BASE"
+msgstr "Multiplikatoren pro Dart: x1 / x2 / x3"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE_BASE"
+msgstr "Multiplikatoren x1 / x2 / x3, aber eine 0 setzt die Punkte auf 0!"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE"
+msgstr "GLÜCKS-AUFGABE x5/x10/x15"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE"
+msgstr "Multiplikatoren pro Dart: x5 / x10 / x15"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE"
+msgstr "Multiplikatoren x5 / x10 / x15, aber eine 0 setzt die Punkte auf 0!"
+
+msgid "Fiesta-name-CHALLENGE_LIMITE"
+msgstr "{limit_sign}-{limit_val}-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_LIMITE"
+msgstr "Erziele {limit_sign} {limit_val} Punkte mit 3 Darts"
+
+msgid "Fiesta-devil-CHALLENGE_LIMITE"
+msgstr "Erziele {limit_sign} {limit_devil} Punkte mit 3 Darts"
+
+msgid "Fiesta-name-CHALLENGE_CIBLE_SCORE"
+msgstr "AUFGABE ZWISCHEN {min_s} UND {max_s}"
+
+msgid "Fiesta-rule-CHALLENGE_CIBLE_SCORE"
+msgstr "Beende mit 3 Darts zwischen {min_s} und {max_s} Punkten"
+
+msgid "Fiesta-devil-CHALLENGE_CIBLE_SCORE"
+msgstr "Engerer Bereich: zwischen {devil_min} und {devil_max} Punkten!"
+
+msgid "Fiesta-name-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "BLINDE-STOPPUHR-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 Darts (10 s pro Dart, nach 5 s verdeckt): niedrigste Summe, MISS = +2,000 s"
+
+msgid "Fiesta-devil-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 Darts (10 s pro Dart, nach 3 s verdeckt): niedrigste Summe, MISS = +2,000 s"
+
+msgid "Fiesta-name-CHALLENGE_1_FLECHE"
+msgstr "1-DART-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_1_FLECHE"
+msgstr "1 Dart: erziele möglichst viele Punkte"
+
+msgid "Fiesta-devil-CHALLENGE_1_FLECHE"
+msgstr "1 Dart: x2 auf ein Einfach, sonst 0"
+
+msgid "Fiesta-name-CHALLENGE_1_BULL"
+msgstr "1-DART-BULL-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_1_BULL"
+msgstr "1 Dart: ziele auf das Bull (DB 100 / SB 50)"
+
+msgid "Fiesta-devil-CHALLENGE_1_BULL"
+msgstr "1 Dart: nur das Doppel-Bull (100) zählt"
+
+msgid "Fiesta-name-CHALLENGE_1_TRIPLE"
+msgstr "1-DART-TRIPLE-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_1_TRIPLE"
+msgstr "1 Dart: triff ein beliebiges Triple"
+
+msgid "Fiesta-devil-CHALLENGE_1_TRIPLE"
+msgstr "1 Dart: ziele auf Triple 20"
+
+msgid "Fiesta-name-CHALLENGE_1_DOUBLE"
+msgstr "1-DART-DOPPEL-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_1_DOUBLE"
+msgstr "1 Dart: triff ein beliebiges Doppel"
+
+msgid "Fiesta-devil-CHALLENGE_1_DOUBLE"
+msgstr "1 Dart: ziele auf Doppel 20"
+
+msgid "Fiesta-name-CHALLENGE_1_SIMPLE"
+msgstr "1-DART-EINFACH-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_1_SIMPLE"
+msgstr "1 Dart: triff ein beliebiges Einfach"
+
+msgid "Fiesta-devil-CHALLENGE_1_SIMPLE"
+msgstr "1 Dart: ziele auf Einfach 20"
+
+msgid "Fiesta-name-CHALLENGE_1_ANIMAL"
+msgstr "1-DART-TIER-AUFGABE ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_1_ANIMAL"
+msgstr "1 Dart: triff {animal} (+1 Pkt)"
+
+msgid "Fiesta-devil-CHALLENGE_1_ANIMAL"
+msgstr "1 Dart: Doppel oder Triple von {animal} (+1 Pkt)"
+
+msgid "Fiesta-name-CHALLENGE_1_CHRONO"
+msgstr "1-DART-STOPPUHR-AUFGABE"
+
+msgid "Fiesta-rule-CHALLENGE_1_CHRONO"
+msgstr "1 Dart: stoppe die Uhr so nah wie möglich an 0,00 s"
+
+msgid "Fiesta-devil-CHALLENGE_1_CHRONO"
+msgstr "1 Dart: Uhr nach 3 s verdeckt"
+
+msgid "Fiesta-col-player"
+msgstr "SPIELER"
+
+msgid "Fiesta-col-round-score"
+msgstr "RUNDENPUNKTE"
+
+msgid "Fiesta-col-real-score"
+msgstr "GESAMTPUNKTE"
+
+msgid "Fiesta-recap-continue"
+msgstr "Drücke eine Taste oder wirf einen Dart, um fortzufahren"
+
+msgid "Fiesta-even"
+msgstr "GERADE"
+
+msgid "Fiesta-odd"
+msgstr "UNGERADE"
+
+msgid "Fiesta-white"
+msgstr "WEISS"
+
+msgid "Fiesta-blue"
+msgstr "BLAU"
+
+msgid "Fiesta-higher-than"
+msgstr "höher als"
+
+msgid "Fiesta-lower-than"
+msgstr "niedriger als"
+
+msgid "Fiesta-no-points"
+msgstr "Keine Punkte erzielt!"
+
+msgid "Fiesta-penalty-tag"
+msgstr "STRAFEN"
+
+msgid "Fiesta-challenge-tag"
+msgstr "CHALLENGE"
+
+msgid "Fiesta-1dart-tag"
+msgstr "1 DART"
+
+msgid "Fiesta-blind-timer"
+msgstr "BLINDE STOPPUHR"
+
+msgid "Fiesta-recap-title"
+msgstr "ÜBERSICHT RUNDE {round} / {max}"
+
+msgid "Fiesta-1dart-timer"
+msgstr "1-DART-STOPPUHR"
+
+msgid "Fiesta-next-round"
+msgstr "Nächste Runde: {next}"
+
+msgid "Fiesta-plus-points"
+msgstr "{name}: +{points} Pkt"
+
+msgid "Fiesta-card-points"
+msgstr "PUNKTE {points}"

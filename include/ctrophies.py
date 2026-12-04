@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from datetime import datetime
 import json
 import os
 import pygame
@@ -9,6 +10,7 @@ from include import cpaths
 
 # Dans le dossier du joueur (~/.raspydarts), avec ses scores et sa configuration
 DATA_FILE = cpaths.trophies_file()
+EVENING_SESSION_FILE = os.path.join(os.path.dirname(DATA_FILE), "session_stats.json")
 
 
 def average_ppd(stats, game):
@@ -38,6 +40,80 @@ def player_average_ppd(name, game):
         if p_name.strip().lower() == name.strip().lower() and isinstance(content, dict):
             return average_ppd(content.get("stats", {}), game)
     return 0.0
+
+
+# --- AJOUT SESSION SOIRÉE (session_stats.json) ---
+def _load_session_if_exists():
+    if not os.path.exists(EVENING_SESSION_FILE):
+        return None
+    try:
+        with open(EVENING_SESSION_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and isinstance(data.get("players"), dict):
+            return data
+    except Exception as e:
+        print(f"[AVERTISSEMENT] Lecture session_stats.json impossible : {e}")
+    return None
+
+
+def _save_session_if_active(session):
+    if not isinstance(session, dict):
+        return
+    tmp_path = f"{EVENING_SESSION_FILE}.tmp"
+    try:
+        os.makedirs(os.path.dirname(EVENING_SESSION_FILE), exist_ok=True)
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(session, f, indent=4, ensure_ascii=False)
+        os.replace(tmp_path, EVENING_SESSION_FILE)
+    except Exception as e:
+        print(f"[ERREUR] Sauvegarde session_stats.json : {e}")
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except Exception:
+            pass
+
+
+def _get_or_init_session_player_stats(session, player_name):
+    players = session.setdefault("players", {})
+    p_clean = str(player_name).strip()
+    existing_key = next((k for k in players.keys() if k.strip().lower() == p_clean.lower()), None)
+    if existing_key is None:
+        existing_key = p_clean
+        players[existing_key] = {"stats": {}}
+    elif not isinstance(players[existing_key], dict):
+        players[existing_key] = {"stats": {}}
+    return players[existing_key].setdefault("stats", {})
+
+
+def record_session_dart_stat(player_name, stat_name, increment=1):
+    session = _load_session_if_exists()
+    if session is None:
+        return
+    p_stats = _get_or_init_session_player_stats(session, player_name)
+    p_stats[stat_name] = p_stats.get(stat_name, 0) + increment
+    session["last_update"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+    _save_session_if_active(session)
+
+
+def record_session_game_end(player_name, game_key, is_winner):
+    session = _load_session_if_exists()
+    if session is None:
+        return
+    p_stats = _get_or_init_session_player_stats(session, player_name)
+    p_stats["total_parties_jouees"] = p_stats.get("total_parties_jouees", 0) + 1
+    p_stats[f"parties_jouees_{game_key}"] = p_stats.get(f"parties_jouees_{game_key}", 0) + 1
+
+    if is_winner:
+        p_stats["wins"] = p_stats.get("wins", 0) + 1
+        p_stats[f"victoire_{game_key}"] = p_stats.get(f"victoire_{game_key}", 0) + 1
+    else:
+        p_stats["losses"] = p_stats.get("losses", 0) + 1
+        p_stats[f"defaite_{game_key}"] = p_stats.get(f"defaite_{game_key}", 0) + 1
+
+    session["last_update"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+    _save_session_if_active(session)
+
 
 # Variable globale pour stocker l'instance d'affichage Pygame
 _DISPLAY_INSTANCE = None
@@ -626,7 +702,7 @@ def check_game_end_stats(players, winner, game_name):
             p_stats[f"cumul_ppd_{game_key}"] = cumul_ppd
             p_stats[f"moyenne_ppd_{game_key}"] = round(cumul_ppd / parties_ppd, 2)
 
-        is_winner = (winner_name and p_name == winner_name)
+        is_winner = bool(winner_name and p_name == winner_name)
         if is_winner:
             old_wins = p_stats.get('wins', 0)
             new_wins = old_wins + 1
@@ -643,6 +719,8 @@ def check_game_end_stats(players, winner, game_name):
         else:
             p_stats['losses'] = p_stats.get('losses', 0) + 1
             p_stats[f"defaite_{game_key}"] = p_stats.get(f"defaite_{game_key}", 0) + 1
+
+        record_session_game_end(p_name, game_key, is_winner)
 
     try:
         with open(DATA_FILE, "w", encoding="utf-8") as f:
@@ -733,6 +811,8 @@ def check_team_game_end_stats(players, winning_players, game_name):
             p_stats['losses'] = p_stats.get('losses', 0) + 1
             p_stats[f"defaite_{game_key}"] = p_stats.get(f"defaite_{game_key}", 0) + 1
 
+        record_session_game_end(p_name, game_key, is_winner)
+
     try:
         with open(DATA_FILE, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4, ensure_ascii=False)
@@ -753,16 +833,23 @@ def process_single_dart(player, dart):
         increment=1, 
         thresholds={100: "FLECHES_LANCEES_100", 500: "FLECHES_LANCEES_500", 1000: "FLECHES_LANCEES_1000", 2500: "FLECHES_LANCEES_2500"}
     )
+    record_session_dart_stat(player.name, "total_darts", 1)
     
     if clean_dart in ('0', 'MISS', '-1'):
         update_player_stat_and_check(player.name, "misses_count", 1)
+        record_session_dart_stat(player.name, "misses_count", 1)
     elif clean_dart == 'SB':
         update_player_stat_and_check(player.name, "sbulls_count", 1, {10: "BULLS_10", 50: "BULLS_50", 100: "BULLS_100"})
+        record_session_dart_stat(player.name, "sbulls_count", 1)
     elif clean_dart == 'DB':
         update_player_stat_and_check(player.name, "dbulls_count", 1, {10: "DBULLS_10", 50: "DBULLS_50", 100: "DBULLS_100"})
+        record_session_dart_stat(player.name, "dbulls_count", 1)
     elif clean_dart.startswith('D'):
         update_player_stat_and_check(player.name, "doubles_count", 1, {10: "TOUCH_DOUBLE_10", 50: "TOUCH_DOUBLE_50", 100: "TOUCH_DOUBLE_100"})
+        record_session_dart_stat(player.name, "doubles_count", 1)
     elif clean_dart.startswith('T'):
         update_player_stat_and_check(player.name, "triples_count", 1, {10: "TOUCH_TRIPLE_10", 50: "TOUCH_TRIPLE_50", 100: "TOUCH_TRIPLE_100"})
+        record_session_dart_stat(player.name, "triples_count", 1)
     elif clean_dart.startswith('S'):
         update_player_stat_and_check(player.name, "singles_count", 1)
+        record_session_dart_stat(player.name, "singles_count", 1)

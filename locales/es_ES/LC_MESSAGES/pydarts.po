@@ -7110,30 +7110,36 @@ msgstr "Participar en la creación artística: compartir un tema en RaspyHub"
 
 msgid "Description-Fiesta"
 msgstr ""
-"Una serie de minijuegos: ¡evite los puntos!\n"
+"¡Fiesta y Challenge fusionados en 40 minijuegos diferentes!\n"
 "\n"
-"Cada ronda es un minijuego sorteado entre 20 (En el centro, Count-Up,\n"
-"Más o menos, Crono cero, Tiro único...).\n"
-"Gana el jugador con menos puntos al final de la partida.\n"
+"Cada ronda es un minijuego o un reto sorteado (Pleno centro, Count-Up,\n"
+"Más o menos, Crono cero, Reto secuencia, Reto 777, Reto crono a ciegas...).\n"
+"\n"
+"Por defecto, marca el máximo de puntos (+2 para la mejor puntuación, +1 para\n"
+"la segunda mejor, 0 para los demás, x2 en la última ronda)\n"
+"\n"
+"¡Gana la puntuación más alta!\n"
+"\n"
+"Entre ronda y ronda se muestra una tabla resumen.\n"
 "-----\n"
-"En cada ronda, el o los jugadores con la puntuación más baja (o que\n"
-"fallan el reto) reciben 1 punto.\n"
-"Última ronda: cuenta doble.\n"
-"Modo Diablo: se activa al azar para un jugador, las reglas se complican\n"
-"y la penalización se duplica.\n"
+"Por defecto, marca el máximo de puntos (+2 para la mejor puntuación, +1 para la\n"
+"segunda mejor, 0 para los demás). Gana la puntuación más alta.\n"
+"\n"
+"En modo penalización: el o los jugadores que pierden la ronda reciben una penalización\n"
+"(+1 punto, los demás ninguna). Gana la puntuación más baja.\n"
+"\n"
+"Retos de crono: precisión a la milésima, pasarse o MISS = penalización de 2 s\n"
 "\n"
 "OPCIONES\n"
-"Rondas: número de minijuegos jugados\n"
-"Modo Diablo: activa el Modo Diablo\n"
-"Probabilidad del Modo Diablo: probabilidad (%) para cada jugador y cada\n"
-"ronda\n"
-"Minijuegos cronometrados: permite Crono cero, Zona relámpago y\n"
-"Tragaperras (nunca en línea)\n"
-"Elegir los minijuegos: en cada ronda, lance un dardo al número del\n"
-"minijuego (Bull = al azar). Nunca en línea.\n"
-"Modo para beber: puntos para beber en lugar de puntos de penalización\n"
-"SOLO: cada minijuego tiene un objetivo, recibe un punto si no lo\n"
-"alcanza."
+"- Número de rondas: número de minijuegos / retos jugados\n"
+"- Modo Diablo: activa el modo Diablo\n"
+"- Probabilidad del Modo Diablo: probabilidad (en %) para cada jugador y cada ronda\n"
+"- Minijuegos cronometrados: permite Crono cero, Zona relámpago, Tragaperras, ...\n"
+"- Elegir los minijuegos: elige a qué minijuego quieres jugar\n"
+"- Retos de Challenge: incluye los retos de Challenge\n"
+"- Solo retos de 3 dardos: excluye los retos de 1 dardo\n"
+"- Modo para beber: muestra bebidas en lugar de puntos\n"
+"- Penalización: los perdedores son penalizados (+1). Gana la puntuación más baja"
 
 msgid "Fiesta-max_round"
 msgstr "Rondas"
@@ -8766,3 +8772,261 @@ msgstr "En el bull"
 
 msgid "modern-horse-tohit"
 msgstr "Acierta para avanzar"
+
+msgid "Fiesta-include_challenge"
+msgstr "Retos de Challenge"
+
+msgid "Fiesta-three_darts_only"
+msgstr "Solo retos de 3 dardos"
+
+msgid "Fiesta-penalty_mode"
+msgstr "Modo penalización"
+
+msgid "Fiesta-name-CHALLENGE_SUITE"
+msgstr "RETO SECUENCIA ({suite_label})"
+
+msgid "Fiesta-rule-CHALLENGE_SUITE"
+msgstr "Acierta los números de la secuencia: {suite_label}"
+
+msgid "Fiesta-devil-CHALLENGE_SUITE"
+msgstr "Acierta la secuencia en orden (siguiente: {next_num})"
+
+msgid "Fiesta-name-CHALLENGE_VOISINS"
+msgstr "RETO VECINOS ({voisin_label})"
+
+msgid "Fiesta-rule-CHALLENGE_VOISINS"
+msgstr "Acierta los vecinos encendidos: {voisin_label}"
+
+msgid "Fiesta-devil-CHALLENGE_VOISINS"
+msgstr "¡Hay que acertar los 3 vecinos en esta ronda!"
+
+msgid "Fiesta-name-CHALLENGE_MULTIPLE"
+msgstr "RETO MÚLTIPLO DE {mult}"
+
+msgid "Fiesta-rule-CHALLENGE_MULTIPLE"
+msgstr "Marca el máximo de múltiplos de {mult}"
+
+msgid "Fiesta-devil-CHALLENGE_MULTIPLE"
+msgstr "Solo cuentan Dobles, Triples o Bull múltiplos de {mult}"
+
+msgid "Fiesta-name-CHALLENGE_PARITE"
+msgstr "RETO {parity}"
+
+msgid "Fiesta-rule-CHALLENGE_PARITE"
+msgstr "Marca puntos en los números {parity}"
+
+msgid "Fiesta-devil-CHALLENGE_PARITE"
+msgstr "¡Solo números {parity}, Bull prohibido!"
+
+msgid "Fiesta-name-CHALLENGE_COULEUR"
+msgstr "RETO COLOR {color_name}"
+
+msgid "Fiesta-rule-CHALLENGE_COULEUR"
+msgstr "Marca puntos en la zona {color_name}"
+
+msgid "Fiesta-devil-CHALLENGE_COULEUR"
+msgstr "Solo cuentan los Dobles y Triples de la zona {color_name}"
+
+msgid "Fiesta-name-CHALLENGE_BOMBE"
+msgstr "RETO BOMBA"
+
+msgid "Fiesta-rule-CHALLENGE_BOMBE"
+msgstr "Evita las 10 bombas y el Bull (parpadeo de 2 s): +1 pt por objetivo seguro"
+
+msgid "Fiesta-devil-CHALLENGE_BOMBE"
+msgstr "10 bombas o Bull (parpadeo de 2 s): ¡puntuación a 0 y fin del turno!"
+
+msgid "Fiesta-name-CHALLENGE_ANIMAL"
+msgstr "RETO ANIMAL ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_ANIMAL"
+msgstr "Acierta el número del animal: {animal} (+1 pt)"
+
+msgid "Fiesta-devil-CHALLENGE_ANIMAL"
+msgstr "¡Solo los Dobles y Triples del {animal} dan +1 pt!"
+
+msgid "Fiesta-name-CHALLENGE_777"
+msgstr "RETO 777"
+
+msgid "Fiesta-rule-CHALLENGE_777"
+msgstr "Acércate a 777 sin pasarte ({start_777} -> {target_777}): BUST = 0 pt"
+
+msgid "Fiesta-devil-CHALLENGE_777"
+msgstr "Pasar de {target_777} = BUST (0 pt) ¡y fin del turno!"
+
+msgid "Fiesta-name-CHALLENGE_SUP_INF"
+msgstr "RETO ESCALERA {sup_inf_sign}"
+
+msgid "Fiesta-rule-CHALLENGE_SUP_INF"
+msgstr "Cada dardo debe ser {sup_inf_label} el anterior"
+
+msgid "Fiesta-devil-CHALLENGE_SUP_INF"
+msgstr "¡Un fallo devuelve la puntuación de la ronda a 0!"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE_BASE"
+msgstr "RETO FORTUNA x1/x2/x3"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE_BASE"
+msgstr "Multiplicadores por dardo: x1 / x2 / x3"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE_BASE"
+msgstr "Multiplicadores x1 / x2 / x3, ¡pero un 0 devuelve la puntuación a 0!"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE"
+msgstr "RETO FORTUNA x5/x10/x15"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE"
+msgstr "Multiplicadores por dardo: x5 / x10 / x15"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE"
+msgstr "Multiplicadores x5 / x10 / x15, ¡pero un 0 devuelve la puntuación a 0!"
+
+msgid "Fiesta-name-CHALLENGE_LIMITE"
+msgstr "RETO {limit_sign} {limit_val}"
+
+msgid "Fiesta-rule-CHALLENGE_LIMITE"
+msgstr "Haz {limit_sign} {limit_val} puntos en 3 dardos"
+
+msgid "Fiesta-devil-CHALLENGE_LIMITE"
+msgstr "Haz {limit_sign} {limit_devil} puntos en 3 dardos"
+
+msgid "Fiesta-name-CHALLENGE_CIBLE_SCORE"
+msgstr "RETO ENTRE {min_s} Y {max_s}"
+
+msgid "Fiesta-rule-CHALLENGE_CIBLE_SCORE"
+msgstr "Termina entre {min_s} y {max_s} puntos en 3 dardos"
+
+msgid "Fiesta-devil-CHALLENGE_CIBLE_SCORE"
+msgstr "Zona más estrecha: ¡entre {devil_min} y {devil_max} puntos!"
+
+msgid "Fiesta-name-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "RETO CRONO A CIEGAS"
+
+msgid "Fiesta-rule-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 dardos (10 s por dardo, oculto tras 5 s): menor total, MISS = +2,000 s"
+
+msgid "Fiesta-devil-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 dardos (10 s por dardo, oculto tras 3 s): menor total, MISS = +2,000 s"
+
+msgid "Fiesta-name-CHALLENGE_1_FLECHE"
+msgstr "RETO 1 DARDO"
+
+msgid "Fiesta-rule-CHALLENGE_1_FLECHE"
+msgstr "1 dardo: marca el máximo de puntos"
+
+msgid "Fiesta-devil-CHALLENGE_1_FLECHE"
+msgstr "1 dardo: x2 en un Simple, 0 si no"
+
+msgid "Fiesta-name-CHALLENGE_1_BULL"
+msgstr "RETO 1 DARDO BULL"
+
+msgid "Fiesta-rule-CHALLENGE_1_BULL"
+msgstr "1 dardo: apunta al Bull (DB 100 / SB 50)"
+
+msgid "Fiesta-devil-CHALLENGE_1_BULL"
+msgstr "1 dardo: solo cuenta el Doble Bull (100)"
+
+msgid "Fiesta-name-CHALLENGE_1_TRIPLE"
+msgstr "RETO 1 DARDO TRIPLE"
+
+msgid "Fiesta-rule-CHALLENGE_1_TRIPLE"
+msgstr "1 dardo: acierta cualquier Triple"
+
+msgid "Fiesta-devil-CHALLENGE_1_TRIPLE"
+msgstr "1 dardo: apunta al Triple 20"
+
+msgid "Fiesta-name-CHALLENGE_1_DOUBLE"
+msgstr "RETO 1 DARDO DOBLE"
+
+msgid "Fiesta-rule-CHALLENGE_1_DOUBLE"
+msgstr "1 dardo: acierta cualquier Doble"
+
+msgid "Fiesta-devil-CHALLENGE_1_DOUBLE"
+msgstr "1 dardo: apunta al Doble 20"
+
+msgid "Fiesta-name-CHALLENGE_1_SIMPLE"
+msgstr "RETO 1 DARDO SIMPLE"
+
+msgid "Fiesta-rule-CHALLENGE_1_SIMPLE"
+msgstr "1 dardo: acierta cualquier Simple"
+
+msgid "Fiesta-devil-CHALLENGE_1_SIMPLE"
+msgstr "1 dardo: apunta al Simple 20"
+
+msgid "Fiesta-name-CHALLENGE_1_ANIMAL"
+msgstr "RETO 1 DARDO ANIMAL ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_1_ANIMAL"
+msgstr "1 dardo: acierta el {animal} (+1 pt)"
+
+msgid "Fiesta-devil-CHALLENGE_1_ANIMAL"
+msgstr "1 dardo: Doble o Triple del {animal} (+1 pt)"
+
+msgid "Fiesta-name-CHALLENGE_1_CHRONO"
+msgstr "RETO 1 DARDO CRONO"
+
+msgid "Fiesta-rule-CHALLENGE_1_CHRONO"
+msgstr "1 dardo: para el crono lo más cerca posible de 0,00 s"
+
+msgid "Fiesta-devil-CHALLENGE_1_CHRONO"
+msgstr "1 dardo: crono oculto tras 3 s"
+
+msgid "Fiesta-col-player"
+msgstr "JUGADOR"
+
+msgid "Fiesta-col-round-score"
+msgstr "PUNTOS DE LA RONDA"
+
+msgid "Fiesta-col-real-score"
+msgstr "PUNTUACIÓN REAL"
+
+msgid "Fiesta-recap-continue"
+msgstr "Pulsa un botón o lanza un dardo para continuar"
+
+msgid "Fiesta-even"
+msgstr "PARES"
+
+msgid "Fiesta-odd"
+msgstr "IMPARES"
+
+msgid "Fiesta-white"
+msgstr "BLANCA"
+
+msgid "Fiesta-blue"
+msgstr "AZUL"
+
+msgid "Fiesta-higher-than"
+msgstr "mayor que"
+
+msgid "Fiesta-lower-than"
+msgstr "menor que"
+
+msgid "Fiesta-no-points"
+msgstr "¡Ningún punto marcado!"
+
+msgid "Fiesta-penalty-tag"
+msgstr "PENALIZACIONES"
+
+msgid "Fiesta-challenge-tag"
+msgstr "CHALLENGE"
+
+msgid "Fiesta-1dart-tag"
+msgstr "1 DARDO"
+
+msgid "Fiesta-blind-timer"
+msgstr "CRONO A CIEGAS"
+
+msgid "Fiesta-recap-title"
+msgstr "RESUMEN RONDA {round} / {max}"
+
+msgid "Fiesta-1dart-timer"
+msgstr "CRONO 1 DARDO"
+
+msgid "Fiesta-next-round"
+msgstr "Próxima ronda: {next}"
+
+msgid "Fiesta-plus-points"
+msgstr "{name}: +{points} pts"
+
+msgid "Fiesta-card-points"
+msgstr "PUNTOS {points}"

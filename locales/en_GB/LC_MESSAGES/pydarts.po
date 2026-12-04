@@ -7376,28 +7376,36 @@ msgstr "Taking part in the artistic creation: share a theme on RaspyHub"
 
 msgid "Description-Fiesta"
 msgstr ""
-"A series of mini-games: avoid the points!\n"
+"Fiesta and Challenge merged into 40 different mini-games!\n"
 "\n"
-"Each round is a mini-game drawn at random among 20 (Dead centre, Count-\n"
-"Up, More or less, Zero clock, One chance...).\n"
-"The winner is the player with the fewest points at the end.\n"
+"Each round is a mini-game or a challenge drawn at random (Bullseye, Count-Up,\n"
+"Higher or lower, Zero timer, Sequence challenge, 777 challenge, Blind timer challenge...).\n"
+"\n"
+"By default, score as many points as you can (+2 for the best score, +1 for\n"
+"the second best score, 0 for the others, x2 for the last round)\n"
+"\n"
+"The highest score wins!\n"
+"\n"
+"A summary table is shown between rounds.\n"
 "-----\n"
-"Each round, the player(s) with the lowest score (or who failed the\n"
-"challenge) get 1 point.\n"
-"Last round: it counts double.\n"
-"Devil mode: triggered at random for a player, the rules get harder and\n"
-"the penalty is doubled.\n"
+"By default, score as many points as you can (+2 for the best score, +1 for the\n"
+"second best score, 0 for the others). The highest score wins.\n"
+"\n"
+"In Penalty mode: the player(s) who lose the round take a penalty\n"
+"(+1 point, the others take no penalty). The lowest score wins.\n"
+"\n"
+"Timer challenges: accurate to the thousandth, going over or MISS = 2 s penalty\n"
 "\n"
 "OPTIONS\n"
-"Rounds: number of mini-games played\n"
-"Devil mode: turns Devil mode on\n"
-"Devil mode chance: probability (%) for each player and each round\n"
-"Timed mini-games: allows Zero clock, Flash zone and Slot machine (never\n"
-"online)\n"
-"Choose the mini-games: each round, throw a dart on the mini-game number\n"
-"(Bull = random). Never online.\n"
-"Drinking mode: points to drink instead of penalty points\n"
-"SOLO: each mini-game has a goal, you get a point if you miss it."
+"- Number of rounds: number of mini-games / challenges played\n"
+"- Devil mode: turns on the Devil mode\n"
+"- Devil mode chance: probability (in %) for each player and each round\n"
+"- Timed mini-games: allows Zero timer, Lightning zone, Slot machine, ...\n"
+"- Choose the mini-games: choose which mini-game you want to play\n"
+"- Challenge challenges: adds the challenges from Challenge\n"
+"- 3-dart challenges only: leaves out the 1-dart challenges\n"
+"- Drinking mode: shows drinks instead of points\n"
+"- Penalty: the losers get a penalty (+1). The lowest score wins"
 
 msgid "Fiesta-max_round"
 msgstr "Rounds"
@@ -9030,3 +9038,261 @@ msgstr "At the bull"
 
 msgid "modern-horse-tohit"
 msgstr "Hit to move on"
+
+msgid "Fiesta-include_challenge"
+msgstr "Challenge challenges"
+
+msgid "Fiesta-three_darts_only"
+msgstr "3-dart challenges only"
+
+msgid "Fiesta-penalty_mode"
+msgstr "Penalty mode"
+
+msgid "Fiesta-name-CHALLENGE_SUITE"
+msgstr "SEQUENCE CHALLENGE ({suite_label})"
+
+msgid "Fiesta-rule-CHALLENGE_SUITE"
+msgstr "Hit the numbers of the sequence: {suite_label}"
+
+msgid "Fiesta-devil-CHALLENGE_SUITE"
+msgstr "Hit the sequence in order (next: {next_num})"
+
+msgid "Fiesta-name-CHALLENGE_VOISINS"
+msgstr "NEIGHBOURS CHALLENGE ({voisin_label})"
+
+msgid "Fiesta-rule-CHALLENGE_VOISINS"
+msgstr "Hit the lit neighbours: {voisin_label}"
+
+msgid "Fiesta-devil-CHALLENGE_VOISINS"
+msgstr "All 3 neighbours must be hit in this round!"
+
+msgid "Fiesta-name-CHALLENGE_MULTIPLE"
+msgstr "MULTIPLE OF {mult} CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_MULTIPLE"
+msgstr "Score as many multiples of {mult} as you can"
+
+msgid "Fiesta-devil-CHALLENGE_MULTIPLE"
+msgstr "Only Doubles, Trebles or Bulls that are multiples of {mult} count"
+
+msgid "Fiesta-name-CHALLENGE_PARITE"
+msgstr "{parity} CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_PARITE"
+msgstr "Score points on {parity} numbers"
+
+msgid "Fiesta-devil-CHALLENGE_PARITE"
+msgstr "{parity} numbers only, Bull forbidden!"
+
+msgid "Fiesta-name-CHALLENGE_COULEUR"
+msgstr "{color_name} COLOUR CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_COULEUR"
+msgstr "Score points in the {color_name} area"
+
+msgid "Fiesta-devil-CHALLENGE_COULEUR"
+msgstr "Only Doubles and Trebles in the {color_name} area count"
+
+msgid "Fiesta-name-CHALLENGE_BOMBE"
+msgstr "BOMB CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_BOMBE"
+msgstr "Avoid the 10 bombs and the Bull (2 s flashing): +1 pt per safe target"
+
+msgid "Fiesta-devil-CHALLENGE_BOMBE"
+msgstr "10 bombs or Bull (2 s flashing): score back to 0 and end of turn!"
+
+msgid "Fiesta-name-CHALLENGE_ANIMAL"
+msgstr "ANIMAL CHALLENGE ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_ANIMAL"
+msgstr "Hit the animal's number: {animal} (+1 pt)"
+
+msgid "Fiesta-devil-CHALLENGE_ANIMAL"
+msgstr "Only Doubles and Trebles of the {animal} give +1 pt!"
+
+msgid "Fiesta-name-CHALLENGE_777"
+msgstr "777 CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_777"
+msgstr "Get as close to 777 as you can without going over ({start_777} -> {target_777}): BUST = 0 pt"
+
+msgid "Fiesta-devil-CHALLENGE_777"
+msgstr "Going over {target_777} = BUST (0 pt) and end of turn!"
+
+msgid "Fiesta-name-CHALLENGE_SUP_INF"
+msgstr "STAIRCASE CHALLENGE {sup_inf_sign}"
+
+msgid "Fiesta-rule-CHALLENGE_SUP_INF"
+msgstr "Each dart must be {sup_inf_label} the previous one"
+
+msgid "Fiesta-devil-CHALLENGE_SUP_INF"
+msgstr "A failure resets the round's score to 0!"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE_BASE"
+msgstr "FORTUNE CHALLENGE x1/x2/x3"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE_BASE"
+msgstr "Multipliers per dart: x1 / x2 / x3"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE_BASE"
+msgstr "Multipliers x1 / x2 / x3, but a 0 resets the score to 0!"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE"
+msgstr "FORTUNE CHALLENGE x5/x10/x15"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE"
+msgstr "Multipliers per dart: x5 / x10 / x15"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE"
+msgstr "Multipliers x5 / x10 / x15, but a 0 resets the score to 0!"
+
+msgid "Fiesta-name-CHALLENGE_LIMITE"
+msgstr "{limit_sign} {limit_val} CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_LIMITE"
+msgstr "Score {limit_sign} {limit_val} points in 3 darts"
+
+msgid "Fiesta-devil-CHALLENGE_LIMITE"
+msgstr "Score {limit_sign} {limit_devil} points in 3 darts"
+
+msgid "Fiesta-name-CHALLENGE_CIBLE_SCORE"
+msgstr "BETWEEN {min_s} AND {max_s} CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_CIBLE_SCORE"
+msgstr "Finish between {min_s} and {max_s} points in 3 darts"
+
+msgid "Fiesta-devil-CHALLENGE_CIBLE_SCORE"
+msgstr "Narrower range: between {devil_min} and {devil_max} points!"
+
+msgid "Fiesta-name-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "BLIND TIMER CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 darts (10 s per dart, hidden after 5 s): lowest total, MISS = +2.000 s"
+
+msgid "Fiesta-devil-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 darts (10 s per dart, hidden after 3 s): lowest total, MISS = +2.000 s"
+
+msgid "Fiesta-name-CHALLENGE_1_FLECHE"
+msgstr "1-DART CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_1_FLECHE"
+msgstr "1 dart: score as many points as you can"
+
+msgid "Fiesta-devil-CHALLENGE_1_FLECHE"
+msgstr "1 dart: x2 on a Single, 0 otherwise"
+
+msgid "Fiesta-name-CHALLENGE_1_BULL"
+msgstr "1-DART BULL CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_1_BULL"
+msgstr "1 dart: aim for the Bull (DB 100 / SB 50)"
+
+msgid "Fiesta-devil-CHALLENGE_1_BULL"
+msgstr "1 dart: only the Double Bull (100) counts"
+
+msgid "Fiesta-name-CHALLENGE_1_TRIPLE"
+msgstr "1-DART TREBLE CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_1_TRIPLE"
+msgstr "1 dart: hit any Treble"
+
+msgid "Fiesta-devil-CHALLENGE_1_TRIPLE"
+msgstr "1 dart: aim for Treble 20"
+
+msgid "Fiesta-name-CHALLENGE_1_DOUBLE"
+msgstr "1-DART DOUBLE CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_1_DOUBLE"
+msgstr "1 dart: hit any Double"
+
+msgid "Fiesta-devil-CHALLENGE_1_DOUBLE"
+msgstr "1 dart: aim for Double 20"
+
+msgid "Fiesta-name-CHALLENGE_1_SIMPLE"
+msgstr "1-DART SINGLE CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_1_SIMPLE"
+msgstr "1 dart: hit any Single"
+
+msgid "Fiesta-devil-CHALLENGE_1_SIMPLE"
+msgstr "1 dart: aim for Single 20"
+
+msgid "Fiesta-name-CHALLENGE_1_ANIMAL"
+msgstr "1-DART ANIMAL CHALLENGE ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_1_ANIMAL"
+msgstr "1 dart: hit the {animal} (+1 pt)"
+
+msgid "Fiesta-devil-CHALLENGE_1_ANIMAL"
+msgstr "1 dart: Double or Treble of the {animal} (+1 pt)"
+
+msgid "Fiesta-name-CHALLENGE_1_CHRONO"
+msgstr "1-DART TIMER CHALLENGE"
+
+msgid "Fiesta-rule-CHALLENGE_1_CHRONO"
+msgstr "1 dart: stop the timer as close to 0.00 s as you can"
+
+msgid "Fiesta-devil-CHALLENGE_1_CHRONO"
+msgstr "1 dart: timer hidden after 3 s"
+
+msgid "Fiesta-col-player"
+msgstr "PLAYER"
+
+msgid "Fiesta-col-round-score"
+msgstr "ROUND SCORE"
+
+msgid "Fiesta-col-real-score"
+msgstr "REAL SCORE"
+
+msgid "Fiesta-recap-continue"
+msgstr "Press a button or throw a dart to continue"
+
+msgid "Fiesta-even"
+msgstr "EVEN"
+
+msgid "Fiesta-odd"
+msgstr "ODD"
+
+msgid "Fiesta-white"
+msgstr "WHITE"
+
+msgid "Fiesta-blue"
+msgstr "BLUE"
+
+msgid "Fiesta-higher-than"
+msgstr "higher than"
+
+msgid "Fiesta-lower-than"
+msgstr "lower than"
+
+msgid "Fiesta-no-points"
+msgstr "No points scored!"
+
+msgid "Fiesta-penalty-tag"
+msgstr "PENALTIES"
+
+msgid "Fiesta-challenge-tag"
+msgstr "CHALLENGE"
+
+msgid "Fiesta-1dart-tag"
+msgstr "1 DART"
+
+msgid "Fiesta-blind-timer"
+msgstr "BLIND TIMER"
+
+msgid "Fiesta-recap-title"
+msgstr "SUMMARY ROUND {round} / {max}"
+
+msgid "Fiesta-1dart-timer"
+msgstr "1-DART TIMER"
+
+msgid "Fiesta-next-round"
+msgstr "Next round: {next}"
+
+msgid "Fiesta-plus-points"
+msgstr "{name}: +{points} pts"
+
+msgid "Fiesta-card-points"
+msgstr "POINTS {points}"

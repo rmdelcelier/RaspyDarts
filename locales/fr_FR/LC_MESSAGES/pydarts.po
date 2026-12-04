@@ -6833,30 +6833,36 @@ msgstr "Cette borne a une version plus ancienne : certains réglages du thème p
 
 msgid "Description-Fiesta"
 msgstr ""
-"Une suite de mini-jeux : évitez les points !\n"
+"Fusion des jeux Fiesta et Challenge pour un total de 40 mini-jeux différents !\n"
 "\n"
-"Chaque manche est un mini-jeu tiré au sort parmi 20 (Plein centre,\n"
-"Count-Up, Plus ou moins, Chrono zéro, Coup unique...).\n"
-"Le gagnant est le joueur qui a le moins de points en fin de partie.\n"
+"Chaque manche propose un mini-jeu ou un défi tiré au sort (Plein centre, Count-Up,\n"
+"Plus ou moins, Chrono zéro, Défi suite, Défi 777, Défi chrono aveugle...).\n"
+"\n"
+"Par défaut, marquez un maximum de points (+2 pour le meilleur score, +1 pour\n"
+"le deuxième meilleur score, 0 pour les autres, x2 pour la dernière manche)\n"
+"\n"
+"Le score le plus haut gagne !\n"
+"\n"
+"Un tableau récapitulatif s'affiche entre chaque manche.\n"
 "-----\n"
-"À chaque manche, le ou les joueurs ayant le plus petit score (ou ayant\n"
-"échoué au défi) reçoivent 1 point.\n"
-"Dernière manche : elle compte double.\n"
-"Mode Diable : il s'active au hasard pour un joueur, les règles se\n"
-"corsent et la pénalité est doublée.\n"
+"Par défaut, marquez un maximum de points (+2 pour le meilleur score, +1 pour le\n"
+"deuxième meilleur score, 0 pour les autres). Le score le plus haut gagne.\n"
+"\n"
+"En Mode Pénalité : le ou les joueurs qui perdent la manche prennent une pénalité\n"
+"(+1 point, les autres ne prennent aucune pénalité). Le score le plus bas gagne.\n"
+"\n"
+"Défis chrono : précision au millième, dépassement ou MISS = pénalité de 2secs\n"
 "\n"
 "OPTIONS\n"
-"Nombre de manches : nombre de mini-jeux joués\n"
-"Mode Diable : active le Mode Diable\n"
-"Chance du Mode Diable : probabilité (en %) pour chaque joueur et chaque\n"
-"manche\n"
-"Mini-jeux chronométrés : autorise Chrono zéro, Zone éclair et Machine à\n"
-"sous (jamais en ligne)\n"
-"Choisir les mini-jeux : à chaque manche, lancez une fléchette sur le\n"
-"numéro du mini-jeu (Bull = hasard). Jamais en ligne.\n"
-"Mode à boire : des points à boire au lieu de points de pénalité\n"
-"SOLO : chaque mini-jeu a un objectif, vous prenez un point si vous ne\n"
-"l'atteignez pas."
+"- Nombre de manches : nombre de mini-jeux / défis joués\n"
+"- Mode Diable : active le Mode Diable\n"
+"- Chance du Mode Diable : probabilité (en %) pour chaque joueur et chaque manche\n"
+"- Mini-jeux chronométrés : autorise Chrono zéro, Zone éclair, Machine à sous, ...\n"
+"- Choisir les mini-jeux : choisissez à quel mini-jeu vous voulez jouer\n"
+"- Défis Challenge : intègre les défis issus de Challenge\n"
+"- Défi 3 darts seulement : exclut les défis à 1 flèche\n"
+"- Mode à boire : affiche des consos / à boire à la place des points\n"
+"- Pénalité : les perdants sont pénalisés (+1). le score le plus bas gagne"
 
 msgid "Fiesta-max_round"
 msgstr "Nombre de manches"
@@ -8489,3 +8495,261 @@ msgstr "Au bull"
 
 msgid "modern-horse-tohit"
 msgstr "À toucher pour avancer"
+
+msgid "Fiesta-include_challenge"
+msgstr "Défis Challenge"
+
+msgid "Fiesta-three_darts_only"
+msgstr "Défis 3 darts seulement"
+
+msgid "Fiesta-penalty_mode"
+msgstr "Mode Pénalité"
+
+msgid "Fiesta-name-CHALLENGE_SUITE"
+msgstr "DÉFI SUITE ({suite_label})"
+
+msgid "Fiesta-rule-CHALLENGE_SUITE"
+msgstr "Touchez les numéros de la suite : {suite_label}"
+
+msgid "Fiesta-devil-CHALLENGE_SUITE"
+msgstr "Touchez la suite dans l'ordre (prochain : {next_num})"
+
+msgid "Fiesta-name-CHALLENGE_VOISINS"
+msgstr "DÉFI VOISINS ({voisin_label})"
+
+msgid "Fiesta-rule-CHALLENGE_VOISINS"
+msgstr "Touchez les voisins allumés : {voisin_label}"
+
+msgid "Fiesta-devil-CHALLENGE_VOISINS"
+msgstr "Les 3 voisins doivent être touchés sur cette manche !"
+
+msgid "Fiesta-name-CHALLENGE_MULTIPLE"
+msgstr "DÉFI MULTIPLE DE {mult}"
+
+msgid "Fiesta-rule-CHALLENGE_MULTIPLE"
+msgstr "Marquez un maximum de multiples de {mult}"
+
+msgid "Fiesta-devil-CHALLENGE_MULTIPLE"
+msgstr "Seuls les Doubles, Triples ou Bull multiples de {mult} comptent"
+
+msgid "Fiesta-name-CHALLENGE_PARITE"
+msgstr "DÉFI {parity}"
+
+msgid "Fiesta-rule-CHALLENGE_PARITE"
+msgstr "Marquez des points sur les nombres {parity}"
+
+msgid "Fiesta-devil-CHALLENGE_PARITE"
+msgstr "Nombres {parity} uniquement, Bull interdit !"
+
+msgid "Fiesta-name-CHALLENGE_COULEUR"
+msgstr "DÉFI COULEUR {color_name}"
+
+msgid "Fiesta-rule-CHALLENGE_COULEUR"
+msgstr "Marquez des points sur la zone {color_name}"
+
+msgid "Fiesta-devil-CHALLENGE_COULEUR"
+msgstr "Seuls les Doubles et Triples de la zone {color_name} comptent"
+
+msgid "Fiesta-name-CHALLENGE_BOMBE"
+msgstr "DÉFI BOMBE"
+
+msgid "Fiesta-rule-CHALLENGE_BOMBE"
+msgstr "Évitez les 10 bombes et le Bull (clignotement 2 s) : +1 pt par cible sûre"
+
+msgid "Fiesta-devil-CHALLENGE_BOMBE"
+msgstr "10 bombes ou Bull (clignotement 2 s) : score à 0 et fin du tour !"
+
+msgid "Fiesta-name-CHALLENGE_ANIMAL"
+msgstr "DÉFI ANIMAL ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_ANIMAL"
+msgstr "Touchez le numéro de l'animal : {animal} (+1 pt)"
+
+msgid "Fiesta-devil-CHALLENGE_ANIMAL"
+msgstr "Seuls les Doubles et Triples du {animal} rapportent +1 pt !"
+
+msgid "Fiesta-name-CHALLENGE_777"
+msgstr "DÉFI 777"
+
+msgid "Fiesta-rule-CHALLENGE_777"
+msgstr "Approchez-vous de 777 sans dépasser ({start_777} -> {target_777}) : BUST = 0 pt"
+
+msgid "Fiesta-devil-CHALLENGE_777"
+msgstr "Dépasser {target_777} = BUST (0 pt) et fin du tour !"
+
+msgid "Fiesta-name-CHALLENGE_SUP_INF"
+msgstr "DÉFI ESCALIER {sup_inf_sign}"
+
+msgid "Fiesta-rule-CHALLENGE_SUP_INF"
+msgstr "Chaque fléchette doit être {sup_inf_label} la précédente"
+
+msgid "Fiesta-devil-CHALLENGE_SUP_INF"
+msgstr "Un échec remet le score de la manche à 0 !"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE_BASE"
+msgstr "DÉFI FORTUNE x1/x2/x3"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE_BASE"
+msgstr "Multiplicateurs par fléchette : x1 / x2 / x3"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE_BASE"
+msgstr "Multiplicateurs x1 / x2 / x3, mais un 0 remet le score à 0 !"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE"
+msgstr "DÉFI FORTUNE x5/x10/x15"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE"
+msgstr "Multiplicateurs par fléchette : x5 / x10 / x15"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE"
+msgstr "Multiplicateurs x5 / x10 / x15, mais un 0 remet le score à 0 !"
+
+msgid "Fiesta-name-CHALLENGE_LIMITE"
+msgstr "DÉFI {limit_sign} {limit_val}"
+
+msgid "Fiesta-rule-CHALLENGE_LIMITE"
+msgstr "Faites {limit_sign} {limit_val} points en 3 fléchettes"
+
+msgid "Fiesta-devil-CHALLENGE_LIMITE"
+msgstr "Faites {limit_sign} {limit_devil} points en 3 fléchettes"
+
+msgid "Fiesta-name-CHALLENGE_CIBLE_SCORE"
+msgstr "DÉFI ENTRE {min_s} ET {max_s}"
+
+msgid "Fiesta-rule-CHALLENGE_CIBLE_SCORE"
+msgstr "Terminez entre {min_s} et {max_s} points en 3 fléchettes"
+
+msgid "Fiesta-devil-CHALLENGE_CIBLE_SCORE"
+msgstr "Zone resserrée : entre {devil_min} et {devil_max} points !"
+
+msgid "Fiesta-name-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "DÉFI CHRONO AVEUGLE"
+
+msgid "Fiesta-rule-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 flèches (10 s / flèche, masqué après 5 s) : cumul le plus faible, MISS = +2.000 s"
+
+msgid "Fiesta-devil-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 flèches (10 s / flèche, masqué après 3 s) : cumul le plus faible, MISS = +2.000 s"
+
+msgid "Fiesta-name-CHALLENGE_1_FLECHE"
+msgstr "DÉFI 1 FLÈCHE"
+
+msgid "Fiesta-rule-CHALLENGE_1_FLECHE"
+msgstr "1 fléchette : marquez un maximum de points"
+
+msgid "Fiesta-devil-CHALLENGE_1_FLECHE"
+msgstr "1 fléchette : x2 sur un Simple, 0 sinon"
+
+msgid "Fiesta-name-CHALLENGE_1_BULL"
+msgstr "DÉFI 1 FLÈCHE BULL"
+
+msgid "Fiesta-rule-CHALLENGE_1_BULL"
+msgstr "1 fléchette : visez le Bull (DB 100 / SB 50)"
+
+msgid "Fiesta-devil-CHALLENGE_1_BULL"
+msgstr "1 fléchette : seul le Double Bull (100) compte"
+
+msgid "Fiesta-name-CHALLENGE_1_TRIPLE"
+msgstr "DÉFI 1 FLÈCHE TRIPLE"
+
+msgid "Fiesta-rule-CHALLENGE_1_TRIPLE"
+msgstr "1 fléchette : touchez n'importe quel Triple"
+
+msgid "Fiesta-devil-CHALLENGE_1_TRIPLE"
+msgstr "1 fléchette : visez le Triple 20"
+
+msgid "Fiesta-name-CHALLENGE_1_DOUBLE"
+msgstr "DÉFI 1 FLÈCHE DOUBLE"
+
+msgid "Fiesta-rule-CHALLENGE_1_DOUBLE"
+msgstr "1 fléchette : touchez n'importe quel Double"
+
+msgid "Fiesta-devil-CHALLENGE_1_DOUBLE"
+msgstr "1 fléchette : visez le Double 20"
+
+msgid "Fiesta-name-CHALLENGE_1_SIMPLE"
+msgstr "DÉFI 1 FLÈCHE SIMPLE"
+
+msgid "Fiesta-rule-CHALLENGE_1_SIMPLE"
+msgstr "1 fléchette : touchez n'importe quel Simple"
+
+msgid "Fiesta-devil-CHALLENGE_1_SIMPLE"
+msgstr "1 fléchette : visez le Simple 20"
+
+msgid "Fiesta-name-CHALLENGE_1_ANIMAL"
+msgstr "DÉFI 1 FLÈCHE ANIMAL ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_1_ANIMAL"
+msgstr "1 fléchette : touchez le {animal} (+1 pt)"
+
+msgid "Fiesta-devil-CHALLENGE_1_ANIMAL"
+msgstr "1 fléchette : Double ou Triple du {animal} (+1 pt)"
+
+msgid "Fiesta-name-CHALLENGE_1_CHRONO"
+msgstr "DÉFI 1 FLÈCHE CHRONO"
+
+msgid "Fiesta-rule-CHALLENGE_1_CHRONO"
+msgstr "1 fléchette : arrêtez le chrono au plus près de 0.00 s"
+
+msgid "Fiesta-devil-CHALLENGE_1_CHRONO"
+msgstr "1 fléchette : chrono masqué après 3 s"
+
+msgid "Fiesta-col-player"
+msgstr "JOUEUR"
+
+msgid "Fiesta-col-round-score"
+msgstr "SCORE MANCHE"
+
+msgid "Fiesta-col-real-score"
+msgstr "SCORE RÉEL"
+
+msgid "Fiesta-recap-continue"
+msgstr "Appuyez sur un bouton ou lancez une fléchette pour continuer"
+
+msgid "Fiesta-even"
+msgstr "PAIRS"
+
+msgid "Fiesta-odd"
+msgstr "IMPAIRS"
+
+msgid "Fiesta-white"
+msgstr "BLANCHE"
+
+msgid "Fiesta-blue"
+msgstr "BLEUE"
+
+msgid "Fiesta-higher-than"
+msgstr "supérieure à"
+
+msgid "Fiesta-lower-than"
+msgstr "inférieure à"
+
+msgid "Fiesta-no-points"
+msgstr "Aucun point marqué !"
+
+msgid "Fiesta-penalty-tag"
+msgstr "PÉNALITÉS"
+
+msgid "Fiesta-challenge-tag"
+msgstr "CHALLENGE"
+
+msgid "Fiesta-1dart-tag"
+msgstr "1 FLÈCHE"
+
+msgid "Fiesta-blind-timer"
+msgstr "CHRONO AVEUGLE"
+
+msgid "Fiesta-recap-title"
+msgstr "RÉCAPITULATIF MANCHE {round} / {max}"
+
+msgid "Fiesta-1dart-timer"
+msgstr "1 FLÈCHE CHRONO"
+
+msgid "Fiesta-next-round"
+msgstr "Prochaine manche : {next}"
+
+msgid "Fiesta-plus-points"
+msgstr "{name} : +{points} pts"
+
+msgid "Fiesta-card-points"
+msgstr "POINTS {points}"

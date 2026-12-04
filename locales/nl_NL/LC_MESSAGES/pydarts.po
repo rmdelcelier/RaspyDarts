@@ -7157,28 +7157,36 @@ msgstr "Meedoen aan de artistieke creatie: een thema delen op RaspyHub"
 
 msgid "Description-Fiesta"
 msgstr ""
-"Een reeks minispellen: vermijd de punten!\n"
+"Fiesta en Challenge samen: 40 verschillende minispellen!\n"
 "\n"
-"Elke ronde is een willekeurig getrokken minispel uit 20 (Midden in de\n"
-"roos, Count-Up, Meer of minder, Nulklok, Enkele worp...).\n"
-"De winnaar is de speler met de minste punten aan het einde.\n"
+"Elke ronde is een willekeurig getrokken minispel of uitdaging (Midden in de roos, Count-Up,\n"
+"Hoger of lager, Chrono nul, Reeks-uitdaging, 777-uitdaging, Blinde-chrono-uitdaging...).\n"
+"\n"
+"Standaard: gooi zoveel mogelijk punten (+2 voor de beste score, +1 voor\n"
+"de op één na beste, 0 voor de anderen, x2 in de laatste ronde)\n"
+"\n"
+"De hoogste score wint!\n"
+"\n"
+"Tussen de rondes verschijnt een overzichtstabel.\n"
 "-----\n"
-"Elke ronde krijgen de speler(s) met de laagste score (of die de\n"
-"uitdaging missen) 1 punt.\n"
-"Laatste ronde: die telt dubbel.\n"
-"Duivelsmodus: wordt willekeurig voor een speler ingeschakeld, de regels\n"
-"worden zwaarder en de straf verdubbelt.\n"
+"Standaard: gooi zoveel mogelijk punten (+2 voor de beste score, +1 voor de\n"
+"op één na beste, 0 voor de anderen). De hoogste score wint.\n"
+"\n"
+"In strafmodus: de speler(s) die de ronde verliezen krijgen een straf\n"
+"(+1 punt, de anderen niets). De laagste score wint.\n"
+"\n"
+"Chrono-uitdagingen: tot op het duizendste nauwkeurig, overschrijden of MISS = 2 s straf\n"
 "\n"
 "OPTIES\n"
-"Rondes: aantal gespeelde minispellen\n"
-"Duivelsmodus: zet de duivelsmodus aan\n"
-"Kans op duivelsmodus: kans (%) voor elke speler en elke ronde\n"
-"Minispellen op tijd: staat Nulklok, Bliksemzone en Gokkast toe (nooit\n"
-"online)\n"
-"Minispellen kiezen: gooi elke ronde een pijl op het nummer van het\n"
-"minispel (Bull = willekeurig). Nooit online.\n"
-"Drinkmodus: punten om te drinken in plaats van strafpunten\n"
-"SOLO: elk minispel heeft een doel, je krijgt een punt als je het mist."
+"- Aantal rondes: aantal gespeelde minispellen / uitdagingen\n"
+"- Duivelsmodus: zet de duivelsmodus aan\n"
+"- Kans op duivelsmodus: kans (in %) per speler en per ronde\n"
+"- Minispellen op tijd: staat Chrono nul, Bliksemzone, Gokautomaat, ... toe\n"
+"- Minispellen kiezen: kies welk minispel je wilt spelen\n"
+"- Challenge-uitdagingen: voegt de uitdagingen uit Challenge toe\n"
+"- Alleen uitdagingen met 3 pijlen: laat de uitdagingen met 1 pijl weg\n"
+"- Drinkmodus: toont drankjes in plaats van punten\n"
+"- Straf: de verliezers krijgen een straf (+1). De laagste score wint"
 
 msgid "Fiesta-max_round"
 msgstr "Rondes"
@@ -8811,3 +8819,261 @@ msgstr "Bij de bull"
 
 msgid "modern-horse-tohit"
 msgstr "Raak om verder te gaan"
+
+msgid "Fiesta-include_challenge"
+msgstr "Challenge-uitdagingen"
+
+msgid "Fiesta-three_darts_only"
+msgstr "Alleen uitdagingen met 3 pijlen"
+
+msgid "Fiesta-penalty_mode"
+msgstr "Strafmodus"
+
+msgid "Fiesta-name-CHALLENGE_SUITE"
+msgstr "REEKS-UITDAGING ({suite_label})"
+
+msgid "Fiesta-rule-CHALLENGE_SUITE"
+msgstr "Raak de nummers van de reeks: {suite_label}"
+
+msgid "Fiesta-devil-CHALLENGE_SUITE"
+msgstr "Raak de reeks op volgorde (volgende: {next_num})"
+
+msgid "Fiesta-name-CHALLENGE_VOISINS"
+msgstr "BUREN-UITDAGING ({voisin_label})"
+
+msgid "Fiesta-rule-CHALLENGE_VOISINS"
+msgstr "Raak de verlichte buren: {voisin_label}"
+
+msgid "Fiesta-devil-CHALLENGE_VOISINS"
+msgstr "Alle 3 buren moeten deze ronde geraakt worden!"
+
+msgid "Fiesta-name-CHALLENGE_MULTIPLE"
+msgstr "VEELVOUD-VAN-{mult}-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_MULTIPLE"
+msgstr "Gooi zoveel mogelijk veelvouden van {mult}"
+
+msgid "Fiesta-devil-CHALLENGE_MULTIPLE"
+msgstr "Alleen dubbels, triples of bulls die een veelvoud van {mult} zijn tellen"
+
+msgid "Fiesta-name-CHALLENGE_PARITE"
+msgstr "{parity}-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_PARITE"
+msgstr "Gooi punten op de {parity} nummers"
+
+msgid "Fiesta-devil-CHALLENGE_PARITE"
+msgstr "Alleen {parity} nummers, bull verboden!"
+
+msgid "Fiesta-name-CHALLENGE_COULEUR"
+msgstr "KLEUR-{color_name}-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_COULEUR"
+msgstr "Gooi punten in het {color_name} vlak"
+
+msgid "Fiesta-devil-CHALLENGE_COULEUR"
+msgstr "Alleen dubbels en triples in het {color_name} vlak tellen"
+
+msgid "Fiesta-name-CHALLENGE_BOMBE"
+msgstr "BOM-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_BOMBE"
+msgstr "Vermijd de 10 bommen en de bull (2 s knipperen): +1 pt per veilig doel"
+
+msgid "Fiesta-devil-CHALLENGE_BOMBE"
+msgstr "10 bommen of bull (2 s knipperen): score naar 0 en einde van de beurt!"
+
+msgid "Fiesta-name-CHALLENGE_ANIMAL"
+msgstr "DIER-UITDAGING ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_ANIMAL"
+msgstr "Raak het nummer van het dier: {animal} (+1 pt)"
+
+msgid "Fiesta-devil-CHALLENGE_ANIMAL"
+msgstr "Alleen dubbels en triples van de {animal} geven +1 pt!"
+
+msgid "Fiesta-name-CHALLENGE_777"
+msgstr "777-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_777"
+msgstr "Kom zo dicht mogelijk bij 777 zonder eroverheen te gaan ({start_777} -> {target_777}): BUST = 0 pt"
+
+msgid "Fiesta-devil-CHALLENGE_777"
+msgstr "Over {target_777} = BUST (0 pt) en einde van de beurt!"
+
+msgid "Fiesta-name-CHALLENGE_SUP_INF"
+msgstr "TRAP-UITDAGING {sup_inf_sign}"
+
+msgid "Fiesta-rule-CHALLENGE_SUP_INF"
+msgstr "Elke pijl moet {sup_inf_label} de vorige zijn"
+
+msgid "Fiesta-devil-CHALLENGE_SUP_INF"
+msgstr "Een misser zet de score van de ronde op 0!"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE_BASE"
+msgstr "FORTUIN-UITDAGING x1/x2/x3"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE_BASE"
+msgstr "Vermenigvuldigers per pijl: x1 / x2 / x3"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE_BASE"
+msgstr "Vermenigvuldigers x1 / x2 / x3, maar een 0 zet de score op 0!"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE"
+msgstr "FORTUIN-UITDAGING x5/x10/x15"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE"
+msgstr "Vermenigvuldigers per pijl: x5 / x10 / x15"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE"
+msgstr "Vermenigvuldigers x5 / x10 / x15, maar een 0 zet de score op 0!"
+
+msgid "Fiesta-name-CHALLENGE_LIMITE"
+msgstr "{limit_sign} {limit_val}-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_LIMITE"
+msgstr "Gooi {limit_sign} {limit_val} punten in 3 pijlen"
+
+msgid "Fiesta-devil-CHALLENGE_LIMITE"
+msgstr "Gooi {limit_sign} {limit_devil} punten in 3 pijlen"
+
+msgid "Fiesta-name-CHALLENGE_CIBLE_SCORE"
+msgstr "UITDAGING TUSSEN {min_s} EN {max_s}"
+
+msgid "Fiesta-rule-CHALLENGE_CIBLE_SCORE"
+msgstr "Eindig tussen {min_s} en {max_s} punten in 3 pijlen"
+
+msgid "Fiesta-devil-CHALLENGE_CIBLE_SCORE"
+msgstr "Smallere zone: tussen {devil_min} en {devil_max} punten!"
+
+msgid "Fiesta-name-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "BLINDE-CHRONO-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 pijlen (10 s per pijl, verborgen na 5 s): laagste totaal, MISS = +2,000 s"
+
+msgid "Fiesta-devil-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 pijlen (10 s per pijl, verborgen na 3 s): laagste totaal, MISS = +2,000 s"
+
+msgid "Fiesta-name-CHALLENGE_1_FLECHE"
+msgstr "1-PIJL-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_1_FLECHE"
+msgstr "1 pijl: gooi zoveel mogelijk punten"
+
+msgid "Fiesta-devil-CHALLENGE_1_FLECHE"
+msgstr "1 pijl: x2 op een enkel, anders 0"
+
+msgid "Fiesta-name-CHALLENGE_1_BULL"
+msgstr "1-PIJL-BULL-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_1_BULL"
+msgstr "1 pijl: mik op de bull (DB 100 / SB 50)"
+
+msgid "Fiesta-devil-CHALLENGE_1_BULL"
+msgstr "1 pijl: alleen de dubbele bull (100) telt"
+
+msgid "Fiesta-name-CHALLENGE_1_TRIPLE"
+msgstr "1-PIJL-TRIPLE-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_1_TRIPLE"
+msgstr "1 pijl: raak een willekeurige triple"
+
+msgid "Fiesta-devil-CHALLENGE_1_TRIPLE"
+msgstr "1 pijl: mik op triple 20"
+
+msgid "Fiesta-name-CHALLENGE_1_DOUBLE"
+msgstr "1-PIJL-DUBBEL-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_1_DOUBLE"
+msgstr "1 pijl: raak een willekeurige dubbel"
+
+msgid "Fiesta-devil-CHALLENGE_1_DOUBLE"
+msgstr "1 pijl: mik op dubbel 20"
+
+msgid "Fiesta-name-CHALLENGE_1_SIMPLE"
+msgstr "1-PIJL-ENKEL-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_1_SIMPLE"
+msgstr "1 pijl: raak een willekeurige enkel"
+
+msgid "Fiesta-devil-CHALLENGE_1_SIMPLE"
+msgstr "1 pijl: mik op enkel 20"
+
+msgid "Fiesta-name-CHALLENGE_1_ANIMAL"
+msgstr "1-PIJL-DIER-UITDAGING ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_1_ANIMAL"
+msgstr "1 pijl: raak de {animal} (+1 pt)"
+
+msgid "Fiesta-devil-CHALLENGE_1_ANIMAL"
+msgstr "1 pijl: dubbel of triple van de {animal} (+1 pt)"
+
+msgid "Fiesta-name-CHALLENGE_1_CHRONO"
+msgstr "1-PIJL-CHRONO-UITDAGING"
+
+msgid "Fiesta-rule-CHALLENGE_1_CHRONO"
+msgstr "1 pijl: stop de chrono zo dicht mogelijk bij 0,00 s"
+
+msgid "Fiesta-devil-CHALLENGE_1_CHRONO"
+msgstr "1 pijl: chrono verborgen na 3 s"
+
+msgid "Fiesta-col-player"
+msgstr "SPELER"
+
+msgid "Fiesta-col-round-score"
+msgstr "RONDESCORE"
+
+msgid "Fiesta-col-real-score"
+msgstr "ECHTE SCORE"
+
+msgid "Fiesta-recap-continue"
+msgstr "Druk op een knop of gooi een pijl om verder te gaan"
+
+msgid "Fiesta-even"
+msgstr "EVEN"
+
+msgid "Fiesta-odd"
+msgstr "ONEVEN"
+
+msgid "Fiesta-white"
+msgstr "WIT"
+
+msgid "Fiesta-blue"
+msgstr "BLAUW"
+
+msgid "Fiesta-higher-than"
+msgstr "hoger dan"
+
+msgid "Fiesta-lower-than"
+msgstr "lager dan"
+
+msgid "Fiesta-no-points"
+msgstr "Geen punten gescoord!"
+
+msgid "Fiesta-penalty-tag"
+msgstr "STRAFFEN"
+
+msgid "Fiesta-challenge-tag"
+msgstr "CHALLENGE"
+
+msgid "Fiesta-1dart-tag"
+msgstr "1 PIJL"
+
+msgid "Fiesta-blind-timer"
+msgstr "BLINDE CHRONO"
+
+msgid "Fiesta-recap-title"
+msgstr "OVERZICHT RONDE {round} / {max}"
+
+msgid "Fiesta-1dart-timer"
+msgstr "1-PIJL-CHRONO"
+
+msgid "Fiesta-next-round"
+msgstr "Volgende ronde: {next}"
+
+msgid "Fiesta-plus-points"
+msgstr "{name}: +{points} ptn"
+
+msgid "Fiesta-card-points"
+msgstr "PUNTEN {points}"

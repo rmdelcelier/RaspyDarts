@@ -7171,30 +7171,36 @@ msgstr "Partecipare alla creazione artistica: condividere un tema su RaspyHub"
 
 msgid "Description-Fiesta"
 msgstr ""
-"Una serie di minigiochi: evita i punti!\n"
+"Fiesta e Challenge uniti in 40 minigiochi diversi!\n"
 "\n"
-"Ogni turno è un minigioco estratto a caso tra 20 (Pieno centro, Count-\n"
-"Up, Più o meno, Crono zero, Colpo unico...).\n"
-"Vince il giocatore con meno punti a fine partita.\n"
+"Ogni turno è un minigioco o una sfida estratti a sorte (Pieno centro, Count-Up,\n"
+"Più o meno, Crono zero, Sfida sequenza, Sfida 777, Sfida crono alla cieca...).\n"
+"\n"
+"Di base, segna il massimo dei punti (+2 al punteggio migliore, +1 al\n"
+"secondo, 0 agli altri, x2 nell'ultimo turno)\n"
+"\n"
+"Vince il punteggio più alto!\n"
+"\n"
+"Tra un turno e l'altro compare una tabella riassuntiva.\n"
 "-----\n"
-"A ogni turno, il o i giocatori con il punteggio più basso (o che\n"
-"falliscono la sfida) ricevono 1 punto.\n"
-"Ultimo turno: conta doppio.\n"
-"Modalità Diavolo: si attiva a caso per un giocatore, le regole si fanno\n"
-"più dure e la penalità raddoppia.\n"
+"Di base, segna il massimo dei punti (+2 al punteggio migliore, +1 al\n"
+"secondo, 0 agli altri). Vince il punteggio più alto.\n"
+"\n"
+"In modalità penalità: il o i giocatori che perdono il turno prendono una penalità\n"
+"(+1 punto, gli altri nessuna). Vince il punteggio più basso.\n"
+"\n"
+"Sfide a tempo: precisione al millesimo, superamento o MISS = penalità di 2 s\n"
 "\n"
 "OPZIONI\n"
-"Turni: numero di minigiochi giocati\n"
-"Modalità Diavolo: attiva la Modalità Diavolo\n"
-"Probabilità della Modalità Diavolo: probabilità (%) per ogni giocatore e\n"
-"ogni turno\n"
-"Minigiochi a tempo: permette Crono zero, Zona lampo e Slot machine (mai\n"
-"online)\n"
-"Scegliere i minigiochi: a ogni turno, lancia una freccetta sul numero\n"
-"del minigioco (Bull = a caso). Mai online.\n"
-"Modalità da bere: punti da bere invece di punti di penalità\n"
-"SOLO: ogni minigioco ha un obiettivo, prendi un punto se non lo\n"
-"raggiungi."
+"- Numero di turni: numero di minigiochi / sfide giocati\n"
+"- Modalità Diavolo: attiva la Modalità Diavolo\n"
+"- Probabilità della Modalità Diavolo: probabilità (in %) per ogni giocatore e ogni turno\n"
+"- Minigiochi a tempo: consente Crono zero, Zona lampo, Slot machine, ...\n"
+"- Scegliere i minigiochi: scegli a quale minigioco vuoi giocare\n"
+"- Sfide di Challenge: aggiunge le sfide di Challenge\n"
+"- Solo sfide a 3 freccette: esclude le sfide a 1 freccetta\n"
+"- Modalità da bere: mostra le bevute al posto dei punti\n"
+"- Penalità: i perdenti sono penalizzati (+1). Vince il punteggio più basso"
 
 msgid "Fiesta-max_round"
 msgstr "Turni"
@@ -8827,3 +8833,261 @@ msgstr "Al bull"
 
 msgid "modern-horse-tohit"
 msgstr "Da colpire per avanzare"
+
+msgid "Fiesta-include_challenge"
+msgstr "Sfide di Challenge"
+
+msgid "Fiesta-three_darts_only"
+msgstr "Solo sfide a 3 freccette"
+
+msgid "Fiesta-penalty_mode"
+msgstr "Modalità penalità"
+
+msgid "Fiesta-name-CHALLENGE_SUITE"
+msgstr "SFIDA SEQUENZA ({suite_label})"
+
+msgid "Fiesta-rule-CHALLENGE_SUITE"
+msgstr "Colpisci i numeri della sequenza: {suite_label}"
+
+msgid "Fiesta-devil-CHALLENGE_SUITE"
+msgstr "Colpisci la sequenza in ordine (prossimo: {next_num})"
+
+msgid "Fiesta-name-CHALLENGE_VOISINS"
+msgstr "SFIDA VICINI ({voisin_label})"
+
+msgid "Fiesta-rule-CHALLENGE_VOISINS"
+msgstr "Colpisci i vicini accesi: {voisin_label}"
+
+msgid "Fiesta-devil-CHALLENGE_VOISINS"
+msgstr "I 3 vicini vanno colpiti in questo turno!"
+
+msgid "Fiesta-name-CHALLENGE_MULTIPLE"
+msgstr "SFIDA MULTIPLO DI {mult}"
+
+msgid "Fiesta-rule-CHALLENGE_MULTIPLE"
+msgstr "Segna il massimo di multipli di {mult}"
+
+msgid "Fiesta-devil-CHALLENGE_MULTIPLE"
+msgstr "Contano solo Doppi, Tripli o Bull multipli di {mult}"
+
+msgid "Fiesta-name-CHALLENGE_PARITE"
+msgstr "SFIDA {parity}"
+
+msgid "Fiesta-rule-CHALLENGE_PARITE"
+msgstr "Segna punti sui numeri {parity}"
+
+msgid "Fiesta-devil-CHALLENGE_PARITE"
+msgstr "Solo numeri {parity}, Bull vietato!"
+
+msgid "Fiesta-name-CHALLENGE_COULEUR"
+msgstr "SFIDA COLORE {color_name}"
+
+msgid "Fiesta-rule-CHALLENGE_COULEUR"
+msgstr "Segna punti nella zona {color_name}"
+
+msgid "Fiesta-devil-CHALLENGE_COULEUR"
+msgstr "Contano solo Doppi e Tripli della zona {color_name}"
+
+msgid "Fiesta-name-CHALLENGE_BOMBE"
+msgstr "SFIDA BOMBA"
+
+msgid "Fiesta-rule-CHALLENGE_BOMBE"
+msgstr "Evita le 10 bombe e il Bull (lampeggio 2 s): +1 pt per bersaglio sicuro"
+
+msgid "Fiesta-devil-CHALLENGE_BOMBE"
+msgstr "10 bombe o Bull (lampeggio 2 s): punteggio a 0 e fine del turno!"
+
+msgid "Fiesta-name-CHALLENGE_ANIMAL"
+msgstr "SFIDA ANIMALE ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_ANIMAL"
+msgstr "Colpisci il numero dell'animale: {animal} (+1 pt)"
+
+msgid "Fiesta-devil-CHALLENGE_ANIMAL"
+msgstr "Solo Doppi e Tripli del {animal} danno +1 pt!"
+
+msgid "Fiesta-name-CHALLENGE_777"
+msgstr "SFIDA 777"
+
+msgid "Fiesta-rule-CHALLENGE_777"
+msgstr "Avvicinati a 777 senza superarlo ({start_777} -> {target_777}): BUST = 0 pt"
+
+msgid "Fiesta-devil-CHALLENGE_777"
+msgstr "Superare {target_777} = BUST (0 pt) e fine del turno!"
+
+msgid "Fiesta-name-CHALLENGE_SUP_INF"
+msgstr "SFIDA SCALA {sup_inf_sign}"
+
+msgid "Fiesta-rule-CHALLENGE_SUP_INF"
+msgstr "Ogni freccetta deve essere {sup_inf_label} la precedente"
+
+msgid "Fiesta-devil-CHALLENGE_SUP_INF"
+msgstr "Un errore azzera il punteggio del turno!"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE_BASE"
+msgstr "SFIDA FORTUNA x1/x2/x3"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE_BASE"
+msgstr "Moltiplicatori per freccetta: x1 / x2 / x3"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE_BASE"
+msgstr "Moltiplicatori x1 / x2 / x3, ma uno 0 azzera il punteggio!"
+
+msgid "Fiesta-name-CHALLENGE_FORTUNE"
+msgstr "SFIDA FORTUNA x5/x10/x15"
+
+msgid "Fiesta-rule-CHALLENGE_FORTUNE"
+msgstr "Moltiplicatori per freccetta: x5 / x10 / x15"
+
+msgid "Fiesta-devil-CHALLENGE_FORTUNE"
+msgstr "Moltiplicatori x5 / x10 / x15, ma uno 0 azzera il punteggio!"
+
+msgid "Fiesta-name-CHALLENGE_LIMITE"
+msgstr "SFIDA {limit_sign} {limit_val}"
+
+msgid "Fiesta-rule-CHALLENGE_LIMITE"
+msgstr "Fai {limit_sign} {limit_val} punti in 3 freccette"
+
+msgid "Fiesta-devil-CHALLENGE_LIMITE"
+msgstr "Fai {limit_sign} {limit_devil} punti in 3 freccette"
+
+msgid "Fiesta-name-CHALLENGE_CIBLE_SCORE"
+msgstr "SFIDA TRA {min_s} E {max_s}"
+
+msgid "Fiesta-rule-CHALLENGE_CIBLE_SCORE"
+msgstr "Chiudi tra {min_s} e {max_s} punti in 3 freccette"
+
+msgid "Fiesta-devil-CHALLENGE_CIBLE_SCORE"
+msgstr "Zona ristretta: tra {devil_min} e {devil_max} punti!"
+
+msgid "Fiesta-name-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "SFIDA CRONO ALLA CIECA"
+
+msgid "Fiesta-rule-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 freccette (10 s a freccetta, nascosto dopo 5 s): totale più basso, MISS = +2,000 s"
+
+msgid "Fiesta-devil-CHALLENGE_CHRONO_AVEUGLE"
+msgstr "3 freccette (10 s a freccetta, nascosto dopo 3 s): totale più basso, MISS = +2,000 s"
+
+msgid "Fiesta-name-CHALLENGE_1_FLECHE"
+msgstr "SFIDA 1 FRECCETTA"
+
+msgid "Fiesta-rule-CHALLENGE_1_FLECHE"
+msgstr "1 freccetta: segna il massimo dei punti"
+
+msgid "Fiesta-devil-CHALLENGE_1_FLECHE"
+msgstr "1 freccetta: x2 su un Singolo, altrimenti 0"
+
+msgid "Fiesta-name-CHALLENGE_1_BULL"
+msgstr "SFIDA 1 FRECCETTA BULL"
+
+msgid "Fiesta-rule-CHALLENGE_1_BULL"
+msgstr "1 freccetta: mira al Bull (DB 100 / SB 50)"
+
+msgid "Fiesta-devil-CHALLENGE_1_BULL"
+msgstr "1 freccetta: conta solo il Doppio Bull (100)"
+
+msgid "Fiesta-name-CHALLENGE_1_TRIPLE"
+msgstr "SFIDA 1 FRECCETTA TRIPLO"
+
+msgid "Fiesta-rule-CHALLENGE_1_TRIPLE"
+msgstr "1 freccetta: colpisci un Triplo qualsiasi"
+
+msgid "Fiesta-devil-CHALLENGE_1_TRIPLE"
+msgstr "1 freccetta: mira al Triplo 20"
+
+msgid "Fiesta-name-CHALLENGE_1_DOUBLE"
+msgstr "SFIDA 1 FRECCETTA DOPPIO"
+
+msgid "Fiesta-rule-CHALLENGE_1_DOUBLE"
+msgstr "1 freccetta: colpisci un Doppio qualsiasi"
+
+msgid "Fiesta-devil-CHALLENGE_1_DOUBLE"
+msgstr "1 freccetta: mira al Doppio 20"
+
+msgid "Fiesta-name-CHALLENGE_1_SIMPLE"
+msgstr "SFIDA 1 FRECCETTA SINGOLO"
+
+msgid "Fiesta-rule-CHALLENGE_1_SIMPLE"
+msgstr "1 freccetta: colpisci un Singolo qualsiasi"
+
+msgid "Fiesta-devil-CHALLENGE_1_SIMPLE"
+msgstr "1 freccetta: mira al Singolo 20"
+
+msgid "Fiesta-name-CHALLENGE_1_ANIMAL"
+msgstr "SFIDA 1 FRECCETTA ANIMALE ({animal})"
+
+msgid "Fiesta-rule-CHALLENGE_1_ANIMAL"
+msgstr "1 freccetta: colpisci il {animal} (+1 pt)"
+
+msgid "Fiesta-devil-CHALLENGE_1_ANIMAL"
+msgstr "1 freccetta: Doppio o Triplo del {animal} (+1 pt)"
+
+msgid "Fiesta-name-CHALLENGE_1_CHRONO"
+msgstr "SFIDA 1 FRECCETTA CRONO"
+
+msgid "Fiesta-rule-CHALLENGE_1_CHRONO"
+msgstr "1 freccetta: ferma il crono il più vicino possibile a 0,00 s"
+
+msgid "Fiesta-devil-CHALLENGE_1_CHRONO"
+msgstr "1 freccetta: crono nascosto dopo 3 s"
+
+msgid "Fiesta-col-player"
+msgstr "GIOCATORE"
+
+msgid "Fiesta-col-round-score"
+msgstr "PUNTI TURNO"
+
+msgid "Fiesta-col-real-score"
+msgstr "PUNTEGGIO REALE"
+
+msgid "Fiesta-recap-continue"
+msgstr "Premi un pulsante o lancia una freccetta per continuare"
+
+msgid "Fiesta-even"
+msgstr "PARI"
+
+msgid "Fiesta-odd"
+msgstr "DISPARI"
+
+msgid "Fiesta-white"
+msgstr "BIANCA"
+
+msgid "Fiesta-blue"
+msgstr "BLU"
+
+msgid "Fiesta-higher-than"
+msgstr "più alta del"
+
+msgid "Fiesta-lower-than"
+msgstr "più bassa del"
+
+msgid "Fiesta-no-points"
+msgstr "Nessun punto segnato!"
+
+msgid "Fiesta-penalty-tag"
+msgstr "PENALITÀ"
+
+msgid "Fiesta-challenge-tag"
+msgstr "CHALLENGE"
+
+msgid "Fiesta-1dart-tag"
+msgstr "1 FRECCETTA"
+
+msgid "Fiesta-blind-timer"
+msgstr "CRONO ALLA CIECA"
+
+msgid "Fiesta-recap-title"
+msgstr "RIEPILOGO TURNO {round} / {max}"
+
+msgid "Fiesta-1dart-timer"
+msgstr "CRONO 1 FRECCETTA"
+
+msgid "Fiesta-next-round"
+msgstr "Prossimo turno: {next}"
+
+msgid "Fiesta-plus-points"
+msgstr "{name}: +{points} pt"
+
+msgid "Fiesta-card-points"
+msgstr "PUNTI {points}"

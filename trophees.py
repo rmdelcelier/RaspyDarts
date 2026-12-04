@@ -1,8 +1,12 @@
-import pygame
-import os
 import json
+import os
 import re
+from datetime import datetime
+import pygame
 from include import craspberry
+from include import cfonts
+from include import cpaths
+from include.ctrophies import average_ppd
 
 # --- MAPPING DES TOUCHES MATÉRIELLES / CLAVIER ---
 ENTER_KEYS = ['enter', 'return', 'space', 'GAMEBUTTON', 'BTN_VALIDATE', 'VALIDATE', 'BTN_GAMEBUTTON', 'SB', 'DB', 'BTN_NEXTPLAYER']
@@ -18,10 +22,8 @@ INSERT_KEYS = ['insert', 'BTN_PLUS', 'VOLUME-UP', 'BTN_VOLUME_UP', 'm', 'M']
 # Fichiers
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # Dans le dossier du joueur (~/.raspydarts), avec ses scores et sa configuration
-from include import cfonts
-from include import cpaths
-from include.ctrophies import average_ppd
 DATA_FILE = cpaths.trophies_file()
+EVENING_SESSION_FILE = os.path.join(os.path.dirname(DATA_FILE), "session_stats.json")
 
 
 # --- TRADUCTION : le texte français sert de clé (Lang.translate le rend tel quel sans traduction) ---
@@ -156,6 +158,7 @@ def wrap_text(font, text, width, most=2):
         lines = lines[:most]
         lines[-1] = lines[-1].rstrip('.,;') + '…'
     return lines
+
 
 ALL_TROPHIES = [
     # --- 1. Combinaisons et figures de fléchettes ---
@@ -313,7 +316,7 @@ ALL_TROPHIES = [
     {"id": "8_MARK_MICKEY", "name": "8 Mark Mickey", "desc": "Réaliser 8 marques au Mickey", "img": "mickey 8 mark", "category": "Cricket / Mickey"},
     {"id": "9_MARK_MICKEY", "name": "9 Mark Mickey", "desc": "Réaliser 9 marques au Mickey", "img": "mickey 9 mark", "category": "Cricket / Mickey"},
 
-# --- 9. ROUTINE ---
+    # --- 9. ROUTINE ---
     {"id": "ROUTINE_NV1", "name": "Routine - Niveau 1", "desc": "Valider le défi 1 de Routine", "img": "routine_nv1", "category": "Routine"},
     {"id": "ROUTINE_NV2", "name": "Routine - Niveau 2", "desc": "Valider le défi 2 de Routine", "img": "routine_nv2", "category": "Routine"},
     {"id": "ROUTINE_NV3", "name": "Routine - Niveau 3", "desc": "Valider le défi 3 de Routine", "img": "routine_nv3", "category": "Routine"},
@@ -349,7 +352,6 @@ ALL_TROPHIES = [
     {"id": "ROUTINE_NV33", "name": "Routine - Niveau 33", "desc": "Valider le défi 33 de Routine", "img": "routine_nv33", "category": "Routine"},
     {"id": "ROUTINE_NV34", "name": "Routine - Niveau 34", "desc": "Valider le défi 34 de Routine", "img": "routine_nv34", "category": "Routine"},
     {"id": "ROUTINE_NV35", "name": "Routine - Niveau 35", "desc": "Valider le défi 35 de Routine", "img": "routine_nv35", "category": "Routine"}
-
 ]
 
 
@@ -437,6 +439,7 @@ def get_level_from_ppd(ppd_value):
     elif ppd_value <= 47.99: return 29
     else: return 30
 
+
 def get_level_from_mpr(mpr_value):
     if mpr_value <= 1.09: return 1
     elif mpr_value <= 1.19: return 2
@@ -520,12 +523,10 @@ def merge_online_player_to_base(online_name, target_name=None):
     online_data = data[online_key]
     base_data = data[base_key]
 
-    # 1. Fusion des trophées
     online_trophies = online_data.get("trophies", [])
     base_trophies = base_data.get("trophies", [])
     base_data["trophies"] = list(set(base_trophies + online_trophies))
 
-    # 2. Fusion des statistiques
     online_stats = online_data.get("stats", {})
     base_stats = base_data.get("stats", {})
 
@@ -602,12 +603,10 @@ def merge_online_player_to_base(online_name, target_name=None):
         return False
 
 
-
 def delete_player(name):
     data = load_player_data()
     target_key = None
 
-    # 1. Trouver la clé exacte du joueur (insensible à la casse)
     for k in data.keys():
         if k.lower() == name.lower():
             target_key = k
@@ -616,43 +615,31 @@ def delete_player(name):
     if target_key and target_key in data:
         player_data = data[target_key]
         player_stats = player_data.get("stats", {})
-
-        # 2. Récupérer _global_stats s'il existe
         global_stats = data.get("_global_stats", {})
 
         if global_stats:
-            # A. Décrémenter le nombre total de parties jouées par le joueur
-            # (On regarde soit le total direct, soit la somme des parties par jeu)
             total_player_parties = player_stats.get('total_parties_jouees', 0)
 
-            # S'il y a des clés de parties par jeu dans les stats du joueur
             game_keys = set()
             for key in player_stats.keys():
                 if key.startswith("parties_jouees_"):
                     game_keys.add(key.replace("parties_jouees_", ""))
 
-            # Si le total global n'est pas explicite, on le somme depuis les jeux du joueur
             if total_player_parties == 0 and game_keys:
                 total_player_parties = sum(player_stats.get(f"parties_jouees_{g}", 0) for g in game_keys)
 
-            # Soustraire du total général des parties de la machine
             if 'total_machine_parties' in global_stats and total_player_parties > 0:
                 global_stats['total_machine_parties'] = max(0, global_stats['total_machine_parties'] - total_player_parties)
 
-            # B. Décrémenter les compteurs spécifiques par jeu (ex: parties_reelles_highscore, etc.)
             for g in game_keys:
                 p_count = player_stats.get(f"parties_jouees_{g}", 0)
                 if p_count > 0:
-                    # Dans _global_stats, les clés sont souvent préfixées par 'parties_reelles_'
                     global_key = f"parties_reelles_{g}"
                     if global_key in global_stats:
                         global_stats[global_key] = max(0, global_stats[global_key] - p_count)
-                        # Si le compteur tombe à 0, on peut éventuellement nettoyer ou le laisser à 0
 
-        # 3. Supprimer le joueur du dictionnaire
         del data[target_key]
 
-        # 4. Sauvegarder les modifications dans le fichier JSON
         try:
             with open(DATA_FILE, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=4, ensure_ascii=False)
@@ -696,8 +683,1141 @@ def ensure_player_exists(name):
             pass
 
 
-# --- ÉCRAN 1 : SÉLECTION DU JOUEUR (AVEC TABLEAU DÉTAILLÉ) ---
-# DEPLACER AU DESSUS DE MAIN
+# --- GESTION DE LA SESSION DU JOUR (session_stats.json) ---
+def _write_evening_session_data(payload):
+    tmp_path = f"{EVENING_SESSION_FILE}.tmp"
+    try:
+        os.makedirs(os.path.dirname(EVENING_SESSION_FILE), exist_ok=True)
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=4, ensure_ascii=False)
+        os.replace(tmp_path, EVENING_SESSION_FILE)
+        return True
+    except Exception as e:
+        print("[ERREUR ÉCRITURE SESSION DU JOUR] :", e)
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except Exception:
+            pass
+        return False
+
+
+def start_new_evening_session():
+    """Crée ou réinitialise session_stats.json à zéro."""
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+    fresh = {
+        "session_id": datetime.now().strftime("%Y%m%d_%H%M%S"),
+        "started_at": now_str,
+        "last_update": now_str,
+        "players": {},
+    }
+    return _write_evening_session_data(fresh)
+
+
+def load_evening_session():
+    """Charge session_stats.json s'il existe ; retourne un dict vide sinon."""
+    if os.path.exists(EVENING_SESSION_FILE):
+        try:
+            with open(EVENING_SESSION_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and isinstance(data.get("players"), dict):
+                return data
+        except Exception as e:
+            print("[ERREUR CHARGEMENT SESSION DU JOUR] :", e)
+    return {
+        "session_id": "",
+        "started_at": "",
+        "last_update": "",
+        "players": {},
+    }
+
+
+def has_evening_session_data():
+    """True si session_stats.json existe et contient au moins une stat/partie enregistrée."""
+    session = load_evening_session()
+    players = session.get("players", {})
+    if not isinstance(players, dict) or not players:
+        return False
+    for p_entry in players.values():
+        if not isinstance(p_entry, dict):
+            continue
+        p_st = p_entry.get("stats", p_entry)
+        if not isinstance(p_st, dict):
+            continue
+        if any(isinstance(v, (int, float)) and v > 0 for v in p_st.values()):
+            return True
+    return False
+
+
+def _player_tiebreak_tuple(row):
+    """Ordre de départage : victoires, puis bulls, triples, doubles, simples."""
+    return (
+        row.get("victoires", 0),
+        row.get("bulls", 0),
+        row.get("triples", 0),
+        row.get("doubles", 0),
+        row.get("simples", 0),
+    )
+
+
+def build_evening_tables(session_players):
+    """
+    Construit :
+    1) general_rows trié par Joueur (ordre alphabétique)
+    2) game_groups : 1 bloc par jeu (trié A-Z), avec les joueurs triés selon le même départage
+       (victoires -> bulls -> triples -> doubles -> simples, puis nom) et le meilleur du jour.
+    """
+    general_rows = []
+    games_set = set()
+    player_row_map = {}
+
+    for p_name in sorted(session_players.keys(), key=lambda s: s.lower()):
+        p_entry = session_players[p_name] if isinstance(session_players[p_name], dict) else {}
+        p_st = p_entry.get("stats", p_entry)
+        if not isinstance(p_st, dict):
+            continue
+
+        parties = p_st.get("total_parties_jouees", 0)
+        victoires = p_st.get("wins", 0)
+        defaites = p_st.get("losses", 0)
+        simples = p_st.get("singles_count", 0)
+        doubles = p_st.get("doubles_count", p_st.get("total_doubles", 0))
+        triples = p_st.get("triples_count", p_st.get("total_triples", 0))
+        bulls = (
+            p_st.get("sbulls_count", p_st.get("simple_bulls_count", 0))
+            + p_st.get("dbulls_count", p_st.get("total_double_bulls", 0))
+        )
+        miss = p_st.get("misses_count", p_st.get("total_misses", 0))
+
+        has_any = any(v > 0 for v in (parties, victoires, defaites, simples, doubles, triples, bulls, miss))
+        if not has_any:
+            continue
+
+        row_obj = {
+            "joueur": p_name,
+            "parties": parties,
+            "victoires": victoires,
+            "defaites": defaites,
+            "simples": simples,
+            "doubles": doubles,
+            "triples": triples,
+            "bulls": bulls,
+            "miss": miss,
+        }
+        general_rows.append(row_obj)
+        player_row_map[p_name] = row_obj
+
+        for k in p_st.keys():
+            if k.startswith("parties_jouees_"):
+                games_set.add(k.replace("parties_jouees_", ""))
+
+    game_groups = []
+    for game in sorted(games_set, key=lambda g: g.lower()):
+        participants = []
+        total_game_parties = 0
+
+        for p_name in sorted(session_players.keys(), key=lambda s: s.lower()):
+            p_entry = session_players[p_name] if isinstance(session_players[p_name], dict) else {}
+            p_st = p_entry.get("stats", p_entry)
+            if not isinstance(p_st, dict):
+                continue
+            g_parties = p_st.get(f"parties_jouees_{game}", 0)
+            if g_parties <= 0:
+                continue
+            g_vic = p_st.get(f"victoire_{game}", 0)
+            g_def = p_st.get(f"defaite_{game}", 0)
+            g_simples = p_st.get(f"simples_{game}", p_st.get("singles_count", 0))
+            g_doubles = p_st.get(f"doubles_{game}", p_st.get("doubles_count", p_st.get("total_doubles", 0)))
+            g_triples = p_st.get(f"triples_{game}", p_st.get("triples_count", p_st.get("total_triples", 0)))
+            g_bulls = p_st.get(
+                f"bulls_{game}",
+                (
+                    p_st.get("sbulls_count", p_st.get("simple_bulls_count", 0))
+                    + p_st.get("dbulls_count", p_st.get("total_double_bulls", 0))
+                ),
+            )
+            g_miss = p_st.get(f"miss_{game}", p_st.get("misses_count", p_st.get("total_misses", 0)))
+
+            base_p = player_row_map.get(p_name, {})
+            participants.append({
+                "joueur": p_name,
+                "parties": g_parties,
+                "victoires": g_vic,
+                "defaites": g_def,
+                "simples": g_simples if g_simples else base_p.get("simples", 0),
+                "doubles": g_doubles if g_doubles else base_p.get("doubles", 0),
+                "triples": g_triples if g_triples else base_p.get("triples", 0),
+                "bulls": g_bulls if g_bulls else base_p.get("bulls", 0),
+                "miss": g_miss if g_miss else base_p.get("miss", 0),
+            })
+            total_game_parties = max(total_game_parties, g_parties)
+
+        if participants:
+            participants.sort(
+                key=lambda item: (
+                    -item["victoires"],
+                    -item["bulls"],
+                    -item["triples"],
+                    -item["doubles"],
+                    -item["simples"],
+                    item["joueur"].lower(),
+                )
+            )
+            top_p = participants[0]
+            best_player = top_p["joueur"] if top_p["victoires"] > 0 else "-"
+
+            game_groups.append({
+                "jeu": game.upper(),
+                "parties": total_game_parties,
+                "meilleur": best_player,
+                "joueurs": participants,
+            })
+            
+            
+    general_rows.sort(
+        key=lambda r: (
+            -r["victoires"],
+            -r["bulls"],
+            -r["triples"],
+            -r["doubles"],
+            -r["simples"],
+            r["joueur"].lower(),
+        )
+    )       
+
+    return general_rows, game_groups
+
+
+def get_pyramid_color(rank_idx):
+    palette = [
+        (255, 215, 0),    # 1er : Or
+        (200, 200, 200),  # 2e  : Argent
+        (205, 127, 50),   # 3e  : Bronze
+        (0, 220, 255),    # 4e  : Cyan
+        (100, 175, 235),  # 5e  : Bleu acier
+    ]
+    if rank_idx < len(palette):
+        return palette[rank_idx]
+    fade = max(85, 145 - (rank_idx - 5) * 12)
+    return (fade, int(fade * 1.1), int(fade * 1.3))
+
+
+def draw_evening_general_table(screen, rect, general_rows, scale, title_font, header_font, cell_font):
+    """Tableau 1 : Joueur - Parties - Victoires - Défaites - Simples - Doubles - Triples - Bulls - Miss."""
+    pygame.draw.rect(screen, (25, 30, 40), rect, border_radius=8)
+    pygame.draw.rect(screen, (70, 90, 120), rect, 1, border_radius=8)
+
+    title = shrink(title_font.render(tr("BILAN GÉNÉRAL DU JOUR"), True, (255, 200, 50)), rect.width - int(16 * scale))
+    screen.blit(title, (rect.x + int(12 * scale), rect.y + int(6 * scale)))
+
+    cols = [
+        ("Joueur", 0.20, "left"),
+        ("Parties", 0.09, "center"),
+        ("Victoires", 0.11, "center"),
+        ("Défaites", 0.11, "center"),
+        ("Simples", 0.10, "center"),
+        ("Doubles", 0.10, "center"),
+        ("Triples", 0.10, "center"),
+        ("Bulls", 0.09, "center"),
+        ("Miss", 0.10, "center"),
+    ]
+
+    pad_x = int(10 * scale)
+    table_w = rect.width - 2 * pad_x
+    head_y = rect.y + title.get_height() + int(12 * scale)
+    head_h = int(28 * scale)
+
+    pygame.draw.rect(screen, (45, 55, 75), (rect.x + pad_x, head_y, table_w, head_h), border_radius=5)
+    pygame.draw.rect(screen, (90, 110, 150), (rect.x + pad_x, head_y, table_w, head_h), 1, border_radius=5)
+
+    col_xs = []
+    cur_x = rect.x + pad_x
+    for label, ratio, align in cols:
+        cw = int(table_w * ratio)
+        col_xs.append((cur_x, cw, align))
+        h_surf = shrink(header_font.render(tr(label), True, (255, 200, 50)), cw - int(6 * scale))
+        hx = cur_x + int(4 * scale) if align == "left" else cur_x + (cw - h_surf.get_width()) // 2
+        screen.blit(h_surf, (hx, head_y + (head_h - h_surf.get_height()) // 2))
+        cur_x += cw
+
+    if not general_rows:
+        empty_s = cell_font.render(tr("Aucune donnée enregistrée cette journée."), True, (160, 170, 190))
+        screen.blit(empty_s, empty_s.get_rect(center=(rect.centerx, head_y + head_h + int(35 * scale))))
+        return
+
+    body_y = head_y + head_h + int(4 * scale)
+    avail_h = max(1, rect.bottom - body_y - int(8 * scale))
+    row_h = min(int(30 * scale), max(int(20 * scale), avail_h // max(1, len(general_rows))))
+
+    for idx, r in enumerate(general_rows):
+        ry = body_y + idx * row_h
+        if ry + row_h > rect.bottom - int(4 * scale):
+            break
+
+        row_bg = (30, 36, 48) if idx % 2 == 0 else (35, 42, 56)
+        row_bd = (55, 65, 85)
+
+        pygame.draw.rect(screen, row_bg, (rect.x + pad_x, ry, table_w, row_h - int(2 * scale)), border_radius=4)
+        pygame.draw.rect(screen, row_bd, (rect.x + pad_x, ry, table_w, row_h - int(2 * scale)), 1, border_radius=4)
+
+        values_colors = [
+            (r["joueur"], (255, 255, 255)),
+            (str(r["parties"]), (210, 215, 225)),
+            (str(r["victoires"]), (0, 220, 120)),
+            (str(r["defaites"]), (255, 80, 80)),
+            (str(r["simples"]), (210, 215, 225)),
+            (str(r["doubles"]), (0, 220, 255)),
+            (str(r["triples"]), (0, 220, 255)),
+            (str(r["bulls"]), (0, 220, 255)),
+            (str(r["miss"]), (255, 160, 60)),
+        ]
+
+        for (cx, cw, align), (val_str, val_col) in zip(col_xs, values_colors):
+            v_surf = shrink(cell_font.render(val_str, True, val_col), cw - int(6 * scale))
+            vx = cx + int(4 * scale) if align == "left" else cx + (cw - v_surf.get_width()) // 2
+            screen.blit(v_surf, (vx, ry + ((row_h - int(2 * scale)) - v_surf.get_height()) // 2))
+
+
+def draw_evening_pyramid_podium(screen, rect, general_rows, scale, title_font, small_font):
+    """Podium en pyramide adaptatif, départage : victoires -> bulls -> triples -> doubles -> simples."""
+    pygame.draw.rect(screen, (25, 30, 40), rect, border_radius=8)
+    pygame.draw.rect(screen, (70, 90, 120), rect, 1, border_radius=8)
+
+    n_players = len(general_rows)
+    title_txt = tr("PODIUM DU JOUR ({0})", n_players) if n_players > 0 else tr("PODIUM DU JOUR")
+    title = shrink(title_font.render(title_txt, True, (255, 200, 50)), rect.width - int(16 * scale))
+    screen.blit(title, (rect.x + (rect.width - title.get_width()) // 2, rect.y + int(6 * scale)))
+
+    if n_players == 0:
+        return
+
+    ranked = sorted(
+        general_rows,
+        key=lambda r: (
+            -r["victoires"],
+            -r["bulls"],
+            -r["triples"],
+            -r["doubles"],
+            -r["simples"],
+            r["joueur"].lower(),
+        ),
+    )
+
+    tied_ranks = []
+    current_rank = 0
+    for idx, player in enumerate(ranked):
+        if idx > 0 and _player_tiebreak_tuple(player) != _player_tiebreak_tuple(ranked[idx - 1]):
+            current_rank = idx
+        tied_ranks.append(current_rank)
+
+    rank_groups = {}
+    for idx, rnk in enumerate(tied_ranks):
+        rank_groups.setdefault(rnk, []).append(idx)
+
+    left_cols = []
+    center_cols = []
+    right_cols = []
+    for rnk in sorted(rank_groups.keys()):
+        group = rank_groups[rnk]
+        if rnk == 0:
+            mid = len(group) // 2
+            left_cols = group[:mid] + left_cols
+            center_cols = group[mid:]
+        elif rnk % 2 == 1:
+            left_cols = group + left_cols
+        else:
+            right_cols = right_cols + group
+
+    pyramid_indices = left_cols + center_cols + right_cols
+
+    podium_top = rect.y + title.get_height() + int(22 * scale)
+    podium_base_y = rect.bottom - int(10 * scale)
+    avail_h = max(int(24 * scale), (podium_base_y - podium_top) - int(26 * scale))
+
+    gap = max(2, int((6 if n_players <= 5 else 4) * scale))
+    side_pad = int(10 * scale)
+    max_col_w = int(115 * scale)
+    col_w = min(max_col_w, max(16, (rect.width - 2 * side_pad - (n_players - 1) * gap) // n_players))
+
+    total_w = n_players * col_w + (n_players - 1) * gap
+    start_x = rect.x + (rect.width - total_w) // 2
+    max_rank = max(tied_ranks) if tied_ranks else 0
+
+    for col_idx, player_idx in enumerate(pyramid_indices):
+        player = ranked[player_idx]
+        rank_idx = tied_ranks[player_idx]
+        is_tied = sum(1 for r in tied_ranks if r == rank_idx) > 1
+
+        color = get_pyramid_color(rank_idx)
+        h_ratio = 1.0 if max_rank == 0 else (1.0 - (rank_idx / max_rank) * 0.78)
+
+        step_x = start_x + col_idx * (col_w + gap)
+        step_h = max(int(18 * scale), int(avail_h * h_ratio))
+        step_y = podium_base_y - step_h
+
+        step_rect = pygame.Rect(step_x, step_y, col_w, step_h)
+        bg_col = (44, 54, 74) if rank_idx == 0 else (34, 41, 56)
+        pygame.draw.rect(screen, bg_col, step_rect, border_top_left_radius=5, border_top_right_radius=5)
+        pygame.draw.rect(screen, color, step_rect, 2 if rank_idx < 3 else 1, border_top_left_radius=5, border_top_right_radius=5)
+
+        name_surf = shrink(small_font.render(player["joueur"].upper(), True, color), col_w + int(2 * scale))
+        screen.blit(
+            name_surf,
+            (step_x + (col_w - name_surf.get_width()) // 2, step_y - name_surf.get_height() - int(3 * scale))
+        )
+
+        base_lbl = "1er" if rank_idx == 0 else f"{rank_idx + 1}e"
+        place_lbl = f"{base_lbl} =" if is_tied else base_lbl
+        place_surf = shrink(small_font.render(place_lbl, True, color), col_w - int(4 * scale))
+        screen.blit(place_surf, (step_x + (col_w - place_surf.get_width()) // 2, step_y + int(3 * scale)))
+
+        vic_y = step_y + place_surf.get_height() + int(3 * scale)
+        if vic_y + small_font.get_height() <= podium_base_y - int(2 * scale):
+            vic_surf = shrink(small_font.render(f"{player['victoires']}V", True, (0, 220, 120)), col_w - int(4 * scale))
+            screen.blit(vic_surf, (step_x + (col_w - vic_surf.get_width()) // 2, vic_y))
+
+
+def draw_evening_games_table(screen, area, game_groups, scroll_offset, scale, title_font, header_font, cell_font):
+    """
+    Tableau du bas (scrollable) :
+    Nom du jeu (affiché une seule fois par bloc)
+    Joueur - Parties - Victoires - Défaites - Meilleur du jour
+    """
+    pygame.draw.rect(screen, (25, 30, 40), area, border_radius=8)
+    pygame.draw.rect(screen, (70, 90, 120), area, 1, border_radius=8)
+
+    title = shrink(title_font.render(tr("DÉTAIL PAR JEU DU JOUR"), True, (255, 200, 50)), area.width - int(20 * scale))
+    screen.blit(title, (area.x + int(12 * scale), area.y + int(6 * scale)))
+
+    pad_x = int(10 * scale)
+    table_w = area.width - 2 * pad_x
+    body_top = area.y + title.get_height() + int(10 * scale)
+    body_rect = pygame.Rect(area.x + pad_x, body_top, table_w, max(1, area.bottom - body_top - int(6 * scale)))
+
+    game_hdr_h = int(28 * scale)
+    col_hdr_h = int(24 * scale)
+    player_row_h = int(26 * scale)
+    gap_y = int(3 * scale)
+    group_gap = int(10 * scale)
+
+    flat_items = []
+    for g_idx, g in enumerate(game_groups):
+        if g_idx > 0:
+            flat_items.append(("SPACER", None))
+        flat_items.append(("GAME", g))
+        flat_items.append(("COLS", None))
+        for p_item in g["joueurs"]:
+            flat_items.append(("PLAYER", (g, p_item)))
+
+    total_h = 0
+    for kind, _ in flat_items:
+        if kind == "SPACER":
+            total_h += group_gap
+        elif kind == "GAME":
+            total_h += game_hdr_h + gap_y
+        elif kind == "COLS":
+            total_h += col_hdr_h + gap_y
+        else:
+            total_h += player_row_h + gap_y
+
+    max_scroll = max(0, total_h - body_rect.height)
+    scroll_offset = max(0, min(scroll_offset, max_scroll))
+
+    cols = [
+        ("Joueur", 0.28, "center"),
+        ("Parties", 0.14, "center"),
+        ("Victoires", 0.16, "center"),
+        ("Défaites", 0.16, "center"),
+        ("Meilleur du jour", 0.26, "center"),
+    ]
+    col_xs = []
+    cur_x = body_rect.x
+    for label, ratio, align in cols:
+        cw = int(table_w * ratio)
+        col_xs.append((label, cur_x, cw, align))
+        cur_x += cw
+
+    old_clip = screen.get_clip()
+    screen.set_clip(body_rect)
+
+    if not game_groups:
+        empty_s = cell_font.render(tr("Aucun jeu joué cette journée."), True, (160, 170, 190))
+        screen.blit(empty_s, empty_s.get_rect(center=body_rect.center))
+    else:
+        cur_y = body_rect.y - scroll_offset
+        for kind, payload in flat_items:
+            if kind == "SPACER":
+                cur_y += group_gap
+                continue
+
+            if kind == "GAME":
+                h_cur = game_hdr_h
+                if cur_y + h_cur >= body_rect.y and cur_y <= body_rect.bottom:
+                    pygame.draw.rect(screen, (50, 62, 86), (body_rect.x, cur_y, table_w, h_cur), border_radius=5)
+                    pygame.draw.rect(screen, (110, 130, 175), (body_rect.x, cur_y, table_w, h_cur), 1, border_radius=5)
+                    g_surf = shrink(header_font.render(payload["jeu"], True, (255, 200, 50)), table_w - int(16 * scale))
+                    screen.blit(g_surf, (body_rect.x + (table_w - g_surf.get_width()) // 2, cur_y + (h_cur - g_surf.get_height()) // 2))
+                cur_y += h_cur + gap_y
+
+            elif kind == "COLS":
+                h_cur = col_hdr_h
+                if cur_y + h_cur >= body_rect.y and cur_y <= body_rect.bottom:
+                    pygame.draw.rect(screen, (36, 46, 66), (body_rect.x, cur_y, table_w, h_cur), border_radius=4)
+                    pygame.draw.rect(screen, (65, 85, 120), (body_rect.x, cur_y, table_w, h_cur), 1, border_radius=4)
+                    for label, cx, cw, align in col_xs:
+                        c_surf = shrink(cell_font.render(tr(label), True, (145, 175, 210)), cw - int(8 * scale))
+                        cx_pos = cx + int(8 * scale) if align == "left" else cx + (cw - c_surf.get_width()) // 2
+                        screen.blit(c_surf, (cx_pos, cur_y + (h_cur - c_surf.get_height()) // 2))
+                cur_y += h_cur + gap_y
+
+            elif kind == "PLAYER":
+                grp, p_item = payload
+                h_cur = player_row_h
+                if cur_y + h_cur >= body_rect.y and cur_y <= body_rect.bottom:
+                    pygame.draw.rect(screen, (28, 34, 46), (body_rect.x, cur_y, table_w, h_cur), border_radius=4)
+                    pygame.draw.rect(screen, (55, 72, 100), (body_rect.x, cur_y, table_w, h_cur), 1, border_radius=4)
+
+                    is_best = (grp["meilleur"] != "-" and p_item["joueur"].lower() == grp["meilleur"].lower())
+                    best_txt = tr("Oui") if is_best else "-"
+                    best_col = (255, 215, 0) if is_best else (130, 150, 180)
+
+                    p_vals = [
+                        (p_item["joueur"], (255, 215, 0) if is_best else (235, 245, 255)),
+                        (str(p_item["parties"]), (195, 210, 230)),
+                        (str(p_item["victoires"]), (0, 220, 120)),
+                        (str(p_item["defaites"]), (255, 80, 80)),
+                        (best_txt, best_col),
+                    ]
+                    for (_, cx, cw, align), (v_str, v_col) in zip(col_xs, p_vals):
+                        v_surf = shrink(cell_font.render(v_str, True, v_col), cw - int(8 * scale))
+                        vx = cx + int(8 * scale) if align == "left" else cx + (cw - v_surf.get_width()) // 2
+                        screen.blit(v_surf, (vx, cur_y + (h_cur - v_surf.get_height()) // 2))
+                cur_y += h_cur + gap_y
+
+    screen.set_clip(old_clip)
+    return max_scroll
+
+def export_evening_stats_pdf(session_data=None):
+    """Enregistre les stats du jour en PDF avec tableaux et horodatage sur /home/pi/Desktop."""
+    if session_data is None:
+        session_data = load_evening_session()
+
+    export_dir = "/home/raspydarts/Desktop"
+    os.makedirs(export_dir, exist_ok=True)
+
+    now = datetime.now()
+    date_display = now.strftime("%d-%m-%Y %Hh%M")
+    file_stamp = now.strftime("%d-%m-%Y_%Hh%M")
+    pdf_path = os.path.join(export_dir, f"stats_jour_{file_stamp}.pdf")
+
+    general_rows, game_groups = build_evening_tables(session_data.get("players", {}))
+
+    def _esc(text):
+        clean = str(text).encode("latin-1", errors="replace").decode("latin-1")
+        return clean.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+
+    # Page A4 portrait : 595 x 842 pts (origine en bas à gauche)
+    page_w, page_h = 595, 842
+    margin_x = 32
+    table_w = page_w - 2 * margin_x  # 531 pts
+    top_y = page_h - 36
+    bottom_limit = 42
+
+    pages_cmds = []
+    cmds = []
+    cur_y = top_y
+    page_counter = 0
+
+    def _new_page():
+        nonlocal cmds, cur_y, page_counter
+        if cmds:
+            pages_cmds.append("\n".join(cmds))
+        cmds = []
+        cur_y = top_y
+        page_counter += 1
+
+        if page_counter == 1:
+            # Bandeau avec la date et l'heure uniquement sur la première page
+            cmds.append("0.12 0.16 0.24 rg")
+            cmds.append(f"{margin_x} {cur_y - 34} {table_w} 34 re f")
+            cmds.append("1 0.82 0.22 rg")
+            cmds.append(f"BT /F2 14 Tf {margin_x + 12} {cur_y - 16} Td ({_esc(f'STATS DU JOUR - {date_display}')}) Tj ET")
+
+            meta = f"Session: {session_data.get('session_id', '-')}  |  Debut: {session_data.get('started_at', '-')}"
+            cmds.append("0.82 0.86 0.92 rg")
+            cmds.append(f"BT /F1 9 Tf {margin_x + 12} {cur_y - 29} Td ({_esc(meta)}) Tj ET")
+            cur_y -= 48
+
+    def _ensure_space(needed_h):
+        if cur_y - needed_h < bottom_limit:
+            _new_page()
+
+    def _draw_section_title(title):
+        nonlocal cur_y
+        _ensure_space(24)
+        cmds.append("1 0.82 0.22 rg")
+        cmds.append(f"BT /F2 11 Tf {margin_x} {cur_y - 12} Td ({_esc(title)}) Tj ET")
+        cur_y -= 20
+
+    def _draw_table(headers, rows, col_widths, row_h=18, header_bg="0.20 0.27 0.40", even_bg="0.96 0.97 0.99", odd_bg="1 1 1"):
+        nonlocal cur_y
+        if not rows:
+            _ensure_space(22)
+            cmds.append("0.45 0.48 0.54 rg")
+            cmds.append(f"BT /F1 9.5 Tf {margin_x + 6} {cur_y - 13} Td ({_esc('Aucune donnee disponible.')}) Tj ET")
+            cur_y -= 22
+            return
+
+        def _draw_header():
+            nonlocal cur_y
+            cmds.append(f"{header_bg} rg")
+            cmds.append(f"{margin_x} {cur_y - row_h} {table_w} {row_h} re f")
+            cmds.append("0.35 0.42 0.55 RG 0.6 w")
+            x = margin_x
+            for idx, (h_text, align) in enumerate(headers):
+                w = col_widths[idx]
+                cmds.append(f"{x} {cur_y - row_h} {w} {row_h} re S")
+                txt = _esc(h_text)
+                if align == "center":
+                    tx = x + w / 2.0 - len(txt) * 2.4
+                elif align == "right":
+                    tx = x + w - 5 - len(txt) * 4.8
+                else:
+                    tx = x + 5
+                cmds.append("1 0.85 0.30 rg")
+                cmds.append(f"BT /F2 8.5 Tf {tx:.1f} {cur_y - row_h + 5.5:.1f} Td ({txt}) Tj ET")
+                x += w
+            cur_y -= row_h
+
+        _ensure_space(row_h * 2)
+        _draw_header()
+
+        for r_idx, r_cells in enumerate(rows):
+            if cur_y - row_h < bottom_limit:
+                _new_page()
+                _draw_header()
+
+            bg = even_bg if r_idx % 2 == 0 else odd_bg
+            cmds.append(f"{bg} rg")
+            cmds.append(f"{margin_x} {cur_y - row_h} {table_w} {row_h} re f")
+
+            cmds.append("0.72 0.76 0.84 RG 0.5 w")
+            x = margin_x
+            for c_idx, (val, align, rgb) in enumerate(r_cells):
+                w = col_widths[c_idx]
+                cmds.append(f"{x} {cur_y - row_h} {w} {row_h} re S")
+                txt = _esc(val)
+                max_chars = max(3, int((w - 8) / 4.8))
+                if len(txt) > max_chars:
+                    txt = txt[: max_chars - 1] + "."
+                if align == "center":
+                    tx = x + w / 2.0 - len(txt) * 2.3
+                elif align == "right":
+                    tx = x + w - 5 - len(txt) * 4.6
+                else:
+                    tx = x + 5
+                font_tag = "/F2" if c_idx == 0 else "/F1"
+                cmds.append(f"{rgb} rg")
+                cmds.append(f"BT {font_tag} 8.5 Tf {tx:.1f} {cur_y - row_h + 5.5:.1f} Td ({txt}) Tj ET")
+                x += w
+
+            cur_y -= row_h
+
+        cur_y -= 10
+
+    _new_page()
+
+    # 1. Tableau Bilan général
+    _draw_section_title("BILAN GENERAL DU JOUR")
+    gen_headers = [
+        ("Joueur", "left"),
+        ("Parties", "center"),
+        ("Victoires", "center"),
+        ("Defaites", "center"),
+        ("Simples", "center"),
+        ("Doubles", "center"),
+        ("Triples", "center"),
+        ("Bulls", "center"),
+        ("Miss", "center"),
+    ]
+    gen_widths = [115, 52, 56, 56, 52, 52, 52, 50, 54]  # somme = 531
+
+    gen_table_rows = []
+    for r in general_rows:
+        gen_table_rows.append([
+            (r["joueur"], "left", "0.08 0.11 0.16"),
+            (r["parties"], "center", "0.15 0.18 0.24"),
+            (r["victoires"], "center", "0.04 0.55 0.28"),
+            (r["defaites"], "center", "0.75 0.14 0.14"),
+            (r["simples"], "center", "0.15 0.18 0.24"),
+            (r["doubles"], "center", "0.05 0.42 0.68"),
+            (r["triples"], "center", "0.05 0.42 0.68"),
+            (r["bulls"], "center", "0.05 0.42 0.68"),
+            (r["miss"], "center", "0.72 0.36 0.05"),
+        ])
+
+    _draw_table(gen_headers, gen_table_rows, gen_widths, row_h=18)
+
+    # 2. Tableaux par jeu
+    _draw_section_title("DETAIL PAR JEU")
+    game_headers = [
+        ("Joueur", "left"),
+        ("Parties", "center"),
+        ("Victoires", "center"),
+        ("Defaites", "center"),
+        ("Meilleur du soir", "center"),
+    ]
+    game_widths = [171, 75, 85, 85, 115]  # somme = 531
+
+    if not game_groups:
+        _ensure_space(22)
+        cmds.append("0.45 0.48 0.54 rg")
+        cmds.append(f"BT /F1 9.5 Tf {margin_x + 6} {cur_y - 13} Td ({_esc('Aucun jeu joue cette soiree.')}) Tj ET")
+    else:
+        for grp in game_groups:
+            _ensure_space(42)
+            cmds.append("0.26 0.33 0.46 rg")
+            cmds.append(f"{margin_x} {cur_y - 18} {table_w} 18 re f")
+            cmds.append("1 0.85 0.30 rg")
+            g_label = f"{grp['jeu']}  ({grp['parties']} parties)"
+            cmds.append(f"BT /F2 9 Tf {margin_x + 8} {cur_y - 12.5} Td ({_esc(g_label)}) Tj ET")
+            cur_y -= 18
+
+            g_rows = []
+            for p_item in grp["joueurs"]:
+                is_best = (grp["meilleur"] != "-" and p_item["joueur"].lower() == grp["meilleur"].lower())
+                best_txt = "Oui" if is_best else "-"
+                best_col = "0.75 0.52 0.02" if is_best else "0.45 0.48 0.54"
+                g_rows.append([
+                    (p_item["joueur"], "left", "0.08 0.11 0.16"),
+                    (p_item["parties"], "center", "0.15 0.18 0.24"),
+                    (p_item["victoires"], "center", "0.04 0.55 0.28"),
+                    (p_item["defaites"], "center", "0.75 0.14 0.14"),
+                    (best_txt, "center", best_col),
+                ])
+            _draw_table(game_headers, g_rows, game_widths, row_h=17, header_bg="0.16 0.22 0.33")
+
+    if cmds:
+        pages_cmds.append("\n".join(cmds))
+
+    # Assemblage multi-pages PDF 1.4
+    num_pages = len(pages_cmds)
+    page_obj_nums = [3 + i * 2 for i in range(num_pages)]
+    kids_str = " ".join(f"{n} 0 R" for n in page_obj_nums)
+
+    objects = {}
+    objects[1] = b"<< /Type /Catalog /Pages 2 0 R >>"
+    objects[2] = f"<< /Type /Pages /Kids [{kids_str}] /Count {num_pages} >>".encode("latin-1")
+
+    font_reg_num = 3 + num_pages * 2
+    font_bold_num = font_reg_num + 1
+    objects[font_reg_num] = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
+    objects[font_bold_num] = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"
+
+    for i, stream_str in enumerate(pages_cmds):
+        p_num = 3 + i * 2
+        c_num = p_num + 1
+        stream_bytes = stream_str.encode("latin-1")
+        objects[p_num] = (
+            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {page_w} {page_h}] "
+            f"/Resources << /Font << /F1 {font_reg_num} 0 R /F2 {font_bold_num} 0 R >> >> "
+            f"/Contents {c_num} 0 R >>"
+        ).encode("latin-1")
+        objects[c_num] = (
+            f"<< /Length {len(stream_bytes)} >>\nstream\n".encode("latin-1")
+            + stream_bytes
+            + b"\nendstream"
+        )
+
+    max_obj = max(objects.keys())
+    pdf_bytes = bytearray(b"%PDF-1.4\n")
+    offsets = [0] * (max_obj + 1)
+
+    for obj_id in range(1, max_obj + 1):
+        offsets[obj_id] = len(pdf_bytes)
+        pdf_bytes.extend(f"{obj_id} 0 obj\n".encode("latin-1"))
+        pdf_bytes.extend(objects[obj_id])
+        pdf_bytes.extend(b"\nendobj\n")
+
+    xref_pos = len(pdf_bytes)
+    pdf_bytes.extend(f"xref\n0 {max_obj + 1}\n".encode("latin-1"))
+    pdf_bytes.extend(b"0000000000 65535 f \n")
+    for obj_id in range(1, max_obj + 1):
+        pdf_bytes.extend(f"{offsets[obj_id]:010d} 00000 n \n".encode("latin-1"))
+
+    pdf_bytes.extend(
+        f"trailer\n<< /Size {max_obj + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("latin-1")
+    )
+
+    with open(pdf_path, "wb") as f:
+        f.write(pdf_bytes)
+
+    return pdf_path
+    
+class EveningStatsScreen:
+    def __init__(self, screen, rpi=None):
+        self.screen = screen
+        self.rpi = rpi
+        self.scroll_offset = 0
+        self.max_scroll = 0
+
+    def run(self):
+        clock = pygame.time.Clock()
+        width, height = self.screen.get_size()
+        scale = ui_scale(self.screen)
+
+        session_data = load_evening_session()
+        general_rows, game_groups = build_evening_tables(session_data.get("players", {}))
+
+        title_font = cfonts.font(int(32 * scale), bold=True)
+        panel_title_font = cfonts.font(int(20 * scale), bold=True)
+        header_font = cfonts.font(int(17 * scale), bold=True)
+        cell_font = cfonts.font(int(17 * scale))
+        small_font = cfonts.font(int(15 * scale), bold=True)
+        confirm_font = cfonts.font(int(24 * scale), bold=True)
+        bold_font = cfonts.font(int(20 * scale), bold=True)
+        button_font = cfonts.font(int(19 * scale))
+
+        scroll_step = int(64 * scale)
+        confirm_reset = False
+        confirm_choice = 0  # 0 = NON, 1 = OUI
+        focused_button = None
+        status_message = ""
+        status_until = 0
+        running = True
+
+        while running:
+            self.screen.fill((20, 24, 33))
+            margin = int(24 * scale)
+            gap = int(12 * scale)
+
+            header_str = tr("SESSION STATS DU JOUR")
+            if session_data.get("started_at"):
+                header_str += f"  ({session_data['started_at']})"
+            title_surf = shrink(title_font.render(header_str, True, (255, 255, 255)), width - 2 * margin)
+            self.screen.blit(title_surf, (margin, int(10 * scale)))
+
+            top_y = int(10 * scale) + title_surf.get_height() + int(10 * scale)
+            top_h = int(height * 0.38)
+            gen_w = int((width - 2 * margin) * 0.56)
+            pod_x = margin + gen_w + int(14 * scale)
+            pod_w = width - margin - pod_x
+
+            draw_evening_general_table(
+                self.screen,
+                pygame.Rect(margin, top_y, gen_w, top_h),
+                general_rows,
+                scale,
+                panel_title_font,
+                header_font,
+                cell_font,
+            )
+            draw_evening_pyramid_podium(
+                self.screen,
+                pygame.Rect(pod_x, top_y, pod_w, top_h),
+                general_rows,
+                scale,
+                panel_title_font,
+                small_font,
+            )
+
+            buttons_h = int(42 * scale)
+            footer_h = int(28 * scale)
+            footer_y = height - footer_h - int(6 * scale)
+            buttons_y = footer_y - buttons_h - int(8 * scale)
+            games_area = pygame.Rect(
+                margin,
+                top_y + top_h + int(10 * scale),
+                width - 2 * margin,
+                buttons_y - int(8 * scale) - (top_y + top_h + int(10 * scale))
+            )
+            self.max_scroll = draw_evening_games_table(
+                self.screen,
+                games_area,
+                game_groups,
+                self.scroll_offset,
+                scale,
+                panel_title_font,
+                header_font,
+                cell_font,
+            )
+            self.scroll_offset = max(0, min(self.scroll_offset, self.max_scroll))
+
+            back_rect = draw_button(
+                self.screen,
+                (margin, buttons_y, int(170 * scale), buttons_h),
+                tr("Retour"),
+                button_font,
+                chosen=(focused_button == "back"),
+            )
+            reset_rect = draw_button(
+                self.screen,
+                (back_rect.right + gap, buttons_y, int(170 * scale), buttons_h),
+                tr("Effacer"),
+                button_font,
+                chosen=(focused_button == "reset" or confirm_reset),
+            )
+            export_rect = draw_button(
+                self.screen,
+                (reset_rect.right + gap, buttons_y, int(220 * scale), buttons_h),
+                tr("Exporter en PDF"),
+                button_font,
+                chosen=(focused_button == "export_pdf"),
+            )
+
+            navigable_buttons = ["back", "reset", "export_pdf"]
+
+            up_rect = down_rect = None
+            if self.max_scroll > 0:
+                arrow_w = int(95 * scale)
+                down_rect = draw_button(
+                    self.screen,
+                    (width - margin - arrow_w, buttons_y, arrow_w, buttons_h),
+                    "▼",
+                    button_font,
+                    chosen=(focused_button == "down"),
+                )
+                up_rect = draw_button(
+                    self.screen,
+                    (down_rect.x - gap - arrow_w, buttons_y, arrow_w, buttons_h),
+                    "▲",
+                    button_font,
+                    chosen=(focused_button == "up"),
+                )
+                navigable_buttons.extend(["up", "down"])
+
+            if focused_button not in navigable_buttons:
+                focused_button = None
+
+            now_ticks = pygame.time.get_ticks()
+            if status_message and now_ticks < status_until:
+                ev_footer = status_message
+                footer_col = (0, 220, 140)
+            else:
+                status_message = ""
+                ev_footer = tr("HAUT/BAS : Défiler  |  GAUCHE/DROITE : Boutons  |  ENTRÉE (Nextplayer) : Valider  |  ÉCHAP : Quitter")
+                footer_col = (165, 175, 195)
+
+            ev_footer_s = shrink(small_font.render(ev_footer, True, footer_col), width - 2 * margin)
+            self.screen.blit(ev_footer_s, ev_footer_s.get_rect(center=(width // 2, footer_y + footer_h // 2)))
+
+            btn_no_rect = btn_yes_rect = None
+            if confirm_reset:
+                overlay = pygame.Surface((width, height), pygame.SRCALPHA)
+                overlay.fill((0, 0, 0, 175))
+                self.screen.blit(overlay, (0, 0))
+
+                box_w = int(660 * scale)
+                box_h = int(250 * scale)
+                box_x = (width - box_w) // 2
+                box_y = (height - box_h) // 2
+                pygame.draw.rect(self.screen, (35, 42, 60), (box_x, box_y, box_w, box_h), border_radius=12)
+                pygame.draw.rect(self.screen, (220, 80, 80), (box_x, box_y, box_w, box_h), 3, border_radius=12)
+
+                msg_s = shrink(confirm_font.render(tr("Remettre la session du jour à zéro ?"), True, (255, 255, 255)), box_w - int(40 * scale))
+                self.screen.blit(msg_s, msg_s.get_rect(center=(box_x + box_w // 2, box_y + int(42 * scale))))
+
+                sub_s = shrink(small_font.render(tr("GAUCHE/DROITE : Choisir NON/OUI  |  ENTRÉE : Valider  |  ÉCHAP : Quitter"), True, (190, 200, 220)), box_w - int(40 * scale))
+                self.screen.blit(sub_s, sub_s.get_rect(center=(box_x + box_w // 2, box_y + int(82 * scale))))
+
+                bw = int(220 * scale)
+                bh = int(48 * scale)
+                by = box_y + int(148 * scale)
+                btn_no_rect = pygame.Rect(box_x + int(55 * scale), by, bw, bh)
+                btn_yes_rect = pygame.Rect(box_x + box_w - bw - int(55 * scale), by, bw, bh)
+
+                pygame.draw.rect(self.screen, (70, 85, 110) if confirm_choice == 0 else (45, 55, 75), btn_no_rect, border_radius=8)
+                pygame.draw.rect(self.screen, (120, 160, 220) if confirm_choice == 0 else (70, 85, 110), btn_no_rect, 2, border_radius=8)
+                t_no = bold_font.render(tr("NON"), True, (255, 255, 255))
+                self.screen.blit(t_no, t_no.get_rect(center=btn_no_rect.center))
+
+                pygame.draw.rect(self.screen, (200, 60, 60) if confirm_choice == 1 else (120, 40, 40), btn_yes_rect, border_radius=8)
+                pygame.draw.rect(self.screen, (255, 120, 120) if confirm_choice == 1 else (180, 60, 60), btn_yes_rect, 2, border_radius=8)
+                t_yes = bold_font.render(tr("OUI"), True, (255, 255, 255))
+                self.screen.blit(t_yes, t_yes.get_rect(center=btn_yes_rect.center))
+
+            pygame.display.flip()
+
+            back_pressed = False
+            navigation = 0
+            horiz_nav = 0
+            open_reset_pressed = False
+            export_pdf_pressed = False
+            validate_pressed = False
+
+            def _activate_focused_button():
+                nonlocal back_pressed, open_reset_pressed, export_pdf_pressed, navigation
+                if focused_button == "back":
+                    back_pressed = True
+                elif focused_button == "reset":
+                    open_reset_pressed = True
+                elif focused_button == "export_pdf":
+                    export_pdf_pressed = True
+                elif focused_button == "up":
+                    navigation = -1
+                elif focused_button == "down":
+                    navigation = 1
+
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return "BACK"
+                elif event.type == pygame.MOUSEWHEEL and not confirm_reset:
+                    navigation = -event.y
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        if confirm_reset:
+                            confirm_reset = False
+                        elif focused_button is not None:
+                            focused_button = None
+                        else:
+                            back_pressed = True
+                    elif event.key == pygame.K_DOWN:
+                        if confirm_reset:
+                            horiz_nav = 1
+                        else:
+                            navigation = 1
+                    elif event.key == pygame.K_UP:
+                        if confirm_reset:
+                            horiz_nav = -1
+                        else:
+                            navigation = -1
+                    elif event.key == pygame.K_RIGHT:
+                        if confirm_reset:
+                            horiz_nav = 1
+                        else:
+                            horiz_nav = 1
+                    elif event.key == pygame.K_LEFT:
+                        if confirm_reset:
+                            horiz_nav = -1
+                        else:
+                            horiz_nav = -1
+                    elif event.key == pygame.K_RETURN:
+                        if confirm_reset:
+                            validate_pressed = True
+                        elif focused_button is not None:
+                            _activate_focused_button()
+                elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    if confirm_reset:
+                        if btn_no_rect and btn_no_rect.collidepoint(event.pos):
+                            confirm_reset = False
+                        elif btn_yes_rect and btn_yes_rect.collidepoint(event.pos):
+                            start_new_evening_session()
+                            return "BACK"
+                    else:
+                        if back_rect.collidepoint(event.pos):
+                            focused_button = "back"
+                            back_pressed = True
+                        elif reset_rect.collidepoint(event.pos):
+                            focused_button = "reset"
+                            open_reset_pressed = True
+                        elif export_rect.collidepoint(event.pos):
+                            focused_button = "export_pdf"
+                            export_pdf_pressed = True
+                        elif up_rect and up_rect.collidepoint(event.pos):
+                            focused_button = "up"
+                            navigation = -1
+                        elif down_rect and down_rect.collidepoint(event.pos):
+                            focused_button = "down"
+                            navigation = 1
+
+            if self.rpi and hasattr(self.rpi, "listen_inputs"):
+                try:
+                    inp = self.rpi.listen_inputs()
+                    pos = click_of(inp)
+                    if pos is not None:
+                        if confirm_reset:
+                            if btn_no_rect and btn_no_rect.collidepoint(pos):
+                                confirm_reset = False
+                            elif btn_yes_rect and btn_yes_rect.collidepoint(pos):
+                                start_new_evening_session()
+                                return "BACK"
+                        else:
+                            if back_rect.collidepoint(pos):
+                                focused_button = "back"
+                                back_pressed = True
+                            elif reset_rect.collidepoint(pos):
+                                focused_button = "reset"
+                                open_reset_pressed = True
+                            elif export_rect.collidepoint(pos):
+                                focused_button = "export_pdf"
+                                export_pdf_pressed = True
+                            elif up_rect and up_rect.collidepoint(pos):
+                                focused_button = "up"
+                                navigation = -1
+                            elif down_rect and down_rect.collidepoint(pos):
+                                focused_button = "down"
+                                navigation = 1
+                    elif inp:
+                        key_str = str(inp).strip()
+                        if key_str in DOWN_KEYS:
+                            if confirm_reset:
+                                horiz_nav = 1
+                            else:
+                                navigation = 1
+                        elif key_str in UP_KEYS:
+                            if confirm_reset:
+                                horiz_nav = -1
+                            else:
+                                navigation = -1
+                        elif key_str in RIGHT_KEYS:
+                            horiz_nav = 1
+                        elif key_str in LEFT_KEYS:
+                            horiz_nav = -1
+                        elif key_str in ENTER_KEYS:
+                            if confirm_reset:
+                                validate_pressed = True
+                            elif focused_button is not None:
+                                _activate_focused_button()
+                        elif key_str in ESCAPE_KEYS:
+                            if confirm_reset:
+                                confirm_reset = False
+                            elif focused_button is not None:
+                                focused_button = None
+                            else:
+                                back_pressed = True
+                except Exception as e:
+                    print("[ERREUR LISTEN_INPUTS] :", e)
+
+            if confirm_reset:
+                if horiz_nav != 0:
+                    confirm_choice = 1 - confirm_choice
+                if validate_pressed:
+                    if confirm_choice == 1:
+                        start_new_evening_session()
+                        return "BACK"
+                    confirm_reset = False
+            else:
+                if horiz_nav != 0 and navigable_buttons:
+                    if focused_button not in navigable_buttons:
+                        focused_button = navigable_buttons[0 if horiz_nav > 0 else -1]
+                    else:
+                        idx_b = navigable_buttons.index(focused_button)
+                        focused_button = navigable_buttons[(idx_b + horiz_nav) % len(navigable_buttons)]
+
+                if export_pdf_pressed:
+                    try:
+                        saved_path = export_evening_stats_pdf(session_data)
+                        print("[EXPORT PDF OK] ->", saved_path)
+                        status_message = tr("PDF enregistré : {0}", os.path.basename(saved_path))
+                        status_until = pygame.time.get_ticks() + 2000
+                    except Exception as e:
+                        print("[ERREUR EXPORT PDF] :", repr(e))
+                        traceback.print_exc()
+                        status_message = f"Erreur PDF : {e}"
+                        status_until = pygame.time.get_ticks() + 2000
+                    focused_button = None
+                        
+                elif open_reset_pressed:
+                    confirm_reset = True
+                    confirm_choice = 0
+                elif navigation != 0:
+                    self.scroll_offset = max(0, min(self.max_scroll, self.scroll_offset + navigation * scroll_step))
+                elif back_pressed:
+                    return "BACK"
+
+            clock.tick(30)
+
+
 
 # --- ÉCRAN 1.5 : SÉLECTION DE LA CATÉGORIE ---
 class CategorySelectionScreen:
@@ -766,13 +1886,12 @@ class CategorySelectionScreen:
 
             start_y = int(95 * scale)
             button_width = int(650 * scale)
-            # The buttons share the height between the title and Retour
-            button_height = int(min(50 * scale, (height - start_y - int(110 * scale)) / total_cats - 12 * scale))
+            button_height = int(min(48 * scale, (height - start_y - int(110 * scale)) / total_cats - 10 * scale))
             button_x = (width - button_width) // 2
             zones = {}
 
             for idx, cat_name in enumerate(self.categories):
-                by = start_y + idx * (button_height + int(12 * scale))
+                by = start_y + idx * (button_height + int(10 * scale))
                 b_rect = pygame.Rect(button_x, by, button_width, button_height)
 
                 is_highlighted = (idx == self.selected_index)
@@ -798,8 +1917,6 @@ class CategorySelectionScreen:
             back_rect = draw_button(self.screen, (int(30 * scale), height - int(62 * scale), int(180 * scale), int(44 * scale)),
                                     tr("Retour"), footer_font)
             footer_text = footer_font.render(tr("HAUT / BAS (S20/S3) pour naviguer | ENTRÉE (Bull) ou toucher pour valider | ÉCHAP pour retour"), True, (150, 150, 150))
-            # Right of Retour, smaller if needed ; else over it (centred on the screen, a wide
-            # font went over Retour)
             room = pygame.Rect(back_rect.right + int(20 * scale), back_rect.y, width - back_rect.right - int(50 * scale), back_rect.height)
             footer_rect = fit_text(footer_text, room)
             if footer_rect is None:
@@ -827,13 +1944,11 @@ class CategorySelectionScreen:
                     elif event.key == pygame.K_RETURN:
                         action_pressed = "SELECT"
 
-
             if self.rpi and hasattr(self.rpi, "listen_inputs"):
                 try:
                     inp = self.rpi.listen_inputs()
                     position = click_of(inp)
                     if position is not None:
-                        # A click or a touch : a category, or Retour
                         if back_rect.collidepoint(position):
                             back_pressed = True
                         for idx, rect in zones.items():
@@ -850,13 +1965,11 @@ class CategorySelectionScreen:
                             action_pressed = "SELECT"
                         elif key_str in ESCAPE_KEYS:
                             back_pressed = True
-
                 except Exception as e:
                     print("[ERREUR LISTEN_INPUTS] :", e)
 
             if navigation != 0:
                 self.selected_index = (self.selected_index + navigation) % total_cats
-
 
             if back_pressed:
                 return "BACK", None
@@ -928,7 +2041,6 @@ class TrophiesScreen:
                 column_gap = int(12 * scale)
                 col_width = (width - (left_margin * 2) - (column_gap * 4)) // 5
                 start_y = int(90 * scale)
-                # The rows share the height between the title and the buttons at the bottom
                 rows = max(1, (self.items_per_page + 4) // 5)
                 row_height = int(min(130 * scale, (height - start_y - int(90 * scale)) / rows))
                 box_height = int(row_height * 0.86)
@@ -966,7 +2078,7 @@ class TrophiesScreen:
                                 trophy_img.fill((80, 80, 80, 0), special_flags=pygame.BLEND_RGBA_MULT)
                             self.screen.blit(trophy_img, (img_x, img_y))
                             has_image = True
-                        except:
+                        except Exception:
                             pass
 
                     if not has_image:
@@ -998,8 +2110,6 @@ class TrophiesScreen:
                     page_info = tr("Page {0} / {1} (GAUCHE / DROITE ou S11 / S6)", self.current_page + 1, self.total_pages)
                     page_surf = footer_font.render(page_info, True, (200, 200, 100))
                     button_w = int(150 * scale)
-                    # Between Retour and the buttons of the pages, smaller if needed (a wide font
-                    # pushed « < Page » over Retour)
                     side = button_w + int(20 * scale)
                     room = pygame.Rect(back_rect.right + int(20 * scale) + side, button_y,
                                        width - int(30 * scale) - side - (back_rect.right + int(20 * scale) + side), button_h)
@@ -1013,7 +2123,6 @@ class TrophiesScreen:
                                                 tr("Page >"), footer_font)
                 else:
                     footer_surface = footer_font.render(tr("ÉCHAP (ou bouton retour) pour retourner aux catégories"), True, (150, 150, 150))
-                    # Right of Retour, smaller if needed (never on it)
                     room = pygame.Rect(back_rect.right + int(20 * scale), button_y, width - back_rect.right - int(50 * scale), button_h)
                     footer_rect = fit_text(footer_surface, room, smallest=0.3)
                     if footer_rect is not None:
@@ -1043,7 +2152,6 @@ class TrophiesScreen:
                     inp = self.rpi.listen_inputs()
                     position = click_of(inp)
                     if position is not None:
-                        # A click or a touch : Retour, the pages
                         if back_rect is not None and back_rect.collidepoint(position):
                             back_pressed = True
                         elif previous_rect is not None and previous_rect.collidepoint(position):
@@ -1125,7 +2233,6 @@ class StatisticsScreen:
         width, height = self.screen.get_size()
         scale = ui_scale(self.screen)
 
-        # Chargement unique du JSON avant la boucle principale (évite 2 lectures disque par frame)
         all_players_data = load_player_data()
         global_stats_dict = all_players_data.get("_global_stats", {})
         total_machine_parties = global_stats_dict.get('total_machine_parties', 0)
@@ -1144,7 +2251,6 @@ class StatisticsScreen:
         if self.current_player and self.current_player not in all_players_data:
             all_players_data[self.current_player] = {"stats": self.stats}
 
-        # Pré-calcul des statistiques globales du joueur courant
         total_parties = self.stats.get('total_parties_jouees', 0)
         total_flechettes = self.stats.get('total_darts', self.stats.get('total_flechettes', 0))
 
@@ -1158,8 +2264,6 @@ class StatisticsScreen:
         doubles = self.stats.get('doubles_count', self.stats.get('total_doubles', 0))
         triples = self.stats.get('triples_count', self.stats.get('total_triples', 0))
         simples = self.stats.get('singles_count', 0)
-
-        # misses = total_flechettes - doubles - triples - simples - double_bulls - simple_bulls
         misses = self.stats.get('misses_count', self.stats.get('total_misses', 0))
 
         p_win = (wins / total_parties * 100) if total_parties > 0 else 0
@@ -1182,12 +2286,10 @@ class StatisticsScreen:
             ("PARTIES", f"{total_parties}", f"/{total_machine_parties}" if total_machine_parties > 0 else ""),
             ("Victoires", f"{wins}", f"({fmt_pct(p_win)}%)" if total_parties > 0 else ""),
             ("Défaites", f"{losses}", f"({fmt_pct(p_loss)}%)" if total_parties > 0 else ""),
-
             ("Simples", f"{simples}", f"({fmt_pct(p_simples)}%)" if total_flechettes > 0 else ""),
             ("Doubles", f"{doubles}", f"({fmt_pct(p_doubles)}%)" if total_flechettes > 0 else ""),
             ("Triples", f"{triples}", f"({fmt_pct(p_triples)}%)" if total_flechettes > 0 else ""),
             ("MISS", f"{misses}", f"({fmt_pct(p_misses)}%)" if total_flechettes > 0 else ""),
-
             ("Bulls", f"{total_bulls}", f"({fmt_pct(p_bulls)}%)" if total_flechettes > 0 else ""),
             ("Simple Bull", f"{simple_bulls}", f"({fmt_pct(p_simple_bulls)}%)" if total_flechettes > 0 else ""),
             ("Double Bull", f"{double_bulls}", f"({fmt_pct(p_double_bulls)}%)" if total_flechettes > 0 else ""),
@@ -1213,9 +2315,9 @@ class StatisticsScreen:
             p_l = p_st.get('losses', sum(p_st.get(f"defaite_{g}", 0) for g in game_keys))
             player_summaries.append((p_name, p_games, p_w, p_l))
 
-        top_games = sorted(player_summaries, key=lambda x: x[1], reverse=True)[:3]
-        top_wins = sorted(player_summaries, key=lambda x: x[2], reverse=True)[:3]
-        top_losses = sorted(player_summaries, key=lambda x: x[3], reverse=True)[:3]
+        top_games = sorted(player_summaries, key=lambda x: x[1], reverse=True)[:5]
+        top_wins = sorted(player_summaries, key=lambda x: x[2], reverse=True)[:5]
+        top_losses = sorted(player_summaries, key=lambda x: x[3], reverse=True)[:5]
 
         top_played_games = []
         global_game_counts = {}
@@ -1236,13 +2338,12 @@ class StatisticsScreen:
                         global_game_counts[g_key] = global_game_counts.get(g_key, 0) + v
 
         sorted_global_games = sorted(global_game_counts.items(), key=lambda x: x[1], reverse=True)
-        for g_name, g_val in sorted_global_games[:3]:
+        for g_name, g_val in sorted_global_games[:5]:
             formatted_name = g_name.lower().capitalize()
             if len(formatted_name) > 10:
                 formatted_name = formatted_name[:9] + "."
             top_played_games.append((formatted_name, g_val))
 
-        # Pré-calcul du meilleur joueur par jeu
         best_player_by_game = {}
         for game in game_keys:
             best_player_name = "-"
@@ -1259,21 +2360,18 @@ class StatisticsScreen:
 
         sorted_games = sorted(list(game_keys))
 
-        # The fonts : sizes of the screen (ui_scale), the font of the theme (cfonts)
         title_font = cfonts.font(int(34 * scale))
         small_title_font = cfonts.font(int(20 * scale))
         label_font = cfonts.font(int(20 * scale))
         value_font = cfonts.font(int(34 * scale))
         pct_font = cfonts.font(int(18 * scale))
         panel_title_font = cfonts.font(int(24 * scale))
-        rank_font = cfonts.font(int(19 * scale))
+        rank_font = cfonts.font(int(18 * scale))
         game_title_font = cfonts.font(int(24 * scale))
         game_font = cfonts.font(int(19 * scale))
         button_font = cfonts.font(int(19 * scale))
 
         def blit_parts(parts, x, y, font, max_x=None):
-            # A line of texts of several colours, side by side ; smaller as a whole when it goes
-            # over max_x
             surfaces = [font.render(text, True, color) for text, color in parts]
             total = sum(surface.get_width() for surface in surfaces)
             factor = 1.0 if max_x is None or total <= max_x - x else max(0.1, (max_x - x) / max(1, total))
@@ -1293,10 +2391,8 @@ class StatisticsScreen:
             margin = int(30 * scale)
             gap = int(12 * scale)
 
-            # Title, its number of trophies beside it
             title_surf = title_font.render(tr("STATISTIQUES DE : {player}", player=self.current_player.upper()), True, (255, 255, 255))
             sub_surf = small_title_font.render("  " + tr("(Trophées : {0}/{1})", unlocked_count, total_trophies_count), True, (180, 190, 210))
-            # Both on the width of the screen (a wide font cut the title)
             room = width - 2 * margin
             if title_surf.get_width() + sub_surf.get_width() > room:
                 share = room / (title_surf.get_width() + sub_surf.get_width())
@@ -1306,7 +2402,6 @@ class StatisticsScreen:
             self.screen.blit(sub_surf, (margin + title_surf.get_width(),
                                         int(12 * scale) + (title_surf.get_height() - sub_surf.get_height()) // 2))
 
-            # --- Top : the numbers of the player (left), the rankings (right) ---
             top_y = int(12 * scale) + title_surf.get_height() + gap
             top_h = int(height * 0.40)
             grid_w = int((width - 2 * margin) * 0.56)
@@ -1323,7 +2418,6 @@ class StatisticsScreen:
                 pygame.draw.rect(self.screen, (60, 70, 90), (bx, by, g_box_w, g_box_h), 1, border_radius=8)
                 lbl_surf = shrink(label_font.render(tr(label), True, (180, 180, 180)), g_box_w - int(20 * scale))
                 self.screen.blit(lbl_surf, (bx + int(10 * scale), by + int(8 * scale)))
-                # The number in big at the bottom right, its percentage before it
                 val_surf = value_font.render(str(main_val), True, (0, 220, 120))
                 val_x = bx + g_box_w - val_surf.get_width() - int(10 * scale)
                 val_y = by + g_box_h - val_surf.get_height() - int(6 * scale)
@@ -1342,7 +2436,13 @@ class StatisticsScreen:
             self.screen.blit(panel_title, (panel_x + (panel_w - panel_title.get_width()) // 2, top_y + int(6 * scale)))
             columns_y = top_y + panel_title.get_height() + int(12 * scale)
             col_w = panel_w // 4
-            podium_colors = [(255, 215, 0), (200, 200, 200), (205, 127, 50)]
+            podium_colors = [
+                (255, 215, 0),    # 1er : Or
+                (200, 200, 200),  # 2e  : Argent
+                (205, 127, 50),   # 3e  : Bronze
+                (0, 220, 255),    # 4e  : Cyan
+                (140, 195, 245),  # 5e  : Bleu acier
+            ]
 
             def draw_mini_top(title, data_list, val_idx, col_index):
                 c_x = panel_x + col_index * col_w
@@ -1350,21 +2450,20 @@ class StatisticsScreen:
                 pygame.draw.rect(self.screen, border_color, (c_x, columns_y, col_w, top_y + top_h - columns_y), 1)
                 t_surf = shrink(rank_font.render(tr(title), True, (200, 200, 220)), col_w - int(8 * scale))
                 self.screen.blit(t_surf, (c_x + (col_w - t_surf.get_width()) // 2, columns_y + int(6 * scale)))
-                line_y = columns_y + t_surf.get_height() + int(12 * scale)
+                line_y = columns_y + t_surf.get_height() + int(10 * scale)
                 pygame.draw.line(self.screen, border_color, (c_x + 4, line_y), (c_x + col_w - 4, line_y), 1)
-                step = (top_y + top_h - line_y - int(8 * scale)) / 3
-                for i, row_data in enumerate(data_list[:3]):
+                step = (top_y + top_h - line_y - int(8 * scale)) / 5
+                for i, row_data in enumerate(data_list[:5]):
                     item_surf = rank_font.render(f"{i + 1}. {row_data[0]} ({row_data[val_idx]})", True,
-                                                 podium_colors[i] if i < 3 else (150, 220, 255))
-                    item_surf = shrink(item_surf, col_w - int(12 * scale))
-                    self.screen.blit(item_surf, (c_x + int(6 * scale), int(line_y + int(8 * scale) + step * i)))
+                                                 podium_colors[i] if i < len(podium_colors) else (150, 220, 255))
+                    item_surf = shrink(item_surf, col_w - int(12 * scale), max_height=max(1, int(step - int(2 * scale))))
+                    self.screen.blit(item_surf, (c_x + int(6 * scale), int(line_y + int(5 * scale) + step * i)))
 
             draw_mini_top("+ de Parties", top_games, 1, 0)
             draw_mini_top("+ de Victoires", top_wins, 2, 1)
             draw_mini_top("+ de Défaites", top_losses, 3, 2)
             draw_mini_top("Top jeux", top_played_games, 1, 3)
 
-            # --- Below : a panel by game, on the rest of the height, scrolled when it goes over ---
             buttons_h = int(46 * scale)
             buttons_y = height - buttons_h - int(14 * scale)
             area_top = top_y + top_h + int(18 * scale)
@@ -1409,7 +2508,6 @@ class StatisticsScreen:
                 blit_parts(parts, text_x, line_y, game_font, box_x + box_w - int(12 * scale))
             self.screen.set_clip(None)
 
-            # --- Buttons : Retour, and the scrolling when the games go over ---
             back_rect = draw_button(self.screen, (margin, buttons_y, int(180 * scale), buttons_h), tr("Retour"), button_font)
             up_rect = down_rect = None
             if self.max_scroll > 0:
@@ -1417,8 +2515,6 @@ class StatisticsScreen:
                 down_rect = draw_button(self.screen, (width - margin - arrow_w, buttons_y, arrow_w, buttons_h), "▼", button_font)
                 up_rect = draw_button(self.screen, (down_rect.x - gap - arrow_w, buttons_y, arrow_w, buttons_h), "▲", button_font)
             hint_surf = pct_font.render(tr("Échap : retour  |  Haut / Bas ou S20 / S3 : défiler  |  toucher les boutons"), True, (150, 150, 170))
-            # Between the buttons, smaller if needed (the games are over them) ; never on them :
-            # centred on the line, a wide font went over Retour
             room = pygame.Rect(back_rect.right + gap, buttons_y, (up_rect.x if up_rect else width - margin) - gap - back_rect.right - gap, buttons_h)
             hint_rect = fit_text(hint_surf, room, smallest=0.35)
             if hint_rect is not None:
@@ -1447,7 +2543,6 @@ class StatisticsScreen:
                     inp = self.rpi.listen_inputs()
                     position = click_of(inp)
                     if position is not None:
-                        # A click or a touch : Retour, the scrolling
                         if back_rect.collidepoint(position):
                             back_pressed = True
                         elif up_rect is not None and up_rect.collidepoint(position):
@@ -1475,6 +2570,7 @@ class StatisticsScreen:
 
         return "BACK"
 
+
 def get_player_logo(player_name, scale, game_type="ho-one", all_players_data=None):
     """
     Récupère et charge le logo du joueur en fonction de son niveau calculé (1 à 30),
@@ -1483,7 +2579,6 @@ def get_player_logo(player_name, scale, game_type="ho-one", all_players_data=Non
     try:
         player_stats = {}
 
-        # Recherche sécurisée des données et extraction de la sous-clé "stats"
         if all_players_data and isinstance(all_players_data, dict):
             p_content = None
             for k, v in all_players_data.items():
@@ -1500,39 +2595,28 @@ def get_player_logo(player_name, scale, game_type="ho-one", all_players_data=Non
         game_lower = game_type.lower()
         level = 1
 
-        # Calcul du niveau selon le jeu
         if "cricket" in game_lower:
             mpr_value = player_stats.get("moyenne_mpr_cricket", player_stats.get("mpr_moyen_cricket", 0.0))
             level = get_level_from_mpr(mpr_value)
-
         elif "mickey" in game_lower:
             mpr_value = player_stats.get("moyenne_mpr_mickey", player_stats.get("mpr_moyen_mickey", 0.0))
             level = get_level_from_mpr(mpr_value)
-
         elif "highscore" in game_lower:
             level = get_level_from_ppd(average_ppd_or_others(player_stats, "highscore"))
-
-
         else:
-            # Ho-One / X01
             level = get_level_from_ppd(average_ppd_or_others(player_stats, "ho-one"))
 
-        # Chargement de l'image correspondante
         logo_filename = f"{level}.png"
         logo_path = os.path.join(BASE_DIR, "images_trophees", "logos", logo_filename)
 
         if os.path.exists(logo_path):
             logo_img = pygame.image.load(logo_path).convert_alpha()
-
-            # Redimensionnement basé sur le ratio d'origine (136x52)
             orig_w, orig_h = 136, 52
             target_height = int(32 * scale)
             target_width = int(target_height * (orig_w / orig_h))
-
             logo_img = pygame.transform.smoothscale(logo_img, (target_width, target_height))
             return logo_img
-        else:
-            return None
+        return None
 
     except Exception as e:
         print(f"[DEBUG LOGO] -> Erreur critique : {e}")
@@ -1577,13 +2661,12 @@ class PlayerSelectionScreen:
         player_target = None
         target_base_name = None
         confirm_choice = 0
+        focused_button = None
 
-        # Variables pour le choix du joueur cible lors de la fusion
         merge_candidates = []
         merge_target_index = 0
         merge_target_rects = []
 
-        # Seuils PPD et MPR (30 niveaux)
         ppd_thresholds_list = [
             "<10.64", "<11.89", "<13.14", "<14.39", "<15.64", "<16.89", "<18.14", "<19.44", "<20.74", "<22.04",
             "<23.34", "<24.64", "<25.94", "<27.29", "<28.64", "<29.99", "<31.34", "<32.69", "<34.04", "<35.39",
@@ -1598,6 +2681,7 @@ class PlayerSelectionScreen:
         while running:
             players = load_favorite_names()
             total_players = len(players)
+            session_has_data = has_evening_session_data()
 
             if total_players > 0:
                 self.selected_index = self.selected_index % total_players
@@ -1606,8 +2690,11 @@ class PlayerSelectionScreen:
 
             self.screen.fill((20, 24, 33))
 
-            title_text = shrink(title_font.render(tr("CHOISIR UN JOUEUR"), True, (255, 255, 255)), width - int(40 * scale))
-            title_rect = title_text.get_rect(center=(width // 2, int(45 * scale)))
+            title_text = shrink(
+                title_font.render(tr("CHOISIR UN JOUEUR"), True, (255, 255, 255)),
+                width - int(60 * scale),
+            )
+            title_rect = title_text.get_rect(midleft=(int(30 * scale), int(40 * scale)))
             self.screen.blit(title_text, title_rect)
 
             player_rects = []
@@ -1629,10 +2716,9 @@ class PlayerSelectionScreen:
                 end_offset = min(start_offset + max_visible_items, total_players)
                 visible_players = players[start_offset:end_offset]
 
-                # --- TABLEAU DE SÉLECTION PRINCIPAL ---
                 table_width = int(1100 * scale)
                 table_x = (width - table_width) // 2
-                start_y = int(100 * scale)
+                start_y = int(85 * scale)
 
                 header_rect = pygame.Rect(table_x, start_y, table_width, int(40 * scale))
                 pygame.draw.rect(self.screen, (45, 55, 75), header_rect, border_radius=6)
@@ -1663,15 +2749,20 @@ class PlayerSelectionScreen:
 
                 for idx, player_name in enumerate(visible_players):
                     real_index = start_offset + idx
-                    is_highlighted = (real_index == self.selected_index)
+                    is_selected_player = (real_index == self.selected_index)
+                    is_active_row = is_selected_player and (focused_button is None)
 
                     r_rect = pygame.Rect(table_x, row_y, table_width, row_height)
                     player_rects.append((r_rect, real_index))
 
-                    if is_highlighted:
+                    if is_active_row:
                         bg_color = (65, 85, 125) if blink_factor == 1 else (45, 60, 95)
                         border_color = (255, 220, 100) if blink_factor == 1 else (100, 150, 255)
                         border_w = int(3 * scale)
+                    elif is_selected_player:
+                        bg_color = (42, 52, 72)
+                        border_color = (120, 165, 235)
+                        border_w = int(2 * scale)
                     else:
                         bg_color = (30, 36, 48)
                         border_color = (50, 60, 80)
@@ -1680,7 +2771,7 @@ class PlayerSelectionScreen:
                     pygame.draw.rect(self.screen, bg_color, r_rect, border_radius=6)
                     pygame.draw.rect(self.screen, border_color, r_rect, border_w, border_radius=6)
 
-                    name_color = (255, 255, 255) if is_highlighted else (210, 215, 225)
+                    name_color = (255, 255, 255) if is_selected_player else (210, 215, 225)
                     name_surf = shrink(bold_font.render(player_name.upper(), True, name_color), int(200 * scale))
                     self.screen.blit(name_surf, (col_name_center - name_surf.get_width() // 2, row_y + (row_height - name_surf.get_height()) // 2))
 
@@ -1796,14 +2887,13 @@ class PlayerSelectionScreen:
                 if total_players > max_visible_items:
                     scroll_info = f"({self.selected_index + 1} / {total_players})"
                     scroll_surf = footer_font.render(scroll_info, True, (120, 130, 150))
-                    scroll_rect = scroll_surf.get_rect(center=(width // 2, height - int(75 * scale)))
+                    scroll_rect = scroll_surf.get_rect(center=(width // 2, height - int(95 * scale)))
                     self.screen.blit(scroll_surf, scroll_rect)
 
             btn_cancel_rect = None
             btn_conf_rect = None
             merge_target_rects = []
 
-            # --- POP-UP D'INFORMATIONS ---
             if screen_state == "INFO_POPUP":
                 overlay = pygame.Surface((width, height), pygame.SRCALPHA)
                 overlay.fill((0, 0, 0, 190))
@@ -1866,10 +2956,10 @@ class PlayerSelectionScreen:
                 self.screen.blit(head1, (main_col1_x + (block_w - head1.get_width()) // 2, box_y + int(60 * scale)))
                 self.screen.blit(head2, (main_col2_x + (block_w - head2.get_width()) // 2, box_y + int(60 * scale)))
 
-                subhead_hoone = shrink(tiny_font.render(f"Ho-one - {tr("Nv")} {lvl_hoone} : {user_ppd_hoone:.2f} - {name_hoone}", True, (255, 200, 50)), sub_col_w - int(6 * scale))
-                subhead_hs = shrink(tiny_font.render(f"Highscore - {tr("Nv")} {lvl_hs} : {user_ppd_hs:.2f} - {name_hs}", True, (255, 200, 50)), sub_col_w - int(6 * scale))
-                subhead_cricket = shrink(tiny_font.render(f"Cricket - {tr("Nv")} {lvl_cricket} : {user_mpr_cricket:.2f} - {name_cricket}", True, (255, 200, 50)), sub_col_w - int(6 * scale))
-                subhead_mickey = shrink(tiny_font.render(f"Mickey - {tr("Nv")} {lvl_mickey} : {user_mpr_mickey:.2f} - {name_mickey}", True, (255, 200, 50)), sub_col_w - int(6 * scale))
+                subhead_hoone = shrink(tiny_font.render(f"Ho-one - {tr('Nv')} {lvl_hoone} : {user_ppd_hoone:.2f} - {name_hoone}", True, (255, 200, 50)), sub_col_w - int(6 * scale))
+                subhead_hs = shrink(tiny_font.render(f"Highscore - {tr('Nv')} {lvl_hs} : {user_ppd_hs:.2f} - {name_hs}", True, (255, 200, 50)), sub_col_w - int(6 * scale))
+                subhead_cricket = shrink(tiny_font.render(f"Cricket - {tr('Nv')} {lvl_cricket} : {user_mpr_cricket:.2f} - {name_cricket}", True, (255, 200, 50)), sub_col_w - int(6 * scale))
+                subhead_mickey = shrink(tiny_font.render(f"Mickey - {tr('Nv')} {lvl_mickey} : {user_mpr_mickey:.2f} - {name_mickey}", True, (255, 200, 50)), sub_col_w - int(6 * scale))
 
                 col_hoone_x = main_col1_x
                 col_hs_x = main_col1_x + sub_col_w + col_gap
@@ -1916,7 +3006,6 @@ class PlayerSelectionScreen:
                         rank_title = level_text(NAMES_LEVELS.get(lvl, "Amateur"))
 
                         line_str = f"{lvl_label} {seuil_str} {rank_title}"
-                        # Room left by the logo at the end of the line
                         line_txt = shrink(small_font.render(line_str, True, (255, 255, 255) if not is_current else (255, 230, 100)),
                                           sub_col_w - int(40 * scale))
 
@@ -1944,7 +3033,6 @@ class PlayerSelectionScreen:
 
                 self.screen.set_clip(old_clip)
 
-            # --- POP-UP DE CHOIX DU JOUEUR CIBLE POUR LA FUSION ---
             elif screen_state == "SELECT_MERGE_TARGET":
                 overlay = pygame.Surface((width, height), pygame.SRCALPHA)
                 overlay.fill((0, 0, 0, 175))
@@ -1995,7 +3083,6 @@ class PlayerSelectionScreen:
                 hint_m = small_font.render(tr("HAUT/BAS : Choisir | ENTRÉE : Valider | ÉCHAP : Annuler"), True, (170, 185, 210))
                 self.screen.blit(hint_m, hint_m.get_rect(center=(box_x + box_w // 2, box_y + box_h - int(25 * scale))))
 
-            # --- POP-UP DE CONFIRMATION DE SUPPRESSION ---
             elif screen_state == "CONFIRM_DELETE":
                 overlay = pygame.Surface((width, height), pygame.SRCALPHA)
                 overlay.fill((0, 0, 0, 160))
@@ -2037,7 +3124,6 @@ class PlayerSelectionScreen:
                 txt_conf = bold_font.render(tr("EFFACER"), True, (255, 255, 255))
                 self.screen.blit(txt_conf, txt_conf.get_rect(center=btn_conf_rect.center))
 
-            # --- POP-UP DE CONFIRMATION DE FUSION ---
             elif screen_state == "CONFIRM_MERGE":
                 overlay = pygame.Surface((width, height), pygame.SRCALPHA)
                 overlay.fill((0, 0, 0, 160))
@@ -2080,54 +3166,79 @@ class PlayerSelectionScreen:
                 txt_conf = bold_font.render(tr("FUSIONNER"), True, (255, 255, 255))
                 self.screen.blit(txt_conf, txt_conf.get_rect(center=btn_conf_rect.center))
 
-            footer_text_str = tr("HAUT/BAS : Naviguer | GAUCHE/DROITE : Infos Joueur | ENTRÉE : Valider | M : Fusion | S : Supprimer | ÉCHAP : Quitter")
+            footer_text_str = tr("HAUT/BAS : Joueur | GAUCHE/DROITE : Boutons | ENTRÉE (nextplayer) : Valider | M (+) : Fusion | S (-) : Supprimer | ÉCHAP : Quitter")
             if screen_state in ("CONFIRM_DELETE", "CONFIRM_MERGE"):
                 footer_text_str = tr("GAUCHE/DROITE : Choisir | ENTRÉE : Valider | ÉCHAP : Annuler")
             elif screen_state == "SELECT_MERGE_TARGET":
                 footer_text_str = tr("HAUT/BAS : Choisir la cible | ENTRÉE : Confirmer | ÉCHAP : Annuler")
             elif screen_state == "INFO_POPUP":
-                footer_text_str = tr("HAUT/BAS : Défiler le tableau | GAUCHE/DROITE (ou ÉCHAP) : Fermer le popup")
+                footer_text_str = tr("HAUT/BAS : Défiler le tableau | DROITE (ou ÉCHAP) : Fermer le popup")
 
-            # The commands as buttons (a mouse, a touchscreen) : Retour and, for the player
-            # chosen, its information, the merge, the deletion
             action_rects = {}
+            navigable_buttons = ["back"]
             buttons_h = int(44 * scale)
             buttons_y = height - buttons_h - int(14 * scale)
             if screen_state == "NORMAL":
-                action_rects['back'] = draw_button(self.screen, (int(30 * scale), buttons_y, int(170 * scale), buttons_h), tr("Retour"), footer_font)
+                action_rects['back'] = draw_button(
+                    self.screen,
+                    (int(30 * scale), buttons_y, int(180 * scale), buttons_h),
+                    tr("Retour"),
+                    footer_font,
+                    chosen=(focused_button == "back"),
+                )
                 if total_players > 0:
-                    button_w = int(190 * scale)
+                    button_w = int(180 * scale)
+                    session_w = int(210 * scale)
                     right = width - int(30 * scale)
+
                     for name, text in (('delete', tr("Supprimer")), ('merge', tr("Fusionner")), ('info', tr("Infos joueur"))):
                         right -= button_w
-                        action_rects[name] = draw_button(self.screen, (right, buttons_y, button_w, buttons_h), text, footer_font)
-                        right -= int(12 * scale)
-                footer_y = buttons_y - int(26 * scale)
-            else:
-                footer_y = height - int(35 * scale)
-            footer_text = footer_font.render(footer_text_str, True, (150, 150, 150))
-            # Over the buttons, its bottom above them (its middle was set : a high font went on
-            # them), as wide as the screen allows (smaller as a whole, not squeezed)
+                        action_rects[name] = draw_button(
+                            self.screen,
+                            (right, buttons_y, button_w, buttons_h),
+                            text,
+                            footer_font,
+                            chosen=(focused_button == name),
+                        )
+                        right -= int(10 * scale)
+
+                    right -= session_w
+                    session_rect = pygame.Rect(right, buttons_y, session_w, buttons_h)
+                    action_rects['session'] = session_rect
+                    s_label = tr("Lire les stats") if session_has_data else tr("stats ; jouer 1 partie")
+                    draw_button(
+                        self.screen,
+                        session_rect,
+                        s_label,
+                        footer_font,
+                        chosen=(focused_button == "session"),
+                    )
+
+                    navigable_buttons = ["back", "session", "info", "merge", "delete"]
+
+            if focused_button not in navigable_buttons:
+                focused_button = None
+
             if screen_state == "NORMAL":
                 room = pygame.Rect(int(20 * scale), buttons_y - int(6 * scale) - int(34 * scale), width - int(40 * scale), int(34 * scale))
             else:
                 room = pygame.Rect(int(20 * scale), height - int(52 * scale), width - int(40 * scale), int(34 * scale))
-            footer_rect = fit_text(footer_text, room, smallest=0.3)
+            footer_rect = fit_text(footer_font.render(footer_text_str, True, (150, 150, 150)), room, smallest=0.3)
             if footer_rect is not None:
-                self.screen.blit(pygame.transform.smoothscale(footer_text, footer_rect.size), footer_rect)
+                self.screen.blit(pygame.transform.smoothscale(footer_font.render(footer_text_str, True, (150, 150, 150)), footer_rect.size), footer_rect)
 
             pygame.display.flip()
 
             action_pressed = None
             navigation = 0
             horizontal_nav = 0
+            trigger_session_action = False
             trigger_delete_popup = False
             trigger_merge_popup = False
             toggle_info_popup = False
             popup_scroll_change = 0
             merge_nav = 0
             merge_confirm_target = False
-            # The clicks and touches of this turn (pygame, listen_inputs)
             clicks = []
 
             for event in pygame.event.get():
@@ -2149,10 +3260,13 @@ class PlayerSelectionScreen:
                     if event.key == pygame.K_ESCAPE:
                         if screen_state in ("CONFIRM_DELETE", "CONFIRM_MERGE", "INFO_POPUP", "SELECT_MERGE_TARGET"):
                             screen_state = "NORMAL"
+                        elif focused_button is not None:
+                            focused_button = None
                         else:
                             return "QUIT", None
                     elif event.key == pygame.K_DOWN:
                         if screen_state == "NORMAL":
+                            focused_button = None
                             navigation = 1
                         elif screen_state == "INFO_POPUP":
                             popup_scroll_change = int(170 * scale)
@@ -2160,24 +3274,41 @@ class PlayerSelectionScreen:
                             merge_nav = 1
                     elif event.key == pygame.K_UP:
                         if screen_state == "NORMAL":
+                            focused_button = None
                             navigation = -1
                         elif screen_state == "INFO_POPUP":
                             popup_scroll_change = int(-170 * scale)
                         elif screen_state == "SELECT_MERGE_TARGET":
                             merge_nav = -1
-                    elif event.key in (pygame.K_RIGHT, pygame.K_LEFT):
-                        if screen_state == "NORMAL" and total_players > 0:
-                            toggle_info_popup = True
-                            self.popup_scroll_offset = 0
+                    elif event.key == pygame.K_RIGHT:
+                        if screen_state == "NORMAL":
+                            horizontal_nav = 1
                         elif screen_state == "INFO_POPUP":
                             screen_state = "NORMAL"
                         elif screen_state in ("CONFIRM_DELETE", "CONFIRM_MERGE"):
-                            horizontal_nav = 1 if event.key == pygame.K_RIGHT else -1
+                            horizontal_nav = 1
+                    elif event.key == pygame.K_LEFT:
+                        if screen_state == "NORMAL":
+                            horizontal_nav = -1
+                        elif screen_state in ("CONFIRM_DELETE", "CONFIRM_MERGE"):
+                            horizontal_nav = -1
                     elif event.key == pygame.K_RETURN:
                         if screen_state == "INFO_POPUP":
                             screen_state = "NORMAL"
                         elif screen_state == "SELECT_MERGE_TARGET":
                             merge_confirm_target = True
+                        elif screen_state == "NORMAL" and focused_button is not None:
+                            if focused_button == "session":
+                                trigger_session_action = True
+                            elif focused_button == "back":
+                                return "QUIT", None
+                            elif focused_button == "info":
+                                toggle_info_popup = True
+                                self.popup_scroll_offset = 0
+                            elif focused_button == "merge":
+                                trigger_merge_popup = True
+                            elif focused_button == "delete":
+                                trigger_delete_popup = True
                         else:
                             action_pressed = "SELECT"
                     elif event.key == pygame.K_s:
@@ -2196,6 +3327,7 @@ class PlayerSelectionScreen:
                         key_str = str(inp).strip()
                         if key_str in UP_KEYS:
                             if screen_state == "NORMAL":
+                                focused_button = None
                                 navigation = -1
                             elif screen_state == "INFO_POPUP":
                                 popup_scroll_change = int(-170 * scale)
@@ -2203,29 +3335,48 @@ class PlayerSelectionScreen:
                                 merge_nav = -1
                         elif key_str in DOWN_KEYS:
                             if screen_state == "NORMAL":
+                                focused_button = None
                                 navigation = 1
                             elif screen_state == "INFO_POPUP":
                                 popup_scroll_change = int(170 * scale)
                             elif screen_state == "SELECT_MERGE_TARGET":
                                 merge_nav = 1
-                        elif key_str in RIGHT_KEYS + LEFT_KEYS:
-                            if screen_state == "NORMAL" and total_players > 0:
-                                toggle_info_popup = True
-                                self.popup_scroll_offset = 0
+                        elif key_str in RIGHT_KEYS:
+                            if screen_state == "NORMAL":
+                                horizontal_nav = 1
                             elif screen_state == "INFO_POPUP":
                                 screen_state = "NORMAL"
                             elif screen_state in ("CONFIRM_DELETE", "CONFIRM_MERGE"):
                                 horizontal_nav = 1
+                        elif key_str in LEFT_KEYS:
+                            if screen_state == "NORMAL":
+                                horizontal_nav = -1
+                            elif screen_state in ("CONFIRM_DELETE", "CONFIRM_MERGE"):
+                                horizontal_nav = -1
                         elif key_str in ENTER_KEYS:
                             if screen_state == "INFO_POPUP":
                                 screen_state = "NORMAL"
                             elif screen_state == "SELECT_MERGE_TARGET":
                                 merge_confirm_target = True
+                            elif screen_state == "NORMAL" and focused_button is not None:
+                                if focused_button == "session":
+                                    trigger_session_action = True
+                                elif focused_button == "back":
+                                    return "QUIT", None
+                                elif focused_button == "info":
+                                    toggle_info_popup = True
+                                    self.popup_scroll_offset = 0
+                                elif focused_button == "merge":
+                                    trigger_merge_popup = True
+                                elif focused_button == "delete":
+                                    trigger_delete_popup = True
                             else:
                                 action_pressed = "SELECT"
                         elif key_str in ESCAPE_KEYS:
                             if screen_state in ("CONFIRM_DELETE", "CONFIRM_MERGE", "INFO_POPUP", "SELECT_MERGE_TARGET"):
                                 screen_state = "NORMAL"
+                            elif focused_button is not None:
+                                focused_button = None
                             else:
                                 return "QUIT", None
                         elif key_str in DELETE_KEYS:
@@ -2239,22 +3390,30 @@ class PlayerSelectionScreen:
 
             for mouse_pos in clicks:
                 if screen_state == "NORMAL":
-                    # The buttons at the bottom, then the players of the list
                     hit = next((name for name, rect in action_rects.items() if rect.collidepoint(mouse_pos)), None)
                     if hit == 'back':
+                        focused_button = "back"
                         return "QUIT", None
+                    if hit == 'session':
+                        focused_button = "session"
+                        trigger_session_action = True
+                        continue
                     if hit == 'info':
+                        focused_button = "info"
                         toggle_info_popup = True
                         self.popup_scroll_offset = 0
                         continue
                     if hit == 'merge':
+                        focused_button = "merge"
                         trigger_merge_popup = True
                         continue
                     if hit == 'delete':
+                        focused_button = "delete"
                         trigger_delete_popup = True
                         continue
                     for r_rect, r_idx in player_rects:
                         if r_rect.collidepoint(mouse_pos):
+                            focused_button = None
                             if self.selected_index == r_idx:
                                 action_pressed = "SELECT"
                             else:
@@ -2283,6 +3442,17 @@ class PlayerSelectionScreen:
                             merge_online_player_to_base(player_target, target_base_name)
                         screen_state = "NORMAL"
 
+            if trigger_session_action and screen_state == "NORMAL":
+                if session_has_data:
+                    return "EVENING_STATS", None
+                else:
+                    try:
+                        if not pygame.mixer.get_init():
+                            pygame.mixer.init()
+                        pygame.mixer.Sound(os.path.join(os.getcwd(), "sounds", "plouf.ogg")).play()
+                    except Exception as e:
+                        print("[ERREUR SON PLOUF] :", e)
+
             if popup_scroll_change != 0 and screen_state == "INFO_POPUP":
                 self.popup_scroll_offset += popup_scroll_change
                 if self.popup_scroll_offset < 0:
@@ -2310,6 +3480,13 @@ class PlayerSelectionScreen:
                 screen_state = "SELECT_MERGE_TARGET"
 
             if screen_state == "NORMAL":
+                if horizontal_nav != 0 and navigable_buttons:
+                    if focused_button not in navigable_buttons:
+                        focused_button = navigable_buttons[0 if horizontal_nav > 0 else -1]
+                    else:
+                        idx_b = navigable_buttons.index(focused_button)
+                        focused_button = navigable_buttons[(idx_b + horizontal_nav) % len(navigable_buttons)]
+
                 if navigation != 0 and total_players > 0:
                     self.selected_index = (self.selected_index + navigation) % total_players
 
@@ -2368,6 +3545,17 @@ def main(rpi=None, translate=None):
 
             if action == "SELECT" and active_player:
                 current_state = "CATEGORY_SELECT"
+            elif action == "EVENING_STATS":
+                current_state = "EVENING_STATS"
+            else:
+                running = False
+
+        elif current_state == "EVENING_STATS":
+            evening_screen = EveningStatsScreen(screen, rpi=rpi)
+            action = evening_screen.run()
+
+            if action == "BACK":
+                current_state = "PLAYER_SELECT"
             else:
                 running = False
 
@@ -2406,6 +3594,6 @@ def main(rpi=None, translate=None):
 
 if __name__ == "__main__":
     pygame.init()
-    screen = pygame.display.set_mode((1280, 720))
+    screen = pygame.display.set_mode((1024, 480))
     main()
     pygame.quit()
