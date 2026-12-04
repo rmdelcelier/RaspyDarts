@@ -10,8 +10,10 @@ from include import cgame
 #
 LOGO = 'Round_the_clock.png' # Background image - relative to images folder
 HEADERS = ['Hour', 'D1', 'D2', 'D3', '-', '-', '-'] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'max_round': 7, 'Double': False, 'Triple': False, 'Bull': False, 'Numbers': False, 'Jump': False, 'Time': 0} # Dictionnay of options
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 7, 'Double': False, 'Triple': False, 'Bull': False, 'Numbers': False, 'Jump': False, 'Time': 0} # Dictionnay of options
 NB_DARTS = 3
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Score':'DESC', 'Reached Score':'DESC', 'Hits':'DESC'}
 VERSION = '1.00'
 
@@ -111,7 +113,7 @@ class Game(cgame.Game):
             handler['return_code'] = 0
             players[actual_player].columns[player_launch] = ('cross-mark', 'image')
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, check=check, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, check=check, score=score, hit_value=0)
 
         if play_hit:
             handler['show'] = (players[actual_player].darts, hit, True)
@@ -267,16 +269,18 @@ class Game(cgame.Game):
                 best_player = -1
         if deuce:
             self.infos += rf"/!\ There is a score deuce ! Two people have {best_score}\n"
-            higher_hit = -1
+            # The one who went the furthest : the fewest numbers left (actual_hit is a text, '7' or 'B',
+            # not to be compared with a number nor between them)
+            fewest_left = None
             best_player = -1
             for player in players:
                 if player.score == best_score:
-                    if player.actual_hit > higher_hit:
+                    left = len(player.goals)
+                    if fewest_left is None or left < fewest_left:
                         best_player = player.ident
-                        higher_hit = player.actual_hit
-                    elif player.actual_hit == higher_hit:
-                        self.infos += rf"/!\ There is also a hit deuce ! Two people have {higher_hit}\n"
-                        higher_hit = player.actual_hit
+                        fewest_left = left
+                    elif left == fewest_left:
+                        self.infos += rf"/!\ There is also a hit deuce ! Two people have {player.actual_hit}\n"
                         best_player = -1
         return best_player
 
@@ -306,6 +310,28 @@ class Game(cgame.Game):
         players[actual_player].darts_thrown += 1
         # play penality sound
         self.display.play_sound('penality')
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the number to aim at as the big value (the score in a pill), the race
+        along the numbers in their order (the numbers done), ranked as the winner is (score, then numbers)
+        '''
+        lang = self.display.lang
+        order = [str(number) for number in range(1, 21)] if self.order else [str(target) for target in self.target_order]
+        if self.bull:
+            order.append('B')
+        total = len(order)
+        done = [total - len(player.goals) if player.goals else (total if player.ident == self.winner else 0) for player in players]
+        self.modern_race_to(data, done, total, marks=[(order[index], index) for index in range(5, total, 5)],
+                            start_label=order[0], end_label=order[-1])
+        # (ranked as the winner is : the score, then the numbers done)
+        keys = [(player.score, count) for player, count in zip(players, done)]
+        for entry, player, count, key in zip(data['players'], players, done, keys):
+            entry['big'] = entry['small'] = player.actual_hit
+            entry['rank'] = 1 + sum(1 for other in keys if other > key)
+            entry['info'] = [(lang.translate('Score'), player.score)]
+        data['players'][actual_player]['big_note'] = lang.translate('modern-to-aim')
+        data['falling_red'] = False
 
     def refresh_stats(self, players, actual_round):
         '''

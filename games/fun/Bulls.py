@@ -10,7 +10,9 @@ from include import ctrophies
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'max_round': 10, 'winscore': 100, 'negatif_div2' : True}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'winscore': 100, 'negatif_div2' : True}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Bulls.png'
@@ -191,7 +193,7 @@ class Game(cgame.Game):
 
         handler['return_code'] = 0
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
         
         # TROPHEES
         # On vérifie les trophées de volée uniquement à la 3ème fléchette
@@ -259,27 +261,22 @@ class Game(cgame.Game):
         
         self.display.message([self.display.lang.translate('Color-miss')], 1000, None, 'middle', 'big')
 
-    def early_player_button(self, players, actual_player, actual_round, player_launch):
+    def early_player_button(self, players, actual_player, actual_round):
         '''
-        Function launched when the put player button before having launched all his darts
+        Function launched when the put player button before having launched all his darts : next
+        player. The penalty of the darts not thrown (20 each : 60, 40, 20) is given by miss_button,
+        called by the game for each of them right after. (It asked a player_launch the game does not
+        give : it stopped on an error, an error report each time ; its own penalty would have been
+        counted twice, and it gave a handler where the game waits for a number.)
         '''
-        handler = self.init_handler()
-        handler['return_code'] = 1
-        
-        penality = 0
-        if player_launch == 1:
-                penality = 60
-        elif player_launch == 2:
-                penality = 40
-        elif player_launch == 3:
-                penality = 20
+        return 1
 
-        if penality > 0:
-            players[actual_player].score -= penality
-            players[actual_player].round_points -= penality 
-            handler['sound'] = 'penality'
-            
-        return handler
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the Bull to aim at (no LED lit by the game)
+        '''
+        if not end_of_game and not data.get('aim'):
+            data['aim'] = [('B', (255, 200, 0), False)]
 
     def post_round_check(self, players, actual_round, actual_player):
         """

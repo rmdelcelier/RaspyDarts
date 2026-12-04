@@ -10,8 +10,10 @@ from include import cgame
 # Game Variables
 ############
 
-OPTIONS = {'theme': 'default', 'max_round': 20, 'start': '10', 'double': False, 'triple': False, 'jump': False, 'master': False, 'bull': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 20, 'start': '10', 'double': False, 'triple': False, 'jump': False, 'master': False, 'bull': False}
 
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Slider.png'
@@ -400,7 +402,7 @@ class Game(cgame.Game):
                             
         handler['return_code'] = self.next
               
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
 
         players[actual_player].score += score
         players[actual_player].round_points += score
@@ -524,6 +526,30 @@ class Game(cgame.Game):
                 best_player = -1
 
         return best_player
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the number to aim at as the big value (the score in a pill), the race
+        from 0 (out) to 20 (or the Bull), ranked by the score ; the players out darkened
+        '''
+        lang = self.display.lang
+        goal = 21 if self.bull else 20
+        numbers = []
+        for player in players:
+            try:
+                numbers.append(int(player.leds))
+            except (TypeError, ValueError):
+                numbers.append(0)
+        self.modern_race_to(data, numbers, goal, marks=[(mark, mark) for mark in (5, 10, 15)],
+                            end_label='B' if self.bull else '20')
+        for entry, player, number in zip(data['players'], players, numbers):
+            # (B only with the option Bull : without it, a jump went past 20)
+            entry['big'] = entry['small'] = 'B' if self.bull and number >= 21 else max(0, min(number, goal))
+            # (ranked as the winner is : the best score)
+            entry['rank'] = 1 + sum(1 for other in players if other.score > player.score)
+            entry['info'] = [(lang.translate('Score'), player.score)]
+            entry['out'] = not getattr(player, 'alive', True)
+        data['players'][actual_player]['big_note'] = lang.translate('modern-to-aim')
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''

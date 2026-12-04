@@ -12325,6 +12325,19 @@ class Screen(pygame.Surface):
             return None
         return (getattr(module, 'OPTION_CHOICES', None) or {}).get(name)
 
+    def option_hidden(self, game, name, options):
+        '''
+        An option shown only when others have some values (OPTION_WHEN of the game : {option:
+        {other option: value}}, Scram Cricket : the way only for the display Moderne)
+        '''
+        game = str(game).replace(' ', '_')
+        try:
+            module = importlib.import_module(f'games.{cmenus.game_category(game)}.{game}')
+        except Exception:    # pylint: disable=broad-except
+            return False
+        when = (getattr(module, 'OPTION_WHEN', None) or {}).get(name) or {}
+        return any(str(options.get(other)) != str(value) for other, value in when.items())
+
     def option_value_text(self, game, name, value):
         '''
         The value of an option as it is shown (the text of its choice, if it has a list)
@@ -12340,6 +12353,8 @@ class Screen(pygame.Surface):
             return [self.lang.translate('favorite-no-options')]
         lines = []
         for name, value in options.items():
+            if self.option_hidden(game, name, options):
+                continue
             if isinstance(value, bool):
                 value = self.lang.translate('yes' if value else 'no')
             else:
@@ -12511,22 +12526,33 @@ class Screen(pygame.Surface):
         if number_of_players % 2 == 0:
             teaming = True
 
-        nb_elements = 0
-        # The last button at the bottom selected first (Continue)
-        selected = len(footers)
-        for option_name, option_value in game_options.items():
-            if (option_name.endswith('Teaming') or option_name.endswith('optionteamscore')) \
-                    and not teaming:
-                continue
-            if option_name == 'theme' and len(themes) == 0:
-                continue
-            nb_elements += 1
+        def count_options():
+            # (the options shown : some only with others, see option_hidden)
+            count = 0
+            for option_name in game_options:
+                if (option_name.endswith('Teaming') or option_name.endswith('optionteamscore'))                         and not teaming:
+                    continue
+                if option_name == 'theme' and len(themes) == 0:
+                    continue
+                if self.option_hidden(game, option_name, game_options):
+                    continue
+                count += 1
+            return count
 
-        selected += nb_elements
+        nb_elements = count_options()
+        # The last button at the bottom selected first (Continue)
+        selected = len(footers) + nb_elements
 
         refresh = True
         old_selection = None
         while True:
+            # (an option changed can show or hide others : the buttons at the bottom stay selected)
+            shown = count_options()
+            if shown != nb_elements:
+                if selected > nb_elements:
+                    selected += shown - nb_elements
+                nb_elements = shown
+                selected = max(1, min(selected, nb_elements + len(footers)))
             # Display Background
             self.display_background()            
             
@@ -12578,6 +12604,8 @@ class Screen(pygame.Surface):
                 if option_name == 'theme' and len(themes) == 0:
                     continue
 
+                if self.option_hidden(game, option_name, game_options):
+                    continue
                 if isinstance(option_value, bool):
                     option_type = BTN_CHECK    # Boolean
                     value = False
@@ -14282,7 +14310,8 @@ class Screen(pygame.Surface):
         if self.colorset['game-option'] is not None:
             # Display options one by one
             for option, value in self.game_options.items():
-                if option == 'theme':
+                # (the display chosen : it is the one seen)
+                if option in ('theme', 'display'):
                     continue
                 if option == 'Time':
                     continue

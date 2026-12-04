@@ -191,7 +191,8 @@ class Player:
 
     def add_dart(self, actual_round, launch, hit, score=None, check=None, final_check=None, hit_value=None):
         """
-        Add dart to the round
+        Add dart to the round ; its touches counted (increment_hits), unless hit_value=0 : a game
+        which counts them itself (only the segments aimed at...), they were counted twice
         """
         self.darts[launch - 1] = hit
         self.rounds[actual_round - 1][launch - 1] = hit

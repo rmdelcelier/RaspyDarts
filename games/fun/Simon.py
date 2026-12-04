@@ -11,12 +11,16 @@ import random
 ############
 OPTIONS = {
     'theme': 'default', 
-    'nb_segment': 5, 
+    'display': 'classic', 'nb_segment': 5, 
     'max_round': 7, 
     'nb_bonus_darts': 1,
     'color_palette': 'classic', # classic, neon, pastel
     'start_sequence_length': 1  # Taille de la séquence au départ
 }
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES,
+                  'color_palette': [('classic', 'simon-palette-classic'), ('neon', 'simon-palette-neon'),
+                                    ('pastel', 'simon-palette-pastel')]}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 LOGO = 'Simon.png'
 HEADERS = ['Seq 1', 'Seq 2', 'Seq 3', 'Seq 4', 'Seq 5', 'Seq 6', 'Seq 7']
@@ -169,6 +173,8 @@ class Game(cgame.Game):
     def post_dart_check(self, hit, players, actual_round, actual_player, player_launch):
         ret = 0
         handler = self.init_handler()
+        # (the darts thrown in the volley, for the display « Moderne » ; kept by the player : Retour)
+        players[actual_player].modern_launch = (actual_round, player_launch)
         
         pts = int(hit[1:]) if hit[1:] != 'B' else None
         seq_len = self.scores[actual_player] + self.start_seq_len
@@ -293,6 +299,32 @@ class Game(cgame.Game):
         return f'{mult}{chosen_number}'
 
 
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : where he is in the sequence (never the sequence itself : it is to be
+        remembered), his sequences won or lost as checks and crosses ; no darts (as many as the sequence)
+        '''
+        lang = self.display.lang
+        short = lang.translate('modern-round-short')
+        volleys = []
+        for index, column in enumerate(players[actual_player].columns):
+            if len(column) > 1 and column[1] == 'image' and column[0] in ('check-mark', 'cross-mark'):
+                volleys.append((f'{short}{index + 1}', '', column[0] == 'check-mark', False))
+        data['volleys'] = volleys
+        data['hide'].append('darts')
+        if not volleys:
+            data['hide'].append('volleys')
+        if not end_of_game:
+            length = self.scores.get(actual_player, 0) + self.start_seq_len
+            data['boards'] = [{'title': lang.translate('modern-sequence').replace('{n}', str(min(self.sequence_index + 1, length)))
+                               .replace('{max}', str(length)), 'items': [], 'color': (255, 200, 0)}]
+            data['aim'] = []
+            # (the darts left : as many as the sequence, and the bonus ones)
+            done = getattr(players[actual_player], 'modern_launch', None)
+            thrown = done[1] if done and done[0] == actual_round else 0
+            data['players'][actual_player]['info'] = [(lang.translate('modern-darts-left'), max(0, self.nb_darts - thrown))]                 + list(data['players'][actual_player].get('info') or [])
+
     def miss_button(self, players, actual_player, actual_round, player_launch):
+        players[actual_player].modern_launch = (actual_round, player_launch)
         self.display.play_sound('miss')
         players[actual_player].darts_thrown += 1

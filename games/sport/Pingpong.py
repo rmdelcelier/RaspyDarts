@@ -10,7 +10,9 @@ from include import cgame
 # Game Variables
 ############
 VERSION = '1.00'
-OPTIONS = {'theme': 'default', 'win': 6, 'simple50': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'win': 6, 'simple50': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Ping-Pong.png'
@@ -41,6 +43,8 @@ class Game(cgame.Game):
     """
     def __init__(self, display, game, nb_players, options, config, logs, rpi, dmd, video_player):
         super().__init__(display, game, nb_players, options, config, logs, rpi, dmd, video_player)
+        # (its score : the points of the match ; its volleys show their points, given by add_dart)
+        self.modern_volley_by_score = False
         self.game_records = GAME_RECORDS
         self.nb_darts = NB_DARTS
         self.logo = LOGO
@@ -270,7 +274,7 @@ class Game(cgame.Game):
         
         return_code = 0
         
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
 
         #players[actual_player].score += score
         players[actual_player].round_points += score
@@ -361,6 +365,35 @@ class Game(cgame.Game):
         players[actual_player].columns[4] = (self.points, 'int')
         players[actual_player].darts_thrown += 1
         pass
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the race to the points to win, the best volley of the round to beat,
+        the match point (the leader one point from winning, ahead)
+        '''
+        lang = self.display.lang
+        # (two points ahead to win : at 6-6 with 6 to win, the line is 8, not reached by both)
+        scores = sorted((player.score for player in players), reverse=True)
+        win = max(int(self.winscore), scores[1] + 2 if len(scores) > 1 else 0)
+        self.modern_race_to(data, [player.score for player in players], win, marks=[(mark, mark) for mark in range(1, win)])
+        if end_of_game:
+            return
+        boards = []
+        played = []
+        for player in players[:actual_player]:
+            try:
+                played.append(player.scores[actual_round - 1][3])
+            except (AttributeError, IndexError, TypeError):
+                pass
+        if played and max(played) > 0:
+            # (a volley as good scores too : « Au moins N »)
+            boards.append({'title': lang.translate('modern-at-least').replace('{n}', str(max(played))), 'items': [], 'color': (255, 200, 0)})
+        ranked = sorted(players, key=lambda player: player.score, reverse=True)
+        if len(ranked) > 1 and ranked[0].score >= win - 1 and ranked[0].score > ranked[1].score:
+            boards.append({'title': lang.translate('modern-match-ball').replace('{name}', ranked[0].name), 'items': [],
+                           'color': (230, 40, 40)})
+        if boards:
+            data['boards'] = boards
 
     def display_segment(self):
        """

@@ -498,7 +498,7 @@ class Game(cgame.Game):
         return_code = 0
 
                
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
 
         players[actual_player].score += score
         players[actual_player].round_points += score

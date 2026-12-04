@@ -12,7 +12,9 @@ from include import ctrophies
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'simple50': False, 'super_shoot_out': False, 'segment': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'simple50': False, 'super_shoot_out': False, 'segment': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Shoot-Out.png'
@@ -293,7 +295,7 @@ class Game(cgame.Game):
         else:
             score = self.score_map[hit] * 0
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
         
         # TROPHEES
         # On vérifie les trophées de volée uniquement à la 3ème fléchette
@@ -350,6 +352,32 @@ class Game(cgame.Game):
 
     def get_score(self, player):
         return player.score
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : his multiplier beside the score (and the super one), the numbers he
+        still has to hit (lit on the target)
+        '''
+        lang = self.display.lang
+        player = players[actual_player]
+        note = f'x{getattr(player, "multiplicateur", 1)}'
+        if self.super_shoot_out:
+            note += f'  x{getattr(player, "super_multiplicateur", 1)}'
+        data['players'][actual_player]['big_note'] = note
+        # (the multipliers : beside his score, not in a pill ; on the cards of the others)
+        for index, (entry, someone) in enumerate(zip(data['players'], players)):
+            shown = f'x{getattr(someone, "multiplicateur", 1)}'
+            if self.super_shoot_out:
+                shown += f'  x{getattr(someone, "super_multiplicateur", 1)}'
+            entry['info'] = [] if index == actual_player else [('', shown)]
+        if end_of_game:
+            return
+        numbers = {str(target).split('#')[0][1:] for target in getattr(player, 'targets', [])}
+        # (the numbers themselves only when they are few : « 1 2 +18 » said nothing)
+        aim = data.get('aim') or []
+        data['boards'] = [{'title': lang.translate('modern-numbers-left').replace('{n}', str(len(numbers))),
+                           'items': aim if len(aim) <= 3 else [], 'color': (255, 200, 0)}]
+        data['aim'] = []
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         print('miss')

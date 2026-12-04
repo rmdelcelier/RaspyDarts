@@ -10,8 +10,10 @@ from include import cgame
 
 LOGO = 'Killer.png'
 HEADERS = ['Hom', 'Hit', 'Kil', '-', 'D1', 'D2', 'D3']
-OPTIONS = {'theme': 'default', 'max_round': 100, 'vie': 0, 'killer': 5, 'bulls': False, 'max': False, 'random': True, 'suicide': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 100, 'vie': 0, 'killer': 5, 'bulls': False, 'max': False, 'random': True, 'suicide': False}
 NB_DARTS = 3
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Score': 'DESC', 'Points Per Round': 'DESC', 'Points de Hit': 'DESC'}
 VERSION = '1.00'
 
@@ -75,6 +77,8 @@ class Game(cgame.Game):
 
         to_add, value = self.split_key(hit, True)
         to_play = None
+        # (his score before the dart : what it brought him, in his volleys)
+        before = players[actual_player].score
 
         index = 0
         for player in players:
@@ -173,6 +177,10 @@ class Game(cgame.Game):
                 and (player_launch == int(self.nb_darts) or handler['return_code'] == 1):
             self.infos += f"Last round reached ({actual_round}){self.lf}"
             handler['return_code'] = 2
+
+        # The dart kept (his darts and volleys : the display « Moderne » showed them empty), with what
+        # it changed to his score
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=players[actual_player].score - before)
 
         # Refresh stats - in any case, points equals to "score"
         players[actual_player].points = players[actual_player].score
@@ -283,6 +291,9 @@ class Game(cgame.Game):
 
         # First launch - Display Go msg and save backupturn
         if player_launch == 1:
+            players[actual_player].reset_darts()
+            if actual_round == 1:
+                players[actual_player].reset_rounds(self.max_round)
             #backup score each round
             self.save_turn(players)
         #on affiche les cases au 1er tour
@@ -395,7 +406,8 @@ class Game(cgame.Game):
         for player in players:
             player.stats['Score'] = player.score
             player.stats['Points Per Round'] = player.show_ppr()
-            player.stats['Points de HIT'] = player.hit
+            # (the name of its record : « Points de HIT » was never shown nor kept, always 0)
+            player.stats['Points de Hit'] = player.hit
 
     def get_random(self, players, actual_round, actual_player, player_launch):
         '''
@@ -403,8 +415,10 @@ class Game(cgame.Game):
         '''
         if actual_round == 1 and actual_player == 0 and player_launch == 1:
             myrand = []
+            # The numbers drawn for the players (set_random gives them back : player.target ; it
+            # read player.camembert, which does not exist : the other bornes drew their own numbers)
             for player in players:
-                myrand.append(player.camembert)
+                myrand.append(player.target)
         else:
             myrand = None # Means that there is no random
         return myrand
@@ -418,6 +432,45 @@ class Game(cgame.Game):
         players[actual_player].columns[player_launch+3] = ('MISS', 'str')
         self.display.play_sound('miss')
         players[actual_player].darts_thrown += 1
+        players[actual_player].add_dart(actual_round, player_launch, 'MISS', score=0)
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the race to the score of a Killer (KILLER at its end), the number of each
+        on his card, KILLER on those who are, the dead darkened ; the billboard : his number to
+        climb on, then (Killer) the numbers of the others still alive, each in the colour of its player
+        '''
+        lang = self.display.lang
+        for entry, player in zip(data['players'], players):
+            info = [(lang.translate('modern-number'), player.target)]
+            if player.killer:
+                info.append(('', 'KILLER'))
+            entry['info'] = info
+            entry['out'] = not player.alive
+        # (a Killer at the end ; the dead at the start)
+        self.modern_race_to(data, [max(0, player.score) for player in players], self.killer, end_label='KILLER')
+        data['race_end'] = 'KILLER'
+        if end_of_game:
+            return
+        data['aim'] = []
+        current = players[actual_player]
+        if current.killer:
+            items = [(str(player.target), tuple(entry['color'][:3]), False)
+                     for index, (entry, player) in enumerate(zip(data['players'], players))
+                     if index != actual_player and player.alive]
+            if items:
+                # (four at most : « +N », grey, for the others)
+                data['boards'] = [{'title': lang.translate('modern-shoot'), 'items': items, 'color': (230, 40, 40), 'max': 4}]
+            # (option suicide : his own number takes points off him, a face of its own)
+            if self.suicide:
+                data.setdefault('boards', []).append(
+                    {'title': lang.translate('modern-avoid'),
+                     'items': [(str(current.target), tuple(data['players'][actual_player]['color'][:3]), False)],
+                     'color': (150, 150, 160)})
+        else:
+            data['boards'] = [{'title': lang.translate('modern-own-number').replace('{n}', str(self.killer)),
+                               'items': [(str(current.target), tuple(data['players'][actual_player]['color'][:3]), False)],
+                               'color': (255, 200, 0)}]
 
     def set_random(self, players, actual_round, actual_player, player_launch, data):
         '''

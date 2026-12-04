@@ -20,7 +20,9 @@ from include import ctrophies
 # Game Variables
 ############
 VERSION = '1.01'
-OPTIONS = {'theme': 'default', 'max_round': 10, 'first_dart' : False, 'simple50' : False, 'penality': 10, 'colorised': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'first_dart' : False, 'simple50' : False, 'penality': 10, 'colorised': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Batard.png'
@@ -262,7 +264,7 @@ class Game(cgame.Game):
                 if player_launch == 1: #on prend les points de la première fléchette comme référence
                     self.dart = score
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
         
         # TROPHEES
         # On vérifie les trophées de volée uniquement à la 3ème fléchette
@@ -305,6 +307,24 @@ class Game(cgame.Game):
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
 
         return handler
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the score to beat in the volley (a dart under it counts against him),
+        with the segments which do ; nothing at the first dart (the target lit only for the show)
+        '''
+        # (his darts as the display shows them : a dart missed is one, « MISS »)
+        thrown = len([dart for dart in data['players'][actual_player].get('darts') or [] if dart])
+        if thrown == 0:
+            data['aim'] = []
+        if end_of_game or thrown == 0 or thrown >= self.nb_darts or self.dart <= 0:
+            return
+        # (a dart worth as much counts : « Au moins N » ; the segments only when they are few, the
+        # hardest ones came first and hid 20 and the Bull)
+        aim = data.get('aim') or []
+        data['boards'] = [{'title': self.display.lang.translate('modern-at-least').replace('{n}', str(self.dart)),
+                           'items': aim if len(aim) <= 3 else [], 'color': (255, 200, 0)}]
+        data['aim'] = []
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''

@@ -3033,19 +3033,28 @@ msgstr "Scram-Modus"
 ######## SHANGHAI ######
 
 msgid "Description-Shanghai"
-msgstr "Round the Clock-Variante, bei der ein Spieler\n"
-"durch Treffen von Single, Double und Triple\n"
-"auf der aktiven Zahl in einer Runde sofort gewinnt.\n"
+msgstr "Round the Clock-Variante, bei der ein Spieler sofort gewinnt,\n"
+"wenn er in einer Runde Single, Double und Triple trifft.\n"
 "-----\n"
-"Erster Spieler, der Single, Double und Triple auf derselben\n"
-"Zahl mit 3 Darts trifft, gewinnt sofort.\n"
+"Jeder Dart auf der aktiven Zahl bringt seine Punkte und führt\n"
+"zur nächsten Zahl (1, 2, 3... dann das Bull).\n"
 "\n"
-"Zielzahl wechselt jede Runde.\n"
+"Shanghai: Single, Double und Triple auf drei aufeinander-\n"
+"folgenden Zahlen in derselben Runde (zum Beispiel S1 D2 T3):\n"
+"sofortiger Sieg.\n"
 "\n"
 "Optionen:\n"
-"- Master: Single, Double, Triple in exakter Reihenfolge zum Sieg.\n"
-"- Punkte: Wenn Vertrag in letzter Runde unerfüllt,\n"
-"  gewinnt der höchste Score.\n"
+"- Übliche Regel: die übliche Shanghai-Regel. Die aktive Zahl\n"
+"ist die Zahl der Runde (1 in Runde 1, 2 in Runde 2...) und\n"
+"ändert sich während der Aufnahme nicht; nur Darts auf dieser\n"
+"Zahl zählen (Single, Double oder Triple). Shanghai: Single,\n"
+"Double und Triple dieser Zahl in derselben Aufnahme, in\n"
+"beliebiger Reihenfolge.\n"
+"- Master: der Shanghai muss in der Reihenfolge Single, Double,\n"
+"Triple sein (ohne die übliche Regel beendet ein Fehlwurf die\n"
+"Aufnahme).\n"
+"- Punkte: Wenn bis zur letzten Runde niemand einen Shanghai\n"
+"  geschafft hat, gewinnt der höchste Score.\n"
 " "
 
 msgid "Shanghai-Points"
@@ -8044,3 +8053,549 @@ msgstr "{n} Spiele"
 
 msgid "game-backgrounds-default"
 msgstr "Standardhintergrund"
+
+msgid "AllGame-display"
+msgstr "Anzeige"
+
+msgid "modern-aim"
+msgstr "Ziel"
+
+msgid "modern-to-aim"
+msgstr "zu treffen"
+
+msgid "modern-zlip-who"
+msgstr "Wen wirst du zlippen?"
+
+msgid "modern-kinito-who"
+msgstr "Wen halbierst du?"
+
+msgid "modern-at-least"
+msgstr "Mindestens {n}"
+
+msgid "modern-make"
+msgstr "{total} erzielen: noch {rest}"
+
+msgid "modern-ball"
+msgstr "Ball"
+
+msgid "modern-out"
+msgstr "Ausgeschieden"
+
+msgid "modern-sequence"
+msgstr "Folge: {n} / {max}"
+
+msgid "modern-beat"
+msgstr "Zu schlagen: {n}"
+
+msgid "modern-match-ball"
+msgstr "Matchball: {name}"
+
+msgid "modern-shanghai"
+msgstr "Für den Shanghai"
+
+msgid "Simon-color_palette"
+msgstr "Farbpalette"
+
+msgid "Simon-start_sequence_length"
+msgstr "Anfangslänge der Folge"
+
+msgid "simon-palette-classic"
+msgstr "Klassisch"
+
+msgid "simon-palette-neon"
+msgstr "Neon"
+
+msgid "simon-palette-pastel"
+msgstr "Pastell"
+
+msgid "Shanghai-common_rule"
+msgstr "Übliche Regel"
+
+msgid "modern-round-only"
+msgstr "Runde {n}"
+
+msgid "modern-lives"
+msgstr "Leben"
+
+msgid "modern-round-up"
+msgstr "Runde +: Punkte werden addiert"
+
+msgid "modern-round-down"
+msgstr "Runde -: Punkte werden abgezogen"
+
+msgid "modern-operators"
+msgstr "Operatoren"
+
+msgid "modern-sabotage-all"
+msgstr "Die anderen verlieren {n}"
+
+msgid "modern-sabotage-one"
+msgstr "Ein zufälliger Gegner verliert {n}"
+
+msgid "modern-third-dart"
+msgstr "deinen 3. Dart"
+
+msgid "modern-color-green"
+msgstr "Ziele auf die grünen Segmente"
+
+msgid "modern-numbers-left"
+msgstr "Verbleibende Zahlen: {n}"
+
+msgid "modern-found"
+msgstr "Gefundene Schätze"
+
+msgid "modern-shield"
+msgstr "Schild"
+
+msgid "modern-stage"
+msgstr "Etappe {n} / {max}: {target}"
+
+msgid "modern-any-double"
+msgstr "ein Double"
+
+msgid "modern-any-triple"
+msgstr "ein Triple"
+
+msgid "modern-bull"
+msgstr "das Bull"
+
+msgid "modern-contract"
+msgstr "Vertrag {n} / {max}: {text}"
+
+msgid "modern-kapital-K"
+msgstr "so viele Punkte wie möglich"
+
+msgid "modern-kapital-Trpl"
+msgstr "mindestens ein Triple"
+
+msgid "modern-kapital-Dble"
+msgstr "mindestens ein Double"
+
+msgid "modern-kapital-Kolr"
+msgstr "3 verschiedene Farben"
+
+msgid "modern-kapital-57"
+msgstr "genau 57 Punkte"
+
+msgid "modern-kapital-Suite"
+msgstr "3 aufeinanderfolgende Zahlen"
+
+msgid "modern-kapital-Kkot"
+msgstr "3 benachbarte Zahlen"
+
+msgid "modern-kapital-number"
+msgstr "mindestens eine {n}"
+
+msgid "modern-kapital-B"
+msgstr "mindestens ein Bull"
+
+msgid "modern-to-validate"
+msgstr "Zu bestätigen"
+
+msgid "modern-next-target"
+msgstr "Für den Nächsten"
+
+msgid "modern-number"
+msgstr "Nr."
+
+msgid "modern-shoot"
+msgstr "Abzuschießen"
+
+msgid "modern-own-number"
+msgstr "Deine Zahl, bis {n}"
+
+msgid "AllGame-sens"
+msgstr "Ausrichtung"
+
+msgid "modern-sens-vertical"
+msgstr "Vertikal"
+
+msgid "modern-sens-horizontal"
+msgstr "Horizontal"
+
+msgid "modern-ranking"
+msgstr "Rangliste"
+
+msgid "modern-sheet-total"
+msgstr "Gesamt"
+
+msgid "modern-points"
+msgstr "Punkte"
+
+msgid "modern-score"
+msgstr "Punkte"
+
+msgid "modern-mpr"
+msgstr "MPR"
+
+msgid "modern-hall"
+msgstr "Rekorde dieses Automaten"
+
+msgid "modern-hall-holes"
+msgstr "Rekorde dieses Automaten ({n} Löcher)"
+
+msgid "modern-hall-record"
+msgstr "Rekord des Automaten"
+
+msgid "modern-hall-yours"
+msgstr "Dein Rekord ({record})"
+
+msgid "modern-hall-games"
+msgstr "Deine Spiele"
+
+msgid "modern-hall-none"
+msgstr "Noch kein Spiel gespeichert"
+
+msgid "modern-cricket-give"
+msgstr "Gibt auf"
+
+msgid "modern-cricket-score-on"
+msgstr "Punktet auf"
+
+msgid "modern-cricket-to-close"
+msgstr "Zu schließen"
+
+msgid "modern-cricket-turn"
+msgstr "diese Runde"
+
+msgid "modern-cricket-turn-given"
+msgstr "diese Runde verteilt"
+
+msgid "modern-cricket-turn-marks"
+msgstr "Treffer diese Runde"
+
+msgid "modern-cricket-closed"
+msgstr "zu"
+
+msgid "modern-cricket-left"
+msgstr "noch {n}"
+
+msgid "modern-cricket-card"
+msgstr "Deine Karte"
+
+msgid "modern-cricket-marks"
+msgstr "Treffer"
+
+msgid "modern-scram-scores"
+msgstr "PUNKTET"
+
+msgid "modern-scram-gives"
+msgstr "GIBT"
+
+msgid "modern-scram-blocks"
+msgstr "BLOCKT"
+
+msgid "modern-scram-scores-what"
+msgstr "Punkte auf den noch offenen Zahlen"
+
+msgid "modern-scram-gives-what"
+msgstr "Punkte an die andere Seite auf den noch offenen Zahlen"
+
+msgid "modern-scram-blocks-what"
+msgstr "schließt die Zahlen"
+
+msgid "modern-scram-open-scores"
+msgstr "offen: jeder Treffer punktet"
+
+msgid "modern-scram-open-gives"
+msgstr "offen: jeder Treffer gibt Punkte"
+
+msgid "modern-scram-closed-by"
+msgstr "von der anderen Seite geschlossen"
+
+msgid "modern-scram-open-short"
+msgstr "offen"
+
+msgid "modern-scram-closed-short"
+msgstr "zu"
+
+msgid "modern-golf-shot"
+msgstr "Aktueller Schlag"
+
+msgid "modern-golf-last-counts"
+msgstr "der letzte zählt"
+
+msgid "modern-golf-out"
+msgstr "Hinweg"
+
+msgid "modern-golf-in"
+msgstr "Rückweg"
+
+msgid "modern-golf-to-par"
+msgstr "± Par"
+
+msgid "modern-golf-card"
+msgstr "Scorekarte"
+
+msgid "modern-golf-hole-row"
+msgstr "Loch"
+
+msgid "modern-golf-par-row"
+msgstr "Par"
+
+msgid "modern-golf-strokes"
+msgstr "Schläge"
+
+msgid "modern-golf-card-total"
+msgstr "Karte"
+
+msgid "modern-golf-hole"
+msgstr "Loch {n}"
+
+msgid "modern-golf-par"
+msgstr "Par {n}"
+
+msgid "modern-golf-round"
+msgstr "Loch {n} / {max}"
+
+msgid "modern-golf-elsewhere"
+msgstr "Woanders"
+
+msgid "modern-golf-condor"
+msgstr "Condor"
+
+msgid "modern-golf-albatros"
+msgstr "Albatros"
+
+msgid "modern-golf-eagle"
+msgstr "Eagle"
+
+msgid "modern-golf-birdie"
+msgstr "Birdie"
+
+msgid "modern-golf-bogey"
+msgstr "Bogey"
+
+msgid "modern-golf-double_bogey"
+msgstr "Doppel-Bogey"
+
+msgid "modern-bowling-lane"
+msgstr "Bahn"
+
+msgid "modern-bowling-free"
+msgstr "Freie Bahnen"
+
+msgid "modern-bowling-sheet"
+msgstr "Spielbogen"
+
+msgid "modern-bowling-first-frames"
+msgstr "1 bis {n}"
+
+msgid "modern-bowling-strike"
+msgstr "Strike"
+
+msgid "modern-bowling-spare"
+msgstr "Spare"
+
+msgid "modern-bowling-choose"
+msgstr "Wähle eine Bahn"
+
+msgid "modern-bowling-choose-short"
+msgstr "Bahn wählen"
+
+msgid "modern-bowling-first"
+msgstr "Erste Kugel"
+
+msgid "modern-bowling-spare-left"
+msgstr "Spare: noch {n}"
+
+msgid "modern-bowling-bonus"
+msgstr "Bonuskugel"
+
+msgid "modern-bowling-pins"
+msgstr "Pins: {n}"
+
+msgid "modern-bowling-round"
+msgstr "Frame {n} / {max}"
+
+msgid "modern-baseball-home"
+msgstr "Home"
+
+msgid "modern-baseball-home-short"
+msgstr "Home"
+
+msgid "modern-baseball-aim"
+msgstr "Ziele auf"
+
+msgid "modern-baseball-rule-1"
+msgstr "S = 1 Base   D = 2   T = 3"
+
+msgid "modern-baseball-rule-2"
+msgstr "Bull = Home Run   Doppel-Bull = Super-Home-Run"
+
+msgid "modern-baseball-rule-3"
+msgstr "Home eines anderen = seine Läufer sind weg"
+
+msgid "modern-baseball-rule-7"
+msgstr "7. Inning: Segment verfehlt = Punkte halbiert"
+
+msgid "modern-baseball-empty"
+msgstr "Basen leer"
+
+msgid "modern-baseball-runner"
+msgstr "1 Läufer"
+
+msgid "modern-baseball-runners"
+msgstr "{n} Läufer"
+
+msgid "modern-baseball-batting"
+msgstr "{name} am Schlag"
+
+msgid "modern-baseball-round"
+msgstr "Inning {n} / {max}"
+
+msgid "modern-snooker-bull"
+msgstr "Bull: Break"
+
+msgid "modern-snooker-playing"
+msgstr "spielt"
+
+msgid "modern-snooker-break"
+msgstr "Break"
+
+msgid "modern-snooker-play-color"
+msgstr "Zu spielen: {color} ({n})"
+
+msgid "modern-snooker-play-any-color"
+msgstr "Zu spielen: eine Farbe"
+
+msgid "modern-snooker-play-red"
+msgstr "Zu spielen: eine Rote"
+
+msgid "modern-snooker-yellow"
+msgstr "Gelbe"
+
+msgid "modern-snooker-green"
+msgstr "Grüne"
+
+msgid "modern-snooker-brown"
+msgstr "Braune"
+
+msgid "modern-snooker-blue"
+msgstr "Blaue"
+
+msgid "modern-snooker-pink"
+msgstr "Rosa"
+
+msgid "modern-snooker-black"
+msgstr "Schwarze"
+
+msgid "modern-snooker-best-break"
+msgstr "Bester Break des Spiels: {n} ({name})"
+
+msgid "modern-snooker-clear"
+msgstr "Versenke alle Kugeln in {n} Runden"
+
+msgid "modern-snooker-reds-left"
+msgstr "{n} Rote auf dem Tisch"
+
+msgid "modern-snooker-foul"
+msgstr "Foul: +4 für jeden Gegner, die Kugel kommt zurück"
+
+msgid "modern-snooker-foul-solo"
+msgstr "Foul: die Kugel kommt zurück auf den Tisch"
+
+msgid "modern-snooker-potted"
+msgstr "Versenkte Kugeln"
+
+msgid "modern-snooker-own-best"
+msgstr "Bester Break"
+
+msgid "modern-snooker-rounds-left"
+msgstr "Verbleibende Runden"
+
+msgid "modern-tennis-set"
+msgstr "Satz {n}"
+
+msgid "modern-tennis-game"
+msgstr "Spiel"
+
+msgid "modern-tennis-net"
+msgstr "Netz"
+
+msgid "modern-tennis-out"
+msgstr "Aus"
+
+msgid "modern-tennis-serving"
+msgstr "hat Aufschlag"
+
+msgid "modern-tennis-send-back"
+msgstr "Spiele zurück auf"
+
+msgid "modern-tennis-serve"
+msgstr "Schlage in deiner Hälfte auf"
+
+msgid "modern-tennis-advantage"
+msgstr "VT"
+
+msgid "modern-tennis-tiebreak"
+msgstr "Tiebreak"
+
+msgid "modern-tennis-game-point"
+msgstr "Spielball"
+
+msgid "modern-aim-all-singles"
+msgstr "alle Einfachen"
+
+msgid "modern-aim-all-doubles"
+msgstr "alle Doppel"
+
+msgid "modern-aim-all-triples"
+msgstr "alle Triple"
+
+msgid "modern-aim-all-dt"
+msgstr "Doppel oder Triple"
+
+msgid "modern-aim-all-sd"
+msgstr "Einfach oder Doppel"
+
+msgid "modern-aim-all-st"
+msgstr "Einfach oder Triple"
+
+msgid "modern-aim-all"
+msgstr "die ganze Scheibe"
+
+msgid "modern-dragon-head"
+msgstr "Der Kopf (×10)"
+
+msgid "modern-dragon-body"
+msgstr "Der Körper (×5 ×3 ×2 ×1)"
+
+msgid "modern-contract-round"
+msgstr "Vertrag {n} / {max}"
+
+msgid "modern-practice-hits"
+msgstr "Treffer"
+
+msgid "modern-col-Min"
+msgstr "Minimum"
+
+msgid "modern-col-Total"
+msgstr "Summe"
+
+msgid "modern-col-K'to"
+msgstr "Kinito"
+
+msgid "modern-col-HIT"
+msgstr "Zahl"
+
+msgid "modern-col-MAX"
+msgstr "Max. möglich"
+
+msgid "modern-col-+/-"
+msgstr "Runde"
+
+msgid "modern-col-Target"
+msgstr "Ziel"
+
+msgid "modern-multix"
+msgstr "Dieser Pfeil zählt ×{n}"
+
+msgid "modern-turn-lost"
+msgstr "Runde verloren"
+
+msgid "modern-darts-left"
+msgstr "Übrige Pfeile"
+
+msgid "modern-avoid"
+msgstr "Vermeiden"

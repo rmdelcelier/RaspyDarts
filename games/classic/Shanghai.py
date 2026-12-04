@@ -12,8 +12,11 @@ import random
 #
 LOGO = 'Shanghai.png'
 HEADERS = ['HIT', 'MAX', '-', 'D1', 'D2', 'D3', '-']
-OPTIONS = {'theme': 'default', 'max_round': 7, 'maitre': False, 'Points': True,'colorised': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 7, 'maitre': False, 'Points': True,'colorised': False,
+           'common_rule': False}
 NB_DARTS = 3
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Score': 'DESC', 'Reached Score': 'DESC', 'Hits': 'DESC'}
 VERSION = '1.00'
 
@@ -54,6 +57,9 @@ class Game(cgame.Game):
         self.master = options['maitre']
         self.points = options['Points']
         self.game_is_ok_for_color = options['colorised']
+        # The usual rule of the Shanghai : the number of the round (the same all the volley), its single,
+        # double and triple all count ; Shanghai : the three of them in the volley, in any order
+        self.common_rule = bool(options.get('common_rule', False))
 
         self.m_list = []
 
@@ -87,14 +93,23 @@ class Game(cgame.Game):
             if d is None or not isinstance(d, str) or len(d) < 2:
                 return False
 
+        # The numbers as numbers (as texts, '9' came after '10' : S9 D10 T11 was no Shangai) ; the bull last
+        try:
+            numbers = [25 if dart[1:] == 'B' else int(dart[1:]) for dart in darts[:3]]
+        except ValueError:
+            return False
+        multiples = [dart[0] for dart in darts[:3]]
+        if self.common_rule:
+            # (the single, the double and the triple of the same number : the number of the round)
+            if numbers[0] != numbers[1] or numbers[1] != numbers[2]:
+                return False
+            return multiples == ['S', 'D', 'T'] if self.master else sorted(multiples) == ['D', 'S', 'T']
         if self.master:
             return [darts[0][0], darts[1][0], darts[2][0]] == ['S', 'D', 'T'] \
-                and darts[0][1:] < darts[1][1:] \
-                and darts[1][1:] < darts[2][1:]
+                and numbers[0] < numbers[1] < numbers[2]
         else:
             return sorted([darts[0][0], darts[1][0], darts[2][0]]) == ['D', 'S', 'T'] \
-                and darts[0][1:] < darts[1][1:] \
-                and darts[1][1:] < darts[2][1:]
+                and numbers[0] < numbers[1] < numbers[2]
 
     def post_dart_check(self, hit, players, actual_round, actual_player, player_launch):
         '''
@@ -116,10 +131,12 @@ class Game(cgame.Game):
             self.infos += f"    hit a {hit}{self.lf}"
             self.infos += f"    your score is now {players[actual_player].score}"
             self.infos += f"    you have now to hit {players[actual_player].actual_hit}{self.lf}"
-            # Now update hit for next dart
-            players[actual_player].actual_hit += 1
+            # Now update hit for next dart (the common rule : the number of the round, all the volley)
+            # (the Bull : the last one, it stays ; 'B' + 1 stopped the game)
+            if not self.common_rule and players[actual_player].actual_hit != 'B':
+                players[actual_player].actual_hit += 1
 
-        elif self.master:
+        elif self.master and not self.common_rule:
             # Missed and ( master or not points )
             # => next player
             handler['return_code'] = 1
@@ -128,7 +145,7 @@ class Game(cgame.Game):
         players[actual_player].columns[player_launch+2] = (hit, 'txt')
         
         
-        players[actual_player].add_dart(actual_round, player_launch, hit, check=check, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, check=check, score=score, hit_value=0)
 
         ### TROPHEES
         ctrophies.process_single_dart(players[actual_player], hit)
@@ -319,6 +336,10 @@ class Game(cgame.Game):
         '''
         self.infos = ''
 
+        # The common rule : the number of the round (the Bull after the 20)
+        if self.common_rule:
+            players[actual_player].actual_hit = actual_round if actual_round <= 20 else 'B'
+
         if player_launch == 1:
             players[actual_player].reset_darts()
             
@@ -329,22 +350,22 @@ class Game(cgame.Game):
                 players[actual_player].columns[0] = (players[actual_player].actual_hit, 'str')
             else:
                 players[actual_player].columns[0] = (players[actual_player].actual_hit, 'int')
-            players[actual_player].reset_rounds(self.max_round)
+            # (his rounds made once : made again at each volley, those already played were lost)
+            if actual_round == 1:
+                players[actual_player].reset_rounds(self.max_round)
             self.save_turn(players)
 
-            if self.master:
+            if self.master and not self.common_rule:
                 self.m_list = ['S']
             else:
                 self.m_list = ['S', 'D', 'T']
-        elif player_launch == 2 and self.master:
+        elif player_launch == 2 and self.master and not self.common_rule:
             self.m_list = ['D']
-        elif player_launch == 3 and self.master:
+        elif player_launch == 3 and self.master and not self.common_rule:
             self.m_list = ['T']
-        else:
-            try:
-                self.m_list.remove(players[actual_player].darts[-1][0])
-            except: # pylint: disable=bare-except
-                self.logs.debug("already hit")
+        # (no triple on the Bull)
+        if players[actual_player].actual_hit == 'B':
+            self.m_list = [mult for mult in self.m_list if mult != 'T'] or ['S', 'D']
 
         # Compte S18, D18
         self.targets_list = [f'{mult}{players[actual_player].actual_hit}' for mult in self.m_list]
@@ -362,7 +383,8 @@ class Game(cgame.Game):
     
     def refresh_game_screen(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
         
-        result = self.display.refresh_game_screen(players, actual_round, max_round, rem_darts, \
+        # (through the common one : the display « Moderne » if chosen)
+        result = super().refresh_game_screen(players, actual_round, max_round, rem_darts, \
                           nb_darts, logo, headers, actual_player, TxtOnLogo, Wait, OnScreenButtons, \
                           showScores, end_of_game, endOfSet, Set, MaxSet)
         self.display.update_screen()
@@ -378,6 +400,9 @@ class Game(cgame.Game):
         # Bull special case
         if actual_hit == 'B':
             actual_hit = 21
+        if self.common_rule:
+            # (the number does not change in the volley)
+            return max_score + darts_left * (50 if actual_hit == 21 else actual_hit * 3)
         for i in range(0, darts_left):
             if actual_hit  == 21:
                 max_score += 50
@@ -421,6 +446,39 @@ class Game(cgame.Game):
                     
         # play penality sound
         self.display.play_sound('penality')
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the race along the numbers (1 to 20, then the Bull) ; while a Shanghai
+        is still possible in the volley (every dart in), its segments left on the billboard
+        '''
+        numbers = [21 if player.actual_hit == 'B' else player.actual_hit for player in players]
+        self.modern_race_to(data, [number - 1 for number in numbers], 21,
+                            marks=[(number, number - 1) for number in (5, 10, 15, 20)], start_label='1', end_label='B')
+        if end_of_game:
+            return
+        player = players[actual_player]
+        # (his darts as the display shows them : a dart missed is one, « MISS »)
+        thrown = [dart for dart in data['players'][actual_player].get('darts') or [] if dart]
+        try:
+            checks = player.checks[actual_round - 1][:len(thrown)]
+        except (AttributeError, IndexError, TypeError):
+            checks = [False]
+        # (what the next dart may be for a Shanghai, on the number to aim at : a multiple not played
+        # yet in the volley, every dart in ; Master : the next one of S, D, T ; none on the Bull)
+        used = [dart[0] for dart in thrown]
+        if self.master:
+            order = ['S', 'D', 'T']
+            left = [f'{order[len(used)]}{player.actual_hit}'] if used == order[:len(used)] and len(used) < 3 else []
+        else:
+            left = [f'{mult}{player.actual_hit}' for mult in ('S', 'D', 'T') if mult not in used]
+            if len(left) != 3 - len(thrown):
+                left = []
+        if all(check is True for check in checks) and len(set(used)) == len(used) and left \
+                and player.actual_hit != 'B':
+            data['boards'] = [{'title': self.display.lang.translate('modern-shanghai'),
+                               'items': [(target, (255, 200, 0), False) for target in left], 'color': (255, 200, 0)}]
+            data['aim'] = []
 
     def refresh_stats(self, players, actual_round):
         '''

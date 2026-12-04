@@ -107,7 +107,7 @@ class Game(cgame.Game):
 
             handler['sound'] = 'plouf'
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, check=check, final_check=final_check)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, check=check, final_check=final_check, hit_value=0)
 
         if players[actual_player].score <= 0:
             players[actual_player].score = 0
@@ -304,7 +304,7 @@ class Game(cgame.Game):
         else:
             score = 0
 
-        players[actual_player].add_dart(actual_round, player_launch, 'MISSDART', score=score, check=False, final_check=final_check)
+        players[actual_player].add_dart(actual_round, player_launch, 'MISSDART', score=score, check=False, final_check=final_check, hit_value=0)
 
     def early_player_button(self, players, actual_player, actual_round):
         '''

@@ -12,7 +12,9 @@ from include import ctrophies
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'max_round': 10, 'penality': 50}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'penality': 50}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'ASC', 'Points Per Dart': 'ASC'}
 NB_DARTS = 3
 LOGO = 'Low_Score.png'
@@ -44,6 +46,8 @@ class Game(cgame.Game):
     # Like player_launch but not visible inside method early_player_button
     def __init__(self ,display, game, nb_players, options, config, logs, rpi, dmd, video_player):
         super().__init__(display, game, nb_players, options, config, logs, rpi, dmd, video_player)
+        # The lowest score is the best (the ranks of the display « Moderne »)
+        self.modern_low = True
 
         ##############
         # VAR
@@ -198,7 +202,7 @@ class Game(cgame.Game):
         players[actual_player].points += score
         players[actual_player].columns[player_launch - 1] = (score, 'int')
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
         
         # TROPHEES
         # On vérifie les trophées de volée uniquement à la 3ème fléchette
@@ -274,35 +278,19 @@ class Game(cgame.Game):
         # Jump to next player by default
         return_code = 1
 
-        # darts_thrown for missing target
-        players[actual_player].darts_thrown += (self.nb_darts - players[actual_player].darts_thrown)
-
-        # Check missing darts
-        penality = (self.nb_darts - players[actual_player].darts_thrown) * self.penality
-
-        if penality > 0:
-            # add penality points
-            players[actual_player].score += penality
-            players[actual_player].round_points += penality # Keep total for this round
-            players[actual_player].points += penality #for ppd,ppr
-
-            # Refresh stats
-            players[actual_player].columns[5] = (players[actual_player].show_ppd(),'int')
-            players[actual_player].columns[6] = (players[actual_player].show_ppr(),'int')
-            self.refresh_stats(players,actual_round)
-
-            # play penality sound
-            self.display.playSound('penality')
-
-            # anim leds for the penality
-            #Event.Publish('penalty')
+        # The darts not thrown : counted and penalised by miss_button, called by the game for each of
+        # them right after (its penalty here was always 0, darts_thrown being set to nb_darts just
+        # before ; the winner of the last round was chosen without the penalty of these darts)
+        missing = self.nb_darts - sum(1 for dart in players[actual_player].darts if dart is not None)
 
         if actual_round >= self.max_round and actual_player == self.nb_players - 1:
             bestscoreid = -1
             bestscore = 10000
             for player in players:
-                if player.score < bestscore:
-                    bestscore = player.score
+                # (with the penalty of the darts he did not throw, added just after)
+                score = player.score + (missing * self.penality if player.ident == players[actual_player].ident else 0)
+                if score < bestscore:
+                    bestscore = score
                     bestscoreid = player.ident
             self.winner = bestscoreid
             return_code = 3

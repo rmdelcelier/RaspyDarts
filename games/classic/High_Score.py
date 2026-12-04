@@ -13,7 +13,9 @@ import os
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'max_round': 10, 'simple50': False, 'suddendeath': False, 'lives': 2, 'multix123': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'simple50': False, 'suddendeath': False, 'lives': 2, 'multix123': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'High_Score.png'
@@ -318,7 +320,7 @@ class Game(cgame.Game):
         else:
             score = self.score_map[hit]
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
         
         # TROPHEES
         # On vérifie les trophées de volée uniquement à la 3ème fléchette
@@ -429,6 +431,33 @@ class Game(cgame.Game):
 
     def get_score(self, player):
         return player.score
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : × 1, × 2, × 3 : what the next dart counts ; in sudden death, the lives
+        of each (the gauge : his), the players out darkened (the game ends at its last round too :
+        « Tour N / max » kept)
+        '''
+        lang = self.display.lang
+        if self.multix123 and not end_of_game:
+            thrown = len([dart for dart in data['players'][actual_player].get('darts') or [] if dart])
+            if thrown < 3:
+                data['boards'] = [{'title': lang.translate('modern-multix').replace('{n}', str(thrown + 1)), 'items': [],
+                                   'color': (255, 200, 0)}]
+                data['aim'] = []
+        if not self.sudden_death:
+            return
+        most = max(1, int(self.options.get('lives', 2)))
+        for entry, player in zip(data['players'], players):
+            entry['info'] = [(lang.translate('modern-lives'), getattr(player, 'lives', most))]
+            entry['out'] = not getattr(player, 'alive', True)
+        lives = getattr(players[actual_player], 'lives', most)
+        data.update({'gauge': max(0.0, min(1.0, lives / most)), 'gauge_start': '0', 'gauge_end': str(most)})
+        data['hide'] = [part for part in data['hide'] if part != 'gauge']
+
+    def modern_hidden_options(self):
+        ''' The lives : only with the sudden death (alone, a player has none : forced off) '''
+        return super().modern_hidden_options() + (() if self.sudden_death else ('lives', 'suddendeath'))
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         print('miss')

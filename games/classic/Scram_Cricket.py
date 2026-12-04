@@ -9,10 +9,14 @@ from include import cgame
 
 LOGO = 'Cricket.png' # Background image - relative to images folder
 HEADERS = ['20', '19', '18', '17', '16', '15', 'B']
-OPTIONS = {'theme': 'default', 'optioncrazy' : False, 'cutthroat': False, 'drinkscore': 200, 'teaming': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'sens': 'vertical', 'optioncrazy' : False, 'cutthroat': False, 'drinkscore': 200, 'teaming': False}
 NB_DARTS = 3 # How many darts the player is allowed to throw
 SWITCH_TURNS = False #used to determine if players switched their turns
 SWITCHED = False #used to say the switch happened
+# The display : Classique or Moderne (include/cmoderngames.py) ; its way (the numbers in rows or in
+# columns) : only for the display Moderne
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES, 'sens': cgame.SENS_CHOICES}
+OPTION_WHEN = {'sens': {'display': 'modern'}}
 GAME_RECORDS = {'MPR':'DESC','Score':'DESC'}
 VERSION = '1.00'
 
@@ -70,12 +74,16 @@ class Game(cgame.Game):
 
         self.infos = ''
         self.winner = None
+        # Its own screen in the display « Moderne » (include/cmoderngames.py, layout_scram) : the
+        # points of the side which scores on each number ({column: points})
+        self.modern_own = True
+        self.modern_points = {}
 
     def post_dart_check(self, hit, players, actual_round, actual_player, player_launch):
         '''
         Post dart method
         '''
-        players[actual_player].add_dart(actual_round, player_launch, hit)
+        players[actual_player].add_dart(actual_round, player_launch, hit, hit_value=0)
 
         #Init
         play_closed = False # Should we play the closed sound ?
@@ -110,6 +118,7 @@ class Game(cgame.Game):
 
             #If there is a surplus
             if overtouched > 0:
+                before = [player.score for player in players]
                 for player in players:
                     # Check if this players has closed
                     nb_touch = player.get_col_value(col_touched)
@@ -170,6 +179,10 @@ class Game(cgame.Game):
                     if not player.pay_drink and player.score >= self.drink_score and self.cutthroat:
                         player.pay_drink = True
                         handler['sound'] = 'diegoaimaboir'
+                # (the points of this number : those of the side which scored them, or which received them)
+                given = max([player.score - score for player, score in zip(players, before)] + [0])
+                if given:
+                    self.modern_points[col_touched] = self.modern_points.get(col_touched, 0) + given
 
             # Sound handling to avoid multiple sounds playing at a time
             # # Play sound only once, even if multiple to_add, and only
@@ -244,6 +257,8 @@ class Game(cgame.Game):
 
         self.switch_turns = False
         self.switched = True
+        # (the other side scores now : its points start from nothing)
+        self.modern_points = {}
 
     def switch_turn(self, players):
         '''
@@ -439,6 +454,78 @@ class Game(cgame.Game):
                     for mult in ('S', 'D', 'T') if f'{mult}{key}' != 'TB'))
 
         return return_code
+
+    # ------------------------------------------------------------------ display « Moderne »
+    def modern_hidden_options(self):
+        # (the way : shown in the bar only through the screen itself ; the drink score : only with cut throat)
+        return ('sens',) + (() if self.cutthroat else ('drinkscore',))
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_scram, vertical or horizontal) : the side which scores (its points on
+        each number), the side which blocks (its marks, the numbers it closed), the role of the player
+        who plays and what he has to aim at
+        '''
+        lang = self.display.lang
+        count = len(players)
+        sides = [[0, 2], [1, 3]] if self.teaming and count == 4 else [[0], [1]]
+        scorer = 1 if self.switched else 0
+        blockers = sides[1 - scorer]
+        columns = [str(label) for label in self.headers]
+
+        def marks_of(someone):
+            values = []
+            for index in range(len(columns)):
+                try:
+                    values.append(max(0, min(3, int(someone.get_col_value(index)))))
+                except (TypeError, ValueError, IndexError):
+                    values.append(0)
+            return values
+        block = [marks_of(players[index]) for index in blockers]
+        closed = [index for index in range(len(columns)) if all(marks[index] >= 3 for marks in block)]
+        scores = actual_player in sides[scorer]
+        if scores:
+            title = lang.translate('modern-cricket-give' if self.cutthroat else 'modern-cricket-score-on')
+            shown = [index for index in range(len(columns)) if index not in closed]
+        else:
+            title = lang.translate('modern-cricket-to-close')
+            mine = marks_of(players[actual_player])
+            shown = [index for index in range(len(columns)) if mine[index] < 3]
+        # What his volley brought : the points (cut throat : given to the other side), or his marks
+        key = (actual_round, actual_player)
+        if getattr(self, 'modern_scram_key', None) != key:
+            self.modern_scram_key = key
+            self.modern_scram_start = {'marks': sum(marks_of(players[actual_player])),
+                                       'scores': [someone.score for someone in players]}
+        start = self.modern_scram_start
+        if scores:
+            gained = max([someone.score - before for someone, before in zip(players, start['scores'])] + [0])
+            turn = (lang.translate('modern-cricket-turn-given' if self.cutthroat else 'modern-cricket-turn'),
+                    f'+{int(gained)}' if gained else '0')
+        else:
+            marked = sum(marks_of(players[actual_player])) - start['marks']
+            turn = (lang.translate('modern-cricket-turn-marks'), f'+{marked}' if marked else '0')
+        role = 'gives' if self.cutthroat else 'scores'
+        data.update({'layout': 'scram',
+                     'scram': {'columns': columns, 'sens': self.modern_sens(), 'sides': [sides[scorer], blockers],
+                               'scores': [int(players[sides[scorer][0]].score), int(players[blockers[0]].score)],
+                               'switched': self.switched,
+                               'points': [str(int(self.modern_points.get(index, 0))) for index in range(len(columns))],
+                               'block': block, 'closed': closed, 'count': f'{len(closed)} / {len(columns)}',
+                               'role': 0 if scores else 1,
+                               'roles': [lang.translate(f'modern-scram-{role}'), lang.translate('modern-scram-blocks')],
+                               'whats': [lang.translate(f'modern-scram-{role}-what'), lang.translate('modern-scram-blocks-what')],
+                               'open': lang.translate(f'modern-scram-open-{role}'), 'closed_by': lang.translate('modern-scram-closed-by'),
+                               'open_short': lang.translate('modern-scram-open-short'),
+                               'closed_short': lang.translate('modern-scram-closed-short'),
+                               'left': [lang.translate('modern-cricket-left').replace('{n}', str(sum(3 - marks[index] for marks in block)))
+                                        for index in range(len(columns))],
+                               'sign': title, 'sign_items': [columns[index] for index in shown][:7], 'turn': turn}})
+        if self.cutthroat:
+            # (the lowest score wins)
+            low = [someone.score for someone in players]
+            for entry, someone in zip(data['players'], players):
+                entry['rank'] = 1 + sum(1 for score in low if score < someone.score)
 
     def early_player_button(self, players, actual_player, actual_round):
         '''

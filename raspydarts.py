@@ -2673,6 +2673,9 @@ try:
                         try:
                             players[actual_player].count_dart()
                             missed_dart = game.miss_button(players, actual_player, actual_round, player_launch)
+                            # (shown in its place by the display « Moderne » : most games do not record it)
+                            if hasattr(game, 'modern_record_miss'):
+                                game.modern_record_miss(players[actual_player], actual_round, player_launch)
                             publish_match()
                             if hasattr(game, "display_hit") and callable(game.display_hit):
                                 game.display_hit(ClickZones, players, actual_player, player_launch, 'MISS')
@@ -2685,6 +2688,8 @@ try:
                                     for i in range(1, game.nb_darts - player_launch + 1):
                                         players[actual_player].count_dart()
                                         game.miss_button(players, actual_player, actual_round, player_launch + i)
+                                        if hasattr(game, 'modern_record_miss'):
+                                            game.modern_record_miss(players[actual_player], actual_round, player_launch + i)
                                         publish_match()
                                         if hasattr(game, "display_hit") and callable(game.display_hit):
                                             game.display_hit(ClickZones, players, actual_player, player_launch, 'MISS')

@@ -428,7 +428,9 @@ class Event:
             pass
 
         try:
-            if limit is None or 'STROBE' in limit:
+            # (an event with no line of its own, goal or simon : nothing to do, as before, without
+            # the error written at each of them)
+            if (limit is None or 'STROBE' in limit) and event in (self.dispatcher or {}):
                 if self.dispatcher[event] == {} and (data not in ['SB', 'DB'] and data[:1] in ['S', 'D', 'T']):
                     if data[:1] == 'S':
                         event = 'simple'

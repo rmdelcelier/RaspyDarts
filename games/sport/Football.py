@@ -12,8 +12,10 @@ import random
 VERSION = '1.00'
 LOGO = 'Football.png'
 HEADERS = ['1', '2', '3', 'Drib', '', '', 'Ball']
-OPTIONS = {'theme': 'default', 'max_round': 100, 'master': False, 'goals': 3, 'defense': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 100, 'master': False, 'goals': 3, 'defense': False}
 NB_DARTS = 3
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Score Per Round': 'DESC', 'Dribbles': 'DESC'}
 
 def check_players_allowed(nb_players):
@@ -319,6 +321,22 @@ class Game(cgame.Game):
             player.stats['Score Per Round'] = player.score_per_round(actual_round)
             player.stats['Dribbles'] = player.dribbles
     
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the race to the goals to score, the ball on the card of the one who has
+        it, his dribbles ; his darts from the table (the game keeps no volleys)
+        '''
+        lang = self.display.lang
+        self.modern_race_to(data, [player.score for player in players], self.goals,
+                            marks=[(goal, goal) for goal in range(1, self.goals)])
+        for entry, player in zip(data['players'], players):
+            # (the ball : its picture, as on the classic display, and its name)
+            entry['info'] = ([('', lang.translate('modern-ball'), 'balloon')] if player.ball else []) \
+                + [(lang.translate('Dribbles'), player.dribbles)]
+        data['players'][actual_player]['darts'] = [str(column[0]) if column[0] not in ('', None) else None
+                                                   for column in players[actual_player].columns[:3]]
+        data['hide'].append('volleys')
+
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''
         Miss button

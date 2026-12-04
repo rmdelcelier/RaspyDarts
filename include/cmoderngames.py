@@ -1,0 +1,1115 @@
+'''
+The display « Moderne » of the games which have their own screen (Cricket, Mickey, Scram Cricket, Golf,
+Bowling, Baseball, Snooker, Tennis) : the same panels, texts and colours as the common screen
+(include/cmodern.py), laid out for each game. The game gives data['layout'] (the name of its screen) and
+what it shows (Game.modern_extra) ; this module draws it in 1920 x 1080 scaled to the screen.
+
+What grows when there are fewer players : the rows (their height capped) ; the room left receives the
+records of the borne for this game (Game.modern_hall) ; a player alone : his score card in big.
+
+These screens are still : drawn again at each dart (no score which rolls, no change of player which
+moves) ; « Appuyez... » and the photos of the memories are shown as on the common screen.
+'''
+import time
+
+import pygame
+
+from include import cmodern
+from include.cmodern import WHITE, GREY, PANEL, GOLD, W
+
+DIM = (60, 60, 70)
+CELL = (40, 40, 48)
+SUMMARY = (55, 55, 64)
+LINE = (52, 52, 60)
+DEAD = (100, 100, 110)
+GREEN = (0, 160, 70)
+RED = (215, 40, 40)
+BLUE = (30, 110, 230)
+BLACK_TEXT = (20, 20, 20)
+
+# Where the game is drawn on the right of the column of the player who plays
+RX, RY, RW, RH = 590, 100, 1290, 960
+
+ANCHORS = {'mm': 'center', 'lm': 'midleft', 'rm': 'midright', 'lt': 'topleft', 'mt': 'midtop', 'rt': 'topright',
+           'mb': 'midbottom'}
+
+
+class GameBoard(cmodern.ModernBoard):
+    '''
+    The screen « Moderne » of a game which has its own layout (data['layout'])
+    '''
+    def __init__(self, display):
+        super().__init__(display)
+        # The panel of the player who plays, his avatar : the photos of the memories go there
+        self.spot = None
+
+    # ------------------------------------------------------------------ drawing in 1920 x 1080
+    def box_rect(self, box):
+        x, y, w, h = box
+        return self.rect(x, y, w, h)
+
+    def box(self, surface, box, fill=PANEL, border=None, width=3, radius=24, alpha=215):
+        ''' A rounded panel (x, y, w, h of the design), see-through for the whole of it '''
+        self.panel(surface, self.box_rect(box), fill, alpha, self.size(radius), border, max(1, self.size(width)) if border else 3)
+
+    def say(self, surface, value, size, color=WHITE, anchor='mm', at=(0, 0), maxw=None):
+        ''' A text (size of the design) placed by one of its points (anchor : mm, lm, rm, lt...) '''
+        where = {ANCHORS.get(anchor, 'center'): self.point(*at)}
+        if maxw:
+            return self.fit_text(surface, value, size, color, self.size(maxw), **where)
+        return self.text(surface, value, size, color, **where)
+
+    def disc(self, surface, center, radius, fill=None, outline=None, width=2):
+        point, radius = self.point(*center), max(1, self.size(radius))
+        if fill is not None:
+            pygame.draw.circle(surface, fill, point, radius)
+        if outline is not None:
+            pygame.draw.circle(surface, outline, point, radius, max(1, self.size(width)))
+
+    def pill(self, surface, box, label, fill, color=WHITE, size=36, radius=None):
+        x, y, w, h = box
+        self.box(surface, box, fill, radius=radius if radius is not None else h // 2, alpha=240)
+        self.say(surface, label, size, color, 'mm', (x + w / 2, y + h / 2), maxw=w - 10)
+
+    def hline(self, surface, x1, x2, y, color=LINE, width=1):
+        pygame.draw.line(surface, color, self.point(x1, y), self.point(x2, y), max(1, self.size(width)))
+
+    def bolt(self, surface, x, y, color):
+        points = [(16, 0), (2, 24), (12, 24), (6, 42), (24, 16), (14, 16), (22, 0)]
+        pygame.draw.polygon(surface, color, [self.point(x + a, y + b) for a, b in points])
+
+    @staticmethod
+    def dark(color):
+        ''' A light colour : a dark text on it '''
+        return sum(color[:3]) > 400
+
+    def face(self, surface, entry, center, radius):
+        ''' The avatar of a player in his ring '''
+        radius = max(6, radius)
+        self.avatar(surface, entry['avatar'], self.point(*center), self.size(radius), entry['color'], max(2, self.size(radius / 14)))
+
+    def darts_row(self, surface, x, y, values, color, w=150, h=92, gap=20):
+        ''' His darts of the volley : the ones thrown in his colour, the others empty '''
+        values = list(values or [])[:4]
+        values += [None] * max(0, 3 - len(values))
+        if len(values) > 3:
+            # (a fourth dart : the bonus ball of the Bowling, in the same width)
+            w = (3 * w + 2 * gap - 3 * gap) / 4
+        for index, value in enumerate(values):
+            box = (x + index * (w + gap), y, w, h)
+            if value is None:
+                self.box(surface, box, PANEL, GREY, 2, 14, 180)
+                self.say(surface, '·', h * 0.6, GREY, 'mm', (box[0] + w / 2, y + h / 2))
+            else:
+                self.box(surface, box, color, radius=14, alpha=235)
+                self.say(surface, value, h * 0.6, WHITE, 'mm', (box[0] + w / 2, y + h / 2), maxw=w - 12)
+
+    def sign(self, surface, box, title, items, color=GOLD, pill_w=118):
+        ''' A gold sign : the bolt, its title, its pills (label, colour) from the right (narrower if many) '''
+        x, y, w, h = box
+        items = list(items)[:7]
+        # (the game over : no more to aim at, what was left to play not shown)
+        if self.data.get('end'):
+            title, items = self.display.lang.translate('end-of-game'), []
+        self.box(surface, box, PANEL, color, 4, 20, 235)
+        self.bolt(surface, x + 20, y + h / 2 - 21, color)
+        gap, right = 12, x + w - 18
+        # (the title keeps its room, the pills share what is left)
+        least = 70 * len(items) + gap * max(0, len(items) - 1)
+        written = self.say(surface, title, 40, GOLD, 'lm', (x + 56, y + h / 2), maxw=max(120, w - 80 - least))
+        room = right - written.right / self.sx - 24
+        if items:
+            pill_w = max(60, min(pill_w, (room - gap * (len(items) - 1)) / len(items)))
+        for index, (label, fill) in enumerate(reversed(items)):
+            left = right - (index + 1) * pill_w - index * gap
+            self.pill(surface, (left, y + 19, pill_w, h - 38), label, fill, BLACK_TEXT if self.dark(fill) else WHITE, 44, radius=16)
+
+    def gold_box(self, surface, y, title, items, h=150):
+        ''' The gold box of the column of the player who plays : its title, its pills under it '''
+        if self.data.get('end'):
+            title, items = self.display.lang.translate('end-of-game'), []
+        self.box(surface, (70, y, 460, h), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, y + 16, GOLD)
+        self.say(surface, title, 36, GOLD, 'lm', (124, y + 36), maxw=390)
+        items = list(items)[:6]
+        # (4 at most in their width ; more : narrower)
+        width = 94 if len(items) <= 4 else (420 - 10 * (len(items) - 1)) / len(items)
+        for index, (label, fill) in enumerate(items):
+            self.pill(surface, (90 + index * (width + 10), y + 66, width, 66), label, fill, BLACK_TEXT if self.dark(fill) else WHITE,
+                      38 if width >= 90 else 32, radius=14)
+
+    def marks(self, surface, cx, cy, count, color=WHITE, half=26):
+        ''' The marks of the Cricket : /, then X, then X in a circle '''
+        width = max(2, self.size(max(3, half * 0.27)))
+        if count >= 1:
+            pygame.draw.line(surface, color, self.point(cx - half, cy + half), self.point(cx + half, cy - half), width)
+        if count >= 2:
+            pygame.draw.line(surface, color, self.point(cx - half, cy - half), self.point(cx + half, cy + half), width)
+        if count >= 3:
+            self.disc(surface, (cx, cy), half * 1.45, outline=color, width=max(2, half * 0.23))
+
+    def hall(self, surface, box, title=None):
+        ''' The records of the borne for this game, in the room left (nothing if too small) '''
+        lines = self.data.get('hall') or []
+        x, y, w, h = box
+        if w < 300 or h < 160 or not lines:
+            return
+        h = min(h, 130 + 60 * len(lines))
+        self.box(surface, (x, y, w, h), PANEL, GOLD, 3, 24)
+        self.say(surface, title or self.data.get('hall_title') or '', 40, GOLD, 'lm', (x + 30, y + 44), maxw=w - 60)
+        for index, (label, value) in enumerate(lines):
+            row = y + 110 + index * 60
+            if row > y + h - 30:
+                break
+            self.say(surface, label, 32, GREY, 'lm', (x + 30, row), maxw=w * 0.55)
+            self.say(surface, value, 40, WHITE, 'rm', (x + w - 30, row), maxw=w * 0.4)
+
+    def current(self):
+        return self.data['players'][self.data['current']]
+
+    def left_panel(self, surface, radius=110, top=100, height=960):
+        ''' The column of the player who plays : his avatar and his name ; gives his colour '''
+        current = self.current()
+        self.box(surface, (40, top, 520, height), PANEL, current['color'], 5, 32)
+        center = (300, top + 30 + radius)
+        self.face(surface, current, center, radius)
+        self.say(surface, current['name'], 60, WHITE, 'mm', (300, top + 2 * radius + 80), maxw=480)
+        self.spot = {'panel': self.box_rect((40, top, 520, height)), 'center': center, 'radius': radius}
+        return current['color']
+
+    # ------------------------------------------------------------------ the screen
+    def draw(self, data):
+        '''
+        The whole screen of the game, from its data : still (drawn again at each dart)
+        '''
+        display = self.display
+        self.setup_scale()
+        self.data = data
+        self.change = self.score_anim = self.burst = self.shake = self.press = None
+        self.warm = []
+        started = time.perf_counter()
+        display.reset_background()
+        display.display_background(image=data.get('background'), veil=display.colorset.get('game-bg'))
+        self.screen = display.screen
+        self.base = self.screen.copy()
+        self.draw_static(self.base)
+        self.screen.blit(self.base, (0, 0))
+        self.draw_pages(time.monotonic(), force=True)
+        if self.memory is not None and self.memory.get('start') is not None:
+            self.draw_memory(time.monotonic())
+        display.update_screen()
+        display.save_background()
+        self.take_samples()
+        display.logs.debug(f"Moderne ({data.get('layout')}) : drawn in {int((time.perf_counter() - started) * 1000)} ms")
+        self.suspended = False
+        display.idle_hook = None if data.get('end') else self.tick
+        display.modern_press = None if data.get('end') else self.show_press
+        try:
+            from include import ccamera    # pylint: disable=import-outside-toplevel
+            ccamera.MEMORY_SINK = None if data.get('end') or data.get('online') else self.take_memory
+        except ImportError:
+            pass
+
+    def draw_static(self, surface):
+        self.spot = None
+        self.options_bar(surface)
+        getattr(self, f"layout_{self.data['layout']}")(surface)
+
+    def draw_dynamic(self, now):
+        if self.memory is not None and self.memory.get('start') is not None:
+            self.draw_memory(now)
+
+    # (nothing moves on these screens but « Appuyez » and the memories)
+    def draw_score(self, now):
+        return None
+
+    def has_ties(self):
+        return False
+
+    def corner_due(self, now):
+        return False
+
+    def billboard_due(self, now):
+        return False
+
+    def draw_webcam(self, load=True):
+        return None
+
+    def freeze_spots(self):
+        return []
+
+    def avatar_sizes(self, data):
+        return []
+
+    def preload(self, players, teams=False):
+        return
+
+    # ------------------------------------------------------------------ « Appuyez » and the memories
+    def card_rect(self):
+        ''' The panel of the player who plays (its colour is under the band of « Appuyez ») '''
+        if self.spot is not None:
+            return self.spot['panel']
+        return self.rect(40, 100, 520, 960)
+
+    def press_zone(self):
+        '''
+        On the panel of the player who plays when it is across the screen (the screens Horizontal,
+        Scram Cricket), else across the screen in the middle of its height
+        '''
+        if self.spot is not None and self.spot.get('press'):
+            return self.box_rect(self.spot['press'])
+        return self.rect(160, 415, 1600, 250)
+
+    def memory_radius(self):
+        return self.size(self.spot['radius']) if self.spot is not None else self.size(110)
+
+    def memory_geometry(self):
+        '''
+        The photo of a memory over the panel of the player who plays, centred on his avatar (kept in
+        the panel), his avatar small on its edge
+        '''
+        panel = self.card_rect()
+        spot = self.spot or {'center': (300, 210)}
+        start = self.point(*spot['center'])
+        room = panel.inflate(-self.size(30), -self.size(30))
+        # (the band across the top : narrower, his volley at its right stays seen)
+        width = min(room.width, self.size(spot.get('memory_width', 560)), room.height * 4 // 3)
+        target = pygame.Rect(0, 0, width, width * 3 // 4)
+        target.center = start
+        target.clamp_ip(room)
+        small = max(self.size(36), target.height // 7)
+        end = (target.right - small - self.size(10), target.bottom - small - self.size(10))
+        big = pygame.Rect(0, 0, self.memory_radius() * 2 + self.size(30), self.memory_radius() * 2 + self.size(30))
+        big.center = start
+        tiny = pygame.Rect(0, 0, (small + self.size(10)) * 2, (small + self.size(10)) * 2)
+        tiny.center = end
+        zone = target.union(big).union(tiny).inflate(self.size(8), self.size(8)).clip(panel.inflate(-self.size(6), -self.size(6)))
+        return zone, target, start, small, end
+
+    # ------------------------------------------------------------------ Golf
+    STROKES = {-1: GOLD, 0: GOLD, 1: GREEN, 2: RED, 3: (120, 120, 130), 4: BLUE, 5: (90, 90, 100)}
+
+    def stroke(self, surface, center, radius, value, size=None):
+        ''' The strokes of a hole in a disc of the colour of what it was (eagle, birdie...) '''
+        self.disc(surface, center, radius, fill=self.STROKES.get(value, (90, 90, 100)))
+        self.say(surface, value, size or radius * 1.2, BLACK_TEXT if value in (-1, 0) else WHITE, 'mm', center)
+
+    def par_text(self, surface, value, size, at, anchor='mm'):
+        ''' A score to the par : -4 green, +2 red, E white '''
+        color = GREEN if value < 0 else RED if value > 0 else WHITE
+        self.say(surface, f'{value:+d}' if value else 'E', size, color, anchor, at)
+
+    def layout_golf(self, surface):
+        golf = self.data['golf']
+        lang = self.display.lang
+        color = self.left_panel(surface, radius=80)
+        self.say(surface, golf['hole_text'], 80, WHITE, 'lm', (80, 425), maxw=300)
+        self.say(surface, golf['par_text'], 40, GREY, 'rm', (520, 435))
+        for index, (segment, label, look) in enumerate(golf['values']):
+            y = 510 + index * 46
+            fill = self.STROKES.get(look, (90, 90, 100))
+            self.pill(surface, (80, y - 22, 120, 44), segment, fill, BLACK_TEXT if self.dark(fill) else WHITE, 28, radius=10)
+            self.say(surface, label, 32, WHITE, 'lm', (220, y), maxw=310)
+        self.darts_row(surface, 70, 760, self.current().get('darts'), color, w=140, h=86)
+        self.box(surface, (70, 866, 460, 164), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, 886, GOLD)
+        self.say(surface, lang.translate('modern-golf-shot'), 34, GOLD, 'lm', (124, 906), maxw=390)
+        self.say(surface, golf.get('shot') or '-', 60, WHITE if golf.get('shot') else GREY, 'lm', (94, 966), maxw=410)
+        self.say(surface, lang.translate('modern-golf-last-counts'), 26, GREY, 'rm', (510, 1004), maxw=300)
+        if self.solo():
+            self.golf_solo(surface, golf)
+        else:
+            self.golf_table(surface, golf)
+
+    def golf_table(self, surface, golf):
+        lang = self.display.lang
+        players = self.data['players']
+        count = len(players)
+        hole, holes = golf['hole'], golf['holes']
+        back = holes > 9 and hole > 9
+        order = sorted(range(count), key=lambda index: (players[index].get('rank', 1), players[index]['total'], index))
+        head = 60
+        row_h = min(110, (RH - head - 10) / count)
+        table_h = head + row_h * count + 10
+        self.box(surface, (RX, RY, RW, table_h))
+        namew, allw = (300, 110) if back else (330, 0)
+        x0 = RX + namew + allw
+        cw = (RW - namew - allw - 230) / 9
+        first = 10 if back else 1
+        self.say(surface, lang.translate('modern-ranking'), 32, WHITE, 'lm', (RX + 24, RY + 30), maxw=namew - 40)
+        if back:
+            self.say(surface, lang.translate('modern-golf-out'), 26, GREY, 'mm', (RX + namew + allw / 2, RY + 30))
+        for index in range(9):
+            number = first + index
+            if number > holes:
+                break
+            self.say(surface, number, 26, GOLD if number == hole else GREY, 'mm', (x0 + cw * (index + 0.5), RY + 30))
+        self.say(surface, lang.translate('modern-sheet-total'), 26, GREY, 'mm', (RX + RW - 160, RY + 30))
+        self.say(surface, lang.translate('modern-golf-to-par'), 26, GREY, 'mm', (RX + RW - 60, RY + 30))
+        radius = min(row_h / 2 - 6, 36)
+        for rank, index in enumerate(order):
+            entry = players[index]
+            y = RY + head + row_h * rank
+            middle = y + row_h / 2
+            if index == self.data['current']:
+                self.box(surface, (RX + 10, y, RW - 20, row_h - 4), entry['color'], radius=12, alpha=55)
+            self.say(surface, entry['rank'], min(40, row_h * 0.5), GOLD if entry['rank'] == 1 else GREY, 'mm', (RX + 36, middle))
+            self.face(surface, entry, (RX + 100, middle), row_h / 2 - 8)
+            self.say(surface, entry['name'], min(46, row_h * 0.55), WHITE, 'lm', (RX + 100 + row_h / 2 + 6, middle),
+                     maxw=namew - 110 - row_h / 2)
+            card = entry['card']
+            if back:
+                self.box(surface, (RX + namew + 6, y + 4, allw - 12, row_h - 12), SUMMARY, radius=10)
+                self.say(surface, sum(card.get(number, 0) for number in range(1, 10)), min(40, row_h * 0.5), WHITE, 'mm',
+                         (RX + namew + allw / 2, middle))
+            for column in range(9):
+                number = first + column
+                if number in card:
+                    self.stroke(surface, (x0 + cw * (column + 0.5), middle), radius, card[number])
+            self.say(surface, entry['total'], min(48, row_h * 0.6), WHITE, 'mm', (RX + RW - 160, middle))
+            self.par_text(surface, entry['to_par'], min(44, row_h * 0.55), (RX + RW - 60, middle))
+        self.hall(surface, (RX, RY + table_h + 20, RW, RH - table_h - 20))
+
+    def golf_solo(self, surface, golf):
+        lang = self.display.lang
+        entry = self.current()
+        card, hole, holes = entry['card'], golf['hole'], golf['holes']
+        self.box(surface, (RX, RY, RW, 640))
+        self.say(surface, lang.translate('modern-golf-card'), 40, WHITE, 'lm', (RX + 30, RY + 46), maxw=500)
+        if holes <= 9:
+            self.say(surface, lang.translate('modern-sheet-total'), 32, GREY, 'mm', (RX + RW - 130, RY + 46))
+            cw = (RW - 200 - 260) / 9
+            x0 = RX + 200
+            for label, y in ((lang.translate('modern-golf-hole-row'), 140), (lang.translate('modern-golf-par-row'), 210),
+                             (lang.translate('modern-golf-strokes'), 330), (lang.translate('modern-golf-to-par'), 520)):
+                self.say(surface, label, 32, GREY, 'lm', (RX + 30, RY + y), maxw=160)
+            run = 0
+            for index in range(holes):
+                number = index + 1
+                cx = x0 + cw * (index + 0.5)
+                if number == hole:
+                    self.box(surface, (cx - cw / 2 + 4, RY + 100, cw - 8, 500), GOLD, radius=14, alpha=40)
+                self.say(surface, number, 54, GOLD if number == hole else WHITE, 'mm', (cx, RY + 140))
+                self.say(surface, golf['par'], 36, GREY, 'mm', (cx, RY + 210))
+                if number in card:
+                    value = card[number]
+                    run += value - golf['par']
+                    self.stroke(surface, (cx, RY + 330), 46, value, 60)
+                    self.say(surface, golf['names'].get(value, ''), 24, GREY, 'mm', (cx, RY + 420), maxw=cw - 6)
+                    self.par_text(surface, run, 44, (cx, RY + 520))
+            self.say(surface, entry['total'], 130, WHITE, 'mm', (RX + RW - 130, RY + 300))
+            self.par_text(surface, entry['to_par'], 70, (RX + RW - 130, RY + 480))
+        else:
+            cw = (RW - 200 - 300) / 9
+            x0 = RX + 190
+            self.say(surface, lang.translate('modern-sheet-total'), 30, GREY, 'mm', (RX + RW - 210, RY + 46))
+            self.say(surface, lang.translate('modern-golf-to-par'), 30, GREY, 'mm', (RX + RW - 80, RY + 46))
+            for block, (label, first) in enumerate(((lang.translate('modern-golf-out'), 1), (lang.translate('modern-golf-in'), 10))):
+                y = RY + 120 + block * 260
+                self.say(surface, label, 34, GREY, 'lm', (RX + 30, y + 110), maxw=150)
+                played = []
+                for index in range(9):
+                    number = first + index
+                    if number > holes:
+                        break
+                    cx = x0 + cw * (index + 0.5)
+                    if number == hole:
+                        self.box(surface, (cx - cw / 2 + 4, y, cw - 8, 220), GOLD, radius=14, alpha=40)
+                    self.say(surface, number, 44, GOLD if number == hole else WHITE, 'mm', (cx, y + 30))
+                    self.say(surface, golf['par_text_short'], 22, GREY, 'mm', (cx, y + 66))
+                    if number in card:
+                        played.append(card[number])
+                        self.stroke(surface, (cx, y + 140), 40, card[number], 52)
+                if played:
+                    self.say(surface, sum(played), 70, WHITE, 'mm', (RX + RW - 210, y + 120))
+                    self.par_text(surface, sum(played) - golf['par'] * len(played), 50, (RX + RW - 80, y + 120))
+            self.hline(surface, RX + RW - 290, RX + RW - 20, RY + 610, (90, 90, 98), 2)
+            to_par = entry['to_par']
+            self.say(surface, f"{lang.translate('modern-golf-card-total')} : {entry['total']}  ({to_par:+d})" if to_par
+                     else f"{lang.translate('modern-golf-card-total')} : {entry['total']}  (E)", 40, WHITE, 'rm', (RX + RW - 30, RY + 580))
+        self.hall(surface, (RX, RY + 660, RW, 300))
+
+    # ------------------------------------------------------------------ Bowling
+    def pins(self, surface, center, down, size=34):
+        ''' The 10 pins in a triangle, the ones knocked down grey '''
+        cx, cy = center
+        for row, numbers in enumerate(((7, 8, 9, 10), (4, 5, 6), (2, 3), (1,))):
+            for index, number in enumerate(numbers):
+                px = cx + (index - (len(numbers) - 1) / 2) * size * 2.1
+                py = cy - 1.5 * size * 1.9 + row * size * 1.9
+                fallen = number <= down
+                body = self.rect(px - size * 0.55, py - size * 0.8, size * 1.1, size * 1.6)
+                pygame.draw.ellipse(surface, (70, 70, 78) if fallen else WHITE, body)
+                if not fallen:
+                    pygame.draw.rect(surface, (220, 30, 30), self.rect(px - size * 0.45, py - size * 0.3, size * 0.9, size * 0.18))
+
+    @staticmethod
+    def frames_window(total, current, size=10):
+        ''' The frames shown : the one played and the next ones stay, the first ones go in « 1 à k » '''
+        if total <= size:
+            return 1, total
+        start = max(1, min(current - 6, total - size + 1))
+        return start, start + size - 1
+
+    @staticmethod
+    def total_before(frames, number):
+        ''' The score after the last frame played before this one (0 : none) '''
+        played = [frame for frame_number, frame in frames.items() if frame_number < number]
+        return max((frame['total'] for frame in played), default=0) if played else 0
+
+    def layout_bowling(self, surface):
+        bowling = self.data['bowling']
+        color = self.left_panel(surface, radius=80)
+        self.pins(surface, (190, 470), bowling['down'], 22)
+        self.say(surface, bowling['pins_text'], 34, GOLD, 'mm', (190, 562), maxw=280)
+        lang = self.display.lang
+        self.say(surface, lang.translate('modern-bowling-lane'), 30, GREY, 'mm', (420, 400))
+        self.say(surface, bowling['lane'] if bowling['lane'] is not None else '-', 120, WHITE, 'mm', (420, 480))
+        self.darts_row(surface, 70, 600, self.current().get('darts'), color, w=140, h=86)
+        self.gold_box(surface, 702, bowling['sign'], bowling['items'])
+        self.say(surface, lang.translate('modern-bowling-free'), 28, GREY, 'lm', (80, 884))
+        for number in range(1, 21):
+            px, py = 80 + ((number - 1) % 10) * 44, 908 + ((number - 1) // 10) * 50
+            free = number in bowling['free']
+            self.pill(surface, (px, py, 40, 42), number, (0, 120, 60) if free else (50, 50, 58), WHITE if free else (110, 110, 120), 22, radius=8)
+        if self.solo():
+            self.bowling_solo(surface, bowling)
+        else:
+            self.bowling_table(surface, bowling)
+
+    def bowling_solo(self, surface, bowling):
+        lang = self.display.lang
+        frames, current = self.current()['frames'], bowling['frame']
+        start, end = self.frames_window(bowling['frames'], current)
+        fw, fh = 104, 230
+        hidden = start > 1
+        sumw = 130 if hidden else 0
+        tw = sumw + fw * (end - start + 1) + 40
+        tx = RX + (RW - tw) / 2
+        self.box(surface, (RX, RY, RW, 420))
+        self.say(surface, lang.translate('modern-bowling-sheet'), 40, WHITE, 'lm', (RX + 30, RY + 46), maxw=600)
+        self.say(surface, lang.translate('modern-sheet-total'), 32, GREY, 'rm', (RX + RW - 180, RY + 46))
+        self.say(surface, self.current()['score'], 70, WHITE, 'rm', (RX + RW - 30, RY + 50))
+        y0 = RY + 150
+        if hidden:
+            self.box(surface, (tx + 20, y0, sumw - 14, fh), SUMMARY, radius=14)
+            self.say(surface, lang.translate('modern-bowling-first-frames').replace('{n}', str(start - 1)), 28, GREY, 'mm',
+                     (tx + 20 + (sumw - 14) / 2, y0 - 26))
+            self.say(surface, self.total_before(frames, start), 56, WHITE, 'mm', (tx + 20 + (sumw - 14) / 2, y0 + fh / 2))
+        for index, number in enumerate(range(start, end + 1)):
+            bx = tx + 20 + sumw + fw * index
+            playing = number == current
+            self.say(surface, number, 30, GOLD if playing else GREY, 'mm', (bx + fw / 2, y0 - 26))
+            self.box(surface, (bx + 4, y0, fw - 8, fh), CELL, GOLD if playing else None, 3, 12)
+            frame = frames.get(number)
+            if frame is None:
+                continue
+            marks = frame['marks']
+            if marks:
+                self.say(surface, marks[0], 46, GOLD if marks[0] == 'X' else WHITE, 'mm', (bx + fw * 0.3, y0 + 48))
+            if len(marks) > 1 or number < current:
+                self.box(surface, (bx + fw * 0.52, y0 + 14, fw * 0.38, 66), (60, 60, 70), radius=8)
+                if len(marks) > 1:
+                    self.say(surface, marks[1], 46, GOLD if marks[1] in ('/', 'X') else WHITE, 'mm', (bx + fw * 0.71, y0 + 46))
+            if len(marks) > 2:
+                self.say(surface, marks[2], 34, GOLD if marks[2] == 'X' else WHITE, 'mm', (bx + fw / 2, y0 + 96))
+            if number < current or not playing:
+                self.say(surface, frame['total'], 50, WHITE, 'mm', (bx + fw / 2, y0 + 140))
+            if frame['label']:
+                self.say(surface, frame['label'], 22, GOLD, 'mm', (bx + fw / 2, y0 + 200), maxw=fw - 10)
+        self.hall(surface, (RX, RY + 440, RW, 520))
+
+    def bowling_table(self, surface, bowling):
+        lang = self.display.lang
+        players = self.data['players']
+        count, current = len(players), bowling['frame']
+        start, end = self.frames_window(bowling['frames'], current)
+        hidden = start > 1
+        head = 44
+        row_h = min(130, (RH - head - 10) / count)
+        table_h = head + row_h * count + 10
+        self.box(surface, (RX, RY, RW, table_h))
+        namew, sumw, totw = (220, 110, 100) if hidden else (240, 0, 110)
+        fx0 = RX + namew + sumw
+        fw = (RW - namew - sumw - totw - 10) / (end - start + 1)
+        if hidden:
+            self.say(surface, lang.translate('modern-bowling-first-frames').replace('{n}', str(start - 1)), 24, GREY, 'mm',
+                     (RX + namew + sumw / 2, RY + 24))
+        for index, number in enumerate(range(start, end + 1)):
+            self.say(surface, number, 24, GOLD if number == current else GREY, 'mm', (fx0 + fw * (index + 0.5), RY + 24))
+        self.say(surface, lang.translate('modern-sheet-total'), 24, GREY, 'mm', (RX + RW - totw / 2, RY + 24))
+        two = row_h >= 70
+        size = min(34, int(row_h * (0.3 if two else 0.38)))
+        for row, entry in enumerate(players):
+            y = RY + head + row_h * row
+            frames = entry['frames']
+            playing_row = row == self.data['current']
+            if playing_row:
+                self.box(surface, (RX + 8, y, RW - 16, row_h - 4), entry['color'], radius=12, alpha=55)
+            radius = min(row_h / 2 - 8, 44 if not hidden else 40)
+            self.face(surface, entry, (RX + 16 + radius, y + row_h / 2), radius)
+            self.say(surface, entry['name'], min(40, int(row_h * 0.4)), WHITE, 'lm', (RX + 26 + 2 * radius, y + row_h / 2),
+                     maxw=namew - 36 - 2 * radius)
+            if hidden:
+                self.box(surface, (RX + namew + 4, y + 3, sumw - 10, row_h - 10), SUMMARY, radius=8)
+                self.say(surface, self.total_before(frames, start), int(size * 1.15), WHITE, 'mm', (RX + namew + sumw / 2 - 1, y + row_h / 2 - 2))
+            for index, number in enumerate(range(start, end + 1)):
+                bx = fx0 + fw * index
+                playing = playing_row and number == current
+                self.box(surface, (bx + 3, y + 3, fw - 6, row_h - 10), CELL, GOLD if playing else None, 2, 8)
+                frame = frames.get(number)
+                if frame is None:
+                    continue
+                marks = frame['marks']
+                top = y + (row_h * 0.3 if two else row_h / 2 - 3)
+                for slot, mark in enumerate(marks[:3]):
+                    self.say(surface, mark, size, GOLD if mark in ('X', '/') else WHITE, 'mm', (bx + fw * (0.25 + slot * 0.3), top))
+                if not playing:
+                    if two:
+                        self.say(surface, frame['total'], int(size * 1.15), WHITE, 'mm', (bx + fw / 2, y + row_h * 0.68))
+                    else:
+                        self.say(surface, frame['total'], size, WHITE, 'rm', (bx + fw - 8, top))
+            self.say(surface, entry['score'], min(48, int(row_h * 0.5)), WHITE, 'mm', (RX + RW - totw / 2, y + row_h / 2))
+        self.hall(surface, (RX, RY + table_h + 20, RW, RH - table_h - 20))
+
+    # ------------------------------------------------------------------ Baseball
+    def layout_baseball(self, surface):
+        import math    # pylint: disable=import-outside-toplevel
+        baseball = self.data['baseball']
+        lang = self.display.lang
+        players = self.data['players']
+        current = self.current()
+        color = current['color']
+        four = len(players) >= 4
+        field_h, side, cy, inset, square, runner = (440, 135, 305, 46, 30, 22) if four else (520, 170, 350, 56, 36, 26)
+        # The field : the grass, the outfield, the diamond and its bases (the runners : the avatar of the batter)
+        self.box(surface, (40, 100, 900, field_h), (20, 90, 45), radius=30, alpha=235)
+        cx = 490
+        surface.set_clip(self.box_rect((40, 100, 900, field_h)).inflate(-self.size(6), -self.size(6)))
+        reach = side * 2.5
+        home = (cx, cy + side)
+        arc = [self.point(*home)] + [self.point(home[0] + reach * math.cos(math.radians(angle)), home[1] + reach * math.sin(math.radians(angle)))
+                                     for angle in range(225, 316, 5)]
+        pygame.draw.polygon(surface, (30, 120, 60), arc)
+        surface.set_clip(None)
+        corners = [(cx, cy - side), (cx + side, cy), (cx, cy + side), (cx - side, cy)]
+        pygame.draw.polygon(surface, (170, 120, 70), [self.point(*corner) for corner in corners])
+        pygame.draw.polygon(surface, WHITE, [self.point(*corner) for corner in corners], max(2, self.size(4)))
+        inner = [(cx, cy - side + inset), (cx + side - inset, cy), (cx, cy + side - inset), (cx - side + inset, cy)]
+        pygame.draw.polygon(surface, (30, 120, 60), [self.point(*corner) for corner in inner])
+        for number, (bx, by) in zip((1, 2, 3), (corners[1], corners[0], corners[3])):
+            pygame.draw.rect(surface, WHITE, self.rect(bx - square / 2, by - square / 2, square, square))
+            if number <= current['bases']:
+                self.face(surface, current, (bx, by - square / 2 - runner - 4), runner)
+        self.face(surface, current, (cx, cy + side + 6), runner + 8)
+        self.say(surface, baseball['batting'], 26 if four else 28, WHITE, 'lm', (cx + runner + 22, cy + side + 6), maxw=400)
+        self.say(surface, baseball['runners'], 32 if four else 34, GOLD, 'lm', (70, 136 if four else 140), maxw=400)
+        # The batter : his home, the rules, his darts, what to aim at
+        bx0 = 970
+        self.box(surface, (bx0, 100, 910, field_h), PANEL, color, 5, 30)
+        self.spot = {'panel': self.box_rect((bx0, 100, 910, field_h)), 'center': (bx0 + 120, 250 if not four else 235),
+                     'radius': 70 if not four else 60}
+        self.say(surface, lang.translate('modern-baseball-home'), 32 if four else 34, GREY, 'lm', (bx0 + 40, 136 if four else 140))
+        self.say(surface, current['home'], 140 if four else 160, WHITE, 'mm', (bx0 + 115 if four else bx0 + 120, 235 if four else 250))
+        rules = baseball['rules']
+        if four:
+            rows = [150, 182, 214, 246] if len(rules) > 3 else [160, 200, 240]
+            size, left, darts_y, dart_w, dart_h, sign_y = (25 if len(rules) > 3 else 28), bx0 + 250, 290, 160, 76, 410
+        else:
+            rows = [175, 212, 249, 286] if len(rules) > 3 else [190, 235, 280]
+            size, left, darts_y, dart_w, dart_h, sign_y = (27 if len(rules) > 3 else 30), bx0 + 260, 340, 170, 90, 490
+        for rule, y in zip(rules, rows):
+            self.say(surface, rule, size, GOLD if rule is rules[-1] and len(rules) > 3 else WHITE, 'lm', (left, y), maxw=bx0 + 890 - left)
+        self.darts_row(surface, left, darts_y, current.get('darts'), color, w=dart_w, h=dart_h)
+        self.sign(surface, (bx0 + 30, sign_y, 850, 100), lang.translate('modern-baseball-aim'), baseball['aim'], pill_w=104)
+        # The innings
+        top = 560 if four else 640
+        height = 1060 - top
+        self.box(surface, (40, top, 1840, height))
+        start, end = self.frames_window(baseball['innings'], baseball['inning'], 9)
+        hx = 460
+        cw = (1840 - (hx - 40) - 180) / 9
+        for column, inning in enumerate(range(start, end + 1)):
+            self.say(surface, inning, 30, GOLD if inning == baseball['inning'] else GREY, 'mm', (hx + cw * (column + 0.5), top + 30))
+        self.say(surface, lang.translate('modern-points'), 30, GREY, 'mm', (40 + 1840 - 90, top + 30))
+        # (the records of the borne : no room for their box, the best of the first, in the free head)
+        hall = self.data.get('hall') or []
+        if hall:
+            label, value = hall[0]
+            self.say(surface, f'{label} : {value}' if value else label, 28, GOLD, 'lm', (70, top + 30), maxw=hx - 90)
+        row_h = min(150, (height - 66) / len(players))
+        for row, entry in enumerate(players):
+            y = top + 58 + row_h * row
+            middle = y + row_h / 2
+            if row == self.data['current']:
+                self.box(surface, (50, y, 1820, row_h - 6), entry['color'], radius=12, alpha=55)
+            radius = min(row_h / 2 - 8, 46 if four else 50)
+            self.face(surface, entry, (70 + radius, middle), radius)
+            left = 90 + 2 * radius
+            self.say(surface, entry['name'], min(50, row_h * 0.5), WHITE, 'lm', (left, middle - 14), maxw=hx - left - 20)
+            home_text = self.say(surface, f"{lang.translate('modern-baseball-home-short')} {entry['home']}", 28, GREY, 'lm', (left, middle + 26))
+            # (his runners : three small bases, filled in his colour)
+            x = home_text.right / self.sx + 16
+            for base in range(3):
+                pygame.draw.rect(surface, entry['color'] if base < entry['bases'] else (70, 70, 78),
+                                 self.rect(x + base * 24, middle + 18, 16, 16), 0 if base < entry['bases'] else max(1, self.size(2)))
+            for column, inning in enumerate(range(start, end + 1)):
+                if inning in entry['innings']:
+                    self.say(surface, entry['innings'][inning], min(64, row_h * 0.6), WHITE, 'mm', (hx + cw * (column + 0.5), middle))
+            self.say(surface, entry['score'], min(72, row_h * 0.65), WHITE, 'mm', (40 + 1840 - 90, middle))
+
+    # ------------------------------------------------------------------ Snooker
+    BALLS = {'red': (200, 20, 20), 2: (250, 210, 0), 3: (0, 160, 70), 4: (140, 80, 30), 5: (30, 110, 230), 6: (240, 110, 170),
+             7: (20, 20, 20), 'bull': (255, 200, 0)}
+
+    def ball(self, surface, center, radius, kind, label, ring=WHITE):
+        fill = self.BALLS.get(kind, (200, 20, 20))
+        self.disc(surface, center, radius, fill=fill, outline=ring, width=2)
+        self.say(surface, label, radius * 0.95, BLACK_TEXT if kind in (2, 'bull') else WHITE, 'mm', center)
+
+    def layout_snooker(self, surface):
+        snooker = self.data['snooker']
+        lang = self.display.lang
+        players = self.data['players']
+        current = self.current()
+        color = current['color']
+        # The table : its wood, its cloth and its pockets
+        self.box(surface, (40, 100, 1300, 700), (110, 70, 40), radius=40, alpha=245)
+        fx, fy, fw, fh = 74, 134, 1232, 632
+        self.box(surface, (fx, fy, fw, fh), (20, 120, 60), radius=18, alpha=255)
+        for px, py in ((fx, fy), (fx + fw / 2, fy), (fx + fw, fy), (fx, fy + fh), (fx + fw / 2, fy + fh), (fx + fw, fy + fh)):
+            self.disc(surface, (px, py), 24, fill=(10, 10, 10))
+        # The reds : those still on the table (a gold ring : to play), the places of those potted
+        reds = snooker['reds_all'] or snooker['reds']
+        columns = 3 if len(reds) <= 9 else 4
+        rows = (len(reds) + columns - 1) // columns
+        step = 84 if rows <= 4 else 74
+        left = fx + 1000 - (columns - 1) * step / 2
+        top = fy + 300 - (rows - 1) * step / 2
+        for index, number in enumerate(reds):
+            center = (left + (index % columns) * step, top + (index // columns) * step)
+            if number in snooker['reds']:
+                self.ball(surface, center, step * 0.45, 'red', number, GOLD if 'red' in snooker['playable'] else WHITE)
+            else:
+                self.disc(surface, center, step * 0.45, outline=(60, 150, 90), width=2)
+        for index, number in enumerate(range(2, 8)):
+            center = (fx + 120 + (index % 3) * 110, fy + 220 + (index // 3) * 110)
+            if number in snooker['colors']:
+                self.ball(surface, center, 42, number, number, GOLD if number in snooker['playable'] else WHITE)
+                if number in snooker['playable']:
+                    self.disc(surface, center, 50, outline=GOLD, width=5)
+            else:
+                self.disc(surface, center, 42, outline=(60, 150, 90), width=2)
+        if snooker['bull']:
+            self.ball(surface, (fx + 640, fy + 300), 40, 'bull', 'B')
+            self.say(surface, lang.translate('modern-snooker-bull'), 28, WHITE, 'mm', (fx + 640, fy + 368), maxw=240)
+        self.say(surface, snooker['play'], 50, GOLD, 'lm', (fx + 40, fy + fh - 60), maxw=fw * 0.6)
+        self.say(surface, snooker['left'], 32, WHITE, 'rm', (fx + fw - 40, fy + fh - 60), maxw=fw * 0.35)
+        # The players (alone : his score in big)
+        lx = 1370
+        if self.solo():
+            self.box(surface, (lx, 100, 510, 700), PANEL, color, 4, 24)
+            self.say(surface, lang.translate('modern-score'), 36, GREY, 'mm', (lx + 255, 150))
+            self.say(surface, current['score'], 220, WHITE, 'mm', (lx + 255, 300))
+            hall = self.data.get('hall') or []
+            stats = snooker['stats'] + ([(lang.translate('modern-hall-record'), hall[0][1])] if hall and hall[0][1] else [])
+            for index, (label, value) in enumerate(stats[:4]):
+                y = 480 + index * 72
+                self.say(surface, label, 32, GREY, 'lm', (lx + 30, y), maxw=260)
+                self.say(surface, value, 44, GOLD if index == 3 else WHITE, 'rm', (lx + 480, y), maxw=190)
+        else:
+            row_h = min(140, 700 / len(players))
+            for index, entry in enumerate(players):
+                y = 100 + row_h * index
+                playing = index == self.data['current']
+                self.box(surface, (lx, y + 4, 510, row_h - 10), PANEL, entry['color'] if playing else None, 4, 18)
+                radius = min(row_h / 2 - 14, 50)
+                self.face(surface, entry, (lx + 20 + radius, y + row_h / 2), radius)
+                self.say(surface, entry['name'], min(44, row_h * 0.36), WHITE, 'lm', (lx + 40 + 2 * radius, y + row_h / 2 - (14 if playing else 0)),
+                         maxw=300 - 2 * radius)
+                if playing:
+                    self.say(surface, lang.translate('modern-snooker-playing'), 24, GOLD, 'lm', (lx + 40 + 2 * radius, y + row_h / 2 + 24))
+                self.say(surface, entry['score'], min(90, row_h * 0.6), WHITE, 'rm', (lx + 490, y + row_h / 2))
+            self.hall(surface, (lx, 100 + row_h * len(players) + 16, 510, 700 - row_h * len(players) - 16))
+        # His break : the balls of his turn
+        self.box(surface, (40, 830, 1840, 230), PANEL, color, 4, 28)
+        self.spot = {'panel': self.box_rect((40, 830, 1840, 230)), 'center': (130, 945), 'radius': 70}
+        self.face(surface, current, (130, 945), 70)
+        self.say(surface, current['name'], 52, WHITE, 'lm', (220, 915), maxw=180)
+        self.say(surface, lang.translate('modern-snooker-break'), 30, GREY, 'lm', (220, 975))
+        # (from the left, right of his name : a break of 100 or more went over it)
+        written = self.say(surface, snooker['break'], 110, WHITE, 'lm', (410, 945), maxw=170)
+        # (the balls after it : a break of 100 or more pushes them)
+        x = max(560, int(written.right / self.sx) + 64)
+        for kind, value in snooker['potted']:
+            self.ball(surface, (x, 945), 44, value if kind == 'color' else kind, 'B' if kind == 'bull' else value)
+            x += 110
+        if x <= 560 + 110 * 6:
+            self.disc(surface, (x, 945), 44, outline=GREY, width=2)
+            self.say(surface, '?', 40, GREY, 'mm', (x, 945))
+        self.say(surface, snooker['note'], 30, GREY, 'lm', (1360, 900), maxw=500)
+        self.say(surface, snooker['foul'], 30, (230, 80, 80) if snooker['fouled'] else GREY, 'lm', (1360, 990), maxw=500)
+
+    # ------------------------------------------------------------------ Tennis
+    def dartboard(self, surface, center, radius, colors, lit=()):
+        ''' A target : the colour of each number (colors {number: rgb}), the numbers around it '''
+        import math    # pylint: disable=import-outside-toplevel
+        cx, cy = center
+        for index, number in enumerate(cmodern.BOARD):
+            start = -99 + index * 18
+            points = [self.point(cx, cy)] + [self.point(cx + radius * math.cos(math.radians(angle)), cy + radius * math.sin(math.radians(angle)))
+                                             for angle in range(start, start + 19, 3)]
+            pygame.draw.polygon(surface, colors.get(number, (45, 45, 52)), points)
+            pygame.draw.polygon(surface, (15, 15, 18), points, max(1, self.size(2)))
+            angle = math.radians(start + 9)
+            self.say(surface, number, 26 if number in lit else 22, GOLD if number in lit else WHITE, 'mm',
+                     (cx + (radius + 20) * math.cos(angle), cy + (radius + 20) * math.sin(angle)))
+        self.disc(surface, center, radius * 0.16, fill=colors.get('B', (45, 45, 52)), outline=(15, 15, 18), width=2)
+
+    SIDES = ((0, 150, 60), (30, 90, 200))
+
+    def layout_tennis(self, surface):
+        tennis = self.data['tennis']
+        lang = self.display.lang
+        players = self.data['players']
+        current = self.current()
+        # The board of the score : the sides, the server, the games of each set, the points
+        tx, ty, tw = 160, 110, 1600
+        self.box(surface, (tx, ty, tw, 330), (20, 30, 60), radius=24, alpha=235)
+        sets = tennis['sets']
+        sx = tx + 800
+        cw = min(170, 520 / max(1, len(sets)))
+        for number in range(len(sets)):
+            self.say(surface, lang.translate('modern-tennis-set').replace('{n}', str(number + 1)), 28,
+                     GOLD if number == tennis['set_now'] else GREY, 'mm', (sx + cw * (number + 0.5), ty + 34))
+        self.say(surface, lang.translate('modern-tennis-game'), 28, GREY, 'mm', (tx + tw - 150, ty + 34))
+        for side, members in enumerate(tennis['sides']):
+            y = ty + 70 + side * 128
+            self.box(surface, (tx + 16, y, tw - 32, 116), (35, 45, 80), radius=16, alpha=235)
+            for slot, index in enumerate(members):
+                entry = players[index]
+                self.face(surface, entry, (tx + 80 + slot * 290, y + 58), 42)
+                written = self.say(surface, entry['name'], 44, WHITE, 'lm', (tx + 134 + slot * 290, y + 58), maxw=170 if len(members) > 1 else 560)
+                if index == self.data['current']:
+                    self.disc(surface, (written.right / self.sx + 24, y + 58), 14, fill=(210, 240, 40))
+            for number, values in enumerate(sets):
+                self.say(surface, values[side], 70, WHITE, 'mm', (sx + cw * (number + 0.5), y + 58))
+            self.box(surface, (tx + tw - 240, y + 12, 180, 92), GOLD, radius=14, alpha=245)
+            self.say(surface, tennis['points'][side], 72, BLACK_TEXT, 'mm', (tx + tw - 150, y + 58), maxw=170)
+        # The court on the target : the camp of the server in his colour, the other camp, the net, the out
+        self.box(surface, (40, 470, 760, 590))
+        server, other = self.SIDES[tennis['server_side']], self.SIDES[1 - tennis['server_side']]
+        colors = {number: server for number in tennis['mine']}
+        colors.update({number: other for number in tennis['other']})
+        colors.update({number: (150, 150, 160) for number in tennis['net']})
+        colors.update({number: (200, 30, 30) for number in tennis['out']})
+        colors['B'] = WHITE
+        lit = ()
+        if tennis['target'] is not None:
+            colors[tennis['target']] = GOLD
+            lit = (tennis['target'],)
+        self.dartboard(surface, (330, 765), 230, colors, lit)
+        for index, (label, fill) in enumerate(((tennis['names'][0], self.SIDES[0]), (tennis['names'][1], self.SIDES[1]),
+                                               (lang.translate('modern-tennis-net'), (150, 150, 160)), (lang.translate('modern-tennis-out'), (200, 30, 30)))):
+            y = 560 + index * 44
+            self.disc(surface, (640, y), 12, fill=fill)
+            # (a side of two players : a name on each line, the two shrank to nothing on one)
+            names = str(label).split(' / ')
+            if len(names) == 2:
+                self.say(surface, names[0], 22, WHITE, 'lm', (662, y - 11), maxw=130)
+                self.say(surface, names[1], 22, WHITE, 'lm', (662, y + 11), maxw=130)
+            else:
+                self.say(surface, label, 28, WHITE, 'lm', (662, y), maxw=130)
+        # The player who serves
+        color = current['color']
+        self.box(surface, (830, 470, 1050, 590), PANEL, color, 5, 30)
+        self.spot = {'panel': self.box_rect((830, 470, 1050, 590)), 'center': (980, 640), 'radius': 110}
+        self.face(surface, current, (980, 640), 110)
+        self.say(surface, current['name'], 56, WHITE, 'mm', (980, 800), maxw=280)
+        self.say(surface, lang.translate('modern-tennis-serving'), 30, GOLD, 'mm', (980, 845))
+        for index, line in enumerate(tennis['status'][:2]):
+            self.say(surface, line, 32, GOLD if index == 0 else GREY, 'lm', (1150, 560 + index * 50), maxw=700)
+        self.darts_row(surface, 1150, 700, current.get('darts'), color, w=210, h=110)
+        if tennis['target'] is not None:
+            self.sign(surface, (870, 900, 970, 110), lang.translate('modern-tennis-send-back'), [(str(tennis['target']), GOLD)], pill_w=150)
+        else:
+            self.sign(surface, (870, 900, 970, 110), lang.translate('modern-tennis-serve'), [])
+
+    # ------------------------------------------------------------------ Cricket, Mickey
+    def team_badge(self, surface, center, index):
+        ''' The number of his team, in a gold disc on the edge of his avatar '''
+        self.disc(surface, center, 15, fill=GOLD)
+        self.say(surface, index + 1, 22, BLACK_TEXT, 'mm', center)
+
+    def mark_color(self, entry, value, dead):
+        return DEAD if dead else (WHITE if value < 3 else entry['color'])
+
+    def top_band(self, surface, turn, sign, items, extra=None):
+        ''' The player who plays across the top (the screens Horizontal) : his volley, his darts, the sign '''
+        current = self.current()
+        color = current['color']
+        self.box(surface, (40, 100, 1840, 300), PANEL, color, 5, 30)
+        self.spot = {'panel': self.box_rect((40, 100, 1840, 300)), 'center': (170, 225), 'radius': 95, 'press': (60, 125, 1800, 250),
+                     'memory_width': 290}
+        self.face(surface, current, (170, 225), 95)
+        self.say(surface, current['name'], 52, WHITE, 'mm', (170, 362), maxw=250)
+        self.say(surface, turn[0], 32, GREY, 'mm', (480, 160), maxw=210)
+        self.say(surface, turn[1], 150, WHITE, 'mm', (480, 280), maxw=210)
+        self.darts_row(surface, 610, 150, current.get('darts'), color, w=170, h=110)
+        if extra:
+            self.say(surface, extra, 30, GOLD, 'lm', (610, 330), maxw=1240)
+        self.sign(surface, (1220, 180, 640, 110), sign, [(label, color) for label in items])
+
+    def layout_cricket(self, surface):
+        cricket = self.data['cricket']
+        if cricket['sens'] == 'horizontal':
+            self.top_band(surface, cricket['turn'], cricket['sign'], cricket['sign_items'])
+            if self.solo():
+                self.cricket_h_solo(surface, cricket)
+            else:
+                self.cricket_h(surface, cricket)
+            return
+        color = self.left_panel(surface)
+        self.say(surface, cricket['turn'][0], 34, GREY, 'mm', (300, 450), maxw=460)
+        self.say(surface, cricket['turn'][1], 180, WHITE, 'mm', (300, 575), maxw=460)
+        self.darts_row(surface, 70, 690, self.current().get('darts'), color, w=140)
+        self.gold_box(surface, 820, cricket['sign'], [(label, color) for label in cricket['sign_items']])
+        if self.solo():
+            self.cricket_v_solo(surface, cricket)
+        else:
+            self.cricket_v(surface, cricket)
+
+    def cricket_v(self, surface, cricket):
+        lang = self.display.lang
+        players = self.data['players']
+        columns, count = cricket['columns'], len(players)
+        numw, head, foot = 110, 130, 110
+        row_h = (RH - head - foot) / len(columns)
+        cw = min(300, (RW - 130) / count)
+        tw = numw + cw * count + 20
+        self.box(surface, (RX, RY, tw, RH))
+        for index, entry in enumerate(players):
+            cx = RX + numw + cw * (index + 0.5)
+            if index == self.data['current']:
+                self.box(surface, (cx - cw / 2 + 4, RY + 8, cw - 8, RH - 16), entry['color'], radius=16, alpha=50)
+            self.face(surface, entry, (cx, RY + 50), 34)
+            if cricket['teams']:
+                self.team_badge(surface, (cx + 30, RY + 24), cricket['teams'][index])
+            self.say(surface, entry['name'], 28, WHITE, 'mm', (cx, RY + 108), maxw=cw - 10)
+            self.say(surface, entry['score'], 52, WHITE, 'mm', (cx, RY + RH - foot + 40), maxw=cw - 10)
+            self.say(surface, f"{lang.translate('modern-mpr')} {entry['mpr']}", 22, GREY, 'mm', (cx, RY + RH - foot + 84), maxw=cw - 10)
+        for row, label in enumerate(columns):
+            y = RY + head + row_h * (row + 0.5)
+            dead = row in cricket['dead']
+            self.hline(surface, RX + 16, RX + tw - 16, RY + head + row_h * row)
+            self.say(surface, label, min(52, row_h * 0.7), GREY if dead else GOLD, 'mm', (RX + numw / 2 + 6, y))
+            for index, entry in enumerate(players):
+                value = entry['marks'][row]
+                self.marks(surface, RX + numw + cw * (index + 0.5), y, value, self.mark_color(entry, value, dead), min(20, row_h * 0.26))
+        self.hall(surface, (RX + tw + 20, RY, 1880 - RX - tw - 20, RH))
+
+    def cricket_v_solo(self, surface, cricket):
+        lang = self.display.lang
+        entry = self.current()
+        columns = cricket['columns']
+        tw, head, foot = 600, 90, 200
+        row_h = (RH - head - foot) / len(columns)
+        self.box(surface, (RX, RY, tw, RH))
+        self.say(surface, lang.translate('modern-cricket-card'), 40, WHITE, 'lm', (RX + 30, RY + 46), maxw=200)
+        self.say(surface, lang.translate('modern-cricket-marks'), 26, GREY, 'mm', (RX + 290, RY + 50))
+        for row, label in enumerate(columns):
+            y = RY + head + row_h * (row + 0.5)
+            self.hline(surface, RX + 16, RX + tw - 16, RY + head + row_h * row)
+            self.say(surface, label, min(52, row_h * 0.7), GOLD, 'mm', (RX + 70, y))
+            value = entry['marks'][row]
+            self.marks(surface, RX + 290, y, value, WHITE if value < 3 else entry['color'], min(24, row_h * 0.28))
+            self.say(surface, cricket['left'][row], min(40, row_h * 0.45), GREY, 'mm', (RX + 480, y), maxw=200)
+        bottom = RY + RH - foot
+        self.hline(surface, RX + 16, RX + tw - 16, bottom, (90, 90, 98), 2)
+        self.say(surface, lang.translate('modern-score'), 32, GREY, 'mm', (RX + 170, bottom + 50))
+        self.say(surface, entry['score'], 100, WHITE, 'mm', (RX + 170, bottom + 130), maxw=260)
+        self.say(surface, lang.translate('modern-mpr'), 32, GREY, 'mm', (RX + 440, bottom + 50))
+        self.say(surface, entry['mpr'], 100, WHITE, 'mm', (RX + 440, bottom + 130), maxw=260)
+        self.hall(surface, (RX + tw + 20, RY, RW - tw - 20, RH))
+
+    def cricket_h(self, surface, cricket):
+        lang = self.display.lang
+        players = self.data['players']
+        columns, count = cricket['columns'], len(players)
+        tx, ty, tw = 40, 420, 1840
+        namew, endw = 330, 290
+        cw = (tw - namew - endw) / len(columns)
+        head = 80
+        row_h = min(130, (640 - head - 10) / count)
+        table_h = head + row_h * count + 10
+        self.box(surface, (tx, ty, tw, table_h))
+        for index, label in enumerate(columns):
+            self.say(surface, label, 46, GREY if index in cricket['dead'] else GOLD, 'mm', (tx + namew + cw * (index + 0.5), ty + 42))
+        self.say(surface, lang.translate('modern-points'), 30, GREY, 'mm', (tx + tw - 200, ty + 42))
+        self.say(surface, lang.translate('modern-mpr'), 30, GREY, 'mm', (tx + tw - 70, ty + 42))
+        for row, entry in enumerate(players):
+            y = ty + head + row_h * row
+            middle = y + row_h / 2
+            if row == self.data['current']:
+                self.box(surface, (tx + 10, y, tw - 20, row_h - 6), entry['color'], radius=14, alpha=50)
+            radius = min(row_h / 2 - 10, 44)
+            self.face(surface, entry, (tx + 20 + radius, middle), radius)
+            if cricket['teams']:
+                self.team_badge(surface, (tx + 20 + radius * 1.8, middle - radius * 0.8), cricket['teams'][row])
+            self.say(surface, entry['name'], min(40, row_h * 0.45), WHITE, 'lm', (tx + 40 + 2 * radius, middle), maxw=namew - 60 - 2 * radius)
+            for index in range(len(columns)):
+                value = entry['marks'][index]
+                self.marks(surface, tx + namew + cw * (index + 0.5), middle, value, self.mark_color(entry, value, index in cricket['dead']),
+                           min(22, row_h * 0.27, cw * 0.27))
+            self.say(surface, entry['score'], min(52, row_h * 0.55), WHITE, 'mm', (tx + tw - 200, middle), maxw=170)
+            self.say(surface, entry['mpr'], min(44, row_h * 0.4), GREY, 'mm', (tx + tw - 70, middle), maxw=110)
+        self.hall(surface, (tx, ty + table_h + 20, tw, 640 - table_h - 20))
+
+    def cricket_h_solo(self, surface, cricket):
+        lang = self.display.lang
+        entry = self.current()
+        columns = cricket['columns']
+        cw = 108 if len(columns) > 9 else 140
+        namew, endw = 230, 300
+        tw = namew + cw * len(columns) + endw
+        tx, ty = 40 + (1840 - tw) / 2, 420
+        head, row_h = 70, 190
+        self.box(surface, (tx, ty, tw, head + row_h + 10))
+        for index, label in enumerate(columns):
+            self.say(surface, label, 44, GOLD, 'mm', (tx + namew + cw * (index + 0.5), ty + 38))
+        self.say(surface, lang.translate('modern-score'), 30, GREY, 'mm', (tx + tw - 210, ty + 38))
+        self.say(surface, lang.translate('modern-mpr'), 30, GREY, 'mm', (tx + tw - 70, ty + 38))
+        y = ty + head
+        self.say(surface, lang.translate('modern-cricket-card'), 40, WHITE, 'lm', (tx + 26, y + row_h * 0.36), maxw=namew - 40)
+        self.say(surface, lang.translate('modern-cricket-marks'), 26, GREY, 'lm', (tx + 26, y + row_h * 0.36 + 34), maxw=namew - 40)
+        for index in range(len(columns)):
+            cx = tx + namew + cw * (index + 0.5)
+            value = entry['marks'][index]
+            self.marks(surface, cx, y + row_h * 0.38, value, WHITE if value < 3 else entry['color'], min(26, cw * 0.24))
+            self.say(surface, cricket['left'][index], 24, GREY, 'mm', (cx, y + row_h * 0.8), maxw=cw - 8)
+        self.say(surface, entry['score'], 80, WHITE, 'mm', (tx + tw - 210, y + row_h / 2), maxw=170)
+        self.say(surface, entry['mpr'], 50, GREY, 'mm', (tx + tw - 70, y + row_h / 2), maxw=120)
+        self.hall(surface, (40, ty + head + row_h + 30, 1840, 640 - head - row_h - 30))
+
+    # ------------------------------------------------------------------ Scram Cricket
+    def layout_scram(self, surface):
+        scram = self.data['scram']
+        if scram['sens'] == 'horizontal':
+            role = scram['role']
+            self.top_band(surface, scram['turn'], scram['sign'], scram['sign_items'],
+                          extra=f"{scram['roles'][role]} : {scram['whats'][role]}")
+            self.scram_h(surface, scram)
+        else:
+            self.scram_v(surface, scram)
+
+    def scram_v(self, surface, scram):
+        ''' The numbers in rows : the side which scores on the left, the one which blocks on the right '''
+        lang = self.display.lang
+        players = self.data['players']
+        columns = scram['columns']
+        team = len(scram['sides'][0]) > 1
+        for side, members in enumerate(scram['sides']):
+            x0, x1 = (40, 840) if side == 0 else (1080, 1880)
+            left = side == 0
+            self.box(surface, (x0, 100, x1 - x0, 230), PANEL, GOLD if left else None, 4, 28)
+            edge, anchor = (x0 + 30, 'lm') if left else (x1 - 30, 'rm')
+            self.say(surface, scram['roles'][side], 48, GOLD if left else GREY, anchor, (edge, 140), maxw=480)
+            self.say(surface, scram['whats'][side], 26, GREY, anchor, (edge, 182), maxw=720)
+            radius = 46 if team else 56
+            for rank, index in enumerate(members):
+                cx = x0 + 80 + rank * 200 if left else x1 - 80 - rank * 200
+                self.face(surface, players[index], (cx, 262), radius)
+                self.say(surface, players[index]['name'], 30 if team else 42, WHITE, 'lm' if left else 'rm',
+                         (cx + radius + 12 if left else cx - radius - 12, 262), maxw=(200 - 2 * radius - 24) if team else 300)
+            if left:
+                self.say(surface, scram['scores'][0], 130, WHITE, 'rm', (x1 - 30, 250), maxw=300)
+            else:
+                self.say(surface, scram['count'], 90, WHITE, 'lm', (x0 + 30, 245), maxw=300)
+                if scram['switched']:
+                    self.say(surface, f"{lang.translate('modern-score')} {scram['scores'][1]}", 28, GREY, 'lm', (x0 + 34, 308), maxw=300)
+        top, row_h = 372, min(72, 504 / len(columns))
+        height = row_h * len(columns) + 30
+        self.box(surface, (40, top - 20, 800, height))
+        self.box(surface, (1080, top - 20, 800, height))
+        self.box(surface, (860, top - 20, 200, height), (45, 45, 52))
+        blockers = scram['sides'][1]
+        if len(blockers) > 1:
+            # (a team : whose marks are in each column)
+            for rank, index in enumerate(blockers):
+                self.face(surface, players[index], (1200 + rank * 130, top - 20), 17)
+        for row, label in enumerate(columns):
+            y = top + row_h * (row + 0.5)
+            closed = row in scram['closed']
+            self.say(surface, label, min(54, row_h * 0.72), GREY if closed else GOLD, 'mm', (960, y))
+            self.say(surface, scram['points'][row], min(46, row_h * 0.62), GREY if closed else WHITE, 'rm', (800, y), maxw=160)
+            self.say(surface, scram['closed_by'] if closed else scram['open'], min(28, row_h * 0.4), GREY if closed else GOLD, 'lm',
+                     (70, y), maxw=560)
+            for rank, marks in enumerate(scram['block']):
+                value = marks[row]
+                color = DEAD if closed else (players[blockers[rank]]['color'] if value >= 3 else WHITE)
+                self.marks(surface, 1200 + rank * 130, y, value, color, min(22, row_h * 0.3))
+            if not closed:
+                self.say(surface, scram['left'][row], min(26, row_h * 0.36), GREY, 'rm', (1850, y), maxw=260)
+        # The player who plays : his role, his darts, what to aim at
+        current = self.current()
+        color = current['color']
+        self.box(surface, (40, 900, 1840, 160), PANEL, color, 4, 28)
+        # (« Appuyez... » : over his band and the last row, its height kept for the button)
+        self.spot = {'panel': self.box_rect((40, 900, 1840, 160)), 'center': (120, 980), 'radius': 56, 'press': (40, 815, 1840, 250),
+                     'memory_width': 150}
+        self.face(surface, current, (120, 980), 56)
+        role = scram['role']
+        self.say(surface, current['name'], 56, WHITE, 'lm', (196, 962), maxw=210)
+        self.say(surface, scram['roles'][role], 30, GOLD if role == 0 else GREY, 'lm', (196, 1022), maxw=210)
+        self.darts_row(surface, 420, 934, current.get('darts'), color, w=140)
+        self.sign(surface, (960, 928, 900, 104), scram['sign'], [(label, color) for label in scram['sign_items']])
+
+    def scram_h(self, surface, scram):
+        ''' The numbers in columns : the row of the side which scores, the row of the one which blocks '''
+        players = self.data['players']
+        lang = self.display.lang
+        columns = scram['columns']
+        tx, ty, tw = 40, 420, 1840
+        namew, endw = 520, 230
+        cw = (tw - namew - endw) / len(columns)
+        head, row_h = 80, 270
+        team = len(scram['sides'][0]) > 1
+        self.box(surface, (tx, ty, tw, head + 2 * row_h + 10))
+        for index, label in enumerate(columns):
+            self.say(surface, label, 50, GREY if index in scram['closed'] else GOLD, 'mm', (tx + namew + cw * (index + 0.5), ty + 42))
+        for side, members in enumerate(scram['sides']):
+            y = ty + head + row_h * side
+            if side == 0:
+                self.box(surface, (tx + 10, y, tw - 20, row_h - 8), GOLD, radius=16, alpha=35)
+            self.say(surface, scram['roles'][side], 46, GOLD if side == 0 else GREY, 'lm', (tx + 30, y + 50), maxw=namew - 60)
+            radius = 36 if team else 56
+            for rank, index in enumerate(members):
+                fy = y + 130 + rank * 90 if team else y + 160
+                self.face(surface, players[index], (tx + 30 + radius, fy), radius)
+                self.say(surface, players[index]['name'], 36 if team else 46, WHITE, 'lm', (tx + 50 + 2 * radius, fy),
+                         maxw=namew - 80 - 2 * radius)
+            for index in range(len(columns)):
+                cx = tx + namew + cw * (index + 0.5)
+                closed = index in scram['closed']
+                if side == 0:
+                    self.say(surface, scram['points'][index], 50, GREY if closed else WHITE, 'mm', (cx, y + row_h * 0.42), maxw=cw - 10)
+                    self.say(surface, scram['closed_short'] if closed else scram['open_short'], 26, GREY if closed else GOLD, 'mm',
+                             (cx, y + row_h * 0.72), maxw=cw - 10)
+                else:
+                    # (a team : the marks of each player on his line)
+                    blocks = scram['block']
+                    for rank, marks in enumerate(blocks):
+                        value = marks[index]
+                        color = DEAD if closed else (players[members[rank]]['color'] if value >= 3 else WHITE)
+                        my = y + 130 + rank * 90 if team else y + row_h * 0.42
+                        self.marks(surface, cx, my, value, color, min(24 if team else 30, cw * 0.27))
+                    if not closed:
+                        self.say(surface, scram['left'][index], 26, GREY, 'mm', (cx, y + 52 if team else y + row_h * 0.8), maxw=cw - 10)
+            if side == 0:
+                self.say(surface, scram['scores'][0], 100, WHITE, 'mm', (tx + tw - endw / 2, y + row_h / 2), maxw=endw - 20)
+            else:
+                self.say(surface, scram['count'], 70, WHITE, 'mm', (tx + tw - endw / 2, y + row_h / 2 - (20 if scram['switched'] else 0)),
+                         maxw=endw - 20)
+                if scram['switched']:
+                    self.say(surface, f"{lang.translate('modern-score')} {scram['scores'][1]}", 28, GREY, 'mm',
+                             (tx + tw - endw / 2, y + row_h / 2 + 50), maxw=endw - 20)

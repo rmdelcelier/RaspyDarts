@@ -101,7 +101,7 @@ class Game(cgame.Game):
             print(f"[DEBUG POST-DART] {hit} lancee avant le deplacement : jugee sur la cible precedente")
             players[actual_player].next = self.previous_next
             self.targets_list = self.previous_targets
-        players[actual_player].add_dart(actual_round, player_launch, hit)
+        players[actual_player].add_dart(actual_round, player_launch, hit, hit_value=0)
         
         # --- AFFICHAGE DU "PAN !" A CHAQUE TIR (TOUCHÉ OU RATÉ) ---
         self.show_pan = True
@@ -528,7 +528,7 @@ class Game(cgame.Game):
         Miss button
         """
         players[actual_player].columns[player_launch + 1] = ('MISS', 'str')
-        players[actual_player].add_dart(actual_round, player_launch, 'MISS')
+        players[actual_player].add_dart(actual_round, player_launch, 'MISS', hit_value=0)
         players[actual_player].darts_thrown += 1
 
         if self.tirsrestant > 0:

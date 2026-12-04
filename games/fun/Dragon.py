@@ -11,8 +11,10 @@ from include import cgame
 VERSION = '1.00'
 LOGO = 'Dragon.png' # Background image - relative to images folder
 HEADERS = ['D1', 'D2', 'D3', '', 'Round', '', ''] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'max_round': 8, 'Time': 500} # Dictionnay of options
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 8, 'Time': 500} # Dictionnay of options
 NB_DARTS = 3
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Score': 'DESC', 'Reached Score': 'DESC', 'Hits': 'DESC'}
 
 def check_players_allowed(nb_players):
@@ -257,7 +259,9 @@ class Game(cgame.Game):
         if player_launch == 1 :
             # Clean all next boxes
             for i in range(0, 7):
-                players[actual_player].columns[i] = ('', 'txt')   
+                players[actual_player].columns[i] = ('', 'txt')
+            # (the points of the volley : from 0 at each volley, the column Round showed the whole game)
+            players[actual_player].round_points = 0   
                 
         # First round, first player, first dart
         if player_launch == 1 and actual_round == 1 and actual_player == 0 and self.first:
@@ -354,6 +358,22 @@ class Game(cgame.Game):
             player.stats['Reached Score'] = player.actual_hit
             player.stats['Hits'] = player.get_total_hit()
             
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the head (10 points a dart, times its multiple) on a face of the
+        billboard, the body on the other, from the part worth most (5, 3, 2, 1) ; the volleys show
+        what each brought (modern_round_total : what it changed in the score)
+        '''
+        corps, tete = getattr(self, 'corps', None), getattr(self, 'tete', None)
+        if end_of_game or not corps or not tete:
+            return
+        lang = self.display.lang
+        color = (data.get('aim') or [(None, (0, 200, 60))])[0][1]
+        data['boards'] = [{'title': lang.translate('modern-dragon-head'), 'items': [(str(tete[0]), color, True)], 'color': (255, 200, 0)},
+                          {'title': lang.translate('modern-dragon-body'), 'items': [(str(part), color, False) for part in reversed(corps)],
+                           'color': (255, 200, 0), 'max': 4}]
+        data['aim'] = []
+
     def miss_button(self, players, actual_player, actual_round, player_launch):
 
         players[actual_player].columns[player_launch-1] = ('MISS', 'str')

@@ -24,9 +24,11 @@ HEADERS = ['20', '19', '18', '17', '16', '15', '14', '13', '12', 'B']
 HEADERSDT = ['D', 'T']
 #OPTIONS = {'theme': 'default', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'enculette': False, 'Teaming': False, 'optionteamscore': False, 'mpr': False, 'colorised': False}
 
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'enculette': False, 'noscore' : False, 'Teaming': False, 'optionteamscore': False, 'mpr': False, 'colorised': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'sens': 'vertical', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'enculette': False, 'noscore' : False, 'Teaming': False, 'optionteamscore': False, 'mpr': False, 'colorised': False}
 # Options with a list of values (the screen of the options : a dropdown) : value, its text
-OPTION_CHOICES = {'display': [('horizontal', 'mickey-display-horizontal'), ('classic', 'mickey-display-classic')]}
+# The display : Classique or Moderne (include/cmoderngames.py) ; its way : the numbers in rows
+# (Vertical : the classic screen of always) or in columns (Horizontal)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES, 'sens': cgame.SENS_CHOICES}
 
 NB_DARTS = 3
 GAME_RECORDS = {'MPR': 'DESC', 'Hits per round': 'DESC', 'GiveOut': 'ASC'}
@@ -107,7 +109,18 @@ class Game(cgame.Game):
         self.enculette = options['enculette']  # Option L'Enculette
         
         # drawn on the dart), or horizontal (the players in lines)
-        self.display_mode = options.get('display', 'classic')
+        # Display : classic or modern (its own screen, include/cmoderngames.py) ; Sens : vertical
+        # (the classic screen of always) or horizontal. (Before, « horizontal » was a value of the
+        # display)
+        if str(options.get('display')) == 'horizontal':
+            options['display'], options['sens'] = 'classic', 'horizontal'
+        self.modern_own = True
+        if str(options.get('display')) == 'modern':
+            self.display_mode = 'modern'
+            # (the hit drawn on the classic table : not on this screen)
+            self.display_hit = None
+        else:
+            self.display_mode = 'horizontal' if self.modern_sens() == 'horizontal' else 'classic'
         if self.display_mode == 'horizontal':
             # Only in classic : the game loop draws the hit itself when it is missing
             print('')
@@ -1147,6 +1160,15 @@ class Game(cgame.Game):
         return click_zones
 
     def refresh_game_screen(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons,
+                                                       end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # (an error : the game goes on in its classic screen of the way chosen)
+                self.modern_fallback()
+                self.display_mode = 'horizontal' if self.modern_sens() == 'horizontal' else 'classic'
+                del self.display_hit
         if self.display_mode == 'horizontal':
             return self.refresh_game_screen_horizontal(players, actual_round, max_round, rem_darts, nb_darts, logo, headers,
                                                     actual_player, TxtOnLogo=TxtOnLogo, OnScreenButtons=OnScreenButtons,
@@ -1769,6 +1791,11 @@ class Game(cgame.Game):
 
             if draw_h > 0:
                 self.display.blit_rect(draw_x, draw_y, draw_w, draw_h, color)
+
+    # ------------------------------------------------------------------ display « Moderne »
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        ''' Its own screen (layout_cricket, vertical or horizontal) : the numbers, then D and T '''
+        self.modern_cricket(data, players, actual_round, actual_player, end_of_game, list(self.headers) + list(self.headersdt))
 
     def refresh_game_screen_horizontal(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
             self.display.reset_background()

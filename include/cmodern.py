@@ -15,6 +15,7 @@ else (a message, the band to leave the game) : nothing is drawn until the game d
 import math
 import os
 import random
+import re
 import threading
 import time
 
@@ -52,6 +53,10 @@ ZAP_TIME = 3.5
 FLIP_TIME = 0.8
 FLIP_STRIPS = 8
 FLIP_DELAY = 0.05
+# The pills of the options which do not hold at the top : a group after the other, each shown this
+# long (seconds), a fade between them
+OPTION_PAGE_TIME = 5.0
+OPTION_FADE = 0.4
 # The animation of « Appuyez... » : a finger pressing the button (images/modern_press.png, its frames side by side)
 PRESS_SHEET = 'modern_press.png'
 PRESS_FRAMES = 9
@@ -363,17 +368,20 @@ class ModernBoard:
             big = volley >= 100 or (current.get('volley') or 0) >= 100
             count = 110 if big else 60
             # (the particles of his colour, and white sparks : smaller, quicker)
-            self.burst = {'start': now, 'color': GOLD if big else current['color'], 'big': big,
+            # (red when the score falls in a game where falling is a loss : Bulls, Kinito halved...)
+            falling = (data.get('falling_red') and volley > 0) or (data.get('rising_red') and volley < 0)
+            self.burst = {'start': now, 'color': (230, 40, 40) if falling else GOLD if big else current['color'], 'big': big and not falling,
                           'parts': [(random.uniform(0, 2 * math.pi), random.uniform(0.3, 1.0), random.uniform(4, 12), False) for _ in range(count)]
                           + [(random.uniform(0, 2 * math.pi), random.uniform(0.7, 1.25), random.uniform(2, 5), True) for _ in range(count // 3)]}
         else:
             self.score_anim = None
         self.score_shown = current['big']
         self.press = None
-        # The players just zapped : their cards shake
-        zapped = [player['name'] for player in data['players'] if player.get('zapped')]
-        before = [player['name'] for player in (previous or {}).get('players', []) if player.get('zapped')]
-        fresh = [name for name in zapped if name not in before]
+        # The players just zapped : their cards shake (zapped : True, or a count, a loss which grows :
+        # zapped again, it shakes again)
+        before = {player['name']: player.get('zapped') for player in (previous or {}).get('players', [])}
+        fresh = [player['name'] for player in data['players']
+                 if player.get('zapped') and player.get('zapped') != before.get(player['name'])]
         if fresh and self.change is None and not data.get('end'):
             self.shake = {'start': now, 'names': fresh}
         elif self.change is not None or data.get('end'):
@@ -431,7 +439,7 @@ class ModernBoard:
         # (and the big score and the big name of each : a text of 300 takes about 100 ms to make)
         small = (96, 44) if len(data['players']) <= 4 else (56, 28)
         self.warm += [('text', str(value), size) for player in data['players']
-                      for value, size in ((player['big'], 300), (player['name'], 72), (player['score'], small[0]), (player['name'], small[1]))
+                      for value, size in ((player['big'], self.score_points()), (player['name'], 72), (player.get('small', player['score']), small[0]), (player['name'], small[1]))
                       if (str(value), self.size(size), WHITE) not in self.text_cache]
         # « Appuyez... » and the photos of the memories : shown here while the game is on
         display.modern_press = None if data.get('end') else self.show_press
@@ -445,12 +453,13 @@ class ModernBoard:
         data = self.data
         current = data['players'][data['current']]
         self.options_bar(surface)
-        self.progression(surface, current)
+        if 'progress' in self.layout():
+            self.progression(surface, current)
         card = self.card_rect()
         self.panel(surface, card, border=current['color'], width=self.size(5), radius=self.size(36))
         if data.get('teams'):
             self.team_chip(surface, card, current)
-        else:
+        elif not self.hidden(data, 'rank'):
             self.rank_chip(surface, (card.right - self.size(60), card.y + self.size(56)), current['rank'], current['color'], 40)
         self.card_content(surface, card, current, with_score=False)
         if data.get('teams'):
@@ -474,28 +483,114 @@ class ModernBoard:
             self.draw_memory(now)
         if self.press is None:
             self.draw_billboard(now)
+        self.draw_pages(now, force=True)
 
     # ------------------------------------------------------------------ parts
     def options_bar(self, surface):
+        '''
+        The top : the pills of the options on the left, the round on the right, the name of the game
+        in the middle ; moved between them (and narrower) when the pills need the room, and the
+        pills shown a group after the other (OPTION_PAGE_TIME) when they do not hold all
+        '''
+        width = int(W * self.sx)
+        gap, pad, height = self.size(14), self.size(36), self.size(56)
         left = self.size(40)
-        limit = int(W * self.sx * 0.78)
-        for index, value in enumerate(self.data.get('options') or []):
-            font = self.display.get_font(self.size(36))
-            width = font.size(str(value))[0] + self.size(36)
-            if left + width > limit:
-                break
-            rect = pygame.Rect(left, self.size(26), width, self.size(56))
-            self.panel(surface, rect, (180, 30, 30) if index == 0 else (60, 60, 70), 220, rect.height // 2)
-            self.text(surface, value, 36, WHITE if index == 0 else (220, 220, 220), center=rect.center)
-            left = rect.right + self.size(14)
-        self.text(surface, self.data.get('round', ''), 46, GREY, midright=self.point(W - 40, 54))
+        right = width - self.size(40)
+        round_text = '' if self.hidden(self.data, 'round') else str(self.data.get('round', '') or '')
+        if round_text:
+            self.text(surface, round_text, 46, GREY, midright=(right, self.size(54)))
+            right -= self.display.get_font(self.size(46)).size(round_text)[0] + self.size(32)
+        title = self.data.get('title')
+        values = [] if self.hidden(self.data, 'options') else [str(value) for value in self.data.get('options') or []]
+        font = self.display.get_font(self.size(36))
+        title_width = min(self.display.get_font(self.size(50)).size(str(title))[0], int(width * 0.36)) if title else 0
+        # (the room the name keeps at least when the pills push it)
+        title_room = min(title_width, self.size(320)) + 2 * self.size(24) if title else 0
+        room = max(self.size(200), right - left - title_room)
+        widths = [min(font.size(value)[0] + pad, room) for value in values]
+        total = sum(widths) + gap * max(0, len(widths) - 1)
+        # The pills in groups which hold in the room (one group : all of them)
+        pages, page, used = [], [], 0
+        for index, (value, pill) in enumerate(zip(values, widths)):
+            if page and used + gap + pill > room:
+                pages.append(page)
+                page, used = [], 0
+            used += (gap if page else 0) + pill
+            page.append((index, value, pill))
+        if page:
+            pages.append(page)
+        end = left + max([sum(pill for _, _, pill in group) + gap * (len(group) - 1) for group in pages] or [0])
+        if title:
+            # In the middle of the screen if the pills leave it room, else between them and the round
+            if not values or left + total + self.size(24) <= (width - title_width) // 2:
+                self.fit_text(surface, title, 50, WHITE, int(width * 0.36), center=(width // 2, self.size(54)))
+            else:
+                free = pygame.Rect(end + self.size(24), 0, max(self.size(80), right - end - 2 * self.size(24)), 0)
+                self.fit_text(surface, title, 50, WHITE, free.width, center=(free.centerx, self.size(54)))
+        # The pictures of the groups : drawn in the base if one, else one after the other (draw_pages)
+        zone = pygame.Rect(left, self.size(26), max(1, end - left), height)
+        pictures = []
+        for group in pages:
+            picture = pygame.Surface(zone.size, pygame.SRCALPHA)
+            x = 0
+            for index, value, pill in group:
+                rect = pygame.Rect(x, 0, pill, height)
+                first = index == 0 and not title
+                self.panel(picture, rect, (180, 30, 30) if first else (60, 60, 70), 220, rect.height // 2)
+                self.fit_text(picture, value, 36, WHITE if first else (220, 220, 220), pill - self.size(24), center=rect.center)
+                x = rect.right + gap
+            pictures.append(picture)
+        key = tuple(values)
+        if getattr(self, 'option_key', None) != key:
+            self.option_key, self.option_page, self.option_since = key, 0, time.monotonic()
+        self.option_zone, self.option_pictures = zone, pictures
+        self.option_page %= max(1, len(pictures))
+        if len(pictures) == 1:
+            surface.blit(pictures[0], zone.topleft)
+
+    def draw_pages(self, now, force=False):
+        '''
+        The groups of pills of the options, one after the other (a fade between them) ; their zone,
+        None if nothing was drawn
+        '''
+        pictures = getattr(self, 'option_pictures', None) or []
+        if len(pictures) < 2:
+            return None
+        elapsed = now - self.option_since
+        if elapsed >= OPTION_PAGE_TIME + OPTION_FADE:
+            self.option_page = (self.option_page + 1) % len(pictures)
+            self.option_since, elapsed = now, 0.0
+        fading = elapsed >= OPTION_PAGE_TIME
+        if not force and not fading and getattr(self, 'option_drawn', None) == self.option_page:
+            return None
+        zone = self.option_zone
+        self.screen.blit(self.base, zone, zone)
+        if fading:
+            progress = (elapsed - OPTION_PAGE_TIME) / OPTION_FADE
+            old = pictures[self.option_page].copy()
+            old.fill((255, 255, 255, int(255 * (1 - progress))), special_flags=pygame.BLEND_RGBA_MULT)
+            new = pictures[(self.option_page + 1) % len(pictures)].copy()
+            new.fill((255, 255, 255, int(255 * progress)), special_flags=pygame.BLEND_RGBA_MULT)
+            self.screen.blit(old, zone.topleft)
+            self.screen.blit(new, zone.topleft)
+            self.option_drawn = None
+        else:
+            self.screen.blit(pictures[self.option_page], zone.topleft)
+            self.option_drawn = self.option_page
+        return zone
 
     def progression(self, surface, current):
-        box = self.rect(40, 110, 360, 590)
+        ''' The gauge and the volleys (either can be hidden : the volleys from the left, or the gauge in a narrower column) '''
+        layout = self.layout()
+        box = layout['progress']
         self.panel(surface, box)
         lang = self.display.lang
-        self.text(surface, lang.translate('modern-progress'), 40, WHITE, topleft=(box.x + self.size(24), box.y + self.size(18)))
+        self.fit_text(surface, lang.translate('modern-progress'), 40, WHITE, box.width - self.size(40), topleft=(box.x + self.size(24), box.y + self.size(18)))
         gauge = pygame.Rect(box.x + self.size(28), box.y + self.size(80), self.size(34), box.height - self.size(110))
+        if layout['volleys']:
+            self.volleys(surface, current, box, gauge if layout['gauge'] else pygame.Rect(box.x, gauge.y, 0, gauge.height))
+        if not layout['gauge']:
+            return
         pygame.draw.rect(surface, (55, 55, 62), gauge, border_radius=gauge.width // 2)
         done = max(0.0, min(1.0, self.data.get('gauge', 0.0)))
         filled = pygame.Rect(gauge.x, gauge.bottom - int(gauge.height * done), gauge.width, int(gauge.height * done))
@@ -506,17 +601,38 @@ class ModernBoard:
         # The white dot at the end of what is done (inside the bar, its rounded ends included)
         dot_y = max(gauge.y + gauge.width // 2, min(gauge.bottom - gauge.width // 2, filled.y + gauge.width // 2))
         pygame.draw.circle(surface, WHITE, (gauge.centerx, dot_y), self.size(12))
+
+    def volleys(self, surface, current, box, gauge):
+        ''' His last volleys beside the gauge (as many as the panel holds) '''
         volleys = self.data.get('volleys') or []
-        for row, (label, darts, total, highlighted) in enumerate(volleys[-6:]):
+        rows = max(1, (box.height - self.size(100)) // self.size(80))
+        start = gauge.right + self.size(50) if gauge.width else box.x + self.size(20)
+        for row, (label, darts, total, highlighted) in enumerate(volleys[-rows:]):
             y = box.y + self.size(84 + row * 80)
-            line = pygame.Rect(gauge.right + self.size(50), y - self.size(6), box.right - gauge.right - self.size(70), self.size(70))
+            line = pygame.Rect(start, y - self.size(6), box.right - start - self.size(20), self.size(70))
             if highlighted:
                 self.panel(surface, line, current['color'], 70, self.size(14))
             self.text(surface, label, 30, GREY, topleft=(line.x + self.size(10), y + self.size(2)))
             self.fit_text(surface, darts, 28, WHITE if highlighted else (200, 200, 200), line.width - self.size(80),
                           topleft=(line.x + self.size(10), y + self.size(32)))
-            self.text(surface, total, 44, GOLD if isinstance(total, int) and total >= 100 else WHITE,
-                      midright=(line.right - self.size(10), y + self.size(30)))
+            spot = (line.right - self.size(10), y + self.size(30))
+            if isinstance(total, bool):
+                # (a volley won or lost : a check or a cross, drawn : not every font has them)
+                self.mark(surface, total, (spot[0] - self.size(22), spot[1]), self.size(18))
+            elif isinstance(total, tuple):
+                self.text(surface, total[0], 44, total[1], midright=spot)
+            else:
+                self.text(surface, total, 44, GOLD if isinstance(total, int) and total >= 100 else WHITE, midright=spot)
+
+    def mark(self, surface, good, center, half):
+        ''' A green check (good) or a red cross, drawn around center '''
+        x, y = center
+        width = max(3, half // 3)
+        if good:
+            pygame.draw.lines(surface, (40, 210, 90), False, [(x - half, y), (x - half // 3, y + half * 2 // 3), (x + half, y - half * 2 // 3)], width)
+        else:
+            pygame.draw.line(surface, (230, 50, 50), (x - half * 3 // 4, y - half * 3 // 4), (x + half * 3 // 4, y + half * 3 // 4), width)
+            pygame.draw.line(surface, (230, 50, 50), (x - half * 3 // 4, y + half * 3 // 4), (x + half * 3 // 4, y - half * 3 // 4), width)
 
     def card_layout(self, card, current):
         ''' Where the avatar (or the webcam), the name and the score go in the card '''
@@ -536,27 +652,100 @@ class ModernBoard:
         self.fit_text(surface, current['name'], 72, WHITE, self.size(520), center=layout['name'])
         left = layout['score_left']
         middle = (left + card.right) // 2
-        if current.get('checkout') and not (self.data.get('zaps') and not self.data.get('end')):
-            self.fit_text(surface, current['checkout'], 54, GOLD, card.right - left - self.size(40), center=(middle, card.y + self.size(400)))
+        if current.get('checkout') and not self.billboard_faces():
+            self.fit_text(surface, current['checkout'], 54, GOLD, card.right - left - self.size(40), center=(middle, self.darts_top() - self.size(65)))
         dart = min(self.size(170), (card.right - left - self.size(140)) // 3)
         start = middle - (dart * 3 + self.size(60)) // 2
-        for index, value in enumerate((current.get('darts') or [None, None, None])[:3]):
+        darts = [] if self.hidden(self.data, 'darts') else (current.get('darts') or [None, None, None])[:3]
+        for index, value in enumerate(darts):
             rect = pygame.Rect(start + index * (dart + self.size(30)), card.bottom - self.size(125), dart, int(dart * 0.62))
             filled = value is not None
             self.panel(surface, rect, current['color'] if filled else PANEL, 235 if filled else 180, self.size(16), None if filled else GREY, 2)
             self.text(surface, value if filled else '·', rect.height * 0.62 / self.s, WHITE if filled else GREY, center=rect.center)
+        self.card_info(surface, card, current)
         if with_score:
-            self.text(surface, current['big'], 300, WHITE, center=(middle, self.score_y()))
+            self.text(surface, current['big'], self.score_points(), WHITE, center=(middle, self.score_y()))
+
+    def info_rect(self):
+        '''
+        The informations of the game (current['info'] : its columns of the classic display), at the top
+        of the score column, left of the rank (or of the team) ; None : none
+        '''
+        current = self.data['players'][self.data['current']]
+        if not current.get('info'):
+            return None
+        card = self.card_rect()
+        left = self.card_layout(card, current)['score_left']
+        right = card.right - self.size(330 if self.data.get('teams') else 130)
+        return pygame.Rect(left, card.y + self.size(26), max(self.size(100), right - left), self.size(60))
+
+    def card_info(self, surface, card, current):
+        ''' His informations of the game : « label value » pills, as many as the row holds '''
+        row = self.info_rect()
+        if row is None:
+            return
+        x = row.x
+        for item in current['info']:
+            label, value, image = self.info_parts(item)
+            label_pic = self.display.get_font(self.size(28)).render(str(label), True, GREY) if label else None
+            value_pic = self.display.get_font(self.size(40)).render(str(value), True, WHITE) if str(value) != '' else None
+            image_pic = self.item_picture(image, row.height - self.size(12)) if image else None
+            parts = [pic for pic in (label_pic, image_pic, value_pic) if pic is not None]
+            if not parts:
+                continue
+            width = sum(pic.get_width() for pic in parts) + self.size(12) * (len(parts) - 1) + self.size(36)
+            if x + width > row.right:
+                break
+            pill = pygame.Rect(x, row.y, width, row.height)
+            self.panel(surface, pill, PANEL, 235, row.height // 2, current['color'], 2)
+            left = pill.x + self.size(18)
+            for pic in parts:
+                surface.blit(pic, pic.get_rect(midleft=(left, pill.centery)))
+                left += pic.get_width() + self.size(12)
+            x = pill.right + self.size(14)
+
+    @staticmethod
+    def info_parts(item):
+        ''' An information of the game : (label, value) or (label, value, picture) ; the picture None if none '''
+        item = tuple(item)
+        return (item[0] if item else '', item[1] if len(item) > 1 else '', item[2] if len(item) > 2 and item[2] else None)
+
+    def score_top(self):
+        ''' The top of the room of the score : under his informations of the game, if any '''
+        row = self.info_rect()
+        return row.bottom + self.size(6) if row is not None else self.card_rect().y
 
     def score_rect(self):
         card = self.card_rect()
         current = self.data['players'][self.data['current']]
         left = self.card_layout(card, current)['score_left']
         if self.billboard_faces():
-            # (the billboard under it : from the top of the card to the billboard)
-            top = card.y + self.size(8)
+            # (the billboard under it : from the top of the card (or his informations) to the billboard)
+            top = max(card.y + self.size(8), self.score_top())
             return pygame.Rect(left, top, card.right - left - self.size(20), self.billboard_rect().y - top), (left + card.right) // 2
-        return pygame.Rect(left, card.y + self.size(60), card.right - left - self.size(20), self.size(330)), (left + card.right) // 2
+        top = max(self.score_y() - self.size(165), self.score_top())
+        return pygame.Rect(left, top, card.right - left - self.size(20), self.score_y() + self.size(165) - top), (left + card.right) // 2
+
+    def darts_top(self):
+        ''' The top of his darts in the card (without them : near its bottom) '''
+        card = self.card_rect()
+        return card.bottom - self.size(125 if not self.hidden(self.data, 'darts') else 20)
+
+    def score_points(self):
+        '''
+        The size of the big score : 300, smaller when the billboard leaves less room for its figures
+        (a tall billboard : Treasure), so that they are never cut
+        '''
+        if not self.billboard_faces():
+            return 300
+        room = self.billboard_rect().y - self.score_top()
+        key = ('figures', self.size(300))
+        height = self.text_cache.get(key)
+        if height is None:
+            height = self.display.get_font(self.size(300)).render('0123456789', True, WHITE).get_bounding_rect().height
+            self.text_cache[key] = height
+        need = height * (1 + BREATH) + self.size(12)
+        return 300 if room >= need else max(120, int(300 * room / need))
 
     def score_y(self):
         '''
@@ -564,10 +753,11 @@ class ModernBoard:
         the top of the card and the billboard (the figures are drawn a little over the middle of their
         text : about 10 points)
         '''
-        card = self.card_rect()
+        top = self.score_top()
         if self.billboard_faces():
-            return (card.y + self.billboard_rect().y) // 2 + self.size(10)
-        return card.y + self.size(225)
+            return (top + self.billboard_rect().y) // 2 + self.size(10)
+        # (the same share of the card over the darts as in a game of 01 : 225 of 465)
+        return top + (self.darts_top() - top) * 225 // 465
 
     def draw_score(self, now):
         rect, middle = self.score_rect()
@@ -594,12 +784,24 @@ class ModernBoard:
         self.screen.set_clip(rect)
         try:
             self.draw_burst(now, center)
-            key = (str(value), self.size(300), WHITE)
-            picture = self.text_cache.get(key) or self.display.get_font(self.size(300)).render(str(value), True, WHITE)
+            points = self.size(self.score_points())
+            key = (str(value), points, WHITE)
+            picture = self.text_cache.get(key) or self.display.get_font(points).render(str(value), True, WHITE)
             self.text_cache[key] = picture
             if abs(scale - 1.0) > 0.002:
                 picture = pygame.transform.smoothscale(picture, (max(1, int(picture.get_width() * scale)), max(1, int(picture.get_height() * scale))))
-            self.screen.blit(picture, picture.get_rect(center=center))
+            place = picture.get_rect(center=center)
+            # What the big value is, when it is not a score (« à viser ») : small, on its right ; the
+            # figures moved left when it would go out of the card (« x12  x5 » of Shoot-out)
+            note = self.data['players'][self.data['current']].get('big_note')
+            if note:
+                over = place.right + self.size(16) + self.display.get_font(self.size(40)).size(str(note))[0] - (rect.right - self.size(10))
+                if over > 0:
+                    place.x -= max(0, min(over, place.x - rect.x))
+            self.screen.blit(picture, place)
+            if note:
+                # (beside the figures, a little under their middle : the billboard is under them)
+                self.text(self.screen, note, 40, GREY, midleft=(place.right + self.size(16), center[1] + self.size(50)))
         finally:
             self.screen.set_clip(None)
         return rect
@@ -695,22 +897,82 @@ class ModernBoard:
         data = data or self.data
         return data is not None and len(data['players']) == 1 and not data.get('teams')
 
+    @staticmethod
+    def hidden(data, part):
+        '''
+        A part the game does not show (data['hide'] : 'progress', 'gauge', 'volleys', 'corner',
+        'stats', 'hits', 'race', 'darts', 'rank', 'options', 'round')
+        '''
+        return part in (data.get('hide') or ())
+
+    def corner_views(self, data=None):
+        ''' The views of the corner shown : 0 statistics, 1 segments hit '''
+        data = data or self.data
+        if self.hidden(data, 'corner'):
+            return []
+        return [view for view, part in ((0, 'stats'), (1, 'hits')) if not self.hidden(data, part)]
+
+    def layout(self, data=None):
+        '''
+        Where the parts go (rects of the screen), from the parts shown : a part hidden gives its room
+        to the others. On the left, the progression (gauge and volleys) over the corner, each the
+        whole height without the other, the column narrower with the gauge alone, none without both ;
+        on the right, the big card over the race and the cards of the others, the card taller
+        without them. (A game of 01 with all its parts : the places it always had)
+        '''
+        data = data or self.data
+        key = (self.display.screen.get_size(), tuple(sorted(data.get('hide') or ())), self.solo(data),
+               bool(data.get('teams')))
+        cached = getattr(self, 'layouts', {}).get(key)
+        if cached is not None:
+            return cached
+        gauge = not self.hidden(data, 'progress') and not self.hidden(data, 'gauge')
+        volleys = not self.hidden(data, 'progress') and not self.hidden(data, 'volleys')
+        corner = bool(self.corner_views(data))
+        column = 0 if not (gauge or volleys or corner) else (360 if volleys or corner else 150)
+        parts = {'gauge': gauge, 'volleys': volleys}
+        if gauge or volleys:
+            parts['progress'] = self.rect(40, 110, column, 590 if corner else 910)
+        if corner:
+            top = 720 if gauge or volleys else 110
+            parts['corner'] = self.rect(40, top, column, 1020 - top)
+        left = 40 + column + 40 if column else 40
+        width = W - 40 - left
+        others = not self.solo(data)
+        race = not self.hidden(data, 'race')
+        if race and others:
+            parts['race'], parts['race_y'], bottom = self.rect(left, 701, width, BOTTOM_TOP - 2 - 701), self.point(0, 754)[1], 700
+        elif race:
+            parts['race'], parts['race_y'], bottom = self.rect(left, 842, width, 178), self.point(0, 920)[1], 830
+        else:
+            # (a space between the big card and the cards of the others, as between the panels on the left)
+            bottom = BOTTOM_TOP - 30 if others else 1020
+        parts['card'] = self.rect(left, 110, width, bottom - 110)
+        parts['middle'] = self.rect(left, BOTTOM_TOP, width, BOTTOM_HEIGHT)
+        if not hasattr(self, 'layouts') or len(self.layouts) > 20:
+            self.layouts = {}
+        self.layouts[key] = parts
+        return parts
+
     def card_rect(self):
-        ''' The big card of the player who plays (taller when he plays alone) '''
-        return self.rect(440, 110, W - 480, 720 if self.solo() else 590)
+        ''' The big card of the player who plays (taller without the race, or alone) '''
+        return self.layout()['card']
 
     def race_band(self):
-        # From under the card to the cards of the others : everything the dots cover (the circle of
-        # those at the same score, the glow of the one who plays), drawn again at each image
-        if self.solo():
-            return self.rect(440, 842, W - 480, 178)
-        return self.rect(440, 701, W - 480, BOTTOM_TOP - 2 - 701)
+        '''
+        From under the card to the cards of the others : everything the dots cover (the circle of
+        those at the same score, the glow of the one who plays), drawn again at each image ; None :
+        no race in this game
+        '''
+        return self.layout().get('race')
 
     def race_ends(self):
         band = self.race_band()
-        return band.x + self.size(70), band.right - self.size(80), self.rect(0, 920 if self.solo() else 754, 0, 0).y
+        return band.x + self.size(70), band.right - self.size(80), self.layout()['race_y']
 
     def race_target(self, fraction):
+        if self.race_band() is None:
+            return 0.0
         left, right, _ = self.race_ends()
         return left + (right - left) * max(0.0, min(1.0, fraction))
 
@@ -721,6 +983,8 @@ class ModernBoard:
 
     def draw_race(self, now):
         band = self.race_band()
+        if band is None:
+            return None
         surface = self.screen
         surface.blit(self.base, band, band)
         left, right, y = self.race_ends()
@@ -746,13 +1010,16 @@ class ModernBoard:
                 radius = self.size(30 if current_x in near else 22)
                 label_y = y - radius - self.size(12)
             self.text(surface, mark, 22, (160, 160, 170) if near else (120, 120, 130), center=(x, label_y))
-        # The finish : a chequered flag
-        cell = self.size(12)
-        top = y - 2 * cell
-        for col in range(5):
-            for row in range(4):
-                pygame.draw.rect(surface, (240, 240, 240) if (col + row) % 2 == 0 else (15, 15, 15),
-                                 pygame.Rect(right + self.size(22) + col * cell, top + row * cell, cell, cell))
+        # The finish : a chequered flag ; in a game without a goal (a ranking), the best score instead
+        if data.get('race_end') is not None:
+            self.text(surface, data['race_end'], 30, GOLD, midleft=(right + self.size(22), y))
+        else:
+            cell = self.size(12)
+            top = y - 2 * cell
+            for col in range(5):
+                for row in range(4):
+                    pygame.draw.rect(surface, (240, 240, 240) if (col + row) % 2 == 0 else (15, 15, 15),
+                                     pygame.Rect(right + self.size(22) + col * cell, top + row * cell, cell, cell))
         # The dots : those at the same place in a small circle which turns
         groups = {}
         for player in data['players']:
@@ -782,46 +1049,70 @@ class ModernBoard:
                 pygame.draw.circle(surface, WHITE, center, radius, self.size(4 if current else 3))
                 if player.get('team_color') is not None:
                     pygame.draw.circle(surface, player['team_color'], center, radius + self.size(8 if small is None else 3), self.size(5 if small is None else 3))
-                self.text(surface, player['rank'], radius * 1.3 / self.s, WHITE, center=(center[0], center[1] + 1))
+                if not self.hidden(data, 'rank'):
+                    self.text(surface, player['rank'], radius * 1.3 / self.s, WHITE, center=(center[0], center[1] + 1))
         return band
 
     def has_ties(self):
+        if self.race_band() is None:
+            return False
         places = [round(self.race[player['name']]['to']) for player in self.data['players']]
         return len(places) != len(set(places))
 
     # ------------------------------------------------------------------ the corner : statistics / segments
     def corner_box(self):
-        return self.rect(40, 720, 360, 300)
+        return self.layout().get('corner')
 
-    def corner_picture(self, view):
+    def corner_boxes(self):
+        '''
+        The views of the corner and where : one at a time (they take turns), or the two one over the
+        other when the corner is tall enough (the whole height : no progression)
+        '''
+        box = self.corner_box()
+        views = self.corner_views()
+        if box is None or not views:
+            return []
+        if len(views) == 2 and box.height >= self.size(620):
+            gap = self.size(20)
+            half = (box.height - gap) // 2
+            return [(0, pygame.Rect(box.x, box.y, box.width, half)), (1, pygame.Rect(box.x, box.y + half + gap, box.width, box.height - half - gap))]
+        return [(None, box)]
+
+    def corner_picture(self, view, box=None):
         ''' A view of the corner : made once for what the game shows (self.corners, emptied by draw) '''
-        cached = self.corners.get(view)
+        box = box or self.corner_box()
+        key = (view, tuple(box))
+        cached = self.corners.get(key)
         if cached is None:
-            cached = self.make_corner_picture(view)
-            self.corners[view] = cached
+            cached = self.make_corner_picture(view, box)
+            self.corners[key] = cached
         return cached.copy()
 
-    def make_corner_picture(self, view):
+    def make_corner_picture(self, view, box):
         # Opaque : the base under it, then the panel (its fade : a transparency for the whole picture)
-        box = self.corner_box()
         picture = self.base.subsurface(box).copy()
         local = picture.get_rect()
         self.panel(picture, local)
         lang = self.display.lang
         data = self.data
-        for index in range(2):
-            pygame.draw.circle(picture, WHITE if index == view else (90, 90, 100),
-                               (local.right - self.size(52) + index * self.size(24), self.size(40)), self.size(6))
+        # (a taller corner : its lines further apart, the target in its middle)
+        tall = max(1.0, local.height / self.size(300))
+        views = self.corner_views()
+        if len(views) > 1 and len(self.corner_boxes()) == 1:
+            for index, shown in enumerate(views):
+                pygame.draw.circle(picture, WHITE if shown == view else (90, 90, 100),
+                                   (local.right - self.size(52) + index * self.size(24), self.size(40)), self.size(6))
         if view == 0:
             self.text(picture, lang.translate('modern-stats'), 40, WHITE, topleft=(self.size(24), self.size(18)))
+            step = 42 * min(tall, 1.5)
             for row, (label, value, gold) in enumerate(data.get('stats') or []):
-                y = self.size(74 + row * 42)
+                y = self.size(74 + row * step)
                 self.fit_text(picture, label, 32, GREY, local.width - self.size(140), topleft=(self.size(24), y))
                 self.text(picture, value, 40, GOLD if gold else WHITE, midright=(local.right - self.size(24), y + self.size(18)))
             usual = data.get('usual')
             if usual is not None:
                 label, value, better = usual
-                y = self.size(74 + 4 * 42 + 4)
+                y = self.size(74 + 4 * step + 4)
                 pygame.draw.line(picture, (70, 70, 80), (self.size(24), y - self.size(6)), (local.right - self.size(24), y - self.size(6)), 2)
                 self.fit_text(picture, label, 32, GREY, local.width - self.size(170), topleft=(self.size(24), y))
                 self.text(picture, value, 40, GREY, midright=(local.right - self.size(70), y + self.size(18)))
@@ -836,7 +1127,7 @@ class ModernBoard:
         self.text(picture, lang.translate('modern-hits'), 40, WHITE, topleft=(self.size(24), self.size(18)))
         hits = data.get('hits') or {}
         current = data['players'][data['current']]
-        cx, cy, rad = self.size(240), self.size(160), self.size(82)
+        cx, cy, rad = self.size(240), int(self.size(160) * tall), self.size(82)
         most = max([count for count in hits.values()] + [1])
         rings = (('S', 0.12, 0.58), ('T', 0.58, 0.66), ('S', 0.66, 0.92), ('D', 0.92, 1.0))
         for index, number in enumerate(BOARD):
@@ -858,22 +1149,42 @@ class ModernBoard:
             self.text(picture, number, 18, GREY, center=(cx + rad * 1.14 * math.cos(angle), cy + rad * 1.14 * math.sin(angle)))
         best = data.get('best_number')
         if best is not None:
-            self.text(picture, best[0], 26, GREY, topleft=(self.size(18), self.size(206)))
-            self.text(picture, best[1], 36, GOLD, topleft=(self.size(18), self.size(236)))
+            self.text(picture, best[0], 26, GREY, topleft=(self.size(18), local.height - self.size(94)))
+            self.text(picture, best[1], 36, GOLD, topleft=(self.size(18), local.height - self.size(64)))
         return picture
 
+    def corner_due(self, now):
+        ''' The corner turns to its other view (one view at a time, two to show) '''
+        return len(self.corner_views()) > 1 and len(self.corner_boxes()) == 1 and now - self.corner_since >= CORNER_TIME
+
     def draw_corner(self, now):
+        ''' The corner : its views one over the other, or one at a time (faded from one to the next) ; None : no corner '''
+        boxes = self.corner_boxes()
+        if not boxes:
+            self.corner_fading = False
+            return None
         box = self.corner_box()
         self.screen.blit(self.base, box, box)
+        if boxes[0][0] is not None:
+            for view, rect in boxes:
+                self.screen.blit(self.corner_picture(view, rect), rect.topleft)
+            self.corner_fading = False
+            return box
+        views = self.corner_views()
+        if self.corner_view not in views:
+            self.corner_view = views[0]
         elapsed = now - self.corner_since
-        if elapsed >= CORNER_TIME:
-            self.corner_view = 1 - self.corner_view
+        previous = None
+        if self.corner_due(now):
+            self.corner_view = views[(views.index(self.corner_view) + 1) % len(views)]
             self.corner_since = now
             elapsed = 0
+        if len(views) > 1:
+            previous = views[(views.index(self.corner_view) - 1) % len(views)]
         shown = self.corner_picture(self.corner_view)
-        self.corner_fading = elapsed < FADE_TIME
-        if elapsed < FADE_TIME:
-            old = self.corner_picture(1 - self.corner_view)
+        self.corner_fading = previous is not None and elapsed < FADE_TIME
+        if self.corner_fading:
+            old = self.corner_picture(previous)
             self.see_through(old, int(255 * (1 - elapsed / FADE_TIME)))
             self.see_through(shown, int(255 * elapsed / FADE_TIME))
             self.screen.blit(old, box.topleft)
@@ -883,22 +1194,58 @@ class ModernBoard:
     # ------------------------------------------------------------------ the billboard of the zaps
     def billboard_faces(self):
         '''
-        Between his score and his darts, if he can zap someone : a face for each player he can zap,
-        and his finish (written there else) ; nothing if he can zap nobody
+        Between his score and his darts : his finish (« Pour finir ») if he can finish, and a face for
+        each player he can zap ; nothing else
         '''
-        zaps = self.data.get('zaps') or []
-        if not zaps or self.data.get('end'):
+        if self.data.get('end'):
             return []
-        faces = [('zap', index) for index in range(len(zaps))]
-        if self.data['players'][self.data['current']].get('checkout'):
-            faces.insert(0, ('finish', 0))
+        faces = [('zap', index) for index in range(len(self.data.get('zaps') or []))]
+        boards = [('board', index) for index in range(len(self.data.get('boards') or []))]
+        if self.finish_hits():
+            faces = [('finish', 0)] + boards + faces
+        elif boards:
+            # (the faces the game gives : the score to beat, the total to make...)
+            faces = boards + faces
+        elif self.data.get('aim'):
+            # (the segments the game lit on the target, by default)
+            faces.insert(0, ('aim', 0))
         return faces
+
+    def finish_hits(self):
+        ''' The segments of his finish, one by one (« T11 / T20 » from a game which gives only the text) '''
+        current = self.data['players'][self.data['current']]
+        hits = current.get('checkout_hits')
+        if hits:
+            return [str(hit) for hit in hits][:3]
+        return [part for part in re.split(r'[\s/]+', str(current.get('checkout') or '')) if part][:3]
+
+    def aim_hits(self, items=None, limit=3):
+        '''
+        The segments to aim at (data['aim'] : [(text, colour)]) : three at most (a face of the game
+        may hold more : 'max'), « +N » for the others
+        '''
+        aim = [str(item[0]) for item in (self.data.get('aim') or [] if items is None else items)]
+        return aim if len(aim) <= limit else aim[:limit - 1] + [f'+{len(aim) - limit + 1}']
+
+    def view_items(self, view):
+        '''
+        The segments of a face which come with their colour and blinking : the aim, or a face of the
+        game (data['boards'] : {'title', 'items' : [(text, colour, blinking)], 'color'})
+        '''
+        if view[0] == 'aim':
+            return self.data.get('aim') or []
+        boards = self.data.get('boards') or []
+        if view[0] == 'board' and 0 <= view[1] < len(boards):
+            return boards[view[1]].get('items') or []
+        return None
 
     def billboard_rect(self):
         card = self.card_rect()
         current = self.data['players'][self.data['current']]
         left = self.card_layout(card, current)['score_left']
-        return pygame.Rect(left, card.y + self.size(352), card.right - left - self.size(30), self.size(104))
+        # (taller for a game which shows pictures in it, data['board_tall'] : the treasures of Treasure)
+        height = self.size(160 if self.data.get('board_tall') else 104)
+        return pygame.Rect(left, self.darts_top() - self.size(9) - height, card.right - left - self.size(30), height)
 
     def billboard_picture(self, view):
         ''' A face of the billboard, opaque (the card under it) : made once for what the game shows '''
@@ -917,24 +1264,64 @@ class ModernBoard:
         current = self.data['players'][self.data['current']]
         zaps = self.data.get('zaps') or []
         if view[0] == 'zap':
+            if not 0 <= view[1] < len(zaps):
+                return    # (a face of a player no longer to zap : left empty, never an error)
             victim = zaps[view[1]]
             color = tuple(victim['color'][:3])
             title = lang.translate('modern-zap-who')
             hits = victim['hits'][:3]
+            title = victim.get('title') or title
+        elif view[0] == 'board':
+            boards = self.data.get('boards') or []
+            if not 0 <= view[1] < len(boards):
+                return
+            victim = None
+            color = tuple((boards[view[1]].get('color') or GOLD)[:3])
+            title = boards[view[1]].get('title', '')
+            hits = self.aim_hits(boards[view[1]].get('items') or [], boards[view[1]].get('max', 3))
         else:
             victim = None
             color = GOLD
-            title = lang.translate('modern-finish')
-            hits = [hit.strip() for hit in str(current.get('checkout', '')).split('/')[0].split()][:3] \
-                or [str(current.get('checkout', ''))]
+            title = lang.translate('modern-aim' if view[0] == 'aim' else 'modern-finish')
+            hits = self.aim_hits() if view[0] == 'aim' else self.finish_hits()
+        # (each segment to aim at in the colour it is lit in)
+        items = self.view_items(view)
+        colors = [tuple(item[1][:3]) for item in items][:len(hits)] if items is not None else []
         self.panel(picture, local, PANEL, 235, self.size(20), color, self.size(4))
         # The segments, on the right ; the question (a flash before it), on the left ; the player between
-        pill_w, pill_h, gap = self.size(118), self.size(66), self.size(12)
+        # (as high as the billboard lets them ; square enough for a picture when it is tall)
+        pill_h = local.height - self.size(38)
+        pill_w, gap = max(self.size(118), pill_h + self.size(24)), self.size(12)
         right = local.right - self.size(18)
         for number, hit in enumerate(reversed(hits)):
             pill = pygame.Rect(right - (number + 1) * pill_w - number * gap, local.centery - pill_h // 2, pill_w, pill_h)
-            self.panel(picture, pill, color, 235, self.size(16))
-            self.fit_text(picture, hit, 44, (20, 20, 20) if victim is None else WHITE, pill_w - self.size(12), center=pill.center)
+            fill = colors[len(hits) - 1 - number] if len(colors) == len(hits) else color
+            # (« +N », the others : grey, not the colour of the first of them)
+            if hit[:1] == '+':
+                fill = (90, 90, 100)
+            self.panel(picture, pill, fill, 235, self.size(16))
+            # (a segment which blinks on the target : a white dotted border)
+            index = len(hits) - 1 - number
+            aim = items or []
+            if index < len(aim) and len(aim[index]) > 2 and aim[index][2] and hits[index][:1] != '+':
+                for dot in range(0, pill.width, self.size(14)):
+                    pygame.draw.circle(picture, WHITE, (pill.x + dot + self.size(4), pill.y + self.size(3)), self.size(3))
+                    pygame.draw.circle(picture, WHITE, (pill.x + dot + self.size(4), pill.bottom - self.size(4)), self.size(3))
+            dark = victim is None and sum(fill[:3]) > 360
+            # (an item shown as its picture : the treasures of Treasure)
+            image = aim[index][3] if index < len(aim) and len(aim[index]) > 3 and hits[index][:1] != '+' else None
+            # (and under it what it did, when the game tells it : « +750 », « Bouclier »)
+            caption = aim[index][4] if image and len(aim[index]) > 4 else ''
+            caption_h = self.size(30) if caption else 0
+            shown = self.item_picture(image, pill.height - self.size(8) - caption_h) if image else None
+            if shown is not None:
+                picture.blit(shown, shown.get_rect(midtop=(pill.centerx, pill.y + self.size(4))) if caption
+                             else shown.get_rect(center=pill.center))
+                if caption:
+                    self.fit_text(picture, caption, 28, WHITE, pill_w - self.size(10),
+                                  midbottom=(pill.centerx, pill.bottom - self.size(3)))
+            else:
+                self.fit_text(picture, hit, 44, (20, 20, 20) if dark else WHITE, pill_w - self.size(12), center=pill.center)
         pills_left = right - len(hits) * pill_w - (len(hits) - 1) * gap
         x, y = self.size(20), local.centery - self.size(21)
         bolt = [(x + self.size(16), y), (x + self.size(2), y + self.size(24)), (x + self.size(12), y + self.size(24)),
@@ -959,6 +1346,25 @@ class ModernBoard:
                 spot = (local.centerx + int((number - (len(faces) - 1) / 2) * self.size(18)), local.bottom - self.size(11))
                 pygame.draw.circle(picture, WHITE if face == view else (90, 90, 100), spot, self.size(4))
 
+    def item_picture(self, name, height):
+        '''
+        The picture of an item of the game, at that height ; None if missing : its version for this
+        display first (images/<folder>/modern/<name>.png : Treasure), else the usual one (images/<name>.png)
+        '''
+        cache = self.__dict__.setdefault('item_pictures', {})
+        key = (name, height)
+        if key not in cache:
+            try:
+                files = self.display.file_class
+                folder, _, base = str(name).rpartition('/')
+                path = files.get_full_filename(f'{folder}/modern/{base}' if folder else f'modern/{base}', 'images')                     or files.get_full_filename(name, 'images')
+                image = pygame.image.load(path).convert_alpha()
+                width = max(1, int(image.get_width() * height / max(1, image.get_height())))
+                cache[key] = pygame.transform.smoothscale(image, (width, height))
+            except Exception:    # pylint: disable=broad-except
+                cache[key] = None
+        return cache[key]
+
     def billboard_due(self, now):
         faces = self.billboard_faces()
         if self.board_view not in faces and (faces or self.board_view not in (None, 'blank')):
@@ -971,6 +1377,10 @@ class ModernBoard:
         if self.board_view is None and not faces:
             return None
         box = self.billboard_rect()
+        # The face it turns from, gone with the dart which came in the middle of the turn (a player
+        # zapped : one face fewer ; it was read out of the list and stopped the game) : the card without it
+        if self.board_previous is not None and self.board_previous != 'blank' and self.board_previous not in faces:
+            self.board_previous = 'blank'
         if self.board_view not in faces:
             # (it comes : turned from the card without it ; it goes : turned back to it)
             previous = self.board_view if self.board_view in faces or self.board_view in (None, 'blank') else 'blank'
@@ -1033,25 +1443,26 @@ class ModernBoard:
         order = players[data['current'] + 1:] + players[:data['current']]
         if not order:
             return []
+        row = self.layout(data)['middle']
         if len(order) <= 3:
             width, gap = self.size(450), self.size(30)
             total = len(order) * width + (len(order) - 1) * gap
-            left = self.rect(440, 0, 0, 0).x + (self.rect(440, 0, W - 480, 0).width - total) // 2
+            left = row.x + (row.width - total) // 2
         else:
             gap = self.size(14)
-            width = (self.rect(440, 0, W - 480, 0).width - gap * (len(order) - 1)) // len(order)
-            left = self.rect(440, 0, 0, 0).x
-        top = self.rect(0, BOTTOM_TOP, 0, 0).y
-        return [(player['name'], pygame.Rect(left + index * (width + gap), top, width, self.size(BOTTOM_HEIGHT))) for index, player in enumerate(order)]
+            width = (row.width - gap * (len(order) - 1)) // len(order)
+            left = row.x
+        return [(player['name'], pygame.Rect(left + index * (width + gap), row.y, width, row.height)) for index, player in enumerate(order)]
 
     def slot_of(self, data, name, previous):
         ''' Where the player who now plays was shown before (his small card), else the bottom middle '''
+        row = self.layout(previous)['middle']
         if previous.get('teams'):
-            return self.rect(440 + 700, BOTTOM_TOP, 1, BOTTOM_HEIGHT)
+            return pygame.Rect(row.centerx, row.y, 1, row.height)
         for slot_name, rect in self.others_slots(previous):
             if slot_name == name:
                 return rect
-        return self.rect(W // 2, BOTTOM_TOP, 1, BOTTOM_HEIGHT)
+        return pygame.Rect(row.centerx, row.y, 1, row.height)
 
     def others(self, surface):
         by_name = {player['name']: player for player in self.data['players']}
@@ -1063,13 +1474,55 @@ class ModernBoard:
             if wide:
                 self.avatar(surface, player['avatar'], (rect.x + self.size(105), rect.centery), self.size(70), player['color'], self.size(6))
                 self.fit_text(surface, player['name'], 44, WHITE, rect.width - self.size(290), topleft=(rect.x + self.size(205), rect.y + self.size(26)))
-                self.text(surface, player['score'], 96, WHITE, topleft=(rect.x + self.size(205), rect.y + self.size(76)))
-                self.rank_chip(surface, (rect.right - self.size(50), rect.y + self.size(44)), player['rank'], player['color'])
+                self.text(surface, player.get('small', player['score']), 96, WHITE, topleft=(rect.x + self.size(205), rect.y + self.size(76)))
+                if not self.hidden(self.data, 'rank'):
+                    self.rank_chip(surface, (rect.right - self.size(50), rect.y + self.size(44)), player['rank'], player['color'])
+                # (his informations of the game : the first two, small, at the bottom right)
+                for line, item in enumerate((player.get('info') or [])[:2]):
+                    label, value, image = self.info_parts(item)
+                    right = rect.right - self.size(18)
+                    bottom = rect.bottom - self.size(14) - (1 - line) * self.size(34)
+                    # (a picture : on the right, its text left of it)
+                    picture = self.item_picture(image, self.size(30)) if image else None
+                    if picture is not None:
+                        surface.blit(picture, picture.get_rect(bottomright=(right, bottom)))
+                        right -= picture.get_width() + self.size(8)
+                    text = f'{label} {value}'.strip()
+                    if text:
+                        self.fit_text(surface, text, 28, (200, 200, 200), self.size(170 if picture is None else 130),
+                                      bottomright=(right, bottom))
             else:
                 self.avatar(surface, player['avatar'], (rect.centerx, rect.y + self.size(54)), self.size(40), player['color'], self.size(5))
                 self.fit_text(surface, player['name'], 28, WHITE, rect.width - self.size(16), center=(rect.centerx, rect.y + self.size(114)))
-                self.text(surface, player['score'], 56, WHITE, center=(rect.centerx, rect.y + self.size(162)))
-                self.rank_chip(surface, (rect.right - self.size(30), rect.y + self.size(24)), player['rank'], player['color'], 22)
+                self.text(surface, player.get('small', player['score']), 56, WHITE, center=(rect.centerx, rect.y + self.size(162)))
+                if not self.hidden(self.data, 'rank'):
+                    self.rank_chip(surface, (rect.right - self.size(30), rect.y + self.size(24)), player['rank'], player['color'], 22)
+                # (little room for his informations : the first picture among them in the top left
+                # corner, else the first of them, small : the shield of Treasure, « −50 » of Sabotage)
+                parts = [self.info_parts(item) for item in player.get('info') or []]
+                picture = next((self.item_picture(image, self.size(36)) for _, _, image in parts if image), None)
+                if picture is not None:
+                    surface.blit(picture, picture.get_rect(topleft=(rect.x + self.size(10), rect.y + self.size(8))))
+                elif parts:
+                    label, value, _ = parts[0]
+                    self.fit_text(surface, f'{label} {value}'.strip(), 24, (220, 220, 220), max(self.size(40), rect.width // 2 - self.size(24)),
+                                  topleft=(rect.x + self.size(10), rect.y + self.size(10)))
+            if player.get('out'):
+                self.out_veil(surface, rect, wide)
+
+    def out_veil(self, surface, rect, wide):
+        ''' A player out of the game (eliminated) : his card darkened, « Éliminé » over it in red '''
+        veil = pygame.Surface(rect.size, pygame.SRCALPHA)
+        pygame.draw.rect(veil, (10, 10, 12, 170), veil.get_rect(), border_radius=self.size(24 if wide else 20))
+        surface.blit(veil, rect.topleft)
+        label = self.display.lang.translate('modern-out')
+        size = 40 if wide else 26
+        font = self.display.get_font(self.size(size))
+        width = min(rect.width - self.size(20), font.size(label)[0] + self.size(30))
+        chip = pygame.Rect(0, 0, width, self.size(size + 18))
+        chip.center = rect.center
+        self.panel(surface, chip, (180, 30, 30), 235, chip.height // 2)
+        self.fit_text(surface, label, size, WHITE, chip.width - self.size(16), center=chip.center)
 
     def team_chip(self, surface, card, current):
         team = self.data['teams'][current['team']]
@@ -1081,7 +1534,10 @@ class ModernBoard:
             self.avatar(surface, mate['avatar'], (chip.right - self.size(30 + 46 * offset), chip.centery), self.size(22), mate['color'], self.size(3))
 
     def team_rects(self):
-        return [self.rect(440, BOTTOM_TOP, 700, BOTTOM_HEIGHT), self.rect(1180, BOTTOM_TOP, 700, BOTTOM_HEIGHT)]
+        row = self.layout()['middle']
+        gap = self.size(40)
+        half = (row.width - gap) // 2
+        return [pygame.Rect(row.x, row.y, half, row.height), pygame.Rect(row.right - half, row.y, half, row.height)]
 
     def teams(self, surface):
         data = self.data
@@ -1363,7 +1819,7 @@ class ModernBoard:
 
     def draw_score_on(self, surface):
         rect, middle = self.score_rect()
-        self.text(surface, self.data['players'][self.data['current']]['big'], 300, WHITE, center=(middle, self.score_y()))
+        self.text(surface, self.data['players'][self.data['current']]['big'], self.score_points(), WHITE, center=(middle, self.score_y()))
 
     # ------------------------------------------------------------------ the memories, « Appuyez... »
     def active(self):
@@ -1401,6 +1857,10 @@ class ModernBoard:
         zone = target.union(big).union(tiny).inflate(self.size(8), self.size(8)).clip(card.inflate(-self.size(10), -self.size(10)))
         return zone, target, start, small, end
 
+    def memory_radius(self):
+        ''' The radius of the avatar the photo of a memory starts from '''
+        return self.size(200)
+
     def memory_zone(self):
         return self.memory_geometry()[0]
 
@@ -1412,6 +1872,7 @@ class ModernBoard:
         zone = self.memory_zone()
         self.screen.blit(self.base, zone, zone)
         if memory is None:
+            self.billboard_under(zone)
             return zone
         elapsed = now - memory['start']
         grow = 0.4
@@ -1423,13 +1884,20 @@ class ModernBoard:
             progress = 1 - ease((elapsed - grow - memory['duration']) / grow)
         else:
             self.memory = None
+            self.billboard_under(zone)
             return zone
         current = self.data['players'][self.data['current']]
         card = self.card_rect()
-        # The avatar of the base hidden under the colour of the card
-        fill = self.base.get_at((card.x + self.size(20), card.bottom - self.size(20)))
-        pygame.draw.rect(self.screen, fill, zone, border_radius=self.size(20))
         zone, target, start_center, small, end_center = self.memory_geometry()
+        # The avatar of the base (and its glow) hidden under the colour of the card : only it, his
+        # informations of the game around stay
+        fill = self.base.get_at((card.x + self.size(20), card.bottom - self.size(20)))
+        side = self.memory_radius() * 2 + self.size(60)
+        big = pygame.Rect(0, 0, side, side)
+        big.center = start_center
+        pygame.draw.rect(self.screen, fill, big.clip(zone))
+        # (the billboard, which the zone takes a part of, under the photo)
+        self.billboard_under(zone)
         width = max(2, int(target.width * progress))
         height = max(2, int(target.height * progress))
         photo = pygame.Rect(0, 0, width, height)
@@ -1444,12 +1912,26 @@ class ModernBoard:
         picture.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
         self.screen.blit(picture, photo.topleft)
         pygame.draw.rect(self.screen, current['color'], photo, max(1, int(self.size(6) * progress)), border_radius=corner)
-        radius = int(self.size(200) + (small - self.size(200)) * progress)
+        radius = int(self.memory_radius() + (small - self.memory_radius()) * progress)
         center = (int(start_center[0] + (end_center[0] - start_center[0]) * progress),
                   int(start_center[1] + (end_center[1] - start_center[1]) * progress))
         self.avatar(self.screen, current['avatar'], center, radius, current['color'], max(self.size(6), int(self.size(12) * (1 - progress))),
                     moving=True)
         return zone
+
+    def billboard_under(self, zone):
+        ''' The face of the billboard shown, drawn again in zone only (the photo of a memory goes over it) '''
+        if self.board_view in (None, 'blank') or self.press is not None:
+            return
+        box = self.billboard_rect()
+        if not box.colliderect(zone):
+            return
+        clip = self.screen.get_clip()
+        self.screen.set_clip(zone.clip(clip) if clip else zone)
+        try:
+            self.screen.blit(self.billboard_picture(self.board_view), box.topleft)
+        finally:
+            self.screen.set_clip(clip)
 
     def show_press(self, text, seconds=None):
         '''
@@ -1652,7 +2134,6 @@ class ModernBoard:
             # The score : it rolls and swells, bursts, or breathes (still under the band of « Appuyez »)
             # (it breathes at 12 images a second : the processor stays free to read the darts)
             score_now = False
-            memory_now = False
             if self.score_anim is not None or self.burst is not None                     or (self.press is None and self.memory is None and now - self.score_drawn >= 0.08):
                 self.score_drawn = now
                 score_now = True
@@ -1662,8 +2143,10 @@ class ModernBoard:
             # (drawn once more after a move : its last image is the end of it)
             if self.race_moving or self.has_ties():
                 rects.append(self.draw_race(now))
-            if now - self.corner_since >= CORNER_TIME or self.corner_fading:
+            if self.corner_due(now) or self.corner_fading:
                 rects.append(self.draw_corner(now))
+            # (a part not shown : nothing drawn)
+            rects = [rect for rect in rects if rect is not None]
             webcam = self.draw_webcam(load=True)
             if webcam is not None:
                 rects.append(webcam)
@@ -1671,23 +2154,30 @@ class ModernBoard:
                 rects.extend(self.draw_freeze(now))
             if self.shake is not None:
                 rects.extend(self.draw_shake(now))
-            if self.memory is not None:
-                if self.memory.get('start') is None:
-                    self.memory['start'] = now
-                # Held still : drawn again only if the score was drawn over its edge
-                elapsed = now - self.memory['start']
-                held = 0.4 <= elapsed < 0.4 + self.memory['duration']
-                if not held or not self.memory.get('held') or score_now:
-                    self.memory['held'] = held
-                    rects.append(self.draw_memory(now))
-                    memory_now = True
-            if self.press is not None:
-                rects.append(self.draw_press(now))
-            elif self.board_turning or self.billboard_due(now) or (self.board_view is not None and (score_now or memory_now)):
-                # (over the bottom of the score and of the memory, drawn just before : drawn again after them)
+            # The billboard (over the bottom of the score, drawn just before : drawn again after it) ; it
+            # does not turn while a memory is shown, the photo over it
+            board_now = False
+            if self.press is None and (self.board_turning or (self.memory is None and self.billboard_due(now))
+                                       or (self.board_view is not None and score_now)):
                 drawn = self.draw_billboard(now)
                 if drawn is not None:
                     rects.append(drawn)
+                    board_now = True
+            if self.memory is not None:
+                if self.memory.get('start') is None:
+                    self.memory['start'] = now
+                # Held still : drawn again only if the score or the billboard was drawn over its edge
+                elapsed = now - self.memory['start']
+                held = 0.4 <= elapsed < 0.4 + self.memory['duration']
+                if not held or not self.memory.get('held') or score_now or board_now:
+                    self.memory['held'] = held
+                    rects.append(self.draw_memory(now))
+            if self.press is not None:
+                rects.append(self.draw_press(now))
+        # The pills of the options, a group after the other
+        drawn = self.draw_pages(now)
+        if drawn is not None:
+            rects.append(drawn)
         # (not while something moves : between images, a photo held still is fine)
         moving = self.memory is not None and not self.memory.get('held')
         if self.warm and self.change is None and self.score_anim is None and self.burst is None and self.shake is None and not moving:

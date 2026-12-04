@@ -11,8 +11,10 @@ from include import cgame
 
 LOGO = 'By_Fives.png'
 HEADERS = ['D1', 'D2', 'D3', 'Check', '', '', 'Rnd']
-OPTIONS = {'theme': 'default', 'winscore': 5, 'score51': False, 'max_round': 20}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'winscore': 5, 'score51': False, 'max_round': 20}
 NB_DARTS = 3
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Score': 'DESC'}
 VERSION = '1.01'
 
@@ -268,7 +270,7 @@ class Game(cgame.Game):
                 if hit == 'MISSDART':
                     score = 0
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, check=check, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, check=check, score=score, hit_value=0)
 
         # Change table displayed
         players[actual_player].columns[6] = (players[actual_player].round_points, 'int')
@@ -312,6 +314,28 @@ class Game(cgame.Game):
             players[actual_player].round_points = 0
             players[actual_player].columns[3] = ('cross-mark', 'image')
             return 1
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the race to the volleys to win (or to 51 : volleys / 5), the score
+        without its « .0 » (the score of 51 is divided by 5)
+        '''
+        for entry in data['players']:
+            for key in ('big', 'score'):
+                if isinstance(entry[key], float) and entry[key].is_integer():
+                    entry[key] = int(entry[key])
+        self.modern_race_to(data, [player.score for player in players], self.winscore)
+
+    def modern_round_total(self, player, number):
+        '''
+        A volley played : valid (divisible by 5) or not, as a check or a cross ; being played : its points
+        '''
+        try:
+            if player.rounds[number - 1][2] is not None:
+                return bool(player.checks[number - 1][2])
+        except (AttributeError, IndexError, TypeError):
+            pass
+        return super().modern_round_total(player, number)
 
     def mod_by_5(self,score):
         """

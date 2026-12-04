@@ -9,7 +9,9 @@ from include import cgame
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'max_round': 10, 'simple50': False, 'segment': False, 'lives': 3}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'simple50': False, 'segment': False, 'lives': 3}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'BIG 6.png'
@@ -295,7 +297,7 @@ class Game(cgame.Game):
             players[actual_player].alive = False 
             players[actual_player].columns[3] = ('big6_skull', 'image')
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
 
         players[actual_player].score += score
         players[actual_player].round_points += score
@@ -330,6 +332,35 @@ class Game(cgame.Game):
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
 
         return handler
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the lives of each (the gauge : his), the players out darkened ; the
+        billboard : the target to validate, then (validated) the segment given to the next player
+        '''
+        lang = self.display.lang
+        most = max(1, self.lives)
+        for entry, player in zip(data['players'], players):
+            entry['info'] = [(lang.translate('modern-lives'), max(0, getattr(player, 'lives', most)))]
+            entry['out'] = not getattr(player, 'alive', True)
+        # (the players still in the game first : one out kept « 1er » with the most points)
+        keys = [(bool(getattr(player, 'alive', True)), player.score) for player in players]
+        for entry, key in zip(data['players'], keys):
+            entry['rank'] = 1 + sum(1 for other in keys if other > key)
+        lives = max(0, getattr(players[actual_player], 'lives', most))
+        data.update({'gauge': max(0.0, min(1.0, lives / most)), 'gauge_start': '0', 'gauge_end': str(most)})
+        data['hide'] = [part for part in data['hide'] if part != 'gauge']
+        if end_of_game:
+            return
+        # (the segments lit : the same, on the billboard with what they mean)
+        data['aim'] = []
+        target = self.targets[0].split('#')[0].upper() if self.targets else ''
+        if self.segment and target:
+            target = target[1:]
+        if target:
+            title = 'modern-next-target' if self.check else 'modern-to-validate'
+            data['boards'] = [{'title': lang.translate(title), 'items': [(target, (60, 190, 90), False)],
+                               'color': (255, 200, 0) if self.check else (60, 190, 90)}]
 
     def early_player_button(self, players, actual_player, actual_round):
         pass

@@ -11,7 +11,9 @@ from include import ctrophies
 # Game Variables
 ############
 
-OPTIONS = {'theme': 'default', 'max_round': 8, 'winscore': 10, 'simple50' : False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 8, 'winscore': 10, 'simple50' : False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Target.png'
@@ -63,6 +65,8 @@ class Game(cgame.Game):
         self.cible = random.shuffle(self.target)
         self.test = 0
         self.game_ended = False
+        # (display « Moderne » : the bonus of each volley, 0 if missed)
+        self.modern_results = {}
          
     def pre_dart_check(self, players, actual_round, actual_player, player_launch):
         return_code = 0
@@ -202,7 +206,7 @@ class Game(cgame.Game):
         while len(players[actual_player].scores) < actual_round:
             players[actual_player].scores.append([0] * (self.nb_darts + 1))
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
         players[actual_player].round_points += score
         
         # TROPHEES
@@ -248,6 +252,9 @@ class Game(cgame.Game):
 
         players[actual_player].columns[4] = (players[actual_player].round_points, 'int')
         players[actual_player].columns[player_launch - 1] = (score, 'int')
+        if players[actual_player].round_points >= self.cible or player_launch == 3:
+            self.modern_results[(players[actual_player].ident, actual_round)] = \
+                players[actual_player].score - players[actual_player].pre_play_score
 
         if players[actual_player].round_points > self.cible :
                 players[actual_player].columns[6] = ('cross-mark', 'image')
@@ -328,6 +335,29 @@ class Game(cgame.Game):
 
     def early_player_button(self, players, actual_player, actual_round):
         return 0
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the total to make and what is left, with the segments which make it
+        '''
+        if end_of_game:
+            return
+        rest = self.cible - players[actual_player].round_points
+        # (the total made or gone past : nothing more to aim at, « reste 0 » with a pill MISS before)
+        if rest <= 0:
+            data['aim'] = []
+            return
+        title = self.display.lang.translate('modern-make').replace('{total}', str(self.cible)).replace('{rest}', str(rest))
+        data['boards'] = [{'title': title, 'items': [(hit, (255, 200, 0), False) for hit in self.possible_hits or []],
+                           'color': (255, 200, 0)}]
+        data['aim'] = []
+
+    def modern_round_total(self, player, number):
+        ''' A volley over : its bonus (+3, +2, +1) or a cross ; being played : its points '''
+        result = self.modern_results.get((player.ident, number))
+        if result is None:
+            return super().modern_round_total(player, number)
+        return (f'+{result}', (40, 210, 90)) if result > 0 else False
 
     def post_round_check(self, players, actual_round, actual_player):
         self.winner = self.check_winner(players)

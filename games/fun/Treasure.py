@@ -13,7 +13,9 @@ from include import cgame
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'max_round': 8, 'simple50': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 8, 'simple50': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Treasure.png'
@@ -174,6 +176,7 @@ class Game(cgame.Game):
         self.display.sound_for_touch(hit)
 
         score = 0
+        end_code = 0
         ### SI ON TOUCHE SB OU DB, ON CHOISI UN SEGME?T AU HASARD 
         if hit == 'SB' :
                 print ('bull')
@@ -540,15 +543,13 @@ class Game(cgame.Game):
                         score = self.score_map[hit]
                         self.display.message([self.display.lang.translate('Treasure-protect')], 1000, None, 'middle', 'big')
                 elif actual_round >= self.max_round and actual_player == self.nb_players - 1:
+                    # (the end of his volley : the end of the game)
                     self.winner = self.check_winner(players)
-                    if self.winner is not None:
-                        return_code = 3
-                    else:
-                        # No winner : last round reached
-                        return_code = 2
+                    end_code = 3 if self.winner is not None else 2
                 else:
-                        return 1
-                        score = 0
+                    # The end of his volley : the dart counted (0), its sound and video kept (return 1
+                    # lost them, and the dart was not shown nor counted)
+                    end_code = 1
                 self.items = ''
                 
         elif self.items == 'crane_violet' :
@@ -711,7 +712,7 @@ class Game(cgame.Game):
         
         return_code = 0
         
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
 
         players[actual_player].score += score
         players[actual_player].round_points += score
@@ -739,7 +740,7 @@ class Game(cgame.Game):
                 
         # Time for shot or video ?
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
-        handler['return_code'] = return_code
+        handler['return_code'] = return_code or end_code
         return handler
 
         #return return_code
@@ -766,6 +767,44 @@ class Game(cgame.Game):
         Sort players for next set
         """
         players.sort(key=self.get_score)
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the treasures found in the volley (their pictures), the shield on the
+        card of those who have it ; the cards of those robbed shake, « -N » on them
+        '''
+        self.modern_victims(data, players, actual_player, actual_round)
+        lang = self.display.lang
+        for entry, player in zip(data['players'], players):
+            if getattr(player, 'bouclier', False):
+                entry['info'] = [('', lang.translate('modern-shield'))] + list(entry.get('info') or [])
+        if end_of_game:
+            return
+        # Each treasure found, with what it did : the points of its dart (column of the dart), the
+        # shield, the turn lost (blue skull, without a shield)
+        columns = players[actual_player].columns
+        found = []
+        for launch in range(3):
+            column = columns[4 + launch] if len(columns) > 4 + launch else None
+            if not column or len(column) < 2 or column[1] != 'image' or not column[0]:
+                continue
+            name = str(column[0])
+            points = columns[launch][0] if len(columns[launch]) > 1 and columns[launch][1] == 'int' else None
+            if name.endswith('bouclier'):
+                caption = lang.translate('modern-shield')
+            elif name.endswith('crane_bleu') and not points:
+                caption = lang.translate('modern-turn-lost')
+            elif isinstance(points, int):
+                caption = f'+{points}' if points > 0 else (f'-{-points}' if points < 0 else '0')
+            else:
+                caption = ''
+            found.append((name, caption))
+        if found:
+            # (a tall billboard : the pictures big enough to be seen)
+            data['board_tall'] = True
+            data['boards'] = [{'title': lang.translate('modern-found'),
+                               'items': [('', (60, 60, 70), False, name, caption) for name, caption in found],
+                               'color': (255, 200, 0)}]
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''

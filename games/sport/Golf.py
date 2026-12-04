@@ -16,8 +16,10 @@ from include import cgame
 VERSION = '1.00'
 LOGO = 'Golf.png' # Background image
 HEADERS = ['*', 'D1', 'D2', 'D3', '', 'MRQ', 'PAR'] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'nine_holes': False, 'bulls': True, 'master': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'nine_holes': False, 'bulls': True, 'master': False}
 NB_DARTS = 3
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Score': 'DESC', 'Par': 'DESC'}
 
 def check_players_allowed(nb_players):
@@ -37,6 +39,8 @@ class CPlayerExtended(cplayer.Player):
             self.stats[record] = '0'
 
         self.contrat_done = False
+        # The strokes of each hole played ({hole: strokes}) : the score card of the display « Moderne »
+        self.card = {}
 
 class Game(cgame.Game):
     """
@@ -44,6 +48,10 @@ class Game(cgame.Game):
     """
     def __init__(self, display, game, nb_players, options, config, logs, rpi, dmd, video_player):
         super().__init__(display, game, nb_players, options, config, logs, rpi, dmd, video_player)
+        # The lowest score is the best (the ranks of the display « Moderne »)
+        self.modern_low = True
+        # Its own screen in the display « Moderne » (include/cmoderngames.py, layout_golf)
+        self.modern_own = True
         self.logo = LOGO
         self.headers = HEADERS
         self.nb_darts = NB_DARTS # Total darts the player has to play
@@ -131,6 +139,13 @@ class Game(cgame.Game):
 
         # affiche le chiffre a viser dans la colonne JOUEUR
         players[actual_player].columns[player_launch] = (str(hit), 'txt', f'game-{led_color}')
+        # (its darts, shown by the display « Moderne » : the game does not record them, add_dart)
+        # (by hole, kept by the player : a volley missed entirely shows no dart of the previous one,
+        # a dart taken back by Retour, which restores the players, is no longer shown)
+        volley = players[actual_player].__dict__.setdefault('modern_darts', {}).setdefault(
+            actual_round, [None] * self.nb_darts)
+        if player_launch <= len(volley):
+            volley[player_launch - 1] = hit
         play_sound = True
         players[actual_player].contrat_done = False
 
@@ -173,25 +188,36 @@ class Game(cgame.Game):
         # It is recommanded to update stats every dart thrown
         self.refresh_stats(players, actual_round)
 
-        #Check actual winnner if last round reached
-        if player_launch == self.nb_darts and actual_round >= self.max_round \
-                and actual_player == len(players) - 1:
-            self.winner = self.check_winner(players)
-            if self.winner is not None:
-                self.infos += f"Current winner is Player {self.winner}{self.lf}"
-                return 3
-            # Last round
-            if actual_player == self.nb_players - 1 and player_launch == int(self.nb_darts):
-                self.infos += f"Last round reached ({actual_round}){self.lf}"
-                return 2
-
-        if players[actual_player].contrat_done and player_launch == 3:
-            players[actual_player].score += players[actual_player].marque
-            players[actual_player].par = players[actual_player].score - (actual_round * 3)
-            players[actual_player].columns[6] = [players[actual_player].par, 'int']
+        # The last dart : the stroke of the hole counted, then (the last hole of the last player)
+        # the winner, with this stroke (it was looked for before, and the stroke never counted)
+        if player_launch == self.nb_darts:
+            self.finish_hole(players[actual_player], actual_round)
+            end = self.end_of_course(players, actual_round, actual_player)
+            if end is not None:
+                return end
 
         handler['take_shot'] = self.time_to_take_shot_or_video(hit_type)
         return handler
+
+    def finish_hole(self, player, actual_round):
+        ''' The strokes of the hole (those of his last dart, player.marque) added to his score '''
+        player.score += player.marque
+        player.card[actual_round] = player.marque
+        player.par = player.score - (actual_round * 3)
+        player.columns[6] = [player.par, 'int']
+
+    def end_of_course(self, players, actual_round, actual_player):
+        '''
+        After the last hole of the last player : 3 (the winner in self.winner), 2 (a tie), else None
+        '''
+        if actual_round < self.max_round or actual_player != len(players) - 1:
+            return None
+        self.winner = self.check_winner(players)
+        if self.winner is not None:
+            self.infos += f"Current winner is Player {self.winner}{self.lf}"
+            return 3
+        self.infos += f"Last round reached ({actual_round}){self.lf}"
+        return 2
 
     def check_winner(self, players):
         """
@@ -221,32 +247,21 @@ class Game(cgame.Game):
         self.infos = "Pneu (or early player buttton) function\n"
         self.logs.debug(f'actual_round={actual_round} / max_round={self.max_round} / contrat_done={players[actual_player].contrat_done}')
 
-        if not players[actual_player].contrat_done:
-            hit_type = 'double_bogey'
+        done = players[actual_player].contrat_done
+        if not done:
+            # (no dart in the target : a double bogey)
             self.logs.debug('contrat non reussi - appui sur next player (section early player button)')
-            points = 5
-            players[actual_player].marque = points
+            players[actual_player].marque = 5
             players[actual_player].columns[5] = [players[actual_player].marque, 'int']
-            players[actual_player].score += players[actual_player].marque
-            players[actual_player].par = players[actual_player].score - (actual_round * 3)
-            players[actual_player].columns[6] = [players[actual_player].par, 'int']
-
-            return 4
         else:
             self.logs.debug('contrat reussi - 1 ou 2 fleches jouees')
-            players[actual_player].score += players[actual_player].marque
-            players[actual_player].par = players[actual_player].score - (actual_round * 3)
-            players[actual_player].columns[6] = [players[actual_player].par, 'int']
-
-        if actual_round >= self.max_round:
-            self.winner = self.check_winner(players)
-            if self.winner is not None:
-                self.infos += f"Current winner is Player {self.winner}{self.lf}"
-            if actual_player == self.nb_players - 1:
-                self.infos += f"Last round reached ({actual_round}){self.lf}"
-                if self.winner is not None:
-                    return 3
-                return 2
+        self.finish_hole(players[actual_player], actual_round)
+        # (the last hole of the last player : the end, even without a dart in the target)
+        end = self.end_of_course(players, actual_round, actual_player)
+        if end is not None:
+            return end
+        if not done:
+            return 4
 
         self.display.message([self.display.lang.translate('Golf-save')], 1000, None, 'middle', 'big')
         self.logs.debug(self.infos)
@@ -260,8 +275,13 @@ class Game(cgame.Game):
         self.display.play_sound('miss')
         players[actual_player].darts_thrown += 1
         players[actual_player].marque = 5
-        pass
-        
+        players[actual_player].columns[5] = [players[actual_player].marque, 'int']
+        # The last dart missed : the hole counted (a double bogey), it was not, and the end looked for
+        if player_launch == self.nb_darts:
+            self.finish_hole(players[actual_player], actual_round)
+            return self.end_of_course(players, actual_round, actual_player)
+        return None
+
     def pnj_score(self, players, actual_player, computer_level, player_launch):
         """
         Intelligence Artificielle (PNJ) pour le jeu Golf :
@@ -413,6 +433,54 @@ class Game(cgame.Game):
             multi = 'T'
 
         return f"{multi}{target_number}"
+
+    # ------------------------------------------------------------------ display « Moderne »
+    STROKE_NAMES = {-1: 'condor', 0: 'albatros', 1: 'eagle', 2: 'birdie', 4: 'bogey', 5: 'double_bogey'}
+
+    def modern_stroke_name(self, points):
+        key = self.STROKE_NAMES.get(points)
+        return self.display.lang.translate(f'modern-golf-{key}') if key else ''
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_golf) : the hole and what each segment gives, the stroke of the volley
+        (the last dart counts), the score card of each player, the records of the borne
+        '''
+        lang = self.display.lang
+        hole = max(1, min(int(actual_round), self.max_round))
+        values = [(f'D{hole}', f"{self.modern_stroke_name(1)} 1", 1), (f'T{hole}', f"{self.modern_stroke_name(2)} 2", 2),
+                  (f'S{hole}', f"{self.modern_stroke_name(4)} 4", 4)]
+        if self.master:
+            values.append(('DB', f"{self.modern_stroke_name(-1)} -1", -1))
+        elif self.bulls:
+            values.append(('Bull', f"{self.modern_stroke_name(0)} 0 / {self.modern_stroke_name(-1).lower()} -1", 0))
+        values.append((lang.translate('modern-golf-elsewhere'), f"{self.modern_stroke_name(5)} 5", 5))
+        for entry, player in zip(data['players'], players):
+            entry['card'] = {number: strokes for number, strokes in player.card.items() if number <= self.max_round}
+            entry['total'] = sum(entry['card'].values())
+            entry['to_par'] = entry['total'] - 3 * len(entry['card'])
+        # (the ranking by the score to par : a player who has not played the hole yet is not ahead)
+        pars = [entry['to_par'] for entry in data['players']]
+        for entry in data['players']:
+            entry['rank'] = 1 + sum(1 for par in pars if par < entry['to_par'])
+        current = players[actual_player]
+        darts = getattr(current, 'modern_darts', {}).get(actual_round, [None] * self.nb_darts)
+        data['players'][actual_player]['darts'] = self.modern_with_misses(current, actual_round, list(darts[:3]))
+        thrown = [dart for dart in data['players'][actual_player].get('darts') or [] if dart]
+        shot = None
+        if thrown and not end_of_game and actual_round not in current.card:
+            points = getattr(current, 'marque', None)
+            if points is not None:
+                shot = f'{self.modern_stroke_name(points)} {points}'
+        data.update({'layout': 'golf',
+                     'golf': {'hole': hole, 'holes': self.max_round, 'par': 3, 'values': values, 'shot': shot,
+                              'hole_text': lang.translate('modern-golf-hole').replace('{n}', str(hole)),
+                              'par_text': lang.translate('modern-golf-par').replace('{n}', '3'),
+                              'par_text_short': lang.translate('modern-golf-par').replace('{n}', '3'),
+                              'names': {points: self.modern_stroke_name(points) for points in self.STROKE_NAMES}},
+                     'round': lang.translate('modern-golf-round').replace('{n}', str(hole)).replace('{max}', str(self.max_round)),
+                     'hall': self.modern_hall(current.name, {'Score': 'ASC', 'Par': 'ASC'}),
+                     'hall_title': lang.translate('modern-hall-holes').replace('{n}', str(self.max_round))})
 
     def display_segment(self):
        """

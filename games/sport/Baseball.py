@@ -14,7 +14,7 @@ import subprocess
 
 VERSION = '1.00'
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'max_round': 9, '7eme_manche': False, 'noequal': True, 'team': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 9, '7eme_manche': False, 'noequal': True, 'team': False}
 
 # Background image - relative to images folder - Name it like the game itself
 LOGO = 'Baseball.png' # Background image
@@ -24,6 +24,8 @@ HEADERS = ['*', ' ', 'D1', 'D2', 'D3', '', 'BASE'] # Columns headers - Must be a
 
 NB_DARTS = 3 # How many darts per player and per round
 # Dictionary of stats and display order (For example : Points Per Darts and avg are displayed in ascending order)
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round':'DESC'}
 
 def check_players_allowed(nb_players):
@@ -39,6 +41,8 @@ class CPlayerExtended(cplayer.Player):
     def __init__(self, ident, nb_columns, interior=False):
       super().__init__(ident, nb_columns, interior)
       self.home = 0
+      # The runs of each inning ({inning: runs}) : the table of the display « Moderne »
+      self.innings = {}
       # Init Player Records to zero
       for record in GAME_RECORDS:
          self.stats[record] = '0'
@@ -73,6 +77,8 @@ class Game(cgame.Game):
       self.base = 0
       self.nb_touche = 0
       self.egalite = 'ko'
+      # Its own screen in the display « Moderne » (include/cmoderngames.py, layout_baseball)
+      self.modern_own = True
 
    # Actions done before each dart throw - for example, check if the player is allowed to play
     def pre_dart_check(self, players, actual_round, actual_player, player_launch):
@@ -115,6 +121,7 @@ class Game(cgame.Game):
             players[actual_player].round_points = 0
             self.save_turn(players)
             players[actual_player].pre_play_score = players[actual_player].score # Backup current score
+            players[actual_player].innings[actual_round] = 0
 
             #Reset display Table
             players[actual_player].columns = []
@@ -416,6 +423,9 @@ class Game(cgame.Game):
                 image_bb = f'baseball_image{player.base_occupee}'
                 player.columns[6] = [image_bb ,'image']
                 
+        # The runs of the inning so far (the 7th inning can halve the score : negative)
+        players[actual_player].innings[actual_round] = players[actual_player].score - players[actual_player].pre_play_score
+
         # Time for shot or video ?
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
         handler['return_code'] = return_code
@@ -479,6 +489,31 @@ class Game(cgame.Game):
         self.display.play_sound('miss')
         players[actual_player].darts_thrown += 1
 
+
+    # ------------------------------------------------------------------ display « Moderne »
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_baseball) : the field with the runners of the batter, his home and
+        the rules, what to aim at (his home, the bull, the homes of the others), the runs of each
+        inning of each player
+        '''
+        lang = self.display.lang
+        batter = players[actual_player]
+        for entry, player in zip(data['players'], players):
+            entry.update({'home': player.home, 'bases': max(0, min(3, int(getattr(player, 'base_occupee', 0) or 0))),
+                          'innings': dict(player.innings)})
+        rules = [lang.translate('modern-baseball-rule-1'), lang.translate('modern-baseball-rule-2'), lang.translate('modern-baseball-rule-3')]
+        if self.septieme and int(actual_round) == 7:
+            rules.append(lang.translate('modern-baseball-rule-7'))
+        bases = data['players'][actual_player]['bases']
+        runners = lang.translate('modern-baseball-empty') if not bases else lang.translate('modern-baseball-runner') if bases == 1             else lang.translate('modern-baseball-runners').replace('{n}', str(bases))
+        aim = [(str(batter.home), batter.color), ('B', (255, 200, 0))]
+        aim += [(str(player.home), player.color) for index, player in enumerate(players) if index != actual_player]
+        data.update({'layout': 'baseball',
+                     'baseball': {'inning': int(actual_round), 'innings': int(self.max_round), 'rules': rules, 'runners': runners,
+                                  'batting': lang.translate('modern-baseball-batting').replace('{name}', batter.name), 'aim': aim},
+                     'round': lang.translate('modern-baseball-round').replace('{n}', str(actual_round)).replace('{max}', str(self.max_round)),
+                     'hall': self.modern_hall(batter.name), 'hall_title': lang.translate('modern-hall')})
 
     def display_segment(self):
         """

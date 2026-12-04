@@ -10,8 +10,10 @@ from include import cgame
 
 LOGO = 'Kapital.png' # Background image
 HEADERS = ['!', 'D1', 'D2', 'D3', '', '', ''] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default'} # Dictionnay of options in string format
+OPTIONS = {'theme': 'default', 'display': 'classic'} # Dictionnay of options in string format
 NB_DARTS = 3
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Score': 'DESC'}
 
 #1 = White
@@ -547,7 +549,7 @@ class Game(cgame.Game):
             self.jackpot += 1
             self.infos += f"Bien joué Calhagan ! {self.jackpot} touches !\n"
             score = self.score_map.get(hit)
-            players[actual_player].add_dart(actual_round, player_launch, hit, score=score, check=False)
+            players[actual_player].add_dart(actual_round, player_launch, hit, score=score, check=False, hit_value=0)
             players[actual_player].score_contrat += score
             players[actual_player].add_score(score)
 
@@ -557,7 +559,7 @@ class Game(cgame.Game):
                 else:
                     handler['sound'] = 'kapitalcontratok'
         else:
-            players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False)
+            players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False, hit_value=0)
             handler['sound'] = hit
 
         if actual_round == 15 and player_launch == 3:
@@ -607,6 +609,45 @@ class Game(cgame.Game):
                             return [hit2.upper(), hit.upper()]
 
         return None
+
+    # The contracts, round by round (display « Moderne »)
+    MODERN_CONTRACTS = ('K', '20', 'Trpl', '19', 'Dble', '18', 'Kolr', '17', '57', '16', 'Suite', '15', 'Kkot', '14', 'B')
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the contract of the round and what it asks ; a volley which missed it :
+        the score halved (« /2 »), else what it brought
+        '''
+        lang = self.display.lang
+        self.modern_volley_start(players, actual_player, actual_round)
+        # (the contract : on the billboard, not in a pill)
+        for entry in data['players']:
+            entry['info'] = []
+        if 'gauge' in data:
+            data.update({'gauge_start': self.MODERN_CONTRACTS[0], 'gauge_end': self.MODERN_CONTRACTS[-1]})
+        if end_of_game:
+            return
+        contract = self.MODERN_CONTRACTS[max(1, min(actual_round, len(self.MODERN_CONTRACTS))) - 1]
+        if contract.isdigit() and contract != '57':
+            text = lang.translate('modern-kapital-number').replace('{n}', contract)
+        else:
+            text = lang.translate(f'modern-kapital-{contract}')
+        # (the number of the contract at the top right, in place of the round : the billboard says
+        # only what it asks, a long title shrank there)
+        data['round'] = (lang.translate('modern-contract-round').replace('{n}', str(actual_round))
+                         .replace('{max}', str(len(self.MODERN_CONTRACTS))))
+        # (any score, any triple, any double, any colour, or many segments : nothing to list)
+        aim = data.get('aim') or []
+        items = [] if contract in ('K', 'Trpl', 'Dble', 'Kolr') or len(aim) > 3 else aim
+        data['boards'] = [{'title': text[:1].upper() + text[1:], 'items': items, 'color': (255, 200, 0)}]
+        data['aim'] = []
+
+    def modern_round_total(self, player, number):
+        ''' A volley which missed the contract : the score halved ; else what it brought '''
+        delta = getattr(self, 'modern_deltas', {}).get((player.ident, number))
+        if delta is not None and delta < 0:
+            return ('/2', (230, 60, 60))
+        return super().modern_round_total(player, number)
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''

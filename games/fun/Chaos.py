@@ -12,7 +12,9 @@ from include import ctrophies
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'max_round': 10, 'oper1': True, 'simple50': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'oper1': True, 'simple50': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Chaos.png'
@@ -170,7 +172,8 @@ class Game(cgame.Game):
 
             
             # Clean all next boxes
-            for i in range(0,7):
+            # (the 7 boxes made once : added at each volley, they piled up)
+            while len(players[actual_player].columns) < 7:
                 players[actual_player].columns.append(['', 'int'])
             
             if actual_round == 1 and actual_player == 0:
@@ -336,7 +339,7 @@ class Game(cgame.Game):
 
         return_code = 0
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
         
         
         # TROPHEES
@@ -385,6 +388,40 @@ class Game(cgame.Game):
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
         handler['return_code'] = return_code
         return handler
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the operator of each dart of the round (the one of the next dart marked)
+        '''
+        # (its column headers are the operators : not informations to show on the cards)
+        for entry in data['players']:
+            entry['info'] = []
+        if end_of_game:
+            return
+        # (his darts as the display shows them : a dart missed is one, « MISS »)
+        thrown = len([dart for dart in data['players'][actual_player].get('darts') or [] if dart])
+        items = []
+        for index, header in enumerate(self.headers[:3]):
+            text, color = self.modern_operator(header)
+            items.append((text, color, index == thrown))
+        data['boards'] = [{'title': self.display.lang.translate('modern-operators'), 'items': items, 'color': (255, 200, 0)}]
+        data['aim'] = []
+
+    @staticmethod
+    def modern_operator(header):
+        ''' An operator of the round (its column header : plus, * 3, / 2, Moins, -*2) : its text and colour '''
+        text = str(header).strip()
+        if text.lower() == 'plus':
+            return '+', (40, 210, 90)
+        if text.startswith('*'):
+            return 'x' + text[1:].strip(), (255, 200, 0)
+        if text.startswith('/'):
+            return '/' + text[1:].strip(), (60, 140, 255)
+        if text.lower() == 'moins':
+            return '-', (230, 60, 60)
+        if text.startswith('-*'):
+            return '-x' + text[2:].strip(), (230, 60, 60)
+        return text, (150, 150, 150)
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''

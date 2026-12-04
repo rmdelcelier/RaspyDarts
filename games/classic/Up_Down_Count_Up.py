@@ -10,7 +10,9 @@ import random
 ### TROPHEES
 from include import ctrophies
 
-OPTIONS = {'theme': 'default', 'max_round': 10, 'penalty': 50, 'start_negative': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'penalty': 50, 'start_negative': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3
 LOGO = 'Up_Down_Count_Up.png'
@@ -228,7 +230,7 @@ class Game(cgame.Game):
         players[actual_player].increment_hits(hit)
 
         # Historize
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
         
         # TROPHEES
         # On vérifie les trophées de volée uniquement à la 3ème fléchette
@@ -297,6 +299,23 @@ class Game(cgame.Game):
             return_code = 3
 
         return return_code
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : a round where the points add up or a round where they are taken off
+        '''
+        if end_of_game:
+            return
+        positive = self.is_positive_round(actual_round)
+        data['boards'] = [{'title': self.display.lang.translate('modern-round-up' if positive else 'modern-round-down'),
+                           'items': [], 'color': (40, 210, 90) if positive else (230, 60, 60)}]
+
+    def modern_round_total(self, player, number):
+        ''' The points of a volley, green in a round which adds them, red in one which takes them off '''
+        total = super().modern_round_total(player, number)
+        if not isinstance(total, (int, float)):
+            return total
+        return (f'+{total}' if total > 0 else str(total), (40, 210, 90) if self.is_positive_round(number) else (230, 60, 60))
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         """

@@ -12,8 +12,10 @@ from include import cgame
 
 LOGO = 'Bermuda_Triangle.png'
 HEADERS = ['12', '-', '-', '-', '-', '-', '-']
-OPTIONS = {'theme': 'default'}
+OPTIONS = {'theme': 'default', 'display': 'classic'}
 NB_DARTS = 3
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round':'DESC', 'Points Per Dart':'DESC'}
 VERSION = '1.00'
 
@@ -253,7 +255,7 @@ class Game(cgame.Game):
             else:
                 handler['return_code'] = 2
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, check=check)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, check=check, hit_value=0)
         players[actual_player].increment_hits(hit)
         players[actual_player].darts_thrown += 1
 
@@ -288,6 +290,37 @@ class Game(cgame.Game):
         for player in players:
             player.stats['Points Per Round'] = player.show_ppr()
             player.stats['Points Per Dart'] = player.show_ppd()
+
+    # The stages, round by round (display « Moderne »)
+    MODERN_STAGES = ('12', '13', '14', 'DBL', '15', '16', '17', 'TPL', '18', '19', '20', 'BULL')
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the stage and what to hit (the number, any double, any triple, the
+        Bull) ; a volley without points : the score halved (« /2 »)
+        '''
+        lang = self.display.lang
+        self.modern_volley_start(players, actual_player, actual_round)
+        if 'gauge' in data:
+            data.update({'gauge_start': self.MODERN_STAGES[0], 'gauge_end': self.MODERN_STAGES[-1]})
+        if end_of_game:
+            return
+        stage = self.MODERN_STAGES[max(1, min(actual_round, len(self.MODERN_STAGES))) - 1]
+        target = {'DBL': lang.translate('modern-any-double'), 'TPL': lang.translate('modern-any-triple'),
+                  'BULL': lang.translate('modern-bull')}.get(stage, stage)
+        title = (lang.translate('modern-stage').replace('{n}', str(actual_round))
+                 .replace('{max}', str(len(self.MODERN_STAGES))).replace('{target}', target))
+        # (every double, every triple : too many to be listed)
+        items = [] if stage in ('DBL', 'TPL') else data.get('aim') or []
+        data['boards'] = [{'title': title, 'items': items, 'color': (255, 200, 0)}]
+        data['aim'] = []
+
+    def modern_round_total(self, player, number):
+        ''' A volley without points : the score halved '''
+        delta = getattr(self, 'modern_deltas', {}).get((player.ident, number))
+        if delta is not None and delta < 0:
+            return ('/2', (230, 60, 60))
+        return super().modern_round_total(player, number)
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''

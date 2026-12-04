@@ -10,7 +10,9 @@ from include import cgame
 # Game Variables
 ############
 VERSION = '1.00'
-OPTIONS = {'set': 2, 'cote': False}
+OPTIONS = {'display': 'classic', 'set': 2, 'cote': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 7  # Total darts the player has to play
 LOGO = 'Tennis.png'
@@ -104,6 +106,8 @@ class Game(cgame.Game):
         # Vitesse de pronociation 80 - 150
         # = Arbitre aléatoire ?
         self.speed = random.randint(90, 120)
+        # Its own screen in the display « Moderne » (include/cmoderngames.py, layout_tennis)
+        self.modern_own = True
 
     def init_leds(self, players, actual_player, actual_round, hit=None):
         '''
@@ -789,6 +793,71 @@ class Game(cgame.Game):
                 return player.ident
         return None
 
+    # ------------------------------------------------------------------ display « Moderne »
+    def modern_camps(self, actual_player):
+        ''' The numbers of the camp of the player who serves, those of the other camp, the net, the out '''
+        if self.cote:
+            first, second, net, out = [8, 16, 7, 19, 17, 2, 15, 10], [14, 9, 12, 5, 1, 18, 4, 13], [11, 6], [20, 3]
+        else:
+            first, second, net, out = [5, 12, 9, 14, 8, 16, 7, 19], [1, 18, 4, 13, 10, 15, 2, 17], [20, 3], [11, 6]
+        # (as init_leds : the camps change at each game)
+        mine = (actual_player in (0, 2) and self.swap == 0) or (actual_player not in (0, 2) and self.swap != 1)
+        return (first, second, net, out) if mine else (second, first, net, out)
+
+    def modern_points(self):
+        ''' The points of the game of each side : 0, 15, 30, 40, AV (the tie break : its points) '''
+        if self.tiebreak:
+            return str(self.pointsTB_j1), str(self.pointsTB_j2)
+        first, second = self.points_j1, self.points_j2
+        advantage = self.display.lang.translate('modern-tennis-advantage')
+        if first == 4 and second == 3:
+            return advantage, '40'
+        if second == 4 and first == 3:
+            return '40', advantage
+        return str(SCORES.get(min(first, 3), 0)), str(SCORES.get(min(second, 3), 0))
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_tennis) : the board of the score (the sides, the server, the games of
+        each set, the points of the game), the court on the target (the camps, the net, the out, the
+        number to send the ball back to), the player who serves
+        '''
+        lang = self.display.lang
+        sides = [[index for index in range(len(players)) if index % 2 == side] for side in (0, 1)]
+        sets = []
+        for number in range(self.set):
+            column = 2 + number
+            values = []
+            for side in (0, 1):
+                try:
+                    value = players[side].columns[column][0]
+                except (IndexError, TypeError):
+                    value = ''
+                values.append('' if value in (None, '') or column > self.set_column else str(value))
+            sets.append(values)
+        points = self.modern_points()
+        mine, other, net, out = self.modern_camps(actual_player)
+        my_side = actual_player % 2
+        thrown = [dart for dart in data['players'][actual_player].get('darts') or [] if dart]
+        target = None
+        if thrown and not end_of_game:
+            try:
+                target = int(players[actual_player].columns[0][0])
+            except (TypeError, ValueError, IndexError):
+                target = None
+        status = []
+        if self.tiebreak:
+            status.append(lang.translate('modern-tennis-tiebreak'))
+        elif (points[my_side] == '40' and points[1 - my_side] in ('0', '15', '30')) or points[my_side] == lang.translate('modern-tennis-advantage'):
+            status.append(lang.translate('modern-tennis-game-point'))
+        data.update({'layout': 'tennis',
+                     'tennis': {'sides': sides, 'sets': sets, 'set_now': self.set_column - 2, 'points': list(points),
+                                'server_side': my_side, 'mine': mine, 'other': other, 'net': net, 'out': out, 'target': target,
+                                'status': status,
+                                'names': [' / '.join(players[index].name for index in side) for side in sides]},
+                     'round': lang.translate('modern-tennis-set').replace('{n}', str(self.set_column - 1)),
+                     'hall': self.modern_hall(players[actual_player].name), 'hall_title': lang.translate('modern-hall')})
+
     def early_player_button(self, players, actual_player, actual_round):
         '''
         Next player : Le joueur adverse gagne le set
@@ -848,30 +917,33 @@ class Game(cgame.Game):
             player.stats['Points Per Dart'] = player.show_ppd()
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
-
-        #players[actual_player].columns[player_launch] = ('MISS', 'str')
+        '''
+        A dart out of the target : a fault, as a dart out of the segment asked (worth a single) : the
+        point to the other side, a new segment drawn at random. (It used points135, not defined
+        here : the button stopped on an error ; and it gave the point to the one who missed.)
+        '''
         self.display.play_sound('miss')
         players[actual_player].darts_thrown += 1
-        if player_launch == 1:
-            # 1ère fléchette : je joueur touche le bon segment
-            # On fixe le bon segment
-            #players[actual_player].targets = self.init_leds(players, actual_player, actual_round, hit[1:])
-
-            if self.tiebreak:
-                if players[actual_player].ident in (0, 2):
-                    self.pointsTB_j1 += 1
-                else:
-                    self.pointsTB_j2 += 1
-                self.flecheTB_jouee += 1
-            elif players[actual_player].ident in (0, 2):
-                self.points_j1 += points135
+        if player_launch > 1:
+            self.free_launch = True # ne decompte pas la flechette
+        alea = random.choice(self.my_hits)
+        players[actual_player].targets = self.init_leds(players, actual_player, actual_round, alea[1:])
+        players[actual_player].columns[0] = (alea[1:], 'int')
+        first_side = players[actual_player].ident in (0, 2)
+        if self.tiebreak:
+            if first_side:
+                self.pointsTB_j2 += 1
             else:
-                # Equipe 2, bon segment touche
-                self.points_j2 += points135
-
-            #self.display.play_sound('tennis_hit')
-            #players[actual_player].columns[0] = (hit[1:], 'int')
-        
-        
-        
-        #pass
+                self.pointsTB_j1 += 1
+            self.flecheTB_jouee += 1
+        elif first_side:
+            self.points_j2 += 1
+        else:
+            self.points_j1 += 1
+        return_code, message, _announcement = self.calcul_points(players, actual_player)
+        if message:
+            self.display.message([message], 1500, None, 'middle', 'big')
+        if return_code == 0 and self.tiebreak and self.flecheTB_jouee % 2 == 1:
+            # Tiebreak, as post_dart_check : one dart then the other side
+            return_code = 1
+        return return_code

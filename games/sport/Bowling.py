@@ -22,7 +22,9 @@ from include import cgame
 # Game Variables
 ############
 VERSION = '1.00'
-OPTIONS = {'theme': 'default', 'max_round': 10, 'master': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'master': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Bowling.png'
@@ -47,6 +49,8 @@ class CPlayerExtended(cplayer.Player):
 
         #self.columns[6] = '1'
         self.character = 0
+        # Each frame played ({frame: {'lane', 'balls', 'total'}}) : the score sheet of the display « Moderne »
+        self.frames = {}
 
 
 class Game(cgame.Game):
@@ -93,6 +97,8 @@ class Game(cgame.Game):
         self.headers[5] = "SPAR"
         self.message = 'Bowling-choix'
         self.video = 0
+        # Its own screen in the display « Moderne » (include/cmoderngames.py, layout_bowling)
+        self.modern_own = True
 
 
     def pre_dart_check(self, players, actual_round, actual_player, player_launch):
@@ -373,6 +379,11 @@ class Game(cgame.Game):
         """
         
         handler = self.init_handler()
+        # The darts of the volley, for the display « Moderne » (the game does not record them : add_dart
+        # stays out, its statistics unchanged)
+        if player_launch == 1:
+            players[actual_player].modern_hits = []
+        players[actual_player].modern_hits = (getattr(players[actual_player], 'modern_hits', []) + [hit])[:4]
          
         ### test pour early
         self.fleche_jouee = player_launch
@@ -700,6 +711,7 @@ class Game(cgame.Game):
         if player_launch == 1 :
             if hit[1:] == 'B':
                 players[actual_player].columns[0] = (hit[1:], 'txt')
+                self.modern_frame(players[actual_player], actual_round, player_launch)
                 return 1
             else:
                 players[actual_player].columns[0] = (hit[1:], 'int')
@@ -957,6 +969,7 @@ class Game(cgame.Game):
 
 ### pour determiner si on passe au joueur suivant selon ce qu on a touche
         return_code = self.next
+        self.modern_frame(players[actual_player], actual_round, player_launch)
 
         # Check for end of game (no more rounds to play)
         if player_launch == self.nb_darts and actual_round >= self.max_round \
@@ -975,6 +988,85 @@ class Game(cgame.Game):
         return handler
 
         #return return_code
+
+    # ------------------------------------------------------------------ display « Moderne »
+    def modern_frame(self, player, actual_round, player_launch):
+        '''
+        The frame as it stands after a dart : its lane (None : not chosen), the pins of each ball
+        thrown, the score of the player
+        '''
+        lane = None
+        if not player.choix:
+            try:
+                lane = int(player.columns[0][0])
+            except (TypeError, ValueError, IndexError):
+                lane = None
+        balls = [self.fleche2, self.fleche3, self.fleche4][:max(0, min(3, player_launch - 1))] if lane is not None else []
+        player.frames[actual_round] = {'lane': lane, 'balls': balls, 'total': player.score}
+
+    @staticmethod
+    def modern_balls(balls):
+        ''' The marks of a frame : X a strike, / a spare, - nothing knocked down '''
+        marks = []
+        for index, pins in enumerate(balls):
+            if pins >= 10:
+                marks.append('X')
+            elif index == 1 and balls[0] < 10 and balls[0] + pins >= 10:
+                marks.append('/')
+            else:
+                marks.append(str(pins) if pins else '-')
+        return marks
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_bowling) : the lane and the pins of the frame, what each ring knocks
+        down, the lanes left, the score sheet of each player (10 frames shown, the first ones summed
+        up beyond), the records of the borne
+        '''
+        lang = self.display.lang
+        player = players[actual_player]
+        for entry, someone in zip(data['players'], players):
+            frames = {}
+            for number, frame in getattr(someone, 'frames', {}).items():
+                marks = self.modern_balls(frame['balls'])
+                label = 'strike' if marks[:1] == ['X'] else 'spare' if marks[1:2] == ['/'] else ''
+                frames[number] = {'marks': marks, 'total': frame['total'], 'label': lang.translate(f'modern-bowling-{label}') if label else ''}
+            entry['frames'] = frames
+        frame = getattr(player, 'frames', {}).get(actual_round) if not end_of_game else None
+        # (his darts of this volley : none yet at the start of his turn, the frame of this number is then
+        # that of an earlier turn of nobody)
+        thrown = list(getattr(player, 'modern_hits', []))[:self.nb_darts] if frame is not None else []
+        data['players'][actual_player]['darts'] = thrown + [None] * max(0, 3 - len(thrown))
+        lane, balls = None, []
+        if frame is not None and thrown:
+            lane, balls = frame['lane'], frame['balls']
+        down = min(10, sum(balls[:2])) if balls and balls[0] < 10 else (10 if balls else 0)
+        simple, double = self.simple, self.double
+        if lane is None:
+            sign, items = lang.translate('modern-bowling-choose'), []
+        elif not balls:
+            sign = lang.translate('modern-bowling-first')
+            items = [(f'S {simple}', (30, 110, 230)), (f'D {double}', (0, 160, 70)), ('T X', (255, 200, 0))]
+        elif len(balls) == 1 and balls[0] < 10:
+            left = 10 - balls[0]
+            sign = lang.translate('modern-bowling-spare-left').replace('{n}', str(left))
+            items = [(f'S {min(simple, left)}', (30, 110, 230)), (f'D {min(double, left)}', (0, 160, 70)), ('T /', (255, 200, 0))]
+        else:
+            sign = lang.translate('modern-bowling-bonus')
+            items = [(f'S {simple}', (30, 110, 230)), (f'D {double}', (0, 160, 70)), ('T X', (255, 200, 0))]
+        # (the bonus ball of the last frame : a fourth dart)
+        if self.nb_darts > 3:
+            data['players'][actual_player]['darts'] = thrown + [None] * max(0, self.nb_darts - len(thrown))
+        targets = getattr(player, 'targets', None)
+        free = [number for number in range(1, 21) if targets is None or f'S{number}#green' in targets]
+        data.update({'layout': 'bowling',
+                     'bowling': {'frame': max(1, min(int(actual_round), self.max_round)), 'frames': self.max_round, 'lane': lane,
+                                 'down': down, 'sign': sign, 'items': items, 'free': free,
+                                 'pins_text': lang.translate('modern-bowling-pins').replace('{n}', str(down)) if lane is not None
+                                 else '' if end_of_game else lang.translate('modern-bowling-choose-short')},
+                     'round': lang.translate('modern-bowling-round').replace('{n}', str(actual_round)).replace('{max}', str(self.max_round)),
+                     'hall': self.modern_hall(player.name),
+                     'hall_title': lang.translate('modern-hall')})
 
     def early_player_button(self, players, actual_player, actual_round):
         ### a faire

@@ -19,11 +19,13 @@ HEADERS = ['20', '19', '18', '17', '16', '15', 'B']
 #OPTIONS = {'theme': 'default', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'drinkscore': 200,
 #        'Teaming': False, 'optionteamscore': False, 'optionhandicap': False, 'mpr': False, 'colorised': False}
         
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'enculette': False, 'noscore' : False, 'drinkscore': 200,
+OPTIONS = {'theme': 'default', 'display': 'classic', 'sens': 'vertical', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'enculette': False, 'noscore' : False, 'drinkscore': 200,
         'Teaming': False, 'optionteamscore': False, 'optionhandicap': False, 'mpr': False, 'colorised': False, 'showhit': False}
       
 # Options with a list of values (the screen of the options : a dropdown) : value, its text
-OPTION_CHOICES = {'display': [('horizontal', 'cricket-display-horizontal'), ('classic', 'cricket-display-classic')]}
+# The display : Classique or Moderne (include/cmoderngames.py) ; its way : the numbers in rows
+# (Vertical : the classic screen of always) or in columns (Horizontal)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES, 'sens': cgame.SENS_CHOICES}
 NB_DARTS = 3
 GAME_RECORDS = {'MPR': 'DESC', 'Hits per round': 'DESC', 'GiveOut': 'ASC'}
 
@@ -91,9 +93,16 @@ class Game(cgame.Game):
         # Afficher le segment touché : the segment of each dart shown big on the screen (the
         # setting of Personnalisation du jeu too) ; not by default, whatever the display
         self.show_segment = str(options.get('showhit', False)).strip().lower() in ('true', '1', 'yes', 'oui')
-        # Display : classic (the one of always, by default : the players in columns, the hits
-        # drawn on the dart), or horizontal (the players in lines)
-        self.display_mode = options.get('display', 'classic')
+        # Display : classic or modern (its own screen, include/cmoderngames.py) ; Sens : vertical
+        # (the classic screen of always : the players in columns, the hits drawn on the dart) or
+        # horizontal (the players in lines). (Before, « horizontal » was a value of the display)
+        if str(options.get('display')) == 'horizontal':
+            options['display'], options['sens'] = 'classic', 'horizontal'
+        self.modern_own = True
+        if str(options.get('display')) == 'modern':
+            self.display_mode = 'modern'
+        else:
+            self.display_mode = 'horizontal' if self.modern_sens() == 'horizontal' else 'classic'
         if self.display_mode == 'classic':
             # Only in classic : the game loop draws the hit itself when it is missing
             self.display_hit = self.display_hit_classic
@@ -1097,6 +1106,16 @@ class Game(cgame.Game):
         return click_zones
 
     def refresh_game_screen(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons,
+                                                       end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # (an error : the game goes on in its classic screen of the way chosen)
+                self.modern_fallback()
+                self.display_mode = 'horizontal' if self.modern_sens() == 'horizontal' else 'classic'
+                if self.display_mode == 'classic':
+                    self.display_hit = self.display_hit_classic
         if self.display_mode == 'classic':
             return self.refresh_game_screen_classic(players, actual_round, max_round, rem_darts, nb_darts, logo, headers,
                                                     actual_player, TxtOnLogo=TxtOnLogo, OnScreenButtons=OnScreenButtons,
@@ -1274,6 +1293,15 @@ class Game(cgame.Game):
                 return [[], [screenshot1, rect1], [screenshot2, mpr_rectangle], [screenshot3, rect_dart]]
 
     # ------------------------------------------------------------ display « Classique »
+    # ------------------------------------------------------------------ display « Moderne »
+    def modern_hidden_options(self):
+        # (the drink score : only with cut throat ; the segment shown : not in this display)
+        return ('sens', 'showhit') + (() if self.cutthroat else ('drinkscore',))
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        ''' Its own screen (layout_cricket, vertical or horizontal) '''
+        self.modern_cricket(data, players, actual_round, actual_player, end_of_game, self.headers)
+
     def refresh_game_screen_classic(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
 
         self.display.reset_background()

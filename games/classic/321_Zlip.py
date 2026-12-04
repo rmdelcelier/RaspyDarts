@@ -13,8 +13,10 @@ from include import ctrophies
 WinTotal = 321
 LOGO = '321_Zlip.png'
 HEADERS = ['D1', 'D2', 'D3', '', '', '', '']
-OPTIONS = {'theme': 'default', 'max_round': 10, 'advanced': True, 'master': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'advanced': True, 'master': False}
 NB_DARTS = 3  # How many darts the player is allowed to throw
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Zlips': 'DESC', 'Zlipped': 'ASC', 'Points Per Round': 'DESC'}
 VERSION = '1.00'
 
@@ -45,6 +47,8 @@ class CPlayerExtended(cplayer.Player):
 
     def set_zapped(self):
         self.nbzapped += 1
+        # (display « Moderne » : his card shakes until the next player)
+        self.modern_zlipped = True
 
     def get_zapped(self):
         return self.nbzapped
@@ -163,7 +167,7 @@ class Game(cgame.Game):
                 handler['message'] = 'zapped!'
                 check = True
 
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, check=check)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, check=check, hit_value=0)
         
         # TROPHEES
         # On vérifie les trophées de volée uniquement à la 3ème fléchette
@@ -212,6 +216,8 @@ class Game(cgame.Game):
 
         if player_launch == 1:
             players[actual_player].reset_darts()
+            for player in players:
+                player.modern_zlipped = False
             if actual_round == 1 and actual_player == 0:
                 for player in players:
                     player.reset_rounds(self.max_round)
@@ -411,6 +417,36 @@ class Game(cgame.Game):
         if player_launch == 3:
             round_darts = players[actual_player].darts[-3:]
             ctrophies.check_and_unlock_trophies(players[actual_player], round_darts)
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the race to 321 ; « Pour finir » when he may finish (he zlipped, or
+        neither advanced nor master), a face for each player he can zlip (the segments to his score,
+        or over 321 and back to it) ; the card of the player just zlipped shakes
+        '''
+        self.modern_race_to(data, [player.score for player in players], WinTotal,
+                            marks=[(mark, mark) for mark in range(50, WinTotal, 50)])
+        lang = self.display.lang
+        for entry, player in zip(data['players'], players):
+            entry['zapped'] = bool(getattr(player, 'modern_zlipped', False))
+            # (his zlips : the picture of the classic display once he zlipped, who may then win)
+            zlips = getattr(player, 'havezapped', 0) or 0
+            entry['info'] = [(lang.translate('Zlips'), zlips, '321Zap_zlip' if zlips else None)]
+        if end_of_game:
+            return
+        # (what pre_dart_check found : the finish in his columns, in red ; for the others, the
+        # segments to zlip them in theirs, in green or purple)
+        def found(player, colors):
+            return [str(column[0]) for column in player.columns[:3]
+                    if len(column) > 2 and column[2] in colors and column[0] not in ('', None)]
+        current = data['players'][actual_player]
+        current['checkout_hits'] = found(players[actual_player], ('game-red',))
+        current['checkout'] = ' / '.join(current['checkout_hits'])
+        self.modern_entry_faces(data, players, actual_player,
+                                {player.ident: found(player, ('game-green', 'game-purple')) for player in players},
+                                lang.translate('modern-zlip-who'))
+        if current['checkout_hits'] or data['zaps']:
+            data['aim'] = []
 
     ###############
     # Method to frefresh player.stat - Adapt to the stats you want.

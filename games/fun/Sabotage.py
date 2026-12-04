@@ -11,7 +11,9 @@ from include import ctrophies
 # Game Variables
 ############
 
-OPTIONS = {'theme': 'default', 'max_round': 8, 'simple50' : False, 'alea' : False, 'flch3' : False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 8, 'simple50' : False, 'alea' : False, 'flch3' : False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Sabotage.png'
@@ -243,7 +245,7 @@ class Game(cgame.Game):
 
         score = self.score_map[hit]
         
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
         
         players[actual_player].score += score
         players[actual_player].round_points += score
@@ -304,7 +306,8 @@ class Game(cgame.Game):
         if player_launch == self.nb_darts and actual_round >= self.max_round \
                 and actual_player == len(players) - 1:
             winner = self.best_score(players)
-            if winner > 0:
+            # (the first player is 0 : « > 0 » ended his victory without a winner ; a tie : None or -1)
+            if winner is not None and winner >= 0:
                 self.winner = winner
                 if not self.game_ended:
                     self.game_ended = True
@@ -317,6 +320,24 @@ class Game(cgame.Game):
 
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
         return handler
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : what the others will lose (or one of them, at random) ; the cards of
+        those who lost points shake, « -N » on them
+        '''
+        # (what is taken off : on the billboard, not in a pill)
+        for entry in data['players']:
+            entry['info'] = []
+        self.modern_victims(data, players, actual_player, actual_round)
+        # (his darts as the display shows them : a dart missed is one, « MISS »)
+        thrown = len([dart for dart in data['players'][actual_player].get('darts') or [] if dart])
+        if end_of_game or thrown >= self.nb_darts:
+            return
+        lang = self.display.lang
+        amount = str(self.moyenne) if self.flch3 else lang.translate('modern-third-dart')
+        data['boards'] = [{'title': lang.translate('modern-sabotage-one' if self.alea else 'modern-sabotage-all').replace('{n}', amount),
+                           'items': [], 'color': (230, 60, 60)}]
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''
@@ -342,9 +363,10 @@ class Game(cgame.Game):
 
     def early_player_button(self, players, actual_player, actual_round):
         '''
-        Function launched when the put player button before having launched all his darts
+        Function launched when the put player button before having launched all his darts : the
+        sabotage of the volley, then next player. (It gave its handler where the game waits for a
+        number : « Raté ! », an error report, and the darts left not counted as missed.)
         '''
-        handler = self.init_handler()
         return_code = 1
 
         if self.moyenne > 0:
@@ -368,9 +390,9 @@ class Game(cgame.Game):
                                 player.score = player.score - self.moyenne
             
                 self.display.message([
-                    f"{name} : {self.translate('Sabotage-penalite')}"], 1000, None, 'middle', 'big')            
-            handler['sound'] = 'sabotage_hahaha'
-        return handler
+                    f"{name} : {self.translate('Sabotage-penalite')}"], 1000, None, 'middle', 'big')
+            self.display.play_sound('sabotage_hahaha')
+        return return_code
 
     def post_round_check(self, players, actual_round, actual_player):
         '''

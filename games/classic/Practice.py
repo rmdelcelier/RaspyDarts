@@ -16,8 +16,10 @@ from include import chandicap
 
 LOGO = 'Practice.png' # Background image - relative to images folder
 HEADERS = [ 'Try', 'D1', 'D2', 'D3', '-', '-', '-'] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'max_round': 10, 'master': False, 'bulls': False, 'double': False, 'triple': False, 'threeonthebed': False, 'suite': False, 'voisin': False} # Dictionnay of options in string format
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'master': False, 'bulls': False, 'double': False, 'triple': False, 'threeonthebed': False, 'suite': False, 'voisin': False} # Dictionnay of options in string format
 
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Hits per round': 'DESC', 'MPR': 'DESC'} # Dictionnary of stats (For exemple, avg is displayed in descending order)
 NB_DARTS = 3
 VERSION = '1.00'
@@ -252,6 +254,12 @@ class Game(cgame.Game):
                     if self.voisin :
                         players[actual_player].columns[0] = ('Voisin', 'txt')
                         
+                # (a game in the network : the target drawn by the master, received in the column,
+                # lit here too ; the one drawn above lit another one)
+                if self.random_from_net and not (self.triple or self.double or self.suite or self.voisin):
+                    sent = players[actual_player].get_col_value(0)
+                    if sent not in (None, ''):
+                        rand = str(sent)
                 if not self.suite and not self.voisin :
                     if rand[:1] in ('S', 'D', 'T'):
                         self.rpi.set_target_leds(f"{rand}#{self.colors[0]}")
@@ -331,11 +339,11 @@ class Game(cgame.Game):
                     if super(Game, self).play_show(players[actual_player].darts, hit, play_special=True):
                         #self.display.sound_for_touch(hit) # Good start !
                         handler['sound'] = hit
-                    players[actual_player].add_dart(actual_round, player_launch, hit, score=hitcoeff, check=True)
+                    players[actual_player].add_dart(actual_round, player_launch, hit, score=hitcoeff, check=True, hit_value=0)
                 else:
                     #self.display.play_sound('plouf')
                     handler['sound'] = 'plouf'
-                    players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False)
+                    players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False, hit_value=0)
                     players[actual_player].columns[player_launch] = ("cross-mark", 'image')
     
 
@@ -355,11 +363,11 @@ class Game(cgame.Game):
                     if super(Game, self).play_show(players[actual_player].darts, hit, play_special=True):
                         #self.display.sound_for_touch(hit) # Good start !
                         handler['sound'] = hit
-                    players[actual_player].add_dart(actual_round, player_launch, hit, score=hitcoeff, check=True)
+                    players[actual_player].add_dart(actual_round, player_launch, hit, score=hitcoeff, check=True, hit_value=0)
                 else:
                     #self.display.play_sound('plouf')
                     handler['sound'] = 'plouf'
-                    players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False)
+                    players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False, hit_value=0)
                     players[actual_player].columns[player_launch] = ("cross-mark", 'image')
 #### GESTION DOUBLE            
             if self.double :
@@ -377,11 +385,11 @@ class Game(cgame.Game):
                     if super(Game, self).play_show(players[actual_player].darts, hit, play_special=True):
                         #self.display.sound_for_touch(hit) # Good start !
                         handler['sound'] = hit
-                    players[actual_player].add_dart(actual_round, player_launch, hit, score=hitcoeff, check=True)
+                    players[actual_player].add_dart(actual_round, player_launch, hit, score=hitcoeff, check=True, hit_value=0)
                 else:
                     #self.display.play_sound('plouf')
                     handler['sound'] = 'plouf'
-                    players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False)
+                    players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False, hit_value=0)
                     players[actual_player].columns[player_launch] = ("cross-mark", 'image')
 
 #### GESTION THREE ON THE BED
@@ -406,11 +414,11 @@ class Game(cgame.Game):
                         if super(Game, self).play_show(players[actual_player].darts, hit, play_special=True):
                             #self.display.sound_for_touch(hit) # Good start !
                             handler['sound'] = hit
-                        players[actual_player].add_dart(actual_round, player_launch, hit, score=hitcoeff, check=True)
+                        players[actual_player].add_dart(actual_round, player_launch, hit, score=hitcoeff, check=True, hit_value=0)
                 else:
                     #self.display.play_sound('plouf')
                     handler['sound'] = 'plouf'
-                    players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False)
+                    players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False, hit_value=0)
                     players[actual_player].columns[player_launch] = ("cross-mark", 'image')
         
 #### GESTION SUITE OU VOISIN
@@ -434,7 +442,7 @@ class Game(cgame.Game):
                         if super(Game, self).play_show(players[actual_player].darts, hit, play_special=True):
                             #self.display.sound_for_touch(hit) # Good start !
                             handler['sound'] = hit
-                        players[actual_player].add_dart(actual_round, player_launch, hit, score=hitcoeff, check=True)
+                        players[actual_player].add_dart(actual_round, player_launch, hit, score=hitcoeff, check=True, hit_value=0)
                         
                         try :
                             while True :
@@ -445,7 +453,7 @@ class Game(cgame.Game):
                 else:
                     #self.display.play_sound('plouf')
                     handler['sound'] = 'plouf'
-                    players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False)
+                    players[actual_player].add_dart(actual_round, player_launch, hit, score=0, check=False, hit_value=0)
                     players[actual_player].columns[player_launch] = ("cross-mark", 'image')
 
                     
@@ -475,6 +483,16 @@ class Game(cgame.Game):
             return handler
         
     
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the target of the volley is on the billboard (« À viser »), not in a pill ;
+        three on the bed, Suite, Voisin : his hits towards the three which score
+        '''
+        for entry in data['players']:
+            entry['info'] = []
+        if not end_of_game and (self.threeonthebed or self.suite or self.voisin):
+            data['players'][actual_player]['info'] = [(self.display.lang.translate('modern-practice-hits'), f'{self.toucher} / 3')]
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         """

@@ -16,7 +16,9 @@ from include import cgame
 # Game Variables
 ############
 VERSION = '1.00'
-OPTIONS = {'theme': 'default', 'max_round': 20, 'rouge': 6, 'table1': True, 'alea': True, 'colorised': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 20, 'rouge': 6, 'table1': True, 'alea': True, 'colorised': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 99  # Total darts the player has to play
 LOGO = 'Snooker.png'
@@ -41,6 +43,10 @@ class CPlayerExtended(cplayer.Player):
             self.stats[record] = '0'
 
         self.character = 0 #ne sert a rien  ici
+        # The balls potted in the turn ([('red' or 'color' or 'bull', value)]) and his best break :
+        # the display « Moderne »
+        self.potted = []
+        self.best_break = 0
 
 
 class Game(cgame.Game):
@@ -85,6 +91,10 @@ class Game(cgame.Game):
         
         ### pour contrer la double penalite
         self.missdarts = True
+        # Its own screen in the display « Moderne » (include/cmoderngames.py, layout_snooker)
+        self.modern_own = True
+        self.modern_reds = []
+        self.modern_fouls = False
 
     def penalite(self, players, actual_player):
         self.logs.warning('ajout points aux advs car penalite (couelur) - boucle FOR')
@@ -157,6 +167,8 @@ class Game(cgame.Game):
                         self.TTT_couleur = player.targets_couleur
 
                         self.leds = False
+                # The reds of the table at the start (the display « Moderne » shows those potted)
+                self.modern_reds = sorted({int(target.split('#')[0][1:]) for target in self.TTT_rouge})
 
         if player_launch == 1:
             players[actual_player].reset_darts()
@@ -188,6 +200,8 @@ class Game(cgame.Game):
 
             players[actual_player].round_points = 0
             players[actual_player].pre_play_score = players[actual_player].score
+            players[actual_player].potted = []
+            self.modern_fouls = False
 
             #Reset display Table
             players[actual_player].columns = []
@@ -790,6 +804,13 @@ class Game(cgame.Game):
         players[actual_player].score += score
         players[actual_player].round_points += score
         players[actual_player].points += score
+        # The ball potted, the break (the display « Moderne »)
+        if score > 0:
+            kind = 'bull' if hit in ('SB', 'DB') else 'red' if score == 1 else 'color'
+            players[actual_player].potted.append((kind, hit[1:] if kind == 'red' else score))
+            players[actual_player].best_break = max(players[actual_player].best_break, players[actual_player].round_points)
+        elif self.next == 1:
+            self.modern_fouls = True
 
         # Store total for the round in column 6 (start from 0)
         players[actual_player].columns[4] = (players[actual_player].round_points, 'int')
@@ -833,6 +854,54 @@ class Game(cgame.Game):
         return handler
 
         #return return_code
+
+    # ------------------------------------------------------------------ display « Moderne »
+    COLOR_NAMES = {2: 'yellow', 3: 'green', 4: 'brown', 5: 'blue', 6: 'pink', 7: 'black'}
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_snooker) : the table (the reds left, the colours), what to play, the
+        players (or his score alone), his break (the balls of the turn), the best break, the foul
+        '''
+        lang = self.display.lang
+        player = players[actual_player]
+
+        def numbers(targets):
+            return sorted({int(target.split('#')[0][1:]) for target in targets or [] if target.split('#')[0][1:].isdigit()})
+        reds = numbers(getattr(player, 'targets_rouge', None))
+        colors = numbers(getattr(player, 'targets_couleur', None))
+        phase = getattr(player, 'phase', 1)
+        if phase == 2 or getattr(player, 'allcouleur', False):
+            nxt = colors[0] if colors else None
+            name = lang.translate(f'modern-snooker-{self.COLOR_NAMES.get(nxt, "black")}')
+            play = lang.translate('modern-snooker-play-color').replace('{color}', name).replace('{n}', str(nxt)) if nxt else ''
+            playable, bull = ([nxt] if nxt else []), True
+        elif getattr(player, 'couleur', False):
+            play, playable, bull = lang.translate('modern-snooker-play-any-color'), list(colors), False
+        else:
+            play, playable, bull = lang.translate('modern-snooker-play-red'), ['red'], False
+        best = max(players, key=lambda someone: getattr(someone, 'best_break', 0))
+        best_break = getattr(best, 'best_break', 0)
+        solo = len(players) == 1
+        if best_break and not solo:
+            note = lang.translate('modern-snooker-best-break').replace('{n}', str(best_break)).replace('{name}', best.name)
+        else:
+            note = lang.translate('modern-snooker-clear').replace('{n}', str(self.max_round))
+        total = len(self.modern_reds) + 6
+        potted = (len(self.modern_reds) - len(reds)) + (6 - len(colors) if phase == 2 else 0)
+        data.update({'layout': 'snooker',
+                     'snooker': {'reds_all': list(self.modern_reds), 'reds': reds, 'colors': colors, 'playable': playable, 'bull': bull,
+                                 'play': play, 'left': lang.translate('modern-snooker-reds-left').replace('{n}', str(len(reds))),
+                                 'break': player.round_points if not end_of_game else 0,
+                                 'potted': list(getattr(player, 'potted', []))[-7:],
+                                 'note': note,
+                                 'foul': lang.translate('modern-snooker-foul-solo' if solo else 'modern-snooker-foul'),
+                                 'fouled': self.modern_fouls,
+                                 'stats': [(lang.translate('modern-snooker-potted'), f'{potted} / {total}'),
+                                           (lang.translate('modern-snooker-own-best'), str(getattr(player, 'best_break', 0))),
+                                           (lang.translate('modern-snooker-rounds-left'), str(max(0, self.max_round - int(actual_round))))]},
+                     'round': lang.translate('modern-round').replace('{n}', str(actual_round)).replace('{max}', str(self.max_round)),
+                     'hall': self.modern_hall(player.name), 'hall_title': lang.translate('modern-hall')})
 
     def early_player_button(self, players, actual_player, actual_round):
         #SI LE JOUEUR N A PAS NETTOYE LA TABLE ALORS PENALITE SI APPUI SUR NEXTPLAYER

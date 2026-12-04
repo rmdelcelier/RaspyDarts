@@ -9,7 +9,9 @@ from include import cgame
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'max_round': 10, 'winscore': 300, 'simple50': False, 'points': False, 'points_advs': False, 'penalite': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'winscore': 300, 'simple50': False, 'points': False, 'points_advs': False, 'penalite': False}
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Color.png'
@@ -131,7 +133,8 @@ class Game(cgame.Game):
             #                player.columns.append(['', 'int'])
             
             # Clean all next boxes
-            for i in range(0,7):
+            # (the 7 boxes made once : added at each volley, they piled up)
+            while len(players[actual_player].columns) < 7:
                 players[actual_player].columns.append(['', 'int'])
             
             if actual_round == 1 and actual_player == 0:
@@ -320,7 +323,7 @@ class Game(cgame.Game):
 
         handler['return_code'] = 0
         
-        players[actual_player].add_dart(actual_round, player_launch, hit, score=score)
+        players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
 
         players[actual_player].score += score
         players[actual_player].round_points += score
@@ -334,15 +337,16 @@ class Game(cgame.Game):
         players[actual_player].increment_hits(hit)
         self.refresh_stats(players, actual_round)
         
-        # Check last round
+        # Check last round (the winner of the last round : post_round_check)
         if actual_round >= self.max_round and actual_player == self.nb_players - 1 \
-                and (player_launch == self.nb_darts or return_code == 1):
+                and player_launch == self.nb_darts:
             self.infos += f"Last round reached ({actual_round}){self.lf}"
-            return_code = 2
 
+        # The score to reach (winscore) : the game is won at once (the code was computed but not
+        # given back, the game went on to the last round)
         self.winner = self.check_winner(players)
         if self.winner is not None:
-            return_code = 3
+            handler['return_code'] = 3
 
         self.logs.debug(self.infos)
 
@@ -350,6 +354,17 @@ class Game(cgame.Game):
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
         
         return handler
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the green segments to hit (the target is lit green and red : too many
+        to be listed) ; the points his red darts gave the others (option), « +N » on their cards
+        '''
+        self.modern_victims(data, players, actual_player, actual_round, gifts=True)
+        if end_of_game:
+            return
+        data['boards'] = [{'title': self.display.lang.translate('modern-color-green'), 'items': [], 'color': (40, 210, 90)}]
+        data['aim'] = []
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''

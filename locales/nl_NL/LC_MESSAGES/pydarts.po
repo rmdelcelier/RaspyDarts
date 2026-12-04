@@ -3117,20 +3117,27 @@ msgstr "Racemodus"
 ######## SHANGHAI ######
 
 msgid "Description-Shanghai"
-msgstr "Soort \"Round the Clock\" met de bijzonderheid dat het spel op elk moment\n"
-"gewonnen kan worden door een \"enkel\", \"dubbel\" en \"tripel\" van hetzelfde\n"
-"segment te gooien (volgorde maakt niet uit).\n"
+msgstr "Soort \"Round the Clock\" waarbij je op elk moment wint met een\n"
+"\"enkel\", een \"dubbel\" en een \"tripel\" in dezelfde beurt.\n"
 "-----\n"
-"Het doel is om als eerste speler een enkel, een dubbel en een tripel\n"
-"van hetzelfde segment te raken met 3 pijlen.\n"
+"Elke pijl op het actieve getal levert zijn punten op en gaat\n"
+"naar het volgende getal (1, 2, 3... dan de Bull).\n"
 "\n"
-"Het segment verandert elke ronde.\n"
+"Shanghai: een enkel, een dubbel en een tripel op drie getallen\n"
+"na elkaar, in dezelfde beurt (bijvoorbeeld S1 D2 T3):\n"
+"directe overwinning.\n"
 "\n"
 "Opties:\n"
-"- Master: Gooi, in exacte volgorde, een enkel, dubbel en tripel\n"
-"om te winnen\n"
-"- Punten: Als in de laatste ronde niemand de opdracht heeft voltooid,\n"
-"is de winnaar de speler met de meeste punten.\n"
+"- Gangbare regel: de gebruikelijke regel van Shanghai. Het\n"
+"actieve getal is dat van de ronde (1 in ronde 1, 2 in ronde\n"
+"2...) en verandert niet tijdens de beurt; alleen pijlen op dat\n"
+"getal tellen (enkel, dubbel of tripel). Shanghai: de enkel, de\n"
+"dubbel en de tripel van dat getal in dezelfde beurt, in elke\n"
+"volgorde.\n"
+"- Master: de Shanghai moet in de volgorde enkel, dubbel, tripel\n"
+"(zonder de gangbare regel beëindigt een gemiste pijl de beurt).\n"
+"- Punten: als in de laatste ronde niemand een Shanghai heeft\n"
+"gegooid, is de winnaar de speler met de meeste punten.\n"
 " "
 
 msgid "Shanghai-Points"
@@ -8096,3 +8103,549 @@ msgstr "{n} spellen"
 
 msgid "game-backgrounds-default"
 msgstr "Standaardachtergrond"
+
+msgid "AllGame-display"
+msgstr "Weergave"
+
+msgid "modern-aim"
+msgstr "Mik op"
+
+msgid "modern-to-aim"
+msgstr "te gooien"
+
+msgid "modern-zlip-who"
+msgstr "Wie ga je zlippen?"
+
+msgid "modern-kinito-who"
+msgstr "Wie ga je halveren?"
+
+msgid "modern-at-least"
+msgstr "Minstens {n}"
+
+msgid "modern-make"
+msgstr "{total} gooien: nog {rest}"
+
+msgid "modern-ball"
+msgstr "Bal"
+
+msgid "modern-out"
+msgstr "Uitgeschakeld"
+
+msgid "modern-sequence"
+msgstr "Reeks: {n} / {max}"
+
+msgid "modern-beat"
+msgstr "Te verslaan: {n}"
+
+msgid "modern-match-ball"
+msgstr "Matchpoint: {name}"
+
+msgid "modern-shanghai"
+msgstr "Voor de Shanghai"
+
+msgid "Simon-color_palette"
+msgstr "Kleurenpalet"
+
+msgid "Simon-start_sequence_length"
+msgstr "Beginlengte van de reeks"
+
+msgid "simon-palette-classic"
+msgstr "Klassiek"
+
+msgid "simon-palette-neon"
+msgstr "Neon"
+
+msgid "simon-palette-pastel"
+msgstr "Pastel"
+
+msgid "Shanghai-common_rule"
+msgstr "Gangbare regel"
+
+msgid "modern-round-only"
+msgstr "Ronde {n}"
+
+msgid "modern-lives"
+msgstr "Levens"
+
+msgid "modern-round-up"
+msgstr "Ronde +: punten worden opgeteld"
+
+msgid "modern-round-down"
+msgstr "Ronde -: punten worden afgetrokken"
+
+msgid "modern-operators"
+msgstr "Bewerkingen"
+
+msgid "modern-sabotage-all"
+msgstr "De anderen verliezen {n}"
+
+msgid "modern-sabotage-one"
+msgstr "Een willekeurige tegenstander verliest {n}"
+
+msgid "modern-third-dart"
+msgstr "je 3e pijl"
+
+msgid "modern-color-green"
+msgstr "Mik op de groene segmenten"
+
+msgid "modern-numbers-left"
+msgstr "Resterende getallen: {n}"
+
+msgid "modern-found"
+msgstr "Gevonden schatten"
+
+msgid "modern-shield"
+msgstr "Schild"
+
+msgid "modern-stage"
+msgstr "Etappe {n} / {max}: {target}"
+
+msgid "modern-any-double"
+msgstr "een dubbel"
+
+msgid "modern-any-triple"
+msgstr "een tripel"
+
+msgid "modern-bull"
+msgstr "de Bull"
+
+msgid "modern-contract"
+msgstr "Contract {n} / {max}: {text}"
+
+msgid "modern-kapital-K"
+msgstr "zoveel mogelijk punten"
+
+msgid "modern-kapital-Trpl"
+msgstr "minstens één tripel"
+
+msgid "modern-kapital-Dble"
+msgstr "minstens één dubbel"
+
+msgid "modern-kapital-Kolr"
+msgstr "3 verschillende kleuren"
+
+msgid "modern-kapital-57"
+msgstr "precies 57 punten"
+
+msgid "modern-kapital-Suite"
+msgstr "3 opeenvolgende getallen"
+
+msgid "modern-kapital-Kkot"
+msgstr "3 naburige getallen"
+
+msgid "modern-kapital-number"
+msgstr "minstens één {n}"
+
+msgid "modern-kapital-B"
+msgstr "minstens één Bull"
+
+msgid "modern-to-validate"
+msgstr "Te bevestigen"
+
+msgid "modern-next-target"
+msgstr "Voor de volgende"
+
+msgid "modern-number"
+msgstr "Nr."
+
+msgid "modern-shoot"
+msgstr "Neer te schieten"
+
+msgid "modern-own-number"
+msgstr "Jouw nummer, tot {n}"
+
+msgid "AllGame-sens"
+msgstr "Richting"
+
+msgid "modern-sens-vertical"
+msgstr "Verticaal"
+
+msgid "modern-sens-horizontal"
+msgstr "Horizontaal"
+
+msgid "modern-ranking"
+msgstr "Stand"
+
+msgid "modern-sheet-total"
+msgstr "Totaal"
+
+msgid "modern-points"
+msgstr "Punten"
+
+msgid "modern-score"
+msgstr "Score"
+
+msgid "modern-mpr"
+msgstr "MPR"
+
+msgid "modern-hall"
+msgstr "Records van deze kast"
+
+msgid "modern-hall-holes"
+msgstr "Records van deze kast ({n} holes)"
+
+msgid "modern-hall-record"
+msgstr "Record van de kast"
+
+msgid "modern-hall-yours"
+msgstr "Jouw record ({record})"
+
+msgid "modern-hall-games"
+msgstr "Jouw spellen"
+
+msgid "modern-hall-none"
+msgstr "Nog geen spel opgeslagen"
+
+msgid "modern-cricket-give"
+msgstr "Geeft op"
+
+msgid "modern-cricket-score-on"
+msgstr "Scoort op"
+
+msgid "modern-cricket-to-close"
+msgstr "Te sluiten"
+
+msgid "modern-cricket-turn"
+msgstr "deze beurt"
+
+msgid "modern-cricket-turn-given"
+msgstr "gegeven deze beurt"
+
+msgid "modern-cricket-turn-marks"
+msgstr "markeringen deze beurt"
+
+msgid "modern-cricket-closed"
+msgstr "dicht"
+
+msgid "modern-cricket-left"
+msgstr "nog {n}"
+
+msgid "modern-cricket-card"
+msgstr "Jouw kaart"
+
+msgid "modern-cricket-marks"
+msgstr "Markeringen"
+
+msgid "modern-scram-scores"
+msgstr "SCOORT"
+
+msgid "modern-scram-gives"
+msgstr "GEEFT"
+
+msgid "modern-scram-blocks"
+msgstr "BLOKKEERT"
+
+msgid "modern-scram-scores-what"
+msgstr "punten op de nummers die nog open zijn"
+
+msgid "modern-scram-gives-what"
+msgstr "punten aan de andere kant op de nummers die nog open zijn"
+
+msgid "modern-scram-blocks-what"
+msgstr "sluit de nummers"
+
+msgid "modern-scram-open-scores"
+msgstr "open: elke treffer scoort"
+
+msgid "modern-scram-open-gives"
+msgstr "open: elke treffer geeft punten"
+
+msgid "modern-scram-closed-by"
+msgstr "gesloten door de andere kant"
+
+msgid "modern-scram-open-short"
+msgstr "open"
+
+msgid "modern-scram-closed-short"
+msgstr "dicht"
+
+msgid "modern-golf-shot"
+msgstr "Huidige slag"
+
+msgid "modern-golf-last-counts"
+msgstr "de laatste telt"
+
+msgid "modern-golf-out"
+msgstr "Heen"
+
+msgid "modern-golf-in"
+msgstr "Terug"
+
+msgid "modern-golf-to-par"
+msgstr "± par"
+
+msgid "modern-golf-card"
+msgstr "Scorekaart"
+
+msgid "modern-golf-hole-row"
+msgstr "Hole"
+
+msgid "modern-golf-par-row"
+msgstr "Par"
+
+msgid "modern-golf-strokes"
+msgstr "Slagen"
+
+msgid "modern-golf-card-total"
+msgstr "Kaart"
+
+msgid "modern-golf-hole"
+msgstr "Hole {n}"
+
+msgid "modern-golf-par"
+msgstr "par {n}"
+
+msgid "modern-golf-round"
+msgstr "Hole {n} / {max}"
+
+msgid "modern-golf-elsewhere"
+msgstr "Elders"
+
+msgid "modern-golf-condor"
+msgstr "Condor"
+
+msgid "modern-golf-albatros"
+msgstr "Albatros"
+
+msgid "modern-golf-eagle"
+msgstr "Eagle"
+
+msgid "modern-golf-birdie"
+msgstr "Birdie"
+
+msgid "modern-golf-bogey"
+msgstr "Bogey"
+
+msgid "modern-golf-double_bogey"
+msgstr "Dubbele bogey"
+
+msgid "modern-bowling-lane"
+msgstr "Baan"
+
+msgid "modern-bowling-free"
+msgstr "Vrije banen"
+
+msgid "modern-bowling-sheet"
+msgstr "Scoreblad"
+
+msgid "modern-bowling-first-frames"
+msgstr "1 t/m {n}"
+
+msgid "modern-bowling-strike"
+msgstr "Strike"
+
+msgid "modern-bowling-spare"
+msgstr "Spare"
+
+msgid "modern-bowling-choose"
+msgstr "Kies een baan"
+
+msgid "modern-bowling-choose-short"
+msgstr "Baan kiezen"
+
+msgid "modern-bowling-first"
+msgstr "Eerste bal"
+
+msgid "modern-bowling-spare-left"
+msgstr "Spare: nog {n}"
+
+msgid "modern-bowling-bonus"
+msgstr "Bonusbal"
+
+msgid "modern-bowling-pins"
+msgstr "Kegels: {n}"
+
+msgid "modern-bowling-round"
+msgstr "Frame {n} / {max}"
+
+msgid "modern-baseball-home"
+msgstr "Home"
+
+msgid "modern-baseball-home-short"
+msgstr "home"
+
+msgid "modern-baseball-aim"
+msgstr "Mik op"
+
+msgid "modern-baseball-rule-1"
+msgstr "S = 1 honk   D = 2   T = 3"
+
+msgid "modern-baseball-rule-2"
+msgstr "Bull = homerun   Dubbele bull = superhomerun"
+
+msgid "modern-baseball-rule-3"
+msgstr "Home van een ander = diens lopers zijn weg"
+
+msgid "modern-baseball-rule-7"
+msgstr "7e inning: segment gemist = score gehalveerd"
+
+msgid "modern-baseball-empty"
+msgstr "Honken leeg"
+
+msgid "modern-baseball-runner"
+msgstr "1 loper"
+
+msgid "modern-baseball-runners"
+msgstr "{n} lopers"
+
+msgid "modern-baseball-batting"
+msgstr "{name} aan slag"
+
+msgid "modern-baseball-round"
+msgstr "Inning {n} / {max}"
+
+msgid "modern-snooker-bull"
+msgstr "Bull: break"
+
+msgid "modern-snooker-playing"
+msgstr "speelt"
+
+msgid "modern-snooker-break"
+msgstr "Break"
+
+msgid "modern-snooker-play-color"
+msgstr "Te spelen: de {color} ({n})"
+
+msgid "modern-snooker-play-any-color"
+msgstr "Te spelen: een kleur"
+
+msgid "modern-snooker-play-red"
+msgstr "Te spelen: een rode"
+
+msgid "modern-snooker-yellow"
+msgstr "gele"
+
+msgid "modern-snooker-green"
+msgstr "groene"
+
+msgid "modern-snooker-brown"
+msgstr "bruine"
+
+msgid "modern-snooker-blue"
+msgstr "blauwe"
+
+msgid "modern-snooker-pink"
+msgstr "roze"
+
+msgid "modern-snooker-black"
+msgstr "zwarte"
+
+msgid "modern-snooker-best-break"
+msgstr "Beste break van het spel: {n} ({name})"
+
+msgid "modern-snooker-clear"
+msgstr "Pot alle ballen in {n} beurten"
+
+msgid "modern-snooker-reds-left"
+msgstr "{n} rode op de tafel"
+
+msgid "modern-snooker-foul"
+msgstr "Fout: +4 voor elke tegenstander, de bal komt terug"
+
+msgid "modern-snooker-foul-solo"
+msgstr "Fout: de bal komt terug op tafel"
+
+msgid "modern-snooker-potted"
+msgstr "Gepotte ballen"
+
+msgid "modern-snooker-own-best"
+msgstr "Beste break"
+
+msgid "modern-snooker-rounds-left"
+msgstr "Resterende beurten"
+
+msgid "modern-tennis-set"
+msgstr "Set {n}"
+
+msgid "modern-tennis-game"
+msgstr "Game"
+
+msgid "modern-tennis-net"
+msgstr "Net"
+
+msgid "modern-tennis-out"
+msgstr "Uit"
+
+msgid "modern-tennis-serving"
+msgstr "serveert"
+
+msgid "modern-tennis-send-back"
+msgstr "Speel terug op"
+
+msgid "modern-tennis-serve"
+msgstr "Serveer op je eigen helft"
+
+msgid "modern-tennis-advantage"
+msgstr "VD"
+
+msgid "modern-tennis-tiebreak"
+msgstr "Tiebreak"
+
+msgid "modern-tennis-game-point"
+msgstr "Gamepoint"
+
+msgid "modern-aim-all-singles"
+msgstr "alle enkels"
+
+msgid "modern-aim-all-doubles"
+msgstr "alle dubbels"
+
+msgid "modern-aim-all-triples"
+msgstr "alle triples"
+
+msgid "modern-aim-all-dt"
+msgstr "dubbels of triples"
+
+msgid "modern-aim-all-sd"
+msgstr "enkels of dubbels"
+
+msgid "modern-aim-all-st"
+msgstr "enkels of triples"
+
+msgid "modern-aim-all"
+msgstr "het hele bord"
+
+msgid "modern-dragon-head"
+msgstr "De kop (×10)"
+
+msgid "modern-dragon-body"
+msgstr "Het lijf (×5 ×3 ×2 ×1)"
+
+msgid "modern-contract-round"
+msgstr "Contract {n} / {max}"
+
+msgid "modern-practice-hits"
+msgstr "Raak"
+
+msgid "modern-col-Min"
+msgstr "Minimum"
+
+msgid "modern-col-Total"
+msgstr "Totaal"
+
+msgid "modern-col-K'to"
+msgstr "Kinito"
+
+msgid "modern-col-HIT"
+msgstr "Nummer"
+
+msgid "modern-col-MAX"
+msgstr "Max. mogelijk"
+
+msgid "modern-col-+/-"
+msgstr "Ronde"
+
+msgid "modern-col-Target"
+msgstr "Doel"
+
+msgid "modern-multix"
+msgstr "Deze pijl telt ×{n}"
+
+msgid "modern-turn-lost"
+msgstr "Beurt verloren"
+
+msgid "modern-darts-left"
+msgstr "Pijlen over"
+
+msgid "modern-avoid"
+msgstr "Vermijden"

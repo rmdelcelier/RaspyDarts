@@ -11,8 +11,10 @@ from include import cgame
 
 LOGO = 'Kinito.png'
 HEADERS = ['Min', 'Total', 'K\'to', '', 'D1', 'D2', 'D3']
-OPTIONS = {'theme': 'default', 'max_round': 10, 'winscore': 221, 'kinito': 21, 'master': False, 'colorised': False}
+OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'winscore': 221, 'kinito': 21, 'master': False, 'colorised': False}
 NB_DARTS = 3
+# The display : Classique or Moderne (include/cmodern.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round' : 'DESC'}
 VERSION = '1.00'
 
@@ -182,6 +184,8 @@ class Game(cgame.Game):
 
         if player_launch == 1:
             players[actual_player].reset_darts()
+            for player in players:
+                player.modern_halved = False
             players[actual_player].columns[4] = ('', 'str')
             players[actual_player].columns[5] = ('', 'str')
             players[actual_player].columns[6] = ('', 'str')
@@ -252,7 +256,7 @@ class Game(cgame.Game):
         Function run after each dart throw - for example, add points to player
         '''
 
-        players[actual_player].add_dart(actual_round, player_launch, hit)
+        players[actual_player].add_dart(actual_round, player_launch, hit, hit_value=0)
 
         self.infos = ""
         handler = self.init_handler()
@@ -307,6 +311,8 @@ class Game(cgame.Game):
                     players[actual_player].score += self.score_map[hit]
                     players[actual_player].points += self.score_map[hit]
                     player.score = int(player.score / 2)
+                    # (display « Moderne » : his card shakes)
+                    player.modern_halved = True
                     self.infos += f"You hit the Kinito score of player {player.ident} !{self.lf}"
             players[actual_player].columns[player_launch +3] = (f'{hit}', 'str')
             
@@ -439,6 +445,35 @@ class Game(cgame.Game):
                     if kinitoscore < self.kinito:
                         player.kinito_score = kinitoscore
                         done = True
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Display « Moderne » : the score to reach at least (and the segments which do), or once the
+        Kinito open a face for each player he can halve (the segments of his Kinito score) ; the
+        card of the player halved shakes
+        '''
+        lang = self.display.lang
+        for index, (entry, player) in enumerate(zip(data['players'], players)):
+            entry['zapped'] = bool(getattr(player, 'modern_halved', False))
+            # (the cards of the others show two of them : his Kinito first, what halves him)
+            if index != actual_player:
+                kinito = [item for item in entry.get('info') or [] if item[0] == lang.translate("modern-col-K'to")]
+                entry['info'] = kinito + [item for item in entry.get('info') or [] if item not in kinito]
+        if end_of_game:
+            return
+        current = players[actual_player]
+        if current.kinito:
+            self.modern_entry_faces(data, players, actual_player,
+                                    {player.ident: self.get_possibilitirs(player.kinito_score, True) for player in players
+                                     if isinstance(player.kinito_score, int)},
+                                    lang.translate('modern-kinito-who'))
+            if data['zaps']:
+                data['aim'] = []
+        elif current.min_score:
+            # (the segments only when they are few : the hardest came first)
+            aim = data.get('aim') or []
+            data['boards'] = [{'title': lang.translate('modern-at-least').replace('{n}', str(current.min_score)),
+                               'items': aim if len(aim) <= 3 else [], 'color': (255, 200, 0)}]
 
     def early_player_button(self, players, actual_player, actual_round):
         '''
