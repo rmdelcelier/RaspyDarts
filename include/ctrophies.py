@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 import os
 import pygame
@@ -43,17 +43,46 @@ def player_average_ppd(name, game):
 
 
 # --- AJOUT SESSION SOIRÉE (session_stats.json) ---
+# Une session par jour : elle repart à zéro au premier lancer d'un nouveau jour, qui commence à 6 h
+# (une soirée qui passe minuit reste la même session)
+SESSION_DAY_START_HOUR = 6
+
+
+def session_day(when=None):
+    """Le jour de session d'une date (datetime, ou texte « AAAA-MM-JJ HH:MM ») : la veille avant 6 h"""
+    if when is None:
+        when = datetime.now()
+    elif isinstance(when, str):
+        try:
+            when = datetime.strptime(when.strip()[:16], "%Y-%m-%d %H:%M")
+        except ValueError:
+            return None
+    return (when - timedelta(hours=SESSION_DAY_START_HOUR)).date()
+
+
+def is_current_session(data):
+    """True si la session lue a été commencée le jour de session d'aujourd'hui"""
+    return isinstance(data, dict) and session_day(str(data.get("started_at") or "")) == session_day()
+
+
+def new_session_data():
+    """Une session vide commencée maintenant"""
+    now = datetime.now()
+    return {"session_id": now.strftime("%Y%m%d_%H%M%S"), "started_at": now.strftime("%Y-%m-%d %H:%M"),
+            "last_update": now.strftime("%Y-%m-%d %H:%M"), "players": {}}
+
+
 def _load_session_if_exists():
-    if not os.path.exists(EVENING_SESSION_FILE):
-        return None
-    try:
-        with open(EVENING_SESSION_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        if isinstance(data, dict) and isinstance(data.get("players"), dict):
-            return data
-    except Exception as e:
-        print(f"[AVERTISSEMENT] Lecture session_stats.json impossible : {e}")
-    return None
+    """La session du jour ; une nouvelle (écrite au premier enregistrement) s'il n'y en a pas ou si elle date d'un autre jour"""
+    if os.path.exists(EVENING_SESSION_FILE):
+        try:
+            with open(EVENING_SESSION_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and isinstance(data.get("players"), dict) and is_current_session(data):
+                return data
+        except Exception as e:
+            print(f"[AVERTISSEMENT] Lecture session_stats.json impossible : {e}")
+    return new_session_data()
 
 
 def _save_session_if_active(session):

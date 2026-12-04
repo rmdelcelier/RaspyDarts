@@ -9296,3 +9296,75 @@ msgstr "{name}: +{points} pts"
 
 msgid "Fiesta-card-points"
 msgstr "POINTS {points}"
+
+msgid "BILAN GÉNÉRAL DU JOUR"
+msgstr "TODAY'S OVERALL SUMMARY"
+
+msgid "Aucune donnée enregistrée cette journée."
+msgstr "No data recorded today."
+
+msgid "PODIUM DU JOUR ({0})"
+msgstr "TODAY'S PODIUM ({0})"
+
+msgid "PODIUM DU JOUR"
+msgstr "TODAY'S PODIUM"
+
+msgid "DÉTAIL PAR JEU DU JOUR"
+msgstr "TODAY'S RESULTS BY GAME"
+
+msgid "Aucun jeu joué cette journée."
+msgstr "No game played today."
+
+msgid "Oui"
+msgstr "Yes"
+
+msgid "SESSION STATS DU JOUR"
+msgstr "TODAY'S SESSION STATS"
+
+msgid "Effacer"
+msgstr "Clear"
+
+msgid "Exporter en PDF"
+msgstr "Export to PDF"
+
+msgid "HAUT/BAS : Défiler  |  GAUCHE/DROITE : Boutons  |  ENTRÉE (Nextplayer) : Valider  |  ÉCHAP : Quitter"
+msgstr "UP/DOWN: Scroll  |  LEFT/RIGHT: Buttons  |  ENTER (Nextplayer): Confirm  |  ESC: Quit"
+
+msgid "Remettre la session du jour à zéro ?"
+msgstr "Reset today's session?"
+
+msgid "GAUCHE/DROITE : Choisir NON/OUI  |  ENTRÉE : Valider  |  ÉCHAP : Quitter"
+msgstr "LEFT/RIGHT: Choose NO/YES  |  ENTER: Confirm  |  ESC: Quit"
+
+msgid "NON"
+msgstr "NO"
+
+msgid "OUI"
+msgstr "YES"
+
+msgid "PDF enregistré : {0}"
+msgstr "PDF saved: {0}"
+
+msgid "HAUT/BAS : Joueur | GAUCHE/DROITE : Boutons | ENTRÉE (nextplayer) : Valider | M (+) : Fusion | S (-) : Supprimer | ÉCHAP : Quitter"
+msgstr "UP/DOWN: Player | LEFT/RIGHT: Buttons | ENTER (nextplayer): Confirm | M (+): Merge | S (-): Delete | ESC: Quit"
+
+msgid "HAUT/BAS : Défiler le tableau | DROITE (ou ÉCHAP) : Fermer le popup"
+msgstr "UP/DOWN: Scroll the table | RIGHT (or ESC): Close the popup"
+
+msgid "Lire les stats"
+msgstr "Read the stats"
+
+msgid "stats ; jouer 1 partie"
+msgstr "stats: play 1 game"
+
+msgid "Joueur"
+msgstr "Player"
+
+msgid "Parties"
+msgstr "Games"
+
+msgid "Miss"
+msgstr "Miss"
+
+msgid "Meilleur du jour"
+msgstr "Best of the day"

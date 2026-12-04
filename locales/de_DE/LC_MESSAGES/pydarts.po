@@ -9025,3 +9025,75 @@ msgstr "{name}: +{points} Pkt"
 
 msgid "Fiesta-card-points"
 msgstr "PUNKTE {points}"
+
+msgid "BILAN GÉNÉRAL DU JOUR"
+msgstr "GESAMTBILANZ DES TAGES"
+
+msgid "Aucune donnée enregistrée cette journée."
+msgstr "Heute wurden keine Daten gespeichert."
+
+msgid "PODIUM DU JOUR ({0})"
+msgstr "PODIUM DES TAGES ({0})"
+
+msgid "PODIUM DU JOUR"
+msgstr "PODIUM DES TAGES"
+
+msgid "DÉTAIL PAR JEU DU JOUR"
+msgstr "DETAILS NACH SPIEL DES TAGES"
+
+msgid "Aucun jeu joué cette journée."
+msgstr "Heute wurde kein Spiel gespielt."
+
+msgid "Oui"
+msgstr "Ja"
+
+msgid "SESSION STATS DU JOUR"
+msgstr "SITZUNGSSTATISTIK DES TAGES"
+
+msgid "Effacer"
+msgstr "Löschen"
+
+msgid "Exporter en PDF"
+msgstr "Als PDF exportieren"
+
+msgid "HAUT/BAS : Défiler  |  GAUCHE/DROITE : Boutons  |  ENTRÉE (Nextplayer) : Valider  |  ÉCHAP : Quitter"
+msgstr "HOCH/RUNTER: Blättern  |  LINKS/RECHTS: Tasten  |  ENTER (Nextplayer): Bestätigen  |  ESC: Beenden"
+
+msgid "Remettre la session du jour à zéro ?"
+msgstr "Sitzung des Tages zurücksetzen?"
+
+msgid "GAUCHE/DROITE : Choisir NON/OUI  |  ENTRÉE : Valider  |  ÉCHAP : Quitter"
+msgstr "LINKS/RECHTS: NEIN/JA wählen  |  ENTER: Bestätigen  |  ESC: Beenden"
+
+msgid "NON"
+msgstr "NEIN"
+
+msgid "OUI"
+msgstr "JA"
+
+msgid "PDF enregistré : {0}"
+msgstr "PDF gespeichert: {0}"
+
+msgid "HAUT/BAS : Joueur | GAUCHE/DROITE : Boutons | ENTRÉE (nextplayer) : Valider | M (+) : Fusion | S (-) : Supprimer | ÉCHAP : Quitter"
+msgstr "HOCH/RUNTER: Spieler | LINKS/RECHTS: Tasten | ENTER (nextplayer): Bestätigen | M (+): Zusammenführen | S (-): Löschen | ESC: Beenden"
+
+msgid "HAUT/BAS : Défiler le tableau | DROITE (ou ÉCHAP) : Fermer le popup"
+msgstr "HOCH/RUNTER: Tabelle blättern | RECHTS (oder ESC): Fenster schließen"
+
+msgid "Lire les stats"
+msgstr "Statistik ansehen"
+
+msgid "stats ; jouer 1 partie"
+msgstr "Statistik: 1 Spiel spielen"
+
+msgid "Joueur"
+msgstr "Spieler"
+
+msgid "Parties"
+msgstr "Spiele"
+
+msgid "Miss"
+msgstr "Miss"
+
+msgid "Meilleur du jour"
+msgstr "Bester des Tages"

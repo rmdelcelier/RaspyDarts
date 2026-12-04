@@ -6,7 +6,7 @@ import pygame
 from include import craspberry
 from include import cfonts
 from include import cpaths
-from include.ctrophies import average_ppd
+from include.ctrophies import average_ppd, is_current_session, new_session_data
 
 # --- MAPPING DES TOUCHES MATÉRIELLES / CLAVIER ---
 ENTER_KEYS = ['enter', 'return', 'space', 'GAMEBUTTON', 'BTN_VALIDATE', 'VALIDATE', 'BTN_GAMEBUTTON', 'SB', 'DB', 'BTN_NEXTPLAYER']
@@ -704,14 +704,7 @@ def _write_evening_session_data(payload):
 
 def start_new_evening_session():
     """Crée ou réinitialise session_stats.json à zéro."""
-    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
-    fresh = {
-        "session_id": datetime.now().strftime("%Y%m%d_%H%M%S"),
-        "started_at": now_str,
-        "last_update": now_str,
-        "players": {},
-    }
-    return _write_evening_session_data(fresh)
+    return _write_evening_session_data(new_session_data())
 
 
 def load_evening_session():
@@ -720,7 +713,8 @@ def load_evening_session():
         try:
             with open(EVENING_SESSION_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            if isinstance(data, dict) and isinstance(data.get("players"), dict):
+            # Une session d'un autre jour (elle repart à zéro au premier lancer, voir ctrophies.session_day) : vide
+            if isinstance(data, dict) and isinstance(data.get("players"), dict) and is_current_session(data):
                 return data
         except Exception as e:
             print("[ERREUR CHARGEMENT SESSION DU JOUR] :", e)

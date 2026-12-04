@@ -9091,3 +9091,75 @@ msgstr "{name}: +{points} pt"
 
 msgid "Fiesta-card-points"
 msgstr "PUNTI {points}"
+
+msgid "BILAN GÉNÉRAL DU JOUR"
+msgstr "BILANCIO GENERALE DEL GIORNO"
+
+msgid "Aucune donnée enregistrée cette journée."
+msgstr "Nessun dato registrato oggi."
+
+msgid "PODIUM DU JOUR ({0})"
+msgstr "PODIO DEL GIORNO ({0})"
+
+msgid "PODIUM DU JOUR"
+msgstr "PODIO DEL GIORNO"
+
+msgid "DÉTAIL PAR JEU DU JOUR"
+msgstr "DETTAGLIO PER GIOCO DEL GIORNO"
+
+msgid "Aucun jeu joué cette journée."
+msgstr "Oggi non è stato giocato nessun gioco."
+
+msgid "Oui"
+msgstr "Sì"
+
+msgid "SESSION STATS DU JOUR"
+msgstr "STATISTICHE DELLA SESSIONE DEL GIORNO"
+
+msgid "Effacer"
+msgstr "Cancella"
+
+msgid "Exporter en PDF"
+msgstr "Esporta in PDF"
+
+msgid "HAUT/BAS : Défiler  |  GAUCHE/DROITE : Boutons  |  ENTRÉE (Nextplayer) : Valider  |  ÉCHAP : Quitter"
+msgstr "SU/GIÙ: Scorri  |  SINISTRA/DESTRA: Pulsanti  |  INVIO (Nextplayer): Conferma  |  ESC: Esci"
+
+msgid "Remettre la session du jour à zéro ?"
+msgstr "Azzerare la sessione del giorno?"
+
+msgid "GAUCHE/DROITE : Choisir NON/OUI  |  ENTRÉE : Valider  |  ÉCHAP : Quitter"
+msgstr "SINISTRA/DESTRA: Scegli NO/SÌ  |  INVIO: Conferma  |  ESC: Esci"
+
+msgid "NON"
+msgstr "NO"
+
+msgid "OUI"
+msgstr "SÌ"
+
+msgid "PDF enregistré : {0}"
+msgstr "PDF salvato: {0}"
+
+msgid "HAUT/BAS : Joueur | GAUCHE/DROITE : Boutons | ENTRÉE (nextplayer) : Valider | M (+) : Fusion | S (-) : Supprimer | ÉCHAP : Quitter"
+msgstr "SU/GIÙ: Giocatore | SINISTRA/DESTRA: Pulsanti | INVIO (nextplayer): Conferma | M (+): Unisci | S (-): Elimina | ESC: Esci"
+
+msgid "HAUT/BAS : Défiler le tableau | DROITE (ou ÉCHAP) : Fermer le popup"
+msgstr "SU/GIÙ: Scorri la tabella | DESTRA (o ESC): Chiudi la finestra"
+
+msgid "Lire les stats"
+msgstr "Leggi le statistiche"
+
+msgid "stats ; jouer 1 partie"
+msgstr "statistiche: gioca 1 partita"
+
+msgid "Joueur"
+msgstr "Giocatore"
+
+msgid "Parties"
+msgstr "Partite"
+
+msgid "Miss"
+msgstr "Miss"
+
+msgid "Meilleur du jour"
+msgstr "Migliore del giorno"

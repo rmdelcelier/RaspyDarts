@@ -9030,3 +9030,75 @@ msgstr "{name}: +{points} pts"
 
 msgid "Fiesta-card-points"
 msgstr "PUNTOS {points}"
+
+msgid "BILAN GÉNÉRAL DU JOUR"
+msgstr "BALANCE GENERAL DEL DÍA"
+
+msgid "Aucune donnée enregistrée cette journée."
+msgstr "No se ha registrado ningún dato hoy."
+
+msgid "PODIUM DU JOUR ({0})"
+msgstr "PODIO DEL DÍA ({0})"
+
+msgid "PODIUM DU JOUR"
+msgstr "PODIO DEL DÍA"
+
+msgid "DÉTAIL PAR JEU DU JOUR"
+msgstr "DETALLE POR JUEGO DEL DÍA"
+
+msgid "Aucun jeu joué cette journée."
+msgstr "Hoy no se ha jugado ningún juego."
+
+msgid "Oui"
+msgstr "Sí"
+
+msgid "SESSION STATS DU JOUR"
+msgstr "ESTADÍSTICAS DE LA SESIÓN DEL DÍA"
+
+msgid "Effacer"
+msgstr "Borrar"
+
+msgid "Exporter en PDF"
+msgstr "Exportar a PDF"
+
+msgid "HAUT/BAS : Défiler  |  GAUCHE/DROITE : Boutons  |  ENTRÉE (Nextplayer) : Valider  |  ÉCHAP : Quitter"
+msgstr "ARRIBA/ABAJO: Desplazar  |  IZQUIERDA/DERECHA: Botones  |  INTRO (Nextplayer): Validar  |  ESC: Salir"
+
+msgid "Remettre la session du jour à zéro ?"
+msgstr "¿Reiniciar la sesión del día?"
+
+msgid "GAUCHE/DROITE : Choisir NON/OUI  |  ENTRÉE : Valider  |  ÉCHAP : Quitter"
+msgstr "IZQUIERDA/DERECHA: Elegir NO/SÍ  |  INTRO: Validar  |  ESC: Salir"
+
+msgid "NON"
+msgstr "NO"
+
+msgid "OUI"
+msgstr "SÍ"
+
+msgid "PDF enregistré : {0}"
+msgstr "PDF guardado: {0}"
+
+msgid "HAUT/BAS : Joueur | GAUCHE/DROITE : Boutons | ENTRÉE (nextplayer) : Valider | M (+) : Fusion | S (-) : Supprimer | ÉCHAP : Quitter"
+msgstr "ARRIBA/ABAJO: Jugador | IZQUIERDA/DERECHA: Botones | INTRO (nextplayer): Validar | M (+): Fusionar | S (-): Eliminar | ESC: Salir"
+
+msgid "HAUT/BAS : Défiler le tableau | DROITE (ou ÉCHAP) : Fermer le popup"
+msgstr "ARRIBA/ABAJO: Desplazar la tabla | DERECHA (o ESC): Cerrar la ventana"
+
+msgid "Lire les stats"
+msgstr "Ver las estadísticas"
+
+msgid "stats ; jouer 1 partie"
+msgstr "estadísticas: juega 1 partida"
+
+msgid "Joueur"
+msgstr "Jugador"
+
+msgid "Parties"
+msgstr "Partidas"
+
+msgid "Miss"
+msgstr "Miss"
+
+msgid "Meilleur du jour"
+msgstr "Mejor del día"
