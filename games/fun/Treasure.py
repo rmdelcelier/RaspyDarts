@@ -778,6 +778,12 @@ class Game(cgame.Game):
         for entry, player in zip(data['players'], players):
             if getattr(player, 'bouclier', False):
                 entry['info'] = [('', lang.translate('modern-shield'))] + list(entry.get('info') or [])
+        # (the treasures found by the others in their last volley : small pictures on their cards ;
+        # their columns are emptied at the beginning of their next volley)
+        for index, (entry, player) in enumerate(zip(data['players'], players)):
+            if index != actual_player:
+                entry['pictures'] = [str(column[0]) for column in player.columns[4:7]
+                                     if len(column) > 1 and column[1] == 'image' and column[0]]
         if end_of_game:
             return
         # Each treasure found, with what it did : the points of its dart (column of the dart), the

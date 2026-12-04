@@ -1491,6 +1491,8 @@ class ModernBoard:
                     if text:
                         self.fit_text(surface, text, 28, (200, 200, 200), self.size(170 if picture is None else 130),
                                       bottomright=(right, bottom))
+                # (pictures of his last volley : the treasures of Treasure, on the right under his rank)
+                self.card_pictures(surface, player, rect.right - self.size(18), rect.y + self.size(78), self.size(40), right=True)
             else:
                 self.avatar(surface, player['avatar'], (rect.centerx, rect.y + self.size(54)), self.size(40), player['color'], self.size(5))
                 self.fit_text(surface, player['name'], 28, WHITE, rect.width - self.size(16), center=(rect.centerx, rect.y + self.size(114)))
@@ -1501,6 +1503,10 @@ class ModernBoard:
                 # corner, else the first of them, small : the shield of Treasure, « −50 » of Sabotage)
                 parts = [self.info_parts(item) for item in player.get('info') or []]
                 picture = next((self.item_picture(image, self.size(36)) for _, _, image in parts if image), None)
+                # (pictures of his last volley : right of his avatar, under his rank, as many as fit)
+                room = rect.right - self.size(10) - (rect.centerx + self.size(50))
+                self.card_pictures(surface, player, rect.right - self.size(10), rect.y + self.size(56),
+                                   min(self.size(30), max(self.size(14), room)), right=True, room=room)
                 if picture is not None:
                     surface.blit(picture, picture.get_rect(topleft=(rect.x + self.size(10), rect.y + self.size(8))))
                 elif parts:
@@ -1509,6 +1515,22 @@ class ModernBoard:
                                   topleft=(rect.x + self.size(10), rect.y + self.size(10)))
             if player.get('out'):
                 self.out_veil(surface, rect, wide)
+
+    def card_pictures(self, surface, player, x, top, height, right=False, room=None):
+        ''' The pictures of a card of the others (player['pictures'] : names), in a row from x (its right
+        end, or its middle) ; room : the width they have (the last ones left out) '''
+        pictures = [self.item_picture(name, height) for name in (player.get('pictures') or [])[:3]]
+        pictures = [picture for picture in pictures if picture is not None]
+        gap = self.size(6)
+        while room is not None and pictures and sum(p.get_width() for p in pictures) + gap * (len(pictures) - 1) > room:
+            pictures.pop()
+        if not pictures:
+            return
+        width = sum(picture.get_width() for picture in pictures) + gap * (len(pictures) - 1)
+        left = x - width if right else x - width // 2
+        for picture in pictures:
+            surface.blit(picture, (left, top))
+            left += picture.get_width() + gap
 
     def out_veil(self, surface, rect, wide):
         ''' A player out of the game (eliminated) : his card darkened, « Éliminé » over it in red '''
