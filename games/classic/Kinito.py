@@ -11,7 +11,7 @@ from include import cgame
 
 LOGO = 'Kinito.png'
 HEADERS = ['Min', 'Total', 'K\'to', '', 'D1', 'D2', 'D3']
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'winscore': 221, 'kinito': 21, 'master': False, 'colorised': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 10, 'winscore': 221, 'kinito': 21, 'master': False, 'colorised': False}
 NB_DARTS = 3
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

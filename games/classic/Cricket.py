@@ -19,7 +19,7 @@ HEADERS = ['20', '19', '18', '17', '16', '15', 'B']
 #OPTIONS = {'theme': 'default', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'drinkscore': 200,
 #        'Teaming': False, 'optionteamscore': False, 'optionhandicap': False, 'mpr': False, 'colorised': False}
         
-OPTIONS = {'theme': 'default', 'display': 'classic', 'sens': 'vertical', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'enculette': False, 'noscore' : False, 'drinkscore': 200,
+OPTIONS = {'theme': 'default', 'display': 'modern', 'sens': 'vertical', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'enculette': False, 'noscore' : False, 'drinkscore': 200,
         'Teaming': False, 'optionteamscore': False, 'optionhandicap': False, 'mpr': False, 'colorised': False, 'showhit': False}
       
 # Options with a list of values (the screen of the options : a dropdown) : value, its text

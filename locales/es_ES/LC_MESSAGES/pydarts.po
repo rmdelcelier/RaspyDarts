@@ -8604,3 +8604,165 @@ msgstr "Dardos restantes"
 
 msgid "modern-avoid"
 msgstr "Evitar"
+
+msgid "modern-bob27-course"
+msgstr "El recorrido"
+
+msgid "modern-bob27-each"
+msgstr "Cada doble: +{n}"
+
+msgid "modern-bob27-none"
+msgstr "Ningún doble: -{n}"
+
+msgid "modern-bob27-survive"
+msgstr "Sobrevivir: seguir por encima de 0"
+
+msgid "modern-bob27-double"
+msgstr "Doble {n}"
+
+msgid "modern-bob27-bull"
+msgstr "Doble bull"
+
+msgid "modern-bob27-hint"
+msgstr "Acierta el {seg}: +{n} cada vez"
+
+msgid "modern-duel-you"
+msgstr "Te toca"
+
+msgid "modern-duel-foe"
+msgstr "Adversario"
+
+msgid "modern-duel-hp"
+msgstr "{n} / {max} PV"
+
+msgid "modern-duel-hp-short"
+msgstr "{n} PV"
+
+msgid "modern-duel-pending"
+msgstr "{n} de daño por parar"
+
+msgid "modern-duel-nopending"
+msgstr "Ningún daño pendiente"
+
+msgid "modern-duel-attack"
+msgstr "ATAQUE: tu potencia se suma al daño que {name} tendrá que parar"
+
+msgid "modern-duel-defence"
+msgstr "DEFENSA: {n} de daño por parar, el resto vuelve a {name}"
+
+msgid "modern-duel-volley"
+msgstr "Tu tanda"
+
+msgid "modern-duel-pts"
+msgstr "{n} pts"
+
+msgid "modern-duel-combos"
+msgstr "Combos"
+
+msgid "modern-duel-formula"
+msgstr "({pts} + {bonus} bonus) / 2"
+
+msgid "modern-duel-power"
+msgstr "Potencia"
+
+msgid "modern-duel-effect-attack"
+msgstr "{name} tendrá que parar {n} de daño"
+
+msgid "modern-duel-effect-full"
+msgstr "Parada total: {n} parados, {r} devueltos a {name}"
+
+msgid "modern-duel-effect-perfect"
+msgstr "Parada perfecta: {n} parados"
+
+msgid "modern-duel-effect-partial"
+msgstr "Parada parcial: {n} parados, {r} PV perdidos"
+
+msgid "modern-duel-last"
+msgstr "Últimas acciones"
+
+msgid "modern-duel-ko"
+msgstr "K.O."
+
+msgid "modern-routine-ok"
+msgstr "logradas"
+
+msgid "modern-routine-ko"
+msgstr "falladas"
+
+msgid "modern-routine-tries"
+msgstr "Intentos para esta etapa"
+
+msgid "modern-routine-others"
+msgstr "Los demás"
+
+msgid "modern-routine-step"
+msgstr "Etapa {n} / {max}"
+
+msgid "modern-routine-step-short"
+msgstr "E{n}"
+
+msgid "modern-routine-challenge"
+msgstr "El reto"
+
+msgid "modern-routine-target"
+msgstr "Objetivo"
+
+msgid "modern-routine-left"
+msgstr "Quedan"
+
+msgid "modern-routine-finish"
+msgstr "Cierre"
+
+msgid "modern-routine-finish-double"
+msgstr "Doble"
+
+msgid "modern-routine-finish-nobull"
+msgstr "Sin bull"
+
+msgid "modern-routine-finish-free"
+msgstr "Libre"
+
+msgid "modern-routine-goal"
+msgstr "Objetivo"
+
+msgid "modern-routine-darts"
+msgstr "Dardos {n} / {max}"
+
+msgid "modern-routine-tofinish"
+msgstr "Para cerrar"
+
+msgid "modern-routine-nofinish"
+msgstr "Ningún cierre que proponer"
+
+msgid "modern-routine-rep"
+msgstr "Repetición {n} / {max}"
+
+msgid "modern-routine-status-play"
+msgstr "Te toca jugar"
+
+msgid "modern-routine-status-ok"
+msgstr "¡Logrado!"
+
+msgid "modern-routine-status-next"
+msgstr "¡Logrado! Nuevo objetivo: {n}"
+
+msgid "modern-routine-status-retry"
+msgstr "Fallado: quedan {n} intento(s)"
+
+msgid "modern-routine-status-ko"
+msgstr "Fallado: siguiente etapa"
+
+msgid "modern-horse-finish"
+msgstr "Llegada"
+
+msgid "modern-horse-case"
+msgstr "Casilla {n} / 10"
+
+msgid "modern-horse-case-short"
+msgstr "casilla {n}"
+
+msgid "modern-horse-bull"
+msgstr "En el bull"
+
+msgid "modern-horse-tohit"
+msgstr "Acierta para avanzar"

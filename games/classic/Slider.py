@@ -10,7 +10,7 @@ from include import cgame
 # Game Variables
 ############
 
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 20, 'start': '10', 'double': False, 'triple': False, 'jump': False, 'master': False, 'bull': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 20, 'start': '10', 'double': False, 'triple': False, 'jump': False, 'master': False, 'bull': False}
 
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

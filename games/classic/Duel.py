@@ -13,6 +13,7 @@ from include import ctrophies
 VERSION = "1.35"
 OPTIONS = {
     "theme": "default",
+    "display": "modern",
     "max_round": 10,
     "start_hp": 100,
     "penality": 10,
@@ -25,6 +26,8 @@ GAME_RECORDS = {
     "Total Parried": "DESC",
 }
 NB_DARTS = 3
+# (the display Classique or Moderne)
+OPTION_CHOICES = {"display": cgame.DISPLAY_CHOICES}
 LOGO = "Duel.png"
 HEADERS = ["Joueur", "D1", "D2", "D3", "Pts", "Bonus", "Pwr", "Sante (PV)", "Dégâts en attente"]
 
@@ -108,6 +111,10 @@ class Game(cgame.Game):
         self.winner = None
         self.last_action_msg = ""
         self.last_combos_str = "AUCUN COMBO"
+        # (its own screen in the display « Moderne » : layout_duel, the last actions newest first)
+        self.modern_own = True
+        self.modern_actions = []
+        self.modern_noted = set()
 
         self.margin = int(self.display.res["y"] * 0.01)
         self.margin_2 = self.margin * 2
@@ -125,6 +132,8 @@ class Game(cgame.Game):
             curr_player.round_bonus = 0
             curr_player.round_power = 0
             curr_player.columns = [["", "str"] for _ in range(9)]
+            # (what he had to parry when his volley began : what it did, in the display « Moderne »)
+            curr_player.modern_start_pending = curr_player.pending_damage
 
         if actual_round == 1 and player_launch == 1 and actual_player == 0:
             for player in players:
@@ -138,16 +147,17 @@ class Game(cgame.Game):
                     player.total_damage_blocked = 0
                     player.alive = True
 
-        self.refresh_game_screen(
-            players,
-            actual_round,
-            self.max_round,
-            self.nb_darts,
-            self.nb_darts,
-            self.logo,
-            self.headers,
-            actual_player,
-        )
+        if self.display_mode != "modern":
+            self.refresh_game_screen(
+                players,
+                actual_round,
+                self.max_round,
+                self.nb_darts,
+                self.nb_darts,
+                self.logo,
+                self.headers,
+                actual_player,
+            )
         return 0
 
     def evaluate_combos(self, turn_darts):
@@ -314,6 +324,8 @@ class Game(cgame.Game):
         handler = self.init_handler()
         handler["show"] = (players[actual_player].darts, hit, True)
         handler["sound"] = hit
+        # Photo or video of the webcam for the segments chosen (Camera events : T20, bulls...)
+        handler["take_shot"] = self.time_to_take_shot_or_video(hit)
         
         ### TROPHEES
         #ctrophies.process_single_dart(players[actual_player], hit)
@@ -464,16 +476,17 @@ class Game(cgame.Game):
             elif hasattr(self.dmd, "print_text"):
                 self.dmd.print_text(dmd_msg)
 
-        self.refresh_game_screen(
-            players,
-            actual_round,
-            self.max_round,
-            self.nb_darts,
-            self.nb_darts,
-            self.logo,
-            self.headers,
-            actual_player,
-        )
+        if self.display_mode != "modern":
+            self.refresh_game_screen(
+                players,
+                actual_round,
+                self.max_round,
+                self.nb_darts,
+                self.nb_darts,
+                self.logo,
+                self.headers,
+                actual_player,
+            )
 
         alive_players = [p for p in players if getattr(p, "alive", True) and p.hp > 0]
         if len(alive_players) <= 1 or (
@@ -631,9 +644,10 @@ class Game(cgame.Game):
         if curr_player.hp == 0 and not hasattr(self, "explosion_played"):
             self.display.play_sound("explosion")
 
-        self.refresh_game_screen(
-            players, actual_round, self.max_round, self.nb_darts, self.nb_darts, self.logo, self.headers, actual_player
-        )
+        if self.display_mode != "modern":
+            self.refresh_game_screen(
+                players, actual_round, self.max_round, self.nb_darts, self.nb_darts, self.logo, self.headers, actual_player
+            )
 
         if player_launch == self.nb_darts:
             alive_players = [p for p in players if getattr(p, "alive", True) and p.hp > 0]
@@ -694,7 +708,89 @@ class Game(cgame.Game):
 
         return chosen_hit
 
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        """
+        Its own screen (layout_duel) : the one who plays and the one he attacks, his volley (points,
+        combos, power) and what it does, the others, the last actions
+        """
+        lang = self.display.lang
+        current = players[actual_player]
+        target_index = (actual_player + 1) % len(players)
+        target = players[target_index]
+        for entry, player in zip(data["players"], players):
+            entry["hp"] = max(0, int(getattr(player, "hp", self.start_hp)))
+            entry["pending"] = int(getattr(player, "pending_damage", 0))
+            entry["out"] = not getattr(player, "alive", True) or entry["hp"] <= 0
+            # (what flies away when it changes : his life, the damages he will have to parry)
+            entry["fx"] = {"hp": entry["hp"], "pending": entry["pending"], "score": None}
+        columns = getattr(current, "columns", None) or []
+        darts = [column[0] if len(columns) > index and column[0] else None for index, column in enumerate(columns[:self.nb_darts])]
+        darts += [None] * (self.nb_darts - len(darts))
+        thrown = [dart for dart in darts if dart]
+        points = [self.score_map.get(dart, 0) if dart else 0 for dart in darts[:len(thrown)]]
+        turn = getattr(current, "turn_darts", None) or []
+        bonus, combos = self.evaluate_combos(turn) if thrown else (0, [])
+        total = sum(points)
+        power = (total + bonus) // 2
+        start = getattr(current, "modern_start_pending", current.pending_damage)
+        done = len(thrown) >= self.nb_darts
+        defence = start > 0
+        name = target.name
+        if not defence:
+            effect = lang.translate("modern-duel-effect-attack").replace("{name}", name).replace(
+                "{n}", str(target.pending_damage if done else target.pending_damage + power))
+        elif power > start:
+            effect = lang.translate("modern-duel-effect-full").replace("{n}", str(start)).replace(
+                "{r}", str(power - start)).replace("{name}", name)
+        elif power == start:
+            effect = lang.translate("modern-duel-effect-perfect").replace("{n}", str(start))
+        else:
+            effect = lang.translate("modern-duel-effect-partial").replace("{n}", str(power)).replace("{r}", str(start - power))
+        # (a volley done : its action added once to the last ones)
+        key = (actual_round, actual_player)
+        if done and key not in self.modern_noted:
+            self.modern_noted.add(key)
+            self.modern_actions.insert(0, f"{current.name} : {effect}")
+            del self.modern_actions[8:]
+        if not thrown:
+            effect = ""
+        data["players"][actual_player]["darts"] = darts[:3]
+        data.update({"layout": "duel",
+                     "duel": {"start": self.start_hp, "target": target_index, "points": points, "combos": combos,
+                              "sum": total, "bonus": bonus, "power": power, "effect": effect, "defence": defence,
+                              "start_pending": start, "last": list(self.modern_actions)}})
+
     def refresh_game_screen(
+        self,
+        players,
+        actual_round,
+        max_round,
+        rem_darts,
+        nb_darts,
+        logo,
+        headers,
+        actual_player,
+        TxtOnLogo=False,
+        OnScreenButtons=None,
+        showScores=True,
+        end_of_game=False,
+        endOfSet=None,
+        Set=None,
+        MaxSet=None,
+    ):
+        if self.display_mode == "modern":
+            try:
+                return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons,
+                                                       end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # (an error : the game goes on in its classic screen)
+                self.modern_fallback()
+        return self.refresh_game_screen_classic(players, actual_round, max_round, rem_darts, nb_darts, logo, headers,
+                                                actual_player, TxtOnLogo=TxtOnLogo, OnScreenButtons=OnScreenButtons,
+                                                showScores=showScores, end_of_game=end_of_game, endOfSet=endOfSet,
+                                                Set=Set, MaxSet=MaxSet)
+
+    def refresh_game_screen_classic(
         self,
         players,
         actual_round,

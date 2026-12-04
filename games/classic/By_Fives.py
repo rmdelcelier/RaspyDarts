@@ -11,7 +11,7 @@ from include import cgame
 
 LOGO = 'By_Fives.png'
 HEADERS = ['D1', 'D2', 'D3', 'Check', '', '', 'Rnd']
-OPTIONS = {'theme': 'default', 'display': 'classic', 'winscore': 5, 'score51': False, 'max_round': 20}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'winscore': 5, 'score51': False, 'max_round': 20}
 NB_DARTS = 3
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

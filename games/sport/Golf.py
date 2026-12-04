@@ -16,7 +16,7 @@ from include import cgame
 VERSION = '1.00'
 LOGO = 'Golf.png' # Background image
 HEADERS = ['*', 'D1', 'D2', 'D3', '', 'MRQ', 'PAR'] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'display': 'classic', 'nine_holes': False, 'bulls': True, 'master': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'nine_holes': False, 'bulls': True, 'master': False}
 NB_DARTS = 3
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

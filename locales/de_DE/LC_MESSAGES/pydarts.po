@@ -8599,3 +8599,165 @@ msgstr "Übrige Pfeile"
 
 msgid "modern-avoid"
 msgstr "Vermeiden"
+
+msgid "modern-bob27-course"
+msgstr "Der Parcours"
+
+msgid "modern-bob27-each"
+msgstr "Jedes Doppel: +{n}"
+
+msgid "modern-bob27-none"
+msgstr "Kein Doppel: -{n}"
+
+msgid "modern-bob27-survive"
+msgstr "Überleben: über 0 bleiben"
+
+msgid "modern-bob27-double"
+msgstr "Doppel {n}"
+
+msgid "modern-bob27-bull"
+msgstr "Doppel-Bull"
+
+msgid "modern-bob27-hint"
+msgstr "Triff {seg}: jedes Mal +{n}"
+
+msgid "modern-duel-you"
+msgstr "Du bist dran"
+
+msgid "modern-duel-foe"
+msgstr "Gegner"
+
+msgid "modern-duel-hp"
+msgstr "{n} / {max} LP"
+
+msgid "modern-duel-hp-short"
+msgstr "{n} LP"
+
+msgid "modern-duel-pending"
+msgstr "{n} Schaden abzuwehren"
+
+msgid "modern-duel-nopending"
+msgstr "Kein Schaden ausstehend"
+
+msgid "modern-duel-attack"
+msgstr "ANGRIFF: deine Kraft kommt zum Schaden, den {name} abwehren muss"
+
+msgid "modern-duel-defence"
+msgstr "VERTEIDIGUNG: {n} Schaden abwehren, der Rest geht an {name}"
+
+msgid "modern-duel-volley"
+msgstr "Deine Aufnahme"
+
+msgid "modern-duel-pts"
+msgstr "{n} Pkt"
+
+msgid "modern-duel-combos"
+msgstr "Kombos"
+
+msgid "modern-duel-formula"
+msgstr "({pts} + {bonus} Bonus) / 2"
+
+msgid "modern-duel-power"
+msgstr "Kraft"
+
+msgid "modern-duel-effect-attack"
+msgstr "{name} muss {n} Schaden abwehren"
+
+msgid "modern-duel-effect-full"
+msgstr "Volle Abwehr: {n} abgewehrt, {r} zurück an {name}"
+
+msgid "modern-duel-effect-perfect"
+msgstr "Perfekte Abwehr: {n} abgewehrt"
+
+msgid "modern-duel-effect-partial"
+msgstr "Teilweise Abwehr: {n} abgewehrt, {r} LP verloren"
+
+msgid "modern-duel-last"
+msgstr "Letzte Aktionen"
+
+msgid "modern-duel-ko"
+msgstr "K.O."
+
+msgid "modern-routine-ok"
+msgstr "geschafft"
+
+msgid "modern-routine-ko"
+msgstr "verfehlt"
+
+msgid "modern-routine-tries"
+msgstr "Versuche für diese Stufe"
+
+msgid "modern-routine-others"
+msgstr "Die anderen"
+
+msgid "modern-routine-step"
+msgstr "Stufe {n} / {max}"
+
+msgid "modern-routine-step-short"
+msgstr "S{n}"
+
+msgid "modern-routine-challenge"
+msgstr "Die Aufgabe"
+
+msgid "modern-routine-target"
+msgstr "Ziel"
+
+msgid "modern-routine-left"
+msgstr "Rest"
+
+msgid "modern-routine-finish"
+msgstr "Finish"
+
+msgid "modern-routine-finish-double"
+msgstr "Doppel"
+
+msgid "modern-routine-finish-nobull"
+msgstr "Ohne Bull"
+
+msgid "modern-routine-finish-free"
+msgstr "Beliebig"
+
+msgid "modern-routine-goal"
+msgstr "Ziel"
+
+msgid "modern-routine-darts"
+msgstr "Darts {n} / {max}"
+
+msgid "modern-routine-tofinish"
+msgstr "Zum Finish"
+
+msgid "modern-routine-nofinish"
+msgstr "Kein Finish vorzuschlagen"
+
+msgid "modern-routine-rep"
+msgstr "Wiederholung {n} / {max}"
+
+msgid "modern-routine-status-play"
+msgstr "Du bist dran"
+
+msgid "modern-routine-status-ok"
+msgstr "Geschafft!"
+
+msgid "modern-routine-status-next"
+msgstr "Geschafft! Neues Ziel: {n}"
+
+msgid "modern-routine-status-retry"
+msgstr "Verfehlt: noch {n} Versuch(e)"
+
+msgid "modern-routine-status-ko"
+msgstr "Verfehlt: nächste Stufe"
+
+msgid "modern-horse-finish"
+msgstr "Ziel"
+
+msgid "modern-horse-case"
+msgstr "Feld {n} / 10"
+
+msgid "modern-horse-case-short"
+msgstr "Feld {n}"
+
+msgid "modern-horse-bull"
+msgstr "Am Bull"
+
+msgid "modern-horse-tohit"
+msgstr "Treffen zum Weiterkommen"

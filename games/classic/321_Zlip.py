@@ -13,7 +13,7 @@ from include import ctrophies
 WinTotal = 321
 LOGO = '321_Zlip.png'
 HEADERS = ['D1', 'D2', 'D3', '', '', '', '']
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'advanced': True, 'master': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 10, 'advanced': True, 'master': False}
 NB_DARTS = 3  # How many darts the player is allowed to throw
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

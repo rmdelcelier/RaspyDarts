@@ -12,7 +12,7 @@ from include import ctrophies
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'display': 'classic', 'simple50': False, 'super_shoot_out': False, 'segment': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'simple50': False, 'super_shoot_out': False, 'segment': False}
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}

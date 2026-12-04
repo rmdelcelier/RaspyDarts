@@ -16,7 +16,7 @@ from include import chandicap
 
 LOGO = 'Practice.png' # Background image - relative to images folder
 HEADERS = [ 'Try', 'D1', 'D2', 'D3', '-', '-', '-'] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'master': False, 'bulls': False, 'double': False, 'triple': False, 'threeonthebed': False, 'suite': False, 'voisin': False} # Dictionnay of options in string format
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 10, 'master': False, 'bulls': False, 'double': False, 'triple': False, 'threeonthebed': False, 'suite': False, 'voisin': False} # Dictionnay of options in string format
 
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

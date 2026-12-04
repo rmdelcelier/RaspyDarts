@@ -10,7 +10,7 @@ from include import cgame
 #
 LOGO = 'Round_the_clock.png' # Background image - relative to images folder
 HEADERS = ['Hour', 'D1', 'D2', 'D3', '-', '-', '-'] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 7, 'Double': False, 'Triple': False, 'Bull': False, 'Numbers': False, 'Jump': False, 'Time': 0} # Dictionnay of options
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 7, 'Double': False, 'Triple': False, 'Bull': False, 'Numbers': False, 'Jump': False, 'Time': 0} # Dictionnay of options
 NB_DARTS = 3
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

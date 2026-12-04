@@ -42,6 +42,18 @@ BREATH_TIME = 2.4
 BREATH = 0.03
 POP = 0.16
 BURST_TIME = 0.9
+# The effects of a dart (instead of the band of the segment of the classic display) : the box of the
+# dart swells and shines in the colour of what it hit (the colours of the band), a value which
+# changed flies away (+N / -N)
+HIT_FX_COLORS = {'S': (96, 220, 255), 'D': (163, 230, 53), 'T': (255, 186, 32), 'B': (255, 72, 72), 'MISS': (230, 40, 40)}
+POP_TIME = 0.65
+FLOAT_TIME = 1.3
+# (images at least : on a Pi 3 busy with the score which rolls and bursts, an effect slows down
+# rather than jumps)
+POP_FRAMES = 10
+FLOAT_FRAMES = 14
+FLOAT_GOOD = (120, 255, 150)
+FLOAT_BAD = (255, 110, 110)
 # The card of a player sent back to the start by a zap : it shakes
 SHAKE_TIME = 1.8
 SHAKE_AMPLITUDE = 24
@@ -113,6 +125,12 @@ class ModernBoard:
         self.score_drawn = 0.0
         self.warm = []
         self.preloaded = {}
+        # The effects of the darts : where the darts of the volley and the values of the players are
+        # drawn (filled while the screen is drawn), the effects playing
+        self.dart_spots = {}
+        self.fx_spots = {}
+        self.pops = []
+        self.floats = []
 
     # ------------------------------------------------------------------ scale
     def setup_scale(self):
@@ -411,7 +429,9 @@ class ModernBoard:
             # The background alone : under the cards while they move
             self.change['backdrop'] = self.screen.copy()
         self.base = self.screen.copy()
+        self.dart_spots, self.fx_spots = {}, {}
         self.draw_static(self.base)
+        self.start_effects(previous if self.change is None else None, data)
         if self.shake is not None:
             self.prepare_shake()
         times.append(time.perf_counter())
@@ -428,6 +448,7 @@ class ModernBoard:
         # (the shake too : started at the beginning of the drawing, half of it was gone)
         if self.shake is not None:
             self.shake['start'] = time.monotonic()
+        self.effects_resume(now)
         steps = [int((later - earlier) * 1000) for earlier, later in zip(times, times[1:])]
         display.logs.debug(f"Moderne : drawn in {sum(steps)} ms (background {steps[0]}, still {steps[1]}, moving {steps[2]}, screen {steps[3]})")
         self.suspended = False
@@ -662,6 +683,8 @@ class ModernBoard:
             filled = value is not None
             self.panel(surface, rect, current['color'] if filled else PANEL, 235 if filled else 180, self.size(16), None if filled else GREY, 2)
             self.text(surface, value if filled else '·', rect.height * 0.62 / self.s, WHITE if filled else GREY, center=rect.center)
+            if current is self.data['players'][self.data['current']]:
+                self.note_dart(index, rect, value)
         self.card_info(surface, card, current)
         if with_score:
             self.text(surface, current['big'], self.score_points(), WHITE, center=(middle, self.score_y()))
@@ -2134,6 +2157,172 @@ class ModernBoard:
         except (IndexError, pygame.error):
             return 'unknown'
 
+    # ------------------------------------------------------------------ the effects of the darts
+    # (no value flies by itself on the common screen : its big score rolls and bursts)
+    float_score = False
+
+    def note_dart(self, index, rect, value):
+        ''' Where a dart of the volley of the player who plays is drawn (pixels of the screen) '''
+        self.dart_spots[index] = (pygame.Rect(rect), value)
+
+    def note_spot(self, name, key, center, good='up'):
+        '''
+        Where a value of a player (entry['fx'][key], 'score' by default) is drawn (pixels of the
+        design) : its change flies from there, green if it went the good way (up / down)
+        '''
+        self.fx_spots[(name, key)] = (self.point(*center), good)
+
+    @staticmethod
+    def fx_values(entry):
+        values = dict(entry.get('fx') or {})
+        score = entry.get('score')
+        if 'score' not in values and isinstance(score, (int, float)) and not isinstance(score, bool):
+            values['score'] = score
+        return values
+
+    def start_effects(self, previous, data):
+        '''
+        What the dart just thrown changed (from the screen before) : the box of the new dart pops,
+        the values which changed fly away ; nothing if the effects are not wanted (the option « show
+        the segment hit » off), at the end of the game or when the player changes
+        '''
+        current = data['players'][data['current']]
+        if previous is None or data.get('end') or not data.get('hit_fx', True)                 or previous['players'][previous['current']]['name'] != current['name']:
+            self.pops, self.floats = [], []
+            return
+        # (the screen drawn again without a new dart, the game showing it twice : the effects playing go on)
+        now = time.monotonic()
+        before = previous['players'][previous['current']]
+        new = list(current.get('darts') or [])
+        old = list(before.get('darts') or [])
+        thrown = [index for index, dart in enumerate(new) if dart]
+        # (a dart more ; fewer : a new volley of the same player, his first dart)
+        if thrown and len(thrown) != len([dart for dart in old if dart]):
+            spot = self.dart_spots.get(thrown[-1])
+            if spot is not None:
+                self.pops = [pop for pop in self.pops if pop['rect'] != spot[0]]
+                self.pops.append({'start': now, 'rect': spot[0], 'value': str(new[thrown[-1]]), 'color': tuple(current['color'][:3])})
+        values = {entry['name']: self.fx_values(entry) for entry in previous['players']}
+        for entry in data['players']:
+            for key, value in self.fx_values(entry).items():
+                was = values.get(entry['name'], {}).get(key)
+                if not isinstance(was, (int, float)) or not isinstance(value, (int, float)) or value == was:
+                    continue
+                spot = self.fx_spots.get((entry['name'], key))
+                if spot is None and self.float_score and key == 'score' and entry is current and self.dart_spots:
+                    # (no place given by the screen : above his darts)
+                    first, last = self.dart_spots[min(self.dart_spots)][0], self.dart_spots[max(self.dart_spots)][0]
+                    spot = (((first.left + last.right) // 2, first.top - self.size(30)), 'down' if data.get('low') else 'up')
+                if spot is None:
+                    continue
+                delta = value - was
+                amount = abs(delta)
+                amount = int(amount) if float(amount).is_integer() else round(amount, 1)
+                self.floats.append({'start': now, 'center': spot[0], 'text': f"{'+' if delta > 0 else '-'}{amount}",
+                                    'color': FLOAT_GOOD if (delta > 0) == (spot[1] == 'up') else FLOAT_BAD})
+        del self.floats[6:]
+
+    def effects_resume(self, began):
+        '''
+        After a drawing of the screen (began : time.monotonic() at its beginning) : the new effects
+        start now (their first image), the ones playing go on where they were (the time of the drawing
+        not lost : a screen drawn twice at the end of a volley took 0.7 s of an effect of 0.65 s)
+        '''
+        now = time.monotonic()
+        for effect in self.pops + self.floats:
+            if effect.get('frames'):
+                effect['start'] += now - began
+            else:
+                effect['start'] = now
+
+    def effect_zone(self, effect):
+        ''' What an effect covers (pixels of the screen) : what is drawn again under it at each image '''
+        if 'rect' in effect:
+            rect = effect['rect']
+            # (hardly higher than the box : what is above it moves by itself, the score, the billboard)
+            return rect.inflate(int(rect.width * 0.7), int(rect.height * 0.16))
+        x, y = effect['center']
+        width, height = self.size(300), self.size(190)
+        return pygame.Rect(x - width // 2, y - height + self.size(45), width, height)
+
+    def effect_hidden(self, zone):
+        ''' Under « Appuyez » or the photo of a memory : not played (they would be drawn over) '''
+        if self.press is not None and zone.colliderect(self.press_zone()):
+            return True
+        return self.memory is not None and zone.colliderect(self.memory_zone())
+
+    def draw_effects(self, now):
+        ''' An image of the effects of the dart ; the parts of the screen drawn '''
+        if not (self.pops or self.floats) or self.base is None:
+            return []
+        bounds = self.screen.get_rect()
+        playing = []
+        for effect in self.pops + self.floats:
+            zone = self.effect_zone(effect).clip(bounds)
+            if not self.effect_hidden(zone):
+                playing.append((effect, zone))
+        # (what is under all of them first : an effect over another one stays seen)
+        for effect, zone in playing:
+            self.screen.blit(self.base, zone, zone)
+        pops, floats = [], []
+        for effect, zone in playing:
+            pop = 'rect' in effect
+            progress = min((now - effect['start']) / (POP_TIME if pop else FLOAT_TIME),
+                           effect.get('frames', 0) / (POP_FRAMES if pop else FLOAT_FRAMES))
+            if progress < 1:
+                if pop:
+                    self.draw_pop(effect, progress)
+                    pops.append(effect)
+                else:
+                    self.draw_float(effect, progress)
+                    floats.append(effect)
+                effect['frames'] = effect.get('frames', 0) + 1
+            else:
+                self.display.logs.debug(f"Moderne : effect {effect.get('value') or effect.get('text')}, {effect.get('frames', 0)} images")
+        self.pops, self.floats = pops, floats
+        return [zone for _, zone in playing]
+
+    def draw_pop(self, pop, progress):
+        '''
+        The box of the dart just thrown : it swells and shines in the colour of the segment hit, a
+        ring going away from it ; a missed dart : the box shakes, red
+        '''
+        rect, value = pop['rect'], pop['value']
+        upper = value.upper()
+        kind = 'MISS' if upper.startswith('MISS') else 'B' if upper in ('SB', 'DB') else upper[:1]
+        hit = HIT_FX_COLORS.get(kind, WHITE)
+        glow = 1 - progress
+        radius = self.size(16)
+        if kind == 'MISS':
+            box = rect.move(int(math.sin(progress * 36) * self.size(16) * glow), 0)
+        else:
+            grow = 1 + 0.12 * math.sin(math.pi * min(1.0, progress * 1.5))
+            box = pygame.Rect(0, 0, int(rect.width * grow), int(rect.height * grow))
+            box.center = rect.center
+            try:
+                under = self.base.get_at((max(0, rect.x - self.size(6)), rect.centery))
+            except IndexError:
+                under = PANEL
+            ring = rect.inflate(int(rect.width * 0.6 * progress), int(rect.height * 0.14 * progress))
+            pygame.draw.rect(self.screen, self.mix(under, hit, glow), ring, max(2, self.size(5)), border_radius=radius)
+        fill = self.mix(pop['color'], hit, 0.85 * glow)
+        pygame.draw.rect(self.screen, fill, box, border_radius=radius)
+        pygame.draw.rect(self.screen, self.mix(fill, WHITE, glow), box, max(2, self.size(4)), border_radius=radius)
+        # (the size of its text by steps : the texts are kept)
+        size = round(box.height * 0.62 / self.s / 4) * 4
+        self.text(self.screen, value, size, WHITE, center=box.center)
+
+    def draw_float(self, effect, progress):
+        ''' A value which changed : « +N » / « -N » rising and fading '''
+        x, y = effect['center']
+        rise = self.size(110) * ease(progress)
+        fade = 1.0 if progress < 0.6 else max(0.0, 1 - (progress - 0.6) / 0.4)
+        font = self.display.get_font(self.size(70))
+        for color, shift in (((10, 10, 14), self.size(3)), (effect['color'], 0)):
+            picture = font.render(effect['text'], True, color)
+            picture.set_alpha(int(255 * fade))
+            self.screen.blit(picture, picture.get_rect(center=(x + shift, int(y - rise) + shift)))
+
     def tick(self):
         '''
         A turn of the reading of the inputs : the animations go on (nothing drawn if the screen was
@@ -2194,6 +2383,8 @@ class ModernBoard:
                 if not held or not self.memory.get('held') or score_now or board_now:
                     self.memory['held'] = held
                     rects.append(self.draw_memory(now))
+            # The effects of the dart (not under « Appuyez » nor the photo of a memory)
+            rects.extend(self.draw_effects(now))
             if self.press is not None:
                 rects.append(self.draw_press(now))
         # The pills of the options, a group after the other
@@ -2202,7 +2393,8 @@ class ModernBoard:
             rects.append(drawn)
         # (not while something moves : between images, a photo held still is fine)
         moving = self.memory is not None and not self.memory.get('held')
-        if self.warm and self.change is None and self.score_anim is None and self.burst is None and self.shake is None and not moving:
+        if self.warm and self.change is None and self.score_anim is None and self.burst is None and self.shake is None and not moving \
+                and not self.pops and not self.floats:
             kind, value, size = self.warm.pop(0)
             if kind == 'avatar':
                 self.avatar_picture(value, size)

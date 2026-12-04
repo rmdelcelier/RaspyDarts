@@ -16,7 +16,7 @@ from include import cgame
 # Game Variables
 ############
 VERSION = '1.00'
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 20, 'rouge': 6, 'table1': True, 'alea': True, 'colorised': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 20, 'rouge': 6, 'table1': True, 'alea': True, 'colorised': False}
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}

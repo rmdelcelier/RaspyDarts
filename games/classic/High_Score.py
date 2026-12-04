@@ -13,7 +13,7 @@ import os
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 10, 'simple50': False, 'suddendeath': False, 'lives': 2, 'multix123': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 10, 'simple50': False, 'suddendeath': False, 'lives': 2, 'multix123': False}
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}

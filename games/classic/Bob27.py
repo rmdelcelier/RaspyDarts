@@ -11,8 +11,10 @@ from include import cgame
 #
 LOGO = 'Bob27' # Background image - relative to images folder
 HEADERS = ['HIT', '-', '-', '-', '-', '-', '-'] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'max_round': 21, 'Bull': True, 'Numbers': True} # Dictionnay of options
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 21, 'Bull': True, 'Numbers': True} # Dictionnay of options
 NB_DARTS = 3
+# (the display Classique or Moderne)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Score': 'DESC', 'Reached Score': 'DESC', 'Hits': 'DESC'}
 VERSION = '1.03'
 
@@ -62,6 +64,11 @@ class Game(cgame.Game):
         ### compteur nb touche (touche)
         self.nb_touche_ok = 0
         self.current_round_hits = ['', '', '']
+        # (its own screen in the display « Moderne » : layout_bob27)
+        self.modern_own = True
+        # (the classic screen fades the hits ; the screen « Moderne » is drawn again after each dart)
+        if self.display_mode != 'modern':
+            self.display_hit = self.display_hit_classic
 
     def post_dart_check(self, hit, players, actual_round, actual_player, player_launch):
         '''
@@ -489,7 +496,58 @@ class Game(cgame.Game):
         return click_zones
 
 
+    @staticmethod
+    def modern_target(goal):
+        ''' The double to hit for a goal (« 50 » : the bull) and what it gives or takes '''
+        return ('DB', 50, 'B') if str(goal) == '50' else (f'D{goal}', 2 * int(goal), int(goal))
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_bob27) : the course of the doubles (hit, missed, the one of the round),
+        the double to hit and what it gives or takes, the cards of the others
+        '''
+        lang = self.display.lang
+        current = players[actual_player]
+        goals = list(getattr(current, 'goals', None) or [])[:self.max_round]
+        if not goals:
+            goals = [str(number) for number in range(1, 21)] + (['50'] if self.bull else [])
+            goals = goals[:self.max_round]
+        number = max(1, min(int(actual_round), len(goals)))
+        segment, value, board = self.modern_target(goals[number - 1])
+        checks = getattr(current, 'checks', None) or []
+        targets = []
+        for index, goal in enumerate(goals):
+            label = 'Bull' if str(goal) == '50' else str(goal)
+            if index < number - 1 or (end_of_game and index == number - 1):
+                done = checks[index] if index < len(checks) else [None] * 4
+                state = 'hit' if done[3] is True or any(check is True for check in done[:3]) else 'miss'
+            else:
+                state = 'now' if index == number - 1 and not end_of_game else 'next'
+            targets.append((label, state))
+        big = lang.translate('modern-bob27-bull') if board == 'B' else lang.translate('modern-bob27-double').replace('{n}', str(board))
+        small = lang.translate('modern-bob27-hint').replace('{seg}', segment).replace('{n}', str(value))
+        darts = data['players'][actual_player].get('darts') or []
+        data['players'][actual_player]['darts'] = ['MISS' if dart == 'MISSDART' else dart for dart in darts]
+        for entry, player in zip(data['players'], players):
+            entry['out'] = not getattr(player, 'alive', True)
+        data.update({'layout': 'bob27',
+                     'bob27': {'gain': value, 'loss': value, 'targets': targets, 'big': big, 'small': small, 'number': board},
+                     'hall': self.modern_hall(current.name, {'Score': 'DESC'}), 'hall_title': lang.translate('modern-hall')})
+
     def refresh_game_screen(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons,
+                                                       end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # (an error : the game goes on in its classic screen)
+                self.modern_fallback()
+                self.display_hit = self.display_hit_classic
+        return self.refresh_game_screen_classic(players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player,
+                                                TxtOnLogo=TxtOnLogo, OnScreenButtons=OnScreenButtons, showScores=showScores,
+                                                end_of_game=end_of_game, endOfSet=endOfSet, Set=Set, MaxSet=MaxSet)
+
+    def refresh_game_screen_classic(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
 
         scores = players[actual_player].rounds
         checks = players[actual_player].checks
@@ -591,7 +649,7 @@ class Game(cgame.Game):
         pygame.draw.line(self.display.screen, col, (rect[0], rect[1] + rect[3]), (rect[0] + rect[2], rect[1] + rect[3]), 2)
         pygame.draw.line(self.display.screen, col, (rect[0] + rect[2], rect[1]), (rect[0] + rect[2], rect[1] + rect[3]), 2)
 
-    def display_hit(self, rectangles, players, actual_player, player_launch, hit):
+    def display_hit_classic(self, rectangles, players, actual_player, player_launch, hit):
 
         self.display.reset_background()
 

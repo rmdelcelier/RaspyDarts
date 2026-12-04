@@ -10,7 +10,7 @@ from include import cgame
 
 LOGO = 'Killer.png'
 HEADERS = ['Hom', 'Hit', 'Kil', '-', 'D1', 'D2', 'D3']
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 100, 'vie': 0, 'killer': 5, 'bulls': False, 'max': False, 'random': True, 'suicide': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 100, 'vie': 0, 'killer': 5, 'bulls': False, 'max': False, 'random': True, 'suicide': False}
 NB_DARTS = 3
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

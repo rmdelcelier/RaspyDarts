@@ -12,7 +12,7 @@ import random
 #
 LOGO = 'Shanghai.png'
 HEADERS = ['HIT', 'MAX', '-', 'D1', 'D2', 'D3', '-']
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 7, 'maitre': False, 'Points': True,'colorised': False,
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 7, 'maitre': False, 'Points': True,'colorised': False,
            'common_rule': False}
 NB_DARTS = 3
 # The display : Classique or Moderne (include/cmodern.py)

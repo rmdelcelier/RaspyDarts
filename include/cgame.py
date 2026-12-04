@@ -923,7 +923,9 @@ class Game:
                 'volleys': volleys, 'stats': self.modern_stats(player), 'usual': None, 'hits': hits, 'best_number': best_number,
                 'zaps': [], 'hide': [], 'aim': aim,
                 # (a score which falls is a loss, its burst red ; not where the lowest wins)
-                'falling_red': not low}
+                'falling_red': not low, 'low': low,
+                # The effects of the darts instead of the band of the segment (include/cmodern.py)
+                'hit_fx': self.modern_hit_fx()}
         try:
             max_round = int(max_round)
         except (TypeError, ValueError):
@@ -955,6 +957,38 @@ class Game:
             data['boards'] = [{'title': f"{lang.translate('modern-aim')} : {text}", 'items': rest[:3], 'color': (255, 200, 0)}]
             data['aim'] = []
         return data
+
+    def modern_pause(self, milliseconds):
+        '''
+        A pause of the game (its result shown a moment) : in the display « Moderne », its animations go
+        on meanwhile (the effects of the last dart) ; else a plain wait
+        '''
+        import pygame    # pylint: disable=import-outside-toplevel
+        hook = getattr(self.display, 'idle_hook', None)
+        if self.display_mode != 'modern' or hook is None:
+            pygame.time.wait(milliseconds)
+            return
+        end = time.monotonic() + milliseconds / 1000
+        while time.monotonic() < end:
+            try:
+                hook()
+            except Exception:    # pylint: disable=broad-except
+                pygame.time.wait(max(0, int((end - time.monotonic()) * 1000)))
+                return
+            pygame.event.pump()
+            pygame.time.wait(15)
+
+    def modern_hit_fx(self):
+        '''
+        The effects of the darts of the display « Moderne » (the box of the dart which pops, the
+        values which fly away) : with the option « print_dartstroke » (the band of the segment hit
+        of the classic display), in all the games (a game which hides the band, its board showing the
+        hit, has them too : Horse)
+        '''
+        try:
+            return bool(self.config.get_value('SectionGlobals', 'print_dartstroke'))
+        except Exception:    # pylint: disable=broad-except
+            return True
 
     def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
         '''
@@ -1135,7 +1169,7 @@ class Game:
             teams = [index if index < half else index - half for index in range(len(players))]
         data.update({'layout': 'cricket',
                      'cricket': {'columns': [str(label) for label in columns], 'dead': dead, 'sens': self.modern_sens(),
-                                 'sign': title, 'sign_items': [str(columns[index]) for index in shown][:6], 'turn': turn,
+                                 'sign': title, 'sign_items': [str(columns[index]) for index in shown], 'turn': turn,
                                  'left': [(lang.translate('modern-cricket-closed') if value == 3 else
                                            lang.translate('modern-cricket-left').replace('{n}', str(3 - value))) for value in mine],
                                  'teams': teams, 'team_label': lang.translate('modern-team')},

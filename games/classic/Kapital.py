@@ -10,7 +10,7 @@ from include import cgame
 
 LOGO = 'Kapital.png' # Background image
 HEADERS = ['!', 'D1', 'D2', 'D3', '', '', ''] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'display': 'classic'} # Dictionnay of options in string format
+OPTIONS = {'theme': 'default', 'display': 'modern'} # Dictionnay of options in string format
 NB_DARTS = 3
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

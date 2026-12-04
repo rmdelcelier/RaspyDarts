@@ -11,7 +11,7 @@ import random
 ############
 OPTIONS = {
     'theme': 'default', 
-    'display': 'classic', 'nb_segment': 5, 
+    'display': 'modern', 'nb_segment': 5, 
     'max_round': 7, 
     'nb_bonus_darts': 1,
     'color_palette': 'classic', # classic, neon, pastel

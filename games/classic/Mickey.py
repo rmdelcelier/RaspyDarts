@@ -24,7 +24,7 @@ HEADERS = ['20', '19', '18', '17', '16', '15', '14', '13', '12', 'B']
 HEADERSDT = ['D', 'T']
 #OPTIONS = {'theme': 'default', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'enculette': False, 'Teaming': False, 'optionteamscore': False, 'mpr': False, 'colorised': False}
 
-OPTIONS = {'theme': 'default', 'display': 'classic', 'sens': 'vertical', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'enculette': False, 'noscore' : False, 'Teaming': False, 'optionteamscore': False, 'mpr': False, 'colorised': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'sens': 'vertical', 'max_round': 20, 'optioncrazy': False, 'optioncutthroat': False, 'enculette': False, 'noscore' : False, 'Teaming': False, 'optionteamscore': False, 'mpr': False, 'colorised': False}
 # Options with a list of values (the screen of the options : a dropdown) : value, its text
 # The display : Classique or Moderne (include/cmoderngames.py) ; its way : the numbers in rows
 # (Vertical : the classic screen of always) or in columns (Horizontal)

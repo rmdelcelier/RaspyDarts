@@ -2645,8 +2645,9 @@ try:
                                                 game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
                                                 Set=Set, MaxSet=nb_sets)
 
-                                # Useless if winner or not wanted for the game
-                                if print_dartstroke and game.display_segment() and post_dart < 3:
+                                # Useless if winner or not wanted for the game ; the display « Moderne » plays
+                                # its effects instead (the box of the dart, the values : include/cmodern.py)
+                                if print_dartstroke and game.display_segment() and post_dart < 3                                         and getattr(game, 'display_mode', 'classic') != 'modern':
                                     if os.path.isfile('{}/{}'.format(Config.dartsStrokeDir, dart_stroke)):
                                         display.message(' ', None, None, 'middle', 'huge', f'valeurs/{dart_stroke}.png')
                                     else:

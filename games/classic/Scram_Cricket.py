@@ -9,7 +9,7 @@ from include import cgame
 
 LOGO = 'Cricket.png' # Background image - relative to images folder
 HEADERS = ['20', '19', '18', '17', '16', '15', 'B']
-OPTIONS = {'theme': 'default', 'display': 'classic', 'sens': 'vertical', 'optioncrazy' : False, 'cutthroat': False, 'drinkscore': 200, 'teaming': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'sens': 'vertical', 'optioncrazy' : False, 'cutthroat': False, 'drinkscore': 200, 'teaming': False}
 NB_DARTS = 3 # How many darts the player is allowed to throw
 SWITCH_TURNS = False #used to determine if players switched their turns
 SWITCHED = False #used to say the switch happened
@@ -520,7 +520,7 @@ class Game(cgame.Game):
                                'closed_short': lang.translate('modern-scram-closed-short'),
                                'left': [lang.translate('modern-cricket-left').replace('{n}', str(sum(3 - marks[index] for marks in block)))
                                         for index in range(len(columns))],
-                               'sign': title, 'sign_items': [columns[index] for index in shown][:7], 'turn': turn}})
+                               'sign': title, 'sign_items': [columns[index] for index in shown], 'turn': turn}})
         if self.cutthroat:
             # (the lowest score wins)
             low = [someone.score for someone in players]

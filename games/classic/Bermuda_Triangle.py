@@ -12,7 +12,7 @@ from include import cgame
 
 LOGO = 'Bermuda_Triangle.png'
 HEADERS = ['12', '-', '-', '-', '-', '-', '-']
-OPTIONS = {'theme': 'default', 'display': 'classic'}
+OPTIONS = {'theme': 'default', 'display': 'modern'}
 NB_DARTS = 3
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

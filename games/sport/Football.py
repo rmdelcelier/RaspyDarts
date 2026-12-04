@@ -12,7 +12,7 @@ import random
 VERSION = '1.00'
 LOGO = 'Football.png'
 HEADERS = ['1', '2', '3', 'Drib', '', '', 'Ball']
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 100, 'master': False, 'goals': 3, 'defense': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 100, 'master': False, 'goals': 3, 'defense': False}
 NB_DARTS = 3
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}

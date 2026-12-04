@@ -8649,3 +8649,165 @@ msgstr "Pijlen over"
 
 msgid "modern-avoid"
 msgstr "Vermijden"
+
+msgid "modern-bob27-course"
+msgstr "Het parcours"
+
+msgid "modern-bob27-each"
+msgstr "Elke dubbel: +{n}"
+
+msgid "modern-bob27-none"
+msgstr "Geen dubbel: -{n}"
+
+msgid "modern-bob27-survive"
+msgstr "Overleven: boven 0 blijven"
+
+msgid "modern-bob27-double"
+msgstr "Dubbel {n}"
+
+msgid "modern-bob27-bull"
+msgstr "Dubbele bull"
+
+msgid "modern-bob27-hint"
+msgstr "Raak {seg}: telkens +{n}"
+
+msgid "modern-duel-you"
+msgstr "Jij bent aan de beurt"
+
+msgid "modern-duel-foe"
+msgstr "Tegenstander"
+
+msgid "modern-duel-hp"
+msgstr "{n} / {max} LP"
+
+msgid "modern-duel-hp-short"
+msgstr "{n} LP"
+
+msgid "modern-duel-pending"
+msgstr "{n} schade te pareren"
+
+msgid "modern-duel-nopending"
+msgstr "Geen schade in afwachting"
+
+msgid "modern-duel-attack"
+msgstr "AANVAL: je kracht komt bij de schade die {name} moet pareren"
+
+msgid "modern-duel-defence"
+msgstr "VERDEDIGING: {n} schade pareren, de rest gaat naar {name}"
+
+msgid "modern-duel-volley"
+msgstr "Jouw beurt"
+
+msgid "modern-duel-pts"
+msgstr "{n} ptn"
+
+msgid "modern-duel-combos"
+msgstr "Combo’s"
+
+msgid "modern-duel-formula"
+msgstr "({pts} + {bonus} bonus) / 2"
+
+msgid "modern-duel-power"
+msgstr "Kracht"
+
+msgid "modern-duel-effect-attack"
+msgstr "{name} moet {n} schade pareren"
+
+msgid "modern-duel-effect-full"
+msgstr "Volledige parade: {n} gepareerd, {r} terug naar {name}"
+
+msgid "modern-duel-effect-perfect"
+msgstr "Perfecte parade: {n} gepareerd"
+
+msgid "modern-duel-effect-partial"
+msgstr "Gedeeltelijke parade: {n} gepareerd, {r} LP verloren"
+
+msgid "modern-duel-last"
+msgstr "Laatste acties"
+
+msgid "modern-duel-ko"
+msgstr "K.O."
+
+msgid "modern-routine-ok"
+msgstr "gelukt"
+
+msgid "modern-routine-ko"
+msgstr "mislukt"
+
+msgid "modern-routine-tries"
+msgstr "Pogingen voor deze stap"
+
+msgid "modern-routine-others"
+msgstr "De anderen"
+
+msgid "modern-routine-step"
+msgstr "Stap {n} / {max}"
+
+msgid "modern-routine-step-short"
+msgstr "S{n}"
+
+msgid "modern-routine-challenge"
+msgstr "De uitdaging"
+
+msgid "modern-routine-target"
+msgstr "Doel"
+
+msgid "modern-routine-left"
+msgstr "Rest"
+
+msgid "modern-routine-finish"
+msgstr "Finish"
+
+msgid "modern-routine-finish-double"
+msgstr "Dubbel"
+
+msgid "modern-routine-finish-nobull"
+msgstr "Zonder bull"
+
+msgid "modern-routine-finish-free"
+msgstr "Vrij"
+
+msgid "modern-routine-goal"
+msgstr "Doel"
+
+msgid "modern-routine-darts"
+msgstr "Pijlen {n} / {max}"
+
+msgid "modern-routine-tofinish"
+msgstr "Om uit te gooien"
+
+msgid "modern-routine-nofinish"
+msgstr "Geen finish voor te stellen"
+
+msgid "modern-routine-rep"
+msgstr "Herhaling {n} / {max}"
+
+msgid "modern-routine-status-play"
+msgstr "Jij bent aan de beurt"
+
+msgid "modern-routine-status-ok"
+msgstr "Gelukt!"
+
+msgid "modern-routine-status-next"
+msgstr "Gelukt! Nieuw doel: {n}"
+
+msgid "modern-routine-status-retry"
+msgstr "Mislukt: nog {n} poging(en)"
+
+msgid "modern-routine-status-ko"
+msgstr "Mislukt: volgende stap"
+
+msgid "modern-horse-finish"
+msgstr "Finish"
+
+msgid "modern-horse-case"
+msgstr "Vak {n} / 10"
+
+msgid "modern-horse-case-short"
+msgstr "vak {n}"
+
+msgid "modern-horse-bull"
+msgstr "Bij de bull"
+
+msgid "modern-horse-tohit"
+msgstr "Raak om verder te gaan"

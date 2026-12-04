@@ -9,9 +9,12 @@ from include import cgame
 from include import ctrophies
 
 VERSION = '1.14'
+GREY_TEXT = (170, 170, 180)
 #OPTIONS = {'theme': 'default', 'max_round': 15, 'start_drill' : 1, 'max_retries': 3, 'teste' : False, 'nb_repetition' : 5'}
-OPTIONS = {'theme': 'default', 'start_drill' : 1, 'teste': False, 'max_retries': 3,  'nb_repetition': 3}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'start_drill' : 1, 'teste': False, 'max_retries': 3,  'nb_repetition': 3}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
+# (the display Classique or Moderne)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 LOGO = 'Routine.png'
 HEADERS = ['Statut', 'Etape', 'Réussites', 'Échecs', 'Score']
 ROUTINES_CONFIG = {
@@ -92,6 +95,8 @@ class Game(cgame.Game):
         self.video_player = video_player
         self.nb_darts = 99 
         self.possible_hits = ""
+        # (its own screen in the display « Moderne » : layout_routine)
+        self.modern_own = True
         self.margin = self.display.margin
         self.margin_2 = 2 * self.display.margin
         
@@ -417,6 +422,8 @@ class Game(cgame.Game):
         self.possible_hits = self.compute_suggestions(remaining_target, darts_left, drill_config)
         
         current_player.columns[0] = ("EN COURS", 'str')
+        # (what the last dart did, shown by the display « Moderne » until the next dart)
+        current_player.modern_status = None
         current_player.columns[1] = (f"E{real_drill_id}", 'str')
         current_player.columns[2] = (current_player.successes, 'int')
         current_player.columns[3] = (current_player.failures, 'int')
@@ -427,6 +434,8 @@ class Game(cgame.Game):
         
     def post_dart_check(self, hit, players, actual_round, actual_player, player_launch):
         handler = self.init_handler()
+        # Photo or video of the webcam for the segments chosen (Camera events : T20, bulls...), whatever the drill does
+        handler['take_shot'] = self.time_to_take_shot_or_video(hit)
         player = players[actual_player]
         raw_drill_id = self.start_drill + (actual_round - 1)
         real_drill_id = min(raw_drill_id, max(ROUTINES_CONFIG.keys()))
@@ -455,6 +464,8 @@ class Game(cgame.Game):
         player.current_drill_score += score_val
         player.current_drill_hits.append(hit)
         player.darts.append(hit)
+        # (the darts of the try, still shown once it is over)
+        player.modern_hits = list(player.darts)
         
         ### TROPHEES : pour compter fleches, triples, doubles, ....
         ctrophies.process_single_dart(player, hit)
@@ -569,19 +580,21 @@ class Game(cgame.Game):
                 player.darts = []
                 player.routine_results[actual_round] = "REUSSI"
                 player.columns[0] = (f"VALIDE ! CIBLE : {player.prog_finisher_target}", 'str')
+                player.modern_status = ('next', player.prog_finisher_target)
                 handler['sound'] = 'dungeon_hit'
                 handler['dmd'] = f"0/{max_drill_darts}"
                 handler['show'] = (player.darts, hit, True)
                 
                 self.refresh_game_screen(players, actual_round, self.max_round, 0, self.nb_darts, self.logo, self.headers, actual_player)
                 #time.sleep(1.0)
-                pygame.time.wait(2000)  
+                self.modern_pause(2000)  
                 
                 handler['return_code'] = 0
                 return handler
 
             player.routine_results[actual_round] = "REUSSI"
             player.columns[0] = ("VALIDE", 'str')
+            player.modern_status = ('ok', None)
             handler['sound'] = 'dungeon_hit'
             
             if real_drill_id >= max(ROUTINES_CONFIG.keys()):
@@ -621,6 +634,7 @@ class Game(cgame.Game):
                 # Il reste des essais : on redonne une chance sans changer de round
                 player.retries_left -= 1
                 player.columns[0] = (f"RATE - ESSAI RESTANT ({player.retries_left})", 'str')
+                player.modern_status = ('retry', player.retries_left)
                 handler['sound'] = 'miss'
                 handler['dmd'] = f"0/{max_drill_darts}"
                 
@@ -630,21 +644,22 @@ class Game(cgame.Game):
                 player.darts = []
                 
                 self.refresh_game_screen(players, actual_round, self.max_round, 0, self.nb_darts, self.logo, self.headers, actual_player)
-                pygame.time.wait(2000)  
+                self.modern_pause(2000)  
                 
                 handler['show'] = (player.darts, hit, True)
                 handler['return_code'] = 0  
-                handler['take_shot'] = self.time_to_take_shot_or_video(hit)
                 return handler
 
             # Plus d'essais ou drill réussi : on passe à la suite
+            if not drill_success:
+                player.modern_status = ('ko', None)
             player.retries_left = 0
             player.drill_darts_count = 0
             player.current_drill_score = 0
             player.current_drill_hits = []
             player.darts = []
             self.refresh_game_screen(players, actual_round, self.max_round, 0, self.nb_darts, self.logo, self.headers, actual_player)
-            pygame.time.wait(2000)  
+            self.modern_pause(2000)  
             
             player.retries_left = self.max_retries 
 
@@ -739,7 +754,85 @@ class Game(cgame.Game):
 
         
             
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        """
+        Its own screen (layout_routine) : his successes and failures, his tries, the drills done, the
+        drill in play and its darts, what to aim at to finish, what the last dart did
+        """
+        lang = self.display.lang
+        current = players[actual_player]
+        last = max(ROUTINES_CONFIG.keys())
+        drill_id = min(self.start_drill + actual_round - 1, last)
+        drill = ROUTINES_CONFIG.get(drill_id, ROUTINES_CONFIG[1])
+        kind = drill.get('type', 'score')
+        most = drill.get('max_darts', 3)
+        for entry, player in zip(data['players'], players):
+            entry['ok'] = getattr(player, 'successes', 0)
+            entry['ko'] = getattr(player, 'failures', 0)
+            entry['step'] = drill_id
+            # (« +1 » over his successes or his failures when a drill ends)
+            entry['fx'] = {'ok': entry['ok'], 'ko': entry['ko'], 'score': None}
+        # The drills : done (succeeded or not), the one in play, before the first one chosen
+        results = getattr(current, 'routine_results', {}) or {}
+        steps = []
+        for number in range(1, last + 1):
+            played = number - self.start_drill + 1
+            if played < 1:
+                steps.append('skip')
+            elif played < actual_round or (end_of_game and played == actual_round):
+                steps.append('ok' if results.get(played) == 'REUSSI' else 'ko')
+            elif played == actual_round:
+                steps.append('now')
+            else:
+                steps.append('next')
+        target = current.prog_finisher_target if kind == 'prog_finisher' else drill.get('target', 0)
+        score = getattr(current, 'current_drill_score', 0)
+        if kind in ('checkout', 'finisher', 'prog_finisher', 'bull_points'):
+            finish = {'Double': 'modern-routine-finish-double', 'no_bull': 'modern-routine-finish-nobull'}.get(drill.get('finish'),
+                                                                                                             'modern-routine-finish-free')
+            numbers = [(lang.translate('modern-routine-target' if kind != 'bull_points' else 'modern-routine-goal'), target),
+                       (lang.translate('modern-routine-left'), max(0, target - score))]
+            if kind != 'bull_points':
+                numbers.append((lang.translate('modern-routine-finish'), lang.translate(finish)))
+        else:
+            numbers = [(lang.translate('modern-routine-goal'), target)]
+        status = getattr(current, 'modern_status', None)
+        darts = list(getattr(current, 'darts', None) or [])
+        if not darts and status:
+            darts = list(getattr(current, 'modern_hits', None) or [])
+        suggestion = [hit for hit in (self.possible_hits or '').split('-') if hit]
+        state, value = status or (None, None)
+        texts = {'ok': ('modern-routine-status-ok', (120, 255, 150)), 'next': ('modern-routine-status-next', (120, 255, 150)),
+                 'retry': ('modern-routine-status-retry', (255, 180, 80)), 'ko': ('modern-routine-status-ko', (255, 120, 120))}
+        key, color = texts.get(state, ('modern-routine-status-play', GREY_TEXT))
+        repetition = ''
+        if self.teste:
+            repetition = lang.translate('modern-routine-rep').replace('{n}', str(current.current_repetition + 1)).replace(
+                '{max}', str(self.nb_repetition))
+        tries = max(1, self.max_retries)
+        left = getattr(current, 'retries_left', tries) or tries
+        data['players'][actual_player]['darts'] = darts[:most]
+        data.update({'layout': 'routine',
+                     'routine': {'tries': tries, 'used': max(0, min(tries, tries - left)), 'step': drill_id, 'steps': steps,
+                                 'name': drill.get('name', ''), 'repetition': repetition, 'numbers': numbers, 'darts': darts[:most],
+                                 'max': most, 'finish': [(hit, (255, 200, 0)) for hit in suggestion][:3],
+                                 'finish_title': lang.translate('modern-routine-tofinish' if suggestion else 'modern-routine-nofinish'),
+                                 'status': lang.translate(key).replace('{n}', str(value)), 'status_color': color},
+                     'hall': self.modern_hall(current.name, {'Points Per Round': 'DESC'}), 'hall_title': lang.translate('modern-hall')})
+
     def refresh_game_screen(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons,
+                                                       end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # (an error : the game goes on in its classic screen)
+                self.modern_fallback()
+        return self.refresh_game_screen_classic(players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player,
+                                                TxtOnLogo=TxtOnLogo, OnScreenButtons=OnScreenButtons, showScores=showScores,
+                                                end_of_game=end_of_game, endOfSet=endOfSet, Set=Set, MaxSet=MaxSet)
+
+    def refresh_game_screen_classic(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
         self.display.reset_background()
         
         raw_drill_id = self.start_drill + (actual_round - 1)

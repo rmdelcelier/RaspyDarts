@@ -9,11 +9,14 @@ jeu base sur GooseOfGame
 from include import cplayer
 from include import cgame
 import random
+import pygame
 VERSION = '1.00'
 GAME_LOGO = 'Horse.png'
 HEADERS = "D1","D2","","","","","CASE" 
-OPTIONS = {'theme': 'default' , 'max_round': 20, 'inter': False, 'master': False} 
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 20, 'inter': False, 'master': False} 
 NB_DARTS = 3
+# (the display Classique or Moderne)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Score Per Round': 'DESC', 'Dribbles': 'DESC'}
 
 
@@ -89,6 +92,8 @@ class Game(cgame.Game):
         
         self.pos_player = 0     #### position joueur
         self.hit_player = 0     #### hit que joueurdoit toucher
+        # (its own screen in the display « Moderne » : layout_horse)
+        self.modern_own = True
         
     def advance(self, player, spaces): # player can move
         initPos = self.positions[player]
@@ -227,6 +232,11 @@ class Game(cgame.Game):
         handler = self.init_handler()
 
         return_code = 0
+
+        # (his darts of the volley, for the display « Moderne » : the game does not keep them)
+        volley = players[actual_player].__dict__.setdefault('modern_darts', {}).setdefault(actual_round, [None] * self.nb_darts)
+        if player_launch <= len(volley):
+            volley[player_launch - 1] = hit
         
         if player_launch == self.nb_darts and actual_round >= self.max_round and actual_player == len(players)-1 :
             return_code = 2
@@ -285,7 +295,54 @@ class Game(cgame.Game):
         handler['return_code'] = return_code
         return handler
         
-    def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        """
+        Its own screen (layout_horse) : the track (the segment of each box, the bull, the finish), the
+        horses on it, what the one who plays must hit, his darts, who is ahead
+        """
+        lang = self.display.lang
+        grid = ['Bull' if index == 10 else str(self.grid[index][0]) if index < len(self.grid) else '?' for index in range(11)]
+
+        def where(position, short=False):
+            if position >= 11:
+                return lang.translate('modern-horse-finish')
+            if position == 10:
+                return lang.translate('modern-horse-bull')
+            return lang.translate('modern-horse-case-short' if short else 'modern-horse-case').replace('{n}', str(position + 1))
+
+        for entry, player in zip(data['players'], players):
+            color = player.color
+            if isinstance(color, str):
+                # (the game names the colours of the horses)
+                try:
+                    color = tuple(pygame.Color(color))[:3]
+                except ValueError:
+                    color = (200, 200, 200)
+            entry['color'] = color
+            entry['pos'] = int(self.positions.get(player.name, 0))
+            entry['where_short'] = where(entry['pos'], short=True)
+            # (« +1 » over the horse when it moves on)
+            entry['fx'] = {'pos': entry['pos'], 'score': None}
+        current = players[actual_player]
+        position = int(self.positions.get(current.name, 0))
+        darts = getattr(current, 'modern_darts', {}).get(actual_round, [None] * self.nb_darts)
+        data['players'][actual_player]['darts'] = self.modern_with_misses(current, actual_round, list(darts[:3]))
+        aim = None if position >= 11 or end_of_game else grid[position]
+        data.update({'layout': 'horse', 'horse': {'grid': grid, 'aim': aim, 'where': where(position)}})
+
+    def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern' and self.grid:
+            try:
+                return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons,
+                                                       end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # (an error : the game goes on in its classic screen)
+                self.modern_fallback()
+        return self.refresh_game_screen_classic(Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,
+                                                TxtOnLogo=TxtOnLogo, Wait=Wait, OnScreenButtons=OnScreenButtons, showScores=showScores,
+                                                end_of_game=end_of_game, endOfSet=endOfSet, Set=Set, MaxSet=MaxSet)
+
+    def refresh_game_screen_classic(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
        
         ClickZones={}
         # Clear screen

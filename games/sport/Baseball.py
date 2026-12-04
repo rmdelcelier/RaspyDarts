@@ -14,7 +14,7 @@ import subprocess
 
 VERSION = '1.00'
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'display': 'classic', 'max_round': 9, '7eme_manche': False, 'noequal': True, 'team': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 9, '7eme_manche': False, 'noequal': True, 'team': False}
 
 # Background image - relative to images folder - Name it like the game itself
 LOGO = 'Baseball.png' # Background image

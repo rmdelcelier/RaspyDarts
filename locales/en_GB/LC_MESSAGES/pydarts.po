@@ -8868,3 +8868,165 @@ msgstr "Darts left"
 
 msgid "modern-avoid"
 msgstr "To avoid"
+
+msgid "modern-bob27-course"
+msgstr "The course"
+
+msgid "modern-bob27-each"
+msgstr "Each double: +{n}"
+
+msgid "modern-bob27-none"
+msgstr "No double: -{n}"
+
+msgid "modern-bob27-survive"
+msgstr "Survive: stay above 0"
+
+msgid "modern-bob27-double"
+msgstr "Double {n}"
+
+msgid "modern-bob27-bull"
+msgstr "Double bull"
+
+msgid "modern-bob27-hint"
+msgstr "Hit {seg}: +{n} each time"
+
+msgid "modern-duel-you"
+msgstr "Your turn"
+
+msgid "modern-duel-foe"
+msgstr "Opponent"
+
+msgid "modern-duel-hp"
+msgstr "{n} / {max} HP"
+
+msgid "modern-duel-hp-short"
+msgstr "{n} HP"
+
+msgid "modern-duel-pending"
+msgstr "{n} damage to parry"
+
+msgid "modern-duel-nopending"
+msgstr "No damage pending"
+
+msgid "modern-duel-attack"
+msgstr "ATTACK: your power adds to the damage {name} will have to parry"
+
+msgid "modern-duel-defence"
+msgstr "DEFENCE: {n} damage to parry, the rest goes back to {name}"
+
+msgid "modern-duel-volley"
+msgstr "Your volley"
+
+msgid "modern-duel-pts"
+msgstr "{n} pts"
+
+msgid "modern-duel-combos"
+msgstr "Combos"
+
+msgid "modern-duel-formula"
+msgstr "({pts} + {bonus} bonus) / 2"
+
+msgid "modern-duel-power"
+msgstr "Power"
+
+msgid "modern-duel-effect-attack"
+msgstr "{name} will have to parry {n} damage"
+
+msgid "modern-duel-effect-full"
+msgstr "Full parry: {n} parried, {r} sent back to {name}"
+
+msgid "modern-duel-effect-perfect"
+msgstr "Perfect parry: {n} parried"
+
+msgid "modern-duel-effect-partial"
+msgstr "Partial parry: {n} parried, {r} HP lost"
+
+msgid "modern-duel-last"
+msgstr "Last actions"
+
+msgid "modern-duel-ko"
+msgstr "K.O."
+
+msgid "modern-routine-ok"
+msgstr "succeeded"
+
+msgid "modern-routine-ko"
+msgstr "failed"
+
+msgid "modern-routine-tries"
+msgstr "Tries for this step"
+
+msgid "modern-routine-others"
+msgstr "The others"
+
+msgid "modern-routine-step"
+msgstr "Step {n} / {max}"
+
+msgid "modern-routine-step-short"
+msgstr "S{n}"
+
+msgid "modern-routine-challenge"
+msgstr "The challenge"
+
+msgid "modern-routine-target"
+msgstr "Target"
+
+msgid "modern-routine-left"
+msgstr "Left"
+
+msgid "modern-routine-finish"
+msgstr "Finish"
+
+msgid "modern-routine-finish-double"
+msgstr "Double"
+
+msgid "modern-routine-finish-nobull"
+msgstr "No bull"
+
+msgid "modern-routine-finish-free"
+msgstr "Any"
+
+msgid "modern-routine-goal"
+msgstr "Goal"
+
+msgid "modern-routine-darts"
+msgstr "Darts {n} / {max}"
+
+msgid "modern-routine-tofinish"
+msgstr "To finish"
+
+msgid "modern-routine-nofinish"
+msgstr "No finish to suggest"
+
+msgid "modern-routine-rep"
+msgstr "Repetition {n} / {max}"
+
+msgid "modern-routine-status-play"
+msgstr "Your turn to play"
+
+msgid "modern-routine-status-ok"
+msgstr "Done!"
+
+msgid "modern-routine-status-next"
+msgstr "Done! New target: {n}"
+
+msgid "modern-routine-status-retry"
+msgstr "Missed: {n} more try(ies)"
+
+msgid "modern-routine-status-ko"
+msgstr "Missed: next step"
+
+msgid "modern-horse-finish"
+msgstr "Finish"
+
+msgid "modern-horse-case"
+msgstr "Square {n} / 10"
+
+msgid "modern-horse-case-short"
+msgstr "square {n}"
+
+msgid "modern-horse-bull"
+msgstr "At the bull"
+
+msgid "modern-horse-tohit"
+msgstr "Hit to move on"
