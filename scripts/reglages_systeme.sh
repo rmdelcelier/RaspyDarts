@@ -81,6 +81,12 @@ fi
 # ipv4.link-local=4 (fallback, NetworkManager 1.52 et plus) : 169.254.x.x seulement si le DHCP ne
 # repond pas ; sur une box, rien ne change. Valeur par defaut des profils filaires, y compris
 # ceux crees plus tard (cloud-init au premier demarrage d'une carte faite depuis l'image)
+# autoconnect-retries-default=0 : essais sans fin. Sur un cable direct, chaque essai DHCP echoue au
+# bout de 45 s ; apres 4 echecs (valeur par defaut), NetworkManager bloquait le profil ~5 min 45 et
+# retirait l'adresse 169.254 : le DMD coupe 5 min toutes les ~8 min (mesure le 04/12/2026 par le
+# projet Raspy2DMD, qui fait de meme). Il ne reste qu'un trou de 1-2 s toutes les 45 s, sans effet
+# sur MQTT. Cle globale (section [main], refusee dans [connection-...]) : le Wi-Fi est aussi
+# reessaye sans fin au lieu d'etre bloque 5 min
 NM_CONF=/etc/NetworkManager/conf.d/raspydarts-cable-direct.conf
 if [ -d /etc/NetworkManager/conf.d ] && command -v nmcli >/dev/null 2>&1; then
     NM_VERSION=$(nmcli --version 2>/dev/null | grep -o '[0-9]\+\.[0-9]\+' | head -1)
@@ -92,12 +98,15 @@ if [ -d /etc/NetworkManager/conf.d ] && command -v nmcli >/dev/null 2>&1; then
             '# (Raspy2DMD sur un autre Raspberry), seulement quand le DHCP ne repond pas' \
             '[connection-raspydarts-cable-direct]' \
             'match-device=interface-name:eth*;interface-name:end*' \
-            'ipv4.link-local=4')
+            'ipv4.link-local=4' \
+            '' \
+            '[main]' \
+            'autoconnect-retries-default=0')
         if [ "$(cat "$NM_CONF" 2>/dev/null)" != "$NEW_NM" ]; then
             printf '%s\n' "$NEW_NM" > "$NM_CONF"
             nmcli general reload conf >/dev/null 2>&1
         fi
-        ok 'Cable reseau direct : adresse de secours 169.254.x.x sans DHCP (Raspy2DMD)'
+        ok 'Cable reseau direct : adresse de secours 169.254.x.x sans DHCP, essais sans fin (Raspy2DMD)'
     else
         warn "NetworkManager ${NM_VERSION:-?} : adresse de secours sur cable direct non reglee (1.52 et plus)"
     fi

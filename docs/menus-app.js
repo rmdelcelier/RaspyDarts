@@ -1925,8 +1925,24 @@ function actionText(action) {
 function editButton(id, change) {
   // Un changement d'un bouton : la liste des boutons passe dans le fichier
   const buttons = ownButtons(screen);
-  const button = buttons.find(b => R.buttonId(b) === id);
-  if (button) change(button, buttons);
+  let button = buttons.find(b => R.buttonId(b) === id);
+  if (!button) {
+    // Un bouton d'une version plus recente du jeu, affiche mais absent de la liste du fichier : il y entre a sa
+    // place (apres celui qui le precede a l'ecran), puis il change (correctif RaspyHub, outils/correctif_menus.py)
+    const shown = menuButtons(screen);
+    const found = shown.find(b => L.isDict(b) && R.buttonId(b) === id);
+    if (!found) return;
+    button = clone(found);
+    delete button.place_free;
+    const ids = shown.map(b => (L.isDict(b) ? R.buttonId(b) : null));
+    let at = -1;
+    for (const previous of ids.slice(0, ids.indexOf(id)).reverse()) {
+      at = buttons.findIndex(b => L.isDict(b) && R.buttonId(b) === previous);
+      if (at >= 0) break;
+    }
+    if (at >= 0) buttons.splice(at + 1, 0, button); else buttons.push(button);
+  }
+  change(button, buttons);
 }
 function labelOf(button) {
   // Le texte du bouton tel qu'ecrit dans le fichier (hors bloc d'aspect)
