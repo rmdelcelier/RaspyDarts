@@ -1078,6 +1078,24 @@ MMWorksVDartsCardConfig = {
     }
 
 
+# Themes renamed : remi is now sombre. A configuration naming one of them uses the folder which
+# exists (an installation of before keeps its theme, a new one finds sombre)
+RENAMED_THEMES = {'remi': 'sombre', 'sombre': 'remi'}
+
+
+def theme_folder_name(user_dir, name):
+    '''
+    Name of the theme to use for this value of colorset (its folder in user_dir/themes). Every
+    reading of colorset goes through it : the folder read raw at the start (a configuration of
+    before with remi, on a new installation) was missing, the clear theme shown until a game
+    '''
+    other = RENAMED_THEMES.get(str(name))
+    themes = os.path.join(str(user_dir or ''), 'themes')
+    if other and not os.path.isdir(os.path.join(themes, str(name))) and os.path.isdir(os.path.join(themes, other)):
+        return other
+    return name
+
+
 #
 # Start of Config Class
 #
@@ -1967,17 +1985,13 @@ class Config:
 
     # Themes renamed : remi is now sombre. A configuration naming one of them uses the folder
     # which exists (an installation of before keeps its theme, a new one finds sombre)
-    RENAMED_THEMES = {'remi': 'sombre', 'sombre': 'remi'}
+    RENAMED_THEMES = RENAMED_THEMES
 
     def theme_name(self, name):
         '''
         Name of the theme to use for this value of colorset
         '''
-        other = self.RENAMED_THEMES.get(str(name))
-        themes = os.path.join(str(getattr(self, 'user_dir', '') or ''), 'themes')
-        if other and not os.path.isdir(os.path.join(themes, str(name))) and os.path.isdir(os.path.join(themes, other)):
-            return other
-        return name
+        return theme_folder_name(getattr(self, 'user_dir', ''), name)
 
     def get_players_names(self):
         """

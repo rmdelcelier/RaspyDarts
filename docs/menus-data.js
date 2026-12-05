@@ -592,6 +592,9 @@ const MENUS_DATA = {
     "button-radius": "max",
     "border-size": 3,
     "padding": 2,
+    "info-version": null,
+    "info-model": null,
+    "info-ips": null,
     "tile-bg": null,
     "tile-selected": null,
     "tile-text": null,
@@ -1100,6 +1103,9 @@ const MENUS_DATA = {
     "button-radius": "max",
     "border-size": 0,
     "padding": 2,
+    "info-version": null,
+    "info-model": null,
+    "info-ips": null,
     "tile-bg": [
      0,
      0,
@@ -5084,6 +5090,9 @@ const MENUS_DATA = {
      "menu-alternate",
      "menu-item-black",
      "menu-item-white",
+     "info-model",
+     "info-ips",
+     "info-version",
      "menu-ok",
      "menu-warning",
      "menu-ko"
@@ -5103,6 +5112,21 @@ const MENUS_DATA = {
       "menu-item-white",
       0.5,
       0.6
+     ],
+     [
+      "info-model",
+      0.2,
+      0.81
+     ],
+     [
+      "info-ips",
+      0.2,
+      0.87
+     ],
+     [
+      "info-version",
+      0.2,
+      0.93
      ],
      [
       "menu-ok",
@@ -5269,6 +5293,42 @@ const MENUS_DATA = {
       "tag": "menu-item-white",
       "size": 0.3,
       "align": "center",
+      "valign": "center"
+     },
+     {
+      "op": "text",
+      "text": "Pi 3 Model B Plus",
+      "x": 0.05,
+      "y": 0.79,
+      "w": 0.4,
+      "h": 0.055,
+      "tag": "info-model",
+      "size": 0.8,
+      "align": "left",
+      "valign": "center"
+     },
+     {
+      "op": "text",
+      "text": "192.168.1.20",
+      "x": 0.05,
+      "y": 0.855,
+      "w": 0.4,
+      "h": 0.055,
+      "tag": "info-ips",
+      "size": 0.8,
+      "align": "left",
+      "valign": "center"
+     },
+     {
+      "op": "text",
+      "text": "V4.6.9",
+      "x": 0.05,
+      "y": 0.92,
+      "w": 0.4,
+      "h": 0.055,
+      "tag": "info-version",
+      "size": 0.8,
+      "align": "left",
       "valign": "center"
      },
      {
@@ -7466,6 +7526,9 @@ const MENUS_DATA = {
    ]
   ],
   "noneAllowed": [
+   "info-version",
+   "info-model",
+   "info-ips",
    "menu-header",
    "game-bg",
    "game-option",
@@ -7769,13 +7832,19 @@ const MENUS_DATA = {
    "tile-text",
    "tile-text-selected",
    "tile-border",
-   "tile-ring"
+   "tile-ring",
+   "info-version",
+   "info-model",
+   "info-ips"
   ],
   "tileAuto": {
    "tile-bg": "menu-buttons",
    "tile-selected": "menu-selected",
    "tile-text": "menu-text-black",
-   "tile-text-selected": "menu-text-white"
+   "tile-text-selected": "menu-text-white",
+   "info-version": "menu-text-black",
+   "info-model": "menu-text-black",
+   "info-ips": "menu-text-black"
   },
   "tileNameTag": "tile-name",
   "tileNameChoices": [

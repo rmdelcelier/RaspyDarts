@@ -165,6 +165,8 @@ class Game(cgame.Game):
         Post dart check
         """
         handler = self.init_handler()
+        # Time for a memory (photo or video of the webcam) ?
+        handler['take_shot'] = self.time_to_take_shot_or_video(hit)
         # Find teamMate (only for teaming)
         mate = self.mate(actual_player, len(players))
         # Init

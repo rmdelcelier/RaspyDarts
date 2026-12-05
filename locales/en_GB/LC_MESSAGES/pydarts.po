@@ -626,7 +626,7 @@ msgid "PIN_CPTPLAYER"
 msgstr "Computer"
 
 msgid "PIN_MISSDART"
-msgstr "Piezo"
+msgstr "Piezo / shock sensor"
 
 msgid "LIGHT_NEXTPLAYER"
 msgstr "Next player button LED"
@@ -9368,3 +9368,57 @@ msgstr "Miss"
 
 msgid "Meilleur du jour"
 msgstr "Best of the day"
+
+msgid "modern-volley-total"
+msgstr "Volley: {n}"
+
+msgid "release-zero-button"
+msgstr "Press the button"
+
+msgid "update-popup-title"
+msgstr "RaspyDarts update"
+
+msgid "update-restarting"
+msgstr "Restarting to install the update"
+
+msgid "release-zero-short"
+msgstr "Press"
+
+msgid "player-crop-title"
+msgstr "Frame the photo"
+
+msgid "player-crop-hint"
+msgstr "Slide the photo, enlarge it with Zoom + / Zoom −, then Validate"
+
+msgid "player-crop-zoom-in"
+msgstr "Zoom +"
+
+msgid "player-crop-zoom-out"
+msgstr "Zoom −"
+
+msgid "wizard-webcam-title"
+msgstr "Webcam (memory photos)"
+
+msgid "wizard-webcam-looking"
+msgstr "Looking for the webcam…"
+
+msgid "wizard-webcam-none"
+msgstr "No webcam found. Plug it in and look again, or go on without one."
+
+msgid "wizard-webcam-retry"
+msgstr "Look again"
+
+msgid "wizard-webcam-without"
+msgstr "No webcam"
+
+msgid "wizard-webcam-found"
+msgstr "Webcam found ({size}). This is what it sees: is the picture the right way up?"
+
+msgid "wizard-webcam-photos"
+msgstr "Right way up: memory photos"
+
+msgid "wizard-webcam-turned"
+msgstr "Upside down: turn it"
+
+msgid "wizard-webcam-no-memories"
+msgstr "No memory photos"

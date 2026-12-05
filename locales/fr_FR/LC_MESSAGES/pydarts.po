@@ -626,7 +626,7 @@ msgid "PIN_CPTPLAYER"
 msgstr "Ordinateur"
 
 msgid "PIN_MISSDART"
-msgstr "Piezo"
+msgstr "Piezo / capteur de choc"
 
 msgid "LIGHT_NEXTPLAYER"
 msgstr "Led bouton joueur suivant"
@@ -8753,3 +8753,57 @@ msgstr "{name} : +{points} pts"
 
 msgid "Fiesta-card-points"
 msgstr "POINTS {points}"
+
+msgid "modern-volley-total"
+msgstr "Volée : {n}"
+
+msgid "release-zero-button"
+msgstr "Appuie sur le bouton"
+
+msgid "update-popup-title"
+msgstr "Mise à jour de RaspyDarts"
+
+msgid "update-restarting"
+msgstr "Redémarrage pour installer la mise à jour"
+
+msgid "release-zero-short"
+msgstr "Appuie"
+
+msgid "player-crop-title"
+msgstr "Cadrer la photo"
+
+msgid "player-crop-hint"
+msgstr "Fais glisser la photo, agrandis-la avec Zoom + / Zoom −, puis Valider"
+
+msgid "player-crop-zoom-in"
+msgstr "Zoom +"
+
+msgid "player-crop-zoom-out"
+msgstr "Zoom −"
+
+msgid "wizard-webcam-title"
+msgstr "Webcam (photos souvenirs)"
+
+msgid "wizard-webcam-looking"
+msgstr "Recherche de la webcam…"
+
+msgid "wizard-webcam-none"
+msgstr "Aucune webcam trouvée. Branche-la puis cherche à nouveau, ou continue sans."
+
+msgid "wizard-webcam-retry"
+msgstr "Chercher à nouveau"
+
+msgid "wizard-webcam-without"
+msgstr "Pas de webcam"
+
+msgid "wizard-webcam-found"
+msgstr "Webcam trouvée ({size}). Voici ce qu'elle voit : l'image est-elle à l'endroit ?"
+
+msgid "wizard-webcam-photos"
+msgstr "À l'endroit : photos souvenirs"
+
+msgid "wizard-webcam-turned"
+msgstr "À l'envers : la retourner"
+
+msgid "wizard-webcam-no-memories"
+msgstr "Pas de photos souvenirs"

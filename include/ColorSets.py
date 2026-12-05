@@ -12,6 +12,11 @@ ColorSet['clear'] = {
     # Tiles of the screen of the players (Personnaliser le thème > Tuiles) : None = Auto (the colours
     # of the menus ; the border : the colour of the player ; the rounding : the one of the theme) ;
     # rounding and avatar in %, border in pixels
+    # Informations of the screen Paramètres (version, model of the Pi, addresses) : None = Auto
+    # (the colour of the texts of the buttons, menu-text-black)
+    'info-version': None,
+    'info-model': None,
+    'info-ips': None,
     'tile-bg': None,
     'tile-selected': None,
     'tile-text': None,

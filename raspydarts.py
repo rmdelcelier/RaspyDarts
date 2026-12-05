@@ -89,7 +89,8 @@ try:
     ####
     # LOAD colorset
     ####
-    colorset_theme = config_globals['colorset']
+    # Through get_value : the name of a renamed theme (remi, sombre) gives the folder which exists
+    colorset_theme = Config.get_value('SectionGlobals', 'colorset')
     # For random files
     File = cfiles.Cfile(Config, logs, theme=colorset_theme)
     logs.info(f"Theme dir is {File.theme_dir}")
@@ -428,7 +429,7 @@ elif Config.get_value('SectionGlobals', 'check_for_updates', False):
         update = cupdate.get_last(logs, version)
 
         if update is not None:
-            response = display.wait_validation("update-available")
+            response = display.popup_yes_no(Lang.translate('update-available'), title=Lang.translate('update-popup-title'))
             if response and display.update_mode() == 'ask':
                 # Downloaded in the background (the activity indicator) : the menu at once, the
                 # question « restart now ? » once it is there
@@ -790,6 +791,33 @@ def back_to_last_dart():
     return True
 
 
+def apply_play_mode(competition):
+    '''
+    Mode Compétition or Loisir for the game to come : no animation (the messages too,
+    include/cmessageanim.py), no wait of Joueur suivant (the time given to take the darts out,
+    1 ms at least : it was 1 ms whatever the setting), short blinking. Applied after the screen
+    of the players, and for the favorites and the direct launch, which skip it (they were played
+    in Loisir whatever the setting)
+    '''
+    global releasedartstime    # pylint: disable=global-statement
+    display.competition = competition
+    if competition:
+        video_player.set_level(0)
+        image_player.set_level(0)
+        releasedartstime = max(1, int(Config.get_value('SectionGlobals', 'releasedartstime')))
+        display.set_blinktime(500)
+    else:
+        display.reset_mode()
+        releasedartstime = int(Config.get_value('SectionGlobals', 'releasedartstime'))
+        display.set_blinktime(int(Config.get_value('SectionGlobals', 'blinktime')))
+        video_player.set_level(video_level)
+        image_player.set_level(video_level)
+    logs.debug(f"Competition mode : {competition}")
+    logs.debug(f"Video : {video_player.level}")
+    logs.debug(f"Image : {image_player.level}")
+    logs.debug(f"releasedartstime  : {releasedartstime}")
+
+
 def wait_release(release_time, click_zones=None):
     '''
     « Retirez vos fléchettes » with a time : the inputs read during that time (and not a blind
@@ -1009,6 +1037,8 @@ try:
                             selected_game = Game
                             display.selectedgame = Game
                             logs.info(f"Favorite {name} : {Game}, players {local_players}")
+                            # The screen of the players skipped : its mode (Compétition) too
+                            apply_play_mode(competition_mode)
                             if favorite['options'] or favorite.get('direct'):
                                 # Options of the game, those of the favorite over them (the ones
                                 # the game does not know any more are left ; a direct launch :
@@ -1082,26 +1112,7 @@ try:
                         menu = 'gamecategory'
                 rpi.light_toys(['LIGHT_PLAYERS'], False)
 
-                # Mode Compétition : no animation, the messages too (include/cmessageanim.py)
-                display.competition = competition_mode
-                if competition_mode:
-                    video_player.set_level(0)
-                    image_player.set_level(0)
-                    #solo = -1
-                    releasedartstime = 1
-                    display.set_blinktime(500)
-                else:
-                    display.reset_mode()
-                    #solo = int(Config.get_value('SectionGlobals', 'solo'))
-                    releasedartstime = int(Config.get_value('SectionGlobals', 'releasedartstime'))# Relase darts delay
-                    display.set_blinktime(int(Config.get_value('SectionGlobals', 'blinktime')))
-
-                    video_player.set_level(video_level)
-                    image_player.set_level(video_level)
-                logs.debug(f"Competition mode : {competition_mode}")
-                logs.debug(f"Video : {video_player.level}")
-                logs.debug(f"Image : {image_player.level}")
-                logs.debug(f"releasedartstime  : {releasedartstime}")
+                apply_play_mode(competition_mode)
 
             ########
             # NETWORK USING MASTER SERVER
@@ -2725,6 +2736,15 @@ try:
                         rpi.light_toys(['LIGHT_LASER'], False)
                         dispatcher.publish('release', limit=['TARGET', 'STRIP', 'OTHER'])
                         if release_time > 0:
+                            # The game ended the turn at this dart (1 : next player, the 3rd dart of the 01, a
+                            # number missed at Bermudes) : the screen was not drawn after it (the wait of
+                            # Joueur suivant draws it) : drawn now, its last dart seen under the band
+                            # The games with their own animation of the hit (display_hit : '01, Cricket, Chti 501,
+                            # Mickey, Bob 27) do not draw the screen after the 3rd dart either
+                            if post_dart == 1 or (dart_stroke != 'MISS' and callable(getattr(game, 'display_hit', None))):
+                                ClickZones = game.refresh_game_screen(players, actual_round, game.max_round, 0, game.nb_darts, game.logo,
+                                            game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
+                                            Set=Set, MaxSet=nb_sets)
                             dmd.send_text(Lang.translate("release-darts"))
                             # The display « Moderne » : its band with the time left going round
                             modern_press = getattr(display, 'modern_press', None)
@@ -3209,7 +3229,17 @@ finally:
 
     # Leaving : the light out of games off (the LEDs do not stay lit on the desktop)
     idle_light(False)
-    display.message(["Shutting down servers"], wait=0, refresh=True)
+    # What happens said simply (« Shutting down servers » before a restart to install an update
+    # was hardly understood) : a restart for the update, a restart, or leaving
+    try:
+        if game_type == 'restart' and cupdate.load_pending(logs, version) is not None:
+            display.message([Lang.translate('update-restarting')], wait=0, refresh=True)
+        elif game_type == 'restart':
+            display.message([Lang.translate('restarting')], wait=0, refresh=True)
+        else:
+            display.message(["Shutting down servers"], wait=0, refresh=True)
+    except Exception:    # pylint: disable=broad-except
+        pass
 
     logs.debug("Sending quit signal to external servers")
     # A background of a style of score still shown : stopped

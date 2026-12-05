@@ -39,13 +39,17 @@ PALETTE = [(255, 255, 255), (214, 214, 214), (160, 160, 160), (100, 100, 100), (
            (0, 128, 255), (0, 0, 255), (0, 0, 128), (128, 0, 255), (255, 0, 255), (255, 105, 180),
            (139, 69, 19), (205, 127, 50), (213, 206, 186), (112, 156, 118), (205, 144, 110), (189, 108, 109)]
 # Tags which can be None (the code draws nothing then)
-NONE_ALLOWED = ('menu-header', 'game-bg', 'game-option', 'game-type', 'game-darts', 'fighters-dead-player',
+NONE_ALLOWED = ('info-version', 'info-model', 'info-ips', 'menu-header', 'game-bg', 'game-option', 'game-type', 'game-darts', 'fighters-dead-player',
                 'suggestion-color-allplayer')
 # The tiles of the screen of the players (include/cplayersscreen.py) : their colours can be Auto (None :
 # the colour of the menus ; the border : the colour of the player), their shapes are numbers (%)
-TILE_COLOUR_TAGS = ('tile-bg', 'tile-selected', 'tile-text', 'tile-text-selected', 'tile-border', 'tile-ring')
+# (with the informations of the screen Paramètres : Auto (None) too, the colour of the texts of the buttons ;
+# written whole : docs/generer_menus.py reads these values as they are)
+TILE_COLOUR_TAGS = ('tile-bg', 'tile-selected', 'tile-text', 'tile-text-selected', 'tile-border', 'tile-ring',
+                    'info-version', 'info-model', 'info-ips')
 TILE_AUTO = {'tile-bg': 'menu-buttons', 'tile-selected': 'menu-selected', 'tile-text': 'menu-text-black',
-             'tile-text-selected': 'menu-text-white'}
+             'tile-text-selected': 'menu-text-white', 'info-version': 'menu-text-black', 'info-model': 'menu-text-black',
+             'info-ips': 'menu-text-black'}
 TILE_NAME_TAG = 'tile-name'
 TILE_NAME_CHOICES = (('Bottom', 'theme-tile-name-bottom'), ('Top', 'theme-tile-name-top'),
                      ('Hidden', 'theme-tile-name-hidden'), ('Free', 'theme-tile-remove-free'))
@@ -104,7 +108,8 @@ PLATES = (
      [('menu-selected', 0.8, 0.23), ('menu-text-white', 0.55, 0.23), ('menu-buttons', 0.85, 0.39),
       ('menu-text-black', 0.6, 0.39)]),
     ('theme-plate-settings', 'draw_settings',
-     [('menu-alternate', 0.2, 0.22), ('menu-item-black', 0.12, 0.62), ('menu-item-white', 0.5, 0.6)],
+     [('menu-alternate', 0.2, 0.22), ('menu-item-black', 0.12, 0.62), ('menu-item-white', 0.5, 0.6),
+      ('info-model', 0.2, 0.81), ('info-ips', 0.2, 0.87), ('info-version', 0.2, 0.93)],
      [('menu-ok', 0.8, 0.82), ('menu-warning', 0.8, 0.88), ('menu-ko', 0.8, 0.94)]),
     ('theme-plate-description', 'draw_description',
      [('description-bg', 0.62, 0.7)],
@@ -878,6 +883,11 @@ class ThemeEditor:
         panel = self.part(mockup, 0.05, 0.52, 0.55, 0.22)
         self.box(panel, 'menu-item-black')
         self.text('Nouveautés…', panel, 'menu-item-white', 0.3)
+        # The informations of the screen Paramètres (model, addresses, version), Auto : menu-text-black
+        for index, (tag, text) in enumerate((('info-model', 'Pi 3 Model B Plus'), ('info-ips', '192.168.1.20'),
+                                             ('info-version', 'V4.6.9'))):
+            self.text(text, self.part(mockup, 0.05, 0.79 + index * 0.065, 0.4, 0.055),
+                      tag if self.color(tag) is not None else 'menu-text-black', 0.8, 'left')
         for index, tag in enumerate(('menu-ok', 'menu-warning', 'menu-ko')):
             band = self.part(mockup, 0.62, 0.79 + index * 0.065, 0.36, 0.055)
             self.box(band, tag, 3)

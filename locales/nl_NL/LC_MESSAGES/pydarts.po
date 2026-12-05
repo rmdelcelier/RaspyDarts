@@ -626,7 +626,7 @@ msgid "PIN_CPTPLAYER"
 msgstr "Computer"
 
 msgid "PIN_MISSDART"
-msgstr "Piezo"
+msgstr "Piezo / schoksensor"
 
 msgid "LIGHT_NEXTPLAYER"
 msgstr "Led knop volgende speler"
@@ -9149,3 +9149,57 @@ msgstr "Miss"
 
 msgid "Meilleur du jour"
 msgstr "Beste van de dag"
+
+msgid "modern-volley-total"
+msgstr "Beurt: {n}"
+
+msgid "release-zero-button"
+msgstr "Druk op de knop"
+
+msgid "update-popup-title"
+msgstr "RaspyDarts-update"
+
+msgid "update-restarting"
+msgstr "Herstarten om de update te installeren"
+
+msgid "release-zero-short"
+msgstr "Druk"
+
+msgid "player-crop-title"
+msgstr "Foto bijsnijden"
+
+msgid "player-crop-hint"
+msgstr "Schuif de foto, vergroot met Zoom + / Zoom −, dan Bevestigen"
+
+msgid "player-crop-zoom-in"
+msgstr "Zoom +"
+
+msgid "player-crop-zoom-out"
+msgstr "Zoom −"
+
+msgid "wizard-webcam-title"
+msgstr "Webcam (herinneringsfoto's)"
+
+msgid "wizard-webcam-looking"
+msgstr "Webcam zoeken…"
+
+msgid "wizard-webcam-none"
+msgstr "Geen webcam gevonden. Sluit hem aan en zoek opnieuw, of ga verder zonder."
+
+msgid "wizard-webcam-retry"
+msgstr "Opnieuw zoeken"
+
+msgid "wizard-webcam-without"
+msgstr "Geen webcam"
+
+msgid "wizard-webcam-found"
+msgstr "Webcam gevonden ({size}). Dit ziet hij: staat het beeld rechtop?"
+
+msgid "wizard-webcam-photos"
+msgstr "Rechtop: herinneringsfoto's"
+
+msgid "wizard-webcam-turned"
+msgstr "Ondersteboven: draaien"
+
+msgid "wizard-webcam-no-memories"
+msgstr "Geen herinneringsfoto's"

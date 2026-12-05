@@ -1891,7 +1891,7 @@ def look_values(screen):
     '''
     translate = screen.lang.translate
     globals_ = screen.config.config['SectionGlobals']
-    values = {'theme': str(globals_.get('colorset') or ''),
+    values = {'theme': str(screen.config.get_value('SectionGlobals', 'colorset', False, '') or ''),
               'font': str(globals_.get('font') or '').replace('.ttf', ''),
               'intro-video': translate(f'intro-video-{intro_state(screen)}')}
     texts = {'theme': translate('colorset'), 'theme-colors': translate('theme-customize'),
@@ -1975,7 +1975,7 @@ def screens_choice(screen, keys, name):
     globals_ = screen.config.config['SectionGlobals']
     if name == 'theme':
         chosen = screen.dropdown(screen.res['x'] * 6 / 16, 3 * screen.res_y_16, screen.theme_choices(),
-                                 navigate=globals_.get('colorset'))
+                                 navigate=screen.config.get_value('SectionGlobals', 'colorset', False, ''))
         if chosen != 'escape':
             screen.apply_look(theme=chosen)
     elif name == 'theme-colors':
@@ -2017,7 +2017,7 @@ def intro_dir(screen):
     '''
     The videos of the theme shown : its intro video there (scripts/Intro.sh)
     '''
-    theme = str(screen.config.config['SectionGlobals'].get('colorset') or 'clear')
+    theme = str(screen.config.get_value('SectionGlobals', 'colorset', False, '') or 'clear')
     return os.path.join(cpaths.user_dir(), 'themes', theme, 'videos')
 
 

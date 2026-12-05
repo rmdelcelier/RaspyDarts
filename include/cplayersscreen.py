@@ -54,6 +54,14 @@ TRASH = 3000
 # The selfie : the webcam read this often (ms), the seconds counted before the photo
 SELFIE_FRAME = 100
 SELFIE_COUNT = 3
+# The framing of a photo : its buttons Zoom - / Zoom +, the zoom at most (the side of the avatar : the short
+# side of the photo / ZOOM_MAX), a step of the zoom and of the arrows (part of the side of the avatar)
+ZOOM_OUT, ZOOM_IN = 13, 14
+ZOOM_MAX = 6.0
+ZOOM_STEP = 1.2
+CROP_MOVE = 0.08
+# The photo shown while it is framed : its largest side (a photo of a phone, 4000 pixels : too slow on a Pi 3)
+CROP_WORK = 1600
 # The avatars in the editor : columns of the list
 PICK_COLUMNS = 8
 REMOVE_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_remove.png')
@@ -623,11 +631,29 @@ class PlayersScreen:
                 screen.logs.warning(f"Players : background {block} not shown ({error})")
         screen.display_background()
 
+    def footer_button(self, place, text, selected, rect, buttons=None, own_text=True):
+        '''
+        Retour, Mélanger or Continuer at its place : with its name and look chosen in Boutons et
+        raccourcis (buttons : those being edited) drawn as the buttons of the menus, else as always.
+        own_text False : the text of the game kept (Enregistrer of the favorites). Its rect
+        '''
+        screen = self.screen
+        given = buttons if buttons is not None else (self.menu_part().get('buttons') or {})
+        look = given.get(place) if isinstance(given, dict) else None
+        style = [key for key in look if key not in ('id', 'text')] if isinstance(look, dict) else []
+        if not style and not (own_text and isinstance(look, dict) and 'text' in look):
+            return pygame.Rect(screen.display_button(selected, text, special='escape', rect=rect))
+        button = {key: value for key, value in look.items() if key != 'id'}
+        button['id'] = place
+        if not own_text or 'text' not in button:
+            button['text'] = text
+        return pygame.Rect(screen.draw_menu_footer(self.menu_part(), button, selected, rect=rect))
+
     def draw_screen(self, players, players_color, items, selected, sets, competition_mode, context, online,
-                    places=None, images=None, hidden=None, background=False):
+                    places=None, images=None, hidden=None, background=False, buttons=None):
         '''
         The whole screen : header, tiles, Manches and Mode, the buttons at the bottom, at their places
-        (places, images : those being edited in Boutons et raccourcis). Its zones {id : rect}
+        (places, images, buttons : those being edited in Boutons et raccourcis). Its zones {id : rect}
         '''
         screen = self.screen
         translate = self.translate
@@ -653,12 +679,12 @@ class PlayersScreen:
         if sets is not None:
             zones.update(self.side_boxes(sets, competition_mode, context, selected, places, hidden))
         fast = bool(screen.config.get_value('SectionGlobals', 'fast_games_mode', False)) and context in ('game', 'netcreate', 'netjoin')
-        zones[BACK] = pygame.Rect(screen.display_button(selected == BACK, 'main-menu' if fast else 'back', special='escape',
-                                                        rect=places['back']))
+        zones[BACK] = self.footer_button('back', 'main-menu' if fast else 'back', selected == BACK, places['back'], buttons)
         if count > 1 and not online and 'shake' not in hidden:
-            zones[SHAKE] = pygame.Rect(screen.display_button(selected == SHAKE, 'shake', special='refresh', rect=places['shake']))
+            zones[SHAKE] = self.footer_button('shake', 'shake', selected == SHAKE, places['shake'], buttons)
         final = 'continue' if context not in ('pref', 'bank') else 'save'
-        zones[FINAL] = pygame.Rect(screen.display_button(selected == FINAL, final, special='return', rect=places['final']))
+        zones[FINAL] = self.footer_button('final', final, selected == FINAL, places['final'], buttons,
+                                          own_text=context not in ('pref', 'bank'))
         return zones
 
     # ------------------------------------------------------------------ actions
@@ -795,9 +821,138 @@ class PlayersScreen:
                         if frame is not None and count_end is None:
                             count_end = time.monotonic() + SELFIE_COUNT
                         continue
-                    return self.keep_picture(name, taken)
+                    # Framed as wanted (Annuler : the photo checked again)
+                    square = self.crop_picture(taken)
+                    if square is None:
+                        continue
+                    return self.keep_picture(name, taken.subsurface(square).copy())
         finally:
             camera.camera_stop()
+
+    def crop_picture(self, picture):
+        '''
+        A photo (pygame) framed as the avatar it gives : the round in the middle of the screen, the photo
+        moved under it (slid with the mouse or a finger, the arrows) and enlarged (Zoom + / Zoom -, + / -).
+        The square of the photo chosen (pygame.Rect, in its pixels), None : Annuler
+        '''
+        screen = self.screen
+        translate = self.translate
+        width, height = picture.get_size()
+        short = min(width, height)
+        diameter = int(screen.res['y'] * 0.58)
+        circle = pygame.Rect((screen.res['x'] - diameter) // 2, int(2.9 * screen.res_y_16), diameter, diameter)
+        # The photo around the round too (darkened), in this box
+        # (as high as the round : wider, it went over the line of help under the title)
+        view = circle.inflate(int(diameter * 0.9), 0).clip(screen.screen.get_rect())
+        veil = pygame.Surface(view.size, pygame.SRCALPHA)
+        veil.fill((0, 0, 0, 160))
+        pygame.draw.circle(veil, (0, 0, 0, 0), (circle.centerx - view.x, circle.centery - view.y), diameter // 2)
+        state = {'zoom': 1.0, 'x': width / 2, 'y': height / 2}
+        selected = OK
+
+        def side():
+            return short / state['zoom']
+
+        def keep_inside():
+            half = side() / 2
+            state['x'] = min(max(state['x'], half), width - half)
+            state['y'] = min(max(state['y'], half), height - half)
+
+        def zoom(factor):
+            state['zoom'] = min(ZOOM_MAX, max(1.0, state['zoom'] * factor))
+            keep_inside()
+
+        def square():
+            size = max(1, int(side()))
+            left = int(min(max(0, state['x'] - size / 2), width - size))
+            top = int(min(max(0, state['y'] - size / 2), height - size))
+            return pygame.Rect(left, top, size, size)
+
+        def draw(fast=False):
+            screen.display_background()
+            screen.menu_header(translate('player-crop-title'), translate('player-crop-hint'))
+            scale = diameter / side()
+            # The part of the photo under the box, scaled to it
+            left = state['x'] - (circle.centerx - view.x) / scale
+            top = state['y'] - (circle.centery - view.y) / scale
+            part = pygame.Rect(int(left), int(top), int(view.width / scale) + 2, int(view.height / scale) + 2)
+            shown = part.clip(pygame.Rect(0, 0, width, height))
+            pygame.draw.rect(screen.screen, (0, 0, 0), view)
+            if shown.width > 0 and shown.height > 0:
+                size = (max(1, int(shown.width * scale)), max(1, int(shown.height * scale)))
+                zoomed = (pygame.transform.scale if fast else pygame.transform.smoothscale)(picture.subsurface(shown), size)
+                screen.screen.blit(zoomed, (view.x + int((shown.x - left) * scale), view.y + int((shown.y - top) * scale)))
+            screen.screen.blit(veil, view.topleft)
+            pygame.draw.circle(screen.screen, screen.colorset['menu-border'], circle.center, diameter // 2, 4)
+            zones = {CANCEL: pygame.Rect(screen.display_button(selected == CANCEL, 'cancel', special='escape'))}
+            middle = pygame.Rect(screen.footer_rect('refresh'))
+            gap = screen.res_x_16 // 4
+            for ident, text, offset in ((ZOOM_OUT, 'player-crop-zoom-out', -1), (ZOOM_IN, 'player-crop-zoom-in', 1)):
+                rect = middle.copy()
+                rect.centerx = middle.centerx + offset * (middle.width // 2 + gap)
+                zones[ident] = pygame.Rect(screen.display_button(selected == ident, text, special='refresh', rect=rect))
+            zones[OK] = pygame.Rect(screen.display_button(selected == OK, 'validate', special='return'))
+            screen.update_screen()
+            return zones
+
+        def follow(start):
+            # Pressed on the photo : it follows the mouse or the finger until lifted
+            screen_w, screen_h = screen.screen.get_size()
+            last = start
+            end = time.monotonic() + 60
+            while time.monotonic() < end:
+                moved = False
+                for event in pygame.event.get((pygame.FINGERMOTION, pygame.FINGERUP, pygame.MOUSEMOTION, pygame.MOUSEBUTTONUP)):
+                    if getattr(event, 'touch', False):
+                        continue    # (the mouse of the system that follows a finger)
+                    if event.type == pygame.MOUSEMOTION and not event.buttons[0]:
+                        continue
+                    if event.type in (pygame.FINGERMOTION, pygame.FINGERUP):
+                        position = (event.x * screen_w, event.y * screen_h)
+                    else:
+                        position = event.pos
+                    scale = diameter / side()
+                    state['x'] -= (position[0] - last[0]) / scale
+                    state['y'] -= (position[1] - last[1]) / scale
+                    last = position
+                    keep_inside()
+                    moved = True
+                    if event.type in (pygame.FINGERUP, pygame.MOUSEBUTTONUP):
+                        draw()
+                        return
+                if moved:
+                    draw(fast=True)
+                time.sleep(0.01)
+            draw()
+
+        while True:
+            zones = draw()
+            key = screen.rpi.listen_inputs(['arrows', 'math'], ['escape', 'enter', 'space', 'single-click', 'PLAYERBUTTON',
+                                                                'BACKUPBUTTON', 'GAMEBUTTON'], context='editing')
+            clicked = screen.is_clicked(zones, key)
+            if clicked:
+                selected, key = clicked, 'enter'
+            elif isinstance(key, tuple) and view.collidepoint(key[0], key[1]):
+                follow(key)
+                continue
+            if key in PLUS_KEYS:
+                zoom(ZOOM_STEP)
+            elif key in MINUS_KEYS:
+                zoom(1 / ZOOM_STEP)
+            elif key in LEFT_KEYS + RIGHT_KEYS + UP_KEYS + DOWN_KEYS:
+                # The arrows move the photo ; Échap : Annuler
+                step = side() * CROP_MOVE
+                state['x'] += step if key in RIGHT_KEYS else -step if key in LEFT_KEYS else 0
+                state['y'] += step if key in DOWN_KEYS else -step if key in UP_KEYS else 0
+                keep_inside()
+            elif key in ENTER_KEYS and selected in (ZOOM_IN, ZOOM_OUT):
+                # (a button of the zoom pressed : Entrée validates again after it)
+                zoom(ZOOM_STEP if selected == ZOOM_IN else 1 / ZOOM_STEP)
+                selected = OK
+            elif key in ESCAPE_KEYS or (key in ENTER_KEYS and selected == CANCEL):
+                return None
+            elif key in ENTER_KEYS:
+                return square()
 
     @staticmethod
     def square_picture(picture, camera):
@@ -863,10 +1018,21 @@ class PlayersScreen:
         where = self.pick_list(translate('player-file-where'), choices, 'player')
         if where == 'player':
             try:
-                from PIL import Image    # pylint: disable=import-outside-toplevel
+                from PIL import Image, ImageOps    # pylint: disable=import-outside-toplevel
                 with Image.open(chosen) as picture:
                     picture.load()
-                    return cavatars.save_own(name, picture)
+                    # Turned as the phone took it, then framed as wanted (Annuler : nothing kept)
+                    picture = ImageOps.exif_transpose(picture).convert('RGB')
+                    work = picture.copy()
+                    work.thumbnail((CROP_WORK, CROP_WORK))
+                    surface = pygame.image.fromstring(work.tobytes(), work.size, 'RGB')
+                    square = self.crop_picture(surface)
+                    if square is None:
+                        return None
+                    ratio = picture.width / work.width
+                    left, top, side = int(square.x * ratio), int(square.y * ratio), int(square.width * ratio)
+                    side = max(1, min(side, picture.width - left, picture.height - top))
+                    return cavatars.save_own(name, picture.crop((left, top, left + side, top + side)))
             except Exception as error:    # pylint: disable=broad-except
                 screen.logs.error(f"Players : image {chosen} not kept ({error})")
                 screen.message([translate('player-photo-error')], 2500, 'menu-ko', 'middle', 'big')

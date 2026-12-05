@@ -461,8 +461,9 @@ class Screen(pygame.Surface):
         if version is None:
             version = download.update.get('version', '') if download is not None else ''
         translate = self.lang.translate
-        return self.ask_yes_no(translate('update-ready-question').replace('{version}', version),
-                               translate('update-ready-later'))
+        # A window over what is on the screen (it went on behind), not a screen of its own
+        return self.popup_yes_no(translate('update-ready-question').replace('{version}', version),
+                                 translate('update-ready-later'), title=translate('update-popup-title'))
 
     def set_end_of_game_winner(self, value):
         self.end_of_game_winner = value
@@ -1335,7 +1336,9 @@ class Screen(pygame.Surface):
         '''
         Startup screen : only the progress of the loading is displayed
         '''
-        self.message([f"{self.lang.translate('Loading')} {percent} %"], 0, None, 'middle')
+        # Without the animation of the messages : 7 steps of 0.7 s each (6 s at the start for
+        # 30 ms of loading, the loading seen before the menu)
+        self.message([f"{self.lang.translate('Loading')} {percent} %"], 0, None, 'middle', animate=False)
         pygame.event.pump()
         # Intro video finished before the end of the loading : its progress is shown
         self.show()
@@ -1825,7 +1828,7 @@ class Screen(pygame.Surface):
         self.wizard_finish(state)
         return True
 
-    WIZARD_STEPS = ('card', 'au_pins', 'leds_ji', 'tire', 'leds', 'calibrate', 'buttons')
+    WIZARD_STEPS = ('card', 'au_pins', 'leds_ji', 'tire', 'leds', 'calibrate', 'buttons', 'webcam')
 
     def wizard_next(self, step, state):
         '''
@@ -1894,6 +1897,8 @@ class Screen(pygame.Surface):
                 return cwizard.BACK
             state['calibrated'] = calibrated
             return 'next'
+        if step == 'webcam':
+            return self.wizard_webcam(state)
         if step == 'buttons':
             # On the extension boards (MCP) when there is one, else on the GPIO of the
             # Raspberry still free ; learnt by pressing them
@@ -1973,6 +1978,71 @@ class Screen(pygame.Surface):
         self.rpi.init_gpio(new_inputs, 'IN')
         return new_outputs, new_inputs, {}, outs + ins
 
+    def wizard_webcam(self, state):
+        '''
+        The webcam of the borne (photos souvenirs) : looked for, a picture of it shown to check it (turned
+        if it is upside down), or none. state['webcam'] : the values of the section Camera, {} : no webcam.
+        'next' or cwizard.BACK
+        '''
+        from include import ccamera, cwizard    # pylint: disable=import-outside-toplevel
+        translate = self.lang.translate
+        while True:
+            self.message([translate('wizard-webcam-looking')], 0, None, 'middle', animate=False)
+            cameras = ccamera.find_cameras(self.logs) or {}
+            if not cameras:
+                answer = cwizard.ask(self, 'wizard-webcam-title', 'wizard-webcam-none',
+                                     [('retry', 'wizard-webcam-retry', None), ('none', 'wizard-webcam-without', None)])
+                if answer == 'retry':
+                    continue
+                if answer == cwizard.BACK:
+                    return answer
+                state['webcam'] = {}
+                return 'next'
+            camera_id = next(iter(cameras))
+            sizes = [size for size, _label in cameras[camera_id]]
+            # A picture of it, as big as the screen shows it (the smallest size given above 640 wide)
+            # (same shape as the size used : 640x360 for 1280x960 did not show what it will take)
+            width, height = (int(part) for part in sizes[0].split('x'))
+            alike = [size for size in sizes
+                     if abs(int(size.split('x')[0]) * height - int(size.split('x')[1]) * width) <= width]
+            shown = next((size for size in reversed(alike) if int(size.split('x')[0]) >= 640), sizes[0])
+            target = os.path.join('/tmp', 'raspydarts_wizard_webcam.jpg')
+            picture = None
+            if ccamera.snapshot(camera_id, shown, target, self.logs):
+                try:
+                    picture = pygame.image.load(target).convert()
+                except (pygame.error, OSError):
+                    picture = None
+
+            def drawing(turned):
+                if picture is None:
+                    return None
+
+                def draw(surface, area):
+                    image = pygame.transform.rotate(picture, 180) if turned else picture
+                    ratio = min(area.width / image.get_width(), area.height / image.get_height())
+                    size = (max(1, int(image.get_width() * ratio)), max(1, int(image.get_height() * ratio)))
+                    scaled = pygame.transform.smoothscale(image, size)
+                    surface.blit(scaled, scaled.get_rect(center=area.center))
+                return draw
+
+            question = translate('wizard-webcam-found').replace('{size}', sizes[0])
+            answer = cwizard.ask(self, 'wizard-webcam-title', question,
+                                 [('photos', 'wizard-webcam-photos', drawing(False)),
+                                  ('turned', 'wizard-webcam-turned', drawing(True)),
+                                  ('none', 'wizard-webcam-no-memories', None)])
+            if answer == cwizard.BACK:
+                return answer
+            width, height = sizes[0].split('x')
+            state['webcam'] = {'camera_id': camera_id, 'resolutions_available': ','.join(sizes),
+                               'picture_res_width': width, 'picture_res_height': height,
+                               'video_res_width': width, 'video_res_height': height,
+                               'flip_horizontal': '1' if answer == 'turned' else '0',
+                               'flip_vertical': '1' if answer == 'turned' else '0',
+                               'choice_of_memories': '0' if answer == 'none' else '1'}
+            self.logs.info(f"Wizard : webcam /dev/video{camera_id} ({sizes[0]}), {answer}")
+            return 'next'
+
     def wizard_finish(self, state):
         '''
         The end of the wizard : what was chosen kept, the configuration written
@@ -2004,6 +2074,11 @@ class Screen(pygame.Surface):
                 self.config.set_ji_leds_config()
         if state.get('buttons') is not None:
             self.config.set_config('Raspberry', state['buttons'])
+        if state.get('webcam'):
+            # The webcam found (none : camera_id -1 as by default)
+            camera = dict(self.config.config.get('Camera') or {})
+            camera.update(state['webcam'])
+            self.config.set_config('Camera', camera)
         self.config.write_file()
         self.message([f"{self.lang.translate('config-restart')}"], 2500, None, 'middle', 'big')
 
@@ -3206,9 +3281,9 @@ class Screen(pygame.Surface):
 
         return (255 - int(color[0]), 255 - color[1], 255 - color[2])
 
-    def slider(self, title, value, minimum, maximum, step=1, diviser=1, bar_color=None, dot_color=None, text_color=None):
+    def slider(self, title, value, minimum, maximum, step=1, diviser=1, bar_color=None, dot_color=None, text_color=None, zero_text=None):
         '''
-        Display a slider
+        Display a slider ; zero_text : written in place of the value 0 (what 0 means)
         '''
         if bar_color is None:
             bar_color = self.colorset['menu-buttons']
@@ -3226,16 +3301,22 @@ class Screen(pygame.Surface):
         margin = int(self.res_x / 64)
 
         border_radius = int(height / 8)
+        # Retour and Valider in a band at the bottom of the window (they were under it, as if apart)
+        button_h = int(self.res_y / 16)
+        button_w = int(width / 3)
+        footer_h = int(button_h * 1.6)
 
-        border_rect = pygame.Rect(pos_x, pos_y, width, height)
+        border_rect = pygame.Rect(pos_x, pos_y, width, height + footer_h)
         title_rect = pygame.Rect(pos_x, pos_y, width, height / 4 + 2 * border_size)
         value_rect = pygame.Rect(pos_x, title_rect.bottom - 2 * border_size, width, height - title_rect.height + 2 * border_size)
+        footer_rect = pygame.Rect(pos_x, value_rect.bottom - border_size, width, border_rect.bottom - value_rect.bottom + border_size)
         bar = pygame.Rect(value_rect.x + margin, value_rect.y + int(value_rect.height * 4 / 6), value_rect.width - 2 * margin, margin)
 
         border_radius -= border_size
 
         self.new_blit_rect2(title_rect, self.colorset['menu-buttons'], corners='Top', border_radius=border_radius, border_size=border_size, alpha=255)
-        self.new_blit_rect2(value_rect, self.colorset['menu-selected'], corners='Bottom', border_radius=border_radius, border_size=border_size, alpha=255)
+        self.new_blit_rect2(value_rect, self.colorset['menu-selected'], alpha=255)
+        self.new_blit_rect2(footer_rect, self.colorset['menu-buttons'], corners='Bottom', border_radius=border_radius, border_size=border_size, alpha=255)
 
         if border_color is not None:
             # Blit border
@@ -3253,29 +3334,27 @@ class Screen(pygame.Surface):
             self.blit_text(f'{int(minimum / diviser)}', bar.x, bar.y - self.res_y_8, self.res_y_8, self.res_y_8, text_color, align='Left')
         self.blit_text(str(int(maximum / diviser)), bar.x + bar.width - self.res_y_8, bar.y - self.res_y_8, self.res_y_8, self.res_y_8, text_color, align='Right')
 
-        # Retour and Valider under it (Échap and Entrée only before)
-        button_h = int(self.res_y / 16)
-        button_w = int(width / 3)
-        buttons_y = pos_y + height + 2 * border_size + int(button_h / 3)
-        buttons = {'back': pygame.Rect(pos_x, buttons_y, button_w, button_h),
-                   'ok': pygame.Rect(pos_x + width - button_w, buttons_y, button_w, button_h)}
+        buttons_y = footer_rect.y + border_size + int((footer_rect.height - 2 * border_size - button_h) / 2)
+        buttons = {'back': pygame.Rect(pos_x + border_size + margin, buttons_y, button_w, button_h),
+                   'ok': pygame.Rect(pos_x + width - border_size - margin - button_w, buttons_y, button_w, button_h)}
+        # The value, between the minimum and the maximum
+        value_zone = pygame.Rect(bar.x + self.res_y_8, bar.top - self.res_y_8, bar.width - 2 * self.res_y_8, self.res_y_8)
 
-        rect = pygame.Rect((pos_x - border_size, pos_y - border_size, width + 2 * border_size \
-                    , height + 2 * border_size + int(button_h * 2) + border_size))
+        rect = pygame.Rect((pos_x - border_size, pos_y - border_size, width + 2 * border_size,
+                            border_rect.height + 2 * border_size))
 
         sub = self.screen.subsurface(rect)
         screenshot = pygame.Surface((rect.width, rect.height))
         screenshot.blit(sub, (0, 0))
 
-        click_zones = {}
-        width = int(bar.w / (1 + ((maximum - minimum) / step)))
-        for segment in range(minimum, maximum + step, step):
-            value_offset = 100 * ((segment - minimum) / (maximum - minimum))
-            dot_x = bar.x + int(bar.width / 100 * value_offset)
-            click_zones[f'S{segment}'] = (dot_x - int(width / 2), bar.y, width, bar.height)
+        # The bar and around it : pressed, the knob follows the mouse or the finger until lifted
+        drag_zone = bar.inflate(2 * margin, 4 * margin)
 
-        focus = 'slider'
-        while True:
+        def value_at(pos_x):
+            fraction = min(1.0, max(0.0, (pos_x - bar.x) / max(1, bar.width)))
+            return int(minimum + round(fraction * (maximum - minimum) / step) * step)
+
+        def draw():
             self.blit(screenshot, (rect.x, rect.y))
             value_offset = 100 * ((value - minimum) / (maximum - minimum))
             dot_x = bar.x + int(bar.width / 100 * value_offset)
@@ -3283,22 +3362,48 @@ class Screen(pygame.Surface):
 
             pygame.draw.circle(self.screen, dot_color, (dot_x, dot_y), margin)
 
-            self.blit_text(f"{(value / diviser):.1f}".replace('.0', ''), bar.centerx - self.res_y_16, bar.top - self.res_y_8, self.res_y_8, self.res_y_8, text_color)
-            # A dark band behind the buttons : what is under them (a mock-up) does not show through
-            backdrop = pygame.Rect(rect.x, buttons_y - int(button_h / 4), rect.width, rect.bottom - buttons_y + int(button_h / 4))
-            self.new_blit_rect2(backdrop, (20, 20, 20), corners='All', border_radius=self.get_radius(int(backdrop.height / 2)), alpha=255)
+            shown = zero_text if zero_text and value == 0 else f"{(value / diviser):.1f}".replace('.0', '')
+            self.blit_text2(shown, value_zone, color=text_color)
             for name, button in buttons.items():
                 chosen = focus == name
                 self.new_blit_rect2(button, self.colorset['menu-selected'] if chosen else self.colorset['menu-buttons'],
+                                    border_color=self.colorset['menu-border'], border_size=max(2, int(border_size / 3)),
                                     corners='All', border_radius=self.get_radius(int(button.height / 2)), alpha=255)
                 self.blit_text2(self.lang.translate('back' if name == 'back' else 'validate'), button,
                                 self.colorset['menu-text-white'] if chosen else self.colorset['menu-text-black'])
-
             self.update_screen((rect))
+
+        focus = 'slider'
+        while True:
+            draw()
             # Read input
             key_pressed = self.rpi.listen_inputs(['arrows'], ['PLAYERBUTTON', 'BACKUPBUTTON', 'GAMEBUTTON', 'EXTRABUTTON', 'VOLUME-UP', 'VOLUME-DOWN', 'escape', 'enter', 'space', 'single-click'], context='editing')
 
-            clicked = self.is_clicked(click_zones, key_pressed) or self.is_clicked(buttons, key_pressed)
+            if isinstance(key_pressed, tuple) and drag_zone.collidepoint(key_pressed[0], key_pressed[1]):
+                # Pressed on the bar : the value there, then followed while it slides
+                focus = 'slider'
+                value = value_at(key_pressed[0])
+                draw()
+                height = self.screen.get_height()
+                width = self.screen.get_width()
+                end = time.monotonic() + 30
+                lifted = False
+                while not lifted and time.monotonic() < end:
+                    for event in pygame.event.get((pygame.FINGERMOTION, pygame.FINGERUP, pygame.MOUSEMOTION, pygame.MOUSEBUTTONUP)):
+                        if getattr(event, 'touch', False):
+                            continue    # (the mouse of the system that follows a finger)
+                        if event.type == pygame.MOUSEMOTION and not event.buttons[0]:
+                            continue
+                        pos_x = event.x * width if event.type in (pygame.FINGERMOTION, pygame.FINGERUP) else event.pos[0]
+                        moved = value_at(pos_x)
+                        if moved != value:
+                            value = moved
+                            draw()
+                        lifted = lifted or event.type in (pygame.FINGERUP, pygame.MOUSEBUTTONUP)
+                    time.sleep(0.01)
+                continue
+
+            clicked = self.is_clicked(buttons, key_pressed)
             if clicked in buttons:
                 focus, key_pressed = clicked, 'enter'
 
@@ -3322,8 +3427,6 @@ class Screen(pygame.Surface):
                 return int(value) if float(value).is_integer() else value
             elif key_pressed in ESCAPE_KEYS:
                 return 'escape'
-            elif clicked and clicked.startswith('S'):
-                value = int(clicked[1::])
 
     def dropdown(self, pos_x, pos_y, values, special=None, navigate=None, width=None, preview=None):
         '''
@@ -7046,7 +7149,8 @@ class Screen(pygame.Surface):
                 if last is None:
                     self.update_screen(self.message(['no-update-available'], 1500, None, 'middle'))
                 else:
-                    response = self.wait_validation("update-available")
+                    response = self.popup_yes_no(self.lang.translate('update-available'),
+                                                 title=self.lang.translate('update-popup-title'))
                     if response and self.update_mode() == 'ask':
                         self.start_update_download(last)
                         self.update_screen(self.message([self.lang.translate('update-background')], 2500, None, 'middle'))
@@ -7932,9 +8036,12 @@ class Screen(pygame.Surface):
                     number = float(value)
 
                     if (number / option[6]) % 1 == 0:
-                        value = int(int(value) / option[6])
+                        value = int(int(number) / option[6])
                     else:
-                        value = int(value) / option[6]
+                        value = int(number) / option[6]
+                    # 0 s to take the darts out : the button is pressed (what 0 means, not « 0 »)
+                    if option[0] == 'releasedartstime' and number == 0:
+                        value = self.lang.translate('release-zero-short')
                     click_zones[f'F{index}'] = self.menu_item((index, nb_elements, selected), (f'F{index}', option[0], Cbtn, value), align='Full', tabs=True, column=column)
                 else:
                     click_zones[f'F{index}'] = self.menu_item((index, nb_elements, selected), (f'F{index}', option[0], Cbtn, value), align='Full', tabs=True, column=column)
@@ -8042,7 +8149,9 @@ class Screen(pygame.Surface):
                     title = selected_customization[selected - 1][0]
                     diviser = selected_customization[selected - 1][6]
 
-                    tmp = self.slider(title, act_value, min_value, max_value, step=step, diviser=diviser)
+                    # 0 s to take the darts out : the player presses the button when it is done
+                    zero_text = self.lang.translate('release-zero-button') if title == 'releasedartstime' else None
+                    tmp = self.slider(title, act_value, min_value, max_value, step=step, diviser=diviser, zero_text=zero_text)
                     if tmp != 'escape':
                         selected_customization[selected - 1][1] = str(tmp)
                     # Force refresh off screen : the slider stayed drawn under the list
@@ -8355,6 +8464,109 @@ class Screen(pygame.Surface):
             return None if answer == 'cancel' else answer == 'yes'
         finally:
             self.current_look = previous
+
+    def wrapped_lines(self, text, font, width):
+        '''
+        The lines of a text cut between its words to hold in this width (font : pygame)
+        '''
+        lines = []
+        for paragraph in str(text).split('\n'):
+            line = ''
+            for word in paragraph.split():
+                tried = f'{line} {word}'.strip()
+                if line and font.size(tried)[0] > width:
+                    lines.append(line)
+                    line = word
+                else:
+                    line = tried
+            lines.append(line)
+        return lines
+
+    def popup_yes_no(self, question, explanation=None, title=None, default_no=False):
+        '''
+        A question in a window in the middle of the screen (3/4 of it), what was on the screen
+        still seen, darkened, around it : Oui / Non (arrows, Valider, F1 / F2, a click ; Échap :
+        Non). True : yes
+        '''
+        # (at the start, the window is still hidden under the intro video until it is shown)
+        self.show()
+        colors = self.colorset
+        translate = self.lang.translate
+        screen_w, screen_h = self.screen.get_size()
+        original = self.screen.copy()
+        under = original.copy()
+        veil = pygame.Surface((screen_w, screen_h), pygame.SRCALPHA)
+        veil.fill((0, 0, 0, 150))
+        under.blit(veil, (0, 0))
+
+        window = pygame.Rect(0, 0, int(screen_w * .75), int(screen_h * .75))
+        window.center = (int(screen_w / 2), int(screen_h / 2))
+        border = max(4, int(screen_h / 120))
+        margin = int(window.width / 24)
+        radius = self.get_radius(int(window.height / 10))
+        title_rect = pygame.Rect(window.x, window.y, window.width, int(window.height * .18))
+        button_h = int(screen_h / 11)
+        button_w = int(window.width / 3)
+        buttons_y = window.bottom - border - int(button_h * .5) - button_h
+        buttons = {'yes': pygame.Rect(window.centerx - margin - button_w, buttons_y, button_w, button_h),
+                   'no': pygame.Rect(window.centerx + margin, buttons_y, button_w, button_h)}
+        text_zone = pygame.Rect(window.x + margin, title_rect.bottom + int(margin / 2),
+                                window.width - 2 * margin, buttons_y - title_rect.bottom - margin)
+
+        # The question in big letters, the explanation smaller : as big as they hold
+        size = int(screen_h / 14)
+        while True:
+            big, small = self.get_font(size), self.get_font(max(8, int(size * .7)))
+            lines = [(line, big) for line in self.wrapped_lines(question, big, text_zone.width)]
+            if explanation:
+                lines += [('', small)] + [(line, small) for line in self.wrapped_lines(explanation, small, text_zone.width)]
+            height = sum(font.get_linesize() for _, font in lines)
+            if height <= text_zone.height or size <= 12:
+                break
+            size = int(size * .9)
+
+        choice = 'no' if default_no else 'yes'
+        while True:
+            self.screen.blit(under, (0, 0))
+            self.new_blit_rect2(window, colors['menu-header'], corners='All', border_radius=radius, alpha=255)
+            self.new_blit_rect2(title_rect, colors['menu-buttons'], corners='Top', border_radius=radius, alpha=255)
+            if colors.get('menu-border') is not None:
+                self.blit_border(window, colors['menu-border'], border, corners='All', border_radius=radius, alpha=255)
+            self.blit_text2(title or 'RaspyDarts', title_rect.inflate(-2 * margin, -border), colors['menu-text-black'])
+            pos_y = text_zone.y + int((text_zone.height - height) / 2)
+            for line, font in lines:
+                if line:
+                    picture = font.render(line, True, colors['menu-text'])
+                    self.screen.blit(picture, picture.get_rect(midtop=(text_zone.centerx, pos_y)))
+                pos_y += font.get_linesize()
+            for name, button in buttons.items():
+                chosen = choice == name
+                self.new_blit_rect2(button, colors['menu-selected'] if chosen else colors['menu-buttons'],
+                                    border_color=colors['menu-border'], border_size=max(2, int(border / 2)),
+                                    corners='All', border_radius=self.get_radius(int(button_h / 2)), alpha=255)
+                self.blit_text2(translate(name), button,
+                                colors['menu-text-white'] if chosen else colors['menu-text-black'])
+            self.update_screen()
+
+            key = self.rpi.listen_inputs(['arrows', 'fx'], ['PLAYERBUTTON', 'BACKUPBUTTON', 'GAMEBUTTON', 'EXTRABUTTON',
+                                                         'escape', 'enter', 'space', 'single-click'])
+            clicked = self.is_clicked(buttons, key)
+            if clicked:
+                choice, key = clicked, 'enter'
+            if key == 'F1':
+                choice, key = 'yes', 'enter'
+            elif key == 'F2':
+                choice, key = 'no', 'enter'
+            if key in LEFT_KEYS + RIGHT_KEYS + UP_KEYS + DOWN_KEYS:
+                choice = 'no' if choice == 'yes' else 'yes'
+            elif key in ENTER_KEYS or key in ('space', 'PLAYERBUTTON', 'GAMEBUTTON'):
+                break
+            elif key in ESCAPE_KEYS or key == 'BACKUPBUTTON':
+                choice = 'no'
+                break
+        self.screen.blit(original, (0, 0))
+        self.update_screen()
+        return choice == 'yes'
 
     def favorite_game_options(self, game, preset=None):
         '''
@@ -12819,14 +13031,21 @@ class Screen(pygame.Surface):
         elif name == 'ips':
             self.display_ips(rect=rect)
 
+    def info_color(self, name):
+        '''
+        Colour of an information of the screen Paramètres (info-version, info-model, info-ips) :
+        its own in the theme, else (Auto) the one of the texts of the buttons
+        '''
+        return self.colorset.get(name) or self.colorset['menu-text-black']
+
     def display_version(self, rect=None):
         if rect is not None:
             self.blit_text(self.config.pyDartsFullVersion, rect.x, rect.y, rect.width, rect.height,
-                           self.colorset['menu-text-black'], align='Left', margin=False)
+                           self.info_color('info-version'), align='Left', margin=False)
             return
         self.blit_text(self.config.pyDartsFullVersion, self.margin, \
             self.res['y'] * 1.05 / 30, self.res['x'] * 1.9 / 16, \
-            self.res['y'] * 0.9 / 30, self.colorset['menu-text-black'], align='Left', margin=False)
+            self.res['y'] * 0.9 / 30, self.info_color('info-version'), align='Left', margin=False)
 
     def display_rpi_version(self, rect=None):
         '''
@@ -12834,11 +13053,11 @@ class Screen(pygame.Surface):
         '''
         if rect is not None:
             self.blit_text(self.config.rpi_version, rect.x, rect.y, rect.width, rect.height,
-                           self.colorset['menu-text-black'], align='Left', margin=False)
+                           self.info_color('info-model'), align='Left', margin=False)
             return
         self.blit_text(self.config.rpi_version, self.res['x'] * 3 / 4, \
                 self.res['y'] * 1.05 / 30, self.res['x'] / 4 - self.margin, \
-                self.res['y'] * 0.9 / 30, self.colorset['menu-text-black'], align='Right', margin=False)
+                self.res['y'] * 0.9 / 30, self.info_color('info-model'), align='Right', margin=False)
 
     def display_ips(self, big=False, rect=None):
         '''
@@ -12847,7 +13066,7 @@ class Screen(pygame.Surface):
         index = 0
         if rect is not None:
             self.blit_text(' / '.join(ip[1] for ip in self.ips), rect.x, rect.y, rect.width, rect.height,
-                           self.colorset['menu-text-black'], align='Left', margin=False)
+                           self.info_color('info-ips'), align='Left', margin=False)
             return
         if big:
             # Above the logo « Raspy2DMD » of the background (bottom right, from 13/16 of the
@@ -12860,10 +13079,10 @@ class Screen(pygame.Surface):
         else:
             ips = [ip[1] for ip in self.ips]
             self.blit_text(' / '.join(ips), self.res['x'] * 3 / 4, self.res['y'] * 2.05 / 30, \
-                    self.res['x'] / 4 - self.margin, self.res['y'] * 0.9 / 30, self.colorset['menu-text-black'], \
+                    self.res['x'] / 4 - self.margin, self.res['y'] * 0.9 / 30, self.info_color('info-ips'), \
                     align='Right', margin=False)
             self.blit_text(' / '.join(ips), 0, self.res['y'] * 2.05 / 30, \
-                    self.res['x'] / 4 - self.margin, self.res['y'] * 0.9 / 30, self.colorset['menu-text-black'], \
+                    self.res['x'] / 4 - self.margin, self.res['y'] * 0.9 / 30, self.info_color('info-ips'), \
                     align='Left', margin=False)
 
     def display_volume(self, backup):

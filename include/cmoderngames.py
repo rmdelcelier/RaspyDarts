@@ -289,8 +289,8 @@ class GameBoard(cmodern.ModernBoard):
         Scram Cricket), else across the screen in the middle of its height
         '''
         if self.spot is not None and self.spot.get('press'):
-            return self.box_rect(self.spot['press'])
-        return self.rect(160, 415, 1600, 250)
+            return self.clear_of_darts(self.box_rect(self.spot['press']))
+        return self.clear_of_darts(self.rect(160, 415, 1600, 250))
 
     def memory_radius(self):
         return self.size(self.spot['radius']) if self.spot is not None else self.size(110)

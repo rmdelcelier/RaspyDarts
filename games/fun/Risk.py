@@ -231,44 +231,142 @@ class Game(cgame.Game):
             points.append((x, y))
         return points
 
-    def draw_hexagon(self, surface, center, radius, color, border_color=None):
-        points = self.get_hexagon_points(center, radius)
-        pygame.draw.polygon(surface, color, points)
-        if border_color:
-            pygame.draw.polygon(surface, border_color, points, 4)
 
-    def draw_bull_block(self, surface, center, radius, color):
-        """
-        Dessine le bloc unifié du Bull en compensant le décalage visuel 
-        pour qu'il s'emboîte parfaitement au centre de la grille.
-        """
+    def _adjust_color(self, color, factor):
+        """Éclaircit (factor > 1) ou assombrit (factor < 1) une couleur RGB."""
+        r, g, b = color[:3]
+        return (
+            max(0, min(255, int(r * factor))),
+            max(0, min(255, int(g * factor))),
+            max(0, min(255, int(b * factor))),
+        )
+
+    def _build_relief_hex_surface(self, radius, fill_color, border_color):
+        """Génère une surface RGBA avec ombre portée, biseau 3D et léger dôme."""
+        pad = int(math.ceil(22 * self.scale))
+        size = int(math.ceil(radius * 2 + pad * 2))
+        surf = pygame.Surface((size, size), pygame.SRCALPHA)
+        local_center = (size / 2, size / 2)
+
+        # 1. Ombre portée douce en bas à droite
+        shadow_offset = 6 * self.scale
+        shadow_pts = self.get_hexagon_points(
+            (local_center[0] + shadow_offset * 0.7, local_center[1] + shadow_offset),
+            radius
+        )
+        pygame.draw.polygon(surf, (0, 0, 0, 85), shadow_pts)
+
+        # 2. Base extérieure de l'hexagone
+        outer_pts = self.get_hexagon_points(local_center, radius)
+        dark_base = self._adjust_color(fill_color, 0.72)
+        light_base = self._adjust_color(fill_color, 1.22)
+        pygame.draw.polygon(surf, dark_base, outer_pts)
+
+        # 3. Facettes de biseau (lumière en haut à gauche, ombre en bas à droite)
+        inner_radius = radius * 0.85
+        inner_pts = self.get_hexagon_points(local_center, inner_radius)
+        for i in range(6):
+            nxt = (i + 1) % 6
+            quad = [outer_pts[i], outer_pts[nxt], inner_pts[nxt], inner_pts[i]]
+            # Les arêtes en haut/gauche (angles 150°, 210°, 270°, 330° -> indices 2, 3, 4, 5) prennent la lumière
+            if i in (2, 3, 4, 5):
+                facet_col = (*light_base, 210)
+            else:
+                facet_col = (*dark_base, 235)
+            pygame.draw.polygon(surf, facet_col, quad)
+
+        # 4. Plateau central légèrement bombé + reflets subtils
+        dome_pts = self.get_hexagon_points(
+            (local_center[0] - 1.5 * self.scale, local_center[1] - 1.5 * self.scale),
+            inner_radius
+        )
+        pygame.draw.polygon(surf, fill_color, dome_pts)
+
+        # Petit liseré lumineux en haut à gauche sur le plateau
+        pygame.draw.lines(
+            surf,
+            (*self._adjust_color(fill_color, 1.35), 150),
+            False,
+            [dome_pts[2], dome_pts[3], dome_pts[4], dome_pts[5]],
+            max(1, int(2 * self.scale))
+        )
+
+        # 5. Contour extérieur net
+        if border_color:
+            pygame.draw.polygon(surf, (*border_color, 255), outer_pts, max(2, int(3 * self.scale)))
+
+        return surf, local_center
+
+    def draw_hexagon(self, surface, center, radius, color, border_color=None):
+        if not hasattr(self, '_hex_relief_cache'):
+            self._hex_relief_cache = {}
+
+        key = (round(radius, 1), tuple(color[:3]), tuple(border_color[:3]) if border_color else None)
+        if key not in self._hex_relief_cache:
+            self._hex_relief_cache[key] = self._build_relief_hex_surface(radius, color, border_color)
+
+        surf, local_center = self._hex_relief_cache[key]
+        blit_x = center[0] - local_center[0]
+        blit_y = center[1] - local_center[1]
+        surface.blit(surf, (blit_x, blit_y))
+
+    def _get_bull_sub_centers(self, center, radius):
+        """Calcule les centres des 3 sous-hexagones formant le bloc Bull et le centre corrigé."""
         h_spacing = radius * math.sqrt(3)
         v_spacing = radius * 1.5
 
-        # Décalage de compensation pour centrer le bloc unifié sur le point de grille
-        bull_center_y = center[1] - (v_spacing * 0.33)  
-        shift_x = 0  
+        bull_center_y = center[1] - (v_spacing * 0.33)
+        shift_x = 0
 
         offsets = [
-            (shift_x, -v_spacing * 0.65),             # Haut
-            (shift_x - h_spacing / 2, v_spacing / 3), # Bas-gauche
-            (shift_x + h_spacing / 2, v_spacing / 3)  # Bas-droite
+            (shift_x, -v_spacing * 0.65),               # Haut
+            (shift_x - h_spacing / 2, v_spacing / 3),   # Bas-gauche
+            (shift_x + h_spacing / 2, v_spacing / 3)    # Bas-droite
         ]
+        sub_centers = [(center[0] + dx_off, bull_center_y + dy_off) for dx_off, dy_off in offsets]
+        corrected_center = (center[0] + shift_x, bull_center_y + (v_spacing * 0.1))
+        return sub_centers, corrected_center
+
+    def draw_bull_block(self, surface, center, radius, color):
+        """
+        Dessine le bloc unifié du Bull en un seul ensemble sans aucune ligne interne.
+        """
+        sub_centers, corrected_center = self._get_bull_sub_centers(center, radius)
+
+        # 1. Ombre portée unifiée sous le bloc complet
+        shadow_surf = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
+        for sc in sub_centers:
+            s_pts = self.get_hexagon_points((sc[0] + 4 * self.scale, sc[1] + 6 * self.scale), radius)
+            pygame.draw.polygon(shadow_surf, (0, 0, 0, 75), s_pts)
+        surface.blit(shadow_surf, (0, 0))
+
+        # 2. Passe A : uniquement les 3 hexagones extérieurs (bord de relief)
+        dark_col = self._adjust_color(color, 0.85)
+        for sc in sub_centers:
+            pygame.draw.polygon(surface, dark_col, self.get_hexagon_points(sc, radius))
+
+        # 3. Passe B : uniquement les 3 hexagones intérieurs en couleur pleine
+        # (un rayon légèrement plus grand recouvre complètement les arêtes internes)
+        inner_r = radius * 0.96
+        for sc in sub_centers:
+            pygame.draw.polygon(surface, color, self.get_hexagon_points(sc, inner_r))
+
+        # 4. Léger reflet lumineux en haut sur le bloc unifié
+        light_col = self._adjust_color(color, 1.15)
+        top_pts = self.get_hexagon_points(sub_centers[0], inner_r)
+        pygame.draw.lines(
+            surface,
+            light_col,
+            False,
+            [top_pts[3], top_pts[4], top_pts[5]],
+            max(1, int(2 * self.scale))
+        )
+
+        return corrected_center
         
-        for dx_off, dy_off in offsets:
-            sub_c = (center[0] + dx_off, bull_center_y + dy_off)
-            points = self.get_hexagon_points(sub_c, radius)
-            pygame.draw.polygon(surface, color, points)
-
-        # Renvoie le centre corrigé pour bien placer le texte 'B' et les boucliers au milieu
-        return (center[0] + shift_x, bull_center_y + (v_spacing * 0.1))
-
-
-
-
     def draw_shields(self, surface, center, count, base_y):
         """
-        Dessine et centre horizontalement les losanges (boucliers) de force
+        Dessine et centre horizontalement les losanges (boucliers) avec un léger relief.
         """
         if count <= 0:
             return
@@ -280,14 +378,39 @@ class Game(cgame.Game):
         for i in range(count):
             bx = start_x + (i * stepx)
             by = base_y
-            shield_points = [
-                (bx + size / 2, by),             # Sommet haut
-                (bx + size, by + size / 2),      # Sommet droit
-                (bx + size / 2, by + size),      # Sommet bas
-                (bx, by + size / 2)              # Sommet gauche
+
+            # Ombre du losange
+            shadow_pts = [
+                (bx + size / 2 + 2 * self.scale, by + 3 * self.scale),
+                (bx + size + 2 * self.scale, by + size / 2 + 3 * self.scale),
+                (bx + size / 2 + 2 * self.scale, by + size + 3 * self.scale),
+                (bx + 2 * self.scale, by + size / 2 + 3 * self.scale),
             ]
-            pygame.draw.polygon(surface, (230, 230, 230), shield_points)
-            pygame.draw.polygon(surface, self.rgb_colors['border'], shield_points, 2)
+            pygame.draw.polygon(surface, (0, 0, 0, 90), shadow_pts)
+
+            # Corps du bouclier
+            shield_points = [
+                (bx + size / 2, by),
+                (bx + size, by + size / 2),
+                (bx + size / 2, by + size),
+                (bx, by + size / 2)
+            ]
+            pygame.draw.polygon(surface, (242, 244, 248), shield_points)
+            # Moitié inférieure légèrement ombrée
+            bottom_half = [
+                (bx + size, by + size / 2),
+                (bx + size / 2, by + size),
+                (bx, by + size / 2),
+                (bx + size / 2, by + size / 2),
+            ]
+            pygame.draw.polygon(surface, (195, 200, 208), bottom_half)
+            pygame.draw.polygon(surface, self.rgb_colors['border'], shield_points, max(1, int(2 * self.scale)))
+
+
+   
+
+
+    
 
     def blink_box(self, case):
         """

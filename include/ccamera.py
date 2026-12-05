@@ -70,6 +70,65 @@ GSTREAMER = [None]
 CMA_NEEDED_KB = 120000
 
 
+def find_cameras(logs):
+    '''
+    USB cameras and their sizes available in Motion-JPEG (the only format recorded),
+    from v4l2-ctl : pygame.camera.list_cameras() does not tell enough
+    Return None if not find
+    '''
+    try:
+        cam_with_resolution = {}
+        devices = subprocess.run(['v4l2-ctl', '--list-devices'], capture_output=True, text=True).stdout
+        usb = False
+        cam_ids = []
+        for line in devices.splitlines():
+            if not line.startswith(('\t', ' ')):
+                usb = '(usb-' in line
+            elif usb and '/dev/video' in line:
+                # The first node of a USB camera is the one which delivers pictures
+                cam_ids.append(line.strip())
+                usb = False
+
+        for device in cam_ids:
+            formats = subprocess.run(['v4l2-ctl', '-d', device, '--list-formats-ext'], capture_output=True, text=True).stdout
+            resolutions = []
+            mjpeg = False
+            for line in formats.splitlines():
+                if "]: '" in line:
+                    mjpeg = "'MJPG'" in line
+                elif mjpeg and 'Size: Discrete' in line:
+                    parts = line.strip().replace("Size: Discrete ", "").split('x')
+                    if len(parts) == 2:
+                        w, h = int(parts[0]), int(parts[1])
+                        if (w, h) not in resolutions:
+                            resolutions.append((w, h))
+            if resolutions:
+                resolutions = sorted(resolutions, key=itemgetter(0, 1), reverse=True)
+                cam_with_resolution[device.replace('/dev/video', '')] = [(f"{w}x{h}", f"{w}x{h}") for w, h in resolutions]
+
+        return cam_with_resolution
+
+    except Exception as ex:
+        logs.error(f"Error in ccamera find_camera() : {ex}")
+
+
+def snapshot(camera_id, size, target, logs=None):
+    '''
+    One picture of a webcam now (the wizard shows it before the camera is used) : True if written in
+    target. Not while the webcam is recording (it is busy then)
+    '''
+    width, height = str(size).split('x')
+    try:
+        subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-f', 'v4l2', '-input_format', 'mjpeg',
+                        '-video_size', f'{width}x{height}', '-i', f'/dev/video{camera_id}', '-frames:v', '1', target],
+                       capture_output=True, timeout=10, check=False)
+        return os.path.isfile(target) and os.path.getsize(target) > 0
+    except Exception as error:    # pylint: disable=broad-except
+        if logs is not None:
+            logs.error(f"Camera : no picture of /dev/video{camera_id} ({error})")
+        return False
+
+
 def cma_total_kb():
     '''
     The reserve CMA of the system (kB), 0 if unknown
@@ -759,44 +818,9 @@ class Camera:
 
     def find_camera(self):
         '''
-        USB cameras and their sizes available in Motion-JPEG (the only format recorded),
-        from v4l2-ctl : pygame.camera.list_cameras() does not tell enough
-        Return None if not find
+        USB cameras and their sizes available in Motion-JPEG (see find_cameras)
         '''
-        try:
-            cam_with_resolution = {}
-            devices = subprocess.run(['v4l2-ctl', '--list-devices'], capture_output=True, text=True).stdout
-            usb = False
-            cam_ids = []
-            for line in devices.splitlines():
-                if not line.startswith(('\t', ' ')):
-                    usb = '(usb-' in line
-                elif usb and '/dev/video' in line:
-                    # The first node of a USB camera is the one which delivers pictures
-                    cam_ids.append(line.strip())
-                    usb = False
-
-            for device in cam_ids:
-                formats = subprocess.run(['v4l2-ctl', '-d', device, '--list-formats-ext'], capture_output=True, text=True).stdout
-                resolutions = []
-                mjpeg = False
-                for line in formats.splitlines():
-                    if "]: '" in line:
-                        mjpeg = "'MJPG'" in line
-                    elif mjpeg and 'Size: Discrete' in line:
-                        parts = line.strip().replace("Size: Discrete ", "").split('x')
-                        if len(parts) == 2:
-                            w, h = int(parts[0]), int(parts[1])
-                            if (w, h) not in resolutions:
-                                resolutions.append((w, h))
-                if resolutions:
-                    resolutions = sorted(resolutions, key=itemgetter(0, 1), reverse=True)
-                    cam_with_resolution[device.replace('/dev/video', '')] = [(f"{w}x{h}", f"{w}x{h}") for w, h in resolutions]
-
-            return cam_with_resolution
-
-        except Exception as ex:
-            self.logs.error(f"Error in ccamera find_camera() : {ex}")
+        return find_cameras(self.logs)
 
     def resolutions_only_width(self, resolution):
         return int(resolution.split('x')[0])

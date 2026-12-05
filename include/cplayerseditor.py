@@ -11,11 +11,15 @@ Saved in the menus of the theme (themes/<theme>/menu/menus.yaml, the file before
         places: {tiles: {x: 0.15, y: 0.18, width: 0.75, height: 0.66}, ...}   (parts of the screen)
         images: {remove: images/players/croix.png, ...}                    (as the menus write them)
         hidden: [sets, mode, shake]                                          (taken off the screen)
+        buttons: {final: {shape: round, selected: {background: {color: ...}}}, ...}
+                                     (Retour, Mélanger, Continuer : their name and look, as the
+                                     buttons of the menus : shape, shadow, icon, images, colours)
         background: {image: ..., fit: cover}                                 (its own background)
 Only what differs from the game is written ; the colours and the shapes of the tiles : Personnaliser le
 thème > Tuiles des joueurs.
 """
 
+import copy
 import os
 import shutil
 import time
@@ -35,6 +39,8 @@ NAMES = {'sets': 'sets', 'mode': 'mode', 'tiles': 'players-editor-tiles', 'back'
          'final': 'continue'}
 IMAGE_NAMES = {'remove': 'players-editor-image-remove', 'add_player': 'players-editor-image-add-player',
                'add_robot': 'players-editor-image-add-robot'}
+# The buttons at the bottom : a name and a look of their own (as the buttons of the menus)
+FOOTER = ('back', 'shake', 'final')
 
 
 class PlayersEditor(cmenueditor.Editor):
@@ -70,7 +76,8 @@ class PlayersEditor(cmenueditor.Editor):
         self.defaults = self.view.default_places()
         places = self.view.places()
         self.hidden = self.view.hidden()
-        self.items = [{'button': {'id': place, 'text': NAMES[place]}, 'rect': pygame.Rect(places[place])} for place in PLACES
+        looks = part.get('buttons') if isinstance(part.get('buttons'), dict) else {}
+        self.items = [{'button': self.footer_button(place, looks), 'rect': pygame.Rect(places[place])} for place in PLACES
                       if place not in self.hidden]
         self.version_shown = False
         self.title_value = None
@@ -86,8 +93,34 @@ class PlayersEditor(cmenueditor.Editor):
     def places(self):
         return {item['button']['id']: item['rect'] for item in self.items}
 
+    @staticmethod
+    def footer_button(place, looks=None):
+        '''
+        An element as a button of the editor : Retour, Mélanger, Continuer with their name and look
+        saved
+        '''
+        button = {'id': place, 'text': NAMES[place]}
+        look = (looks or {}).get(place)
+        if place in FOOTER and isinstance(look, dict):
+            button.update(copy.deepcopy(look))
+            button['id'] = place
+        return button
+
+    def buttons(self):
+        '''
+        The buttons at the bottom as they are being edited {place : button}
+        '''
+        return {item['button']['id']: item['button'] for item in self.items if item['button']['id'] in FOOTER}
+
     def button_name(self, button):
+        if button.get('id') in FOOTER:
+            return self.screen.lang.translate(self.screen.button_text(button))
         return self.translate(NAMES.get(button.get('id'), ''))
+
+    @staticmethod
+    def editable(item):
+        # Only the buttons at the bottom get the look of another (not the tiles, Manches, Mode)
+        return item['button'].get('id') in FOOTER
 
     def help_text(self):
         key = {'move': 'editor-help-move', 'resize': 'editor-help-resize'}.get(self.mode, 'editor-help-select')
@@ -105,7 +138,7 @@ class PlayersEditor(cmenueditor.Editor):
         places = dict(self.defaults)
         places.update(self.places())
         self.view.draw_screen(self.players, {}, items, None, 1, False, 'game', False, places=places, images=self.images,
-                              hidden=self.hidden, background=self.backdrop)
+                              hidden=self.hidden, background=self.backdrop, buttons=self.buttons())
         if 1 <= self.selected <= len(self.items):
             rect = self.items[self.selected - 1]['rect']
             color = screen.colorset['menu-ok'] if self.mode == 'select' else cmenueditor.MOVING
@@ -147,7 +180,7 @@ class PlayersEditor(cmenueditor.Editor):
                 continue
             if choice == 'reset':
                 self.hidden = set()
-                self.items = [{'button': {'id': place, 'text': NAMES[place]}, 'rect': pygame.Rect(self.defaults[place])}
+                self.items = [{'button': self.footer_button(place), 'rect': pygame.Rect(self.defaults[place])}
                               for place in PLACES]
                 self.selected = PLACES.index('tiles') + 1
                 self.images = {}
@@ -178,13 +211,49 @@ class PlayersEditor(cmenueditor.Editor):
             if place == 'tiles':
                 items += [{'id': f'image:{image}', 'action': f'image:{image}', 'text': IMAGE_NAMES[image],
                            'value': self.image_text(image)} for image in IMAGES]
+            button = item['button']
+            footer = place in FOOTER
+            if footer:
+                # Retour, Mélanger, Continuer : their name and look, as the buttons of the menus
+                items += [{'id': 'name', 'action': 'name', 'text': 'editor-name', 'value': self.button_name(button)},
+                          {'id': 'shape', 'action': 'shape', 'text': 'editor-shape', 'value': self.shape_text(button)},
+                          {'id': 'shadow', 'action': 'shadow', 'text': 'editor-shadow', 'value': self.shadow_text(button)},
+                          {'id': 'icon', 'action': 'icon', 'text': 'editor-icon', 'value': self.icon_text(button)}]
+                items += [{'id': state, 'action': state, 'text': f'editor-image-{state}',
+                           'value': self.state_image_text(button, state)} for state in cmenueditor.STATES if state != 'disabled']
+                items += [{'id': f'color-{state}', 'action': f'color-{state}', 'text': f'editor-color-{state}',
+                           'value': self.color_text(button, state)} for state in cmenueditor.COLOR_STATES]
             for number, entry in enumerate(items, 1):
                 entry['shortcut'] = f'F{number}'
             back = {'id': 'back', 'action': 'back', 'text': 'back', 'footer': 'left', 'shortcut': 'escape'}
             choice = self.screen.run_menu('editor_button', items + [back], items + [back],
-                                          title=self.button_name(item['button']), initial=choice).get('id')
+                                          title=self.button_name(item['button']), initial=choice,
+                                          columns=2 if footer else None).get('id')
             if str(choice).startswith('image:'):
                 self.choose_players_image(str(choice)[len('image:'):])
+                continue
+            look = self.look_of(choice) if footer else None
+            if look is not None:
+                before = copy.deepcopy(button)
+                if choice == 'shape':
+                    self.shape(item)
+                elif choice == 'shadow':
+                    self.shadow(item)
+                elif choice == 'icon':
+                    self.choose_icon(button)
+                elif choice in cmenueditor.STATES:
+                    self.choose_state_image(button, choice)
+                else:
+                    self.choose_color(button, str(choice)[len('color-'):])
+                if button != before:
+                    self.changed = True
+                    self.offer_to_all(item, look)
+                continue
+            if footer and choice == 'name':
+                before = copy.deepcopy(button)
+                self.rename(button)
+                if button != before:
+                    self.changed = True
                 continue
             if choice in ('move', 'resize'):
                 self.mode = choice
@@ -261,7 +330,15 @@ class PlayersEditor(cmenueditor.Editor):
                     content = yaml.safe_load(file) or {}
             menus = content.setdefault('menus', {})
             menu = menus.get(self.name) if isinstance(menus.get(self.name), dict) else {}
-            for key, value in (('places', places), ('images', self.images), ('hidden', sorted(self.hidden))):
+            # Retour, Mélanger, Continuer : what they have of their own (a name other than theirs, a look)
+            looks = {}
+            for place, button in self.buttons().items():
+                look = {key: copy.deepcopy(value) for key, value in button.items()
+                        if key != 'id' and not (key == 'text' and value == NAMES[place])}
+                if look:
+                    looks[place] = look
+            for key, value in (('places', places), ('images', self.images), ('hidden', sorted(self.hidden)),
+                               ('buttons', looks)):
                 if value:
                     menu[key] = value
                 else:

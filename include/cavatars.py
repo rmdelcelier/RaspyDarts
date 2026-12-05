@@ -114,7 +114,8 @@ def current_theme_dir():
         path_ = os.path.join(cpaths.user_dir(), cpaths.OLD_CONFIG_NAME)
     config.read(path_, encoding='utf-8')
     theme = config['SectionGlobals'].get('colorset', '') if config.has_section('SectionGlobals') else ''
-    theme = str(theme).strip()
+    from include.cconfig import theme_folder_name    # pylint: disable=import-outside-toplevel
+    theme = theme_folder_name(cpaths.user_dir(), str(theme).strip())
     return os.path.join(cpaths.user_dir(), 'themes', theme) if theme else None
 
 

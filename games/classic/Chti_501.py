@@ -601,6 +601,8 @@ class Game(cgame.Game):
 
         handler = self.init_handler()
         handler['return_code'] = 0
+        # Time for a memory (photo or video of the webcam) ?
+        handler['take_shot'] = self.time_to_take_shot_or_video(hit)
 
         # CHTI501 : video speciale Bull, uniquement pour ce jeu.
         # RaspyDarts ajoute automatiquement l'extension video.

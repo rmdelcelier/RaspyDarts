@@ -626,7 +626,7 @@ msgid "PIN_CPTPLAYER"
 msgstr "Computer"
 
 msgid "PIN_MISSDART"
-msgstr "Piezo"
+msgstr "Piezo / Erschütterungssensor"
 
 msgid "LIGHT_NEXTPLAYER"
 msgstr "LED Taste Nächster Spieler"
@@ -9097,3 +9097,57 @@ msgstr "Miss"
 
 msgid "Meilleur du jour"
 msgstr "Bester des Tages"
+
+msgid "modern-volley-total"
+msgstr "Aufnahme: {n}"
+
+msgid "release-zero-button"
+msgstr "Drücke den Knopf"
+
+msgid "update-popup-title"
+msgstr "RaspyDarts-Update"
+
+msgid "update-restarting"
+msgstr "Neustart zur Installation des Updates"
+
+msgid "release-zero-short"
+msgstr "Drücken"
+
+msgid "player-crop-title"
+msgstr "Foto zuschneiden"
+
+msgid "player-crop-hint"
+msgstr "Foto verschieben, mit Zoom + / Zoom − vergrößern, dann Bestätigen"
+
+msgid "player-crop-zoom-in"
+msgstr "Zoom +"
+
+msgid "player-crop-zoom-out"
+msgstr "Zoom −"
+
+msgid "wizard-webcam-title"
+msgstr "Webcam (Erinnerungsfotos)"
+
+msgid "wizard-webcam-looking"
+msgstr "Webcam wird gesucht…"
+
+msgid "wizard-webcam-none"
+msgstr "Keine Webcam gefunden. Anschließen und erneut suchen, oder ohne weitermachen."
+
+msgid "wizard-webcam-retry"
+msgstr "Erneut suchen"
+
+msgid "wizard-webcam-without"
+msgstr "Keine Webcam"
+
+msgid "wizard-webcam-found"
+msgstr "Webcam gefunden ({size}). So sieht sie aus: Ist das Bild richtig herum?"
+
+msgid "wizard-webcam-photos"
+msgstr "Richtig herum: Erinnerungsfotos"
+
+msgid "wizard-webcam-turned"
+msgstr "Verkehrt herum: drehen"
+
+msgid "wizard-webcam-no-memories"
+msgstr "Keine Erinnerungsfotos"

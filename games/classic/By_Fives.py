@@ -325,6 +325,13 @@ class Game(cgame.Game):
                 if isinstance(entry[key], float) and entry[key].is_integer():
                     entry[key] = int(entry[key])
         self.modern_race_to(data, [player.score for player in players], self.winscore)
+        # The volley being played : its points written over what to aim at (the total to make divisible
+        # by 5 was counted in the head)
+        darts = [dart for dart in data['players'][actual_player].get('darts') or [] if dart and dart != 'MISS']
+        if not end_of_game and darts and len(darts) < self.nb_darts:
+            title = self.display.lang.translate('modern-volley-total').replace('{n}', str(self.modern_volley(darts)))
+            data['boards'] = [{'title': title, 'items': (data.get('aim') or [])[:3], 'color': (255, 200, 0)}]
+            data['aim'] = []
 
     def modern_round_total(self, player, number):
         '''
@@ -333,6 +340,8 @@ class Game(cgame.Game):
         try:
             if player.rounds[number - 1][2] is not None:
                 return bool(player.checks[number - 1][2])
+            # (being played : the value of its darts, the game counts it at its end only : 0 was shown)
+            return self.modern_volley([dart for dart in player.rounds[number - 1][:3] if dart])
         except (AttributeError, IndexError, TypeError):
             pass
         return super().modern_round_total(player, number)

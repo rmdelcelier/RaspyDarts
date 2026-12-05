@@ -2861,6 +2861,8 @@ class Game(cgame.Game):
         if player_launch in player.fi_launches:
             return handler
         player.fi_launches.append(player_launch)
+        # Time for a memory (photo or video of the webcam) ?
+        handler['take_shot'] = self.time_to_take_shot_or_video(hit)
 
         value, good, end_turn = self.score_dart(hit, player, actual_round, player_launch)
 

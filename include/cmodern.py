@@ -376,7 +376,9 @@ class ModernBoard:
         else:
             self.change = None
         if previous is not None and previous['players'][previous['current']]['name'] == current['name'] \
-                and self.score_shown is not None and str(self.score_shown) != str(current['big']):
+                and self.score_shown is not None and str(self.score_shown) != str(current['big']) and not data.get('end'):
+            # (not at the end of the game : its menu is shown at once, no animation would end the roll, the
+            # score stayed the one before the winning dart : 304 instead of 321 at 321 Zlip)
             self.score_anim = {'start': now, 'from': self.score_shown, 'to': current['big']}
             # The burst of the dart : bigger and gold for a volley of 100 or more
             try:
@@ -407,7 +409,8 @@ class ModernBoard:
         for player in data['players']:
             target = self.race_target(player['race'])
             shown = self.race.get(player['name'])
-            if shown is None:
+            if shown is None or data.get('end'):
+                # (at the end of the game, at its place at once : no animation goes on under its menu)
                 self.race[player['name']] = {'from': target, 'to': target, 'start': now}
             elif shown['to'] != target:
                 self.race[player['name']] = {'from': self.race_now(shown, now), 'to': target, 'start': now}
@@ -1151,7 +1154,10 @@ class ModernBoard:
         hits = data.get('hits') or {}
         current = data['players'][data['current']]
         cx, cy, rad = self.size(240), int(self.size(160) * tall), self.size(82)
-        most = max([count for count in hits.values()] + [1])
+        # (the bull is one zone : simple and double bull together, also in the maximum, a shade over 255
+        # was an invalid colour, the game went on in the classic display)
+        bull = hits.get('SB', 0) + hits.get('DB', 0)
+        most = max([count for count in hits.values()] + [bull, 1])
         rings = (('S', 0.12, 0.58), ('T', 0.58, 0.66), ('S', 0.66, 0.92), ('D', 0.92, 1.0))
         for index, number in enumerate(BOARD):
             a0, a1 = math.radians(index * 18 - 99), math.radians(index * 18 - 81)
@@ -1164,7 +1170,6 @@ class ModernBoard:
                 points.append((cx + rad * r0 * math.cos(a1), cy + rad * r0 * math.sin(a1)))
                 pygame.draw.polygon(picture, shade, points)
                 pygame.draw.polygon(picture, (20, 20, 24), points, 1)
-        bull = hits.get('SB', 0) + hits.get('DB', 0)
         color = tuple(int(70 + (c - 70) * (0.25 + 0.75 * bull / most)) for c in current['color'][:3]) if bull else (70, 70, 78)
         pygame.draw.circle(picture, color, (cx, cy), int(rad * 0.12))
         for index, number in enumerate(BOARD):
@@ -1501,12 +1506,21 @@ class ModernBoard:
                 if not self.hidden(self.data, 'rank'):
                     self.rank_chip(surface, (rect.right - self.size(50), rect.y + self.size(44)), player['rank'], player['color'])
                 # (his informations of the game : the first two, small, at the bottom right)
-                for line, item in enumerate((player.get('info') or [])[:2]):
+                infos = (player.get('info') or [])[:2]
+                for line, item in enumerate(infos):
                     label, value, image = self.info_parts(item)
                     right = rect.right - self.size(18)
                     bottom = rect.bottom - self.size(14) - (1 - line) * self.size(34)
-                    # (a picture : on the right, its text left of it)
+                    # (a picture : on the right, its text left of it ; a single information with a
+                    # picture : the picture under its text, the zlip of 321 Zlip ran over « Zlips 1 »)
                     picture = self.item_picture(image, self.size(30)) if image else None
+                    if picture is not None and len(infos) == 1:
+                        surface.blit(picture, picture.get_rect(bottomright=(right, rect.bottom - self.size(10))))
+                        text = f'{label} {value}'.strip()
+                        if text:
+                            self.fit_text(surface, text, 28, (200, 200, 200), self.size(170),
+                                          bottomright=(right, rect.bottom - self.size(14) - self.size(34)))
+                        continue
                     if picture is not None:
                         surface.blit(picture, picture.get_rect(bottomright=(right, bottom)))
                         right -= picture.get_width() + self.size(8)
@@ -1997,6 +2011,27 @@ class ModernBoard:
         card = self.card_rect()
         zone = pygame.Rect(0, 0, card.width - self.size(40), self.size(250))
         zone.center = card.center
+        return self.clear_of_darts(zone)
+
+    def clear_of_darts(self, zone):
+        '''
+        The band of « Retirez les fléchettes » moved off the darts of the volley when it covered them (Bowling,
+        Baseball : the last dart was hidden under it) : just under them, else just over them
+        '''
+        darts = [rect for rect, _value in getattr(self, 'dart_spots', {}).values()]
+        if not darts or not any(zone.colliderect(rect) for rect in darts):
+            return zone
+        around = darts[0].unionall(darts[1:])
+        gap = self.size(16)
+        screen = self.screen.get_rect()
+        under = zone.copy()
+        under.top = around.bottom + gap
+        if under.bottom <= screen.bottom - gap:
+            return under
+        over = zone.copy()
+        over.bottom = around.top - gap
+        if over.top >= self.size(100):
+            return over
         return zone
 
     def hand(self, x, tip):
@@ -2053,7 +2088,9 @@ class ModernBoard:
             self.press_button(zone, current, now)
         # The text, which breathes : on one line over the whole width left (a little smaller if it
         # must), on two lines only if it would be too small
-        width = zone.width - self.size(100) - (self.size(260) if seconds else self.press_width(zone))
+        # Centred between the left border and the countdown (or the finger) : it was stuck to the left
+        area = pygame.Rect(zone.x + self.size(30), zone.y, self.press_left(zone, seconds) - zone.x - self.size(60), zone.height)
+        width = area.width
         size = 64
         while size > 48 and self.display.get_font(self.size(size)).size(str(self.press['text']))[0] > width:
             size -= 2
@@ -2067,8 +2104,17 @@ class ModernBoard:
         step = self.size(size * 1.12)
         top = zone.centery - (len(lines) - 1) * step // 2
         for row, line in enumerate(lines):
-            self.text(self.screen, line, size, color, midleft=(zone.x + self.size(40), top + row * step))
+            self.text(self.screen, line, size, color, center=(area.centerx, top + row * step))
         return zone
+
+    def press_left(self, zone, seconds):
+        ''' The left side of what is drawn at the right of the band : the ring of the countdown, the finger '''
+        if seconds:
+            return zone.right - self.size(140) - self.size(84) - self.size(7)
+        frames = self.press_frames(self.press_height(zone))
+        if frames:
+            return zone.right - self.size(30) - frames[0].get_width()
+        return zone.right - self.size(260)
 
     def countdown(self, zone, current, now, seconds):
         ''' The time left to take the darts out : a ring which empties, the seconds in it '''

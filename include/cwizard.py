@@ -49,7 +49,10 @@ OTHER, OLD_TILE = 'Au', 'old'
 BUTTON_SEGMENTS = {20: 'PIN_UP', 6: 'PIN_RIGHT', 3: 'PIN_DOWN', 11: 'PIN_LEFT',
                    4: 'PIN_VALIDATE', 2: 'PIN_NEXTPLAYER', 12: 'PIN_CANCEL',
                    16: 'PIN_BACK', 8: 'PIN_GAMEBUTTON', 13: 'PIN_VOLUME_UP',
-                   10: 'PIN_VOLUME_DOWN', 17: 'PIN_VOLUME_MUTE', 1: 'PIN_PLUS', 5: 'PIN_MINUS'}
+                   10: 'PIN_VOLUME_DOWN', 17: 'PIN_VOLUME_MUTE', 1: 'PIN_PLUS', 5: 'PIN_MINUS',
+                   # The piezo / shock sensor of the board (a dart out of the target) : learnt as a button,
+                   # by a knock on the board
+                   19: 'PIN_MISSDART'}
 # In the order of the target (the arrows go round it)
 FUNCTIONS = [BUTTON_SEGMENTS[number] for number in [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5]
              if number in BUTTON_SEGMENTS]
