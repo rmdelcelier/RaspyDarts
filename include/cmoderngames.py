@@ -639,8 +639,10 @@ class GameBoard(cmodern.ModernBoard):
         # The batter : his home, the rules, his darts, what to aim at
         bx0 = 970
         self.box(surface, (bx0, 100, 910, field_h), PANEL, color, 5, 30)
+        # (« Retirez les fléchettes » on the innings : under the darts it covered what to aim at)
         self.spot = {'panel': self.box_rect((bx0, 100, 910, field_h)), 'center': (bx0 + 120, 250 if not four else 235),
-                     'radius': 70 if not four else 60}
+                     'radius': 70 if not four else 60,
+                     'press': (160, 620 if four else 700, 1600, 250)}
         self.say(surface, lang.translate('modern-baseball-home'), 32 if four else 34, GREY, 'lm', (bx0 + 40, 136 if four else 140))
         self.say(surface, current['home'], 140 if four else 160, WHITE, 'mm', (bx0 + 115 if four else bx0 + 120, 235 if four else 250))
         rules = baseball['rules']

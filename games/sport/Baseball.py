@@ -119,6 +119,8 @@ class Game(cgame.Game):
                 players[actual_player].base_occupee = 0
 
             players[actual_player].round_points = 0
+            # His volley (the boxes of the display « Moderne », the darts counted by early_player_button)
+            players[actual_player].reset_darts()
             self.save_turn(players)
             players[actual_player].pre_play_score = players[actual_player].score # Backup current score
             players[actual_player].innings[actual_round] = 0
@@ -312,6 +314,9 @@ class Game(cgame.Game):
         # stock the segment hitted
         #players[actual_player].columns[player_launch + 1] = (hit[1:], 'int')
         players[actual_player].columns[player_launch + 1] = [hit, 'txt']
+        # The dart in his volley : never written (add_dart not called, it would count the darts and
+        # the touches twice) : the boxes of the display « Moderne » stayed empty
+        players[actual_player].darts[player_launch - 1] = hit
 
         # test multiplicateur
         multiplier, value = self.split_key(hit, multiplier=True)
