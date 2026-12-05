@@ -30,7 +30,8 @@
       const changes = menu.button_changes;
       delete menu.button_changes;
       if (changes && !('buttons' in menu)) {
-        const buttons = ((((defaults.menus || {})[name]) || {}).buttons || []).map(b => Object.assign({}, b));
+        const given = (((defaults.menus || {})[name]) || {}).buttons;
+        const buttons = (Array.isArray(given) ? given : []).filter(L.isDict).map(b => Object.assign({}, b));
         for (const button of buttons) {
           const change = changes[buttonId(button)];
           if (L.isDict(change)) Object.assign(button, change);
@@ -327,7 +328,7 @@
   // Boutons affiches : visibles, conditions remplies, favoris (texte du jeu, grise si vide)
   Renderer.prototype.items = function (name) {
     const result = [];
-    for (const button of (this.menu(name).buttons || [])) {
+    for (const button of [].concat(Array.isArray(this.menu(name).buttons) ? this.menu(name).buttons : [])) {
       if (!L.isDict(button) || button.visible === false) continue;
       if (button.requires === 'favorite_games' && !this.favoriteGames) continue;
       const action = String(button.action || '');
@@ -728,6 +729,24 @@
     }
     return places;
   };
+  // PlayersScreen.footer_button : Retour, Melanger ou Continuer a sa place, avec son nom et son aspect
+  // (menus > players > buttons > back / shake / final) dessine comme les boutons des menus
+  // (Screen.draw_menu_footer), sinon comme toujours
+  Renderer.prototype.playersButton = function (place, text, special, selected, rect) {
+    const ctx = this.ctx;
+    const given = this.playersPart().buttons;
+    const look = L.isDict(given) && L.isDict(given[place]) ? given[place] : null;
+    const style = look ? Object.keys(look).filter(k => k !== 'id' && k !== 'text') : [];
+    if (!style.length && !(look && 'text' in look)) return ctx.footerButton(selected, text, special, rect);
+    const button = Object.assign({}, look, { id: place });
+    if (!('text' in button)) button.text = text;
+    if (STYLE_KEYS.some(k => k in button) || button.icon || button.style) {
+      const units = new L.Units([ctx.width, ctx.height], this.menus.resolution);
+      return ctx.styledButton(rect, this.buttonStyle(this.playersPart(), button, true), ctx.translate(this.buttonText(button)), buttonIcon(button),
+                              selected ? 'selected' : 'normal', units, null, {});
+    }
+    return ctx.footerButton(selected, this.buttonText(button), special, rect);
+  };
   Renderer.prototype.playersHidden = function () {
     const given = this.playersPart().hidden;
     return Array.isArray(given) ? given.filter(n => PLAYERS_REMOVABLE.includes(n)) : [];
@@ -847,9 +866,9 @@
       });
       const zones = this.sideBoxes(places, hidden, selected);
       zones.tiles = places.tiles;
-      zones.back = ctx.footerButton(selected === 'back', 'back', 'escape', places.back);
-      if (!hidden.includes('shake')) zones.shake = ctx.footerButton(selected === 'shake', 'shake', 'refresh', places.shake);
-      zones.final = ctx.footerButton(selected === 'final', 'continue', 'return', places.final);
+      zones.back = this.playersButton('back', 'back', 'escape', selected === 'back', places.back);
+      if (!hidden.includes('shake')) zones.shake = this.playersButton('shake', 'shake', 'refresh', selected === 'shake', places.shake);
+      zones.final = this.playersButton('final', 'continue', 'return', selected === 'final', places.final);
       return { zones: zones, count: Object.keys(zones).length, players: true, places: places, hidden: hidden, defaults: this.playersDefaultPlaces() };
     });
   };

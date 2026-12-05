@@ -78,8 +78,13 @@ function userMenu(name, create) {
   return user.menus[name];
 }
 function menuButtons(name) {
-  // Boutons du menu (tels que le jeu les aura)
-  return ((merged().menus || {})[name] || {}).buttons || [];
+  // Boutons du menu (tels que le jeu les aura) ; ceux du Choix des joueurs sont un dictionnaire (back, shake, final)
+  const buttons = ((merged().menus || {})[name] || {}).buttons;
+  return Array.isArray(buttons) ? buttons : [];
+}
+function buttonEntries(buttons) {
+  // Chaque bouton d'un menu, liste ou dictionnaire (Choix des joueurs)
+  return Array.isArray(buttons) ? buttons : L.isDict(buttons) ? Object.values(buttons) : [];
 }
 function ownButtons(name) {
   // La liste des boutons dans le fichier (copiee des menus du jeu au premier changement)
@@ -98,7 +103,7 @@ function cleanUser() {
   }
   if (L.isDict(user.styles)) {
     for (const [name, style] of Object.entries(user.styles)) {
-      const used = Object.values(user.menus || {}).some(m => L.isDict(m) && (m.style === name || [].concat(m.buttons || []).some(b => L.isDict(b) && b.style === name)));
+      const used = Object.values(user.menus || {}).some(m => L.isDict(m) && (m.style === name || buttonEntries(m.buttons).some(b => L.isDict(b) && b.style === name)));
       if (L.isDict(style) && !Object.keys(style).length && !used) delete user.styles[name];
     }
     if (!Object.keys(user.styles).length) delete user.styles;
@@ -1366,6 +1371,7 @@ function buildPlayersPanel(panel) {
         setPlayersHidden(id, true); selection = { kind: 'screen' }; changed(true); } }));
     }
     panel.appendChild(el('div', { class: 'row', style: 'margin-top:10px' }, row));
+    if (PLAYERS_FOOTER.includes(id)) buildPelButtonFields(panel, id);
     return;
   }
   panel.appendChild(el('h2', { text: t('sel-screen', { name: screenLabel('players') }) }));
@@ -1395,8 +1401,97 @@ function buildPlayersPanel(panel) {
   panel.appendChild(el('div', { class: 'row', style: 'margin-top:10px' }, [el('button', { class: 'act danger', text: '↺ ' + t('players-reset-all'), onclick: async () => {
     if (await ask(t('players-reset-confirm'), '', [['no', t('no')], ['yes', t('yes')]], null) !== 'yes') return;
     const menu = userMenu('players', true);
-    for (const k of ['places', 'images', 'hidden']) delete menu[k];
+    for (const k of ['places', 'images', 'hidden', 'buttons']) delete menu[k];
     changed(true); } })]));
+}
+// Retour, Melanger et Continuer : un nom et un aspect a eux, comme les boutons des menus
+// (PlayersEditor : menus > players > buttons > back / shake / final, seulement ce qui differe)
+const PLAYERS_FOOTER = ['back', 'shake', 'final'];
+function pelLook(id) {
+  const looks = userMenu('players').buttons;
+  return L.isDict(looks) && L.isDict(looks[id]) ? looks[id] : {};
+}
+function editPelButton(id, change) {
+  const menu = userMenu('players', true);
+  const looks = L.isDict(menu.buttons) ? menu.buttons : {};
+  const look = L.isDict(looks[id]) ? looks[id] : {};
+  change(look);
+  if (Object.keys(look).length) looks[id] = look; else delete looks[id];
+  if (Object.keys(looks).length) menu.buttons = looks; else delete menu.buttons;
+}
+function buildPelButtonFields(panel, id) {
+  const content = fieldset(panel, t('f-text'), true);
+  field(content, 'f-text', textInput(() => (L.isDict(labelOf(pelLook(id))) ? undefined : labelOf(pelLook(id))),
+    v => editPelButton(id, b => setLabel(b, v)), pelName(id)), 'f-button-text-hint');
+  if (id === 'final') content.appendChild(el('p', { class: 'hint', text: t('pel-final-hint') }));
+  field(content, 'f-icon', imageInput(() => R.buttonIcon(pelLook(id)) || undefined,
+    v => editPelButton(id, b => { if (L.isDict(b.icon)) { if (v) b.icon.image = v; else delete b.icon.image; } else if (v) b.icon = v; else delete b.icon; })));
+  const look = fieldset(panel, t('look-title'), true);
+  // Interrupteur : ce bouton seul ou les trois boutons du bas (« Pour tous les boutons de l'ecran »)
+  const seg = el('div', { class: 'seg' });
+  for (const [value, key] of [['one', 'scope-one'], ['all', 'scope-all']]) {
+    seg.appendChild(el('button', { class: scope === value ? 'active' : '', text: t(key), onclick: () => { scope = value; store('scope', value); buildPanel(); } }));
+  }
+  look.appendChild(seg);
+  look.appendChild(el('p', { class: 'hint', text: t(scope === 'one' ? 'scope-hint-one' : 'pel-look-all-hint') }));
+  const renderer = () => makeRenderer();
+  const own = (place) => Object.assign({}, pelLook(place), { id: place });
+  const effective = () => renderer().buttonStyle(renderer().playersPart(), own(id));
+  const get = (path) => () => getPath(effective(), path);
+  const set = (path) => (value) => {
+    for (const place of (scope === 'all' ? PLAYERS_FOOTER : [id])) editPelButton(place, b => inlineSet(b, path, value));
+  };
+  const shape = el('div', { class: 'grid2' });
+  cell(shape, t('f-shape'), selectInput(SHAPES.map(s => [s, t('shape-' + s)]), get(['shape']), set(['shape']), ''));
+  adv(cell(shape, t('f-radius'), numberInput(get(['radius']), set(['radius']), 0.05, 0)));
+  adv(cell(shape, t('f-border-width'), numberInput(get(['border', 'width']), set(['border', 'width']), 1, 0, 30)));
+  adv(cell(shape, t('f-border-color'), colorInput(get(['border', 'color']), set(['border', 'color']))));
+  adv(cell(shape, t('f-border-gap'), numberInput(get(['border', 'gap']), set(['border', 'gap']), 1, 0, 30)));
+  look.appendChild(shape);
+  // Ombre : ecrite seulement si elle differe de son style (shadow: false retire celle du style)
+  look.appendChild(checkInput('f-shadow', get(['shadow']), v => {
+    for (const place of (scope === 'all' ? PLAYERS_FOOTER : [id])) {
+      const mine = own(place);
+      delete mine.shadow;
+      const styled = Boolean(renderer().buttonStyle(renderer().playersPart(), mine).shadow);
+      editPelButton(place, b => inlineSet(b, ['shadow'], Boolean(v) === styled ? undefined : Boolean(v)));
+    }
+  }));
+  buttonImageFields(look, get, set);
+  backgroundFields(look, get(['background']), set(['background']), t('f-background'), true);
+  const fsText = fieldset(look, t('f-text-look'), true);
+  const gt = el('div', { class: 'grid2' });
+  cell(gt, sizeLabel(), unitInput(get(['text', 'size']), set(['text', 'size']), 'y'));
+  cell(gt, t('f-color'), colorInput(get(['text', 'color']), set(['text', 'color'])));
+  fsText.appendChild(gt);
+  const fsIcon = adv(fieldset(look, t('f-icon-look')));
+  const gi = el('div', { class: 'grid2' });
+  cell(gi, t('f-position'), selectInput(['left', 'top', 'right', 'center'].map(p => [p, t('pos-' + p)]), get(['icon', 'position']), set(['icon', 'position']), ''));
+  cell(gi, t('f-size-part'), numberInput(get(['icon', 'size']), set(['icon', 'size']), 0.05, 0.1, 1));
+  fsIcon.appendChild(gi);
+  // Couleurs au repos et choisi (comme les lignes Couleur de l'editeur du jeu), mise a l'echelle appuye
+  for (const state of ['selected', 'pressed']) {
+    const fs = adv(fieldset(look, t('state-' + state)));
+    const gs = el('div', { class: 'grid2' });
+    if (state === 'selected') {
+      cell(gs, t('f-color'), colorInput(get([state, 'background', 'color']), set([state, 'background', 'color'])));
+      cell(gs, t('f-text-color'), colorInput(get([state, 'text', 'color']), set([state, 'text', 'color'])));
+      cell(gs, t('f-border-color'), colorInput(get([state, 'border', 'color']), set([state, 'border', 'color'])));
+    }
+    cell(gs, t('f-scale'), numberInput(get([state, 'scale']), set([state, 'scale']), 0.01, 0.5, 2));
+    fs.appendChild(gs);
+  }
+  panel.appendChild(el('div', { class: 'row', style: 'margin-top:10px' }, [el('button', { class: 'act danger', text: '↺ ' + t('players-reset-look'),
+    onclick: () => {
+      // L'aspect seul : le nom et l'icone (partie Texte) restent
+      editPelButton(id, b => {
+        const label = labelOf(b), icon = R.buttonIcon(b);
+        for (const k of Object.keys(b)) delete b[k];
+        if (typeof label === 'string' && label) setLabel(b, label);
+        if (icon) b.icon = icon;
+      });
+      changed(true);
+    } })]));
 }
 
 // ------------------------------------------------------------------ fond d'un ecran
@@ -1918,7 +2013,7 @@ function actionChoices() {
 function actionText(action) {
   // Texte par defaut d'une action (celui des menus du jeu)
   for (const menu of Object.values(DATA.defaults.menus || {})) {
-    for (const b of (menu.buttons || [])) if (b.action === action && b.text) return b.text;
+    for (const b of buttonEntries(menu.buttons)) if (L.isDict(b) && b.action === action && b.text) return b.text;
   }
   return action;
 }
@@ -2774,7 +2869,7 @@ function convertUnits(from, to) {
     if (!L.isDict(menu)) continue;
     rect(menu.area); rect(menu.gap); titles(menu);
     if (L.isDict(menu.button_size) && 'height' in menu.button_size) menu.button_size.height = convert(menu.button_size.height, 'y');
-    for (const button of [].concat(menu.buttons || [])) {
+    for (const button of buttonEntries(menu.buttons)) {
       if (!L.isDict(button)) continue;
       rect(button.place);
       if (isLook(button.text)) text(button.text);

@@ -278,12 +278,17 @@
     return [Math.trunc(W * 3 / 4), Math.trunc(H * top / 30), Math.trunc(W / 4 - this.margin), Math.trunc(H * 0.9 / 30)];
   };
   // Screen.draw_info : chacune ecrite depuis la gauche de sa case ; leurs cases
+  // Screen.info_color : la couleur de chacune dans le theme (info-version, info-model, info-ips),
+  // sinon (Auto) celle des textes des boutons
+  const INFO_COLOURS = { version: 'info-version', rpi_version: 'info-model', ips: 'info-ips' };
   Context.prototype.info = function (items, units) {
-    const c = this.color('menu-text-black');
-    const texts = { version: 'V4.6.7_20261128', rpi_version: 'Pi 3 Model B Plus Rev 1.3', ips: '192.168.1.120' };
+    const base = this.color('menu-text-black');
+    const texts = { version: 'V4.6.8_20261204', rpi_version: 'Pi 3 Model B Plus Rev 1.3', ips: '192.168.1.120' };
     const rects = {};
     for (const [name, place] of items) {
       const rect = this.infoRect(name, place, units);
+      const own = this.colors[INFO_COLOURS[name]];
+      const c = own && String(own) !== 'None' ? this.color(own, null) || base : base;
       this.blitText(texts[name], rect[0], rect[1], rect[2], rect[3], c, { align: 'Left', margin: false });
       rects[name] = rect;
     }
