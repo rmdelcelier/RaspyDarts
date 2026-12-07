@@ -70,10 +70,82 @@ GSTREAMER = [None]
 CMA_NEEDED_KB = 120000
 
 
+# The format each webcam is read in : 'mjpeg' (MJPG, or JPEG for some old webcams : the same
+# pictures), else 'yuyv422' for a webcam without Motion-JPEG (PlayStation Eye : YUYV and Bayer only)
+FORMATS = {}
+# The sizes each webcam gives in this format (see device_sizes)
+SIZES = {}
+# A webcam read in YUYV : its pictures encoded here, the seconds kept in H.264 by the encoder of
+# the Pi (13 % of a core at 640x480 30 i/s on a Pi 3 ; in Motion-JPEG by the processor : 170 %),
+# the last picture in JPEG this many times a second only (about 30 % of a core at 5)
+RAW_PICTURES_PER_SECOND = 5
+# YUYV is not compressed : USB 2 carries 640x480 at 30 i/s, not more
+RAW_MAX_PIXELS = 640 * 480
+
+
+def input_format(device):
+    ''' The format to read this webcam in (see FORMATS), asked to v4l2-ctl once '''
+    if device not in FORMATS:
+        try:
+            listed = subprocess.run(['v4l2-ctl', '-d', device, '--list-formats'], capture_output=True,
+                                    text=True, timeout=10).stdout
+        except (OSError, subprocess.SubprocessError):
+            listed = ''
+        FORMATS[device] = 'yuyv422' if "'YUYV'" in listed and "'MJPG'" not in listed and "'JPEG'" not in listed else 'mjpeg'
+    return FORMATS[device]
+
+
+def raw(device):
+    ''' The webcam gives pictures not compressed (YUYV) : they are encoded here '''
+    return input_format(device) != 'mjpeg'
+
+
+def device_sizes(device):
+    '''
+    The sizes of the pictures of this webcam in the format it is read in (FORMATS, chosen here),
+    the largest first ; from v4l2-ctl, kept in SIZES
+    '''
+    try:
+        formats = subprocess.run(['v4l2-ctl', '-d', device, '--list-formats-ext'], capture_output=True,
+                                 text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        formats = ''
+    sizes = {'mjpeg': [], 'yuyv422': []}
+    kind = None
+    for line in formats.splitlines():
+        if "]: '" in line:
+            kind = 'mjpeg' if ("'MJPG'" in line or "'JPEG'" in line) else 'yuyv422' if "'YUYV'" in line else None
+        elif kind is not None and 'Size: Discrete' in line:
+            parts = line.strip().replace("Size: Discrete ", "").split('x')
+            if len(parts) == 2:
+                w, h = int(parts[0]), int(parts[1])
+                if (w, h) not in sizes[kind] and (kind == 'mjpeg' or w * h <= RAW_MAX_PIXELS):
+                    sizes[kind].append((w, h))
+    kind = 'mjpeg' if sizes['mjpeg'] or not sizes['yuyv422'] else 'yuyv422'
+    FORMATS[device] = kind
+    SIZES[device] = sorted(sizes[kind], key=itemgetter(0, 1), reverse=True)
+    return SIZES[device]
+
+
+def usable_size(device, width, height, logs=None):
+    '''
+    The size asked if the webcam gives it, else the nearest it gives (a size written for another
+    webcam : ffmpeg would not start) ; the size asked when nothing is known
+    '''
+    sizes = SIZES[device] if device in SIZES else device_sizes(device)
+    if not sizes or (width, height) in sizes:
+        return width, height
+    smaller = [size for size in sizes if size[0] * size[1] <= width * height]
+    chosen = smaller[0] if smaller else sizes[-1]
+    if logs is not None:
+        logs.warning(f"Webcam : {width}x{height} not given by {device}, {chosen[0]}x{chosen[1]} used")
+    return chosen
+
+
 def find_cameras(logs):
     '''
-    USB cameras and their sizes available in Motion-JPEG (the only format recorded),
-    from v4l2-ctl : pygame.camera.list_cameras() does not tell enough
+    USB cameras and their sizes available in Motion-JPEG (MJPG or JPEG), else in YUYV (encoded
+    here, up to RAW_MAX_PIXELS), from v4l2-ctl : pygame.camera.list_cameras() does not tell enough
     Return None if not find
     '''
     try:
@@ -90,20 +162,8 @@ def find_cameras(logs):
                 usb = False
 
         for device in cam_ids:
-            formats = subprocess.run(['v4l2-ctl', '-d', device, '--list-formats-ext'], capture_output=True, text=True).stdout
-            resolutions = []
-            mjpeg = False
-            for line in formats.splitlines():
-                if "]: '" in line:
-                    mjpeg = "'MJPG'" in line
-                elif mjpeg and 'Size: Discrete' in line:
-                    parts = line.strip().replace("Size: Discrete ", "").split('x')
-                    if len(parts) == 2:
-                        w, h = int(parts[0]), int(parts[1])
-                        if (w, h) not in resolutions:
-                            resolutions.append((w, h))
+            resolutions = device_sizes(device)
             if resolutions:
-                resolutions = sorted(resolutions, key=itemgetter(0, 1), reverse=True)
                 cam_with_resolution[device.replace('/dev/video', '')] = [(f"{w}x{h}", f"{w}x{h}") for w, h in resolutions]
 
         return cam_with_resolution
@@ -118,9 +178,10 @@ def snapshot(camera_id, size, target, logs=None):
     target. Not while the webcam is recording (it is busy then)
     '''
     width, height = str(size).split('x')
+    device = f'/dev/video{camera_id}'
     try:
-        subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-f', 'v4l2', '-input_format', 'mjpeg',
-                        '-video_size', f'{width}x{height}', '-i', f'/dev/video{camera_id}', '-frames:v', '1', target],
+        subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-f', 'v4l2', '-input_format', input_format(device),
+                        '-video_size', f'{width}x{height}', '-i', device, '-frames:v', '1', target],
                        capture_output=True, timeout=10, check=False)
         return os.path.isfile(target) and os.path.getsize(target) > 0
     except Exception as error:    # pylint: disable=broad-except
@@ -148,7 +209,8 @@ def gstreamer_usable(settings):
     The recording by GStreamer : live clips wanted, the reserve CMA large enough (CMA_NEEDED_KB),
     and GStreamer for Python with the elements of the Pi (asked once : cgstrecorder.py --check)
     '''
-    if not settings[7]:
+    if not settings[7] or raw(settings[0]):
+        # (its pipeline reads Motion-JPEG)
         return False
     if GSTREAMER[0] is None and cma_total_kb() < CMA_NEEDED_KB:
         # Not before the reserve is enlarged (the setting is read at the start of the Pi)
@@ -235,20 +297,27 @@ class Recorder:
         sound, live_encoder = LEVELS[level]
         if not live:
             live_encoder = None
+        width, height = usable_size(device, width, height, self.logs)
+        fmt = input_format(device)
+        # The last picture : copied (Motion-JPEG ; mjpeg2jpeg : the pictures of webcams lack the
+        # tables a JPEG file needs), encoded a few times a second (YUYV)
+        if fmt == 'mjpeg':
+            last = ['-map', '0:v', '-c:v', 'copy', '-bsf:v', 'mjpeg2jpeg']
+        else:
+            last = ['-map', '0:v', '-filter:v', f'fps={RAW_PICTURES_PER_SECOND}', '-c:v', 'mjpeg', '-q:v', '4']
+        last += ['-f', 'image2', '-update', '1', '-atomic_writing', '1', f'{RECORD_DIR}/last.jpg']
         if not videos:
             # Photos only (Souvenirs : QUE Photos) : the last picture, copied (about nothing : the
             # live clips, the seconds kept and the sound took about a core with a filter)
             return ['ffmpeg', '-nostdin', '-loglevel', 'error',
-                    '-f', 'v4l2', '-input_format', 'mjpeg', '-video_size', f'{width}x{height}',
-                    '-framerate', str(fps), '-thread_queue_size', '64', '-i', device,
-                    '-map', '0:v', '-c:v', 'copy', '-bsf:v', 'mjpeg2jpeg', '-f', 'image2',
-                    '-update', '1', '-atomic_writing', '1', f'{RECORD_DIR}/last.jpg']
+                    '-f', 'v4l2', '-input_format', fmt, '-video_size', f'{width}x{height}',
+                    '-framerate', str(fps), '-thread_queue_size', '64', '-i', device] + last
         if live_encoder == 'gstreamer':
             return [sys.executable, GSTREAMER_RECORDER, '--device', device, '--width', str(width),
                     '--height', str(height), '--fps', str(fps), '--dir', RECORD_DIR,
                     '--sound', '1' if sound else '0', '--flips', ','.join(flips)]
         command = ['ffmpeg', '-nostdin', '-loglevel', 'error',
-                   '-f', 'v4l2', '-input_format', 'mjpeg', '-video_size', f'{width}x{height}',
+                   '-f', 'v4l2', '-input_format', fmt, '-video_size', f'{width}x{height}',
                    '-framerate', str(fps), '-timestamps', 'mono2abs', '-thread_queue_size', '64',
                    '-i', device]
         if sound:
@@ -265,14 +334,17 @@ class Recorder:
                 graph += "[live]"
             command += ['-filter_complex', graph]
 
-        command += ['-map', '0:v', '-c:v', 'copy']
+        if fmt == 'mjpeg':
+            command += ['-map', '0:v', '-c:v', 'copy']
+        else:
+            # Each second a file which starts with a full picture (read alone by encode_clip)
+            command += ['-map', '0:v'] + self.raw_encoder(level) + [
+                '-g', str(max(1, fps)), '-force_key_frames', 'expr:gte(t,n_forced)']
         if sound:
             command += ['-map', '1:a', '-c:a', 'pcm_s16le']
         command += ['-f', 'segment', '-segment_time', '1', '-segment_atclocktime', '1',
                     '-strftime', '1', '-reset_timestamps', '1', f'{RECORD_DIR}/seg_%s.mkv']
-        # mjpeg2jpeg : the pictures of webcams lack the tables a JPEG file needs
-        command += ['-map', '0:v', '-c:v', 'copy', '-bsf:v', 'mjpeg2jpeg', '-f', 'image2',
-                    '-update', '1', '-atomic_writing', '1', f'{RECORD_DIR}/last.jpg']
+        command += last
         if live_encoder is not None:
             command += ['-map', '[live]']
             if sound:
@@ -291,6 +363,15 @@ class Recorder:
                         '-segment_format', 'mpegts', f'{RECORD_DIR}/live_%06d.ts']
         return command
 
+    def raw_encoder(self, level):
+        '''
+        The seconds kept of a webcam in YUYV : by the encoder of the Pi, by the processor when it has
+        none (Pi 5, PC : the levels without it reached) or when it stopped answering
+        '''
+        if self.encoder_stalled or level >= LEVELS.index((False, 'libx264')):
+            return ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23']
+        return ['-c:v', 'h264_v4l2m2m', '-b:v', '4M']
+
     def start(self, settings):
         '''
         Launched without waiting : the supervisor (see clean) launches it again with
@@ -298,6 +379,9 @@ class Recorder:
         stops at once
         '''
         self.stop()
+        # (what the webcam gives asked again : another webcam may have taken its place since)
+        FORMATS.pop(settings[0], None)
+        SIZES.pop(settings[0], None)
         os.makedirs(RECORD_DIR, exist_ok=True)
         if settings[5] is not None:
             # Copied under a plain name : the movie filter reads some characters of paths
@@ -438,7 +522,9 @@ class Recorder:
             if time.monotonic() - self.started >= 3:
                 self.confirmed = True
                 self.attempts = 0
-                self.logs.info(f"Webcam recorded by {self.recorder_name()} : {settings[1]}x{settings[2]} {settings[3]} i/s, {self.describe()}")
+                width, height = usable_size(settings[0], settings[1], settings[2])
+                self.logs.info(f"Webcam recorded by {self.recorder_name()} : {width}x{height} {settings[3]} i/s "
+                               f"({'YUYV' if raw(settings[0]) else 'Motion-JPEG'}), {self.describe()}")
             return
         self.logs.warning(f"Webcam : {self.recorder_name()} stopped ({self.describe()}) : {self.last_error() or process.returncode}")
         self.process = None
