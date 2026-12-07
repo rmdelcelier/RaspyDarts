@@ -8879,3 +8879,55 @@ msgstr "Statistiques, trophées, scores et fléchettes de {name} passent à {tar
 
 msgid "myplayers-unavailable"
 msgstr "Mes joueurs n'a pas pu s'ouvrir"
+
+msgid "screen_rotation"
+msgstr "Orientation de l'écran"
+
+msgid "orientation-title"
+msgstr "Orientation de l'écran"
+
+msgid "orientation-question"
+msgstr "Comment l'écran est-il posé ? En portrait, choisissez le côté vers lequel il a été tourné."
+
+msgid "orientation-landscape"
+msgstr "Paysage"
+
+msgid "orientation-portrait-left"
+msgstr "Portrait, écran tourné vers la gauche"
+
+msgid "orientation-portrait-right"
+msgstr "Portrait, écran tourné vers la droite"
+
+msgid "orientation-upside-down"
+msgstr "Paysage retourné"
+
+# Short name in a setting (Personnalisation)
+msgid "orientation-short-landscape"
+msgstr "Paysage"
+
+msgid "orientation-short-portrait-left"
+msgstr "Portrait gauche"
+
+msgid "orientation-short-portrait-right"
+msgstr "Portrait droite"
+
+msgid "orientation-short-upside-down"
+msgstr "Paysage inversé"
+
+msgid "orientation-restarting"
+msgstr "RaspyDarts redémarre pour appliquer l'orientation de l'écran."
+
+msgid "orientation-not-written"
+msgstr "L'orientation de l'écran n'a pas pu être enregistrée (voir logs/raspydarts.log)"
+
+msgid "orientation-restart-question"
+msgstr "Redémarrer maintenant pour changer l'orientation de l'écran ?"
+
+msgid "orientation-later"
+msgstr "Orientation appliquée au prochain démarrage"
+
+msgid "wizard-card-autodarts"
+msgstr "Autodarts"
+
+msgid "wizard-card-autodarts-sub"
+msgstr "Caméras, sans carte d'interface"

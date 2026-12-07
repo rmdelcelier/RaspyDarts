@@ -9289,3 +9289,55 @@ msgstr "Statistiche, trofei, punteggi e freccette di {name} passano a {target}, 
 
 msgid "myplayers-unavailable"
 msgstr "Impossibile aprire I miei giocatori"
+
+msgid "screen_rotation"
+msgstr "Orientamento dello schermo"
+
+msgid "orientation-title"
+msgstr "Orientamento dello schermo"
+
+msgid "orientation-question"
+msgstr "Come è posizionato lo schermo? In verticale, scegli il lato verso cui è stato ruotato."
+
+msgid "orientation-landscape"
+msgstr "Orizzontale"
+
+msgid "orientation-portrait-left"
+msgstr "Verticale, schermo ruotato a sinistra"
+
+msgid "orientation-portrait-right"
+msgstr "Verticale, schermo ruotato a destra"
+
+msgid "orientation-upside-down"
+msgstr "Orizzontale capovolto"
+
+# Short name in a setting (Personnalisation)
+msgid "orientation-short-landscape"
+msgstr "Orizzontale"
+
+msgid "orientation-short-portrait-left"
+msgstr "Verticale sinistra"
+
+msgid "orientation-short-portrait-right"
+msgstr "Verticale destra"
+
+msgid "orientation-short-upside-down"
+msgstr "Capovolto"
+
+msgid "orientation-restarting"
+msgstr "RaspyDarts si riavvia per applicare l'orientamento dello schermo."
+
+msgid "orientation-not-written"
+msgstr "Impossibile salvare l'orientamento dello schermo (vedi logs/raspydarts.log)"
+
+msgid "orientation-restart-question"
+msgstr "Riavviare ora per cambiare l'orientamento dello schermo?"
+
+msgid "orientation-later"
+msgstr "Orientamento applicato al prossimo avvio"
+
+msgid "wizard-card-autodarts"
+msgstr "Autodarts"
+
+msgid "wizard-card-autodarts-sub"
+msgstr "Telecamere, senza scheda di interfaccia"

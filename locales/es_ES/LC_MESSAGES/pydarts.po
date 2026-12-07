@@ -9228,3 +9228,55 @@ msgstr "Las estadísticas, trofeos, puntuaciones y dardos de {name} pasan a {tar
 
 msgid "myplayers-unavailable"
 msgstr "No se pudo abrir Mis jugadores"
+
+msgid "screen_rotation"
+msgstr "Orientación de la pantalla"
+
+msgid "orientation-title"
+msgstr "Orientación de la pantalla"
+
+msgid "orientation-question"
+msgstr "¿Cómo está colocada la pantalla? En vertical, elija el lado hacia el que se ha girado."
+
+msgid "orientation-landscape"
+msgstr "Horizontal"
+
+msgid "orientation-portrait-left"
+msgstr "Vertical, pantalla girada a la izquierda"
+
+msgid "orientation-portrait-right"
+msgstr "Vertical, pantalla girada a la derecha"
+
+msgid "orientation-upside-down"
+msgstr "Horizontal invertida"
+
+# Short name in a setting (Personnalisation)
+msgid "orientation-short-landscape"
+msgstr "Horizontal"
+
+msgid "orientation-short-portrait-left"
+msgstr "Vertical izquierda"
+
+msgid "orientation-short-portrait-right"
+msgstr "Vertical derecha"
+
+msgid "orientation-short-upside-down"
+msgstr "Invertida"
+
+msgid "orientation-restarting"
+msgstr "RaspyDarts se reinicia para aplicar la orientación de la pantalla."
+
+msgid "orientation-not-written"
+msgstr "No se ha podido guardar la orientación de la pantalla (ver logs/raspydarts.log)"
+
+msgid "orientation-restart-question"
+msgstr "¿Reiniciar ahora para cambiar la orientación de la pantalla?"
+
+msgid "orientation-later"
+msgstr "Orientación aplicada en el próximo arranque"
+
+msgid "wizard-card-autodarts"
+msgstr "Autodarts"
+
+msgid "wizard-card-autodarts-sub"
+msgstr "Cámaras, sin tarjeta de interfaz"

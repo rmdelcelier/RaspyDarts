@@ -112,26 +112,32 @@ class MyPlayersScreen(PlayersScreen):
         return pygame.Rect(int(0.9 * screen.res_x_16), int(2.9 * screen.res_y_16), int(14.2 * screen.res_x_16),
                            int(10.6 * screen.res_y_16))
 
+    def columns(self):
+        ''' Tiles in a row : fewer on a screen taller than wide (portrait) '''
+        return COLUMNS if self.screen.res_x >= self.screen.res_y else 4
+
     def rows(self, area):
         '''
         The rows of the screen : ('header', text), ('hint', text), ('tiles', [idents]) ; the size of a
         tile, of a header
         '''
         translate = self.translate
+        columns = self.columns()
         gap = max(6, int(area.width * 0.012))
-        width = int((area.width - (COLUMNS - 1) * gap) / COLUMNS)
-        header = int(0.85 * self.screen.res_y_16)
+        width = int((area.width - (columns - 1) * gap) / columns)
+        # (from the smaller side : as high in portrait as in landscape)
+        header = int(0.85 * min(self.screen.res_x, self.screen.res_y) / 16)
         rows = [('header', translate('myplayers-favorites').replace('{n}', str(len(self.favorites)))
                  .replace('{max}', str(cplayersdata.MAX_FAVORITES)))]
         favorites = list(range(1, len(self.favorites) + 1))
-        for start in range(0, len(favorites), COLUMNS):
-            rows.append(('tiles', favorites[start:start + COLUMNS]))
+        for start in range(0, len(favorites), columns):
+            rows.append(('tiles', favorites[start:start + columns]))
         if not favorites:
             rows.append(('hint', translate('myplayers-no-favorite')))
         others = list(range(len(self.favorites) + 1, len(self.players) + 1)) + [ADD]
         rows.append(('header', translate('myplayers-available').replace('{n}', str(len(others) - 1))))
-        for start in range(0, len(others), COLUMNS):
-            rows.append(('tiles', others[start:start + COLUMNS]))
+        for start in range(0, len(others), columns):
+            rows.append(('tiles', others[start:start + columns]))
         return rows, width, int(width * TILE_RATIO), header, gap
 
     def draw(self, selected, scroll):

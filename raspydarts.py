@@ -280,6 +280,15 @@ except Exception as error:    # pylint: disable=broad-except
     logs.error(f"I2C : wiring not checked ({error})")
     i2c_change = None
 
+# The orientation of the screen asked by raspydarts.cfg (made on the site, put on the SD card) given
+# to the system : the Raspberry restarts once the screen shows why
+try:
+    from include import corientation
+    rotation_change = corientation.follow(Config, logs)
+except Exception as error:    # pylint: disable=broad-except
+    logs.error(f"Orientation of the screen : not checked ({error})")
+    rotation_change = None
+
 # The compositor of the desktop lets the game draw straight on the screen (picom
 # --unredir-if-possible : every frame of the animations shown) : the bornes installed before
 try:
@@ -348,6 +357,10 @@ if rpi_error is not None:
 if i2c_change is not None:
     display.show()
     display.i2c_restart_question(*i2c_change)
+
+if rotation_change is not None:
+    display.show()
+    display.rotation_restart(*rotation_change)
 
 # Manage Webcam USB
 camera = ccamera.Camera(Config, display, logs)
@@ -1430,6 +1443,8 @@ try:
                         Config.write_file()
                         # Resolution of the screen chosen : for the system, at the next start
                         display.screen_mode_apply()
+                        # Orientation of the screen changed : for the system, the Raspberry restarted
+                        display.rotation_apply()
                         config_globals = Config.read_file("SectionGlobals")
                         video_level = int(Config.get_value('SectionGlobals', 'videos'))
                         video_player.set_level(video_level)

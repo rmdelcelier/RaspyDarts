@@ -9275,3 +9275,55 @@ msgstr "Statistieken, trofeeën, scores en darts van {name} gaan naar {target}, 
 
 msgid "myplayers-unavailable"
 msgstr "Mijn spelers kon niet openen"
+
+msgid "screen_rotation"
+msgstr "Schermoriëntatie"
+
+msgid "orientation-title"
+msgstr "Schermoriëntatie"
+
+msgid "orientation-question"
+msgstr "Hoe staat het scherm? Kies in staande stand de kant waarnaar het is gedraaid."
+
+msgid "orientation-landscape"
+msgstr "Liggend"
+
+msgid "orientation-portrait-left"
+msgstr "Staand, scherm naar links gedraaid"
+
+msgid "orientation-portrait-right"
+msgstr "Staand, scherm naar rechts gedraaid"
+
+msgid "orientation-upside-down"
+msgstr "Liggend, ondersteboven"
+
+# Short name in a setting (Personnalisation)
+msgid "orientation-short-landscape"
+msgstr "Liggend"
+
+msgid "orientation-short-portrait-left"
+msgstr "Staand links"
+
+msgid "orientation-short-portrait-right"
+msgstr "Staand rechts"
+
+msgid "orientation-short-upside-down"
+msgstr "Ondersteboven"
+
+msgid "orientation-restarting"
+msgstr "RaspyDarts start opnieuw op om de schermoriëntatie toe te passen."
+
+msgid "orientation-not-written"
+msgstr "De schermoriëntatie kon niet worden opgeslagen (zie logs/raspydarts.log)"
+
+msgid "orientation-restart-question"
+msgstr "Nu opnieuw opstarten om de schermoriëntatie te wijzigen?"
+
+msgid "orientation-later"
+msgstr "Oriëntatie toegepast bij de volgende start"
+
+msgid "wizard-card-autodarts"
+msgstr "Autodarts"
+
+msgid "wizard-card-autodarts-sub"
+msgstr "Camera's, zonder interfacekaart"

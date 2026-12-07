@@ -655,7 +655,25 @@ fi
 CODE_ARCHIVE="${1:-}"
 HOME_ARCHIVE="${2:--}"
 ASSUME_YES=0
-[ "${3:-}" = "--yes" ] && ASSUME_YES=1
+# Orientation de l'ecran (0 paysage, 90 portrait tourne a gauche, 270 tourne a droite) ; vide :
+# demandee (sans --yes), sinon paysage
+ROTATION=""
+shift 2 2>/dev/null || shift $#
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --yes) ASSUME_YES=1 ;;
+        --ask) ;;
+        --orientation)
+            case "${2:-}" in
+                paysage|landscape|0) ROTATION=0 ;;
+                gauche|left|90)      ROTATION=90 ;;
+                droite|right|270)    ROTATION=270 ;;
+                *) printf '  --orientation : paysage, gauche ou droite (pas "%s")\n' "${2:-}"; exit 1 ;;
+            esac
+            shift ;;
+    esac
+    shift
+done
 
 printf '\n  \033[36m========================================================\n'
 printf '    RaspyDarts - Installation sur le Pi\n'
@@ -687,6 +705,28 @@ if [ "$CODENAME" != "trixie" ]; then
     confirm 'Continuer malgre tout ?' || exit 1
     WARNINGS="$WARNINGS\n    - Systeme non prevu : $CODENAME"
 fi
+
+# L'orientation de l'ecran demandee tout de suite (pas au bout de l'installation)
+if [ -z "$ROTATION" ]; then
+    ROTATION=0
+    if [ "$ASSUME_YES" != "1" ]; then
+        printf '\n  Orientation de l ecran :\n'
+        printf '    1) paysage (le plus courant)\n'
+        printf '    2) portrait, ecran tourne vers la gauche\n'
+        printf '    3) portrait, ecran tourne vers la droite\n'
+        printf '  Votre choix (1, 2 ou 3, Entree = 1) : '
+        read -r answer
+        case "$answer" in
+            2) ROTATION=90 ;;
+            3) ROTATION=270 ;;
+        esac
+    fi
+fi
+case "$ROTATION" in
+    90)  ok "Ecran en portrait, tourne vers la gauche" ;;
+    270) ok "Ecran en portrait, tourne vers la droite" ;;
+    *)   ok "Ecran en paysage" ;;
+esac
 
 FREE_KB=$(df --output=avail -k / | tail -1 | tr -d ' ')
 [ "$FREE_KB" -ge "$MIN_FREE_KB" ] || die "Espace libre insuffisant sur / : $((FREE_KB / 1024)) Mo (4 Go necessaires)."
@@ -927,10 +967,21 @@ case "$SYSTEM_ARCH:$PI_MODEL" in
         ;;
 esac
 
+if [ "$BUSTER_MODE" != "1" ] && [ "$ROTATION" != "0" ]; then
+    warn "Portrait : seulement avec l'affichage par le firmware (omxplayer) ; ecran laisse en paysage"
+fi
+
 if [ "$BUSTER_MODE" = "1" ]; then
     CONFIG_TXT=/boot/firmware/config.txt
     [ -f "$CONFIG_TXT.kms" ] || cp "$CONFIG_TXT" "$CONFIG_TXT.kms"
     patch_config_txt "$CONFIG_TXT"
+    # Orientation de l'ecran : ecrite comme le jeu l'ecrit (include/corientation.py), prise au
+    # redemarrage ; l'assistant du premier lancement la propose a nouveau
+    if python3 -c "import sys; sys.path.insert(0, '$PYDARTS'); from include import corientation; sys.exit(0 if corientation.write($ROTATION) else 1)"; then
+        [ "$ROTATION" = "0" ] || ok "Orientation de l'ecran : $ROTATION degres (au redemarrage)"
+    else
+        warn "Orientation de l'ecran non ecrite dans config.txt (a choisir dans l'assistant)"
+    fi
     CMDLINE=/boot/firmware/cmdline.txt
     [ -f "$CMDLINE.kms" ] || cp "$CMDLINE" "$CMDLINE.kms"
     patch_cmdline "$CMDLINE"

@@ -321,16 +321,30 @@ def autodarts_menu(screen):
         screen.display_background()
         screen.menu_header(translate(screen, 'autodarts'), translate(screen, 'autodarts-subtitle'))
         # On the left : the QR code of its page, its state, what this Raspberry can do
-        side = int(min(4 * unit_x, screen.res['y'] * 0.3))
-        left = pygame.Rect(int(0.5 * unit_x), int(3.0 * unit_y), int(4.2 * unit_x), int(11 * unit_y))
-        line = int(unit_y * 0.7)
-        text_y = left.y
-        if address_set:
-            url = page_url(settings)
-            screen.blit(qr_code(url, side), (left.centerx - side // 2, left.y))
-            text_y = left.y + side + screen.margin
-            screen.blit_text(url, left.x, text_y, left.width, line, screen.colorset['menu-text-white'])
-            text_y += line
+        portrait = screen.res['y'] > screen.res['x']
+        if portrait:
+            # A screen taller than wide : at the bottom, the QR code on the left of the state
+            line = int(min(unit_x, unit_y) * 0.7)
+            block = pygame.Rect(int(0.5 * unit_x), int(10.5 * unit_y), int(15 * unit_x), int(3.4 * unit_y))
+            side = int(min(block.height - line - screen.margin, 5 * unit_x))
+            left = pygame.Rect(block)
+            if address_set:
+                url = page_url(settings)
+                screen.blit(qr_code(url, side), (block.x, block.y))
+                screen.blit_text(url, block.x, block.y + side + screen.margin, side, line, screen.colorset['menu-text-white'])
+                left = pygame.Rect(block.x + side + int(unit_x / 2), block.y, block.right - block.x - side - int(unit_x / 2), block.height)
+            text_y = left.y
+        else:
+            side = int(min(4 * unit_x, screen.res['y'] * 0.3))
+            left = pygame.Rect(int(0.5 * unit_x), int(3.0 * unit_y), int(4.2 * unit_x), int(11 * unit_y))
+            line = int(unit_y * 0.7)
+            text_y = left.y
+            if address_set:
+                url = page_url(settings)
+                screen.blit(qr_code(url, side), (left.centerx - side // 2, left.y))
+                text_y = left.y + side + screen.margin
+                screen.blit_text(url, left.x, text_y, left.width, line, screen.colorset['menu-text-white'])
+                text_y += line
         if not address_set:
             state, color = translate(screen, 'autodarts-state-no-address'), screen.colorset['menu-ko']
         elif settings.get('enabled'):
@@ -339,26 +353,42 @@ def autodarts_menu(screen):
             color = screen.colorset['menu-ok' if ok else 'menu-ko']
         else:
             state, color = translate(screen, 'autodarts-state-off'), screen.colorset['menu-text-white']
-        cmenueditor.paragraph(screen, state, pygame.Rect(left.x, text_y + int(unit_y * 0.2), left.width, int(1.6 * unit_y)), color)
-        text_y += int(1.9 * unit_y)
+        state_height = int(1.2 * unit_y) if portrait else int(1.6 * unit_y)
+        cmenueditor.paragraph(screen, state, pygame.Rect(left.x, text_y + int(unit_y * 0.2), left.width, state_height), color)
+        text_y += state_height + int(0.3 * unit_y)
         if not local_ok:
             warning = screen.colorset.get('menu-warning', screen.colorset['menu-ko'])
-            cmenueditor.paragraph(screen, why_not(screen, reason), pygame.Rect(left.x, text_y, left.width, int(14 * unit_y) - text_y),
+            cmenueditor.paragraph(screen, why_not(screen, reason), pygame.Rect(left.x, text_y, left.width, left.bottom - text_y
+                                                                               if portrait else int(14 * unit_y) - text_y),
                                   warning)
 
         zones = {}
         rows = {'setting': 0, 'command': 0}
         columns = {'setting': (5.0, 5.6), 'command': (11.0, 4.5)}
+        # The top of the titles, of the first row (in 16ths of the height)
+        tops = {'setting': (2.95, 3.8), 'command': (2.95, 3.8)}
+        if portrait:
+            # The settings across the width, the commands under them on two columns
+            columns = {'setting': (1.0, 14.0), 'command': (1.0, 6.8)}
+            tops = {'setting': (2.6, 3.3), 'command': (7.4, 8.1)}
         for title, kind in (('autodarts-settings', 'setting'), ('autodarts-commands', 'command')):
             pos, width = columns[kind]
-            screen.blit_text(translate(screen, title), int(pos * unit_x), int(2.95 * unit_y), int(width * unit_x), int(0.7 * unit_y),
+            title_width = 14.0 if portrait else width
+            screen.blit_text(translate(screen, title), int(pos * unit_x), int(tops[kind][0] * unit_y), int(title_width * unit_x),
+                             int(0.7 * unit_y if not portrait else 0.6 * unit_y),
                              screen.colorset.get('menu-favorite', screen.colorset['menu-text-white']))
         for index, (kind, ident, text, value) in enumerate(entries):
             if kind == 'back':
                 zones[index] = screen.display_button(index == selected, 'back', special='escape')
                 continue
             pos, width = columns[kind]
-            rect = pygame.Rect(int(pos * unit_x), int((3.8 + rows[kind] * 1.3) * unit_y), int(width * unit_x), int(1.05 * unit_y))
+            if portrait:
+                row, column = (rows[kind], 0) if kind == 'setting' else divmod(rows[kind], 2)
+                rect = pygame.Rect(int((pos + column * (width + 0.4)) * unit_x), int((tops[kind][1] + row * 1.0) * unit_y),
+                                   int(width * unit_x), int(0.85 * unit_y))
+            else:
+                rect = pygame.Rect(int(pos * unit_x), int((tops[kind][1] + rows[kind] * 1.3) * unit_y), int(width * unit_x),
+                                   int(1.05 * unit_y))
             rows[kind] += 1
             if kind == 'setting':
                 cmenueditor.value_item(screen, rect, translate(screen, text), value, index == selected)

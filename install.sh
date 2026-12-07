@@ -13,6 +13,8 @@
 #   --version <ref>   etiquette (_v4.6.8), branche ou commit a installer (defaut : la derniere version)
 #   --sans-exemple    ne pas installer la configuration d'exemple (~/.raspydarts)
 #   --oui             repondre oui aux confirmations
+#   --orientation <o> orientation de l'ecran : paysage, gauche (portrait, ecran tourne vers la
+#                     gauche) ou droite (tourne vers la droite) ; sans elle, la question est posee
 #
 #   curl -fsSL https://raw.githubusercontent.com/rmdelcelier/RaspyDarts/main/install.sh | sudo bash -s -- --oui
 #
@@ -34,6 +36,7 @@ REPO="rmdelcelier/RaspyDarts"
 REF=""    # vide : la derniere version (release "Latest")
 WITH_EXAMPLE=1
 ASSUME_YES=0
+ORIENTATION=""
 EXAMPLE_URL="https://github.com/$REPO/releases/download/exemple/raspydarts_example.zip"
 CODE_ASSET="raspydarts-code.tar.gz"
 # Reprises d'un fichier de release coupe ; essais complets de l'archive d'une branche
@@ -91,6 +94,8 @@ while [ $# -gt 0 ]; do
                         REF="$2"; shift ;;
         --sans-exemple) WITH_EXAMPLE=0 ;;
         --oui)          ASSUME_YES=1 ;;
+        --orientation)  [ $# -ge 2 ] || die "--orientation : paysage, gauche ou droite."
+                        ORIENTATION="$2"; shift ;;
         *)              die "Option inconnue : $1" ;;
     esac
     shift
@@ -152,10 +157,13 @@ fi
 
 YES=""
 [ "$ASSUME_YES" = "1" ] && YES="--yes"
+# (l'orientation de l'ecran apres --yes : un ancien script d'installation l'ignore)
+EXTRA=()
+[ -n "$ORIENTATION" ] && EXTRA=(--orientation "$ORIENTATION")
 # Les questions se lisent au clavier : l'entree de ce script est le tuyau de curl
 if [ -z "$YES" ] && [ -r /dev/tty ] && : < /dev/tty 2>/dev/null; then
-    bash "$WORK_DIR/$INSTALLER" "$CODE" "$HOME_ARCHIVE" < /dev/tty
+    bash "$WORK_DIR/$INSTALLER" "$CODE" "$HOME_ARCHIVE" --ask "${EXTRA[@]}" < /dev/tty
 else
     [ -n "$YES" ] || printf '  (pas de clavier : reponses oui)\n'
-    bash "$WORK_DIR/$INSTALLER" "$CODE" "$HOME_ARCHIVE" --yes
+    bash "$WORK_DIR/$INSTALLER" "$CODE" "$HOME_ARCHIVE" --yes "${EXTRA[@]}"
 fi

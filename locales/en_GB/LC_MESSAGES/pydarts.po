@@ -9494,3 +9494,55 @@ msgstr "{name}'s statistics, trophies, scores and darts go to {target}, then {na
 
 msgid "myplayers-unavailable"
 msgstr "My players could not open"
+
+msgid "screen_rotation"
+msgstr "Screen orientation"
+
+msgid "orientation-title"
+msgstr "Screen orientation"
+
+msgid "orientation-question"
+msgstr "How does the screen stand? In portrait, choose the side it was turned towards."
+
+msgid "orientation-landscape"
+msgstr "Landscape"
+
+msgid "orientation-portrait-left"
+msgstr "Portrait, screen turned to the left"
+
+msgid "orientation-portrait-right"
+msgstr "Portrait, screen turned to the right"
+
+msgid "orientation-upside-down"
+msgstr "Landscape upside down"
+
+# Short name in a setting (Personnalisation)
+msgid "orientation-short-landscape"
+msgstr "Landscape"
+
+msgid "orientation-short-portrait-left"
+msgstr "Portrait left"
+
+msgid "orientation-short-portrait-right"
+msgstr "Portrait right"
+
+msgid "orientation-short-upside-down"
+msgstr "Upside down"
+
+msgid "orientation-restarting"
+msgstr "RaspyDarts restarts to apply the screen orientation."
+
+msgid "orientation-not-written"
+msgstr "The screen orientation could not be saved (see logs/raspydarts.log)"
+
+msgid "orientation-restart-question"
+msgstr "Restart now to change the screen orientation?"
+
+msgid "orientation-later"
+msgstr "Orientation applied at the next start"
+
+msgid "wizard-card-autodarts"
+msgstr "Autodarts"
+
+msgid "wizard-card-autodarts-sub"
+msgstr "Cameras, no interface card"

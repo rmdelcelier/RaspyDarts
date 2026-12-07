@@ -308,6 +308,7 @@ class PlayersScreen:
         hidden_text = len(text_color) > 3 and text_color[3] == 0
         place = layout['avatar']
         size = place.width
+        ring = None
         if adding is None:
             # The disc of the colour of the player behind the avatar (a ring around it) : its colour (Auto :
             # the one of the player) and its thickness (Tuiles)
@@ -336,7 +337,12 @@ class PlayersScreen:
             pygame.draw.rect(screen.screen, border, (place.centerx - plus, place.centery - thickness // 2, 2 * plus, thickness))
             pygame.draw.rect(screen.screen, border, (place.centerx - thickness // 2, place.centery - plus, thickness, 2 * plus))
         if layout['name'] is not None and not hidden_text:
-            screen.blit_text2(label, layout['name'], color=text_color[:3])
+            # A name of the colour of the ring it is written over (white on the white ring of a
+            # player in Auto in Mes joueurs) : outlined
+            outline = None
+            if adding is None and ring is not None and sum(abs(a - b) for a, b in zip(text_color[:3], ring[:3])) < 150:
+                outline = (0, 0, 0) if sum(text_color[:3]) > 384 else (255, 255, 255)
+            screen.blit_text2(label, layout['name'], color=text_color[:3], outline=outline)
         if detail and layout['detail'] is not None and not hidden_text:
             screen.blit_text2(detail, layout['detail'], color=text_color[:3])
 

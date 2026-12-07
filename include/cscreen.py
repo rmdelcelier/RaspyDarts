@@ -689,8 +689,41 @@ class Screen(pygame.Surface):
             return
         if self.ask_yes_no(translate(f'i2c-{change}-question')):
             self.message([translate('i2c-restarting')], 0, None, 'middle', 'big')
-            import subprocess    # pylint: disable=import-outside-toplevel
-            subprocess.run(['sudo', '-n', 'reboot'], check=False, timeout=30)
+            from include import creboot    # pylint: disable=import-outside-toplevel
+            creboot.now()
+
+    def rotation_restart(self, rotation, written):
+        '''
+        The orientation of the screen asked by raspydarts.cfg differs from the system's
+        (include/corientation.py) : why, then the Raspberry restarted (the configuration asked it)
+        '''
+        from include import corientation    # pylint: disable=import-outside-toplevel
+        translate = self.lang.translate
+        if not written:
+            self.message([translate('orientation-not-written')], 6000, self.colorset['menu-ko'], 'middle', 'big')
+            return
+        self.message([translate('orientation-restarting')], 4000, None, 'middle', 'big')
+        corientation.restart()
+
+    def rotation_apply(self):
+        '''
+        After the save of the customization : the orientation chosen given to the system, and the
+        Raspberry restarted if wanted (else at its next start). True : it restarts
+        '''
+        from include import corientation    # pylint: disable=import-outside-toplevel
+        change = corientation.follow(self.config, self.logs)
+        if change is None:
+            return False
+        translate = self.lang.translate
+        if not change[1]:
+            self.message([translate('orientation-not-written')], 4000, self.colorset['menu-ko'], 'middle', 'big')
+            return False
+        if not self.wait_validation(translate('orientation-restart-question')):
+            self.message([translate('orientation-later')], 2500, None, 'middle', 'big')
+            return False
+        self.message([translate('orientation-restarting')], 3000, None, 'middle', 'big')
+        corientation.restart()
+        return True
 
     # Left by scripts/reglages_systeme.sh when a setting of the Pi needs a restart (cma : its reserve of
     # memory for the video processor, read at the start)
@@ -730,7 +763,8 @@ class Screen(pygame.Surface):
         if self.ask_yes_no(translate('reboot-cma-question'), translate('reboot-cma-explanation')):
             self.logs.info("Restart wanted (reserve CMA) : restarted now")
             self.message([translate('i2c-restarting')], 0, None, 'middle', 'big')
-            subprocess.run(['sudo', '-n', 'reboot'], check=False, timeout=30)
+            from include import creboot    # pylint: disable=import-outside-toplevel
+            creboot.now()
             return True
         self.logs.info("Restart wanted (reserve CMA) : at the next start (chosen)")
         self.message([translate('reboot-cma-later')], 3000, None, 'middle', 'big')
@@ -1911,13 +1945,18 @@ class Screen(pygame.Surface):
         # the LED of the target (and its tire for the DartCab), the LED, the calibration of
         # another card, the buttons. Retour : the step shown before (include/cwizard.py)
         from include import cwizard    # pylint: disable=import-outside-toplevel
+        from include import corientation    # pylint: disable=import-outside-toplevel
         state = {}
         history = []
-        step = 'card'
+        # First the orientation of the screen (where it can turn) : the rest of the wizard drawn the
+        # way the screen stands
+        first = 'orientation' if corientation.supported() else 'card'
+        state['first'] = first
+        step = first
         while step is not None:
             result = self.wizard_step(step, state)
             if result == cwizard.BACK:
-                step = history.pop() if history else 'card'
+                step = history.pop() if history else first
                 continue
             if result == 'again':
                 continue
@@ -1926,7 +1965,7 @@ class Screen(pygame.Surface):
         self.wizard_finish(state)
         return True
 
-    WIZARD_STEPS = ('card', 'au_pins', 'leds_ji', 'tire', 'leds', 'calibrate', 'buttons', 'webcam')
+    WIZARD_STEPS = ('orientation', 'card', 'autodarts', 'au_pins', 'leds_ji', 'tire', 'leds', 'calibrate', 'buttons', 'webcam')
 
     def wizard_next(self, step, state):
         '''
@@ -1939,6 +1978,8 @@ class Screen(pygame.Surface):
                 continue
             if name in ('au_pins', 'calibrate') and state.get('card') != 'Au':
                 continue
+            if name == 'autodarts' and state.get('card') != 'Ad':
+                continue
             return name
         return None
 
@@ -1947,15 +1988,31 @@ class Screen(pygame.Surface):
         A step of the wizard : 'next', cwizard.BACK, or 'again' (the same step shown again)
         '''
         from include import cwizard    # pylint: disable=import-outside-toplevel
+        if step == 'orientation':
+            return self.wizard_orientation(state)
+        if step == 'autodarts':
+            # No card : the reading of Autodarts turned on, then its screen (its address, its account,
+            # its installation here) ; out of it, the wizard goes on
+            from include import cautodarts, cautodartsmenu    # pylint: disable=import-outside-toplevel
+            settings = cautodarts.load()
+            if not settings.get('enabled'):
+                settings['enabled'] = True
+                cautodarts.save(settings, self.logs)
+            cautodartsmenu.autodarts_menu(self)
+            return 'next'
         if step == 'card':
-            card = cwizard.choose_card(self)
+            card = cwizard.choose_card(self, back=state.get('first') == 'orientation')
+            if card == cwizard.BACK:
+                return card
             state['card'] = card
             setters = {'Jo': 'set_jo_card_config', 'Re': 'set_jo_card_config', 'Jo416': 'set_jo_416_card_config',
                        'Ji': 'set_ji_card_config', 'Mm': 'set_ji_card_config', 'Ji2': 'set_ji2_card_config',
                        'Ji3': 'set_ji2_card_config', 'MMWVdarts': 'set_mmworks_vdartscard_config', 'GB': 'set_gb_card_config',
                        'ED': 'set_ed900_card_config', 'Lk': 'set_linker_card_config', 'Lk+': 'set_linker_card_config',
                        'Jt': 'set_jt_card_config', 'Jt2': 'set_jt2_card_config',
-                       'Jiz': 'set_jiz_card_config', 'Ch': 'set_clk_card_config'}
+                       'Jiz': 'set_jiz_card_config', 'Ch': 'set_clk_card_config',
+                       # No card : Autodarts reads the darts (its screen right after)
+                       cwizard.AUTODARTS: 'set_no_card_config'}
             if card in setters:
                 getattr(self.config, setters[card])()
                 # The target read with the wiring of this card from now on (the buttons are
@@ -2141,6 +2198,44 @@ class Screen(pygame.Surface):
             self.logs.info(f"Wizard : webcam /dev/video{camera_id} ({sizes[0]}), {answer}")
             return 'next'
 
+    def wizard_orientation(self, state):
+        '''
+        The first step of the wizard : the orientation of the screen (landscape, or portrait : the
+        screen turned to the left or to the right). Another one than now : written for the system,
+        kept for the wizard, the Raspberry restarted ; the wizard goes on after it, from the cards
+        '''
+        from include import cwizard    # pylint: disable=import-outside-toplevel
+        from include import corientation    # pylint: disable=import-outside-toplevel
+        now = corientation.current()
+        chosen = corientation.chosen_in_wizard()
+        if 'rotation' not in state and chosen == now:
+            # (back from the restart which turned the screen : on with the cards ; Retour shows it)
+            state['rotation'] = now
+            self.logs.info(f"Wizard : orientation {now} degrees, chosen before the restart")
+            return 'next'
+        choices = [(angle, f'orientation-{corientation.NAMES[angle]}', cwizard.orientation_drawing(angle)) for angle in corientation.CHOICES]
+        initial = next((index for index, (angle, _label, _drawing) in enumerate(choices) if angle == now), 1)
+        # (the screen drawn turned as the answer selected will make it stand : seen at once)
+        answer = cwizard.ask(self, 'orientation-title', 'orientation-question', choices, back=False, initial=initial,
+                             leave_button=True, turns=lambda angle: (angle - now) % 360)
+        if answer == cwizard.QUIT:
+            cwizard.leave(self)
+            return 'again'
+        if answer != now:
+            if not corientation.write(answer):
+                self.logs.error(f"Wizard : orientation {answer} degrees not written")
+                self.message([self.lang.translate('orientation-not-written')], 4000, self.colorset['menu-ko'], 'middle', 'big')
+                return 'again'
+            corientation.keep_wizard_choice(answer)
+            self.logs.info(f"Wizard : orientation {now} -> {answer} degrees, restart")
+            self.display_background()
+            background = self.screen.copy()
+            cwizard.turned_notice(self, (answer - now) % 360, self.lang.translate('orientation-restarting'), background)
+            corientation.restart()
+            return 'again'
+        state['rotation'] = answer
+        return 'next'
+
     def wizard_finish(self, state):
         '''
         The end of the wizard : what was chosen kept, the configuration written
@@ -2172,6 +2267,11 @@ class Screen(pygame.Surface):
                 self.config.set_ji_leds_config()
         if state.get('buttons') is not None:
             self.config.set_config('Raspberry', state['buttons'])
+        if 'rotation' in state:
+            # The orientation of the screen chosen first (config.txt has it already)
+            from include import corientation    # pylint: disable=import-outside-toplevel
+            self.config.config['SectionGlobals']['screen_rotation'] = state['rotation']
+            corientation.forget_wizard_choice()
         if state.get('webcam'):
             # The webcam found (none : camera_id -1 as by default)
             camera = dict(self.config.config.get('Camera') or {})
@@ -4485,12 +4585,32 @@ class Screen(pygame.Surface):
         except Exception as error:    # pylint: disable=broad-except
             self.logs.debug(f"Logo {logo} not made in advance : {error}")
 
+    # A screen taller than wide (portrait) : the list of games or the options above, the description
+    # of the game under them across the whole width, from this line (in 16ths of the height) to 14/16
+    PORTRAIT_DESCRIPTION_TOP = 9.5
+
+    def portrait(self):
+        ''' A screen taller than wide (include/corientation.py) '''
+        return self.res_y > self.res_x
+
+    def options_qr_size(self):
+        '''
+        The QR code of the options of a game : the same part of the smaller side on every screen
+        (150 px on 1080 ; 150 px fixed covered the title and the description in 800 x 600)
+        '''
+        return max(64, int(min(self.res_x, self.res_y) * 150 / 1080))
+
     def logo_item(self, item, logo, item_per_line, align, limit_height=None, Alpha=None, menu=False, border_radius=50, available=True):
         '''
         Print games' logo
         '''
 
-        if align == 'Left':
+        portrait = self.portrait()
+        if portrait:
+            # A screen taller than wide : the whole width ; the list of games above its description
+            pos_x = int(self.res_x_16 / 2)
+            max_x = self.res_x - pos_x
+        elif align == 'Left':
             pos_x = int(self.res_x_16 / 2)
             max_x = 8 * self.res_x_16 - pos_x
         else:
@@ -4500,12 +4620,23 @@ class Screen(pygame.Surface):
 
         pos_y = 3 * self.res_y_16
         max_y = 13 * self.res_y_16
+        if portrait and align == 'Left':
+            pos_y, max_y = int(2.25 * self.res_y_16), int(self.PORTRAIT_DESCRIPTION_TOP * self.res_y_16)
         max_h = max_y - pos_y
 
         item_per_col = (item[1] // item_per_line) + 1
+        if portrait:
+            # (the rows really drawn : centred in the place left above the description)
+            item_per_col = math.ceil(item[1] / item_per_line)
 
         # Max size of logo
         height = (max_w // (item_per_line+1))
+        if portrait and menu:
+            # The few tiles of a menu (categories) : as large as the width allows, a third at most
+            height = min(max_w // item_per_line, int(max_w / 3))
+        elif portrait:
+            # All the rows above the description
+            height = min(height, int(max_h / max(1, item_per_col)))
 
         # To center logo on available surface
         pos_x += (max_w - item_per_line * height) / 2
@@ -4552,6 +4683,8 @@ class Screen(pygame.Surface):
     # Zone of the tiles of the list of games when the files do not give one : the left of the
     # screen, the description of the game on the right (from 7/16 of the width)
     GAME_TILES_AREA = {'x': '3.125%', 'y': '18.75%', 'width': '40%', 'height': '62.5%'}
+    # A portrait screen : from 2.25/16 to 9.25/16 of the height (PORTRAIT_DESCRIPTION_TOP), across the width
+    GAME_TILES_AREA_PORTRAIT = {'x': '3.125%', 'y': '14.0625%', 'width': '93.75%', 'height': '43.75%'}
 
     def game_tiles(self, games, columns, own):
         '''
@@ -4566,7 +4699,12 @@ class Screen(pygame.Surface):
             return None
         width, height = self.screen.get_size()
         units = cmenustyle.Units((width, height), menus.data.get('resolution'))
-        area = cmenustyle.merge(self.GAME_TILES_AREA, own.get('area') or {})
+        if self.portrait():
+            # A screen taller than wide : across the width, above the description (the zone of
+            # the file is the one of a landscape screen)
+            area = dict(self.GAME_TILES_AREA_PORTRAIT)
+        else:
+            area = cmenustyle.merge(self.GAME_TILES_AREA, own.get('area') or {})
         gap = cmenustyle.merge(cmenustyle.GAP_DEFAULT, own.get('gap') or {})
         rows = math.ceil(len(games) / columns)
         area_w, area_h = units.length(area['width'], 'x'), units.length(area['height'], 'y')
@@ -4652,6 +4790,9 @@ class Screen(pygame.Surface):
             max_y = self.res_y - 4 * self.res_y_16 - min_y  # 3 / 16 reserved for title and 3 / 16 for other buttons
         else:
             max_y = self.res_y - 3 * self.res_y_16 - min_y  #Only 3 / 16 reserved for title
+        if align == 'Left' and self.portrait():
+            # Above the description of the game (portrait)
+            max_y = int((self.PORTRAIT_DESCRIPTION_TOP - 0.25) * self.res_y_16) - min_y
 
         if align == 'Full' and item[1] >= 15:
             collapsed = True
@@ -4672,6 +4813,11 @@ class Screen(pygame.Surface):
         elif align in ('Full', 'Values'):
             pos_x = int(3 * self.res_x_16)
             width = int(self.res['x'] - pos_x - height - pos_x)
+        elif align == 'Left' and self.portrait():
+            # A screen taller than wide (the options of a game) : across the width, above the
+            # description of the game (game_description)
+            pos_x = int(self.res['x'] * 1 / 16)
+            width = int(self.res['x'] * 14 / 16 - height)
         elif align == 'Left':
             pos_x = int(self.res['x'] * 1 / 16)
             width = int(self.res['x'] * 7 / 16 - min_x - height)
@@ -5562,6 +5708,11 @@ class Screen(pygame.Surface):
             width = int(self.res_x_16 * 6)
         top = int(self.res_y_16 * 10.25)
         height = int(self.res_y_16 * 5.5)
+        if self.res_y > self.res_x:
+            # Portrait : keys as high as in landscape (from the smaller side), the keypad wider
+            height = int(self.res_x / 16 * 5.5)
+            if v_type != 'string':
+                width = int(self.res_x * 9 / 16)
         panel = pygame.Rect(int((self.res['x'] - width) / 2), top, width, height)
         self.new_blit_rect2(panel, self.colorset['menu-header'], corners='All', border_radius=int(self.res_y_16 / 3), alpha=255)
         margin = max(2, int(self.res_y_16 / 12))
@@ -5761,13 +5912,19 @@ class Screen(pygame.Surface):
         minus = self.colorset['padding'] + border_size
         minus = border_size
 
+        # Sixteenths of the larger and of the smaller side : the same box in portrait as in
+        # landscape (not narrow and high), in the middle of the screen
+        unit_w = int(max(self.res_x, self.res_y) / 16)
+        unit_h = int(min(self.res_x, self.res_y) / 16)
         if text is not None:
-            rect = pygame.Rect(self.res_x_16 * 6, self.res_y_16 * 6, self.res_x_16 * 4, self.res_y_16 * 4)
-            t_rect = pygame.Rect(rect.x + minus, rect.y + minus, rect.w - 2 * minus, self.res_y_16 * 2 - minus)
-            v_rect = pygame.Rect(rect.x + minus, t_rect.bottom, rect.w - 2 * minus, self.res_y_16 * 2 - minus)
+            rect = pygame.Rect(0, 0, unit_w * 4, unit_h * 4)
+            rect.center = (self.res_x // 2, self.res_y // 2)
+            t_rect = pygame.Rect(rect.x + minus, rect.y + minus, rect.w - 2 * minus, unit_h * 2 - minus)
+            v_rect = pygame.Rect(rect.x + minus, t_rect.bottom, rect.w - 2 * minus, unit_h * 2 - minus)
         else:
-            rect = pygame.Rect(self.res_x_16 * 6, self.res_y_16 * 6.5, self.res_x_16 * 4, self.res_y_16 * 3)
-            v_rect = pygame.Rect(rect.x + minus, rect.y + minus, rect.w - 2 * minus, self.res_y_16 * 3 - 2 * minus)
+            rect = pygame.Rect(0, 0, unit_w * 4, unit_h * 3)
+            rect.center = (self.res_x // 2, self.res_y // 2)
+            v_rect = pygame.Rect(rect.x + minus, rect.y + minus, rect.w - 2 * minus, unit_h * 3 - 2 * minus)
 
 
         if self.colorset['border-radius'] == 'max':
@@ -6397,6 +6554,10 @@ class Screen(pygame.Surface):
 
             posX_camera = int(click_zones['F1'][0] + click_zones['F1'][2] + 100)
             posY_camera = int(click_zones['F1'][1] + (click_zones['F1'][3]/2))
+            if self.portrait():
+                # The list across the width (portrait) : the preview under it
+                posX_camera = int(click_zones['F1'][0])
+                posY_camera = int(self.PORTRAIT_DESCRIPTION_TOP * self.res_y_16)
             # The preview in the same picture as the menu : drawn after it, it disappeared
             # at each move in the menu, then came back
             self.camera.show_camera(self.screen, posX=posX_camera, posY=posY_camera, load=False)
@@ -7970,7 +8131,8 @@ class Screen(pygame.Surface):
             self.message([self.lang.translate('screen-mode-later')], 2500, None, 'middle', 'big')
             return False
         self.message([self.lang.translate('screen-mode-trial')], 4000, None, 'middle', 'big')
-        subprocess.run(['sudo', '-n', 'systemctl', 'reboot'], check=False)
+        from include import creboot    # pylint: disable=import-outside-toplevel
+        creboot.now()
         return True
 
     def customization_menu(self, customization, colors_available):
@@ -8003,6 +8165,12 @@ class Screen(pygame.Surface):
                     'dmd_shutdown', 'dmd_player_color'):
                 avoid.append([option, customization[option], '', 0, []])
                 continue
+            if option == 'screen_rotation':
+                # (only where the display of the Raspberry can turn : without KMS)
+                from include import corientation    # pylint: disable=import-outside-toplevel
+                if not corientation.supported():
+                    avoid.append([option, customization[option], '', 0, []])
+                    continue
 
             if option in ('endgamestats', 'bypass-stats', 'onscreenbuttons', 'fullscreen',
                     'keeporder', 'players_turn_order', 'play_firstname', 'nextplayer_music', 'print_dartstroke', 'light_target', 'light_strip', 'idle_light',
@@ -8094,6 +8262,14 @@ class Screen(pygame.Surface):
                 # The corner of the activity indicator (include/cactivity.py)
                 option_type = 'dropdown'
                 option_values = [(corner, f'activity-corner-{corner}') for corner in cactivity.CORNERS]
+            elif option == 'screen_rotation':
+                # Landscape, portrait (the screen turned to the left or to the right) : include/corientation.py
+                from include import corientation    # pylint: disable=import-outside-toplevel
+                option_type = 'dropdown'
+                customization[option] = corientation.degrees(customization[option])
+                option_values = [(angle, f'orientation-short-{corientation.NAMES[angle]}') for angle in corientation.CHOICES]
+                if customization[option] not in corientation.CHOICES:
+                    option_values.append((customization[option], f'orientation-short-{corientation.NAMES[customization[option]]}'))
             elif option == 'sound_output':
                 # HDMI, jack of the Raspberry, USB sound card (include/caudio.py)
                 option_type = 'dropdown'
@@ -12753,18 +12929,28 @@ class Screen(pygame.Surface):
         box_width = int(self.res['x'] * 9 / 16 - marge_x)
         box_pos_y = 2.5 * self.res_y_16
         box_height = 10.5 * self.res_y_16
+        portrait = self.portrait()
+        if portrait:
+            # A screen taller than wide : under the list, across the width (the QR code of the
+            # options on its right : include/cscreen.py options_menu)
+            box_pos_x = marge_x
+            box_width = self.res_x - 2 * marge_x
+            if full:
+                box_width -= self.options_qr_size() + marge_x
+            box_pos_y = self.PORTRAIT_DESCRIPTION_TOP * self.res_y_16
+            box_height = (14 - self.PORTRAIT_DESCRIPTION_TOP) * self.res_y_16 - (self.res_y_16 if full else 0.75 * self.res_y_16)
 
         if not full:
             # Title box
             title_pos_x = box_pos_x
             title_pos_y = box_pos_y
             title_width = box_width
-            title_height = self.res_y_16
+            title_height = int(0.75 * self.res_y_16) if portrait else self.res_y_16
 
             # Players' box
             players_pos_x = box_pos_x
             players_width = box_width
-            players_height = self.res_y_16
+            players_height = title_height
             box_height = box_height + players_height
             players_pos_y = box_pos_y + box_height - players_height
 #            players_pos_y = box_pos_y + box_height 
@@ -12817,8 +13003,8 @@ class Screen(pygame.Surface):
                         border_radius=50, Alpha=192)
 
         if not full:
-            # Print game's name
-            height = int((int(self.res['x']) / 1920) * 50)
+            # Print game's name (from the larger side : as large in portrait as in landscape)
+            height = int((max(self.res_x, self.res_y) / 1920) * 50)
             font = self.font(self.defaultfontpath, height)
             game_name = self.lang.translate(f"{game.replace(' ', '_')}-name")
             if game_name == f"{game.replace(' ', '_')}-name":
@@ -12843,8 +13029,19 @@ class Screen(pygame.Surface):
                 
         # Add description
         description = description.splitlines()
-        height = int((int(self.res['x']) / 1920) * 25)
+        height = int((max(self.res_x, self.res_y) / 1920) * 25)
         indice = 85
+        # Smaller when its lines do not fit in its box (the many options of a game on a portrait screen)
+        lines = sum(2 if len(line) > indice else 1 for line in description)
+        room = text_height - 20 - text_margin
+        squeezed = lines and lines * (height + text_margin) > room
+        if squeezed:
+            # (an empty line : half a line)
+            lines -= sum(0.5 for line in description if not line.strip())
+            # (the space between the lines as smaller as the letters)
+            step = min(room / lines, height + text_margin)
+            text_margin = int(step * text_margin / (height + text_margin))
+            height = max(10, int(step) - text_margin)
         if(self.colorset.get('font') is None):
             font = self.font(f'{self.config.fontsDir}/FreeSansBold.ttf', height)
         else:
@@ -12853,6 +13050,9 @@ class Screen(pygame.Surface):
         index = 0
         text_pos_y += 20 # Border radiue
         for line in description:
+            if squeezed and not line.strip():
+                text_pos_y += (height + text_margin) / 2
+                continue
             if len(line)>indice :
                 s = line[:indice].rfind(' ')
                 k = line[:s].strip()
@@ -12956,12 +13156,15 @@ class Screen(pygame.Surface):
             options = {}
             values = []
             if QRCODE:
-                # 150 px on a screen 1080 high : the same part of the height on every screen
-                # (150 px fixed covered the title and the description in 800 x 600)
-                self.qrcode.set_qrsize(max(64, int(self.res_y * 150 / 1080)))
+                self.qrcode.set_qrsize(self.options_qr_size())
                 self.qrcode.set_color('black','white')
                 image_qrcode = self.draw_qrcode(game)
-                self.display_qrcode(image_qrcode)
+                if self.portrait():
+                    # On the right of the description (the title across the width above)
+                    self.display_qrcode(image_qrcode, -(self.options_qr_size() + int(self.res_x / 64)),
+                                        int(self.PORTRAIT_DESCRIPTION_TOP * self.res_y_16))
+                else:
+                    self.display_qrcode(image_qrcode)
                 del image_qrcode #libère la mémoire après l'affichage
 
             index = 1
@@ -14162,11 +14365,12 @@ class Screen(pygame.Surface):
             if image is None:
                 image = self.background
 
+            # (cover : a landscape background on a portrait screen cut, not stretched)
             if rect is None:
-                self.display_image(image, 0, 0, self.res['x'], self.res['y'], Scale=True, Opaque=True)
+                self.display_image(image, 0, 0, self.res['x'], self.res['y'], Scale='cover', Opaque=True)
                 pristine = None if display_version else ('image', image)
             else:
-                self.display_image(image, 0, 0, self.res['x'], self.res['y'], Scale=True, rect=rect, Opaque=True)
+                self.display_image(image, 0, 0, self.res['x'], self.res['y'], Scale='cover', rect=rect, Opaque=True)
 
             if display_version :
                 width = self.res_x_16
@@ -14187,6 +14391,17 @@ class Screen(pygame.Surface):
         '''
         image_size = image.get_rect().size
         image_prop = float(image_size[0]) / float(image_size[1])
+
+        if scale == 'cover' and width > 0 and height > 0:
+            if (image_size[0] > image_size[1]) != (width > height):
+                # A landscape image on a portrait screen (or the opposite) : enlarged to cover it,
+                # its middle kept, never stretched
+                ratio = max(width / image_size[0], height / image_size[1])
+                big = pygame.transform.scale(image, (max(width, int(image_size[0] * ratio + 0.5)), max(height, int(image_size[1] * ratio + 0.5))))
+                crop = pygame.Rect(0, 0, width, height)
+                crop.center = big.get_rect().center
+                return (big.subsurface(crop).copy(), (width, height))
+            scale = True
 
         if width > 0 and height > 0 and scale:
             # Force to given size

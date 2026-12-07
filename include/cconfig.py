@@ -52,6 +52,7 @@ DefaultConfig['SectionGlobals'] = {
     'resx': 1000,
     'resy': 700,
     'fullscreen': True,
+    'screen_rotation': 0,
     'nbcol': 6,
     'onscreenbuttons': False,
     'startpercent': 0.4,
@@ -1431,6 +1432,8 @@ class Config:
         self.conf += f"resx:{Global['resx']}\n"
         self.conf += f"resy:{Global['resy']}\n"
         self.conf += f"fullscreen:{Global['fullscreen']}\n"
+        self.conf += "### Orientation of the screen : 0 landscape, 90 portrait (screen turned to the left), 270 portrait (turned to the right) ; a change restarts the Raspberry\n"
+        self.conf += f"screen_rotation:{Global.get('screen_rotation', 0)}\n"
         self.conf += "### Screen resolution - if fullscreen is set to 1, resolution is bypassed\n"
         self.conf += f"nbcol:{Global['nbcol']}\n"
         self.conf += "### Default sound volume (percent)\n"
@@ -1672,6 +1675,15 @@ class Config:
             except:
                 self.logs.warning(f"No config for {o}")
     
+    def set_no_card_config(self):
+        """
+        No interface card : the darts read by Autodarts (its cameras), no pin of the target
+        """
+        self.set_config('Raspberry_BoardPinsIns', dict(DefaultConfig['Raspberry_BoardPinsIns']))
+        self.set_config('Raspberry_BoardPinsOuts', dict(DefaultConfig['Raspberry_BoardPinsOuts']))
+        self.set_config('SectionKeys', dict(DefaultConfig['SectionKeys']))
+        self.set_config('Raspberry', dict(DefaultConfig['Raspberry']))
+
     def set_clk_card_config(self):
         """
         Set Julien's card config

@@ -42,6 +42,8 @@ CARDS = {
 CURRENT = ['Ch', 'Lk', 'Lk+', 'Mm', 'MMWVdarts', 'Re']
 OLD = ['Ji', 'Jiz', 'Ji3', 'Ji2', 'GB', 'ED', 'Jo', 'Jo416', 'Jt', 'Jt2']
 OTHER, OLD_TILE = 'Au', 'old'
+# No card : the darts read by the cameras of Autodarts
+AUTODARTS = 'Ad'
 
 # The functions of the buttons on the segments of the target : the 4 directions where they
 # point (as the darts in the menus), Valider, Joueur suivant and Annuler on the diagonals, then
@@ -125,7 +127,22 @@ def symbol(width, height, kind):
     Tile without card : « other card » (a +) or « old cards » (cards one on the other)
     '''
     surface = pygame.Surface((width, height), pygame.SRCALPHA)
-    if kind == OTHER:
+    if kind == AUTODARTS:
+        # A target and its three cameras around it (Autodarts)
+        center = (width // 2, height // 2 + int(height * 0.04))
+        radius = int(min(width, height) * 0.3)
+        for ring, shade in ((1.0, (40, 40, 44)), (0.78, (200, 60, 60)), (0.62, (230, 225, 210)), (0.42, (40, 140, 70)),
+                            (0.12, (200, 60, 60))):
+            pygame.draw.circle(surface, shade, center, max(2, int(radius * ring)))
+        for angle in (-90, 30, 150):
+            spot = (center[0] + int(radius * 1.45 * math.cos(math.radians(angle))),
+                    center[1] + int(radius * 1.3 * math.sin(math.radians(angle))))
+            body = pygame.Rect(0, 0, int(radius * 0.5), int(radius * 0.34))
+            body.center = spot
+            pygame.draw.rect(surface, (210, 210, 215), body, border_radius=max(2, body.height // 4))
+            pygame.draw.circle(surface, (30, 30, 34), body.center, max(2, body.height // 3))
+            pygame.draw.circle(surface, (90, 160, 230), body.center, max(1, body.height // 6))
+    elif kind == OTHER:
         frame = pygame.Rect(int(width * 0.06), int(height * 0.08), int(width * 0.88), int(height * 0.84))
         pygame.draw.rect(surface, (200, 200, 200), frame, 3, border_radius=int(height * 0.08))
         size = int(min(width, height) * 0.16)
@@ -157,7 +174,7 @@ class Tiles:
                 image = pygame.image.load(path)
                 ratio = min(width / image.get_width(), height / image.get_height())
                 surface = pygame.transform.smoothscale(image, (int(image.get_width() * ratio), int(image.get_height() * ratio)))
-            elif code in (OTHER, OLD_TILE):
+            elif code in (OTHER, OLD_TILE, AUTODARTS):
                 surface = symbol(width, height, code)
             else:
                 surface = circuit(width, height)
@@ -170,6 +187,9 @@ class Tiles:
         screen.menu_header(title, subtitle)
         count = len(self.entries)
         columns = 4 if count > 6 else 3
+        if screen.res_y > screen.res_x:
+            # (portrait : narrower tiles, more rows)
+            columns -= 1
         rows = math.ceil(count / columns)
         top = int(screen.res_y * 0.24)
         bottom = int(screen.res_y * 0.85)
@@ -194,11 +214,13 @@ class Tiles:
             if maker:
                 screen.blit_text(maker, rect.x + 8, rect.y + visual_h + int(height * 0.19), rect.width - 16, int(height * 0.14),
                                  color=(170, 172, 180))
-        help_text = screen.lang.translate('wizard-card-help' if back else 'wizard-card-help-first')
-        screen.blit_text(help_text, 0, int(screen.res_y * 0.92), screen.res_x, int(screen.res_y * 0.06), color=(170, 172, 180))
-        # Retour, or Quitter on the first screen (the desktop, the shutdown or cancel)
+        # Retour, or Quitter on the first screen (the desktop, the shutdown or cancel) ; the help right of it
         button = 'back' if back else 'quit'
         zones[button] = back_button(screen, focused=selected == button, label='wizard-back' if back else 'wizard-quit')
+        help_text = screen.lang.translate('wizard-card-help' if back else 'wizard-card-help-first')
+        help_left = zones[button].right + int(screen.res_x * 0.02)
+        screen.blit_text(help_text, help_left, zones[button].y, screen.res_x - help_left - int(screen.res_x * 0.02), zones[button].height,
+                         color=(170, 172, 180))
         screen.update_screen()
         return zones, columns
 
@@ -232,19 +254,23 @@ class Tiles:
             zones, _columns = self.draw(selected, title, subtitle, back)
 
 
-def choose_card(screen):
+def choose_card(screen, back=False):
     '''
     The interface card : its code (as the wizard knows them : Ch, Lk, Ji...), 'Au' for another
-    card (the first screen of the wizard : no Retour)
+    card ; BACK (back : after the orientation of the screen), else the first screen of the
+    wizard : Quitter instead of Retour
     '''
     translate = screen.lang.translate
     main = [(code, CARDS[code][0], CARDS[code][1]) for code in CURRENT]
+    main.append((AUTODARTS, translate('wizard-card-autodarts'), translate('wizard-card-autodarts-sub')))
     main.append((OTHER, translate('wizard-card-other'), translate('wizard-card-other-sub')))
     main.append((OLD_TILE, translate('wizard-card-old'), translate('wizard-card-old-sub')))
     old = [(code, CARDS[code][0], CARDS[code][1]) for code in OLD]
     initial = 0
     while True:
-        code = Tiles(screen, main).choose(translate('wizard-card-title'), translate('wizard-card-sub'), initial)
+        code = Tiles(screen, main).choose(translate('wizard-card-title'), translate('wizard-card-sub'), initial, back=back)
+        if code == BACK:
+            return BACK
         if code == QUIT:
             leave(screen)
             continue
@@ -360,24 +386,179 @@ def tire_drawing(kind):
     return draw
 
 
-def ask(screen, title, question, choices, back=True, initial=0, escape=None):
+def orientation_drawing(rotation):
+    '''
+    A drawing of the screen for an orientation : landscape, or portrait with the arrow of the way
+    the screen was turned (90 : to the left, 270 : to the right) ; the picture in it upright
+    '''
+    def draw(surface, rect):
+        white, grey, frame = (245, 245, 245), (110, 112, 120), (20, 21, 25)
+        accent = (112, 200, 130)
+        portrait = rotation in (90, 270)
+        room = pygame.Rect(rect.x, rect.y, rect.width, int(rect.height * 0.86))
+        if portrait:
+            height = int(room.height * 0.7)
+            width = min(int(height * 9 / 16), int(room.width * 0.42))
+        else:
+            width = int(room.width * 0.8)
+            height = min(int(width * 9 / 16), int(room.height * 0.7))
+        screen_rect = pygame.Rect(0, 0, width, height)
+        screen_rect.center = (room.centerx, room.centery + int(room.height * (0.1 if portrait else 0.04)))
+        # The foot, then the screen and its picture : a sky over a ground, an arrow upwards (its top)
+        foot = pygame.Rect(0, 0, max(8, width // 3), max(6, rect.height // 22))
+        foot.midtop = (screen_rect.centerx, screen_rect.bottom + max(6, rect.height // 30))
+        pygame.draw.line(surface, grey, (screen_rect.centerx, screen_rect.bottom), foot.midtop, max(4, width // 14))
+        pygame.draw.rect(surface, grey, foot, border_radius=foot.height // 2)
+        pygame.draw.rect(surface, frame, screen_rect, border_radius=10)
+        inner = screen_rect.inflate(-max(8, width // 12), -max(8, width // 12))
+        pygame.draw.rect(surface, (40, 70, 120), inner)
+        ground = pygame.Rect(inner.x, inner.y + inner.height * 3 // 4, inner.width, inner.height - inner.height * 3 // 4)
+        pygame.draw.rect(surface, (40, 120, 70), ground)
+        size = max(8, min(inner.width, inner.height) // 4)
+        tip = (inner.centerx, inner.y + max(6, inner.height // 10))
+        pygame.draw.polygon(surface, white, [tip, (tip[0] - size // 2, tip[1] + size // 2), (tip[0] + size // 2, tip[1] + size // 2)])
+        pygame.draw.rect(surface, white, (tip[0] - size // 6, tip[1] + size // 2, max(3, size // 3), size))
+        pygame.draw.rect(surface, white, screen_rect, 3, border_radius=10)
+        if not portrait:
+            return
+        # The arrow of the turn : an arc over the screen, its point on the side it was turned to
+        # (its ends beside the top of the screen, its middle over it, all inside the drawing)
+        radius = int(min(room.width * 0.7, (screen_rect.y - rect.y) / 0.2))
+        arc = pygame.Rect(0, 0, radius * 2, radius * 2)
+        arc.center = (screen_rect.centerx, screen_rect.y + int(radius * 0.88))
+        thickness = max(5, rect.height // 40)
+        start, end = math.radians(55), math.radians(125)
+        pygame.draw.arc(surface, accent, arc, start, end, thickness)
+        # (the point : at the left end for a screen turned to the left, else at the right end)
+        angle = end if rotation == 90 else start
+        point = (arc.centerx + radius * math.cos(angle), arc.centery - radius * math.sin(angle))
+        way = -1 if rotation == 90 else 1
+        length = max(14, rect.height // 12)
+        # (along the arc, the way it turns ; the tangent of the circle)
+        tangent = (way * math.sin(angle), way * math.cos(angle))
+        normal = (-tangent[1], tangent[0])
+        head = (point[0] + tangent[0] * length * 0.6, point[1] + tangent[1] * length * 0.6)
+        pygame.draw.polygon(surface, accent, [head,
+                                              (point[0] + normal[0] * length * 0.5, point[1] + normal[1] * length * 0.5),
+                                              (point[0] - normal[0] * length * 0.5, point[1] - normal[1] * length * 0.5)])
+    return draw
+
+
+class Turned:
+    '''
+    The screen of the wizard drawn as it will stand after a turn of the picture (degrees clockwise,
+    as the firmware turns it : the orientation of the screen chosen, seen at once on the screen
+    already turned) : drawn on a surface of the size turned, then turned onto the screen. The
+    background : the one of the screen now, covering the size turned
+    '''
+
+    def __init__(self, screen, turn, background):
+        self.screen = screen
+        self.turn = turn % 360
+        self.background = background
+        self.size = None
+
+    def __enter__(self):
+        if not self.turn:
+            return self
+        screen = self.screen
+        self.saved = (screen.screen, screen.res_x, screen.res_y, screen.res)
+        width, height = (screen.res_y, screen.res_x) if self.turn % 180 else (screen.res_x, screen.res_y)
+        self.size = (width, height)
+        surface = pygame.Surface((width, height))
+        if self.background is not None:
+            ratio = max(width / self.background.get_width(), height / self.background.get_height())
+            cover = pygame.transform.smoothscale(self.background, (int(self.background.get_width() * ratio) + 1,
+                                                                   int(self.background.get_height() * ratio) + 1))
+            surface.blit(cover, cover.get_rect(center=(width // 2, height // 2)))
+        screen.screen = surface
+        screen.res_x, screen.res_y = width, height
+        screen.res = dict(screen.res, x=width, y=height)
+        return self
+
+    def __exit__(self, *_exc):
+        if not self.turn:
+            return False
+        screen = self.screen
+        drawn = screen.screen
+        screen.screen, screen.res_x, screen.res_y, screen.res = self.saved
+        screen.screen.blit(pygame.transform.rotate(drawn, -self.turn), (0, 0))
+        return False
+
+    def point(self, position):
+        ''' A point of the screen (a touch, a click) : where it is on the picture turned '''
+        if not self.turn or self.size is None:
+            return position
+        x, y = position
+        width, height = self.size
+        if self.turn == 90:
+            return (y, height - 1 - x)
+        if self.turn == 270:
+            return (width - 1 - y, x)
+        return (width - 1 - x, height - 1 - y)
+
+
+def turned_notice(screen, turn, text, background, wait=4.0):
+    ''' A message of the wizard, big, drawn as the screen will stand after the turn '''
+    if background is not None:
+        screen.screen.blit(background, (0, 0))
+    with Turned(screen, turn, background):
+        if not turn and background is None:
+            screen.display_background()
+        size = int(min(screen.res_x, screen.res_y) * 0.065)
+        font, lines = wrap(screen, text, size, int(screen.res_x * 0.86))
+        y = (screen.res_y - int(size * 1.15) * len(lines)) // 2
+        for line in lines:
+            rendered = font.render(line, True, (245, 247, 250))
+            screen.screen.blit(rendered, rendered.get_rect(midtop=(screen.res_x // 2, y)))
+            y += int(size * 1.15)
+    screen.update_screen()
+    time.sleep(wait)
+
+
+def ask(screen, title, question, choices, back=True, initial=0, escape=None, leave_button=False, turns=None):
     '''
     A question of the wizard : the question big, its answers side by side (a drawing above the
     label of an answer when it has one), Retour. choices : [(value, label key, drawing or None)].
-    Returns the value chosen, or BACK ; escape : the value Escape gives (else BACK when back)
+    Returns the value chosen, or BACK ; escape : the value Escape gives (else BACK when back) ;
+    leave_button : Quitter in place of Retour (the first screen of the wizard), QUIT returned ;
+    turns(value) : the screen drawn turned for the answer selected (degrees, see Turned)
     '''
+    gone = QUIT if leave_button else BACK
+    back = back or leave_button
     from include import cscreen    # pylint: disable=import-outside-toplevel
     translate = screen.lang.translate
     selected = initial
     with_drawings = any(drawing for _value, _label, drawing in choices)
+    # (the screen turned : its background taken once, as it is now)
+    background = None
+    if turns is not None:
+        screen.display_background()
+        background = screen.screen.copy()
+    view = {'turn': turns(choices[initial][0]) if turns is not None else 0, 'now': None}
 
     def draw():
-        screen.display_background()
+        if turns is not None and selected != BACK:
+            view['turn'] = turns(choices[selected][0])
+        if view['turn'] and background is not None:
+            screen.screen.blit(background, (0, 0))
+        turned = Turned(screen, view['turn'], background)
+        view['now'] = turned
+        with turned:
+            zones, back_rect = paint()
+        screen.update_screen()
+        return zones, back_rect
+
+    def paint():
+        if not view['turn']:
+            screen.display_background()
         screen.menu_header(translate(title))
         text = (245, 247, 250)
         accent = color(screen, 'menu-selected', (112, 156, 118))
+        # (sizes from the smaller side : the same in portrait as in landscape)
+        base = min(screen.res_x, screen.res_y)
         # The question, big, on as many lines as needed
-        size = int(screen.res_y * 0.065)
+        size = int(base * 0.065)
         font, lines = wrap(screen, translate(question), size, int(screen.res_x * 0.86))
         y = int(screen.res_y * 0.17)
         for line in lines:
@@ -388,7 +569,7 @@ def ask(screen, title, question, choices, back=True, initial=0, escape=None):
         count = len(choices)
         gap = int(screen.res_x * 0.03)
         width = min(int(screen.res_x * 0.28), int((screen.res_x * 0.9 - gap * (count - 1)) / count))
-        height = int(screen.res_y * (0.5 if with_drawings else 0.2))
+        height = int(base * (0.5 if with_drawings else 0.2))
         top = max(y + int(screen.res_y * 0.04), int(screen.res_y * (0.3 if with_drawings else 0.45)))
         left = int((screen.res_x - (width * count + gap * (count - 1))) / 2)
         zones = {}
@@ -402,23 +583,23 @@ def ask(screen, title, question, choices, back=True, initial=0, escape=None):
             if drawing:
                 area = pygame.Rect(rect.x + 16, rect.y + 16, rect.width - 32, rect.height - label_h - 24)
                 drawing(screen.screen, area)
-            label_font, label_lines = wrap(screen, translate(label), int(screen.res_y * (0.04 if drawing else 0.07)), rect.width - 30)
+            label_font, label_lines = wrap(screen, translate(label), int(base * (0.04 if drawing else 0.07)), rect.width - 30)
             line_h = label_font.get_linesize()
             label_y = rect.bottom - label_h + (label_h - line_h * len(label_lines)) // 2
             for line in label_lines:
                 rendered = label_font.render(line, True, text)
                 screen.screen.blit(rendered, rendered.get_rect(midtop=(rect.centerx, label_y)))
                 label_y += line_h
-        back_rect = back_button(screen, focused=selected == BACK) if back else None
-        screen.update_screen()
+        back_rect = back_button(screen, focused=selected == BACK, label='wizard-quit' if leave_button else 'wizard-back') if back else None
         return zones, back_rect
 
     zones, back_rect = draw()
     while True:
         key = screen.rpi.listen_inputs(['arrows'], ['escape', 'enter', 'space', 'single-click', 'resize'])
         if isinstance(key, tuple):
+            key = view['now'].point(key)
             if back_rect is not None and back_rect.collidepoint(key):
-                return BACK
+                return gone
             hit = next((index for index, rect in zones.items() if rect.collidepoint(key)), None)
             if hit is not None:
                 return choices[hit][0]
@@ -427,10 +608,10 @@ def ask(screen, title, question, choices, back=True, initial=0, escape=None):
             if escape is not None:
                 return escape
             if back:
-                return BACK
+                return gone
             continue
         if key in cscreen.ENTER_KEYS or key == 'space':
-            return BACK if selected == BACK else choices[selected][0]
+            return gone if selected == BACK else choices[selected][0]
         if key in cscreen.UP_KEYS + cscreen.DOWN_KEYS + cscreen.LEFT_KEYS + cscreen.RIGHT_KEYS:
             # The closest answer in the direction, Retour with them (it was reached by Escape only)
             selected = screen.spatial_step(list(zones.items()) + [(BACK, back_rect)], selected, key)

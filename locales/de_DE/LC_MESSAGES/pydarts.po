@@ -9223,3 +9223,55 @@ msgstr "Statistiken, Trophäen, Punkte und Darts von {name} gehen an {target}, d
 
 msgid "myplayers-unavailable"
 msgstr "Meine Spieler konnte nicht geöffnet werden"
+
+msgid "screen_rotation"
+msgstr "Bildschirmausrichtung"
+
+msgid "orientation-title"
+msgstr "Bildschirmausrichtung"
+
+msgid "orientation-question"
+msgstr "Wie steht der Bildschirm? Im Hochformat wählen Sie die Seite, zu der er gedreht wurde."
+
+msgid "orientation-landscape"
+msgstr "Querformat"
+
+msgid "orientation-portrait-left"
+msgstr "Hochformat, Bildschirm nach links gedreht"
+
+msgid "orientation-portrait-right"
+msgstr "Hochformat, Bildschirm nach rechts gedreht"
+
+msgid "orientation-upside-down"
+msgstr "Querformat, auf dem Kopf"
+
+# Short name in a setting (Personnalisation)
+msgid "orientation-short-landscape"
+msgstr "Querformat"
+
+msgid "orientation-short-portrait-left"
+msgstr "Hochformat links"
+
+msgid "orientation-short-portrait-right"
+msgstr "Hochformat rechts"
+
+msgid "orientation-short-upside-down"
+msgstr "Kopfüber"
+
+msgid "orientation-restarting"
+msgstr "RaspyDarts startet neu, um die Bildschirmausrichtung zu übernehmen."
+
+msgid "orientation-not-written"
+msgstr "Die Bildschirmausrichtung konnte nicht gespeichert werden (siehe logs/raspydarts.log)"
+
+msgid "orientation-restart-question"
+msgstr "Jetzt neu starten, um die Bildschirmausrichtung zu ändern?"
+
+msgid "orientation-later"
+msgstr "Ausrichtung beim nächsten Start übernommen"
+
+msgid "wizard-card-autodarts"
+msgstr "Autodarts"
+
+msgid "wizard-card-autodarts-sub"
+msgstr "Kameras, ohne Schnittstellenkarte"
