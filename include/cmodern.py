@@ -140,8 +140,21 @@ class ModernBoard:
     # ------------------------------------------------------------------ scale
     def setup_scale(self):
         width, height = self.display.screen.get_size()
-        self.sx, self.sy = width / W, height / H
+        # A screen taller than wide : a page of its own (1080 x 1920), not the landscape page stretched
+        self.portrait = height > width
+        self.W, self.H = (H, W) if self.portrait else (W, H)
+        self.sx, self.sy = width / self.W, height / self.H
         self.s = min(self.sx, self.sy)
+
+    def wide_others(self):
+        ''' How many cards of the others are drawn wide at most (more : narrow cards) '''
+        return 2 if getattr(self, 'portrait', False) else 3
+
+    def avatar_spot(self, card):
+        ''' The middle of the big avatar in the card : on the left, or at the top in portrait '''
+        if getattr(self, 'portrait', False):
+            return (card.centerx, card.y + self.size(245))
+        return (card.x + self.size(280), card.centery - self.size(30))
 
     def rect(self, x, y, w, h):
         return pygame.Rect(int(x * self.sx), int(y * self.sy), max(1, int(w * self.sx)), max(1, int(h * self.sy)))
@@ -347,7 +360,7 @@ class ModernBoard:
         sizes = [self.size(200) * 2, max(self.size(48), self.size(420) // 7) * 2]
         if data.get('teams'):
             sizes += [self.size(44) * 2, self.size(22) * 2]
-        elif others > 3:
+        elif others > self.wide_others():
             sizes.append(self.size(40) * 2)
         elif others > 0:
             sizes.append(self.size(70) * 2)
@@ -531,7 +544,7 @@ class ModernBoard:
         in the middle ; moved between them (and narrower) when the pills need the room, and the
         pills shown a group after the other (OPTION_PAGE_TIME) when they do not hold all
         '''
-        width = int(W * self.sx)
+        width = self.display.screen.get_width()
         gap, pad, height = self.size(14), self.size(36), self.size(56)
         left = self.size(40)
         right = width - self.size(40)
@@ -675,11 +688,21 @@ class ModernBoard:
 
     def card_layout(self, card, current):
         ''' Where the avatar (or the webcam), the name and the score go in the card '''
+        if getattr(self, 'portrait', False):
+            # Portrait : the avatar (or the webcam) and the name at the top, the score under them, the width of the card
+            if current.get('webcam'):
+                cam = pygame.Rect(0, 0, self.size(560), self.size(420))
+                cam.midtop = (card.centerx, card.y + self.size(36))
+                name = cam.bottom + self.size(50)
+                return {'webcam': cam, 'name': (card.centerx, name), 'score_left': card.x, 'score_top': name + self.size(50)}
+            spot = self.avatar_spot(card)
+            name = spot[1] + self.size(265)
+            return {'avatar': spot, 'name': (card.centerx, name), 'score_left': card.x, 'score_top': name + self.size(50)}
         if current.get('webcam'):
             cam = pygame.Rect(0, 0, self.size(560), self.size(420))
             cam.center = (card.x + self.size(320), card.centery - self.size(30))
             return {'webcam': cam, 'name': (cam.centerx, card.bottom - self.size(70)), 'score_left': cam.right + self.size(60)}
-        return {'avatar': (card.x + self.size(280), card.centery - self.size(30)), 'name': (card.x + self.size(280), card.bottom - self.size(62)),
+        return {'avatar': self.avatar_spot(card), 'name': (card.x + self.size(280), card.bottom - self.size(62)),
                 'score_left': card.x + self.size(560)}
 
     def card_content(self, surface, card, current, with_score=True):
@@ -688,7 +711,7 @@ class ModernBoard:
             self.avatar(surface, current['avatar'], layout['avatar'], self.size(200), current['color'], self.size(12), glow=True)
         else:
             self.webcam_frame(surface, layout['webcam'], current)
-        self.fit_text(surface, current['name'], 72, WHITE, self.size(520), center=layout['name'])
+        self.fit_text(surface, current['name'], 72, WHITE, card.width - self.size(80) if 'score_top' in layout else self.size(520), center=layout['name'])
         left = layout['score_left']
         middle = (left + card.right) // 2
         if current.get('checkout') and not self.billboard_faces():
@@ -716,7 +739,11 @@ class ModernBoard:
         if not current.get('info'):
             return None
         card = self.card_rect()
-        left = self.card_layout(card, current)['score_left']
+        layout = self.card_layout(card, current)
+        if 'score_top' in layout:
+            # (portrait : under the name, the width of the card)
+            return pygame.Rect(card.x + self.size(30), layout['score_top'], card.width - self.size(60), self.size(60))
+        left = layout['score_left']
         right = card.right - self.size(330 if self.data.get('teams') else 130)
         return pygame.Rect(left, card.y + self.size(26), max(self.size(100), right - left), self.size(60))
 
@@ -754,7 +781,10 @@ class ModernBoard:
     def score_top(self):
         ''' The top of the room of the score : under his informations of the game, if any '''
         row = self.info_rect()
-        return row.bottom + self.size(6) if row is not None else self.card_rect().y
+        if row is not None:
+            return row.bottom + self.size(6)
+        card = self.card_rect()
+        return self.card_layout(card, self.data['players'][self.data['current']]).get('score_top', card.y)
 
     def score_rect(self):
         card = self.card_rect()
@@ -993,6 +1023,12 @@ class ModernBoard:
         gauge = not self.hidden(data, 'progress') and not self.hidden(data, 'gauge')
         volleys = not self.hidden(data, 'progress') and not self.hidden(data, 'volleys')
         corner = bool(self.corner_views(data))
+        if getattr(self, 'portrait', False):
+            parts = self.portrait_layout(data, gauge, volleys, corner)
+            if not hasattr(self, 'layouts') or len(self.layouts) > 20:
+                self.layouts = {}
+            self.layouts[key] = parts
+            return parts
         column = 0 if not (gauge or volleys or corner) else (360 if volleys or corner else 150)
         parts = {'gauge': gauge, 'volleys': volleys}
         if gauge or volleys:
@@ -1016,6 +1052,39 @@ class ModernBoard:
         if not hasattr(self, 'layouts') or len(self.layouts) > 20:
             self.layouts = {}
         self.layouts[key] = parts
+        return parts
+
+    def portrait_layout(self, data, gauge, volleys, corner):
+        '''
+        The page in portrait (1080 x 1920) : from the top, the big card, the race, the cards of the
+        others ; at the bottom, the progression and the corner side by side (the whole width for
+        either alone) ; a part hidden gives its room to the big card
+        '''
+        width = self.W - 80
+        parts = {'gauge': gauge, 'volleys': volleys}
+        progress = gauge or volleys
+        limit = 1860
+        if progress or corner:
+            top = 1500
+            if progress and corner:
+                half = (width - 20) // 2
+                parts['progress'] = self.rect(40, top, half, limit - top)
+                parts['corner'] = self.rect(40 + half + 20, top, width - half - 20, limit - top)
+            else:
+                parts['progress' if progress else 'corner'] = self.rect(40, top, width, limit - top)
+            limit = top - 20
+        others = not self.solo(data)
+        race = not self.hidden(data, 'race')
+        parts['middle'] = self.rect(40, limit - BOTTOM_HEIGHT, width, BOTTOM_HEIGHT)
+        bottom = limit - BOTTOM_HEIGHT - 10 if others else limit
+        if race:
+            height = 120 if others else 178
+            parts['race'] = self.rect(40, bottom - height, width, height)
+            parts['race_y'] = self.point(0, bottom - height + (53 if others else 78))[1]
+            bottom -= height + 1
+        elif others:
+            bottom -= 20
+        parts['card'] = self.rect(40, 110, width, bottom - 110)
         return parts
 
     def card_rect(self):
@@ -1311,6 +1380,9 @@ class ModernBoard:
         left = self.card_layout(card, current)['score_left']
         # (taller for a game which shows pictures in it, data['board_tall'] : the treasures of Treasure)
         height = self.size(160 if self.data.get('board_tall') else 104)
+        if getattr(self, 'portrait', False):
+            # (portrait : the width of the card, a margin on both sides)
+            return pygame.Rect(card.x + self.size(30), self.darts_top() - self.size(9) - height, card.width - self.size(60), height)
         return pygame.Rect(left, self.darts_top() - self.size(9) - height, card.right - left - self.size(30), height)
 
     def billboard_picture(self, view):
@@ -1333,6 +1405,7 @@ class ModernBoard:
             if not 0 <= view[1] < len(zaps):
                 return    # (a face of a player no longer to zap : left empty, never an error)
             victim = zaps[view[1]]
+            current_style = False
             color = tuple(victim['color'][:3])
             title = lang.translate('modern-zap-who')
             hits = victim['hits'][:3]
@@ -1521,7 +1594,7 @@ class ModernBoard:
         if not order:
             return []
         row = self.layout(data)['middle']
-        if len(order) <= 3:
+        if len(order) <= self.wide_others():
             width, gap = self.size(450), self.size(30)
             total = len(order) * width + (len(order) - 1) * gap
             left = row.x + (row.width - total) // 2
@@ -1544,7 +1617,7 @@ class ModernBoard:
     def others(self, surface):
         by_name = {player['name']: player for player in self.data['players']}
         slots = self.others_slots()
-        wide = len(slots) <= 3
+        wide = len(slots) <= self.wide_others()
         for name, rect in slots:
             player = by_name[name]
             self.panel(surface, rect, border=player['color'], width=self.size(3), radius=self.size(24 if wide else 20))
@@ -1845,10 +1918,10 @@ class ModernBoard:
             max(2, int(card.width + (end.width - card.width) * progress)),
             max(2, int(card.height + (end.height - card.height) * progress)))
         drawn += self.frame(shrink, old['color'], border, min(radius, shrink.height // 2))
-        wide = end.width > self.size(300)
+        wide = end.width > self.size(400)
         end_center = (end.x + self.size(105), end.centery) if wide else (end.centerx, end.y + self.size(54))
         end_radius = self.size(70 if wide else 40)
-        start_old = (card.x + self.size(280), card.centery - self.size(30))
+        start_old = self.avatar_spot(card)
         old_center = (int(start_old[0] + (end_center[0] - start_old[0]) * progress),
                       int(start_old[1] + (end_center[1] - start_old[1]) * progress))
         old_radius = max(4, int(self.size(200) + (end_radius - self.size(200)) * progress))
@@ -1960,9 +2033,9 @@ class ModernBoard:
         the zone drawn again holds the photo, the big avatar and its glow, the small avatar
         '''
         card = self.card_rect()
-        start = (card.x + self.size(280), card.centery - self.size(30))
+        start = self.avatar_spot(card)
         target = pygame.Rect(0, 0, self.size(560), self.size(420))
-        target.center = (card.x + self.size(320), start[1])
+        target.center = (card.centerx if getattr(self, 'portrait', False) else card.x + self.size(320), start[1])
         small = max(self.size(48), target.height // 7)
         end = (target.right, target.bottom - small - self.size(24))
         big = pygame.Rect(0, 0, self.size(460), self.size(460))
