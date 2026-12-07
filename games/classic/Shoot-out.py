@@ -259,6 +259,11 @@ class Game(cgame.Game):
                 while True:
                     if self.segment:
                         players[actual_player].targets.remove(hit + '#green')
+                        # (the inner and outer simples are one segment : both put out)
+                        if hit[0] in 'Ss':
+                            other = ('s' if hit[0] == 'S' else 'S') + hit[1:] + '#green'
+                            if other in players[actual_player].targets:
+                                players[actual_player].targets.remove(other)
                     else:
                         players[actual_player].targets.remove('s' + hit[1:] + '#green')
                         players[actual_player].targets.remove('S' + hit[1:] + '#green')
@@ -365,17 +370,25 @@ class Game(cgame.Game):
             note += f'  x{getattr(player, "super_multiplicateur", 1)}'
         data['players'][actual_player]['big_note'] = note
         # (the multipliers : beside his score, not in a pill ; on the cards of the others)
+        # (one under the other : side by side, they ran over the score)
         for index, (entry, someone) in enumerate(zip(data['players'], players)):
-            shown = f'x{getattr(someone, "multiplicateur", 1)}'
+            shown = [('', f'x{getattr(someone, "multiplicateur", 1)}')]
             if self.super_shoot_out:
-                shown += f'  x{getattr(someone, "super_multiplicateur", 1)}'
-            entry['info'] = [] if index == actual_player else [('', shown)]
+                shown.append(('', f'x{getattr(someone, "super_multiplicateur", 1)}'))
+            entry['info'] = [] if index == actual_player else shown
         if end_of_game:
             return
-        numbers = {str(target).split('#')[0][1:] for target in getattr(player, 'targets', [])}
+        # What is left to hit : the numbers, or with the option Segment the segments (simple, double,
+        # triple of each number ; the inner and outer simples are one)
+        if self.segment:
+            left = {str(target).split('#')[0].upper() for target in getattr(player, 'targets', [])}
+            title = lang.translate('modern-segments-left')
+        else:
+            left = {str(target).split('#')[0][1:] for target in getattr(player, 'targets', [])}
+            title = lang.translate('modern-numbers-left')
         # (the numbers themselves only when they are few : « 1 2 +18 » said nothing)
         aim = data.get('aim') or []
-        data['boards'] = [{'title': lang.translate('modern-numbers-left').replace('{n}', str(len(numbers))),
+        data['boards'] = [{'title': title.replace('{n}', str(len(left))),
                            'items': aim if len(aim) <= 3 else [], 'color': (255, 200, 0)}]
         data['aim'] = []
 

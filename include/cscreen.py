@@ -58,6 +58,8 @@ except:
 
 from PIL import Image, ImageOps 
 
+# The images kept made, at most (bytes : a picture of the whole screen in 1920 x 1080 is 8 MB)
+IMAGE_CACHE_BYTES = 48 * 1024 * 1024
 ENTER_KEYS = ['enter', 'BTN_GAMEBUTTON', 'BTN_VALIDATE', 'SB', 'DB', 'BTN_NEXTPLAYER']
 ESCAPE_KEYS = ['escape', 'BTN_BACK', 'BTN_CANCEL']
 MINUS_KEYS = ['-', 'BTN_MINUS', 'minus', 'S13']
@@ -373,6 +375,9 @@ class Screen(pygame.Surface):
             if spent > 0.5:
                 self.logs.warning(f"Screen : a turn of {getattr(hook, '__qualname__', hook)} took {spent:.1f} s")
         self.activities.tick()
+        # The logos of the games made while a menu waits, one at each turn (see plan_logos)
+        if getattr(self, 'logo_jobs', None) and getattr(self, 'menu_shown', None):
+            self.warm_logo(self.logo_jobs.pop(0))
         # The mode capture ended (Exporter le thème vers RaspyHub) : back to the screen of the
         # export, from a menu (drawn again after it)
         # The themes sent from this borne : asked once in the background when the menus are first
@@ -405,6 +410,11 @@ class Screen(pygame.Surface):
                 and not getattr(self, 'update_woken', False):
             self.update_woken = True
             return True
+        # (the search of start_update_check answered while the main menu waits)
+        if can_redraw and getattr(self, 'menu_shown', None) == 'main' and self.update_check_due() \
+                and not getattr(self, 'update_found_woken', False):
+            self.update_found_woken = True
+            return True
         return self.bganim.tick(can_redraw)
 
     # ------------------------------------------------------------------ update in the background
@@ -428,6 +438,71 @@ class Screen(pygame.Surface):
         self.update_asked = False
         self.update_woken = False
         self.activities.add('update', self.update_activity)
+
+    def start_update_check(self, version):
+        '''
+        The search of an update (GitHub) in the background : before, the menu waited for the answer
+        of the network at each start. The main menu asks once it is known (see update_check_due)
+        '''
+        from include import cupdate    # pylint: disable=import-outside-toplevel
+        self.update_found = None
+        self.update_found_asked = False
+
+        def search():
+            try:
+                self.update_found = cupdate.get_last(self.logs, version)
+                if self.update_found is None:
+                    self.logs.info("Your version is up to date")
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.warning(f"Unable to check/get updates : {error}")
+
+        threading.Thread(target=search, daemon=True, name='update-check').start()
+
+    def update_check_due(self):
+        ''' An update found by start_update_check, not asked yet '''
+        return getattr(self, 'update_found', None) is not None and not getattr(self, 'update_found_asked', False)
+
+    def update_check_question(self):
+        '''
+        Install the update found ? Mise à jour prête : Demander (ask) : downloaded in the
+        background ; else (historic) downloaded and installed at once. A button of the main menu
+        to restart the game, else True (the menu drawn again)
+        '''
+        from include import cupdate    # pylint: disable=import-outside-toplevel
+        self.update_found_asked = True
+        update = self.update_found
+        translate = self.lang.translate
+        if not self.popup_yes_no(translate('update-available'), title=translate('update-popup-title')):
+            return True
+        if self.update_mode() == 'ask':
+            self.start_update_download(update)
+            return True
+
+        def progress(key, unit=''):
+            shown = [None]
+            def show(done, total):
+                if unit == 'Mo':
+                    figure = f"{done * 100 // total} % ({done / 1048576:.0f} / {total / 1048576:.0f} Mo)" if total \
+                        else f"{done / 1048576:.0f} Mo"
+                else:
+                    figure = f"{done * 100 // total} %" if total else f"{done}"
+                if figure != shown[0]:
+                    shown[0] = figure
+                    self.message([f"{translate(key)} {figure}"], 0, None, 'middle', animate=False)
+            return show
+
+        self.message(['update-download'], 0, None, 'middle')
+        new_version = None
+        if cupdate.download_update(self.logs, update, progress('update-download', 'Mo')):
+            self.message(['updating'], 0, None, 'middle')
+            new_version = cupdate.apply_update(self.logs, update, progress('updating'))
+        if new_version is None:
+            self.message(['update-failed'], 1500, None, 'middle')
+            self.logs.error("Update failed")
+            return True
+        self.message([f'Version {new_version} installée', 'restarting'], 1000, 'middle', bg_color='menu-ok')
+        self.logs.info("Update done")
+        return {'id': 'restart', 'action': 'restart'}
 
     def update_activity(self):
         download = getattr(self, 'update_download', None)
@@ -771,6 +846,8 @@ class Screen(pygame.Surface):
         else:
             self.screen = pygame.display.set_mode((self.res['x'], self.res['y']), pygame.RESIZABLE | hidden_flag) # Start windowed with settings
         self.log_window('hidden' if self.hidden else 'created')
+        if not Toggle and not self.hidden and intro_over_screen():
+            self.paint_startup_picture()
 
         # If Toggling, blit the new screen
         if Toggle:
@@ -791,6 +868,38 @@ class Screen(pygame.Surface):
         self.display = pygame.display
         if getattr(self, 'bganim', None) is not None:
             self.bganim.display_changed()
+
+    # The picture of the desktop (its wallpaper, crop) : seen behind the intro video and until the menu
+    STARTUP_PICTURE = os.path.join(cpaths.ROOT_DIR, 'images', 'background.png')
+
+    def paint_startup_picture(self):
+        '''
+        The window of the game opened under the intro video (omxplayer) : the picture of the desktop
+        on it at once, as pcmanfm shows it (filled, cut at the edges), until the main menu. It was
+        black for 1.3 s, then « Chargement... », between the end of the video and the menu
+        '''
+        # (a copy in the size of the screen, kept : the picture of 2752 x 1536 took 1.45 s to load
+        # and scale on a Pi 3, the window stayed black meanwhile ; the copy 0.09 s)
+        try:
+            width, height = self.screen.get_size()
+            kept = os.path.join(cpaths.user_dir(), 'cache', f'demarrage-{width}x{height}.jpg')
+            if os.path.isfile(kept) and os.path.getmtime(kept) >= os.path.getmtime(self.STARTUP_PICTURE):
+                picture = pygame.image.load(kept).convert()
+            else:
+                picture = pygame.image.load(self.STARTUP_PICTURE).convert()
+                scale = max(width / picture.get_width(), height / picture.get_height())
+                size = (max(1, round(picture.get_width() * scale)), max(1, round(picture.get_height() * scale)))
+                picture = pygame.transform.smoothscale(picture, size).subsurface(
+                    pygame.Rect((size[0] - width) // 2, (size[1] - height) // 2, width, height)).copy()
+                try:
+                    os.makedirs(os.path.dirname(kept), exist_ok=True)
+                    pygame.image.save(picture, kept)
+                except (pygame.error, OSError) as error:
+                    self.logs.debug(f"Startup picture not kept : {error}")
+            self.screen.blit(picture, (0, 0))
+            pygame.display.flip()
+        except (pygame.error, OSError, ValueError, ZeroDivisionError) as error:
+            self.logs.debug(f"Startup picture not shown : {error}")
 
     def init_colorset(self):
         '''
@@ -1331,17 +1440,6 @@ class Screen(pygame.Surface):
             self.audio_deferred = False
             self.rpi.target_enabled = True
             self.logs.debug("Window of the game shown, audio output opened, target read")
-
-    def loading(self, percent):
-        '''
-        Startup screen : only the progress of the loading is displayed
-        '''
-        # Without the animation of the messages : 7 steps of 0.7 s each (6 s at the start for
-        # 30 ms of loading, the loading seen before the menu)
-        self.message([f"{self.lang.translate('Loading')} {percent} %"], 0, None, 'middle', animate=False)
-        pygame.event.pump()
-        # Intro video finished before the end of the loading : its progress is shown
-        self.show()
 
     def wait_touch(self):
         '''
@@ -4337,6 +4435,41 @@ class Screen(pygame.Surface):
         click_zones.append((shortcut, (firstname_x, pos_y, width - 4 * height, height)))
 
         return click_zones
+
+    def plan_logos(self, favorites):
+        '''
+        The logos of the game lists (classic, fun, sport) to make once the main menu is shown,
+        in the size of their list (see game_menu, logo_item), for 1 and 2 players as before :
+        made before the menu, they took 3 s of « Chargement... » on a Pi 3 after the intro video
+        '''
+        jobs = []
+        own = (self.menus().data.get('menus') or {}).get('games') or {}
+        max_w = (8 * self.res_x_16 - int(self.res_x_16 / 2)) - int(self.res_x_16 / 2)
+        for category in ('classic', 'fun', 'sport'):
+            games = self.get_games_list(category)
+            columns = int(own['columns']) if own.get('columns') else (5 if len(games) > 16 else 4)
+            size = max_w // (max(1, columns) + 1)
+            # (favorites first in the list : the same logos)
+            for game in games:
+                try:
+                    low, high, pairs = self.config.get_value('NbOfPlayersPerGame', game.replace(' ', '_'))[:3]
+                except Exception:    # pylint: disable=broad-except
+                    low, high, pairs = 0, 0, False
+                for players in (1, 2):
+                    available = int(low) <= players <= int(high) and not (bool(pairs) and players % 2)
+                    job = (game.replace(' ', '_'), size, available)
+                    if job not in jobs:
+                        jobs.append(job)
+        self.logo_jobs = jobs
+
+    def warm_logo(self, job):
+        ''' A logo of plan_logos made and kept, not drawn '''
+        logo, size, available = job
+        try:
+            self.display_image(self.file_class.get_full_filename(f'logos_menu/{logo}', 'images'), 0, 0, size, size,
+                               True, False, False, enabledImage=available, draw=False)
+        except Exception as error:    # pylint: disable=broad-except
+            self.logs.debug(f"Logo {logo} not made in advance : {error}")
 
     def logo_item(self, item, logo, item_per_line, align, limit_height=None, Alpha=None, menu=False, border_radius=50, available=True):
         '''
@@ -7855,7 +7988,7 @@ class Screen(pygame.Surface):
                 continue
 
             if option in ('endgamestats', 'bypass-stats', 'onscreenbuttons', 'fullscreen',
-                    'keeporder', 'play_firstname', 'nextplayer_music', 'print_dartstroke', 'light_target', 'light_strip', 'idle_light',
+                    'keeporder', 'players_turn_order', 'play_firstname', 'nextplayer_music', 'print_dartstroke', 'light_target', 'light_strip', 'idle_light',
                     'competition_mode', 'exhibition_mode', 'illumination_mode', 'fast_games_mode', 'only_favorites_games_mode', 'check_for_updates',
                     'dmd_shutdown', 'dmd_player_color', 'direct_play'):  
                 option_type = 'check'
@@ -7969,7 +8102,7 @@ class Screen(pygame.Surface):
                     
             all_customization.append([option, customization[option], option_type, max_value, option_values, min_value, zero])
             
-            if option in ('pnj_time', 'nextplayer_sound_duration', 'nextplayer_music', 'releasedartstime', 'onscreenbuttons', 'keeporder', 'videos', \
+            if option in ('pnj_time', 'nextplayer_sound_duration', 'nextplayer_music', 'releasedartstime', 'onscreenbuttons', 'keeporder', 'players_turn_order', 'videos', \
                 'play_firstname', 'print_dartstroke', 'light_target', 'light_strip', 'waitevent_time', 'competition_mode', \
                 'illumination_mode', 'illumination_color', 'idle_light', 'idle_strip_color', 'idle_target_color',
                 'dmd_player_color', 'message_animation', 'message_background'):
@@ -10294,8 +10427,14 @@ class Screen(pygame.Surface):
 
         def banned():
             if first[0]:
-                # Measure of the start : the main menu is ready
-                self.logs.debug("Main menu shown")
+                # Measure of the start : the main menu is ready (the time since the power on : the
+                # hour of the log jumps when the clock of the Pi is set by the network, while starting)
+                try:
+                    with open('/proc/uptime', encoding='utf-8') as uptime:
+                        since = f" ({float(uptime.read().split()[0]):.1f} s after the power on)"
+                except (OSError, ValueError, IndexError):
+                    since = ''
+                self.logs.debug(f"Main menu shown{since}")
                 first[0] = False
             shown = False
             if self.rpi.banned_gpio is not None:
@@ -10307,6 +10446,8 @@ class Screen(pygame.Surface):
             return shown
 
         def hook():
+            if self.update_check_due():
+                return self.update_check_question()
             if self.update_question_due():
                 if self.update_ready_question():
                     return {'id': 'restart', 'action': 'restart'}
@@ -14060,10 +14201,28 @@ class Screen(pygame.Surface):
             return image.convert()
         return image
 
-    #@debug
-    def display_image(self, imagepath, pos_x, pos_y, width=0, height=0, Scale=False, center_x=False, center_y=False, rect=None, Screen=None, change_colors=None, enabledImage=True, UseCache=True, Opaque=False):
+    def trim_image_cache(self):
         '''
-        Scale and display an image (Opaque : its transparent pixels on black, for the backgrounds)
+        The images kept made take at most IMAGE_CACHE_BYTES : the least recently shown are forgotten.
+        Every image shown instead of a missing video (Treasure : the box, the skull, the knife...,
+        each 8 MB in 1920 x 1080) stayed until the end of the game : 170 MB more in 90 s, a Pi Zero 2
+        froze
+        '''
+        def weight(entry):
+            try:
+                return entry[0].get_width() * entry[0].get_height() * entry[0].get_bytesize()
+            except (AttributeError, IndexError, TypeError, pygame.error):
+                return 0
+        total = sum(weight(entry) for entry in self.imagecache.values())
+        while total > IMAGE_CACHE_BYTES and len(self.imagecache) > 1:
+            oldest = next(iter(self.imagecache))
+            total -= weight(self.imagecache.pop(oldest))
+
+    #@debug
+    def display_image(self, imagepath, pos_x, pos_y, width=0, height=0, Scale=False, center_x=False, center_y=False, rect=None, Screen=None, change_colors=None, enabledImage=True, UseCache=True, Opaque=False, draw=True):
+        '''
+        Scale and display an image (Opaque : its transparent pixels on black, for the backgrounds ;
+        draw False : only made and kept, see warm_logos)
         '''
         if imagepath is None:
             return
@@ -14112,12 +14271,18 @@ class Screen(pygame.Surface):
                 # then store image + size
                 if UseCache:
                     self.imagecache[image_cache] = scaled
+                    self.trim_image_cache()
 
             except Exception as e:
                 self.logs.warning(f"Unable to load image {imagepath}. Error was {e}.")
                 return False
 
             self.logs.debug(f"{len(self.imagecache)} elements in cache")
+        else:
+            # (the last used at the end : the first ones are forgotten first)
+            self.imagecache[image_cache] = self.imagecache.pop(image_cache)
+        if not draw:
+            return None
         scaled_image = self.imagecache[image_cache][0]
         scaled_width = self.imagecache[image_cache][1][0]
         scaled_height = self.imagecache[image_cache][1][1]

@@ -15,7 +15,6 @@ import json
 import getpass
 import hashlib
 import subprocess
-import requests
 
 from threading import Thread
 from datetime import datetime
@@ -96,6 +95,8 @@ def get_last(logs, actual_version):
 
     current = parse_version(actual_version) or (0, 0, 0)
 
+    # (loaded here : 0.75 s at the start of the game on a Pi 3, the main menu waited for it)
+    import requests    # pylint: disable=import-outside-toplevel
     try:
         res = requests.get(RELEASES_URL, timeout=TIMEOUT, \
                 headers=dict(HEADERS, Accept="application/vnd.github+json"))
@@ -176,6 +177,8 @@ def download_update(logs, update, progress=None):
     file_name = f"{BACKUP_PATH}/{update['file']}"
     partial = f"{file_name}.part"
 
+    # (loaded here : 0.75 s at the start of the game on a Pi 3, the main menu waited for it)
+    import requests    # pylint: disable=import-outside-toplevel
     try:
         with requests.get(update['url'], headers=HEADERS, stream=True, timeout=TIMEOUT) as res:
             res.raise_for_status()
@@ -528,6 +531,8 @@ def post_infos(logs, data):
     if not data['machine_id']:
         logs.debug("Statistics not sent : no serial number")
         return
+    # (loaded here : 0.75 s at the start of the game on a Pi 3, the main menu waited for it)
+    import requests    # pylint: disable=import-outside-toplevel
     for url in STATS_URLS:
         try:
             res = requests.post(url, json=data, headers=headers, timeout=STATS_TIMEOUT)

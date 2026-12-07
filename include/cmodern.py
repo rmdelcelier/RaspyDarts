@@ -45,7 +45,11 @@ BURST_TIME = 0.9
 # The effects of a dart (instead of the band of the segment of the classic display) : the box of the
 # dart swells and shines in the colour of what it hit (the colours of the band), a value which
 # changed flies away (+N / -N)
-HIT_FX_COLORS = {'S': (96, 220, 255), 'D': (163, 230, 53), 'T': (255, 186, 32), 'B': (255, 72, 72), 'MISS': (230, 40, 40)}
+# The texts kept made, at most (bytes of their pictures) : a big score of 300 is about 0.5 MB, the
+# figures counted by its animation were all kept (Treasure, three players, darts in a hurry : the game
+# took 250 MB more in 90 s and froze a Pi Zero 2)
+TEXT_CACHE_BYTES = 16 * 1024 * 1024
+HIT_FX_COLORS ={'S': (96, 220, 255), 'D': (163, 230, 53), 'T': (255, 186, 32), 'B': (255, 72, 72), 'MISS': (230, 40, 40)}
 POP_TIME = 0.65
 FLOAT_TIME = 1.3
 # (images at least : on a Pi 3 busy with the score which rolls and bursts, an effect slows down
@@ -96,6 +100,7 @@ class ModernBoard:
         self.suspended = True
         self.avatars = {}
         self.text_cache = {}
+        self.text_bytes = 0
         self.race = {}
         self.score_shown = None
         self.score_anim = None
@@ -153,12 +158,22 @@ class ModernBoard:
         picture = self.text_cache.get(key)
         if picture is None:
             picture = self.display.get_font(self.size(size)).render(str(value), True, color)
-            if len(self.text_cache) > 1500:
-                self.text_cache.clear()
-            self.text_cache[key] = picture
+            self.keep_text(key, picture)
         rect = picture.get_rect(**where)
         surface.blit(picture, rect)
         return rect
+
+    def keep_text(self, key, picture):
+        ''' A text kept made : all forgotten when they take more than TEXT_CACHE_BYTES '''
+        weight = picture.get_width() * picture.get_height() * picture.get_bytesize()
+        if self.text_bytes + weight > TEXT_CACHE_BYTES or len(self.text_cache) > 1500:
+            # (the heights measured stay : numbers, not pictures)
+            heights = {name: kept for name, kept in self.text_cache.items() if not isinstance(kept, pygame.Surface)}
+            self.text_cache.clear()
+            self.text_cache.update(heights)
+            self.text_bytes = 0
+        self.text_cache[key] = picture
+        self.text_bytes += weight
 
     def fit_text(self, surface, value, size, color, width, **where):
         ''' A text made smaller if it is wider than width (pixels of the screen) '''
@@ -812,22 +827,45 @@ class ModernBoard:
             self.draw_burst(now, center)
             points = self.size(self.score_points())
             key = (str(value), points, WHITE)
-            picture = self.text_cache.get(key) or self.display.get_font(points).render(str(value), True, WHITE)
-            self.text_cache[key] = picture
+            picture = self.text_cache.get(key)
+            if picture is None:
+                picture = self.display.get_font(points).render(str(value), True, WHITE)
+                # (not the figures counted by the animation : each is seen once)
+                if self.score_anim is None:
+                    self.keep_text(key, picture)
             if abs(scale - 1.0) > 0.002:
                 picture = pygame.transform.smoothscale(picture, (max(1, int(picture.get_width() * scale)), max(1, int(picture.get_height() * scale))))
             place = picture.get_rect(center=center)
             # What the big value is, when it is not a score (« à viser ») : small, on its right ; the
             # figures moved left when it would go out of the card (« x12  x5 » of Shoot-out)
             note = self.data['players'][self.data['current']].get('big_note')
+            lines = []
             if note:
-                over = place.right + self.size(16) + self.display.get_font(self.size(40)).size(str(note))[0] - (rect.right - self.size(10))
-                if over > 0:
-                    place.x -= max(0, min(over, place.x - rect.x))
+                font, limit = self.display.get_font(self.size(40)), rect.right - self.size(10)
+                lines = [str(note)]
+                start = place.copy()
+                for layout in ([str(note)], str(note).split('  ')):
+                    # (still too wide : the multipliers one under the other, « x12 » over « x5 »)
+                    lines = [line for line in layout if line]
+                    width = max(font.size(line)[0] for line in lines)
+                    place = start.copy()
+                    over = place.right + self.size(16) + width - limit
+                    if over > 0:
+                        place.x -= max(0, min(over, place.x - rect.x))
+                    if place.right + self.size(16) + width <= limit:
+                        break
+                room = limit - self.size(16) - width - place.x
+                if place.right + self.size(16) + width > limit and room > self.size(80):
+                    # (and still : the figures smaller, 25555 x15 went out of the screen)
+                    picture = pygame.transform.smoothscale(picture, (room, max(1, picture.get_height() * room // picture.get_width())))
+                    place = picture.get_rect(midleft=(place.x, center[1]))
             self.screen.blit(picture, place)
-            if note:
+            if lines:
                 # (beside the figures, a little under their middle : the billboard is under them)
-                self.text(self.screen, note, 40, GREY, midleft=(place.right + self.size(16), center[1] + self.size(50)))
+                step = self.size(42)
+                for row, line in enumerate(lines):
+                    y = center[1] + self.size(50) - (len(lines) - 1 - row) * step
+                    self.text(self.screen, line, 40, GREY, midleft=(place.right + self.size(16), y))
         finally:
             self.screen.set_clip(None)
         return rect
@@ -1303,6 +1341,9 @@ class ModernBoard:
             boards = self.data.get('boards') or []
             if not 0 <= view[1] < len(boards):
                 return
+            # (a board whose marked item is the one now, the operator of the next dart of Chaos : framed
+            # in white, the others dimmed ; else a marked item blinks on the target)
+            current_style = boards[view[1]].get('mark') == 'current'
             victim = None
             color = tuple((boards[view[1]].get('color') or GOLD)[:3])
             title = boards[view[1]].get('title', '')
@@ -1310,6 +1351,7 @@ class ModernBoard:
         else:
             victim = None
             color = GOLD
+            current_style = False
             title = lang.translate('modern-aim' if view[0] == 'aim' else 'modern-finish')
             hits = self.aim_hits() if view[0] == 'aim' else self.finish_hits()
         # (each segment to aim at in the colour it is lit in)
@@ -1327,11 +1369,18 @@ class ModernBoard:
             # (« +N », the others : grey, not the colour of the first of them)
             if hit[:1] == '+':
                 fill = (90, 90, 100)
-            self.panel(picture, pill, fill, 235, self.size(16))
-            # (a segment which blinks on the target : a white dotted border)
             index = len(hits) - 1 - number
             aim = items or []
-            if index < len(aim) and len(aim[index]) > 2 and aim[index][2] and hits[index][:1] != '+':
+            marked = index < len(aim) and len(aim[index]) > 2 and aim[index][2] and hits[index][:1] != '+'
+            if current_style and any(len(item) > 2 and item[2] for item in aim):
+                # (the one now : a thick white frame ; the others behind, darker)
+                self.panel(picture, pill, fill if marked else self.mix(PANEL, fill, 0.45),
+                           235, self.size(16), WHITE if marked else None, self.size(6) if marked else 3)
+                marked = False
+            else:
+                self.panel(picture, pill, fill, 235, self.size(16))
+            # (a segment which blinks on the target : a white dotted border)
+            if marked:
                 for dot in range(0, pill.width, self.size(14)):
                     pygame.draw.circle(picture, WHITE, (pill.x + dot + self.size(4), pill.y + self.size(3)), self.size(3))
                     pygame.draw.circle(picture, WHITE, (pill.x + dot + self.size(4), pill.bottom - self.size(4)), self.size(3))
@@ -1502,11 +1551,18 @@ class ModernBoard:
             if wide:
                 self.avatar(surface, player['avatar'], (rect.x + self.size(105), rect.centery), self.size(70), player['color'], self.size(6))
                 self.fit_text(surface, player['name'], 44, WHITE, rect.width - self.size(290), topleft=(rect.x + self.size(205), rect.y + self.size(26)))
-                self.text(surface, player.get('small', player['score']), 96, WHITE, topleft=(rect.x + self.size(205), rect.y + self.size(76)))
+                # (his informations of the game : the first two, small, at the bottom right ; his score
+                # made smaller rather than under them, the multipliers of Shoot-out on 3835)
+                infos = (player.get('info') or [])[:2]
+                font = self.display.get_font(self.size(28))
+                taken = max([min(self.size(170), font.size(f'{label} {value}'.strip())[0]) + (self.size(38) if image else 0)
+                             for label, value, image in map(self.info_parts, infos)] + [0])
+                score_width = rect.right - self.size(18) - taken - self.size(12) - (rect.x + self.size(205))
+                middle = rect.y + self.size(76) + self.display.get_font(self.size(96)).get_height() // 2
+                self.fit_text(surface, player.get('small', player['score']), 96, WHITE, max(self.size(60), score_width),
+                              midleft=(rect.x + self.size(205), middle))
                 if not self.hidden(self.data, 'rank'):
                     self.rank_chip(surface, (rect.right - self.size(50), rect.y + self.size(44)), player['rank'], player['color'])
-                # (his informations of the game : the first two, small, at the bottom right)
-                infos = (player.get('info') or [])[:2]
                 for line, item in enumerate(infos):
                     label, value, image = self.info_parts(item)
                     right = rect.right - self.size(18)
@@ -2447,7 +2503,7 @@ class ModernBoard:
             else:
                 key = (value, self.size(size), WHITE)
                 if key not in self.text_cache:
-                    self.text_cache[key] = self.display.get_font(self.size(size)).render(value, True, WHITE)
+                    self.keep_text(key, self.display.get_font(self.size(size)).render(value, True, WHITE))
         if rects:
             sent = time.perf_counter()
             self.display.update_screen(rect_array=rects)

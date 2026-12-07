@@ -346,8 +346,14 @@ class GameBoard(cmodern.ModernBoard):
         self.box(surface, (70, 866, 460, 164), PANEL, GOLD, 4, 20, 235)
         self.bolt(surface, 90, 886, GOLD)
         self.say(surface, lang.translate('modern-golf-shot'), 34, GOLD, 'lm', (124, 906), maxw=390)
-        self.say(surface, golf.get('shot') or '-', 60, WHITE if golf.get('shot') else GREY, 'lm', (94, 966), maxw=410)
-        self.say(surface, lang.translate('modern-golf-last-counts'), 26, GREY, 'rm', (510, 1004), maxw=300)
+        # (a little higher and smaller over the line of what to do)
+        shot_size, shot_y = (52, 954) if golf.get('keep') else (60, 966)
+        self.say(surface, golf.get('shot') or '-', shot_size, WHITE if golf.get('shot') else GREY, 'lm', (94, shot_y), maxw=410)
+        if golf.get('keep'):
+            # (« Garder : Joueur suivant / Améliorer : lancer », across the box)
+            self.say(surface, golf['keep'], 26, GOLD, 'lm', (94, 1004), maxw=420)
+        else:
+            self.say(surface, lang.translate('modern-golf-last-counts'), 26, GREY, 'rm', (510, 1004), maxw=300)
         if self.solo():
             self.golf_solo(surface, golf)
         else:
@@ -359,7 +365,12 @@ class GameBoard(cmodern.ModernBoard):
         count = len(players)
         hole, holes = golf['hole'], golf['holes']
         back = holes > 9 and hole > 9
-        order = sorted(range(count), key=lambda index: (players[index].get('rank', 1), players[index]['total'], index))
+        # (the players in the order they throw, their rank still shown, when asked : Personnalisation du
+        # jeu ; else by their ranking, the one who plays then not always first)
+        if self.display.config.get_value('SectionGlobals', 'players_turn_order', False):
+            order = list(range(count))
+        else:
+            order = sorted(range(count), key=lambda index: (players[index].get('rank', 1), players[index]['total'], index))
         head = 60
         row_h = min(110, (RH - head - 10) / count)
         table_h = head + row_h * count + 10
@@ -368,7 +379,8 @@ class GameBoard(cmodern.ModernBoard):
         x0 = RX + namew + allw
         cw = (RW - namew - allw - 230) / 9
         first = 10 if back else 1
-        self.say(surface, lang.translate('modern-ranking'), 32, WHITE, 'lm', (RX + 24, RY + 30), maxw=namew - 40)
+        self.say(surface, lang.translate('modern-ranking' if order != list(range(count)) or count == 1 else 'modern-players'), 32, WHITE, 'lm',
+                 (RX + 24, RY + 30), maxw=namew - 40)
         if back:
             self.say(surface, lang.translate('modern-golf-out'), 26, GREY, 'mm', (RX + namew + allw / 2, RY + 30))
         for index in range(9):
@@ -1044,10 +1056,13 @@ class GameBoard(cmodern.ModernBoard):
         players = self.data['players']
         columns = scram['columns']
         team = len(scram['sides'][0]) > 1
+        # (the side of the player who throws framed in his colour : the side which scores always framed
+        # in gold said nothing of whose turn it is)
+        playing = self.data['current']
         for side, members in enumerate(scram['sides']):
             x0, x1 = (40, 840) if side == 0 else (1080, 1880)
             left = side == 0
-            self.box(surface, (x0, 100, x1 - x0, 230), PANEL, GOLD if left else None, 4, 28)
+            self.box(surface, (x0, 100, x1 - x0, 230), PANEL, players[playing]['color'] if playing in members else None, 6, 28)
             edge, anchor = (x0 + 30, 'lm') if left else (x1 - 30, 'rm')
             self.say(surface, scram['roles'][side], 48, GOLD if left else GREY, anchor, (edge, 140), maxw=480)
             self.say(surface, scram['whats'][side], 26, GREY, anchor, (edge, 182), maxw=720)
@@ -1113,10 +1128,12 @@ class GameBoard(cmodern.ModernBoard):
         self.box(surface, (tx, ty, tw, head + 2 * row_h + 10))
         for index, label in enumerate(columns):
             self.say(surface, label, 50, GREY if index in scram['closed'] else GOLD, 'mm', (tx + namew + cw * (index + 0.5), ty + 42))
+        playing = self.data['current']
         for side, members in enumerate(scram['sides']):
             y = ty + head + row_h * side
-            if side == 0:
-                self.box(surface, (tx + 10, y, tw - 20, row_h - 8), GOLD, radius=16, alpha=35)
+            if playing in members:
+                # (the side of the player who throws, in his colour)
+                self.box(surface, (tx + 10, y, tw - 20, row_h - 8), players[playing]['color'], radius=16, alpha=45)
             self.say(surface, scram['roles'][side], 46, GOLD if side == 0 else GREY, 'lm', (tx + 30, y + 50), maxw=namew - 60)
             radius = 36 if team else 56
             for rank, index in enumerate(members):

@@ -404,7 +404,7 @@ class Game(cgame.Game):
         for index, header in enumerate(self.headers[:3]):
             text, color = self.modern_operator(header)
             items.append((text, color, index == thrown))
-        data['boards'] = [{'title': self.display.lang.translate('modern-operators'), 'items': items, 'color': (255, 200, 0)}]
+        data['boards'] = [{'title': self.display.lang.translate('modern-operators'), 'items': items, 'color': (255, 200, 0), 'mark': 'current'}]
         data['aim'] = []
 
     @staticmethod

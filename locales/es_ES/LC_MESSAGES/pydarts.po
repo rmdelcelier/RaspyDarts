@@ -3660,6 +3660,9 @@ msgstr "Puntuaciones de fin de partida"
 msgid "keeporder"
 msgstr "Mantener el orden de jugadores al reiniciar"
 
+msgid "players_turn_order"
+msgstr "Jugadores en orden de tiro (no por clasificación)"
+
 msgid "statistics"
 msgstr "Estadísticas"
 
@@ -8144,13 +8147,16 @@ msgid "modern-sabotage-one"
 msgstr "Un rival al azar perderá {n}"
 
 msgid "modern-third-dart"
-msgstr "tu 3.er dardo"
+msgstr "el valor de tu 3.er dardo"
 
 msgid "modern-color-green"
 msgstr "Apunta a los segmentos verdes"
 
 msgid "modern-numbers-left"
 msgstr "Números restantes: {n}"
+
+msgid "modern-segments-left"
+msgstr "Segmentos restantes: {n}"
 
 msgid "modern-found"
 msgstr "Tesoros encontrados"
@@ -8226,6 +8232,9 @@ msgstr "Horizontal"
 
 msgid "modern-ranking"
 msgstr "Clasificación"
+
+msgid "modern-players"
+msgstr "Jugadores"
 
 msgid "modern-sheet-total"
 msgstr "Total"
@@ -8325,6 +8334,9 @@ msgstr "Golpe actual"
 
 msgid "modern-golf-last-counts"
 msgstr "cuenta el último"
+
+msgid "modern-golf-keep"
+msgstr "Guardar: Siguiente jugador / Mejorar: lanzar"
 
 msgid "modern-golf-out"
 msgstr "Ida"
@@ -9156,3 +9168,9 @@ msgstr "Al revés: girarla"
 
 msgid "wizard-webcam-no-memories"
 msgstr "Sin fotos de recuerdo"
+
+msgid "leaving-shutdown"
+msgstr "Apagando la máquina"
+
+msgid "leaving-desktop"
+msgstr "Volviendo al escritorio"

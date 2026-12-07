@@ -146,9 +146,13 @@ class Game(cgame.Game):
 
                         if not self.alea:
                                 ### SI ROUGE N EST PAS ALEATOIRE
-                                hitsS = [f'S{number}#{self.colors[1]}' for number in range((rouge),21)]
-                                hitsD = [f'D{number}#{self.colors[1]}' for number in range((rouge),21)]
-                                hitsT = [f'T{number}#{self.colors[1]}' for number in range((rouge),21)]
+                                # The highest numbers that are not a colour (2 to 7) : with 14 reds,
+                                # range(7, 21) also took the 7, the black ball
+                                fixed = [1] + list(range(8, 21))
+                                fixed = fixed[len(fixed) - min(self.rouge, len(fixed)):]
+                                hitsS = [f'S{number}#{self.colors[1]}' for number in fixed]
+                                hitsD = [f'D{number}#{self.colors[1]}' for number in fixed]
+                                hitsT = [f'T{number}#{self.colors[1]}' for number in fixed]
 
                                 couleurs = [f'S2#yellow' , 'S3#green','S4#orange','S5#blue', 'S6#purple','S7#white','D2#yellow' , 'D3#green','D4#orange','D5#blue', 'D6#purple','D7#white','T2#yellow' , 'T3#green','T4#orange','T5#blue', 'T6#purple','T7#white']
 

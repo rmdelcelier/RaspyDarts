@@ -1042,18 +1042,19 @@ class Game(cgame.Game):
             lane, balls = frame['lane'], frame['balls']
         down = min(10, sum(balls[:2])) if balls and balls[0] < 10 else (10 if balls else 0)
         simple, double = self.simple, self.double
+        # (« S = 5 » : what a simple knocks down ; « S5 » read as the segment to aim at)
         if lane is None:
             sign, items = lang.translate('modern-bowling-choose'), []
         elif not balls:
             sign = lang.translate('modern-bowling-first')
-            items = [(f'S {simple}', (30, 110, 230)), (f'D {double}', (0, 160, 70)), ('T X', (255, 200, 0))]
+            items = [(f'S = {simple}', (30, 110, 230)), (f'D = {double}', (0, 160, 70)), ('T = X', (255, 200, 0))]
         elif len(balls) == 1 and balls[0] < 10:
             left = 10 - balls[0]
             sign = lang.translate('modern-bowling-spare-left').replace('{n}', str(left))
-            items = [(f'S {min(simple, left)}', (30, 110, 230)), (f'D {min(double, left)}', (0, 160, 70)), ('T /', (255, 200, 0))]
+            items = [(f'S = {min(simple, left)}', (30, 110, 230)), (f'D = {min(double, left)}', (0, 160, 70)), ('T = /', (255, 200, 0))]
         else:
             sign = lang.translate('modern-bowling-bonus')
-            items = [(f'S {simple}', (30, 110, 230)), (f'D {double}', (0, 160, 70)), ('T X', (255, 200, 0))]
+            items = [(f'S = {simple}', (30, 110, 230)), (f'D = {double}', (0, 160, 70)), ('T = X', (255, 200, 0))]
         # (the bonus ball of the last frame : a fourth dart)
         if self.nb_darts > 3:
             data['players'][actual_player]['darts'] = thrown + [None] * max(0, self.nb_darts - len(thrown))
@@ -1090,7 +1091,16 @@ class Game(cgame.Game):
         '''
         players[actual_player].columns[player_launch+1] = ('MISS', 'str')
         self.display.play_sound('miss')
-        players[actual_player].darts_thrown += 1       
+        players[actual_player].darts_thrown += 1
+        # Display « Moderne » : the miss in its place among the darts of the volley, and the ball that
+        # knocked nothing down (« - ») on the score sheet ; neither was shown
+        player = players[actual_player]
+        if player_launch == 1:
+            player.modern_hits = []
+        player.modern_hits = (getattr(player, 'modern_hits', []) + ['MISS'])[:4]
+        if player_launch in (2, 3, 4):
+            setattr(self, f'fleche{player_launch}', 0)
+        self.modern_frame(player, actual_round, player_launch)
 
     def post_round_check(self, players, actual_round, actual_player):
         """

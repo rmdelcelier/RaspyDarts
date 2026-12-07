@@ -472,8 +472,10 @@ class Game(cgame.Game):
             points = getattr(current, 'marque', None)
             if points is not None:
                 shot = f'{self.modern_stroke_name(points)} {points}'
+        # (a stroke made, darts left : what each choice does ; Joueur suivant keeps it)
+        keep = lang.translate('modern-golf-keep') if shot is not None and len(thrown) < self.nb_darts else None
         data.update({'layout': 'golf',
-                     'golf': {'hole': hole, 'holes': self.max_round, 'par': 3, 'values': values, 'shot': shot,
+                     'golf': {'hole': hole, 'holes': self.max_round, 'par': 3, 'values': values, 'shot': shot, 'keep': keep,
                               'hole_text': lang.translate('modern-golf-hole').replace('{n}', str(hole)),
                               'par_text': lang.translate('modern-golf-par').replace('{n}', '3'),
                               'par_text_short': lang.translate('modern-golf-par').replace('{n}', '3'),

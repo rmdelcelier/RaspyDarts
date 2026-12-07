@@ -57,6 +57,8 @@ DefaultConfig['SectionGlobals'] = {
     'startpercent': 0.4,
     'endgamestats': 1,
     'keeporder': False,
+    # The tables of the players (Golf) in the order they throw, not by their ranking
+    'players_turn_order': False,
     'play_firstname': True,
     'print_dartstroke': True,
     'light_target': False,
@@ -1445,6 +1447,8 @@ class Config:
         self.conf += f"endgamestats:{Global['endgamestats']}\n"
         self.conf += "### Keep players order when restart (instead of sort on score\n"
         self.conf += f"keeporder:{Global['keeporder']}\n"
+        self.conf += "### Tables of the players in the order they throw (instead of their ranking)\n"
+        self.conf += f"players_turn_order:{Global.get('players_turn_order', False)}\n"
         self.conf += "### Videos to play:  None / Specials moves / all\n"
         self.conf += f"videos:{Global['videos']}\n"
         self.conf += "### Colorset\n"

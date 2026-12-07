@@ -114,7 +114,12 @@ def migrate_settings_page(logs, themes_dir):
             continue
         try:
             with open(path, encoding='utf-8') as file:
-                content = yaml.safe_load(file) or {}
+                text = file.read()
+            # Already done (its button LED des boutons) : not read. Read with the loader in C, as
+            # the menus : the one in Python took 1.75 s at each start for 4 themes on a Pi 3
+            if 'button-leds' in text:
+                continue
+            content = yaml.load(text, Loader=LOADER) or {}
             menu = (content.get('menus') or {}).get('settings')
             if not isinstance(menu, dict) or not isinstance(menu.get('buttons'), list):
                 continue

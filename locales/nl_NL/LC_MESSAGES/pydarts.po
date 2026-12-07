@@ -3772,6 +3772,9 @@ msgstr "Scores aan einde van het spel"
 msgid "keeporder"
 msgstr "Spelersvolgorde behouden bij herstarten"
 
+msgid "players_turn_order"
+msgstr "Spelers in gooivolgorde (niet op ranglijst)"
+
 msgid "statistics"
 msgstr "Statistieken"
 
@@ -8191,13 +8194,16 @@ msgid "modern-sabotage-one"
 msgstr "Een willekeurige tegenstander verliest {n}"
 
 msgid "modern-third-dart"
-msgstr "je 3e pijl"
+msgstr "de waarde van je 3e pijl"
 
 msgid "modern-color-green"
 msgstr "Mik op de groene segmenten"
 
 msgid "modern-numbers-left"
 msgstr "Resterende getallen: {n}"
+
+msgid "modern-segments-left"
+msgstr "Resterende segmenten: {n}"
 
 msgid "modern-found"
 msgstr "Gevonden schatten"
@@ -8273,6 +8279,9 @@ msgstr "Horizontaal"
 
 msgid "modern-ranking"
 msgstr "Stand"
+
+msgid "modern-players"
+msgstr "Spelers"
 
 msgid "modern-sheet-total"
 msgstr "Totaal"
@@ -8372,6 +8381,9 @@ msgstr "Huidige slag"
 
 msgid "modern-golf-last-counts"
 msgstr "de laatste telt"
+
+msgid "modern-golf-keep"
+msgstr "Houden: Volgende speler / Verbeteren: gooien"
 
 msgid "modern-golf-out"
 msgstr "Heen"
@@ -9203,3 +9215,9 @@ msgstr "Ondersteboven: draaien"
 
 msgid "wizard-webcam-no-memories"
 msgstr "Geen herinneringsfoto's"
+
+msgid "leaving-shutdown"
+msgstr "De kast wordt uitgeschakeld"
+
+msgid "leaving-desktop"
+msgstr "Terug naar het bureaublad"

@@ -33,8 +33,15 @@ while [ -f restart ]
 do
 	rm -f restart
 
+	# The logs of the 5 last starts : raspydarts.log.bck (the one before), then .bck.2 to .bck.5
+	# (a slow start seen once : its log was already overwritten by the next ones)
 	if [ -s logs/raspydarts.log ]
 	then
+		for n in 4 3 2
+		do
+			[ -f logs/raspydarts.log.bck.$n ] && mv -f logs/raspydarts.log.bck.$n logs/raspydarts.log.bck.$((n + 1))
+		done
+		[ -f logs/raspydarts.log.bck ] && mv -f logs/raspydarts.log.bck logs/raspydarts.log.bck.2
 		cp logs/raspydarts.log logs/raspydarts.log.bck
 	fi
 	sudo kill -9 `ps -lef | grep 'Server.py' | sed -e 's/  */ /g' | cut -f4 -d' '` 2> /dev/null

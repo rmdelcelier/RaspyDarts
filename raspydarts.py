@@ -424,39 +424,8 @@ if pending_update is not None:
         game_type = 'restart'
         logs.info("Update waiting : done")
 elif Config.get_value('SectionGlobals', 'check_for_updates', False):
-    try:
-        display.message(['update-check'], 0, None, 'middle')
-        update = cupdate.get_last(logs, version)
-
-        if update is not None:
-            response = display.popup_yes_no(Lang.translate('update-available'), title=Lang.translate('update-popup-title'))
-            if response and display.update_mode() == 'ask':
-                # Downloaded in the background (the activity indicator) : the menu at once, the
-                # question « restart now ? » once it is there
-                display.start_update_download(update)
-            elif response:
-                display.message(['update-download'], 0, None, 'middle')
-                new_version = None
-                if cupdate.download_update(logs, update, update_progress('update-download', 'Mo')):
-                    display.message(['updating'], 0, None, 'middle')
-                    new_version = cupdate.apply_update(logs, update, update_progress('updating'))
-
-                if new_version is None:
-                    display.message(['update-failed'], 1500, None, 'middle')
-                    logs.error("Update failed")
-                else:
-                    display.message([f'Version {new_version} installée', 'restarting'], \
-                            1000,  'middle', bg_color='menu-ok')
-                    version = new_version
-
-                    game_type = 'restart'
-                    logs.info("Update done")
-        else:
-            logs.info("Your version is up to date")
-    except Exception as exception:
-        print("[WARNING] Unable to check/get updates.")
-        print(f"[WARNING] Error was {exception}")
-        print(f"version is {version}")
+    # In the background : the menu without waiting for the network, asked there once known
+    display.start_update_check(version)
 
 ##############
 # INIT
@@ -668,14 +637,11 @@ NEXT_MUSIC_FADE = 800
 
 if game_type not in ('restart', 'quit', 'shutdown'):
 
-    # Load game's logo : only the progress is displayed
-    loading_steps = [(category, page) for category in ('classic', 'fun', 'sport') for page in (1, 2)]
-    for step, (category, page) in enumerate(loading_steps):
-        display.loading(int(step * 100 / len(loading_steps)))
-        games = display.get_games_list(category)
-        display.game_menu(category, games, config_favorites['games'], page, load=True)
-    display.loading(100)
-    del games
+    # The lists of games ; their logos made once the main menu is shown, while it waits (made
+    # here, they took 3 s on a Pi 3 after the intro video : see Screen.plan_logos). Nothing shown
+    # meanwhile : the end of the intro video, then the main menu (see Screen.paint_startup_picture)
+    display.plan_logos(config_favorites['games'])
+    display.show()
 
     if pref_category is None:
         category = 'classic'
@@ -2205,15 +2171,19 @@ try:
 
                                 if dart_stroke is False:
                                     logs.debug(f"Timeout {game.time}")
+                                    lit_before = (rpi.target_leds, rpi.target_leds_blink)
                                     pre_dart = game.pre_dart_check(players, actual_round, actual_player, player_launch)
                                     # The target moved : lit at once, before the board is drawn (about
-                                    # 100 ms on a Pi 3, the LED showed the old segment meanwhile)
-                                    if light_target and game_is_ok_for_color:
-                                        dispatcher.publish('Background', limit=['TARGET', 'STRIP', 'OTHER'])
-                                    else:
-                                        dispatcher.publish('off', limit=['TARGET', 'STRIP', 'OTHER'])
-                                    publish_goals()
-                                    rpi.targets_changed()
+                                    # 100 ms on a Pi 3, the LED showed the old segment meanwhile). Only
+                                    # when it moved : a chrono (Fiesta) ticks every 60 ms, « off » and
+                                    # « nogoal » were sent 14 times a second for nothing
+                                    if (rpi.target_leds, rpi.target_leds_blink) != lit_before:
+                                        if light_target and game_is_ok_for_color:
+                                            dispatcher.publish('Background', limit=['TARGET', 'STRIP', 'OTHER'])
+                                        else:
+                                            dispatcher.publish('off', limit=['TARGET', 'STRIP', 'OTHER'])
+                                        publish_goals()
+                                        rpi.targets_changed()
                                     publish_match()
                                     ClickZones = game.refresh_game_screen(players, actual_round, game.max_round, game.nb_darts - player_launch + 1,
                                                 game.nb_darts, game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
@@ -2650,7 +2620,9 @@ try:
                             if hasattr(game, "display_hit") and callable(game.display_hit):
                                 game.display_hit(ClickZones, players, actual_player, player_launch, dart_stroke)
                             else:
-                                if player_launch == game.nb_darts:
+                                # (also the dart which wins : its score shown before the winner, Kinito
+                                # announced him on 201 instead of 221)
+                                if player_launch == game.nb_darts or post_dart == 3:
                                     ClickZones = game.refresh_game_screen(players, actual_round, game.max_round,
                                                 game.nb_darts - player_launch, game.nb_darts, game.logo,
                                                 game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
@@ -3231,13 +3203,17 @@ finally:
     idle_light(False)
     # What happens said simply (« Shutting down servers » before a restart to install an update
     # was hardly understood) : a restart for the update, a restart, or leaving
+    # (big, with the effect of the messages ; the switching off of the borne or the way back to
+    # the desktop said in the language of the game, not « Shutting down servers »)
     try:
         if game_type == 'restart' and cupdate.load_pending(logs, version) is not None:
-            display.message([Lang.translate('update-restarting')], wait=0, refresh=True)
+            display.message([Lang.translate('update-restarting')], wait=0, refresh=True, size='big')
         elif game_type == 'restart':
-            display.message([Lang.translate('restarting')], wait=0, refresh=True)
+            display.message([Lang.translate('restarting')], wait=0, refresh=True, size='big')
+        elif game_type == 'shutdown':
+            display.message([Lang.translate('leaving-shutdown')], wait=0, refresh=True, size='big')
         else:
-            display.message(["Shutting down servers"], wait=0, refresh=True)
+            display.message([Lang.translate('leaving-desktop')], wait=0, refresh=True, size='big')
     except Exception:    # pylint: disable=broad-except
         pass
 

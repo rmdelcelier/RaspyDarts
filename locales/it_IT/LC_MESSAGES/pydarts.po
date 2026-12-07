@@ -3656,6 +3656,9 @@ msgstr "Punteggi finali"
 msgid "keeporder"
 msgstr "Mantieni l'ordine dei giocatori al riavvio"
 
+msgid "players_turn_order"
+msgstr "Giocatori in ordine di tiro (non per classifica)"
+
 msgid "statistics"
 msgstr "Statistiche"
 
@@ -8205,13 +8208,16 @@ msgid "modern-sabotage-one"
 msgstr "Un avversario a caso perderà {n}"
 
 msgid "modern-third-dart"
-msgstr "la tua 3ª freccetta"
+msgstr "il valore della tua 3ª freccetta"
 
 msgid "modern-color-green"
 msgstr "Mira ai segmenti verdi"
 
 msgid "modern-numbers-left"
 msgstr "Numeri rimasti: {n}"
+
+msgid "modern-segments-left"
+msgstr "Segmenti rimasti: {n}"
 
 msgid "modern-found"
 msgstr "Tesori trovati"
@@ -8287,6 +8293,9 @@ msgstr "Orizzontale"
 
 msgid "modern-ranking"
 msgstr "Classifica"
+
+msgid "modern-players"
+msgstr "Giocatori"
 
 msgid "modern-sheet-total"
 msgstr "Totale"
@@ -8386,6 +8395,9 @@ msgstr "Colpo in corso"
 
 msgid "modern-golf-last-counts"
 msgstr "conta l'ultimo"
+
+msgid "modern-golf-keep"
+msgstr "Tenere: Giocatore successivo / Migliorare: tira"
 
 msgid "modern-golf-out"
 msgstr "Andata"
@@ -9217,3 +9229,9 @@ msgstr "Capovolta: girarla"
 
 msgid "wizard-webcam-no-memories"
 msgstr "Nessuna foto ricordo"
+
+msgid "leaving-shutdown"
+msgstr "Spegnimento della macchina"
+
+msgid "leaving-desktop"
+msgstr "Ritorno al desktop"
