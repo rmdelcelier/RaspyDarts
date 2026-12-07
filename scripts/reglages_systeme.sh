@@ -149,6 +149,47 @@ systemctl enable raspydarts-wifi.service >/dev/null 2>&1 \
     && ok 'Wi-Fi depose sur la carte SD : wifi.txt ou wpa_supplicant.conf' || warn 'Wi-Fi depose sur la carte non active'
 
 # ------------------------------------------------------------
+# cloud-init arrete apres le premier demarrage de la carte
+# ------------------------------------------------------------
+# cloud-init applique au premier demarrage les reglages choisis dans Raspberry Pi Imager
+# (utilisateur, Wi-Fi, nom, fuseau). Ensuite, il ne fait plus que relire user-data et remettre le
+# nom de la machine et /etc/hosts, mais il est sur le chemin du demarrage : la video d'introduction
+# commence 3 s plus tard (mesure le 07/12/2026 sur un Pi 3B+ : 16,9 s au lieu de 19,7 s, menu
+# 3 s plus tot). Le reseau n'en depend pas (connexions de NetworkManager, raspydarts-network) ;
+# le Wi-Fi depose sur la carte passe par raspydarts-wifi.
+# raspydarts-cloudinit pose /etc/cloud/cloud-init.disabled une fois le premier demarrage termine
+# (boot-finished) : sur une carte faite depuis l'image, cloud-init a donc tourne une fois avec les
+# reglages de Imager. scripts/prepare_image.sh retire ce fichier avant de faire l'image
+if command -v cloud-init >/dev/null 2>&1 && [ -d /etc/cloud ]; then
+    cat > /etc/systemd/system/raspydarts-cloudinit.service <<'EOF'
+[Unit]
+Description=RaspyDarts : cloud-init arrete apres le premier demarrage de la carte
+After=cloud-final.service
+ConditionPathExists=/var/lib/cloud/instance/boot-finished
+ConditionPathExists=!/etc/cloud/cloud-init.disabled
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/touch /etc/cloud/cloud-init.disabled
+
+[Install]
+WantedBy=cloud-init.target
+EOF
+    # Demande par cloud-init.target, comme cloud-final, et non par multi-user.target : cloud-final
+    # demarre apres multi-user.target, systemd retirait ce service pour casser la boucle (vu le
+    # 07/12/2026). reenable : retire le lien de multi-user.target de la premiere version
+    systemctl daemon-reload
+    if systemctl reenable raspydarts-cloudinit.service >/dev/null 2>&1; then
+        # Deja demarree une fois : arrete des le prochain demarrage (attend la fin de cloud-init
+        # s'il tourne encore, sans bloquer ce script)
+        systemctl start --no-block raspydarts-cloudinit.service >/dev/null 2>&1
+        ok 'cloud-init arrete apres le premier demarrage (3 s de moins au demarrage)'
+    else
+        warn 'cloud-init : arret apres le premier demarrage non active'
+    fi
+fi
+
+# ------------------------------------------------------------
 # Son : sans souffle
 # ------------------------------------------------------------
 # Le firmware ajoute un leger bruit (dither) au son de la sortie analogique : un souffle

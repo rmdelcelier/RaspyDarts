@@ -177,6 +177,10 @@ if [ $APPLY -eq 1 ]; then
 fi
 say "   cloud-init : etat efface, les reglages de Imager s'appliquent au 1er demarrage de chaque carte"
 run cloud-init clean --logs
+# Stopped after the first start of a card (scripts/reglages_systeme.sh, raspydarts-cloudinit) :
+# on again for the first start of each card made from the image, then stopped again
+say "   cloud-init : remis en marche pour le 1er demarrage de chaque carte (arrete ensuite)"
+[ -f /etc/cloud/cloud-init.disabled ] && run rm -f /etc/cloud/cloud-init.disabled
 
 step "Partition agrandie au 1er demarrage de chaque carte"
 # « resize » in cmdline.txt : at the first start, the initramfs grows the partition to the whole
