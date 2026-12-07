@@ -48,6 +48,9 @@ class GameBoard(cmodern.ModernBoard):
         super().__init__(display)
         # The panel of the player who plays, his avatar : the photos of the memories go there
         self.spot = None
+        # A portrait screen : the pieces being drawn, the place of the player in pixels (see draw_pieces)
+        self.in_pieces = False
+        self.spot_screen = None
 
     # ------------------------------------------------------------------ drawing in 1920 x 1080
     def box_rect(self, box):
@@ -129,7 +132,7 @@ class GameBoard(cmodern.ModernBoard):
         # (the title keeps its room, the pills share what is left)
         least = (70 if rows == 1 else 60) * per + gap * max(0, per - 1)
         written = self.say(surface, title, 40, GOLD, 'lm', (x + 56, y + h / 2), maxw=max(140, w - 80 - least))
-        room = right - written.right / self.sx - 24
+        room = right - self.design_x(written.right) - 24
         if items:
             pill_w = max(52, min(pill_w, (room - gap * (per - 1)) / per))
         pill_h = h - 38 if rows == 1 else (h - 30) / 2
@@ -197,7 +200,9 @@ class GameBoard(cmodern.ModernBoard):
     def left_panel(self, surface, radius=110, top=100, height=960):
         ''' The column of the player who plays : his avatar and his name ; gives his colour '''
         current = self.current()
-        self.box(surface, (40, top, 520, height), PANEL, current['color'], 5, 32)
+        if not self.in_pieces:
+            # (cut in pieces on a portrait screen : each piece has its frame, see draw_pieces)
+            self.box(surface, (40, top, 520, height), PANEL, current['color'], 5, 32)
         center = (300, top + 30 + radius)
         self.face(surface, current, center, radius)
         self.say(surface, current['name'], 60, WHITE, 'mm', (300, top + 2 * radius + 80), maxw=480)
@@ -243,9 +248,168 @@ class GameBoard(cmodern.ModernBoard):
             pass
 
     def draw_static(self, surface):
-        self.spot = None
+        self.spot = self.spot_screen = None
         self.options_bar(surface)
-        getattr(self, f"layout_{self.data['layout']}")(surface)
+        layout = getattr(self, f"layout_{self.data['layout']}")
+        if getattr(self, 'portrait', False):
+            self.draw_pieces(surface, layout)
+        else:
+            layout(surface)
+
+    # ------------------------------------------------------------------ a portrait screen
+    # The screen of a game is designed in landscape (1920 x 1080) : on a portrait screen, cut in
+    # pieces placed on the page (1080 x 1920 under the options), each drawn again at its place and
+    # size (sharp texts) : portrait_plan gives them
+    PAGE_TOP = 110
+
+    def portrait_plan(self):
+        '''
+        The pieces : (where in the landscape design, where on the portrait page, framed as the panel
+        of the player who plays) ; by default the whole screen across the page
+        '''
+        plan = getattr(self, f"plan_{self.data['layout']}", None)
+        if plan is not None:
+            pieces = plan()
+            if pieces:
+                return pieces
+        return [((0, 90, 1920, 980), (0, self.PAGE_TOP, 1080, 1920 - self.PAGE_TOP - 20), False)]
+
+    def plan_column(self, split, last=1060):
+        '''
+        The column of the player who plays cut at split (design height) in two pieces side by side at
+        the top, the rest of the screen (on the right of the column) under them across the page
+        '''
+        top = self.PAGE_TOP
+        scale = 505 / 520
+        high, low = (split - 100) * scale, (last - split) * scale
+        band = max(high, low)
+        return [((40, 100, 520, split - 100), (25, top, 505, high), True),
+                ((40, split, 520, last - split), (550, top, 505, low), True),
+                ((RX - 10, 90, 1920 - RX - 20, 980), (20, top + band + 20, 1040, 1920 - top - band - 40), False)]
+
+    def plan_golf(self):
+        return self.plan_column(480)
+
+    def plan_bowling(self):
+        return self.plan_column(590)
+
+    def plan_cricket(self):
+        return self.plan_column(680)
+
+    def plan_bob27(self):
+        return self.plan_column(620)
+
+    def plan_routine(self):
+        return self.plan_column(540)
+
+    def stack(self, pieces, gap=12):
+        '''
+        Rows of pieces (where in the landscape design, scale wanted, framed [, taller : a drawing
+        stretched in height, its texts kept]) one under the other on
+        the page, centred : all made smaller together when they do not fit its height. A row may
+        put several pieces of the same height side by side (a list of their sources) : the names of
+        a table beside the part of its columns which did not fit
+        '''
+        rows = [([piece[0]] if isinstance(piece[0][0], (int, float)) else list(piece[0]), piece[1], piece[2],
+                 piece[3] if len(piece) > 3 else 1) for piece in pieces]
+        room = 1920 - self.PAGE_TOP - 20 - gap * (len(rows) - 1)
+        widths = [sum(source[2] for source in sources) + gap * (len(sources) - 1) for sources, _, _, _ in rows]
+        scales = [min(scale, 1040 / width) for (_, scale, _, _), width in zip(rows, widths)]
+        height = sum(sources[0][3] * scale * taller for (sources, _, _, taller), scale in zip(rows, scales))
+        shrink = min(1, room / height)
+        y, plan = self.PAGE_TOP, []
+        for (sources, _, framed, taller), scale, width in zip(rows, scales, widths):
+            scale *= shrink
+            x, h = (1080 - width * scale) / 2, sources[0][3] * scale * taller
+            for source in sources:
+                plan.append((source, (x, y, source[2] * scale, h), framed))
+                x += source[2] * scale + gap * scale
+            y += h + gap
+        return plan
+
+    def plan_duel(self):
+        # (the two fighters one under the other, the band of the defence on its text only)
+        return self.stack([((30, 90, 900, 440), 1, False), ((990, 90, 900, 440), 1, False),
+                           ((360, 535, 1200, 100), 1, False), ((30, 640, 1140, 430), 0.9, False),
+                           ((1170, 640, 720, 430), 1.1, False)])
+
+    def plan_baseball(self):
+        # (the player who plays, the field, then the innings in two : names and innings 1-5, names
+        # and the rest with the points)
+        four = len(self.data['players']) >= 4
+        field_h, top = (440, 560) if four else (520, 640)
+        high = 1070 - top
+        return self.stack([((960, 90, 930, field_h + 20), 1.1, False), ((30, 90, 920, field_h + 20), 0.8, False),
+                           ((30, top - 10, 1120, high), 1, False),
+                           (((30, top - 10, 430, high), (1150, top - 10, 740, high)), 1, False)])
+
+    def plan_snooker(self):
+        # (the band of the player who plays in two, each framed : its pieces inside its border)
+        return self.stack([((30, 90, 1320, 720), 1, False), ((1360, 90, 530, 720), 1, False),
+                           ((50, 840, 900, 210), 1, True), ((960, 840, 910, 210), 1, True)], gap=20)
+
+    def plan_tennis(self):
+        # (the board of the score : the names beside the sets and the points, the middle left out)
+        return self.stack([(((150, 100, 560, 350), (950, 100, 820, 350)), 1, False), ((30, 460, 780, 610), 1, False),
+                           ((820, 460, 1070, 610), 1, False)])
+
+    def plan_horse(self):
+        return self.stack([((30, 90, 1860, 660), 1, False, 1.8), ((30, 750, 1140, 320), 1, False),
+                           ((1170, 750, 720, 320), 1.4, False)])
+
+    def plan_scram(self):
+        if self.data['scram']['sens'] == 'horizontal':
+            return None
+        # (each side with its rows and the numbers, then the band of the player who plays in two)
+        return self.stack([((30, 90, 1040, 800), 1, False), ((850, 90, 1040, 800), 1, False),
+                           ((50, 908, 890, 144), 1, True), ((950, 908, 920, 144), 1, True)], gap=20)
+
+    def draw_pieces(self, surface, layout):
+        '''
+        The pieces of the plan drawn in turn, each in its place only (clip) ; what the effects and the
+        memories need (the darts of the volley, the values which change, the avatar of the player who
+        plays) kept from the piece where it is seen
+        '''
+        page = (self.sx, self.sy)
+        whole = (self.ox, self.oy, self.sx, self.sy, self.s)
+        darts, spots, found, frames = {}, {}, None, []
+        color = self.current()['color']
+        for source, place, framed in self.portrait_plan():
+            target = pygame.Rect(int(place[0] * page[0]), int(place[1] * page[1]), int(place[2] * page[0]), int(place[3] * page[1]))
+            self.sx, self.sy = target.width / source[2], target.height / source[3]
+            self.s = min(self.sx, self.sy)
+            self.ox, self.oy = target.x - source[0] * self.sx, target.y - source[1] * self.sy
+            if framed:
+                # (the frame of the panel of the player who plays, around each of its pieces)
+                frame = target.inflate(self.size(10), self.size(10))
+                frames.append(frame)
+                self.panel(surface, frame, PANEL, 215, self.size(32), color, max(1, self.size(5)))
+            self.dart_spots, self.fx_spots, self.spot = {}, {}, None
+            surface.set_clip(target)
+            self.in_pieces = True
+            try:
+                layout(surface)
+            finally:
+                self.in_pieces = False
+                surface.set_clip(None)
+            darts.update({index: kept for index, kept in self.dart_spots.items() if target.contains(kept[0])})
+            spots.update({key: kept for key, kept in self.fx_spots.items() if target.collidepoint(kept[0])})
+            if self.spot is not None and found is None and target.collidepoint(self.point(*self.spot['center'])):
+                found = dict(self.spot)
+                found['screen_center'] = self.point(*self.spot['center'])
+                found['screen_radius'] = self.size(self.spot['radius'])
+                found['screen_panel'] = self.spot['panel'].clip(target) if not framed else target
+                if self.spot.get('press') and target.collidepoint(self.box_rect(self.spot['press']).center):
+                    found['screen_press'] = self.box_rect(self.spot['press']).clip(target)
+                found['memory_width'] = self.size(self.spot.get('memory_width', 560))
+        self.ox, self.oy, self.sx, self.sy, self.s = whole
+        self.dart_spots, self.fx_spots = darts, spots
+        if found is not None and frames:
+            # (the panel of the player : all its pieces)
+            panel = frames[0].unionall(frames[1:])
+            found['screen_panel'] = panel
+        self.spot = found
+        self.spot_screen = found
 
     def draw_dynamic(self, now):
         if self.memory is not None and self.memory.get('start') is not None:
@@ -279,6 +443,8 @@ class GameBoard(cmodern.ModernBoard):
     # ------------------------------------------------------------------ « Appuyez » and the memories
     def card_rect(self):
         ''' The panel of the player who plays (its colour is under the band of « Appuyez ») '''
+        if self.spot_screen is not None:
+            return self.spot_screen['screen_panel']
         if self.spot is not None:
             return self.spot['panel']
         return self.rect(40, 100, 520, 960)
@@ -288,11 +454,22 @@ class GameBoard(cmodern.ModernBoard):
         On the panel of the player who plays when it is across the screen (the screens Horizontal,
         Scram Cricket), else across the screen in the middle of its height
         '''
+        screen = self.spot_screen
+        if screen is not None:
+            # A portrait screen : on the panel of the player (pixels kept by draw_pieces)
+            if screen.get('screen_press') is not None:
+                return self.clear_of_darts(screen['screen_press'])
+            panel = screen['screen_panel']
+            band = pygame.Rect(panel.x, 0, panel.width, min(panel.height, self.size(250)))
+            band.centery = panel.centery
+            return self.clear_of_darts(band)
         if self.spot is not None and self.spot.get('press'):
             return self.clear_of_darts(self.box_rect(self.spot['press']))
         return self.clear_of_darts(self.rect(160, 415, 1600, 250))
 
     def memory_radius(self):
+        if self.spot_screen is not None:
+            return self.spot_screen['screen_radius']
         return self.size(self.spot['radius']) if self.spot is not None else self.size(110)
 
     def memory_geometry(self):
@@ -303,9 +480,12 @@ class GameBoard(cmodern.ModernBoard):
         panel = self.card_rect()
         spot = self.spot or {'center': (300, 210)}
         start = self.point(*spot['center'])
+        memory_width = self.size(spot.get('memory_width', 560))
+        if self.spot_screen is not None:
+            start, memory_width = self.spot_screen['screen_center'], self.spot_screen['memory_width']
         room = panel.inflate(-self.size(30), -self.size(30))
         # (the band across the top : narrower, his volley at its right stays seen)
-        width = min(room.width, self.size(spot.get('memory_width', 560)), room.height * 4 // 3)
+        width = min(room.width, memory_width, room.height * 4 // 3)
         target = pygame.Rect(0, 0, width, width * 3 // 4)
         target.center = start
         target.clamp_ip(room)
@@ -629,13 +809,15 @@ class GameBoard(cmodern.ModernBoard):
         # The field : the grass, the outfield, the diamond and its bases (the runners : the avatar of the batter)
         self.box(surface, (40, 100, 900, field_h), (20, 90, 45), radius=30, alpha=235)
         cx = 490
-        surface.set_clip(self.box_rect((40, 100, 900, field_h)).inflate(-self.size(6), -self.size(6)))
+        # (inside the clip of a piece of a portrait screen)
+        kept_clip = surface.get_clip()
+        surface.set_clip(self.box_rect((40, 100, 900, field_h)).inflate(-self.size(6), -self.size(6)).clip(kept_clip))
         reach = side * 2.5
         home = (cx, cy + side)
         arc = [self.point(*home)] + [self.point(home[0] + reach * math.cos(math.radians(angle)), home[1] + reach * math.sin(math.radians(angle)))
                                      for angle in range(225, 316, 5)]
         pygame.draw.polygon(surface, (30, 120, 60), arc)
-        surface.set_clip(None)
+        surface.set_clip(kept_clip)
         corners = [(cx, cy - side), (cx + side, cy), (cx, cy + side), (cx - side, cy)]
         pygame.draw.polygon(surface, (170, 120, 70), [self.point(*corner) for corner in corners])
         pygame.draw.polygon(surface, WHITE, [self.point(*corner) for corner in corners], max(2, self.size(4)))
@@ -695,7 +877,7 @@ class GameBoard(cmodern.ModernBoard):
             self.say(surface, entry['name'], min(50, row_h * 0.5), WHITE, 'lm', (left, middle - 14), maxw=hx - left - 20)
             home_text = self.say(surface, f"{lang.translate('modern-baseball-home-short')} {entry['home']}", 28, GREY, 'lm', (left, middle + 26))
             # (his runners : three small bases, filled in his colour)
-            x = home_text.right / self.sx + 16
+            x = self.design_x(home_text.right) + 16
             for base in range(3):
                 pygame.draw.rect(surface, entry['color'] if base < entry['bases'] else (70, 70, 78),
                                  self.rect(x + base * 24, middle + 18, 16, 16), 0 if base < entry['bases'] else max(1, self.size(2)))
@@ -786,7 +968,7 @@ class GameBoard(cmodern.ModernBoard):
         # (from the left, right of his name : a break of 100 or more went over it)
         written = self.say(surface, snooker['break'], 110, WHITE, 'lm', (410, 945), maxw=170)
         # (the balls after it : a break of 100 or more pushes them)
-        x = max(560, int(written.right / self.sx) + 64)
+        x = max(560, int(self.design_x(written.right)) + 64)
         for kind, value in snooker['potted']:
             self.ball(surface, (x, 945), 44, value if kind == 'color' else kind, 'B' if kind == 'bull' else value)
             x += 110
@@ -837,7 +1019,7 @@ class GameBoard(cmodern.ModernBoard):
                 self.face(surface, entry, (tx + 80 + slot * 290, y + 58), 42)
                 written = self.say(surface, entry['name'], 44, WHITE, 'lm', (tx + 134 + slot * 290, y + 58), maxw=170 if len(members) > 1 else 560)
                 if index == self.data['current']:
-                    self.disc(surface, (written.right / self.sx + 24, y + 58), 14, fill=(210, 240, 40))
+                    self.disc(surface, (self.design_x(written.right) + 24, y + 58), 14, fill=(210, 240, 40))
             for number, values in enumerate(sets):
                 self.say(surface, values[side], 70, WHITE, 'mm', (sx + cw * (number + 0.5), y + 58))
             self.box(surface, (tx + tw - 240, y + 12, 180, 92), GOLD, radius=14, alpha=245)
@@ -910,7 +1092,9 @@ class GameBoard(cmodern.ModernBoard):
 
     def layout_cricket(self, surface):
         cricket = self.data['cricket']
-        if cricket['sens'] == 'horizontal':
+        # (a portrait screen : the numbers in rows, the players in columns, whatever the choice : the
+        # players in lines across a narrow screen are too small)
+        if cricket['sens'] == 'horizontal' and not getattr(self, 'portrait', False):
             self.top_band(surface, cricket['turn'], cricket['sign'], cricket['sign_items'])
             if self.solo():
                 self.cricket_h_solo(surface, cricket)
@@ -1299,8 +1483,10 @@ class GameBoard(cmodern.ModernBoard):
         attacker, target = players[cur], players[duel['target']]
         self.fighter(surface, (1000, 100, 880, 420), target, False)
         self.fighter(surface, (40, 100, 880, 420), attacker, True)
-        self.disc(surface, (960, 310), 62, fill=(150, 20, 30), outline=GOLD, width=4)
-        self.say(surface, 'VS', 60, WHITE, 'mm', (960, 310))
+        if not self.in_pieces:
+            # (a portrait screen : the fighters one under the other, nothing between them)
+            self.disc(surface, (960, 310), 62, fill=(150, 20, 30), outline=GOLD, width=4)
+            self.say(surface, 'VS', 60, WHITE, 'mm', (960, 310))
         defence = duel['defence']
         self.box(surface, (40, 540, 1840, 90), (200, 50, 50) if defence else (30, 170, 80), radius=22, alpha=235)
         if self.data.get('end'):

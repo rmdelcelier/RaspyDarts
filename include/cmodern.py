@@ -145,6 +145,9 @@ class ModernBoard:
         self.W, self.H = (H, W) if self.portrait else (W, H)
         self.sx, self.sy = width / self.W, height / self.H
         self.s = min(self.sx, self.sy)
+        # Where the design starts on the screen (a piece of a landscape screen placed on the portrait
+        # page : include/cmoderngames.py draw_pieces)
+        self.ox = self.oy = 0
 
     def wide_others(self):
         ''' How many cards of the others are drawn wide at most (more : narrow cards) '''
@@ -157,10 +160,14 @@ class ModernBoard:
         return (card.x + self.size(280), card.centery - self.size(30))
 
     def rect(self, x, y, w, h):
-        return pygame.Rect(int(x * self.sx), int(y * self.sy), max(1, int(w * self.sx)), max(1, int(h * self.sy)))
+        return pygame.Rect(int(self.ox + x * self.sx), int(self.oy + y * self.sy), max(1, int(w * self.sx)), max(1, int(h * self.sy)))
 
     def point(self, x, y):
-        return int(x * self.sx), int(y * self.sy)
+        return int(self.ox + x * self.sx), int(self.oy + y * self.sy)
+
+    def design_x(self, pixel):
+        ''' A place across the screen (pixels) in the design '''
+        return (pixel - self.ox) / self.sx
 
     def size(self, value):
         return max(1, int(value * self.s))

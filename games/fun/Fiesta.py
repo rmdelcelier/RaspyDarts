@@ -437,8 +437,9 @@ class Overlay:
         self.display = display
         self.start_time = start
         self.max_life = max_life
-        self.width = int(display.res_x / 3)
-        self.height = int(display.res_y / 4)
+        # (the larger and the smaller side : the same box on a portrait screen as in landscape)
+        self.width = int(max(display.res_x, display.res_y) / 3)
+        self.height = int(min(display.res_x, display.res_y) / 4)
         self.pos_x = int((display.res_x - self.width) / 2)
         self.pos_y = int((display.res_y - self.height) / 2)
         self.background = display.colorset.get('game-bg') or (0, 0, 0)
@@ -478,8 +479,8 @@ class Console(Overlay):
 
     def __init__(self, display, start, max_life, accent, title):
         super().__init__(display, start, max_life)
-        self.width = int(display.res_x * CONSOLE_WIDTH)
-        self.height = int(display.res_y * CONSOLE_HEIGHT)
+        self.width = min(int(max(display.res_x, display.res_y) * CONSOLE_WIDTH), int(display.res_x * 0.94))
+        self.height = int(min(display.res_x, display.res_y) * CONSOLE_HEIGHT)
         self.pos_x = int((display.res_x - self.width) / 2)
         self.pos_y = int(display.res_y * CONSOLE_TOP)
         self.accent = accent
@@ -931,7 +932,9 @@ class ArcadeScreen:
     """
     def __init__(self, display):
         self.display = display
-        self.scale = display.res_y / 1080
+        # (from the smaller side : the same sizes on a portrait screen as in landscape)
+        self.scale = min(display.res_x, display.res_y) / 1080
+        self.portrait = display.res_y > display.res_x
         self.font = console_font(display)
 
     def size(self, value):
@@ -985,25 +988,30 @@ class ArcadeScreen:
         self.blit_tag(tag_surface(mini_game, LED_RED if devil else ARCADE_MINI_GAME, height, self.font,
                                   int(display.res_x / 2) - pos_x), pos_x, pos_y)
         right = display.res_x - margin
+        # A portrait screen : the options on a line of their own, under the round (no room beside it)
+        options_y, shift = (pos_y + self.size(4), 0) if not self.portrait else (pos_y + height + self.size(14), self.size(64))
         for words, color in options:
             right -= self.blit_tag(dark_tag_surface(words, color, self.size(46), self.font), right,
-                                   pos_y + self.size(4), align='Right') + self.size(12)
+                                   options_y, align='Right') + self.size(12)
         if game_type:
             self.text(game_type, self.size(24), display.colorset['game-type'], int(display.res_x / 2),
-                      self.size(92), align='Center')
+                      self.size(92) + shift, align='Center')
         if rule:
             self.blit_tag(dark_tag_surface(rule, LED_WHITE, self.size(108), self.font, display.res_x - 2 * margin),
-                          int(display.res_x / 2), self.size(116), align='Center')
+                          int(display.res_x / 2), self.size(116) + shift, align='Center')
         if prediction:
             pred_text, pred_color = prediction
             self.blit_tag(dark_tag_surface(pred_text, pred_color, self.size(64), self.font, display.res_x - 2 * margin),
-                          int(display.res_x / 2), self.size(236), align='Center')
+                          int(display.res_x / 2), self.size(236) + shift, align='Center')
     def cards(self, cards, active_label):
         """
         One card per player, on 1 row (up to 4 players) or 2 rows
         """
         display = self.display
         rows = 1 if len(cards) <= 4 else 2
+        if self.portrait and len(cards) > 2:
+            # A portrait screen : two cards in a row at most (four were too narrow for what they hold)
+            rows = (len(cards) + 1) // 2
         per_row = int((len(cards) + rows - 1) / rows)
         gap, margin = self.size(24), self.size(40)
         card_w = min(self.size(440), int((display.res_x - 2 * margin - (per_row - 1) * gap) / per_row))
@@ -1545,8 +1553,8 @@ class Game(cgame.Game):
         self.recap_shown.add(finished_round)
 
         display = self.display
-        box_w = int(display.res_x * 0.78)
-        box_h = int(display.res_y * 0.72)
+        box_w = min(int(max(display.res_x, display.res_y) * 0.78), int(display.res_x * 0.94))
+        box_h = int(min(display.res_x, display.res_y) * 0.72)
         box_x = int((display.res_x - box_w) / 2)
         box_y = int((display.res_y - box_h) / 2)
         pad = max(int(box_h * 0.03), 12)
@@ -1652,8 +1660,8 @@ class Game(cgame.Game):
         display = self.display
         if actual_round == 1:
             display.display_background()
-        box_w = int(display.res_x * CHOICE_WIDTH)
-        box_h = int(display.res_y * CHOICE_HEIGHT)
+        box_w = min(int(max(display.res_x, display.res_y) * CHOICE_WIDTH), int(display.res_x * 0.94))
+        box_h = int(min(display.res_x, display.res_y) * CHOICE_HEIGHT)
         box_x = int((display.res_x - box_w) / 2)
         box_y = int((display.res_y - box_h) / 2)
         padding = int(box_h / 45)
