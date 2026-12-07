@@ -1422,7 +1422,8 @@ class Game(cgame.Game):
             
         """
 
-        #return_code = 1
+        # (Joueur suivant before the last dart : the next player ; it was left without a value)
+        return_code = 1
       
         
         if actual_round == int(self.max_round) and actual_player == self.nb_players - 1:
