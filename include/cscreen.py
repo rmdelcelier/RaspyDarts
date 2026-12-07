@@ -40,6 +40,7 @@ from pygame.locals import *
 from include.ColorSets import *
 
 from include import cpaths
+from include import cband
 from include import ccamera
 from include import ccoins
 from include import cmenus
@@ -5754,8 +5755,9 @@ class Screen(pygame.Surface):
         '''
         if event.type in (pygame.FINGERDOWN, pygame.FINGERUP, pygame.FINGERMOTION):
             width, height = pygame.display.get_surface().get_size()
-            return (int(event.x * width), int(event.y * height))
-        return event.pos
+            return cband.to_band((int(event.x * width), int(event.y * height)))
+        # (a game drawn in the band 16:9 of a portrait screen : the place in the band)
+        return cband.to_band(event.pos)
 
     def key_variant(self, name, zone, shift, panel):
         '''

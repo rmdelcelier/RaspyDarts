@@ -253,6 +253,7 @@ from include import cimages
 from include import cupdate
 #from include import cplayer
 from include import cscreen
+from include import cband
 from include import clocale
 from include import cclient
 from include import caccount
@@ -1869,7 +1870,17 @@ try:
                 versionGame=choosed_game.VERSION
             except:
                 versionGame='' # game has no version at this time
+            # A portrait screen : a game without the display « Moderne » drawn in a band 16:9 (its
+            # screens are made for landscape) ; before the game is made (some take the size of the
+            # screen then), checked after (the game may change its display)
+            portrait_ready = getattr(choosed_game, 'PORTRAIT_READY', False)
+            if not portrait_ready and str(game_options.get('display', 'classic')) != 'modern':
+                cband.enter(display)
             game = choosed_game.Game(display, Game.replace(' ', '_'), players_count, game_options, Config, logs, rpi, dmd, video_player)
+            if cband.active() and getattr(game, 'display_mode', 'classic') == 'modern':
+                cband.leave(display)
+            elif not portrait_ready and getattr(game, 'display_mode', 'classic') != 'modern':
+                cband.enter(display)
             # The looks the game asks (hit banner, texts in its strip, modern score table)
             display.set_game_look(game)
             game_is_ok_for_color = game.game_is_ok_for_color
@@ -1878,6 +1889,7 @@ try:
             except:
                 playersOk = False
             if not playersOk:
+                cband.leave(display)
                 display.message([f"{Lang.translate('bad-numberofplayers')}"], 2500, 'menu-ko', 'middle', 'big')
                 # pas le droit de jouer joueurs insuffisant
                 last_game_screen = None
@@ -3124,6 +3136,8 @@ try:
         camera.game_end()
         display.bganim.game(False)
         File.remember(False)
+        # (the whole screen again after a game drawn in the band 16:9)
+        cband.leave(display)
         
         display.file_class.reset_theme(Config.get_value('SectionGlobals', 'colorset'))
         display.define_constants(True, Font=config_globals['font'])

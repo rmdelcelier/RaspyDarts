@@ -16,6 +16,8 @@ from include import cgame
 
 #
 VERSION = '1.31'
+# Its screens are drawn for a portrait screen too (not in the band 16:9 of include/cband.py)
+PORTRAIT_READY = True
 LOGO = 'Fiesta.png'  # Background image - relative to images folder
 HEADERS = ['D1', 'D2', 'D3', 'Cible', 'Manche', 'Diable', 'Pts']  # Columns headers - Must be a string
 OPTIONS = {'theme': 'default', 'max_round': 8, 'devil': True, 'devil_chance': 20, 'timing_games': True,

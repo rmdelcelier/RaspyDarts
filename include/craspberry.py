@@ -10,6 +10,7 @@ from threading import Thread
 import pygame
 
 from include import cvideos
+from include import cband
 from include import cbuttonleds
 from include import cautodarts
 from include import cpaths
@@ -1353,7 +1354,8 @@ class Craspberry():
                         # Where the click was : the pointer as pygame last saw it may be
                         # elsewhere (a pointer moved by a jump, without motion read before)
                         position = event.pos
-                    return position
+                    # (a game drawn in the band 16:9 of a portrait screen : the place in the band)
+                    return cband.to_band(position)
             elif event.type == pygame.MOUSEMOTION and not from_finger:
                 self.last_mouse_motion = time.monotonic()
                 # Shown if no finger follows (see POINTER_DELAY)

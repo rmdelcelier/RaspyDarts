@@ -525,6 +525,10 @@ class Game:
             ccamera.MEMORY_SINK = None
         except ImportError:
             pass
+        # A portrait screen : the classic display in the band 16:9 (include/cband.py)
+        from include import cband    # pylint: disable=import-outside-toplevel
+        if cband.enter(self.display):
+            self.display.define_constants(self.nb_players)
 
     def modern_board(self):
         if self.modern is None:
