@@ -162,7 +162,7 @@ const MENUS_DATA = {
      {
       "id": "firstnames",
       "action": "favorite_players",
-      "text": "favorites-players",
+      "text": "my-players",
       "shortcut": "F1"
      },
      {
@@ -188,12 +188,6 @@ const MENUS_DATA = {
       "action": "animations",
       "text": "animations",
       "shortcut": "F5"
-     },
-     {
-      "id": "firstname-bank",
-      "action": "players_bank",
-      "text": "players-bank",
-      "shortcut": "F6"
      },
      {
       "id": "setup",
@@ -1837,7 +1831,7 @@ const MENUS_DATA = {
        {
         "id": "firstnames",
         "action": "favorite_players",
-        "text": "favorites-players",
+        "text": "my-players",
         "shortcut": "F1",
         "place": {
          "x": 0.1443,
@@ -1895,25 +1889,13 @@ const MENUS_DATA = {
         }
        },
        {
-        "id": "firstname-bank",
-        "action": "players_bank",
-        "text": "players-bank",
-        "shortcut": "F6",
-        "place": {
-         "x": 0.5005,
-         "y": 0.3861,
-         "width": 0.3521,
-         "height": 0.1111
-        }
-       },
-       {
         "id": "setup",
         "action": "menu:settings",
         "text": "setup",
         "shortcut": "F7",
         "place": {
-         "x": 0.1443,
-         "y": 0.5019,
+         "x": 0.5005,
+         "y": 0.3861,
          "width": 0.3521,
          "height": 0.1111
         }
@@ -1924,7 +1906,7 @@ const MENUS_DATA = {
         "text": "backups",
         "shortcut": "F8",
         "place": {
-         "x": 0.5005,
+         "x": 0.1443,
          "y": 0.5019,
          "width": 0.3521,
          "height": 0.1111
@@ -1936,8 +1918,8 @@ const MENUS_DATA = {
         "text": "exhibition",
         "shortcut": "F9",
         "place": {
-         "x": 0.1443,
-         "y": 0.6167,
+         "x": 0.5005,
+         "y": 0.5019,
          "width": 0.3521,
          "height": 0.1111
         }
@@ -1948,7 +1930,7 @@ const MENUS_DATA = {
         "text": "raspy2dmd",
         "shortcut": "F10",
         "place": {
-         "x": 0.5005,
+         "x": 0.1443,
          "y": 0.6167,
          "width": 0.3521,
          "height": 0.1111
@@ -1960,7 +1942,7 @@ const MENUS_DATA = {
         "text": "autodarts",
         "shortcut": "F12",
         "place": {
-         "x": 0.5005,
+         "x": 0.1443,
          "y": 0.7324,
          "width": 0.3521,
          "height": 0.1111
@@ -1972,8 +1954,8 @@ const MENUS_DATA = {
         "text": "edit-screens",
         "shortcut": "F11",
         "place": {
-         "x": 0.1443,
-         "y": 0.7324,
+         "x": 0.5005,
+         "y": 0.6167,
          "width": 0.3521,
          "height": 0.1111
         }
@@ -2605,6 +2587,7 @@ const MENUS_DATA = {
    "dmd-gif-short-O": "avec GIF",
    "dmd-inherit-general": "Comme pour tous les jeux",
    "dmd-inherit-type": "Comme le type",
+   "dmd-my-players": "Mes joueurs",
    "dmd-player-bank": "Banque de joueurs",
    "dmd-player-choice": "Choix des joueurs",
    "dmd-player-favorites": "Joueurs favoris",
@@ -2688,7 +2671,7 @@ const MENUS_DATA = {
    "favorite-options-legend": "Opt. : options définies, sans écran d'options",
    "favorite-options-mark": "Opt.",
    "favorite-options-title": "Options du favori",
-   "favorite-pick-sub": "Joueurs favoris et banque de prénoms",
+   "favorite-pick-sub": "Parmi Mes joueurs",
    "favorite-place-button": "Le placer aussi sur un bouton du menu principal ?",
    "favorite-player": "Joueur",
    "favorite-players": "Joueurs du favori",
@@ -2722,6 +2705,7 @@ const MENUS_DATA = {
    "mode": "Mode",
    "music-player": "Lecteur MP3",
    "music-source": "Source des morceaux",
+   "my-players": "Mes joueurs",
    "no": "Non",
    "online-accept": "Accepter",
    "online-change-account": "Changer de compte",
@@ -2738,7 +2722,6 @@ const MENUS_DATA = {
    "parameters": "Paramètres",
    "players-add-player": "Ajouter un joueur",
    "players-add-robot": "Ajouter un robot",
-   "players-bank": "Banque de prénoms",
    "players-editor-image-add-player": "Image de « Ajouter un joueur »",
    "players-editor-image-add-robot": "Image de « Ajouter un robot »",
    "players-editor-image-remove": "Image du bouton de retrait",
@@ -2970,6 +2953,7 @@ const MENUS_DATA = {
    "dmd-gif-short-O": "with GIF",
    "dmd-inherit-general": "As for every game",
    "dmd-inherit-type": "As the type",
+   "dmd-my-players": "My players",
    "dmd-player-bank": "Player bank",
    "dmd-player-choice": "Player choice",
    "dmd-player-favorites": "Favorite players",
@@ -3053,7 +3037,7 @@ const MENUS_DATA = {
    "favorite-options-legend": "Opt. : predefined options without options screen",
    "favorite-options-mark": "Opt.",
    "favorite-options-title": "Favorite options",
-   "favorite-pick-sub": "Favorite players and name bank",
+   "favorite-pick-sub": "From My players",
    "favorite-place-button": "Add shortcut button to main menu?",
    "favorite-player": "Player",
    "favorite-players": "Favorite players",
@@ -3087,6 +3071,7 @@ const MENUS_DATA = {
    "mode": "Mode",
    "music-player": "MP3 player",
    "music-source": "Source of the tracks",
+   "my-players": "My players",
    "no": "No",
    "online-accept": "Accept",
    "online-change-account": "Change account",
@@ -3103,7 +3088,6 @@ const MENUS_DATA = {
    "parameters": "Settings",
    "players-add-player": "Add a player",
    "players-add-robot": "Add a robot",
-   "players-bank": "Name bank",
    "players-editor-image-add-player": "Picture of « Add a player »",
    "players-editor-image-add-robot": "Picture of « Add a robot »",
    "players-editor-image-remove": "Picture of the take-out button",
@@ -3335,6 +3319,7 @@ const MENUS_DATA = {
    "dmd-gif-short-O": "mit GIF",
    "dmd-inherit-general": "Wie für alle Spiele",
    "dmd-inherit-type": "Wie der Typ",
+   "dmd-my-players": "Meine Spieler",
    "dmd-player-bank": "Spielerbank",
    "dmd-player-choice": "Spielerauswahl",
    "dmd-player-favorites": "Favorisierte Spieler",
@@ -3418,7 +3403,7 @@ const MENUS_DATA = {
    "favorite-options-legend": "Opt.: vordefinierte Optionen ohne Optionsbildschirm",
    "favorite-options-mark": "Opt.",
    "favorite-options-title": "Favoriten-Optionen",
-   "favorite-pick-sub": "Favorisierte Spieler und Namenbank",
+   "favorite-pick-sub": "Aus Meine Spieler",
    "favorite-place-button": "Verknüpfungstaste im Hauptmenü hinzufügen?",
    "favorite-player": "Spieler",
    "favorite-players": "Favorisierte Spieler",
@@ -3452,6 +3437,7 @@ const MENUS_DATA = {
    "mode": "Modus",
    "music-player": "MP3-Player",
    "music-source": "Quelle der Titel",
+   "my-players": "Meine Spieler",
    "no": "Nein",
    "online-accept": "Annehmen",
    "online-change-account": "Konto wechseln",
@@ -3468,7 +3454,6 @@ const MENUS_DATA = {
    "parameters": "Parameter",
    "players-add-player": "Spieler hinzufügen",
    "players-add-robot": "Roboter hinzufügen",
-   "players-bank": "Namenbank",
    "players-editor-image-add-player": "Bild von « Spieler hinzufügen »",
    "players-editor-image-add-robot": "Bild von « Roboter hinzufügen »",
    "players-editor-image-remove": "Bild der Entfernen-Taste",
@@ -3700,6 +3685,7 @@ const MENUS_DATA = {
    "dmd-gif-short-O": "con GIF",
    "dmd-inherit-general": "Como para todos los juegos",
    "dmd-inherit-type": "Como el tipo",
+   "dmd-my-players": "Mis jugadores",
    "dmd-player-bank": "Banco de jugadores",
    "dmd-player-choice": "Selección de jugadores",
    "dmd-player-favorites": "Jugadores favoritos",
@@ -3783,7 +3769,7 @@ const MENUS_DATA = {
    "favorite-options-legend": "Opt. : opciones predefinidas sin pantalla de opciones",
    "favorite-options-mark": "Opt.",
    "favorite-options-title": "Opciones de favorito",
-   "favorite-pick-sub": "Jugadores favoritos y banco de nombres",
+   "favorite-pick-sub": "Entre Mis jugadores",
    "favorite-place-button": "¿Añadir botón de acceso directo al menú principal?",
    "favorite-player": "Jugador",
    "favorite-players": "Jugadores favoritos",
@@ -3817,6 +3803,7 @@ const MENUS_DATA = {
    "mode": "Modo",
    "music-player": "Reproductor MP3",
    "music-source": "Fuente de las canciones",
+   "my-players": "Mis jugadores",
    "no": "No",
    "online-accept": "Aceptar",
    "online-change-account": "Cambiar cuenta",
@@ -3833,7 +3820,6 @@ const MENUS_DATA = {
    "parameters": "Parámetros",
    "players-add-player": "Añadir un jugador",
    "players-add-robot": "Añadir un robot",
-   "players-bank": "Banco de nombres",
    "players-editor-image-add-player": "Imagen de « Añadir un jugador »",
    "players-editor-image-add-robot": "Imagen de « Añadir un robot »",
    "players-editor-image-remove": "Imagen del botón de quitar",
@@ -4065,6 +4051,7 @@ const MENUS_DATA = {
    "dmd-gif-short-O": "con GIF",
    "dmd-inherit-general": "Come per tutti i giochi",
    "dmd-inherit-type": "Come il tipo",
+   "dmd-my-players": "I miei giocatori",
    "dmd-player-bank": "Banca dei giocatori",
    "dmd-player-choice": "Scelta dei giocatori",
    "dmd-player-favorites": "Giocatori preferiti",
@@ -4148,7 +4135,7 @@ const MENUS_DATA = {
    "favorite-options-legend": "Opt.: opzioni predefinite senza schermata opzioni",
    "favorite-options-mark": "Opt.",
    "favorite-options-title": "Opzioni preferito",
-   "favorite-pick-sub": "Giocatori preferiti e banca dei nomi",
+   "favorite-pick-sub": "Tra I miei giocatori",
    "favorite-place-button": "Aggiungere un collegamento nel menu principale?",
    "favorite-player": "Giocatore",
    "favorite-players": "Giocatori preferiti",
@@ -4182,6 +4169,7 @@ const MENUS_DATA = {
    "mode": "Modalità",
    "music-player": "Lettore MP3",
    "music-source": "Sorgente dei brani",
+   "my-players": "I miei giocatori",
    "no": "No",
    "online-accept": "Accetta",
    "online-change-account": "Cambia account",
@@ -4198,7 +4186,6 @@ const MENUS_DATA = {
    "parameters": "Parametri",
    "players-add-player": "Aggiungi un giocatore",
    "players-add-robot": "Aggiungi un robot",
-   "players-bank": "Banca dei nomi",
    "players-editor-image-add-player": "Immagine di « Aggiungi un giocatore »",
    "players-editor-image-add-robot": "Immagine di « Aggiungi un robot »",
    "players-editor-image-remove": "Immagine del pulsante per togliere",
@@ -4430,6 +4417,7 @@ const MENUS_DATA = {
    "dmd-gif-short-O": "met GIF",
    "dmd-inherit-general": "Zoals voor alle spellen",
    "dmd-inherit-type": "Zoals het type",
+   "dmd-my-players": "Mijn spelers",
    "dmd-player-bank": "Spelersbank",
    "dmd-player-choice": "Spelerskeuze",
    "dmd-player-favorites": "Favoriete spelers",
@@ -4513,7 +4501,7 @@ const MENUS_DATA = {
    "favorite-options-legend": "Opt.: ingestelde opties, zonder optiesscherm",
    "favorite-options-mark": "Opt.",
    "favorite-options-title": "Opties van favoriet",
-   "favorite-pick-sub": "Favoriete spelers en namenbank",
+   "favorite-pick-sub": "Uit Mijn spelers",
    "favorite-place-button": "Ook op een knop in het hoofdmenu plaatsen?",
    "favorite-player": "Speler",
    "favorite-players": "Spelers van de favoriet",
@@ -4547,6 +4535,7 @@ const MENUS_DATA = {
    "mode": "Modus",
    "music-player": "MP3-speler",
    "music-source": "Bron van de nummers",
+   "my-players": "Mijn spelers",
    "no": "Nee",
    "online-accept": "Accepteren",
    "online-change-account": "Van account veranderen",
@@ -4563,7 +4552,6 @@ const MENUS_DATA = {
    "parameters": "Parameters",
    "players-add-player": "Speler toevoegen",
    "players-add-robot": "Robot toevoegen",
-   "players-bank": "Namenbank",
    "players-editor-image-add-player": "Afbeelding van « Speler toevoegen »",
    "players-editor-image-add-robot": "Afbeelding van « Robot toevoegen »",
    "players-editor-image-remove": "Afbeelding van de verwijderknop",

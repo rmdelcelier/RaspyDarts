@@ -388,6 +388,10 @@ cupdate.apply_system_settings(logs, version)
 # The page Paramétrage of the themes still as delivered : 4 columns, with LED des boutons
 from include import cmenus as cmenus_migration
 cmenus_migration.migrate_settings_page(logs, os.path.join(cpaths.user_dir(), 'themes'))
+# Banque de prénoms in Mes joueurs : its button taken off Paramètres, the others moved up
+cmenus_migration.migrate_miscellaneous_page(logs, os.path.join(cpaths.user_dir(), 'themes'))
+# The menus read again (they may have been read before, for the screen of the start)
+display.menus_read = None
 
 def update_progress(key, unit=''):
     '''
@@ -591,6 +595,14 @@ netgamename = Config.get_value('SectionAdvanced', 'netgamename', False)  # Game 
 if game_type != 'restart':
     game_type = 'local'
 
+# Mes joueurs (include/cplayersdata.py) : the favorites among the players of the borne, the robots
+# and the ghosts taken off the lists (both lists of before put together once)
+try:
+    from include import cplayersdata
+    if cplayersdata.normalize(Config):
+        logs.info("Players : favorites and bank of firstnames put together (Mes joueurs)")
+except Exception as error:    # pylint: disable=broad-except
+    logs.error(f"Players : lists not put together ({error})")
 local_players = Config.get_value('Favorites', 'firstnames', False, None, split=',')
 # The players of the local games while an online game uses the identity of the account (None : none
 # kept aside)
@@ -1066,6 +1078,13 @@ try:
                 else:
                     local_players = players_list[::]
                     players_count = len(local_players)  # players_count = Number of players
+                    if game_type == 'local':
+                        # A name typed there : one of the players of the borne now (Mes joueurs)
+                        try:
+                            if cplayersdata.add_known(Config, local_players):
+                                players_bank = Config.get_value('SectionAdvanced', 'localplayers', False, split=',')
+                        except Exception as error:    # pylint: disable=broad-except
+                            logs.error(f"Players : new names not kept ({error})")
 
                     if game_type in ('netjoin', 'netcreate'):
                         menu = 'serverlist'
@@ -1204,22 +1223,19 @@ try:
                     else:
                         menu = Misc
 
-                if menu == 'firstnames':
-                    # FAVORITE PLAYERS
+                if menu in ('firstnames', 'firstname-bank'):
+                    # MES JOUEURS : the players of the borne, the favorites among them (Banque de
+                    # prénoms of before : a button of a theme of before opens it too)
                     rpi.light_toys(['LIGHT_PLAYERS'])
                     dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
-                    # Get players favorite color
+                    display.my_players_menu(dispatcher.get_colors())
+                    favorites_players = Config.get_value('Favorites', 'firstnames', False, split=',')
+                    local_players = favorites_players[::]
+                    players_bank = Config.get_value('SectionAdvanced', 'localplayers', False, split=',')
                     players_favorite_color = Config.get_players_color()
-                    useless, firstnames, players_favorite_color = display.players_menu(favorites_players, context='pref', bank=players_bank,
-                                                                 colors_available = dispatcher.get_colors(), players_color = players_favorite_color)
-                    if firstnames != 'escape':
-                        config_favorites['players_color'] = str(players_favorite_color)
-                        config_favorites['firstnames'] = ','.join(firstnames)
-                        favorites_players = firstnames[::]
-                        local_players = firstnames[::]
-                        # Chosen after an online game : not replaced by the players kept aside
-                        local_before_network = None
-                        Config.write_file()
+                    config_favorites['players_color'] = str(players_favorite_color)
+                    # Chosen after an online game : not replaced by the players kept aside
+                    local_before_network = None
                     rpi.light_toys(['LIGHT_PLAYERS'], False)
 
                 elif menu == 'games':
@@ -1381,22 +1397,6 @@ try:
                         dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
                         setup = display.setup_menu()
                     idle_light(True)
-
-                elif menu == 'firstname-bank':
-                    # Firstnames bank menu
-                    dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
-                    rpi.light_toys(['LIGHT_PLAYERS'])
-                    # Get players favorite color
-                    players_favorite_color = Config.get_players_color()
-                    #
-                    useless, bank, players_favorite_color = display.players_menu(players_bank, context='bank',
-                                                             colors_available = dispatcher.get_colors(), players_color = players_favorite_color)
-                    if bank != 'escape':
-                        config_favorites['players_color'] = str(players_favorite_color)
-                        config_advanced['localplayers'] = ','.join(bank)
-                        Config.write_file()
-                        players_bank = bank[::]
-                    rpi.light_toys(['LIGHT_PLAYERS'], False)
 
                 elif menu == 'exhibition':
                     # EXHIBITION MODE : on or off, buttons of the main menu shown

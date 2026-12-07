@@ -257,6 +257,12 @@ class PlayersScreen:
     def theme_colour(self):
         return tuple(self.screen.colorset['menu-border'])[:3]
 
+    def place_in_game(self, index):
+        '''
+        The place in the game of the player shown at index (his colour Auto) ; None : none
+        '''
+        return index
+
     def game_colour(self, chosen, position):
         '''
         The colour of the player in the game : the one chosen, else (Auto) the one of his place
@@ -267,6 +273,8 @@ class PlayersScreen:
         '''
         if chosen is not None:
             return tuple(chosen)[:3]
+        if position is None:
+            return self.theme_colour()
         value = self.screen.colorset.get(f'player{position}')
         return tuple(value)[:3] if isinstance(value, (tuple, list)) and len(value) >= 3 else self.theme_colour()
 
@@ -1273,7 +1281,7 @@ class PlayersScreen:
                 file = cavatars.path(flat[hovered])
             else:
                 file = cavatars.path(avatar) if avatar else self.avatars.default_of(shown)
-            self.draw_tile(preview, False, name, file, colour, index,
+            self.draw_tile(preview, False, name, file, colour, self.place_in_game(index),
                            translate(cavatars.ROBOT_LEVELS[level][1]) if robot else None)
             # The fields : name, colour, level of a robot
             left = int(5 * screen.res_x_16)
@@ -1310,7 +1318,7 @@ class PlayersScreen:
                 text_color = screen.colorset['menu-text-white' if active else 'menu-text-black']
                 if ident == COLOUR:
                     swatch = pygame.Rect(box.x + 12, box.y + 6, box.height - 12, box.height - 12)
-                    pygame.draw.rect(screen.screen, self.game_colour(colour, index), swatch, border_radius=6)
+                    pygame.draw.rect(screen.screen, self.game_colour(colour, self.place_in_game(index)), swatch, border_radius=6)
                     pygame.draw.rect(screen.screen, (255, 255, 255), swatch, 2, border_radius=6)
                     value = self.colour_name(colour)
                     text_box = pygame.Rect(swatch.right + 12, box.y, box.width - swatch.width - 24, box.height)
@@ -1445,14 +1453,18 @@ class PlayersScreen:
             if key in ESCAPE_KEYS or (key in ENTER_KEYS and selected == CANCEL):
                 return None
             if key in ENTER_KEYS and selected == TAKE_OUT and removable:
-                self.remove(players, index, players_color)
-                return 'removed'
+                if self.take_out(players, index, players_color):
+                    return 'removed'
+                continue
             if key in ENTER_KEYS and selected == OK:
                 self.apply(players, index, players_color, old, name, level, colour, avatar)
                 return None
             if key in ENTER_KEYS and selected == NAME:
                 typed = self.typed_name(players, index, name)
                 if typed:
+                    # No avatar chosen : the one he has (drawn from his name) kept with the new name
+                    if not avatar and not robot and typed != name:
+                        avatar = self.avatars.default_relative(name)
                     name = typed
             elif key in ENTER_KEYS and selected == COLOUR and players_color is not None:
                 chosen = self.colour_list(None, index, {})
@@ -1521,11 +1533,23 @@ class PlayersScreen:
             pygame.draw.rect(self.screen.screen, (200, 30, 30), button, border_radius=side // 4)
         return button
 
+    # The button in the middle at the bottom of the editor : Retirer de la partie (Mes joueurs :
+    # Fusionner avec..., include/cmyplayers.py)
+    TAKE_OUT_TEXT = 'player-action-remove'
+
     def take_out_button(self, selected):
         '''
         Retirer de la partie, in the middle at the bottom
         '''
-        return pygame.Rect(self.screen.display_button(selected, 'player-action-remove', special='refresh'))
+        return pygame.Rect(self.screen.display_button(selected, self.TAKE_OUT_TEXT, special='refresh'))
+
+    def take_out(self, players, index, players_color):
+        '''
+        The button in the middle of the editor : the player taken out of the game. True : the editor
+        is left ('removed')
+        '''
+        self.remove(players, index, players_color)
+        return True
 
     def typed_name(self, players, index, name):
         '''

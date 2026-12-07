@@ -4098,7 +4098,7 @@ msgid "favorite-exists"
 msgstr "Il preferito esiste già"
 
 msgid "favorite-pick-sub"
-msgstr "Giocatori preferiti e banca dei nomi"
+msgstr "Tra I miei giocatori"
 
 msgid "favorite-count"
 msgstr "Numero di giocatori per il preferito"
@@ -9235,3 +9235,57 @@ msgstr "Spegnimento della macchina"
 
 msgid "leaving-desktop"
 msgstr "Ritorno al desktop"
+
+msgid "my-players"
+msgstr "I miei giocatori"
+
+msgid "dmd-my-players"
+msgstr "I miei giocatori"
+
+msgid "myplayers-subtitle"
+msgstr "Tocca la stella di un giocatore per renderlo preferito: i preferiti sono messi all'inizio di ogni partita"
+
+msgid "myplayers-favorites"
+msgstr "Preferiti: all'inizio di ogni partita ({n}/{max})"
+
+msgid "myplayers-available"
+msgstr "Disponibili: proposti da «Aggiungi un giocatore» ({n})"
+
+msgid "myplayers-no-favorite"
+msgstr "Nessun preferito: tocca la stella di un giocatore per metterlo qui"
+
+msgid "myplayers-full"
+msgstr "Al massimo {max} preferiti: togline uno prima"
+
+msgid "myplayers-new"
+msgstr "Nuovo giocatore…"
+
+msgid "myplayers-remove-title"
+msgstr "Togliere {name}?"
+
+msgid "myplayers-forget"
+msgstr "Togli (tutto viene conservato)"
+
+msgid "myplayers-erase"
+msgstr "Cancella tutto"
+
+msgid "myplayers-erase-question"
+msgstr "Cancellare tutto di {name}?"
+
+msgid "myplayers-erase-explanation"
+msgstr "Statistiche, trofei, punteggi, foto e le freccette del suo robot. Ciò che è già stato inviato a RaspyStats resta sul server."
+
+msgid "myplayers-merge"
+msgstr "Unisci con…"
+
+msgid "myplayers-merge-pick"
+msgstr "Unisci {name} con:"
+
+msgid "myplayers-merge-question"
+msgstr "Unire {name} a {target}?"
+
+msgid "myplayers-merge-explanation"
+msgstr "Statistiche, trofei, punteggi e freccette di {name} passano a {target}, poi {name} scompare."
+
+msgid "myplayers-unavailable"
+msgstr "Impossibile aprire I miei giocatori"

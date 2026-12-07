@@ -50,7 +50,8 @@ ACTIONS = {
     'favorite_servers': 'servers',
     'customization': 'customization',
     'animations': 'animations',
-    'players_bank': 'firstname-bank',
+    # Banque de prénoms (a theme of before) : Mes joueurs
+    'players_bank': 'firstnames',
     'backups': 'backups',
     'exhibition': 'exhibition',
     'raspy2dmd': 'raspy2dmd',
@@ -156,6 +157,66 @@ def migrate_settings_page(logs, themes_dir):
             logs.info(f"Menus : Paramétrage of the theme {theme} moved to 4 columns with LED des boutons ({path})")
         except Exception as error:    # pylint: disable=broad-except
             logs.warning(f"Menus : Paramétrage of the theme {theme} not moved to 4 columns ({error})")
+
+
+def migrate_miscellaneous_page(logs, themes_dir):
+    '''
+    Banque de prénoms is in Mes joueurs (12/2026) : its button taken off the page Paramètres of the
+    themes (themes/<theme>/menu/menus.yaml), the buttons after it each in the place of the one before
+    in reading order (rows from the top, each from the left : the grid of the theme kept, its last
+    place left empty) ; Joueurs favoris named Mes joueurs. The file before kept as
+    menus.yaml.avant-mes-joueurs. Done once : no button players_bank left
+    '''
+    if yaml is None or not os.path.isdir(themes_dir):
+        return
+    for theme in sorted(os.listdir(themes_dir)):
+        for path in (os.path.join(themes_dir, theme, THEME_FILE), os.path.join(themes_dir, theme, FILE_NAME)):
+            if not os.path.isfile(path):
+                continue
+            try:
+                with open(path, encoding='utf-8') as file:
+                    text = file.read()
+                # Already done (or never there) : not read
+                if 'players_bank' not in text:
+                    continue
+                content = yaml.load(text, Loader=LOADER) or {}
+                menu = (content.get('menus') or {}).get('miscellaneous') if isinstance(content, dict) else None
+                if not isinstance(menu, dict) or not isinstance(menu.get('buttons'), list):
+                    continue
+                buttons = menu['buttons']
+                bank = next((button for button in buttons if isinstance(button, dict) and button.get('action') == 'players_bank'), None)
+                if bank is None:
+                    continue
+                placed = [button for button in buttons if isinstance(button, dict) and not button.get('footer')]
+
+                def reading(button):
+                    place = button.get('place')
+                    return (round(float(place.get('y', 0)), 2), float(place.get('x', 0)))
+
+                if all(isinstance(button.get('place'), dict) for button in placed):
+                    # In reading order : each one after the bank in the place of the one before
+                    try:
+                        placed.sort(key=reading)
+                        slots = [dict(button['place']) for button in placed]
+                        start = placed.index(bank)
+                        rest = [button for button in placed if button is not bank]
+                        for number in range(start, len(rest)):
+                            rest[number]['place'] = slots[number]
+                    except (TypeError, ValueError) as error:
+                        logs.warning(f"Menus : places of Paramètres of the theme {theme} kept ({error})")
+                buttons.remove(bank)
+                for button in buttons:
+                    if isinstance(button, dict) and button.get('action') == 'favorite_players' and \
+                            button.get('text') in (None, 'favorites-players'):
+                        button['text'] = 'my-players'
+                shutil.copyfile(path, f'{path}.avant-mes-joueurs')
+                temporary = f'{path}.tmp'
+                with open(temporary, 'w', encoding='utf-8') as file:
+                    yaml.safe_dump(content, file, allow_unicode=True, sort_keys=False, default_flow_style=False)
+                os.replace(temporary, path)
+                logs.info(f"Menus : Banque de prénoms taken off Paramètres of the theme {theme} (Mes joueurs, {path})")
+            except Exception as error:    # pylint: disable=broad-except
+                logs.warning(f"Menus : Paramètres of the theme {theme} not changed for Mes joueurs ({error})")
 
 
 def free_place(shown, gap, beside=None):

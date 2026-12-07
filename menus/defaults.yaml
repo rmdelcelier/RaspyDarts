@@ -98,7 +98,7 @@ menus:
     buttons:
       - id: firstnames
         action: favorite_players
-        text: favorites-players
+        text: my-players
         shortcut: F1
       - id: games
         action: favorite_games
@@ -116,10 +116,6 @@ menus:
         action: animations
         text: animations
         shortcut: F5
-      - id: firstname-bank
-        action: players_bank
-        text: players-bank
-        shortcut: F6
       - id: setup
         action: menu:settings
         text: setup

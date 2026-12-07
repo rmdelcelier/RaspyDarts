@@ -381,10 +381,16 @@ class Avatars:
         level = robot_level(name)
         if level is not None:
             return path(f"{ROBOTS}/{ROBOT_LEVELS[level][2]}")
+        return path(self.default_relative(name))
+
+    def default_relative(self, name):
+        '''
+        The avatar drawn from the name of a player ('category/file.png'), None : no avatar
+        '''
         files = [f"{category}/{file}" for category, names in categories() for file in names]
         if not files:
             return None
-        return path(files[int(hashlib.md5(self.key(name).encode('utf-8')).hexdigest(), 16) % len(files)])
+        return files[int(hashlib.md5(self.key(name).encode('utf-8')).hexdigest(), 16) % len(files)]
 
     def choose(self, name, relative):
         '''

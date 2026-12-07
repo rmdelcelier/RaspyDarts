@@ -4217,7 +4217,7 @@ msgid "favorite-exists"
 msgstr "Deze favoriet bestaat al"
 
 msgid "favorite-pick-sub"
-msgstr "Favoriete spelers en namenbank"
+msgstr "Uit Mijn spelers"
 
 msgid "favorite-count"
 msgstr "Aantal spelers van de favoriet"
@@ -9221,3 +9221,57 @@ msgstr "De kast wordt uitgeschakeld"
 
 msgid "leaving-desktop"
 msgstr "Terug naar het bureaublad"
+
+msgid "my-players"
+msgstr "Mijn spelers"
+
+msgid "dmd-my-players"
+msgstr "Mijn spelers"
+
+msgid "myplayers-subtitle"
+msgstr "Tik op de ster van een speler om hem favoriet te maken: favorieten staan aan het begin van elk spel"
+
+msgid "myplayers-favorites"
+msgstr "Favorieten: aan het begin van elk spel ({n}/{max})"
+
+msgid "myplayers-available"
+msgstr "Beschikbaar: aangeboden door \"Speler toevoegen\" ({n})"
+
+msgid "myplayers-no-favorite"
+msgstr "Geen favoriet: tik op de ster van een speler om hem hier te zetten"
+
+msgid "myplayers-full"
+msgstr "Hoogstens {max} favorieten: haal er eerst één weg"
+
+msgid "myplayers-new"
+msgstr "Nieuwe speler…"
+
+msgid "myplayers-remove-title"
+msgstr "{name} weghalen?"
+
+msgid "myplayers-forget"
+msgstr "Weghalen (alles blijft bewaard)"
+
+msgid "myplayers-erase"
+msgstr "Alles wissen"
+
+msgid "myplayers-erase-question"
+msgstr "Alles van {name} wissen?"
+
+msgid "myplayers-erase-explanation"
+msgstr "Statistieken, trofeeën, scores, foto's en de darts van zijn robot. Wat al naar RaspyStats is gestuurd, blijft op de server."
+
+msgid "myplayers-merge"
+msgstr "Samenvoegen met…"
+
+msgid "myplayers-merge-pick"
+msgstr "{name} samenvoegen met:"
+
+msgid "myplayers-merge-question"
+msgstr "{name} samenvoegen met {target}?"
+
+msgid "myplayers-merge-explanation"
+msgstr "Statistieken, trofeeën, scores en darts van {name} gaan naar {target}, daarna verdwijnt {name}."
+
+msgid "myplayers-unavailable"
+msgstr "Mijn spelers kon niet openen"

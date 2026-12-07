@@ -4240,7 +4240,7 @@ msgid "favorite-exists"
 msgstr "Ce favori existe déjà"
 
 msgid "favorite-pick-sub"
-msgstr "Joueurs favoris et banque de prénoms"
+msgstr "Parmi Mes joueurs"
 
 msgid "favorite-count"
 msgstr "Nombre de joueurs du favori"
@@ -8825,3 +8825,57 @@ msgstr "Extinction de la borne"
 
 msgid "leaving-desktop"
 msgstr "Retour au bureau"
+
+msgid "my-players"
+msgstr "Mes joueurs"
+
+msgid "dmd-my-players"
+msgstr "Mes joueurs"
+
+msgid "myplayers-subtitle"
+msgstr "Touchez l'étoile d'un joueur pour en faire un favori : les favoris sont placés au début de chaque partie"
+
+msgid "myplayers-favorites"
+msgstr "Favoris : au début de chaque partie ({n}/{max})"
+
+msgid "myplayers-available"
+msgstr "Disponibles : proposés par « Ajouter un joueur » ({n})"
+
+msgid "myplayers-no-favorite"
+msgstr "Aucun favori : touchez l'étoile d'un joueur pour le placer ici"
+
+msgid "myplayers-full"
+msgstr "{max} favoris au plus : retirez-en un d'abord"
+
+msgid "myplayers-new"
+msgstr "Nouveau joueur…"
+
+msgid "myplayers-remove-title"
+msgstr "Retirer {name} ?"
+
+msgid "myplayers-forget"
+msgstr "Retirer (tout est gardé)"
+
+msgid "myplayers-erase"
+msgstr "Tout effacer"
+
+msgid "myplayers-erase-question"
+msgstr "Tout effacer pour {name} ?"
+
+msgid "myplayers-erase-explanation"
+msgstr "Statistiques, trophées, scores, photos et fléchettes de son robot. Ce qui a déjà été envoyé à RaspyStats reste sur le serveur."
+
+msgid "myplayers-merge"
+msgstr "Fusionner avec…"
+
+msgid "myplayers-merge-pick"
+msgstr "Fusionner {name} avec :"
+
+msgid "myplayers-merge-question"
+msgstr "Fusionner {name} dans {target} ?"
+
+msgid "myplayers-merge-explanation"
+msgstr "Statistiques, trophées, scores et fléchettes de {name} passent à {target}, puis {name} disparaît."
+
+msgid "myplayers-unavailable"
+msgstr "Mes joueurs n'a pas pu s'ouvrir"

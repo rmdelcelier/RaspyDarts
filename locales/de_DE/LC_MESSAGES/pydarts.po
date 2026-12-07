@@ -4098,7 +4098,7 @@ msgid "favorite-exists"
 msgstr "Favorit existiert bereits"
 
 msgid "favorite-pick-sub"
-msgstr "Favorisierte Spieler und Namenbank"
+msgstr "Aus Meine Spieler"
 
 msgid "favorite-count"
 msgstr "Spieleranzahl für Favorit"
@@ -9169,3 +9169,57 @@ msgstr "Automat wird ausgeschaltet"
 
 msgid "leaving-desktop"
 msgstr "Zurück zum Desktop"
+
+msgid "my-players"
+msgstr "Meine Spieler"
+
+msgid "dmd-my-players"
+msgstr "Meine Spieler"
+
+msgid "myplayers-subtitle"
+msgstr "Tippe auf den Stern eines Spielers, um ihn zum Favoriten zu machen: Favoriten stehen zu Beginn jedes Spiels"
+
+msgid "myplayers-favorites"
+msgstr "Favoriten: zu Beginn jedes Spiels ({n}/{max})"
+
+msgid "myplayers-available"
+msgstr "Verfügbar: angeboten von „Spieler hinzufügen“ ({n})"
+
+msgid "myplayers-no-favorite"
+msgstr "Kein Favorit: tippe auf den Stern eines Spielers, um ihn hierher zu setzen"
+
+msgid "myplayers-full"
+msgstr "Höchstens {max} Favoriten: zuerst einen entfernen"
+
+msgid "myplayers-new"
+msgstr "Neuer Spieler…"
+
+msgid "myplayers-remove-title"
+msgstr "{name} entfernen?"
+
+msgid "myplayers-forget"
+msgstr "Entfernen (alles bleibt erhalten)"
+
+msgid "myplayers-erase"
+msgstr "Alles löschen"
+
+msgid "myplayers-erase-question"
+msgstr "Alles von {name} löschen?"
+
+msgid "myplayers-erase-explanation"
+msgstr "Statistiken, Trophäen, Punkte, Fotos und die Darts seines Roboters. Was bereits an RaspyStats gesendet wurde, bleibt auf dem Server."
+
+msgid "myplayers-merge"
+msgstr "Zusammenführen mit…"
+
+msgid "myplayers-merge-pick"
+msgstr "{name} zusammenführen mit:"
+
+msgid "myplayers-merge-question"
+msgstr "{name} mit {target} zusammenführen?"
+
+msgid "myplayers-merge-explanation"
+msgstr "Statistiken, Trophäen, Punkte und Darts von {name} gehen an {target}, danach verschwindet {name}."
+
+msgid "myplayers-unavailable"
+msgstr "Meine Spieler konnte nicht geöffnet werden"

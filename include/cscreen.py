@@ -2767,6 +2767,20 @@ class Screen(pygame.Surface):
             self.logs.error(traceback.format_exc())
             return self.players_menu_classic(favorites, context, bank, sets, competition_mode, colors_available, players_color)
 
+    def my_players_menu(self, colors_available=None):
+        '''
+        Mes joueurs : the players of the borne, the favorites among them (include/cmyplayers.py).
+        Everything is written there at once
+        '''
+        try:
+            from include.cmyplayers import MyPlayersScreen    # pylint: disable=import-outside-toplevel
+            MyPlayersScreen(self).run(colors_available)
+        except Exception as error:    # pylint: disable=broad-except
+            self.logs.error(f"Mes joueurs unavailable : {error}")
+            import traceback    # pylint: disable=import-outside-toplevel
+            self.logs.error(traceback.format_exc())
+            self.message([self.lang.translate('myplayers-unavailable')], 3000, 'menu-ko', 'middle', 'big')
+
     def players_menu_classic(self, favorites, context='game', bank=None, sets=None, competition_mode=False, colors_available = None, players_color = None):
         '''
         Player Names menu (the list of before : see players_menu)
@@ -7259,6 +7273,9 @@ class Screen(pygame.Surface):
         menus = self.menus()
         while True:
             buttons = [button for button in menus.buttons('miscellaneous') if button.get('visible', True) is not False]
+            # Banque de prénoms (a theme of before) : in Mes joueurs now, its button not shown twice
+            if any(button.get('action') == 'favorite_players' for button in buttons):
+                buttons = [button for button in buttons if button.get('action') != 'players_bank']
             button = self.run_menu('miscellaneous', buttons, menus.buttons('miscellaneous'))
             if button.get('action') != 'update':
                 return menus.result(button)

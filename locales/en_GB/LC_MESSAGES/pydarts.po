@@ -4102,7 +4102,7 @@ msgid "favorite-exists"
 msgstr "Favorite already exists"
 
 msgid "favorite-pick-sub"
-msgstr "Favorite players and name bank"
+msgstr "From My players"
 
 msgid "favorite-count"
 msgstr "Player count for favorite"
@@ -9440,3 +9440,57 @@ msgstr "Switching off the board"
 
 msgid "leaving-desktop"
 msgstr "Back to the desktop"
+
+msgid "my-players"
+msgstr "My players"
+
+msgid "dmd-my-players"
+msgstr "My players"
+
+msgid "myplayers-subtitle"
+msgstr "Touch a player's star to make them a favorite: favorites are placed at the start of each game"
+
+msgid "myplayers-favorites"
+msgstr "Favorites: at the start of each game ({n}/{max})"
+
+msgid "myplayers-available"
+msgstr "Available: offered by \"Add a player\" ({n})"
+
+msgid "myplayers-no-favorite"
+msgstr "No favorite: touch a player's star to put them here"
+
+msgid "myplayers-full"
+msgstr "{max} favorites at most: remove one first"
+
+msgid "myplayers-new"
+msgstr "New player…"
+
+msgid "myplayers-remove-title"
+msgstr "Remove {name}?"
+
+msgid "myplayers-forget"
+msgstr "Remove (everything is kept)"
+
+msgid "myplayers-erase"
+msgstr "Erase everything"
+
+msgid "myplayers-erase-question"
+msgstr "Erase everything for {name}?"
+
+msgid "myplayers-erase-explanation"
+msgstr "Statistics, trophies, scores, photos and the darts of their robot. What was already sent to RaspyStats stays on the server."
+
+msgid "myplayers-merge"
+msgstr "Merge with…"
+
+msgid "myplayers-merge-pick"
+msgstr "Merge {name} with:"
+
+msgid "myplayers-merge-question"
+msgstr "Merge {name} into {target}?"
+
+msgid "myplayers-merge-explanation"
+msgstr "{name}'s statistics, trophies, scores and darts go to {target}, then {name} disappears."
+
+msgid "myplayers-unavailable"
+msgstr "My players could not open"
