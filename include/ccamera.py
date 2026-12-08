@@ -1400,11 +1400,8 @@ class Camera:
             right_corner_x = screen_width - width
 
             player = cvideos.find_player()
-            if player == 'omxplayer':
-                # Over the game, without a window : nothing of the desktop shows up
-                command = ['omxplayer', '--win', f'{right_corner_x},0,{screen_width},{height}',
-                           '--aspect-mode', 'letterbox', '-o', 'alsa', f'{video_path}']
-            elif player is not None:
+            if player is not None:
+                # (omxplayer : over the game, without a window, nothing of the desktop shows up)
                 command = cvideos.player_command(player, video_path, window=(right_corner_x, 0, width, height))
             else:
                 self.logs.warning("No video player found : recorded video is not shown")

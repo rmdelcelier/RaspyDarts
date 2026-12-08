@@ -975,18 +975,19 @@ if [ "$BUSTER_MODE" = "1" ]; then
     CONFIG_TXT=/boot/firmware/config.txt
     [ -f "$CONFIG_TXT.kms" ] || cp "$CONFIG_TXT" "$CONFIG_TXT.kms"
     patch_config_txt "$CONFIG_TXT"
-    # Orientation de l'ecran : ecrite comme le jeu l'ecrit (include/corientation.py), prise au
-    # redemarrage ; l'assistant du premier lancement la propose a nouveau
-    if python3 -c "import sys; sys.path.insert(0, '$PYDARTS'); from include import corientation; sys.exit(0 if corientation.write($ROTATION) else 1)"; then
-        [ "$ROTATION" = "0" ] || ok "Orientation de l'ecran : $ROTATION degres (au redemarrage)"
-    else
-        warn "Orientation de l'ecran non ecrite dans config.txt (a choisir dans l'assistant)"
-    fi
     CMDLINE=/boot/firmware/cmdline.txt
     [ -f "$CMDLINE.kms" ] || cp "$CMDLINE" "$CMDLINE.kms"
     patch_cmdline "$CMDLINE"
     mkdir -p /etc/X11/xorg.conf.d
     write_xorg_fbdev /etc/X11/xorg.conf.d/98-raspydarts-fbdev.conf
+    # Orientation de l'ecran : ecrite comme le jeu l'ecrit (include/corientation.py : rotation par
+    # le serveur graphique, apres son fichier ci-dessus), prise au redemarrage ; l'assistant du
+    # premier lancement la propose a nouveau
+    if python3 -c "import sys; sys.path.insert(0, '$PYDARTS'); from include import corientation; sys.exit(0 if corientation.write($ROTATION) else 1)"; then
+        [ "$ROTATION" = "0" ] || ok "Orientation de l'ecran : $ROTATION degres (au redemarrage)"
+    else
+        warn "Orientation de l'ecran non ecrite (a choisir dans l'assistant)"
+    fi
     write_fb_seat_rule /etc/udev/rules.d/71-raspydarts-fb-seat.rules
     write_lightdm_unit /etc/systemd/system/lightdm.service
     ok "Affichage gere par le firmware (config.txt.kms : reglage d'origine)"

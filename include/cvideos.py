@@ -10,6 +10,8 @@ import subprocess as subp
 import threading
 import time
 
+import pygame
+
 # Players by order of preference : omxplayer on a Raspberry Pi 3 / 4 (the layer of its firmware,
 # above everything) ; mpv elsewhere (a PC, a Pi 5) : over the game without taking its keyboard ;
 # VLC at last (a window which takes the keyboard during the videos)
@@ -93,6 +95,45 @@ def playing():
     PLAYING[:] = [process for process in PLAYING if process.poll() is None]
     return bool(PLAYING)
 
+# The orientation of the screen turned by the graphic server (include/corientation.py), read once
+# (a change restarts the Raspberry)
+TURN = []
+
+def turn():
+    ''' 0, 90, 180 or 270 : the picture turned by the graphic server '''
+    if not TURN:
+        try:
+            from include import corientation    # pylint: disable=import-outside-toplevel
+            TURN.append(corientation.xorg())
+        except Exception:    # pylint: disable=broad-except
+            TURN.append(0)
+    return TURN[0]
+
+def omxplayer_turned(window):
+    '''
+    omxplayer on a screen turned by the graphic server : it draws on a layer of the firmware, which
+    is not turned. The video turned as the picture (--orientation), its window (x, y, width,
+    height on the screen as seen) placed on the screen not turned. (arguments, window)
+    '''
+    rotation = turn()
+    if not rotation:
+        return [], window
+    arguments = ['--orientation', f'{rotation}']
+    if window is None:
+        return arguments, None
+    surface = pygame.display.get_surface()
+    if surface is None:
+        return arguments, None
+    seen_width, seen_height = surface.get_size()
+    pos_x, pos_y, width, height = window
+    if rotation == 90:
+        window = (seen_height - pos_y - height, pos_x, height, width)
+    elif rotation == 270:
+        window = (pos_y, seen_width - pos_x - width, height, width)
+    else:
+        window = (seen_width - pos_x - width, seen_height - pos_y - height, width, height)
+    return arguments, window
+
 def player_command(player, video, volume=None, window=None):
     """
     Build the command line used to play a video
@@ -100,7 +141,8 @@ def player_command(player, video, volume=None, window=None):
     window : (x, y, width, height) to play in a part of the screen, else fullscreen
     """
     if player == 'omxplayer':
-        command = ['omxplayer']
+        arguments, window = omxplayer_turned(window)
+        command = ['omxplayer'] + arguments
         if volume is not None:
             command += ['--vol', f'{volume}']
         if window is not None:

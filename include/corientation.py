@@ -1,12 +1,18 @@
 '''
 The orientation of the screen : landscape, or portrait (the screen turned to the left or to the
 right). Kept in raspydarts.cfg (screen_rotation : 0, 90 or 270 ; 180 : upside down) and given to
-the firmware of the Raspberry (display_rotate in config.txt, its display without KMS : the mode
-Buster), which reads it at its start : a change needs a restart. The touch of a touch screen
-turned with the picture (libinput, a rule of udev).
+the system, which takes it at its start (a change needs a restart) :
+- the graphic server turns the picture (Option "Rotate" of its display /dev/fb0, the mode Buster) :
+  it turns only what changes on the screen. Turned by the firmware (display_rotate in config.txt,
+  until 4.6.8), the whole Raspberry was slowed down (the picture read across the memory, all the
+  time : 15 s more to start, the database twice slower) ; an old display_rotate is taken away ;
+- the videos of omxplayer, on a layer of the firmware, turned by themselves (include/cvideos.py) ;
+- the console (fbcon=rotate in cmdline.txt) and the picture of the start (the script of plymouth,
+  in the initramfs, made again before the restart) ;
+- the touch of a touch screen (libinput, a rule of udev).
 
-screen_rotation 90 : the picture turned a quarter clockwise (display_rotate=1), for a screen
-turned a quarter to the left ; 270 : the other way (display_rotate=3), a screen turned to the right.
+screen_rotation 90 : the picture turned a quarter clockwise, for a screen turned a quarter to the
+left ; 270 : the other way, a screen turned to the right.
 '''
 import os
 import re
@@ -15,16 +21,30 @@ import subprocess
 from include import cpaths
 
 CONFIG_FILES = ('/boot/firmware/config.txt', '/boot/config.txt')
+CMDLINE_FILES = ('/boot/firmware/cmdline.txt', '/boot/cmdline.txt')
 BEGIN = '# RaspyDarts : orientation de l ecran (debut)'
 END = '# RaspyDarts : orientation de l ecran (fin)'
-# Degrees (screen_rotation) : display_rotate
+# Degrees (screen_rotation) : display_rotate of the firmware (the orientation until 4.6.8), fbcon=rotate
 ROTATIONS = {0: 0, 90: 1, 180: 2, 270: 3}
+# The graphic server : its display and how it turns it
+XORG_CONF = '/etc/X11/xorg.conf.d/98-raspydarts-fbdev.conf'
+XORG_ROTATE = {90: 'CW', 180: 'UD', 270: 'CCW'}
+XORG_DEFAULT = ('# RaspyDarts : affichage gere par le firmware (sans vc4-kms-v3d), comme sous Buster\n'
+                'Section "Device"\n    Identifier "FBDEV"\n    Driver "fbdev"\n    Option "fbdev" "/dev/fb0"\nEndSection\n\n'
+                'Section "Screen"\n    Identifier "FBSCREEN"\n    Device "FBDEV"\nEndSection\n')
+ROTATE_LINE = re.compile(r'^\s*Option\s+"Rotate"\s+"(\w+)"', re.IGNORECASE)
+# The picture of the start (scripts/reglages_systeme.sh) : its orientation
+PLYMOUTH_SCRIPT = '/usr/share/plymouth/themes/pix/pix.script'
+PLYMOUTH_LINE = re.compile(r'^global\.turn = \d+;$', re.MULTILINE)
+# The initramfs to make again (the picture of the start changed) before the restart
+INITRAMFS_PENDING = os.path.join(cpaths.user_dir(), 'orientation-initramfs')
 # The choices offered : the screen turned to the left, landscape, turned to the right
 CHOICES = (90, 0, 270)
 # Their names in the texts (orientation-<name>)
 NAMES = {0: 'landscape', 90: 'portrait-left', 180: 'upside-down', 270: 'portrait-right'}
 LINE = re.compile(r'^\s*display_(?:hdmi_)?rotate\s*=\s*(\d+)')
 LINE_KEY = re.compile(r'^\s*screen_rotation\s*[:=]')
+FBCON = re.compile(r'\s*\bfbcon=rotate:\d')
 # The touch of a touch screen turned as the picture (where the finger lands on the panel : where
 # it is in the picture turned)
 TOUCH_RULE = '/etc/udev/rules.d/99-raspydarts-orientation-tactile.rules'
@@ -39,8 +59,8 @@ def config_file():
 
 def supported():
     '''
-    The orientation can be chosen : a Raspberry whose display is made by the firmware (no KMS :
-    display_rotate is not read with KMS)
+    The orientation can be chosen : a Raspberry whose display is made by the firmware, the
+    graphic server on /dev/fb0 (no KMS : the mode Buster)
     '''
     return config_file() is not None and not os.path.exists('/dev/dri/card0')
 
@@ -59,27 +79,44 @@ def wanted(config):
     return degrees(config.get_value('SectionGlobals', 'screen_rotation', False, 0))
 
 
-def current():
-    ''' The orientation config.txt gives (the last display_rotate line) : 0 when none '''
-    path = config_file()
-    found = 0
-    if path is None:
-        return 0
+def read_lines(path):
     try:
         with open(path, encoding='utf-8', errors='replace') as source:
-            for line in source:
-                match = LINE.match(line)
-                if match:
-                    found = int(match.group(1))
-    except OSError:
-        return 0
+            return source.read().splitlines()
+    except (OSError, TypeError):
+        return None
+
+
+def firmware():
+    ''' The orientation display_rotate of config.txt gives (the last line, until 4.6.8) : 0 when none '''
+    found = 0
+    for line in read_lines(config_file()) or []:
+        match = LINE.match(line)
+        if match:
+            found = int(match.group(1))
     return next((angle for angle, rotate in ROTATIONS.items() if rotate == found), 0)
 
 
-def config_lines(lines, rotation):
+def xorg():
+    ''' The orientation the graphic server gives : 0 when none '''
+    found = 0
+    for line in read_lines(XORG_CONF) or []:
+        match = ROTATE_LINE.match(line)
+        if match:
+            found = next((angle for angle, name in XORG_ROTATE.items() if name == match.group(1).upper()), 0)
+    return found
+
+
+def current():
+    ''' The orientation of the system : the graphic server's, or the firmware's (until 4.6.8) '''
+    return xorg() or firmware()
+
+
+def config_lines(lines, rotation=0):
     '''
-    The lines of config.txt with this orientation : the block of RaspyDarts written again (none
-    in landscape), the display_rotate lines put by hand turned into comments
+    The lines of config.txt without an orientation : the block of RaspyDarts taken away (its
+    display_rotate until 4.6.8), the display_rotate lines put by hand turned into comments (the
+    graphic server turns the picture)
     '''
     kept, inside = [], False
     for line in lines:
@@ -90,14 +127,38 @@ def config_lines(lines, rotation):
             if line.strip() == END:
                 inside = False
             continue
-        if LINE.match(line):
+        if LINE.match(line) and not line.lstrip().startswith('#'):
             line = f'#{line}  # (RaspyDarts : orientation choisie dans le jeu)'
         kept.append(line)
     while kept and not kept[-1].strip():
         kept.pop()
-    if rotation:
-        kept += ['', BEGIN, '[all]', f'display_rotate={ROTATIONS[rotation]}', END]
     return kept
+
+
+def xorg_lines(lines, rotation):
+    ''' The configuration of the graphic server with this orientation (Option "Rotate" of its display) '''
+    if not lines:
+        lines = XORG_DEFAULT.splitlines()
+    kept = [line for line in lines if not ROTATE_LINE.match(line)]
+    if rotation not in XORG_ROTATE:
+        return kept
+    device = False
+    for index, line in enumerate(kept):
+        words = line.split()
+        if words[:1] == ['Section'] and len(words) > 1 and words[1].strip('"') == 'Device':
+            device = True
+        elif device and words[:1] == ['EndSection']:
+            return kept[:index] + [f'    Option "Rotate" "{XORG_ROTATE[rotation]}"'] + kept[index:]
+    return kept + ['', 'Section "Device"', '    Identifier "FBDEV"', '    Driver "fbdev"',
+                   '    Option "fbdev" "/dev/fb0"', f'    Option "Rotate" "{XORG_ROTATE[rotation]}"', 'EndSection']
+
+
+def cmdline_text(text, rotation):
+    ''' The command line of the kernel (one line) with the console turned to this orientation '''
+    line = FBCON.sub('', text.splitlines()[0] if text.strip() else '').rstrip()
+    if rotation:
+        line += f' fbcon=rotate:{ROTATIONS[rotation]}'
+    return line + '\n'
 
 
 def sudo_write(path, content):
@@ -105,22 +166,54 @@ def sudo_write(path, content):
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def sudo_change(path, content):
+    ''' A file of the system written again if it changes, its first version kept. True : changed '''
+    lines = read_lines(path)
+    if lines is not None and '\n'.join(lines) + '\n' == content:
+        return False
+    if lines is not None:
+        subprocess.run(['sudo', '-n', 'cp', '-n', path, f'{path}.avant-orientation'], check=False, timeout=10,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    sudo_write(path, content)
+    return True
+
+
+def plymouth(rotation):
+    ''' The picture of the start turned to this orientation ; its initramfs to make again before the restart '''
+    try:
+        with open(PLYMOUTH_SCRIPT, encoding='utf-8') as source:
+            script = source.read()
+    except OSError:
+        return
+    if not PLYMOUTH_LINE.search(script):
+        return
+    turned = PLYMOUTH_LINE.sub(f'global.turn = {rotation};', script)
+    if turned != script:
+        sudo_write(PLYMOUTH_SCRIPT, turned)
+        try:
+            with open(INITRAMFS_PENDING, 'w', encoding='utf-8') as target:
+                target.write(f'{rotation}\n')
+        except OSError:
+            pass
+
+
 def write(rotation):
     '''
-    config.txt and the touch screen turned to this orientation (taken at the next start). True : done
+    The system turned to this orientation (taken at the next start) : graphic server, console,
+    picture of the start, touch screen ; display_rotate of the firmware taken away. True : done
     '''
     path = config_file()
-    if path is None:
+    lines = read_lines(path)
+    if lines is None:
         return False
     try:
-        with open(path, encoding='utf-8', errors='replace') as source:
-            lines = source.read().splitlines()
-    except OSError:
-        return False
-    try:
-        subprocess.run(['sudo', '-n', 'cp', path, f'{path}.avant-orientation'], check=True, timeout=10,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        sudo_write(path, '\n'.join(config_lines(lines, rotation)) + '\n')
+        sudo_change(XORG_CONF, '\n'.join(xorg_lines(read_lines(XORG_CONF), rotation)) + '\n')
+        sudo_change(path, '\n'.join(config_lines(lines)) + '\n')
+        cmdline = next((name for name in CMDLINE_FILES if os.path.isfile(name)), None)
+        if cmdline is not None:
+            with open(cmdline, encoding='utf-8', errors='replace') as source:
+                sudo_change(cmdline, cmdline_text(source.read(), rotation))
+        plymouth(rotation)
         if rotation in MATRICES:
             sudo_write(TOUCH_RULE, '# RaspyDarts : le toucher d un ecran tactile tourne avec l image (orientation de l ecran)\n'
                                    f'ENV{{ID_INPUT_TOUCHSCREEN}}=="1", ENV{{LIBINPUT_CALIBRATION_MATRIX}}="{MATRICES[rotation]}"\n')
@@ -143,7 +236,7 @@ def in_file(config):
 
 def follow(config, logs):
     '''
-    The orientation of raspydarts.cfg given to the system when it differs from config.txt (a
+    The orientation of raspydarts.cfg given to the system when it differs from the system's (a
     configuration made on the site, put on the SD card, or changed in Personnalisation). None :
     nothing to do ; (rotation, written) : the change, written in config.txt or not (no rights)
     '''
@@ -158,10 +251,11 @@ def follow(config, logs):
         logs.info(f"Orientation of the screen : {now} degrees, as the system has it (screen_rotation added)")
         return None
     asked = wanted(config)
-    if asked == now:
+    if asked == now and not firmware():
         return None
     done = write(asked)
-    logs.warning(f"Orientation of the screen : {now} -> {asked} degrees ({'written' if done else 'not written'}), restart needed")
+    how = ' (turned by the graphic server instead of the firmware)' if firmware() == asked else ''
+    logs.warning(f"Orientation of the screen : {now} -> {asked} degrees{how} ({'written' if done else 'not written'}), restart needed")
     return asked, done
 
 
@@ -190,6 +284,22 @@ def forget_wizard_choice():
 
 
 def restart():
-    ''' The Raspberry restarted for the orientation (include/creboot.py) '''
+    '''
+    The Raspberry restarted for the orientation (include/creboot.py) ; first the initramfs made
+    again when the picture of the start was turned (about a minute on a Raspberry Pi 3 : the
+    restart before its end would leave the Raspberry without a start)
+    '''
     from include import creboot    # pylint: disable=import-outside-toplevel
+    if os.path.exists(INITRAMFS_PENDING):
+        result = subprocess.run(['sudo', '-n', 'update-initramfs', '-u'], check=False, timeout=600,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if result.returncode == 0:
+            forget_initramfs()
     creboot.now()
+
+
+def forget_initramfs():
+    try:
+        os.remove(INITRAMFS_PENDING)
+    except OSError:
+        pass

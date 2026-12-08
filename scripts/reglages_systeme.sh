@@ -222,6 +222,59 @@ patch_plymouth_script() {
 fun raspydarts_no_status (text) {
 }
 
+# Orientation de l'ecran (include/corientation.py, ecrite par le jeu) : en portrait, le serveur
+# graphique tourne l'image du jeu, pas celle du demarrage : elle est tournee ici
+global.turn = 0;
+
+# L'ecran tel qu'il est vu
+fun view_width () {
+	if (global.turn == 90 || global.turn == 270)
+		return Window.GetHeight ();
+	return Window.GetWidth ();
+}
+
+fun view_height () {
+	if (global.turn == 90 || global.turn == 270)
+		return Window.GetWidth ();
+	return Window.GetHeight ();
+}
+
+# Une image tournee comme l'ecran. Rotate garde la largeur et la hauteur de l'image (il en
+# couperait les bouts) : etiree en carre avant, puis remise a ses proportions
+fun turned (image) {
+	if (global.turn == 0)
+		return image;
+	if (global.turn == 180)
+		return image.Rotate (Math.Pi);
+	width = image.GetWidth ();
+	height = image.GetHeight ();
+	side = width;
+	if (height > side)
+		side = height;
+	angle = Math.Pi / 2;
+	if (global.turn == 270)
+		angle = - Math.Pi / 2;
+	square = image.Scale (side, side);
+	square = square.Rotate (angle);
+	return square.Scale (height, width);
+}
+
+# Une image a sa place : x, y, le coin en haut a gauche de l'image non tournee sur l'ecran tel
+# qu'il est vu
+fun place (sprite, image, x, y, z) {
+	width = image.GetWidth ();
+	height = image.GetHeight ();
+	sprite.SetImage (turned (image));
+	if (global.turn == 90)
+		sprite.SetPosition (Window.GetWidth () - y - height, x, z);
+	if (global.turn == 270)
+		sprite.SetPosition (y, Window.GetHeight () - x - width, z);
+	if (global.turn == 180)
+		sprite.SetPosition (Window.GetWidth () - x - width, Window.GetHeight () - y - height, z);
+	if (global.turn == 0)
+		sprite.SetPosition (x, y, z);
+}
+
 Plymouth.SetUpdateStatusFunction (raspydarts_no_status);
 
 progress_sprite = Sprite ();
@@ -246,8 +299,7 @@ fun show_stage (text) {
 	if (text != global.stage_last) {
 		global.stage_last = text;
 		stage_image = Image.Text (text, 1, 1, 1, 0.85, "Sans 20");
-		stage_sprite.SetImage (stage_image);
-		stage_sprite.SetPosition ((Window.GetWidth () - stage_image.GetWidth ()) / 2, Window.GetHeight () * 0.93, 10000);
+		place (stage_sprite, stage_image, (view_width () - stage_image.GetWidth ()) / 2, view_height () * 0.93, 10000);
 	}
 }
 
@@ -262,8 +314,7 @@ fun progress_callback (duration, progress) {
 	if (percent != global.progress_last && !global.stage_fixed) {
 		global.progress_last = percent;
 		progress_image = Image.Text (percent + " %", 1, 1, 1, 1, "Sans Bold 28");
-		progress_sprite.SetImage (progress_image);
-		progress_sprite.SetPosition ((Window.GetWidth () - progress_image.GetWidth ()) / 2, Window.GetHeight () * 0.88, 10000);
+		place (progress_sprite, progress_image, (view_width () - progress_image.GetWidth ()) / 2, view_height () * 0.88, 10000);
 		stage = 0;
 		for (i = 0; i < STAGE_COUNT; i++)
 			if (percent >= STAGE_PERCENT[i])
@@ -292,18 +343,18 @@ if (Plymouth.GetMode () == "reboot") {
 # Logo de RaspyDarts eclaire par derriere : sa lumiere (raspydarts_halo.png) pulse. Images
 # faites pour un ecran de 1920 pixels de large (scripts/boot_logo.py), a l'echelle de l'ecran
 if (Plymouth.GetMode () != "shutdown") {
-	logo_scale = Window.GetWidth () / 1920;
+	logo_scale = view_width () / 1920;
 	logo_image = Image ("raspydarts_logo.png");
 	logo_image = logo_image.Scale (logo_image.GetWidth () * logo_scale, logo_image.GetHeight () * logo_scale);
 	halo_image = Image ("raspydarts_halo.png");
 	halo_image = halo_image.Scale (halo_image.GetWidth () * logo_scale, halo_image.GetHeight () * logo_scale);
-	logo_x = (Window.GetWidth () - logo_image.GetWidth ()) / 2;
-	logo_y = Window.GetHeight () * 0.43 - logo_image.GetHeight () / 2;
-	halo_sprite = Sprite (halo_image);
-	halo_sprite.SetPosition (logo_x - (halo_image.GetWidth () - logo_image.GetWidth ()) / 2,
-	                         logo_y - (halo_image.GetHeight () - logo_image.GetHeight ()) / 2, -50);
-	logo_sprite = Sprite (logo_image);
-	logo_sprite.SetPosition (logo_x, logo_y, -40);
+	logo_x = (view_width () - logo_image.GetWidth ()) / 2;
+	logo_y = view_height () * 0.43 - logo_image.GetHeight () / 2;
+	halo_sprite = Sprite ();
+	place (halo_sprite, halo_image, logo_x - (halo_image.GetWidth () - logo_image.GetWidth ()) / 2,
+	       logo_y - (halo_image.GetHeight () - logo_image.GetHeight ()) / 2, -50);
+	logo_sprite = Sprite ();
+	place (logo_sprite, logo_image, logo_x, logo_y, -40);
 }
 
 # Une pulsation en 2,5 s, calculee sur le temps ecoule et non sur le nombre d'images : le
@@ -338,6 +389,14 @@ Plymouth.SetRefreshRate (REFRESH_RATE);
 Plymouth.SetRefreshFunction (pulse_callback);
 # --- RaspyDarts (fin) ---
 EOF
+    # L'orientation du serveur graphique (ecrite par include/corientation.py) : l'image tournee pareil
+    case "$(sed -n 's/^[[:space:]]*Option[[:space:]]*"Rotate"[[:space:]]*"\([A-Za-z]*\)".*/\1/p' /etc/X11/xorg.conf.d/98-raspydarts-fbdev.conf 2>/dev/null | tail -n 1)" in
+        CW|cw) TURN=90 ;;
+        UD|ud) TURN=180 ;;
+        CCW|ccw) TURN=270 ;;
+        *) TURN=0 ;;
+    esac
+    sed -i "s/^global\.turn = [0-9]*;\$/global.turn = $TURN;/" "$1"
 }
 
 THEME=/usr/share/plymouth/themes/pix

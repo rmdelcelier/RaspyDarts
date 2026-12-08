@@ -94,9 +94,50 @@ millibels="`awk -v v="${volume:-100}" -v m="${multiplier:-1}" 'BEGIN { x = int(v
 millibels="${millibels:-0}"
 gain="`awk -v mb="$millibels" 'BEGIN { printf "%.3f", 10 ^ (mb / 2000) }' 2> /dev/null`"
 
+# The screen turned by the graphic server (portrait, include/corientation.py) : omxplayer draws on
+# a layer of the firmware, which is not turned, the video turned as the picture
+case "$(sed -n 's/^[[:space:]]*Option[[:space:]]*"Rotate"[[:space:]]*"\([A-Za-z]*\)".*/\1/p' /etc/X11/xorg.conf.d/98-raspydarts-fbdev.conf 2> /dev/null | tail -n 1)" in
+	CW|cw) orientation=90 ;;
+	UD|ud) orientation=180 ;;
+	CCW|ccw) orientation=270 ;;
+	*) orientation=0 ;;
+esac
+
+# The video ends when the game shows its menu : a video which ends sooner leaves its picture of
+# waiting on the screen (the picture of the desktop, include/cscreen.py paint_startup_picture),
+# 2.5 s measured on a Pi 3 once the start got faster (cloud-init stopped). Its start delayed by
+# what is missing : the latest menu of the 6 last starts (« Main menu shown (... s after the power
+# on) » in their logs, RaspyDarts.sh ; 38.5 to 43.3 s on the same Pi 3), minus the length of the
+# video (measured when it was played before)
+DURATIONS="$PYDARTS_HOME/cache/intro-durees"
+uptime_now() {
+	cut -d' ' -f1 /proc/uptime
+}
+menu_time="$(cat "$RASPYDARTS_DIR"/logs/raspydarts.log "$RASPYDARTS_DIR"/logs/raspydarts.log.bck* 2> /dev/null | sed -n 's/.*Main menu shown (\([0-9.]*\) s after the power on).*/\1/p' | awk '$1 < 120' | sort -n | tail -n 1)"
+# (the file : a line by video, its length, a tab, its path)
+duration="$(awk -F '\t' -v v="$video" '$2 == v { d = $1 } END { print d }' "$DURATIONS" 2> /dev/null)"
+delay="$(awk -v m="$menu_time" -v d="$duration" -v t="$(uptime_now)" 'BEGIN { if (m == "" || d == "") { print 0; exit } x = m - (t + d) + 0.3; if (x < 0) x = 0; if (x > 8) x = 8; printf "%.1f", x }')"
+if [ "$delay" != "0" ] && [ "$delay" != "0.0" ]; then
+	echo "Intro delayed by $delay s (menu at $menu_time s, video of $duration s)" >&2
+	sleep "$delay"
+fi
+
+# The length of the video, kept for the next start : the shortest seen (omxplayer opens more or
+# less slowly as the start loads the Pi : 23.5 to 25.9 s measured for the same video), so that it
+# does not end before the menu ; a length far from it (another video under the same name) replaces it
+keep_duration() {
+	length="$(awk -v a="$1" -v b="$(uptime_now)" -v d="$duration" 'BEGIN { x = b - a; if (d != "" && d < x && x - d < 5) x = d; printf "%.1f", x }')"
+	mkdir -p "$PYDARTS_HOME/cache" 2> /dev/null || return
+	{ awk -F '\t' -v v="$video" '$2 != v' "$DURATIONS" 2> /dev/null; printf '%s\t%s\n' "$length" "$video"; } > "$DURATIONS.new" \
+		&& mv -f "$DURATIONS.new" "$DURATIONS"
+	[ "$(id -u)" -eq 0 ] && chown "$(stat -c %u:%g "$PYDARTS_HOME")" "$PYDARTS_HOME/cache" "$DURATIONS" 2> /dev/null
+}
+
 # omxplayer only exists on Raspbian Buster
 if command -v omxplayer > /dev/null 2>&1; then
-	omxplayer --vol "$millibels" -o "`sound_output`" "$video"
+	started="`uptime_now`"
+	omxplayer --orientation "$orientation" --vol "$millibels" -o "`sound_output`" "$video"
+	keep_duration "$started"
 elif command -v cvlc > /dev/null 2>&1; then
 	# The game starts at the same time : it loads behind the video and goes up to its menu
 	# in a hidden window, shown as soon as this script is finished (see intro_is_playing
