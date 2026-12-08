@@ -10,7 +10,9 @@ import pygame
 from include import ctrophies
 
 # Dictionnay of options - Text format only
-OPTIONS = {'win_points':'2', 'master':'0', 'block':False}
+OPTIONS = {'display': 'modern', 'win_points':'2', 'master':'0', 'block':False}
+# The display : Classique or Moderne (its own screen : layout_bingo of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # background image - relative to images folder - Name it like the game itself
 GAME_LOGO = 'Bingo.png' # background image
 # Columns headers - Better as a string
@@ -103,6 +105,11 @@ class Game(cgame.Game):
       self.show_hit = True
       self.leds = []
       self.leds_blink = []
+      # Moderne by default (its own screen) ; the display saved by the player is kept
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
+      self.bingo_players = []
       
    def pnj_score(self, players, actual_player, computer_level, player_launch):
         """
@@ -290,31 +297,25 @@ class Game(cgame.Game):
             # Clean all next boxes
             for i in range(0,2):
                 players[actual_player].columns.append(['','int'])
+        # The stars (option master) : the boxes given to the one who plays, or to nobody (they were
+        # given only when the classic screen was drawn)
+        self.bingo_players = players
+        self.apply_masters()
         
         ### GESTION LEDS FIXES
         self.leds = []
         self.leds_blink = []
-        for k,v in enumerate(self.grid) :
-            if v[1] == 0 and v[2] != 2 :
-                  self.leds.append(str(v[0])+'#green')
-            elif v[1] == 1 and v[2] != 2 :
-                  self.leds.append(str(v[0])+'#blue')
-            elif v[1] == 2 and v[2] != 2 :
-                  self.leds.append(str(v[0])+'#red')
-            elif v[1] == 3 and v[2] != 2 :
-                  self.leds.append(str(v[0])+'#yellow')
-            elif v[3] == self.nb_block :     #### allume en blanc fixe si chiffre bloque 
-                  self.leds.append(str(v[0])+'#white')
-                  
-            ### GESTION LEDS CLIGNOTANTES     
-            if v[2] == 2 and v[1] == 0 and v[3] != self.nb_block :
-                  self.leds_blink.append(str(v[0])+'#green')
-            elif v[2] == 2 and v[1] == 1 and v[3] != self.nb_block : 
-                  self.leds_blink.append(str(v[0])+'#blue')   
-            elif v[2] == 2 and v[1] == 2 and v[3] != self.nb_block : 
-                  self.leds_blink.append(str(v[0])+'#red')   
-            elif v[2] == 2 and v[1] == 3 and v[3] != self.nb_block: 
-                  self.leds_blink.append(str(v[0])+'#yellow')       
+        for v in self.grid :
+            if 0 <= v[1] < len(players) and v[0] <= 20 :
+                color = self.led_color(v[1])
+                if v[2] == 2 and v[3] != self.nb_block :
+                    # (a shield : blinking)
+                    self.leds_blink.append(f'{v[0]}#{color}')
+                elif v[2] != 2 :
+                    self.leds.append(f'{v[0]}#{color}')
+                else :
+                    #### allume en blanc fixe si chiffre bloque
+                    self.leds.append(f'{v[0]}#white')
 
         self.rpi.set_target_leds('|'.join(f"{mult}{segment}" for mult in ('S', 'D', 'T') for segment in self.leds))         
         self.rpi.set_target_leds_blink('|'.join(f"{mult}{segment}" for mult in ('S', 'D', 'T') for segment in self.leds_blink)) 
@@ -429,9 +430,12 @@ class Game(cgame.Game):
                         else:
                             self.show_hit = False  
    
-                    self.BlinkCase(k)
-                    self.DrawCase(k, True)
-                    self.display.update_screen()
+                    if self.display_mode == 'modern':
+                        self.bingo_blink(k, actual_player)
+                    else:
+                        self.BlinkCase(k)
+                        self.DrawCase(k, True)
+                        self.display.update_screen()
                     #self.display.play_sound('bingo_')
   
         # test recordille validée
@@ -452,7 +456,10 @@ class Game(cgame.Game):
            
              #self.display.play_sound('bingo_win2',wait_finish = True) (doublon)
              #handler['sound_wait'] = 'bingo_win2'
-             self.drawWin(actual_player)
+             if self.display_mode == 'modern':
+                 self.bingo_win(actual_player)
+             else:
+                 self.drawWin(actual_player)
              players[actual_player].score += 1
              self.creategrid()
         else:
@@ -541,6 +548,12 @@ class Game(cgame.Game):
    # Refresh In-game screen
    #
    def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
        # do not show the table scores
       ClickZones = {}
 
@@ -666,46 +679,8 @@ class Game(cgame.Game):
               
       
       ### CASES ETOILES - AJOUT BOUCLIER
-      if self.master == 0 :
-         for k,v in enumerate(self.grid):
-           if v[0] in (21,22,23,24,25) :
-              self.grid[k] = (v[0], self.j_actif, 2, v[3])
-      
-      elif self.master == 1 :
-         for k,v in enumerate(self.grid):
-           if v[0] in (21,22,23,24) :
-             self.grid[k] = (v[0], self.j_actif, 2, v[3])    
-           if v[0] == 25 :
-             self.grid[k] = (v[0], 99, 0, v[3])
-      
-      elif self.master == 2 :
-         for k,v in enumerate(self.grid):   
-           if v[0] in (21,22,23) :
-             self.grid[k] = (v[0], self.j_actif, 2, v[3])    
-           if v[0] in (24,25) :
-             self.grid[k] = (v[0], 99, 0, v[3])
-      
-      elif self.master == 3 :
-         for k,v in enumerate(self.grid):   
-           if v[0] in (21,22) :
-             self.grid[k] = (v[0], self.j_actif, 2, v[3])    
-           if v[0] in (23,24,25) :
-             self.grid[k] = (v[0], 99, 0, v[3])
-      
-      elif self.master == 4 :
-         for k,v in enumerate(self.grid):   
-           if v[0] == 21 :
-             self.grid[k] = (v[0], self.j_actif, 2, v[3])    
-           if v[0] in (22,23,24,25) :
-             self.grid[k] = (v[0], 99, 0, v[3])
-      
-      elif self.master == 5 :
-         for k,v in enumerate(self.grid):
-           if v[0] in (21,22,23,24,25) :
-             self.grid[k] = (v[0], 99, 0, v[3]) 
-         
-      
-      ### AFFICHE LES ETOILES DANS LA COULEUR DU JOUEUR ACTIF
+      self.apply_masters()
+
       if self.grid[case][0] in (21,22,23,24,25) and self.j_actif == 0 :
         self.display.display_image(self.display.file_class.get_full_filename('bingo/bingo_black', 'images'), self.pos[case][0], self.pos[case][1], self.jw, self.jw, True, False, False)
         self.display.display_image(self.display.file_class.get_full_filename('bingo/star_green', 'images'),self.pos[case][0],self.pos[case][1], self.jw, self.jw, True, False, False)
@@ -731,6 +706,153 @@ class Game(cgame.Game):
         self.display.display_image(self.display.file_class.get_full_filename('bingo/bingo_board', 'images'),self.x, self.y, self.bw, self.bw, True, False, False)
 
    #######################"
+   # ------------------------------------------------------------------ display « Moderne »
+   # The colours of the players on the target in the classic display (those of its pictures)
+   CLASSIC_COLORS = ('green', 'blue', 'red', 'yellow')
+
+   def led_color(self, owner):
+      '''
+      The colour of a player for the leds of the target : that of his boxes on the screen (the display
+      « Moderne » : his colour ; the classic one : green, blue, red, yellow)
+      '''
+      if self.display_mode == 'modern' and owner < len(self.bingo_players):
+         color = self.bingo_players[owner].color
+         try:
+            return '({},{},{})'.format(*[int(c) for c in tuple(color)[:3]])
+         except (TypeError, ValueError):
+            pass
+      return self.CLASSIC_COLORS[owner % len(self.CLASSIC_COLORS)]
+
+   def bingo_color(self, owner):
+      ''' His colour on the screen « Moderne » '''
+      try:
+         return tuple(self.bingo_players[owner].color)[:3]
+      except (IndexError, TypeError, AttributeError):
+         return (255, 200, 0)
+
+   def bingo_line(self, player):
+      ''' The boxes of his line of 5 shields (rows, columns, diagonals) ; None : none '''
+      lines = [list(range(row * 5, row * 5 + 5)) for row in range(5)] + [list(range(column, 25, 5)) for column in range(5)]           + [[0, 6, 12, 18, 24], [20, 16, 12, 8, 4]]
+      for line in lines:
+         if all(self.grid[index][1] == player and self.grid[index][2] == 2 for index in line):
+            return line
+      return None
+
+   def bingo_blink(self, index, player):
+      ''' The box hit blinks in his colour (the display « Moderne ») '''
+      board = self.modern
+      if board is None or not hasattr(board, 'bingo_flash'):
+         return
+      color = self.bingo_color(player)
+      try:
+         for _ in range(3):
+            for on, wait in ((True, 130), (False, 100)):
+               rect = board.bingo_flash(index, color, on, self.grid[index][0])
+               if rect is None:
+                  return
+               self.display.update_screen(rect_array=[rect])
+               pygame.time.wait(wait)
+      except Exception:    # pylint: disable=broad-except
+         pass
+
+   def bingo_win(self, player):
+      ''' His line : B, I, N, G, O on its boxes one after the other, with the sounds of the classic display '''
+      line = self.bingo_line(player)
+      board = self.modern
+      if line is not None and board is not None and hasattr(board, 'bingo_letter'):
+         color = self.bingo_color(player)
+         for index, letter in zip(line, 'BINGO'):
+            try:
+               rect = board.bingo_letter(index, letter, color)
+               if rect is not None:
+                  self.display.update_screen(rect_array=[rect])
+            except Exception:    # pylint: disable=broad-except
+               pass
+            self.display.play_sound('bingo_win1', wait_finish=True)
+      self.display.play_sound('bingo_win2')
+      pygame.time.delay(1500)
+
+   def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+      '''
+      Its own screen (layout_bingo) : the grid with the tokens, shields, locks and stars of the
+      players, their bingos, the rules
+      '''
+      lang = self.display.lang
+      self.bingo_players = players
+      cells = []
+      for number, owner, state, blocks in self.grid:
+         star = number > 20
+         cells.append({'number': number, 'owner': owner if 0 <= owner < len(players) else -1, 'state': state,
+                       'star': star, 'blocks': blocks if self.block else 0,
+                       'blocks_max': self.nb_block if self.block and state >= 2 else 0,
+                       'locked': bool(self.block) and blocks >= self.nb_block})
+      current = data['players'][actual_player]
+      darts = [None if dart in ('__', None) else dart for dart in players[actual_player].segments[:3]] if players[actual_player].segments else []
+      current['darts'] = (darts + [None, None, None])[:3]
+      tiles = []
+      for index in range(len(players)):
+         tokens = sum(1 for cell in cells if cell['owner'] == index and not cell['star'] and cell['state'] == 1)
+         shields = sum(1 for cell in cells if cell['owner'] == index and not cell['star'] and cell['state'] >= 2)
+         tiles.append((tokens, shields))
+      legend = [('token', lang.translate('modern-bingo-single')), ('shield', lang.translate('modern-bingo-double')),
+                ('steal', lang.translate('modern-bingo-steal'))]
+      if self.block:
+         legend.append(('lock', lang.translate('modern-bingo-block')))
+      legend += [('bull', lang.translate('modern-bingo-bull')), ('dbull', lang.translate('modern-bingo-dbull'))]
+      display = self.display
+      if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+         data['background'] = display.file_class.get_full_filename('bingo/background', 'images')
+      data.update({'layout': 'bingo',
+                   'bingo': {'cells': cells, 'legend': legend, 'tiles': tiles, 'title': lang.translate('modern-bingo-title'),
+                             'count_label': lang.translate('modern-bingo-count'),
+                             'goal_label': lang.translate('modern-bingo-goal').replace('{n}', str(self.winpoints))}})
+
+   def apply_masters(self):
+      '''
+      The stars (option master : 0 to 5) : the boxes 21 to 25 given to the one who plays (j_actif),
+      the others to nobody (99)
+      '''
+      if self.master == 0 :
+         for k,v in enumerate(self.grid):
+           if v[0] in (21,22,23,24,25) :
+              self.grid[k] = (v[0], self.j_actif, 2, v[3])
+
+      elif self.master == 1 :
+         for k,v in enumerate(self.grid):
+           if v[0] in (21,22,23,24) :
+             self.grid[k] = (v[0], self.j_actif, 2, v[3])    
+           if v[0] == 25 :
+             self.grid[k] = (v[0], 99, 0, v[3])
+
+      elif self.master == 2 :
+         for k,v in enumerate(self.grid):   
+           if v[0] in (21,22,23) :
+             self.grid[k] = (v[0], self.j_actif, 2, v[3])    
+           if v[0] in (24,25) :
+             self.grid[k] = (v[0], 99, 0, v[3])
+
+      elif self.master == 3 :
+         for k,v in enumerate(self.grid):   
+           if v[0] in (21,22) :
+             self.grid[k] = (v[0], self.j_actif, 2, v[3])    
+           if v[0] in (23,24,25) :
+             self.grid[k] = (v[0], 99, 0, v[3])
+
+      elif self.master == 4 :
+         for k,v in enumerate(self.grid):   
+           if v[0] == 21 :
+             self.grid[k] = (v[0], self.j_actif, 2, v[3])    
+           if v[0] in (22,23,24,25) :
+             self.grid[k] = (v[0], 99, 0, v[3])
+
+      elif self.master == 5 :
+         for k,v in enumerate(self.grid):
+           if v[0] in (21,22,23,24,25) :
+             self.grid[k] = (v[0], 99, 0, v[3]) 
+
+
+      ### AFFICHE LES ETOILES DANS LA COULEUR DU JOUEUR ACTIF
+
    def drawWin(self,actual_player) :
 
       g = self.grid

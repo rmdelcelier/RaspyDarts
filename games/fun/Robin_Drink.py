@@ -473,8 +473,11 @@ class Game(crobin.RobinModern, cgame.Game):
       self.display.display_image(self.display.file_class.get_full_filename('robin_drink/robin_box', 'images'), x, y - h / 3, w, h + h * 2 / 3, True, False, False)
       self.display.display_image(self.display.file_class.get_full_filename(f'robin_drink/robin_img_{numImg}', 'images'), x - h / 3, y + h / 2, h, h * 2, True, False, False)
 
-      self.display.blit_text(message.split("\n")[0], x, y, w, h / 2, color=(0, 0, 0))
-      self.display.blit_text(message.split("\n")[1], x, y + h / 2, w, h / 2, color=(30, 0, 0))
+      # (the text inside the frame of the box : on a narrow screen (portrait), its width sizes the text,
+      # which went from one edge of the box to the other)
+      pad = w * 0.07
+      self.display.blit_text(message.split("\n")[0], x + pad, y, w - 2 * pad, h / 2, color=(0, 0, 0))
+      self.display.blit_text(message.split("\n")[1], x + pad, y + h / 2, w - 2 * pad, h / 2, color=(30, 0, 0))
 
       self.display.update_screen()
 

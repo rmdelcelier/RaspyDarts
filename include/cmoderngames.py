@@ -1690,7 +1690,17 @@ class GameBoard(cmodern.ModernBoard):
             self.say(surface, entry['where_short'], 30, GREY, 'rm', (1850, y), maxw=180)
 
     def plan_robin(self):
-        return self.plan_column(700)
+        '''
+        The column of the player who plays cut in two at the top ; under it the target at the same scale
+        across and down (round : a piece of the rest of the screen was stretched in height) and the
+        players beside it
+        '''
+        column = self.plan_column(700)[:2]
+        top = column[0][1][1] + max(column[0][1][3], column[1][1][3]) + 20
+        room = 1900 - top
+        side = 760
+        return column + [((600, 125, 920, 920), (20, top + (room - side) / 2, side, side), False),
+                         ((1535, 100, 355, 960), (800, top, 260, room), False)]
 
     # The rings of the target of Robin (a fraction of its radius) : double bull, simple bull, triple, double
     # (the bull, the triple and the double wider than on a target : seen from afar)
@@ -1721,11 +1731,9 @@ class GameBoard(cmodern.ModernBoard):
     def robin_flash(self, hit):
         '''
         The part of the target hit (S20, T5, SB...) lit on the screen : black with a thick white edge (seen
-        on every colour, white is a zone), the rectangle to show ; None : not drawn (not on the target, a
-        portrait screen cut in pieces)
+        on every colour, white is a zone), the rectangle to show ; None : not drawn (not on the target) ; a
+        portrait screen : the parts drawn in its piece of the target (see robin_board)
         '''
-        if getattr(self, 'portrait', False):
-            return None
         rect = None
         for points in getattr(self, 'robin_drawn', {}).get(hit, []):
             drawn = pygame.draw.polygon(self.screen, (8, 8, 10), points)
@@ -1744,7 +1752,10 @@ class GameBoard(cmodern.ModernBoard):
         triple a shade darker (they count 2 and 3) ; the bull in the colours of bull (one piece each)
         '''
         cx, cy = center
-        self.robin_drawn = {}
+        # (a portrait screen cut in pieces : the parts recorded in the piece where the target is seen)
+        record = not self.in_pieces or surface.get_clip().collidepoint(self.point(cx, cy))
+        if record:
+            self.robin_drawn = {}
         db, sb, t0, t1, d0, d1 = (radius * ring for ring in self.ROBIN_RINGS)
         for index, number in enumerate(cmodern.BOARD):
             a0, a1 = index * 18 - 9, index * 18 + 9
@@ -1756,7 +1767,7 @@ class GameBoard(cmodern.ModernBoard):
                     color = empty if part == 'S' else self.ROBIN_EMPTY[1 - index % 2]
                 elif part != 'S':
                     color = cmodern.ModernBoard.mix(color, (0, 0, 0), 0.3)
-                self.robin_sector(surface, center, r0, r1, a0, a1, tuple(color[:3]), f'{part}{number}')
+                self.robin_sector(surface, center, r0, r1, a0, a1, tuple(color[:3]), f'{part}{number}' if record else None)
             angle = math.radians(index * 18)
             self.say(surface, number, number_size, WHITE, 'mm',
                      (cx + (radius + number_size * 0.9) * math.sin(angle), cy - (radius + number_size * 0.9) * math.cos(angle)))
@@ -1767,14 +1778,15 @@ class GameBoard(cmodern.ModernBoard):
             for color, ring in ((tuple(pieces[0][:3]), sb), (cmodern.ModernBoard.mix(pieces[0], (0, 0, 0), 0.3), db)):
                 self.disc(surface, center, ring, fill=color)
                 pygame.draw.circle(surface, self.ROBIN_LINE, self.point(cx, cy), max(1, self.size(ring)), line)
-            self.robin_drawn['SB'] = [self.robin_points(center, db, sb, 0, 360)]
-            self.robin_drawn['DB'] = [self.robin_points(center, 0, db, 0, 360)]
+            if record:
+                self.robin_drawn['SB'] = [self.robin_points(center, db, sb, 0, 360)]
+                self.robin_drawn['DB'] = [self.robin_points(center, 0, db, 0, 360)]
             return
         step = 360 / len(pieces)
         for index, color in enumerate(pieces):
             a0 = index * step - (step / 2 if len(pieces) > 1 else 0)
-            self.robin_sector(surface, center, db, sb, a0, a0 + step, tuple(color[:3]), 'SB')
-            self.robin_sector(surface, center, 0, db, a0, a0 + step, cmodern.ModernBoard.mix(color, (0, 0, 0), 0.3), 'DB')
+            self.robin_sector(surface, center, db, sb, a0, a0 + step, tuple(color[:3]), 'SB' if record else None)
+            self.robin_sector(surface, center, 0, db, a0, a0 + step, cmodern.ModernBoard.mix(color, (0, 0, 0), 0.3), 'DB' if record else None)
 
     @staticmethod
     def robin_readable(color):
@@ -1835,16 +1847,17 @@ class GameBoard(cmodern.ModernBoard):
         tile_h = min(150, (940 - gap * (count - 1)) / count)
         top = 115 + (940 - (tile_h * count + gap * (count - 1))) / 2
         x, w = 1545, 335
-        self.robin_tiles = {}
+        tiles = {}
         for index, entry in enumerate(players):
             y = top + index * (tile_h + gap)
             box = (x, y, w, tile_h)
             zone = entry.get('zone', GREY)
             fill = cmodern.ModernBoard.mix(PANEL, zone, 0.28) if index == cur and not end else PANEL
             self.box(surface, box, fill, zone, 6 if index == cur else 4, 18, 230)
-            if not getattr(self, 'portrait', False):
-                # (the drawing of a random opponent lights them : not on a portrait screen, cut in pieces)
-                self.robin_tiles[entry['name']] = self.box_rect(box)
+            # (the drawing of a random opponent lights them ; a portrait screen cut in pieces : those of
+            # the piece where they are seen)
+            if not self.in_pieces or surface.get_clip().collidepoint(self.box_rect(box).center):
+                tiles[entry['name']] = self.box_rect(box)
             radius = min(tile_h * 0.36, 46)
             self.face(surface, entry, (x + 16 + radius, y + tile_h / 2), radius)
             left = x + 30 + 2 * radius
@@ -1860,6 +1873,152 @@ class GameBoard(cmodern.ModernBoard):
                 self.say(surface, entry['name'], min(32, tile_h * 0.42), WHITE, 'lm', (left, y + tile_h / 2), maxw=w - (left - x) - 90)
             self.say(surface, entry['score'], min(60, tile_h * 0.6), WHITE, 'rm', (x + w - 22, y + tile_h / 2))
             self.note_spot(entry['name'], 'score', (x + w - 50, y + tile_h / 2), good='down')
+        if tiles or not self.in_pieces:
+            self.robin_tiles = tiles
+
+    # ------------------------------------------------------------------ Bingo
+    def plan_bingo(self):
+        return self.plan_column(700)
+
+    def bingo_shield(self, surface, cx, cy, size, fill, edge):
+        ''' A shield (the box of the grid protected : double or triple) '''
+        points = [(cx - size, cy - size * 0.9), (cx + size, cy - size * 0.9), (cx + size, cy - size * 0.1),
+                  (cx, cy + size * 1.05), (cx - size, cy - size * 0.1)]
+        pygame.draw.polygon(surface, fill, [self.point(x, y) for x, y in points])
+        pygame.draw.polygon(surface, edge, [self.point(x, y) for x, y in points], max(1, self.size(3)))
+
+    def bingo_star(self, surface, cx, cy, size, fill):
+        ''' A star (a box given : it belongs to the one who plays ; grey : to nobody) '''
+        points = []
+        for k in range(10):
+            radius = size if k % 2 == 0 else size * 0.45
+            angle = math.radians(-90 + k * 36)
+            points.append(self.point(cx + radius * math.cos(angle), cy + radius * math.sin(angle)))
+        pygame.draw.polygon(surface, fill, points)
+
+    def bingo_cell(self, surface, box, cell, colors):
+        ''' A box of the grid : its number ; a token (simple), a shield (double, triple), its locks ; a star '''
+        x, y, w, h = box
+        cx, cy = x + w / 2, y + h / 2
+        owner, state = cell['owner'], cell['state']
+        color = colors.get(owner)
+        if cell['star']:
+            self.box(surface, box, (20, 20, 24), GREY if color is None else color, 3, 18, 235)
+            self.bingo_star(surface, cx, cy, w * 0.36, (110, 110, 120) if color is None else color)
+            return
+        if color is None:
+            self.box(surface, box, PANEL, (80, 80, 92), 2, 18, 225)
+            self.say(surface, cell['number'], 82, WHITE, 'mm', (cx, cy))
+            return
+        if state >= 2:
+            # (a shield : the box filled in his colour)
+            self.box(surface, box, color, WHITE if cell['locked'] else color, 6 if cell['locked'] else 2, 18, 245)
+            ink = BLACK_TEXT if self.dark(color) else WHITE
+            self.bingo_shield(surface, x + 30, y + 30, 16, ink, ink)
+            self.say(surface, cell['number'], 78, ink, 'mm', (cx, cy + 4))
+            # (the option « Blocage » : one lock a touch of his own shield, all : nobody can take it)
+            for pip in range(cell['blocks_max'] if cell['blocks_max'] else 0):
+                px = cx + (pip - (cell['blocks_max'] - 1) / 2) * 26
+                self.disc(surface, (px, y + h - 22), 9, fill=ink if pip < cell['blocks'] else None, outline=ink, width=2)
+        else:
+            # (a token : a disc of his colour on the box)
+            self.box(surface, box, cmodern.ModernBoard.mix(PANEL, color, 0.25), color, 4, 18, 230)
+            self.disc(surface, (cx, cy), w * 0.36, fill=color)
+            self.say(surface, cell['number'], 70, BLACK_TEXT if self.dark(color) else WHITE, 'mm', (cx, cy))
+
+    def layout_bingo(self, surface):
+        bingo = self.data['bingo']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        colors = {index: tuple(entry['color'][:3]) for index, entry in enumerate(players)}
+        current = players[cur]
+        # The one who plays : his avatar, his bingos, his darts, the rules
+        color = self.left_panel(surface, radius=90, top=100)
+        self.say(surface, bingo['count_label'], 34, GREY, 'mm', (300, 440), maxw=460)
+        self.say(surface, current['score'], 110, WHITE, 'mm', (300, 515))
+        self.note_spot(current['name'], 'score', (300, 515))
+        self.say(surface, bingo['goal_label'], 30, GREY, 'mm', (300, 575), maxw=460)
+        self.darts_row(surface, 70, 610, current.get('darts'), color, w=140, h=86)
+        self.box(surface, (70, 720, 460, 320), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, 738, GOLD)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else bingo['title'], 32, GOLD, 'lm', (124, 760), maxw=390)
+        if not end:
+            step = 280 / max(1, len(bingo['legend']) + 0.4)
+            for index, (icon, text) in enumerate(bingo['legend']):
+                y = 812 + index * step
+                if icon == 'token':
+                    self.disc(surface, (106, y), 15, fill=color)
+                elif icon == 'shield':
+                    self.bingo_shield(surface, 106, y - 2, 13, color, color)
+                elif icon == 'lock':
+                    self.disc(surface, (106, y), 13, outline=WHITE, width=3)
+                elif icon == 'steal':
+                    # (the token of another player)
+                    self.disc(surface, (106, y), 15, fill=(150, 150, 160))
+                else:
+                    self.disc(surface, (106, y), 15, fill=GOLD if icon == 'bull' else (214, 132, 0))
+                self.say(surface, text, 28, WHITE, 'lm', (134, y), maxw=386)
+        # The grid : B I N G O over its columns
+        size, gap, gx, gy = 168, 10, 600, 175
+        for column, letter in enumerate('BINGO'):
+            self.say(surface, letter, 54, GOLD, 'mm', (gx + column * (size + gap) + size / 2, 138))
+        cells = {}
+        for index, cell in enumerate(bingo['cells']):
+            row, column = divmod(index, 5)
+            box = (gx + column * (size + gap), gy + row * (size + gap), size, size)
+            self.bingo_cell(surface, box, cell, colors)
+            # (lit when hit and for a bingo ; a portrait screen cut in pieces : those of the piece where
+            # they are seen)
+            if not self.in_pieces or surface.get_clip().collidepoint(self.box_rect(box).center):
+                cells[index] = self.box_rect(box)
+        if cells or not self.in_pieces:
+            self.bingo_cells = cells
+        # The players : their colour, their bingos
+        count = max(1, len(players))
+        tile_h = min(170, (900 - 12 * (count - 1)) / count)
+        top = 140 + (900 - (tile_h * count + 12 * (count - 1))) / 2
+        x, w = 1520, 360
+        for index, entry in enumerate(players):
+            y = top + index * (tile_h + 12)
+            fill = cmodern.ModernBoard.mix(PANEL, entry['color'], 0.28) if index == cur and not end else PANEL
+            self.box(surface, (x, y, w, tile_h), fill, entry['color'], 6 if index == cur else 4, 18, 230)
+            radius = min(tile_h * 0.34, 46)
+            self.face(surface, entry, (x + 16 + radius, y + tile_h / 2), radius)
+            left = x + 30 + 2 * radius
+            self.say(surface, entry['name'], 32, WHITE, 'lm', (left, y + tile_h * 0.36), maxw=w - (left - x) - 90)
+            # (his tokens and his shields on the grid)
+            tokens, shields = bingo['tiles'][index]
+            row = y + tile_h * 0.7
+            self.disc(surface, (left + 12, row), 12, fill=entry['color'])
+            written = self.say(surface, tokens, 30, WHITE, 'lm', (left + 32, row))
+            sx = self.design_x(written.right) + 34
+            self.bingo_shield(surface, sx, row - 2, 11, entry['color'], entry['color'])
+            self.say(surface, shields, 30, WHITE, 'lm', (sx + 20, row))
+            self.say(surface, entry['score'], min(64, tile_h * 0.6), WHITE, 'rm', (x + w - 22, y + tile_h / 2))
+            self.note_spot(entry['name'], 'score', (x + w - 50, y + tile_h / 2))
+
+    def bingo_flash(self, index, color, on, number=''):
+        ''' A box of the grid lit (in the colour of the one who hit it, its number) or as it was ; its rectangle, None : not drawn '''
+        rect = getattr(self, 'bingo_cells', {}).get(index)
+        if rect is None:
+            return None
+        if on:
+            self.panel(self.screen, rect, color, 255, self.size(18), WHITE, max(2, self.size(6)))
+            # (the size of its number : that of the box, whatever the screen)
+            self.text(self.screen, number, min(rect.width, rect.height) / self.s * 0.49, BLACK_TEXT if self.dark(color) else WHITE, center=rect.center)
+        else:
+            self.screen.blit(self.base, rect, rect)
+        return rect
+
+    def bingo_letter(self, index, letter, color):
+        ''' A box of the line of the bingo : its letter in gold on his colour '''
+        rect = getattr(self, 'bingo_cells', {}).get(index)
+        if rect is None:
+            return None
+        self.panel(self.screen, rect, color, 255, self.size(18), GOLD, max(2, self.size(8)))
+        self.text(self.screen, letter, min(rect.width, rect.height) / self.s * 0.65, BLACK_TEXT if self.dark(color) else WHITE, center=rect.center)
+        return rect
 
     def flag(self, surface, center, size):
         ''' A chequered flag on its pole '''

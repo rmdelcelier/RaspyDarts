@@ -228,7 +228,7 @@ class RobinModern:
         tiles = getattr(board, 'robin_tiles', None)
         others = [index for index in range(len(players)) if index != actual_player]
         if not tiles or chosen not in others:
-            # (a portrait screen : the panels cut in pieces, the message says who drinks)
+            # (the panels not seen : the message says who drinks)
             pygame.time.wait(1200)
             return True
         # (some turns, then on to the one chosen)

@@ -2909,6 +2909,33 @@ msgstr "Bulle : tous tes adversaires"
 msgid "modern-robin-zones"
 msgstr "Celui dont tu touches la zone est puni"
 
+msgid "modern-bingo-title"
+msgstr "5 boucliers alignés : BINGO !"
+
+msgid "modern-bingo-count"
+msgstr "Bingos"
+
+msgid "modern-bingo-goal"
+msgstr "Il en faut {n} pour gagner"
+
+msgid "modern-bingo-single"
+msgstr "Simple : un jeton (le 2e : bouclier)"
+
+msgid "modern-bingo-double"
+msgstr "Double, triple : un bouclier"
+
+msgid "modern-bingo-steal"
+msgstr "Case adverse : tu l'affaiblis, puis la prends"
+
+msgid "modern-bingo-block"
+msgstr "Ton bouclier retouché : un verrou"
+
+msgid "modern-bingo-bull"
+msgstr "Bulle : la grille est mélangée"
+
+msgid "modern-bingo-dbull"
+msgstr "Double bulle : une case offerte et mélange"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

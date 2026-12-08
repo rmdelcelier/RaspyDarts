@@ -2822,6 +2822,33 @@ msgstr "Bull: tutti i tuoi avversari"
 msgid "modern-robin-zones"
 msgstr "Chi ha la zona che colpisci è punito"
 
+msgid "modern-bingo-title"
+msgstr "5 scudi in fila: BINGO!"
+
+msgid "modern-bingo-count"
+msgstr "Bingo"
+
+msgid "modern-bingo-goal"
+msgstr "Ne servono {n} per vincere"
+
+msgid "modern-bingo-single"
+msgstr "Singolo: un gettone (il 2°: scudo)"
+
+msgid "modern-bingo-double"
+msgstr "Doppio, triplo: uno scudo"
+
+msgid "modern-bingo-steal"
+msgstr "Casella avversaria: la indebolisci, poi la prendi"
+
+msgid "modern-bingo-block"
+msgstr "Il tuo scudo colpito di nuovo: un lucchetto"
+
+msgid "modern-bingo-bull"
+msgstr "Bull: la griglia viene mescolata"
+
+msgid "modern-bingo-dbull"
+msgstr "Doppio bull: una casella regalata e mescolata"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

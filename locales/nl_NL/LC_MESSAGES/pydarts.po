@@ -2894,6 +2894,33 @@ msgstr "Bull: al je tegenstanders"
 msgid "modern-robin-zones"
 msgstr "Wiens zone je raakt, wordt gestraft"
 
+msgid "modern-bingo-title"
+msgstr "5 schilden op een rij: BINGO!"
+
+msgid "modern-bingo-count"
+msgstr "Bingo's"
+
+msgid "modern-bingo-goal"
+msgstr "{n} nodig om te winnen"
+
+msgid "modern-bingo-single"
+msgstr "Enkel: een fiche (de 2e: schild)"
+
+msgid "modern-bingo-double"
+msgstr "Dubbel, triple: een schild"
+
+msgid "modern-bingo-steal"
+msgstr "Vak van een tegenstander: verzwak het, neem het dan"
+
+msgid "modern-bingo-block"
+msgstr "Je schild opnieuw geraakt: een slot"
+
+msgid "modern-bingo-bull"
+msgstr "Bull: het rooster wordt geschud"
+
+msgid "modern-bingo-dbull"
+msgstr "Dubbele bull: een gratis vak en schudden"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

@@ -2821,6 +2821,33 @@ msgstr "Bull: all your opponents"
 msgid "modern-robin-zones"
 msgstr "Whoever's zone you hit is punished"
 
+msgid "modern-bingo-title"
+msgstr "5 shields in a row: BINGO!"
+
+msgid "modern-bingo-count"
+msgstr "Bingos"
+
+msgid "modern-bingo-goal"
+msgstr "{n} needed to win"
+
+msgid "modern-bingo-single"
+msgstr "Single: a token (the 2nd: a shield)"
+
+msgid "modern-bingo-double"
+msgstr "Double, triple: a shield"
+
+msgid "modern-bingo-steal"
+msgstr "Opponent's box: weaken it, then take it"
+
+msgid "modern-bingo-block"
+msgstr "Your shield hit again: a lock"
+
+msgid "modern-bingo-bull"
+msgstr "Bull: the grid is shuffled"
+
+msgid "modern-bingo-dbull"
+msgstr "Double bull: a free box and a shuffle"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"
