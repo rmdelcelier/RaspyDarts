@@ -2849,6 +2849,27 @@ msgstr "Bull: la griglia viene mescolata"
 msgid "modern-bingo-dbull"
 msgstr "Doppio bull: una casella regalata e mescolata"
 
+msgid "modern-castle-title"
+msgstr "Costruisci il tuo castello: {n} piani"
+
+msgid "modern-castle-home"
+msgstr "Il tuo numero"
+
+msgid "modern-castle-count"
+msgstr "Piani"
+
+msgid "modern-castle-up"
+msgstr "Il tuo numero: il tuo castello sale (doppio 2, triplo 3)"
+
+msgid "modern-castle-down"
+msgstr "Numero di un avversario: il suo castello scende"
+
+msgid "modern-castle-bull"
+msgstr "Bull: +1 per te, -1 per gli altri"
+
+msgid "modern-castle-dbull"
+msgstr "Doppio bull: +2 per te, -2 per gli altri"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

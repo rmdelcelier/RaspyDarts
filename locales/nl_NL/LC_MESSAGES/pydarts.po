@@ -2921,6 +2921,27 @@ msgstr "Bull: het rooster wordt geschud"
 msgid "modern-bingo-dbull"
 msgstr "Dubbele bull: een gratis vak en schudden"
 
+msgid "modern-castle-title"
+msgstr "Bouw je kasteel: {n} verdiepingen"
+
+msgid "modern-castle-home"
+msgstr "Jouw nummer"
+
+msgid "modern-castle-count"
+msgstr "Verdiepingen"
+
+msgid "modern-castle-up"
+msgstr "Jouw nummer: je kasteel groeit (dubbel 2, triple 3)"
+
+msgid "modern-castle-down"
+msgstr "Nummer van een tegenstander: zijn kasteel zakt"
+
+msgid "modern-castle-bull"
+msgstr "Bull: +1 voor jou, -1 voor de anderen"
+
+msgid "modern-castle-dbull"
+msgstr "Bullseye: +2 voor jou, -2 voor de anderen"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

@@ -2847,6 +2847,27 @@ msgstr "Bull: das Raster wird gemischt"
 msgid "modern-bingo-dbull"
 msgstr "Doppel-Bull: ein Feld geschenkt und mischen"
 
+msgid "modern-castle-title"
+msgstr "Bau deine Burg: {n} Stockwerke"
+
+msgid "modern-castle-home"
+msgstr "Deine Zahl"
+
+msgid "modern-castle-count"
+msgstr "Stockwerke"
+
+msgid "modern-castle-up"
+msgstr "Deine Zahl: deine Burg wächst (Double 2, Triple 3)"
+
+msgid "modern-castle-down"
+msgstr "Zahl eines Gegners: seine Burg sinkt"
+
+msgid "modern-castle-bull"
+msgstr "Bull: +1 für dich, -1 für die anderen"
+
+msgid "modern-castle-dbull"
+msgstr "Bullseye: +2 für dich, -2 für die anderen"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

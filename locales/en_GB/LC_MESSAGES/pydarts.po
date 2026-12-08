@@ -2848,6 +2848,27 @@ msgstr "Bull: the grid is shuffled"
 msgid "modern-bingo-dbull"
 msgstr "Double bull: a free box and a shuffle"
 
+msgid "modern-castle-title"
+msgstr "Build your castle: {n} floors"
+
+msgid "modern-castle-home"
+msgstr "Your number"
+
+msgid "modern-castle-count"
+msgstr "Floors"
+
+msgid "modern-castle-up"
+msgstr "Your number: your castle rises (double 2, treble 3)"
+
+msgid "modern-castle-down"
+msgstr "An opponent's number: their castle falls"
+
+msgid "modern-castle-bull"
+msgstr "Bull: +1 for you, -1 for the others"
+
+msgid "modern-castle-dbull"
+msgstr "Bullseye: +2 for you, -2 for the others"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

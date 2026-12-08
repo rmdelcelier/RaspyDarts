@@ -7,7 +7,9 @@ import random
 import subprocess
 
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'max_round': 20, 'number_of_lives': 15, 'mode_random': False}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'max_round': 20, 'number_of_lives': 15, 'mode_random': False}
+# The display : Classique or Moderne (its own screen : layout_castle of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # Background image - relative to images folder - Name it like the game itself
 LOGO = 'Castle.png' # Background image
 # Columns headers - Better as a string
@@ -55,6 +57,10 @@ class Game(cgame.Game):
       self.lives = int(options['number_of_lives'])
       # gestion de l'affichage du segment
       self.show_hit = True
+      # Moderne by default (its own screen) ; the display saved by the player is kept
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
 
 
    def pnj_score(self, players, actual_player, computer_level, player_launch):
@@ -171,6 +177,9 @@ class Game(cgame.Game):
                 # choose random castle color
                 Player.castleColor = random.choice(castleColors)
                 castleColors.remove(Player.castleColor)
+            if self.display_mode == 'modern':
+                # (the display « Moderne » : the castle whose edge is the nearest to his colour)
+                self.castle_styles(players)
 
             #change background
             self.display.display_background('Castle/background')
@@ -178,7 +187,7 @@ class Game(cgame.Game):
 
         # Each new player
         if player_launch==1:
-            if (actual_round == 1 and player_launch == 1 and actual_player == 0) or self.options['mode_random'] == 'True' :
+            if (actual_round == 1 and player_launch == 1 and actual_player == 0) or str(self.options['mode_random']) == 'True' :
                 # segment du joueur choisi au hasard en début de game
                 segments = []
                 for i, Player in enumerate(players):
@@ -188,6 +197,7 @@ class Game(cgame.Game):
                     Player.home=home
                     segments.append(home)
                     Player.columns[0] = (Player.home, 'int')
+                self.logs.debug(f"Castle : numbers {','.join(str(Player.home) for Player in players)}")
 
 
             players[actual_player].round_points = 0
@@ -205,7 +215,10 @@ class Game(cgame.Game):
         segments = {}
         for player in players :
 
-            if player.castleColor == 'br':
+            if self.display_mode == 'modern':
+                # (the display « Moderne » : his colour, as on the screen)
+                color = self.led_color(player)
+            elif player.castleColor == 'br':
                 color = 'white' #black
             elif player.castleColor == 'bl':
                 color = 'blue' #blue
@@ -328,6 +341,12 @@ class Game(cgame.Game):
    # Refresh In-game screen
    #
    def refresh_game_screen(self, players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
       # do not show the table scores
       ClickZones = {}
       # Clear
@@ -468,6 +487,54 @@ class Game(cgame.Game):
         self.display.blit_rect(self.display.margin + self.display.pn_size , y, self.display.box_width - self.display.margin, self.display.line_height - self.display.margin, self.display.colorset['color-black'] )
         self.display.blit_rect(self.display.margin + self.display.pn_size + self.display.box_width, y, self.display.box_width * 1 - self.display.margin, self.display.line_height - self.display.margin, self.display.colorset['color-black'] )
     
+   # ------------------------------------------------------------------ display « Moderne »
+   # The edges of the castles (their pictures : castle_br_1.png...) : the colour each is chosen for
+   CASTLE_EDGES = {'br': (150, 150, 150), 're': (220, 40, 40), 'gr': (40, 180, 60), 'bl': (40, 90, 220)}
+
+   def castle_styles(self, players):
+      ''' The castle of each player : the one whose edge is the nearest to his colour (the first players first) '''
+      free = list(self.CASTLE_EDGES)
+      for player in players:
+         try:
+            color = tuple(int(c) for c in tuple(player.color)[:3])
+         except (TypeError, ValueError):
+            continue
+         style = min(free, key=lambda key: sum((a - b) ** 2 for a, b in zip(self.CASTLE_EDGES[key], color)))
+         player.castleColor = style
+         free.remove(style)
+
+   @staticmethod
+   def led_color(player):
+      ''' His colour for the leds of the target '''
+      try:
+         return '({},{},{})'.format(*[int(c) for c in tuple(player.color)[:3]])
+      except (TypeError, ValueError):
+         return 'white'
+
+   def castle_level(self, score):
+      ''' The picture of his castle for his score : 1 (nothing built) to 9 (one floor left) '''
+      if score == self.lives - 1:
+         return 9
+      return max(1, min(9, int(score // ((self.lives - 2) / 7)) + 1))
+
+   def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+      '''
+      Its own screen (layout_castle) : the castle of each player, his number, his floors
+      '''
+      lang = self.display.lang
+      for entry, player in zip(data['players'], players):
+         entry.update({'home': player.home, 'style': player.castleColor, 'level': self.castle_level(player.score)})
+      display = self.display
+      if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+         data['background'] = display.file_class.get_full_filename('Castle/background', 'images')
+      data.update({'layout': 'castle',
+                   'castle': {'lives': self.lives,
+                              'title': lang.translate('modern-castle-title').replace('{n}', str(self.lives)),
+                              'home_label': lang.translate('modern-castle-home'),
+                              'count_label': lang.translate('modern-castle-count'),
+                              'legend': [('up', lang.translate('modern-castle-up')), ('down', lang.translate('modern-castle-down')),
+                                         ('bull', lang.translate('modern-castle-bull')), ('dbull', lang.translate('modern-castle-dbull'))]}})
+
    def miss_button(self, players, actual_player, actual_round, player_launch):
         '''
         Miss button

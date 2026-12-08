@@ -1876,6 +1876,93 @@ class GameBoard(cmodern.ModernBoard):
         if tiles or not self.in_pieces:
             self.robin_tiles = tiles
 
+    # ------------------------------------------------------------------ Castle
+    def plan_castle(self):
+        return self.plan_column(700)
+
+    def castle_picture(self, style, level, color, rect):
+        '''
+        The picture of a castle (castle_br_1.png... : what is not built yet in white) in the rectangle rect
+        (pixels), its proportions kept, the part not built in the colour of its player ; None : no picture
+        '''
+        cache = self.__dict__.setdefault('castle_cache', {})
+        key = (style, level, tuple(color[:3]), rect.width, rect.height)
+        picture = cache.get(key)
+        if picture is None:
+            path = self.display.file_class.get_full_filename(f'Castle/castle_{style}_{level}', 'images')
+            try:
+                image = pygame.image.load(path).convert_alpha()
+            except (pygame.error, FileNotFoundError, TypeError):
+                return None
+            scale = min(rect.width / image.get_width(), rect.height / image.get_height())
+            picture = pygame.transform.smoothscale(image, (max(1, int(image.get_width() * scale)), max(1, int(image.get_height() * scale))))
+            # (the white of the part not built : his colour, a shade darker)
+            # (white and seen : the transparent pixels around the castle are white too)
+            mask = pygame.mask.from_threshold(picture, (255, 255, 255, 255), (28, 28, 28, 255))
+            mask = pygame.mask.from_surface(picture, 160).overlap_mask(mask, (0, 0))
+            tint = cmodern.ModernBoard.mix(color, (16, 16, 20), 0.35)
+            picture.blit(mask.to_surface(setcolor=tuple(tint[:3]) + (255,), unsetcolor=(0, 0, 0, 0)), (0, 0))
+            if len(cache) > 40:
+                cache.clear()
+            cache[key] = picture
+        return picture
+
+    def layout_castle(self, surface):
+        castle = self.data['castle']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        lives = castle['lives']
+        current = players[cur]
+        # The one who plays : his number, his floors, his darts, the rules
+        color = self.left_panel(surface, radius=90, top=100)
+        for x, label in ((180, castle['home_label']), (420, castle['count_label'])):
+            self.say(surface, label, 32, GREY, 'mm', (x, 435), maxw=220)
+        self.pill(surface, (100, 465, 160, 100), current['home'], color, BLACK_TEXT if self.dark(color) else WHITE, 76, radius=20)
+        # (the last dart may build more floors than are left : the castle is finished)
+        self.say(surface, f"{min(current['score'], lives)} / {lives}", 76, WHITE, 'mm', (420, 515), maxw=220)
+        self.note_spot(current['name'], 'score', (420, 515))
+        self.darts_row(surface, 70, 600, current.get('darts'), color, w=140, h=86)
+        self.box(surface, (70, 720, 460, 320), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, 738, GOLD)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else castle['title'], 32, GOLD, 'lm', (124, 760), maxw=390)
+        if not end:
+            for index, (icon, text) in enumerate(castle['legend']):
+                y = 825 + index * 58
+                if icon in ('up', 'down'):
+                    # (an arrow : his castle up, that of an opponent down)
+                    up = icon == 'up'
+                    tip, base = (y - 15, y + 13) if up else (y + 15, y - 13)
+                    pygame.draw.polygon(surface, (40, 200, 80) if up else RED,
+                                        [self.point(106, tip), self.point(91, base), self.point(121, base)])
+                else:
+                    self.disc(surface, (106, y), 15, fill=GOLD if icon == 'bull' else (214, 132, 0))
+                self.say(surface, text, 28, WHITE, 'lm', (134, y), maxw=386)
+        # The castles side by side : the one who plays lit
+        count = max(1, len(players))
+        gap = 20
+        width = (1290 - gap * (count - 1)) / count
+        for index, entry in enumerate(players):
+            x = 590 + index * (width + gap)
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            fill = cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL
+            self.box(surface, (x, 110, width, 940), fill, zone, 6 if lit else 3, 24, 225)
+            # (his castle, standing on the line of the bottom of its room)
+            room = self.box_rect((x + 16, 130, width - 32, 600))
+            picture = self.castle_picture(entry['style'], entry['level'], zone, room)
+            if picture is not None:
+                surface.blit(picture, picture.get_rect(midbottom=room.midbottom))
+            radius = 36 if count > 2 else 42
+            self.face(surface, entry, (x + 24 + radius, 785), radius)
+            left = x + 40 + 2 * radius
+            self.say(surface, entry['name'], 34, WHITE, 'lm', (left, 785), maxw=width - (left - x) - 16)
+            self.pill(surface, (x + width / 2 - 70, 840, 140, 84), entry['home'], zone, BLACK_TEXT if self.dark(zone) else WHITE, 62, radius=18)
+            self.say(surface, f"{min(entry['score'], lives)} / {lives}", 44, WHITE, 'mm', (x + width / 2, 960))
+            if index != cur:
+                self.note_spot(entry['name'], 'score', (x + width / 2, 960))
+            self.bar(surface, (x + 24, 1000, width - 48, 22), entry['score'] / max(1, lives), zone)
+
     # ------------------------------------------------------------------ Bingo
     def plan_bingo(self):
         return self.plan_column(700)

@@ -2936,6 +2936,27 @@ msgstr "Bulle : la grille est mélangée"
 msgid "modern-bingo-dbull"
 msgstr "Double bulle : une case offerte et mélange"
 
+msgid "modern-castle-title"
+msgstr "Monte ton château : {n} étages"
+
+msgid "modern-castle-home"
+msgstr "Ton numéro"
+
+msgid "modern-castle-count"
+msgstr "Étages"
+
+msgid "modern-castle-up"
+msgstr "Ton numéro : ton château monte (double 2, triple 3)"
+
+msgid "modern-castle-down"
+msgstr "Numéro adverse : son château baisse"
+
+msgid "modern-castle-bull"
+msgstr "Bulle : +1 pour toi, -1 pour les autres"
+
+msgid "modern-castle-dbull"
+msgstr "Double bulle : +2 pour toi, -2 pour les autres"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

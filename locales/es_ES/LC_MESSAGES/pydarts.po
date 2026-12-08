@@ -2848,6 +2848,27 @@ msgstr "Bull: la cuadrícula se mezcla"
 msgid "modern-bingo-dbull"
 msgstr "Doble bull: una casilla regalada y mezcla"
 
+msgid "modern-castle-title"
+msgstr "Construye tu castillo: {n} pisos"
+
+msgid "modern-castle-home"
+msgstr "Tu número"
+
+msgid "modern-castle-count"
+msgstr "Pisos"
+
+msgid "modern-castle-up"
+msgstr "Tu número: tu castillo sube (doble 2, triple 3)"
+
+msgid "modern-castle-down"
+msgstr "Número de un rival: su castillo baja"
+
+msgid "modern-castle-bull"
+msgstr "Diana: +1 para ti, -1 para los demás"
+
+msgid "modern-castle-dbull"
+msgstr "Doble diana: +2 para ti, -2 para los demás"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"
