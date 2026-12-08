@@ -2861,6 +2861,9 @@ msgstr "Mode aléatoire"
 msgid "Robin_Drink-chaos"
 msgstr "Mode chaos"
 
+msgid "Robin_Drink-mix"
+msgstr "Mélange simple / double / triple"
+
 msgid "robin-opponent"
 msgstr "Et bim ! #PlayerName# doit boire\n#drink#"
 
@@ -2881,6 +2884,30 @@ msgstr "verre"
 
 msgid "robin-glasses"
 msgstr "verres"
+
+msgid "modern-robin-first"
+msgstr "1re fléchette : vise une zone"
+
+msgid "modern-robin-second"
+msgstr "2e fléchette : vise la zone d'un joueur"
+
+msgid "modern-robin-choose"
+msgstr "Un adversaire de ton choix"
+
+msgid "modern-robin-random"
+msgstr "Un adversaire au hasard"
+
+msgid "modern-robin-self"
+msgstr "Toi-même"
+
+msgid "modern-robin-nobody"
+msgstr "Ailleurs : personne"
+
+msgid "modern-robin-bull"
+msgstr "Bulle : tous tes adversaires"
+
+msgid "modern-robin-zones"
+msgstr "Celui dont tu touches la zone est puni"
 
 ######## ROBIN STRIP ######
 
@@ -2920,6 +2947,9 @@ msgstr "Mode aléatoire"
 
 msgid "Robin_Strip-chaos"
 msgstr "Mode chaos"
+
+msgid "Robin_Strip-mix"
+msgstr "Mélange simple / double / triple"
 
 msgid "robin_strip-opponent"
 msgstr "Et bim ! #PlayerName# doit retirer\n#drink#"

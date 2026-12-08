@@ -5,13 +5,16 @@
 ######
 from include import cplayer
 from include import cgame
+from include import crobin
 import random
 import subprocess
 import pygame
 from addons import Colors
 
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'max_round': 5, 'mode_random': True, 'chaos': False}
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 5, 'mode_random': True, 'mix': False, 'chaos': False}
+# The display : Classique or Moderne (its own screen : include/crobin.py, layout_robin)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # background image - relative to images folder - Name it like the game itself
 LOGO = 'Robin_Strip.png' # background image
 # Columns headers - Better as a string
@@ -58,7 +61,12 @@ class CPlayerExtended(cplayer.Player):
             self.stats[record] = '0'
 
 # Class of the real game
-class Game(cgame.Game):
+class Game(crobin.RobinModern, cgame.Game):
+   # (the display « Moderne » : its texts and sounds, its pictures)
+   ROBIN_PREFIX = 'robin_strip'
+   ROBIN_IMAGES = 'robin_strip'
+   ROBIN_BACK = 'bg_robin_strip_back'
+
    def __init__(self, display, game, nb_players, options, config, logs, rpi, dmd, video_player):
       super().__init__(display, game, nb_players, options, config, logs, rpi, dmd, video_player)
       # For rpi
@@ -117,6 +125,11 @@ class Game(cgame.Game):
 
       ### pour contrer la double penalite
       self.missdarts = True
+      # Moderne by default (its own screen, the fewest drinks the best) ; the display saved by the player is kept
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
+      self.modern_low = True
 
    # Actions done before each dart throw - for example, check if the player is allowed to play
    def pre_dart_check(self,players,actual_round,actual_player,player_launch):
@@ -133,7 +146,7 @@ class Game(cgame.Game):
             try:
                 LST = self.check_handicap(players)
             except Exception as e:
-                self.logs.Log("ERROR","Handicap failed : {}".format(e))
+                self.logs.error("Handicap failed : {}".format(e))
             for player in players:
                 # Init score
                 player.score = 0
@@ -155,70 +168,17 @@ class Game(cgame.Game):
             for _ in range(0, 2):
                 players[actual_player].columns.append(['','int'])
 
-            hits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-            segments = {}
-            self.segmentsOpponents = []
-            self.segmentsRamdom = []
-            self.segmentsPlayer = []
-            # define segments for opponents
-            for i in range (0, NbSegmentsForOpponents):
-                h = random.randint(0, len(hits) - 1)
-                self.segmentsOpponents.append(hits[h])
-                segments[f"S{hits[h]}"] = 'green'
-                segments[f"D{hits[h]}"] = 'green'
-                segments[f"T{hits[h]}"] = 'green'
-                hits.pop(h)
+            # The zones of the first dart (option « Mélange » : the simples, doubles and triples each on its own)
+            segments = self.robin_draw_first(actual_player, (NbSegmentsForOpponents, NbSegmentsForRandom, NbSegmentsForPlayer))
 
-            # define segments for opponents randomly
-            for i in range (0, NbSegmentsForRandom):
-                h = random.randint(0, len(hits) - 1)
-                self.segmentsRamdom.append(hits[h])
-                segments[f"S{hits[h]}"] = 'blue'
-                segments[f"D{hits[h]}"] = 'blue'
-                segments[f"T{hits[h]}"] = 'blue'
-                hits.pop(h)
-
-            # define segments for current player
-            for i in range (0, NbSegmentsForPlayer) :
-                h = random.randint(0, len(hits) - 1)
-                self.segmentsPlayer.append(hits[h])
-                segments[f"S{hits[h]}"] = 'red'
-                segments[f"S{hits[h]}"] = 'red'
-                segments[f"D{hits[h]}"] = 'red'
-                hits.pop(h)
-                
             self.nb_darts = 2
             
         #show opponents choosing targets
         if player_launch == 2 :
-            #mode random
+            # mode random : the zones of the players drawn again
             if self.random:
-                hits = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
-                for p in players :
-                    old=segmentsForTarget[p.ident]
-                    targets = []
-                    h=random.randint(0,len(hits)-1)
-                    targets.append(hits[h])
-                    hits.pop(h)
-                    h=random.randint(0,len(hits)-1)
-                    targets.append(hits[h])
-                    hits.pop(h)
-                    if len(players)<7 :
-                        h=random.randint(0,len(hits)-1)
-                        targets.append(hits[h])
-                        hits.pop(h)
-                    elif len(players)<5 :
-                        h=random.randint(0,len(hits)-1)
-                        targets.append(hits[h])
-                        hits.pop(h)
-                    segmentsForTarget[p.ident] = (targets,old[1],old[2])
-
-            segments = {}
-            for i,p in enumerate(players) :
-                for sft in segmentsForTarget[i][0] :
-                    segments["f'S{sft}"] = segmentsForTarget[i][1]
-                    segments["f'D{sft}"] = segmentsForTarget[i][1]
-                    segments["f'T{sft}"] = segmentsForTarget[i][1]
+                self.robin_draw_targets(players)
+            segments = self.robin_target_leds(players)
 
         # show segments led
         segmentsAsStr = "|".join("{}#{}".format(*s) for s in segments.items()) #convertion du dict segments en string
@@ -249,6 +209,7 @@ class Game(cgame.Game):
         """
         EMPTY
         """
+        self.robin_dart(actual_player, actual_round, 'MISS')
         self.display.play_sound('miss')
         print('player-launch')
         print(player_launch)       
@@ -269,6 +230,9 @@ class Game(cgame.Game):
         #pass
         
    def post_dart_check(self,hit,players,actual_round,actual_player,player_launch):
+        self.robin_dart(actual_player, actual_round, hit)
+        # (the part hit blinks on the screen, before the message)
+        self.robin_blink(hit)
 
         handler = self.init_handler()
         return_code = 0
@@ -304,18 +268,18 @@ class Game(cgame.Game):
 ##### **** Pour afficher les messages (showmessage), les modifs se font dans LOCALE
 
             # an opponent have to drink
-            if int(hit[1:]) in self.segmentsOpponents :
+            if self.robin_in(hit, self.segmentsOpponents) :
                 self.show_message('targetOpponent',players[actual_player],multi,delay = 3000)
 
             # a random opponent have to drink
-            elif int(hit[1:]) in self.segmentsRamdom :
+            elif self.robin_in(hit, self.segmentsRamdom) :
                 op = self.random_opponent(players,actual_player)
                 players[op].score+=multi
                 self.show_message('opponent',players[op],multi)
                 return_code = 4
 
             # the player have to drink
-            elif int(hit[1:]) in self.segmentsPlayer :
+            elif self.robin_in(hit, self.segmentsPlayer) :
                 players[actual_player].score+=multi
 
                 self.show_message('player',players[actual_player],multi)
@@ -332,7 +296,7 @@ class Game(cgame.Game):
             # choosing opponent dart
             opponentHitted = False
             for i,p in enumerate(players) :
-                if int(hit[1:]) in segmentsForTarget[i][0] :
+                if self.robin_in(hit, segmentsForTarget[i][0]) :
                     p.score+=self.currentMulti
                     opponentHitted = True
                     self.show_message('opponent',p,self.currentMulti)
@@ -375,6 +339,12 @@ class Game(cgame.Game):
    # Refresh In-game screen
    #
    def refresh_game_screen(self, players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
        # do not show the table scores
       ClickZones = {}
 
@@ -425,10 +395,14 @@ class Game(cgame.Game):
 
       o = random.randint(0, len(pls) - 1)
 
-      #self.display.play_sound('robin_strip_random')
-      handler['sound'] = 'robin_strip_random'
+      self.robin_sound('robin_strip_random')
+      # The display « Moderne » : the light on the panels beside the target
+      if self.robin_roulette(players, actual_player, pls[o][1]):
+          return pls[o][1]
 
       nb = 24 + random.randint(1, len(self.target_order))
+      # (the light stops on the one chosen)
+      nb += (o - (nb - 2)) % len(pls)
       seg = 1
       p = 0
       for i in range(0, nb - 1):
@@ -445,8 +419,8 @@ class Game(cgame.Game):
           seg = seg + 1
           p = (p + 1) % len(pls)
           
-      return handler    
-      return o
+      # (the index of the player : the one in the list without the player who plays was given)
+      return pls[o][1]
 
    def show_player_name(self, player, color, selected) :
        """
@@ -464,7 +438,7 @@ class Game(cgame.Game):
 
       handler = self.init_handler()
 
-      if refreshbackground :
+      if refreshbackground and not self.robin_veil():
           self.display.display_background('bg_robin_strip_back')
 
       message = 'rien a dire...'
@@ -473,11 +447,11 @@ class Game(cgame.Game):
       if typeMessage == 'opponent' :
           message = self.display.lang.translate('robin_strip-opponent')
           #self.display.play_sound('robin_strip_opponent')
-          handler['sound'] = 'robin_stripopponent'
+          handler['sound'] = 'robin_strip_opponent'
       if typeMessage == 'targetOpponent' :
           message = self.display.lang.translate('robin_strip-targetOpponent')
           #self.display.play_sound('robin_strip_targeted')
-          handler['sound'] = 'robin_strip_targetled'
+          handler['sound'] = 'robin_strip_targeted'
       elif typeMessage == 'player' :
           message = self.display.lang.translate('robin_strip-player')
           #self.display.play_sound('robin_strip_player')
@@ -492,6 +466,7 @@ class Game(cgame.Game):
           #self.display.play_sound('robin_strip_pass')
           handler['sound'] = 'robin_strip_pass'
 
+      self.robin_sound(handler['sound'])
       glasses = f"{multi} {self.display.lang.translate('robin_strip-glasses') if multi>1 else self.display.lang.translate('robin_strip-glass')}"
       message = message.replace('#drink#',glasses).replace("#PlayerName#",player.name)
 

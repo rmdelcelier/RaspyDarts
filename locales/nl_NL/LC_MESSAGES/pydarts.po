@@ -2846,6 +2846,9 @@ msgstr "Willekeurige modus"
 msgid "Robin_Drink-chaos"
 msgstr "Chaosmodus"
 
+msgid "Robin_Drink-mix"
+msgstr "Enkel / dubbel / triple gemengd"
+
 msgid "robin-opponent"
 msgstr "BAM! #PlayerName# moet drinken\n#drink#"
 
@@ -2866,6 +2869,30 @@ msgstr "glas"
 
 msgid "robin-glasses"
 msgstr "glazen"
+
+msgid "modern-robin-first"
+msgstr "1e pijl: mik op een zone"
+
+msgid "modern-robin-second"
+msgstr "2e pijl: mik op de zone van een speler"
+
+msgid "modern-robin-choose"
+msgstr "Een tegenstander naar keuze"
+
+msgid "modern-robin-random"
+msgstr "Een willekeurige tegenstander"
+
+msgid "modern-robin-self"
+msgstr "Jijzelf"
+
+msgid "modern-robin-nobody"
+msgstr "Elders: niemand"
+
+msgid "modern-robin-bull"
+msgstr "Bull: al je tegenstanders"
+
+msgid "modern-robin-zones"
+msgstr "Wiens zone je raakt, wordt gestraft"
 
 ######## ROBIN STRIP ######
 
@@ -2905,6 +2932,9 @@ msgstr "Willekeurige modus"
 
 msgid "Robin_Strip-chaos"
 msgstr "Chaosmodus"
+
+msgid "Robin_Strip-mix"
+msgstr "Enkel / dubbel / triple gemengd"
 
 msgid "robin_strip-opponent"
 msgstr "BAM! #PlayerName# moet uitdoen:\n#drink#"

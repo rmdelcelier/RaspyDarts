@@ -979,8 +979,8 @@ class GameBoard(cmodern.ModernBoard):
         self.say(surface, snooker['foul'], 30, (230, 80, 80) if snooker['fouled'] else GREY, 'lm', (1360, 990), maxw=500)
 
     # ------------------------------------------------------------------ Tennis
-    def dartboard(self, surface, center, radius, colors, lit=()):
-        ''' A target : the colour of each number (colors {number: rgb}), the numbers around it '''
+    def dartboard(self, surface, center, radius, colors, lit=(), number_size=22):
+        ''' A target : the colour of each number (colors {number: rgb}), the numbers around it (number_size : their size) '''
         import math    # pylint: disable=import-outside-toplevel
         cx, cy = center
         for index, number in enumerate(cmodern.BOARD):
@@ -990,8 +990,8 @@ class GameBoard(cmodern.ModernBoard):
             pygame.draw.polygon(surface, colors.get(number, (45, 45, 52)), points)
             pygame.draw.polygon(surface, (15, 15, 18), points, max(1, self.size(2)))
             angle = math.radians(start + 9)
-            self.say(surface, number, 26 if number in lit else 22, GOLD if number in lit else WHITE, 'mm',
-                     (cx + (radius + 20) * math.cos(angle), cy + (radius + 20) * math.sin(angle)))
+            self.say(surface, number, number_size + 4 if number in lit else number_size, GOLD if number in lit else WHITE, 'mm',
+                     (cx + (radius + number_size * 0.9) * math.cos(angle), cy + (radius + number_size * 0.9) * math.sin(angle)))
         self.disc(surface, center, radius * 0.16, fill=colors.get('B', (45, 45, 52)), outline=(15, 15, 18), width=2)
 
     SIDES = ((0, 150, 60), (30, 90, 200))
@@ -1688,6 +1688,178 @@ class GameBoard(cmodern.ModernBoard):
             self.face(surface, entry, (1275, y), 22)
             self.say(surface, entry['name'], 32, WHITE, 'lm', (1310, y), maxw=330)
             self.say(surface, entry['where_short'], 30, GREY, 'rm', (1850, y), maxw=180)
+
+    def plan_robin(self):
+        return self.plan_column(700)
+
+    # The rings of the target of Robin (a fraction of its radius) : double bull, simple bull, triple, double
+    # (the bull, the triple and the double wider than on a target : seen from afar)
+    ROBIN_RINGS = (0.075, 0.17, 0.55, 0.64, 0.9, 1.0)
+    ROBIN_EMPTY = ((45, 45, 52), (66, 66, 76))
+    ROBIN_LINE = (15, 15, 18)
+
+    def robin_points(self, center, r0, r1, a0, a1):
+        ''' The outline of a piece of ring (radiuses r0 to r1 of the design, angles a0 to a1 in degrees, 0 : up) '''
+        cx, cy = center
+        count = max(2, int(abs(a1 - a0) / 3) + 1)
+        angles = [a0 + (a1 - a0) * k / count for k in range(count + 1)]
+        points = [self.point(cx + r1 * math.sin(math.radians(a)), cy - r1 * math.cos(math.radians(a))) for a in angles]
+        if r0 > 0:
+            points += [self.point(cx + r0 * math.sin(math.radians(a)), cy - r0 * math.cos(math.radians(a))) for a in reversed(angles)]
+        else:
+            points.append(self.point(cx, cy))
+        return points
+
+    def robin_sector(self, surface, center, r0, r1, a0, a1, color, part=None):
+        ''' A piece of ring, filled ; part : the part of the target it is (S20, DB...), kept to blink it '''
+        points = self.robin_points(center, r0, r1, a0, a1)
+        pygame.draw.polygon(surface, color, points)
+        pygame.draw.polygon(surface, self.ROBIN_LINE, points, max(1, self.size(2)))
+        if part is not None:
+            self.__dict__.setdefault('robin_drawn', {}).setdefault(part, []).append(points)
+
+    def robin_flash(self, hit):
+        '''
+        The part of the target hit (S20, T5, SB...) lit on the screen : black with a thick white edge (seen
+        on every colour, white is a zone), the rectangle to show ; None : not drawn (not on the target, a
+        portrait screen cut in pieces)
+        '''
+        if getattr(self, 'portrait', False):
+            return None
+        rect = None
+        for points in getattr(self, 'robin_drawn', {}).get(hit, []):
+            drawn = pygame.draw.polygon(self.screen, (8, 8, 10), points)
+            pygame.draw.polygon(self.screen, WHITE, points, max(2, self.size(5)))
+            rect = drawn if rect is None else rect.union(drawn)
+        return rect.inflate(6, 6) if rect is not None else None
+
+    def robin_unflash(self, rect):
+        ''' The part lit back as it was '''
+        self.screen.blit(self.base, rect, rect)
+
+    def robin_board(self, surface, center, radius, colors, bull, number_size=38):
+        '''
+        The target of Robin in the style of the display « Moderne », with its doubles and triples : the
+        colour of each number (colors {20: rgb}, or one part of it alone {'D20': rgb}), the double and the
+        triple a shade darker (they count 2 and 3) ; the bull in the colours of bull (one piece each)
+        '''
+        cx, cy = center
+        self.robin_drawn = {}
+        db, sb, t0, t1, d0, d1 = (radius * ring for ring in self.ROBIN_RINGS)
+        for index, number in enumerate(cmodern.BOARD):
+            a0, a1 = index * 18 - 9, index * 18 + 9
+            whole = colors.get(number)
+            empty = self.ROBIN_EMPTY[index % 2]
+            for part, r0, r1 in (('S', sb, t0), ('T', t0, t1), ('S', t1, d0), ('D', d0, d1)):
+                color = colors.get(f'{part}{number}', whole)
+                if color is None:
+                    color = empty if part == 'S' else self.ROBIN_EMPTY[1 - index % 2]
+                elif part != 'S':
+                    color = cmodern.ModernBoard.mix(color, (0, 0, 0), 0.3)
+                self.robin_sector(surface, center, r0, r1, a0, a1, tuple(color[:3]), f'{part}{number}')
+            angle = math.radians(index * 18)
+            self.say(surface, number, number_size, WHITE, 'mm',
+                     (cx + (radius + number_size * 0.9) * math.sin(angle), cy - (radius + number_size * 0.9) * math.cos(angle)))
+        # The bull : a piece for each colour (the simple bull, the double bull a shade darker)
+        pieces = list(bull) or [self.ROBIN_EMPTY[1]]
+        if len(pieces) == 1:
+            line = max(1, self.size(2))
+            for color, ring in ((tuple(pieces[0][:3]), sb), (cmodern.ModernBoard.mix(pieces[0], (0, 0, 0), 0.3), db)):
+                self.disc(surface, center, ring, fill=color)
+                pygame.draw.circle(surface, self.ROBIN_LINE, self.point(cx, cy), max(1, self.size(ring)), line)
+            self.robin_drawn['SB'] = [self.robin_points(center, db, sb, 0, 360)]
+            self.robin_drawn['DB'] = [self.robin_points(center, 0, db, 0, 360)]
+            return
+        step = 360 / len(pieces)
+        for index, color in enumerate(pieces):
+            a0 = index * step - (step / 2 if len(pieces) > 1 else 0)
+            self.robin_sector(surface, center, db, sb, a0, a0 + step, tuple(color[:3]), 'SB')
+            self.robin_sector(surface, center, 0, db, a0, a0 + step, cmodern.ModernBoard.mix(color, (0, 0, 0), 0.3), 'DB')
+
+    @staticmethod
+    def robin_readable(color):
+        ''' The colour of a zone, lightened when it is too dark to be read on a panel (blue, brown) '''
+        if 0.3 * color[0] + 0.59 * color[1] + 0.11 * color[2] >= 110:
+            return tuple(color[:3])
+        return cmodern.ModernBoard.mix(color, WHITE, 0.45)
+
+    def layout_robin(self, surface):
+        robin = self.data['robin']
+        lang = self.display.lang
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        # The one who plays : his avatar, his name, what he drank, his two darts, what to do
+        current = players[cur]
+        self.left_panel(surface, radius=90, top=100)
+        self.say(surface, robin['count_label'], 34, GREY, 'mm', (300, 440), maxw=460)
+        self.say(surface, current['score'], 120, WHITE, 'mm', (300, 520))
+        self.note_spot(current['name'], 'score', (300, 520), good='down')
+        for index, value in enumerate((list(current.get('darts') or []) + [None, None])[:2]):
+            box = (110 + index * 200, 600, 180, 96)
+            self.note_dart(index, self.box_rect(box), value)
+            if value is None:
+                self.box(surface, box, PANEL, GREY, 2, 14, 180)
+                self.say(surface, '·', 58, GREY, 'mm', (box[0] + 90, 648))
+            else:
+                self.box(surface, box, current['zone'], radius=14, alpha=235)
+                self.say(surface, value, 58, BLACK_TEXT if self.dark(current['zone']) else WHITE, 'mm', (box[0] + 90, 648), maxw=160)
+        self.box(surface, (70, 720, 460, 320), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, 738, GOLD)
+        title = lang.translate('end-of-game') if end else robin['title']
+        self.say(surface, title, 34, GOLD, 'lm', (124, 760), maxw=390)
+        if not end:
+            if robin['phase'] == 1:
+                for index, (color, text) in enumerate(robin['legend']):
+                    y = 820 + index * 46
+                    if isinstance(color, list):
+                        # (the bull : the colours of the opponents, as on the target)
+                        step = 360 / max(1, len(color))
+                        for piece, shade in enumerate(color):
+                            self.robin_sector(surface, (106, y), 0, 15, piece * step - step / 2, piece * step + step / 2, tuple(shade[:3]))
+                        self.disc(surface, (106, y), 15, outline=(30, 30, 30), width=2)
+                    else:
+                        self.disc(surface, (106, y), 15, fill=color, outline=(30, 30, 30), width=2)
+                    self.say(surface, text, 30, WHITE, 'lm', (136, y), maxw=380)
+            else:
+                self.say(surface, lang.translate('modern-robin-zones'), 30, WHITE, 'lm', (96, 830), maxw=420)
+                if robin.get('multi'):
+                    self.pill(surface, (96, 880, 260, 66), robin['multi'], GOLD, BLACK_TEXT, 38, radius=16)
+                self.say(surface, lang.translate('modern-robin-nobody'), 30, GREY, 'lm', (96, 990), maxw=420)
+        # The target and its zones ; the bull : all the opponents, in their colours
+        colors = {} if end else {key if isinstance(key, str) else int(key): color for key, color in robin['zones']}
+        self.robin_board(surface, (1060, 585), 400, colors, [] if end else robin.get('bull') or [GOLD], number_size=38)
+        # The players beside it, in the colour of their zone ; the one who plays lit
+        count = max(1, len(players))
+        gap = 12
+        tile_h = min(150, (940 - gap * (count - 1)) / count)
+        top = 115 + (940 - (tile_h * count + gap * (count - 1))) / 2
+        x, w = 1545, 335
+        self.robin_tiles = {}
+        for index, entry in enumerate(players):
+            y = top + index * (tile_h + gap)
+            box = (x, y, w, tile_h)
+            zone = entry.get('zone', GREY)
+            fill = cmodern.ModernBoard.mix(PANEL, zone, 0.28) if index == cur and not end else PANEL
+            self.box(surface, box, fill, zone, 6 if index == cur else 4, 18, 230)
+            if not getattr(self, 'portrait', False):
+                # (the drawing of a random opponent lights them : not on a portrait screen, cut in pieces)
+                self.robin_tiles[entry['name']] = self.box_rect(box)
+            radius = min(tile_h * 0.36, 46)
+            self.face(surface, entry, (x + 16 + radius, y + tile_h / 2), radius)
+            left = x + 30 + 2 * radius
+            if tile_h >= 84:
+                keys = [str(key) for key in sorted(entry.get('numbers') or [], key=lambda key: (int(str(key).lstrip('SDT') or 0), str(key)))]
+                # (the option « Mélange » : up to 9 parts, on two lines)
+                lines = [keys] if len(keys) <= 4 else [keys[:(len(keys) + 1) // 2], keys[(len(keys) + 1) // 2:]]
+                self.say(surface, entry['name'], 32, WHITE, 'lm', (left, y + tile_h * (0.33 if len(lines) == 1 else 0.27)), maxw=w - (left - x) - 80)
+                for row, line in enumerate(lines):
+                    self.say(surface, ' '.join(line), 28 if len(lines) == 1 else 24, self.robin_readable(zone), 'lm',
+                             (left, y + tile_h * (0.7 if len(lines) == 1 else 0.58 + row * 0.24)), maxw=w - (left - x) - 80)
+            else:
+                self.say(surface, entry['name'], min(32, tile_h * 0.42), WHITE, 'lm', (left, y + tile_h / 2), maxw=w - (left - x) - 90)
+            self.say(surface, entry['score'], min(60, tile_h * 0.6), WHITE, 'rm', (x + w - 22, y + tile_h / 2))
+            self.note_spot(entry['name'], 'score', (x + w - 50, y + tile_h / 2), good='down')
 
     def flag(self, surface, center, size):
         ''' A chequered flag on its pole '''

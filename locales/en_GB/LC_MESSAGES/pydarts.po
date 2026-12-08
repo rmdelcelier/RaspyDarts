@@ -2773,6 +2773,9 @@ msgstr "Random mode"
 msgid "Robin_Drink-chaos"
 msgstr "Chaos mode"
 
+msgid "Robin_Drink-mix"
+msgstr "Mix single / double / triple"
+
 msgid "robin-opponent"
 msgstr "Bam! #PlayerName# must drink\n#drink#"
 
@@ -2793,6 +2796,30 @@ msgstr "drink"
 
 msgid "robin-glasses"
 msgstr "drinks"
+
+msgid "modern-robin-first"
+msgstr "1st dart: aim at a zone"
+
+msgid "modern-robin-second"
+msgstr "2nd dart: aim at a player's zone"
+
+msgid "modern-robin-choose"
+msgstr "An opponent of your choice"
+
+msgid "modern-robin-random"
+msgstr "A random opponent"
+
+msgid "modern-robin-self"
+msgstr "Yourself"
+
+msgid "modern-robin-nobody"
+msgstr "Elsewhere: nobody"
+
+msgid "modern-robin-bull"
+msgstr "Bull: all your opponents"
+
+msgid "modern-robin-zones"
+msgstr "Whoever's zone you hit is punished"
 
 ######## ROBIN STRIP ######
 
@@ -2831,6 +2858,9 @@ msgstr "Random mode"
 
 msgid "Robin_Strip-chaos"
 msgstr "Chaos mode"
+
+msgid "Robin_Strip-mix"
+msgstr "Mix single / double / triple"
 
 msgid "robin_strip-opponent"
 msgstr "Bam! #PlayerName# must remove\n#drink#"
