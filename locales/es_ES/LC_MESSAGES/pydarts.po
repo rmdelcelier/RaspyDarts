@@ -9232,6 +9232,13 @@ msgstr "No se pudo abrir Mis jugadores"
 msgid "screen_rotation"
 msgstr "Orientación de la pantalla"
 
+# Wizard : the first screen, the language of the borne
+msgid "language-title"
+msgstr "Idioma"
+
+msgid "language-question"
+msgstr "¿En qué idioma debe mostrarse RaspyDarts?"
+
 msgid "orientation-title"
 msgstr "Orientación de la pantalla"
 

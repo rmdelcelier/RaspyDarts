@@ -453,6 +453,10 @@ def create_theme(screen, keys):    # pylint: disable=unused-argument
     if copy.state != 'done':
         screen.message([translate('theme-create-failed')], 3000, 'menu-ko', 'middle', 'big')
         return
+    # The buttons of Paramètres and Paramétrage all shown in the new theme (important), even those
+    # the theme of the moment hides
+    from include import cmenus    # pylint: disable=import-outside-toplevel
+    cmenus.reveal_important(screen.logs, target)
     screen.apply_look(theme=name)
     screen.message([translate('theme-create-done').replace('{name}', name).replace('{theme}', theme)], 2500, 'menu-ok', 'middle', 'big')
 

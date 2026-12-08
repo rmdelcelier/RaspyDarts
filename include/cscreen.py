@@ -1949,10 +1949,11 @@ class Screen(pygame.Surface):
         from include import corientation    # pylint: disable=import-outside-toplevel
         state = {}
         history = []
-        # First the orientation of the screen (where it can turn) : the rest of the wizard drawn the
-        # way the screen stands
-        first = 'orientation' if corientation.supported() else 'card'
+        # First the language (the rest of the wizard written in it), then the orientation of the
+        # screen (where it can turn) : the rest of the wizard drawn the way the screen stands
+        first = 'language'
         state['first'] = first
+        state['orientation'] = corientation.supported()
         step = first
         while step is not None:
             result = self.wizard_step(step, state)
@@ -1966,7 +1967,7 @@ class Screen(pygame.Surface):
         self.wizard_finish(state)
         return True
 
-    WIZARD_STEPS = ('orientation', 'card', 'autodarts', 'au_pins', 'leds_ji', 'tire', 'leds', 'calibrate', 'buttons', 'webcam')
+    WIZARD_STEPS = ('language', 'orientation', 'card', 'autodarts', 'au_pins', 'leds_ji', 'tire', 'leds', 'calibrate', 'buttons', 'webcam')
 
     def wizard_next(self, step, state):
         '''
@@ -1981,6 +1982,8 @@ class Screen(pygame.Surface):
                 continue
             if name == 'autodarts' and state.get('card') != 'Ad':
                 continue
+            if name == 'orientation' and not state.get('orientation'):
+                continue
             return name
         return None
 
@@ -1989,6 +1992,8 @@ class Screen(pygame.Surface):
         A step of the wizard : 'next', cwizard.BACK, or 'again' (the same step shown again)
         '''
         from include import cwizard    # pylint: disable=import-outside-toplevel
+        if step == 'language':
+            return self.wizard_language(state)
         if step == 'orientation':
             return self.wizard_orientation(state)
         if step == 'autodarts':
@@ -2002,7 +2007,7 @@ class Screen(pygame.Surface):
             cautodartsmenu.autodarts_menu(self)
             return 'next'
         if step == 'card':
-            card = cwizard.choose_card(self, back=state.get('first') == 'orientation')
+            card = cwizard.choose_card(self, back=True)
             if card == cwizard.BACK:
                 return card
             state['card'] = card
@@ -2199,9 +2204,36 @@ class Screen(pygame.Surface):
             self.logs.info(f"Wizard : webcam /dev/video{camera_id} ({sizes[0]}), {answer}")
             return 'next'
 
+    def wizard_language(self, state):
+        '''
+        The first step of the wizard : the language of the borne, a flag and the name of each one
+        in its own language. Taken at once (the next screens in it), kept for a restart of the
+        wizard (the orientation), written with the configuration at its end
+        '''
+        from include import cwizard    # pylint: disable=import-outside-toplevel
+        from include import corientation    # pylint: disable=import-outside-toplevel
+        now = str(self.config.get_value('SectionGlobals', 'locale', False) or 'fr_FR')
+        if 'language' not in state and corientation.chosen_in_wizard() is not None and cwizard.chosen_language():
+            # (back from the restart which turned the screen : chosen already ; Retour shows it)
+            state['language'] = now
+            return 'next'
+        choices = [(code, name, cwizard.flag_drawing(flag)) for code, name, flag in cwizard.LANGUAGES]
+        initial = next((index for index, (code, _name, _drawing) in enumerate(choices) if code == now), 0)
+        answer = cwizard.ask(self, 'language-title', 'language-question', choices, back=False, initial=initial,
+                             leave_button=True, columns=3, translated=False)
+        if answer == cwizard.QUIT:
+            cwizard.leave(self)
+            return 'again'
+        if answer != now and self.lang.use(answer):
+            self.config.config['SectionGlobals']['locale'] = answer
+        state['language'] = str(self.config.get_value('SectionGlobals', 'locale', False) or answer)
+        cwizard.keep_language(state['language'])
+        self.logs.info(f"Wizard : language {state['language']}")
+        return 'next'
+
     def wizard_orientation(self, state):
         '''
-        The first step of the wizard : the orientation of the screen (landscape, or portrait : the
+        The step after the language : the orientation of the screen (landscape, or portrait : the
         screen turned to the left or to the right). Another one than now : written for the system,
         kept for the wizard, the Raspberry restarted ; the wizard goes on after it, from the cards
         '''
@@ -2217,11 +2249,10 @@ class Screen(pygame.Surface):
         choices = [(angle, f'orientation-{corientation.NAMES[angle]}', cwizard.orientation_drawing(angle)) for angle in corientation.CHOICES]
         initial = next((index for index, (angle, _label, _drawing) in enumerate(choices) if angle == now), 1)
         # (the screen drawn turned as the answer selected will make it stand : seen at once)
-        answer = cwizard.ask(self, 'orientation-title', 'orientation-question', choices, back=False, initial=initial,
-                             leave_button=True, turns=lambda angle: (angle - now) % 360)
-        if answer == cwizard.QUIT:
-            cwizard.leave(self)
-            return 'again'
+        answer = cwizard.ask(self, 'orientation-title', 'orientation-question', choices, back=True, initial=initial,
+                             turns=lambda angle: (angle - now) % 360)
+        if answer == cwizard.BACK:
+            return answer
         if answer != now:
             if not corientation.write(answer):
                 self.logs.error(f"Wizard : orientation {answer} degrees not written")
@@ -2268,6 +2299,11 @@ class Screen(pygame.Surface):
                 self.config.set_ji_leds_config()
         if state.get('buttons') is not None:
             self.config.set_config('Raspberry', state['buttons'])
+        if state.get('language'):
+            # The language chosen first
+            from include import cwizard    # pylint: disable=import-outside-toplevel
+            self.config.config['SectionGlobals']['locale'] = state['language']
+            cwizard.forget_language()
         if 'rotation' in state:
             # The orientation of the screen chosen first (config.txt has it already)
             from include import corientation    # pylint: disable=import-outside-toplevel
@@ -5382,14 +5418,14 @@ class Screen(pygame.Surface):
             self.show()
 
         try:
-            with open(f'{self.config.changelogFile}.{version}', 'r') as changelog:
+            with open(f'{self.config.changelogFile}.{version}', 'r', encoding='utf-8') as changelog:
                 text = changelog.readlines()
             action = "move"
             changelog.close()
 
         except:
             try:
-                with open(f'{self.config.changelogFile}.{version}.1', 'r') as changelog:
+                with open(f'{self.config.changelogFile}.{version}.1', 'r', encoding='utf-8') as changelog:
                     text = changelog.readlines()
                 action = "delete"
                 changelog.close()
@@ -5398,7 +5434,7 @@ class Screen(pygame.Surface):
                 return
 
         self.dmd.send_text(self.lang.translate('news'))
-        title, entries = self.changelog_entries(text)
+        title, entries = self.changelog_entries(self.changelog_language(text, self.lang.lang))
         self.display_background()
         self.menu_header('news', title)
         self.draw_changelog(entries, title is not None)
@@ -5413,6 +5449,31 @@ class Screen(pygame.Surface):
             os.system(f"mv {self.config.changelogFile}.{version} {self.config.changelogFile}.{version}.read")
         elif action == 'delete':
             os.system(f"mv {self.config.changelogFile}.{version}.1 {self.config.changelogFile}.{version}.read")
+
+    # The parts of a changelog in several languages : a line [fr], [en], [de], [es], [it] or [nl]
+    # before each one (documentation-interne/CHANGELOG-langues.md)
+    CHANGELOG_LANGUAGE = re.compile(r'^\[(fr|en|de|es|it|nl)\]$')
+
+    @classmethod
+    def changelog_language(cls, lines, language):
+        '''
+        The lines of the changelog in the language of the borne : its part [xx] (else the English
+        one, else the French one, else the first) ; a changelog without parts : all its lines
+        '''
+        parts, current = {}, None
+        for line in lines:
+            match = cls.CHANGELOG_LANGUAGE.match(line.strip())
+            if match:
+                current = match.group(1)
+                parts.setdefault(current, [])
+            elif current is not None:
+                parts[current].append(line)
+        if not parts:
+            return lines
+        for wanted in (language, 'en', 'fr'):
+            if parts.get(wanted):
+                return parts[wanted]
+        return next(iter(parts.values()))
 
     @staticmethod
     def changelog_entries(lines):

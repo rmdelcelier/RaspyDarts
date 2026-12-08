@@ -75,6 +75,10 @@ ACTIONS = {
     'test_toys': 'test-toys',
     'reset': 'reset',
 }
+# Paramètres and Paramétrage : their buttons are important. A button of the game which a theme
+# does not name (a new button, a theme placed by hand before it) is always shown ; a new theme shows
+# them all again (reveal_important) ; the maker of a theme can hide them afterwards
+IMPORTANT_MENUS = ('miscellaneous', 'settings')
 # Menus opened by the main loop : what it is given for each of them
 MENU_RESULTS = {'settings': 'setup'}
 ACTION_PREFIXES = ('menu:', 'category:', 'game:', 'favorite:')
@@ -157,6 +161,45 @@ def migrate_settings_page(logs, themes_dir):
             logs.info(f"Menus : Paramétrage of the theme {theme} moved to 4 columns with LED des boutons ({path})")
         except Exception as error:    # pylint: disable=broad-except
             logs.warning(f"Menus : Paramétrage of the theme {theme} not moved to 4 columns ({error})")
+
+
+def reveal_important(logs, theme_dir):
+    '''
+    A new theme (Créer un thème, include/cthemefiles.py) : the buttons of Paramètres and Paramétrage
+    hidden or removed in the theme it was made from are shown again (menus.yaml of the new theme :
+    no longer named, the game adds them back, see Menus.add_file). True : changed
+    '''
+    path = os.path.join(theme_dir, THEME_FILE)
+    if yaml is None or not os.path.isfile(path):
+        return False
+    try:
+        with open(path, encoding='utf-8') as file:
+            content = yaml.load(file, Loader=LOADER) or {}
+        menus = content.get('menus') if isinstance(content, dict) else None
+        if not isinstance(menus, dict):
+            return False
+        shown = []
+        for name in IMPORTANT_MENUS:
+            menu = menus.get(name)
+            if not isinstance(menu, dict):
+                continue
+            for ident in as_list(menu.pop('removed', None)):
+                shown.append(str(ident))
+            if isinstance(menu.get('buttons'), list):
+                hidden = [button for button in menu['buttons'] if isinstance(button, dict) and button.get('visible', True) is False]
+                shown += [str(button.get('id') or button.get('action')) for button in hidden]
+                menu['buttons'] = [button for button in menu['buttons'] if not (isinstance(button, dict) and button in hidden)]
+        if not shown:
+            return False
+        temporary = f'{path}.tmp'
+        with open(temporary, 'w', encoding='utf-8') as file:
+            yaml.safe_dump(content, file, allow_unicode=True, sort_keys=False, default_flow_style=False)
+        os.replace(temporary, path)
+        logs.info(f"Menus : new theme {theme_dir}, buttons of Paramètres and Paramétrage shown again : {', '.join(shown)}")
+        return True
+    except Exception as error:    # pylint: disable=broad-except
+        logs.warning(f"Menus : buttons of the new theme {theme_dir} not shown again ({error})")
+        return False
 
 
 def migrate_miscellaneous_page(logs, themes_dir):
@@ -400,13 +443,25 @@ class Menus:
             if extra and shown and all(isinstance(button.get('place'), dict) for button in shown):
                 order = [self.button_id(other) if isinstance(other, dict) else None for other in before]
                 kept = []
+                # Paramètres and Paramétrage : every button shown (important), in a free place, else
+                # the page arranged by itself (the places of the theme left aside for this time)
+                important = name in IMPORTANT_MENUS
+                crowded = False
                 for button in extra:
-                    if not button.pop('place_free', False):
+                    if important and (button.get('footer') or button.get('visible', True) is False):
+                        # (at the bottom of the screen, or hidden on purpose : no place needed)
+                        kept.append(button)
+                        continue
+                    if not button.pop('place_free', False) and not important:
                         self.logs.info(f"Menus : {name} placed by hand, new button left to the editor : {self.button_id(button)}")
                         continue
                     previous = order[:order.index(self.button_id(button))]
-                    place = free_place(shown, menu.get('gap'), next(
+                    place = None if crowded else free_place(shown, menu.get('gap'), next(
                         (other for other_id in reversed(previous) for other in shown if self.button_id(other) == other_id), None))
+                    if place is None and important:
+                        crowded = True
+                        kept.append(button)
+                        continue
                     if place is None:
                         self.logs.info(f"Menus : {name} placed by hand, no free place : {self.button_id(button)} left to the editor")
                         continue
@@ -414,6 +469,12 @@ class Menus:
                     shown.append(button)
                     kept.append(button)
                     self.logs.info(f"Menus : {name} placed by hand, {self.button_id(button)} put in a free place {place}")
+                if crowded:
+                    for button in menu['buttons'] + kept:
+                        if isinstance(button, dict) and not button.get('footer'):
+                            button.pop('place', None)
+                    self.logs.info(f"Menus : {name} placed by hand, no free place for "
+                                   f"{', '.join(self.button_id(button) for button in kept)} : the page arranged by itself")
                 extra = kept
             for button in extra:
                 ids = [self.button_id(other) if isinstance(other, dict) else None for other in menu['buttons']]

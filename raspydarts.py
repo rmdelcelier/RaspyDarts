@@ -264,7 +264,15 @@ from include import cchat
 from include import cspectator
 from include import cgallery
 
-# Create locale instance
+# Create locale instance. A borne not configured yet whose wizard was restarted (the orientation of
+# the screen) : the language chosen in it (include/cwizard.py)
+if not Config.file_exists:
+    try:
+        from include import cwizard
+        if cwizard.chosen_language():
+            Config.config['SectionGlobals']['locale'] = cwizard.chosen_language()
+    except Exception as error:    # pylint: disable=broad-except
+        logs.error(f"Language of the wizard : not read ({error})")
 Lang = clocale.Locale(logs, Config)
 # Manage display
 font = Config.get_value('SectionGlobals', 'font', False)  # Local players

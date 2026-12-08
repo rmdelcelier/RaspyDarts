@@ -52,6 +52,22 @@ class Locale:
         self.translator.install( **kwargs)
         self.lang = toloadloc[0:2:1]
 
+    def use(self, code):
+        '''
+        Another language at once (the wizard : the language chosen, its next screens in it) :
+        code fr_FR, en_GB... True : done
+        '''
+        try:
+            translator = gettext.translation('pydarts', 'locales', [f'{code}.UTF-8'])
+        except OSError as error:
+            self.logs.warning(f"Language {code} not loaded ({error})")
+            return False
+        translator.install()
+        self.translator = translator
+        self.lang = code[0:2]
+        self.logs.info(f"Language : {code}")
+        return True
+
     #
     # Return requested string
     #

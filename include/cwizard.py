@@ -516,13 +516,97 @@ def turned_notice(screen, turn, text, background, wait=4.0):
     time.sleep(wait)
 
 
-def ask(screen, title, question, choices, back=True, initial=0, escape=None, leave_button=False, turns=None):
+# The languages of the game (locales/) : their code, their name in their own language, their flag
+LANGUAGES = (('fr_FR', 'Français', 'fr'), ('en_GB', 'English', 'gb'), ('de_DE', 'Deutsch', 'de'),
+             ('es_ES', 'Español', 'es'), ('it_IT', 'Italiano', 'it'), ('nl_NL', 'Nederlands', 'nl'))
+# Their stripes : vertical (fr, it) or horizontal (de, nl, es : its middle twice as high)
+FLAG_STRIPES = {'fr': ('v', ((0, 85, 164), (255, 255, 255), (239, 65, 53))),
+                'it': ('v', ((0, 146, 70), (255, 255, 255), (206, 43, 55))),
+                'de': ('h', ((0, 0, 0), (221, 0, 0), (255, 206, 0))),
+                'nl': ('h', ((174, 28, 40), (255, 255, 255), (33, 70, 139))),
+                'es': ('h', ((170, 21, 27), (241, 191, 0), (241, 191, 0), (170, 21, 27)))}
+
+
+# The language chosen in the wizard before a restart (the orientation of the screen) : the wizard
+# goes on in it (raspydarts.py, before the texts are loaded), until it writes the configuration
+LANGUAGE_CHOSEN = os.path.join(cpaths.user_dir(), 'langue-assistant')
+
+
+def chosen_language():
+    ''' The language chosen in the wizard before its restart (fr_FR...), None if none '''
+    try:
+        with open(LANGUAGE_CHOSEN, encoding='utf-8') as source:
+            code = source.read().strip()
+    except OSError:
+        return None
+    return code if code in [language for language, _name, _flag in LANGUAGES] else None
+
+
+def keep_language(code):
+    try:
+        os.makedirs(os.path.dirname(LANGUAGE_CHOSEN), exist_ok=True)
+        with open(LANGUAGE_CHOSEN, 'w', encoding='utf-8') as target:
+            target.write(f'{code}\n')
+    except OSError:
+        pass
+
+
+def forget_language():
+    try:
+        os.remove(LANGUAGE_CHOSEN)
+    except OSError:
+        pass
+
+
+def flag_drawing(country):
+    '''
+    The flag of a language, drawn (3:2, framed) in the middle of its place
+    '''
+    def draw(surface, rect):
+        width = min(rect.width, int(rect.height * 1.5))
+        height = int(width / 1.5)
+        flag = pygame.Rect(0, 0, width, height)
+        flag.center = rect.center
+        if country == 'gb':
+            # The Union Jack : blue, the white then red diagonals, the white then red cross
+            canvas = pygame.Surface(flag.size)
+            canvas.fill((1, 33, 105))
+            thick = max(4, height // 5)
+            corners = ((0, 0), (width, height)), ((0, height), (width, 0))
+            for start, end in corners:
+                pygame.draw.line(canvas, (255, 255, 255), start, end, thick)
+            for start, end in corners:
+                pygame.draw.line(canvas, (200, 16, 46), start, end, max(2, thick // 3))
+            pygame.draw.rect(canvas, (255, 255, 255), (width // 2 - thick // 2 - thick // 4, 0, thick + thick // 2, height))
+            pygame.draw.rect(canvas, (255, 255, 255), (0, height // 2 - thick // 2 - thick // 4, width, thick + thick // 2))
+            pygame.draw.rect(canvas, (200, 16, 46), (width // 2 - thick // 2, 0, thick, height))
+            pygame.draw.rect(canvas, (200, 16, 46), (0, height // 2 - thick // 2, width, thick))
+            surface.blit(canvas, flag)
+        else:
+            way, colors = FLAG_STRIPES[country]
+            count = len(colors)
+            for index, colour in enumerate(colors):
+                if way == 'v':
+                    part = pygame.Rect(flag.x + flag.width * index // count, flag.y,
+                                       flag.width * (index + 1) // count - flag.width * index // count, flag.height)
+                else:
+                    part = pygame.Rect(flag.x, flag.y + flag.height * index // count, flag.width,
+                                       flag.height * (index + 1) // count - flag.height * index // count)
+                pygame.draw.rect(surface, colour, part)
+        pygame.draw.rect(surface, (20, 21, 25), flag.inflate(4, 4), 3)
+    return draw
+
+
+def ask(screen, title, question, choices, back=True, initial=0, escape=None, leave_button=False, turns=None,
+        columns=None, translated=True):
     '''
     A question of the wizard : the question big, its answers side by side (a drawing above the
     label of an answer when it has one), Retour. choices : [(value, label key, drawing or None)].
     Returns the value chosen, or BACK ; escape : the value Escape gives (else BACK when back) ;
     leave_button : Quitter in place of Retour (the first screen of the wizard), QUIT returned ;
-    turns(value) : the screen drawn turned for the answer selected (degrees, see Turned)
+    turns(value) : the screen drawn turned for the answer selected (degrees, see Turned) ;
+    columns : the answers on rows of so many (else all on one row) ; translated : False when the
+    labels are written as they are shown (the names of the languages, each in its own)
     '''
     gone = QUIT if leave_button else BACK
     back = back or leave_button
@@ -565,16 +649,22 @@ def ask(screen, title, question, choices, back=True, initial=0, escape=None, lea
             rendered = font.render(line, True, text)
             screen.screen.blit(rendered, rendered.get_rect(midtop=(screen.res_x // 2, y)))
             y += int(size * 1.15)
-        # The answers side by side
-        count = len(choices)
+        # The answers side by side (on rows of so many : columns)
+        per_row = min(len(choices), columns or len(choices))
+        rows = -(-len(choices) // per_row)
         gap = int(screen.res_x * 0.03)
-        width = min(int(screen.res_x * 0.28), int((screen.res_x * 0.9 - gap * (count - 1)) / count))
-        height = int(base * (0.5 if with_drawings else 0.2))
+        width = min(int(screen.res_x * 0.28), int((screen.res_x * 0.9 - gap * (per_row - 1)) / per_row))
         top = max(y + int(screen.res_y * 0.04), int(screen.res_y * (0.3 if with_drawings else 0.45)))
-        left = int((screen.res_x - (width * count + gap * (count - 1))) / 2)
+        height = int(base * (0.5 if with_drawings else 0.2))
+        if rows > 1:
+            # (the rows between the question and Retour)
+            height = min(height, int((screen.res_y * 0.84 - top - gap * (rows - 1)) / rows))
         zones = {}
         for index, (_value, label, drawing) in enumerate(choices):
-            rect = pygame.Rect(left + index * (width + gap), top, width, height)
+            row, column = divmod(index, per_row)
+            in_row = min(per_row, len(choices) - row * per_row)
+            left = int((screen.res_x - (width * in_row + gap * (in_row - 1))) / 2)
+            rect = pygame.Rect(left + column * (width + gap), top + row * (height + gap), width, height)
             zones[index] = rect
             chosen = index == selected
             pygame.draw.rect(screen.screen, (36, 38, 44), rect, border_radius=18)
@@ -583,7 +673,8 @@ def ask(screen, title, question, choices, back=True, initial=0, escape=None, lea
             if drawing:
                 area = pygame.Rect(rect.x + 16, rect.y + 16, rect.width - 32, rect.height - label_h - 24)
                 drawing(screen.screen, area)
-            label_font, label_lines = wrap(screen, translate(label), int(base * (0.04 if drawing else 0.07)), rect.width - 30)
+            label_font, label_lines = wrap(screen, translate(label) if translated else label,
+                                           int(base * (0.04 if drawing else 0.07)), rect.width - 30)
             line_h = label_font.get_linesize()
             label_y = rect.bottom - label_h + (label_h - line_h * len(label_lines)) // 2
             for line in label_lines:
