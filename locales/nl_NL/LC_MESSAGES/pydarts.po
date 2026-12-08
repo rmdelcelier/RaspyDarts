@@ -2942,6 +2942,186 @@ msgstr "Bull: +1 voor jou, -1 voor de anderen"
 msgid "modern-castle-dbull"
 msgstr "Bullseye: +2 voor jou, -2 voor de anderen"
 
+msgid "modern-challenge-round"
+msgstr "Uitdaging {n} / {max}"
+
+msgid "modern-challenge-points"
+msgstr "Punten"
+
+msgid "modern-challenge-score"
+msgstr "Deze uitdaging"
+
+msgid "modern-challenge-first"
+msgstr "De beste: 2 punten"
+
+msgid "modern-challenge-second"
+msgstr "De 2e: 1 punt"
+
+msgid "modern-challenge-darts-1"
+msgstr "1 pijl"
+
+msgid "modern-challenge-darts-3"
+msgstr "3 pijlen"
+
+msgid "modern-challenge-name-score"
+msgstr "Score"
+
+msgid "modern-challenge-name-bull"
+msgstr "Bull"
+
+msgid "modern-challenge-name-simple"
+msgstr "Enkel"
+
+msgid "modern-challenge-name-triple"
+msgstr "Triple"
+
+msgid "modern-challenge-name-double"
+msgstr "Dubbel"
+
+msgid "modern-challenge-name-fortune"
+msgstr "Fortuin"
+
+msgid "modern-challenge-name-timing"
+msgstr "Aftellen"
+
+msgid "modern-challenge-name-score_determine"
+msgstr "Ertussen"
+
+msgid "modern-challenge-name-suite"
+msgstr "Reeks"
+
+msgid "modern-challenge-name-voisin"
+msgstr "Buren"
+
+msgid "modern-challenge-name-lower"
+msgstr "Onder"
+
+msgid "modern-challenge-name-under"
+msgstr "Boven"
+
+msgid "modern-challenge-name-superieur"
+msgstr "Steeds hoger"
+
+msgid "modern-challenge-name-inferieur"
+msgstr "Steeds lager"
+
+msgid "modern-challenge-name-pair"
+msgstr "Even"
+
+msgid "modern-challenge-name-impair"
+msgstr "Oneven"
+
+msgid "modern-challenge-name-color_white"
+msgstr "Wit"
+
+msgid "modern-challenge-name-color_blue"
+msgstr "Blauw"
+
+msgid "modern-challenge-name-onebombe"
+msgstr "Bommen"
+
+msgid "modern-challenge-name-oneanimal"
+msgstr "Dier"
+
+msgid "modern-challenge-name-777"
+msgstr "777"
+
+msgid "modern-challenge-name-multiple"
+msgstr "Veelvouden"
+
+msgid "modern-challenge-rule-onedart"
+msgstr "Eén pijl: zoveel mogelijk punten"
+
+msgid "modern-challenge-rule-threedarts"
+msgstr "Drie pijlen: zoveel mogelijk punten"
+
+msgid "modern-challenge-rule-onebulls"
+msgstr "Eén pijl in de bull: 25 of 50 punten"
+
+msgid "modern-challenge-rule-threebulls"
+msgstr "Drie pijlen: zoveel mogelijk punten in de bull"
+
+msgid "modern-challenge-rule-onesimple"
+msgstr "Eén pijl in de enkel {n}"
+
+msgid "modern-challenge-rule-threesimple"
+msgstr "De enkel {n} zo vaak mogelijk"
+
+msgid "modern-challenge-rule-onetriple"
+msgstr "Eén pijl in een willekeurige triple"
+
+msgid "modern-challenge-rule-threetriple"
+msgstr "Zoveel mogelijk triples, maakt niet uit welke"
+
+msgid "modern-challenge-rule-onedouble"
+msgstr "Eén pijl in een willekeurige dubbel"
+
+msgid "modern-challenge-rule-threedouble"
+msgstr "Zoveel mogelijk dubbels, maakt niet uit welke"
+
+msgid "modern-challenge-rule-fortune1"
+msgstr "Punten van de 1e pijl ×5, de 2e ×10, de 3e ×15"
+
+msgid "modern-challenge-rule-fortune2"
+msgstr "Punten van de 1e pijl ×1, de 2e ×2, de 3e ×3"
+
+msgid "modern-challenge-rule-score_determine"
+msgstr "Je totaal moet tussen {min} en {max} eindigen"
+
+msgid "modern-challenge-rule-suite"
+msgstr "Raak de 3 opeenvolgende nummers"
+
+msgid "modern-challenge-rule-voisin"
+msgstr "Raak de 3 naburige nummers op het bord"
+
+msgid "modern-challenge-rule-lower"
+msgstr "Je totaal moet onder {n} blijven"
+
+msgid "modern-challenge-rule-under"
+msgstr "Je totaal moet boven {n} uitkomen"
+
+msgid "modern-challenge-rule-superieur"
+msgstr "Elke pijl moet meer waard zijn dan de vorige"
+
+msgid "modern-challenge-rule-inferieur"
+msgstr "Onder {n}, daarna moet elke pijl minder waard zijn dan de vorige"
+
+msgid "modern-challenge-rule-pair"
+msgstr "Alleen even nummers (bullseye inbegrepen)"
+
+msgid "modern-challenge-rule-impair"
+msgstr "Alleen oneven nummers (enkele bull inbegrepen)"
+
+msgid "modern-challenge-rule-color_white"
+msgstr "Alleen de wit verlichte segmenten"
+
+msgid "modern-challenge-rule-color_blue"
+msgstr "Alleen de blauw verlichte segmenten"
+
+msgid "modern-challenge-rule-onebombe"
+msgstr "10 nummers verbergen een bom: één pijl zonder er een te raken"
+
+msgid "modern-challenge-rule-oneanimal"
+msgstr "Een dier verstopt zich onder een van de 3 nummers: vind het"
+
+msgid "modern-challenge-rule-777"
+msgstr "Bereik precies 777, met zo weinig mogelijk pijlen"
+
+msgid "modern-challenge-rule-multiple"
+msgstr "Alleen veelvouden van {n}"
+
+msgid "modern-challenge-rule-onetiming"
+msgstr "Het aftellen verdwijnt bij 5: gooi vlak voor 0"
+
+msgid "modern-challenge-rule-threetiming"
+msgstr "Het aftellen verdwijnt bij 5: gooi vlak voor 0"
+
+msgid "modern-challenge-left"
+msgstr "Nog {n}"
+
+msgid "modern-challenge-over"
+msgstr "Voorbij"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

@@ -9,7 +9,9 @@ from include import cgame
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'max_round': 8, 'only3' : True}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'max_round': 8, 'only3' : True}
+# The display : Classique or Moderne (its own screen : layout_challenge of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Challenge.png'
@@ -122,6 +124,13 @@ class Game(cgame.Game):
         
         self.animal = random.randint(1, 20)
         self.ttt = False
+        # Moderne by default (its own screen) ; the display saved by the player is kept
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_own = True
+        # (the 3 numbers of the animal, the countdown of the timing drawn alone)
+        self.challenge_three = []
+        self.challenge_clock_turn = None
 
     def pre_dart_check(self, players, actual_round, actual_player, player_launch):
         """
@@ -354,6 +363,7 @@ class Game(cgame.Game):
                 ### cree la liste led + choix du chiffre relie a l animal
                 listeled = [d1, d2, d3]
                 self.animal = random.choice(listeled)
+                self.challenge_three = listeled
                 
                 leds = (f'S{listeled[0]}#{self.colors[0]}|D{listeled[0]}#{self.colors[0]}|T{listeled[0]}#{self.colors[0]}|S{listeled[1]}#{self.colors[0]}|D{listeled[1]}#{self.colors[0]}|T{listeled[0]}#{self.colors[1]}|S{listeled[2]}#{self.colors[0]}|D{listeled[2]}#{self.colors[0]}|T{listeled[2]}#{self.colors[0]}')
                 
@@ -396,11 +406,7 @@ class Game(cgame.Game):
                     time_str = f"{current_sec:.1f}".replace('.', ',')
                     players[actual_player].columns[0] = (time_str, 'str')
                     
-                    self.refresh_game_screen(
-                        players, actual_round, self.max_round, 
-                        self.nb_darts - player_launch + 1, self.nb_darts, 
-                        self.logo, self.headers, actual_player
-                    )
+                    self.challenge_clock(players, actual_round, actual_player, player_launch)
                     
                     pygame.time.delay(30)
                 
@@ -441,11 +447,7 @@ class Game(cgame.Game):
                     time_str = f"{current_sec:.1f}".replace('.', ',')
                     players[actual_player].columns[0] = (time_str, 'str')
                     
-                    self.refresh_game_screen(
-                        players, actual_round, self.max_round, 
-                        self.nb_darts - player_launch + 1, self.nb_darts, 
-                        self.logo, self.headers, actual_player
-                    )
+                    self.challenge_clock(players, actual_round, actual_player, player_launch)
                     
                     pygame.time.delay(30)
                 
@@ -1449,6 +1451,12 @@ class Game(cgame.Game):
         """
         Refresh In-game screen - Timing real-time update with comma
         """
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # An error in the display « Moderne » : the game goes on in the classic display
+                self.modern_fallback()
 
         if hasattr(self, 'jeuchoisi') and self.jeuchoisi in [['threetiming'], ['onetiming']] and hasattr(self, 'timing_start_ticks'):
             elapsed_ms = pygame.time.get_ticks() - self.timing_start_ticks
@@ -1468,6 +1476,110 @@ class Game(cgame.Game):
 
 
     
+    # ------------------------------------------------------------------ display « Moderne »
+    # The families of the challenges : their name (modern-challenge-name-...)
+    CHALLENGE_FAMILY = {'onedart': 'score', 'threedarts': 'score', 'onebulls': 'bull', 'threebulls': 'bull',
+                        'onesimple': 'simple', 'threesimple': 'simple', 'onetriple': 'triple', 'threetriple': 'triple',
+                        'onedouble': 'double', 'threedouble': 'double', 'fortune1': 'fortune', 'fortune2': 'fortune',
+                        'onetiming': 'timing', 'threetiming': 'timing'}
+
+    def challenge_clock(self, players, actual_round, actual_player, player_launch):
+        '''
+        The countdown of the timing : the display « Moderne » draws it alone after the whole screen (a
+        whole screen each 30 ms is too slow) ; the classic display draws its screen again
+        '''
+        board = self.modern
+        text = players[actual_player].columns[0][0]
+        if self.display_mode == 'modern' and board is not None and self.challenge_clock_turn == self.timing_start_ticks:
+            try:
+                rect = board.challenge_clock(text)
+                if rect is not None:
+                    self.display.update_screen(rect_array=[rect])
+                    return
+            except Exception:    # pylint: disable=broad-except
+                pass
+        self.refresh_game_screen(players, actual_round, self.max_round, self.nb_darts - player_launch + 1, self.nb_darts,
+                                 self.logo, self.headers, actual_player)
+        self.challenge_clock_turn = getattr(self, 'timing_start_ticks', None)
+
+    @staticmethod
+    def challenge_cell(value):
+        ''' A box of the table of the classic display for the display « Moderne » : (kind, value) ; None : empty '''
+        content, kind = (list(value) + ['', ''])[:2] if isinstance(value, (list, tuple)) else (value, '')
+        if content in ('', None, '-'):
+            return None
+        if kind == 'image':
+            return ({'check-mark': 'ok', 'cross-mark': 'ko', 'bombe': 'bomb', 'lion': 'animal'}.get(content, 'ko'), '')
+        return ('text', str(content))
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_challenge) : the challenge of the round (its name, what to aim at, its rule),
+        the darts of the one who plays, the score of each one in the challenge and his points
+        '''
+        lang = self.display.lang
+        jeu = (getattr(self, 'jeuchoisi', None) or [''])[0]
+        player = players[actual_player]
+        score_col = 5 if jeu in ('onetiming', 'threetiming') else 4
+        family = self.CHALLENGE_FAMILY.get(jeu, jeu)
+        darts = 1 if jeu.startswith('one') else 3
+        # What to aim at : a text, or numbers (the suite, the neighbours, the animal) which are lit until hit
+        goal, targets = '', []
+        if jeu in ('onesimple', 'threesimple'):
+            goal = f"S{self.chiffre if jeu == 'onesimple' else self.chiffre2}"
+        elif jeu == 'fortune1':
+            goal = '×5   ×10   ×15'
+        elif jeu == 'fortune2':
+            goal = '×1   ×2   ×3'
+        elif jeu == 'score_determine':
+            goal = f'{self.score_min} – {self.score_max}'
+        elif jeu == 'lower':
+            goal = f'< {self.lower}'
+        elif jeu == 'under':
+            goal = f'> {self.under}'
+        elif jeu == 'superieur' and self.fleche:
+            # (the first dart : any)
+            goal = f'> {self.fleche}'
+        elif jeu == 'inferieur':
+            goal = f'< {self.fleche}'
+        elif jeu == 'multiple':
+            goal = '  '.join(str(self.multiple * k) for k in range(1, 6))
+        elif jeu == '777':
+            reached = getattr(player, 'seven77', self.seven77)
+            # (over 777 : the challenge is lost)
+            left = lang.translate('modern-challenge-over') if reached > 777 else lang.translate('modern-challenge-left').replace('{n}', str(777 - reached))
+            goal = f'{reached}  ·  {left}'
+        elif jeu in ('onetiming', 'threetiming'):
+            goal = str(player.columns[0][0]) if player.columns else '?'
+        elif jeu == 'suite':
+            targets = [(number, number not in self.target_suite) for number in (self.target_suit1, self.target_suit2, self.target_suit3)]
+        elif jeu == 'voisin':
+            targets = [(number, number not in self.target_voisin) for number in (self.target_voisin1, self.target_voisin2, self.target_voisin3)]
+        elif jeu == 'oneanimal':
+            targets = [(number, False) for number in self.challenge_three]
+        rule = lang.translate(f'modern-challenge-rule-{jeu}') if jeu else ''
+        rule = rule.replace('{n}', str({'onesimple': self.chiffre, 'threesimple': self.chiffre2, 'lower': self.lower,
+                                         'under': self.under, 'inferieur': self.inferieur, 'multiple': self.multiple}.get(jeu, '')))
+        rule = rule.replace('{min}', str(self.score_min)).replace('{max}', str(self.score_max))
+        # The darts of the one who plays : the boxes of the classic table (points, ticks, crosses, times)
+        current = data['players'][actual_player]
+        cells = [self.challenge_cell(player.columns[index]) if len(player.columns) > index else None for index in range(1, darts + 1)]
+        current['challenge_darts'] = cells
+        # (the effects of the darts : a text ; a tick or a cross shown by its box only)
+        current['darts'] = [None if cell is None else cell[1] if cell[0] == 'text' else ' ' for cell in cells]
+        for entry, one in zip(data['players'], players):
+            cell = self.challenge_cell(one.columns[score_col]) if len(one.columns) > score_col else None
+            entry['challenge'] = cell[1] if cell and cell[0] == 'text' else None
+        data.update({'layout': 'challenge',
+                     'challenge': {'name': lang.translate(f'modern-challenge-name-{family}') if jeu else '', 'goal': goal, 'targets': targets,
+                                   'rule': rule, 'darts': lang.translate('modern-challenge-darts-1' if darts == 1 else 'modern-challenge-darts-3'),
+                                   'clock': jeu in ('onetiming', 'threetiming'),
+                                   'round': lang.translate('modern-challenge-round').replace('{n}', str(actual_round)).replace('{max}', str(self.max_round)),
+                                   'points_label': lang.translate('modern-challenge-points'),
+                                   'score_label': lang.translate('modern-challenge-score'),
+                                   'score': current['challenge'],
+                                   'prizes': [lang.translate('modern-challenge-first'), lang.translate('modern-challenge-second')]}})
+
     def calcul(self, players, actual_player) :
         print('def calcul')
         

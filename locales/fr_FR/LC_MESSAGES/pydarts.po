@@ -2957,6 +2957,186 @@ msgstr "Bulle : +1 pour toi, -1 pour les autres"
 msgid "modern-castle-dbull"
 msgstr "Double bulle : +2 pour toi, -2 pour les autres"
 
+msgid "modern-challenge-round"
+msgstr "Défi {n} / {max}"
+
+msgid "modern-challenge-points"
+msgstr "Points"
+
+msgid "modern-challenge-score"
+msgstr "Ce défi"
+
+msgid "modern-challenge-first"
+msgstr "Le meilleur : 2 points"
+
+msgid "modern-challenge-second"
+msgstr "Le 2e : 1 point"
+
+msgid "modern-challenge-darts-1"
+msgstr "1 fléchette"
+
+msgid "modern-challenge-darts-3"
+msgstr "3 fléchettes"
+
+msgid "modern-challenge-name-score"
+msgstr "Score"
+
+msgid "modern-challenge-name-bull"
+msgstr "Bulle"
+
+msgid "modern-challenge-name-simple"
+msgstr "Simple"
+
+msgid "modern-challenge-name-triple"
+msgstr "Triple"
+
+msgid "modern-challenge-name-double"
+msgstr "Double"
+
+msgid "modern-challenge-name-fortune"
+msgstr "Fortune"
+
+msgid "modern-challenge-name-timing"
+msgstr "Chrono"
+
+msgid "modern-challenge-name-score_determine"
+msgstr "Entre deux"
+
+msgid "modern-challenge-name-suite"
+msgstr "Suite"
+
+msgid "modern-challenge-name-voisin"
+msgstr "Voisins"
+
+msgid "modern-challenge-name-lower"
+msgstr "Moins de"
+
+msgid "modern-challenge-name-under"
+msgstr "Plus de"
+
+msgid "modern-challenge-name-superieur"
+msgstr "Toujours plus"
+
+msgid "modern-challenge-name-inferieur"
+msgstr "Toujours moins"
+
+msgid "modern-challenge-name-pair"
+msgstr "Pair"
+
+msgid "modern-challenge-name-impair"
+msgstr "Impair"
+
+msgid "modern-challenge-name-color_white"
+msgstr "Blanc"
+
+msgid "modern-challenge-name-color_blue"
+msgstr "Bleu"
+
+msgid "modern-challenge-name-onebombe"
+msgstr "Bombes"
+
+msgid "modern-challenge-name-oneanimal"
+msgstr "Animal"
+
+msgid "modern-challenge-name-777"
+msgstr "777"
+
+msgid "modern-challenge-name-multiple"
+msgstr "Multiples"
+
+msgid "modern-challenge-rule-onedart"
+msgstr "Une seule fléchette : le plus de points possible"
+
+msgid "modern-challenge-rule-threedarts"
+msgstr "Trois fléchettes : le plus de points possible"
+
+msgid "modern-challenge-rule-onebulls"
+msgstr "Une fléchette dans la bulle : 25 ou 50 points"
+
+msgid "modern-challenge-rule-threebulls"
+msgstr "Trois fléchettes : le plus de points dans la bulle"
+
+msgid "modern-challenge-rule-onesimple"
+msgstr "Une fléchette sur le simple {n}"
+
+msgid "modern-challenge-rule-threesimple"
+msgstr "Le simple {n} le plus de fois possible"
+
+msgid "modern-challenge-rule-onetriple"
+msgstr "Une fléchette dans un triple, n'importe lequel"
+
+msgid "modern-challenge-rule-threetriple"
+msgstr "Le plus de triples possible, n'importe lesquels"
+
+msgid "modern-challenge-rule-onedouble"
+msgstr "Une fléchette dans un double, n'importe lequel"
+
+msgid "modern-challenge-rule-threedouble"
+msgstr "Le plus de doubles possible, n'importe lesquels"
+
+msgid "modern-challenge-rule-fortune1"
+msgstr "Les points de la 1re fléchette ×5, de la 2e ×10, de la 3e ×15"
+
+msgid "modern-challenge-rule-fortune2"
+msgstr "Les points de la 1re fléchette ×1, de la 2e ×2, de la 3e ×3"
+
+msgid "modern-challenge-rule-score_determine"
+msgstr "Ton total doit finir entre {min} et {max}"
+
+msgid "modern-challenge-rule-suite"
+msgstr "Touche les 3 numéros qui se suivent"
+
+msgid "modern-challenge-rule-voisin"
+msgstr "Touche les 3 numéros voisins sur la cible"
+
+msgid "modern-challenge-rule-lower"
+msgstr "Ton total doit finir sous {n}"
+
+msgid "modern-challenge-rule-under"
+msgstr "Ton total doit dépasser {n}"
+
+msgid "modern-challenge-rule-superieur"
+msgstr "Chaque fléchette doit valoir plus que la précédente"
+
+msgid "modern-challenge-rule-inferieur"
+msgstr "Sous {n}, puis chaque fléchette doit valoir moins que la précédente"
+
+msgid "modern-challenge-rule-pair"
+msgstr "Des numéros pairs seulement (double bulle comprise)"
+
+msgid "modern-challenge-rule-impair"
+msgstr "Des numéros impairs seulement (simple bulle comprise)"
+
+msgid "modern-challenge-rule-color_white"
+msgstr "Seulement les segments allumés en blanc"
+
+msgid "modern-challenge-rule-color_blue"
+msgstr "Seulement les segments allumés en bleu"
+
+msgid "modern-challenge-rule-onebombe"
+msgstr "10 numéros cachent une bombe : une fléchette sans en toucher"
+
+msgid "modern-challenge-rule-oneanimal"
+msgstr "Un animal se cache sous l'un des 3 numéros : trouve-le"
+
+msgid "modern-challenge-rule-777"
+msgstr "Atteins 777 tout juste, en le moins de fléchettes possible"
+
+msgid "modern-challenge-rule-multiple"
+msgstr "Des multiples de {n} seulement"
+
+msgid "modern-challenge-rule-onetiming"
+msgstr "Le compte à rebours disparaît à 5 : lance juste avant 0"
+
+msgid "modern-challenge-rule-threetiming"
+msgstr "Le compte à rebours disparaît à 5 : lance juste avant 0"
+
+msgid "modern-challenge-left"
+msgstr "Reste {n}"
+
+msgid "modern-challenge-over"
+msgstr "Dépassé"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

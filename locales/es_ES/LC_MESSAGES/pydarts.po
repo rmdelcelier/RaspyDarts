@@ -2869,6 +2869,186 @@ msgstr "Diana: +1 para ti, -1 para los demás"
 msgid "modern-castle-dbull"
 msgstr "Doble diana: +2 para ti, -2 para los demás"
 
+msgid "modern-challenge-round"
+msgstr "Reto {n} / {max}"
+
+msgid "modern-challenge-points"
+msgstr "Puntos"
+
+msgid "modern-challenge-score"
+msgstr "Este reto"
+
+msgid "modern-challenge-first"
+msgstr "El mejor: 2 puntos"
+
+msgid "modern-challenge-second"
+msgstr "El 2.º: 1 punto"
+
+msgid "modern-challenge-darts-1"
+msgstr "1 dardo"
+
+msgid "modern-challenge-darts-3"
+msgstr "3 dardos"
+
+msgid "modern-challenge-name-score"
+msgstr "Puntuación"
+
+msgid "modern-challenge-name-bull"
+msgstr "Diana"
+
+msgid "modern-challenge-name-simple"
+msgstr "Simple"
+
+msgid "modern-challenge-name-triple"
+msgstr "Triple"
+
+msgid "modern-challenge-name-double"
+msgstr "Doble"
+
+msgid "modern-challenge-name-fortune"
+msgstr "Fortuna"
+
+msgid "modern-challenge-name-timing"
+msgstr "Cronómetro"
+
+msgid "modern-challenge-name-score_determine"
+msgstr "Entre dos"
+
+msgid "modern-challenge-name-suite"
+msgstr "Escalera"
+
+msgid "modern-challenge-name-voisin"
+msgstr "Vecinos"
+
+msgid "modern-challenge-name-lower"
+msgstr "Menos de"
+
+msgid "modern-challenge-name-under"
+msgstr "Más de"
+
+msgid "modern-challenge-name-superieur"
+msgstr "Cada vez más"
+
+msgid "modern-challenge-name-inferieur"
+msgstr "Cada vez menos"
+
+msgid "modern-challenge-name-pair"
+msgstr "Par"
+
+msgid "modern-challenge-name-impair"
+msgstr "Impar"
+
+msgid "modern-challenge-name-color_white"
+msgstr "Blanco"
+
+msgid "modern-challenge-name-color_blue"
+msgstr "Azul"
+
+msgid "modern-challenge-name-onebombe"
+msgstr "Bombas"
+
+msgid "modern-challenge-name-oneanimal"
+msgstr "Animal"
+
+msgid "modern-challenge-name-777"
+msgstr "777"
+
+msgid "modern-challenge-name-multiple"
+msgstr "Múltiplos"
+
+msgid "modern-challenge-rule-onedart"
+msgstr "Un solo dardo: el máximo de puntos"
+
+msgid "modern-challenge-rule-threedarts"
+msgstr "Tres dardos: el máximo de puntos"
+
+msgid "modern-challenge-rule-onebulls"
+msgstr "Un dardo en la diana: 25 o 50 puntos"
+
+msgid "modern-challenge-rule-threebulls"
+msgstr "Tres dardos: el máximo de puntos en la diana"
+
+msgid "modern-challenge-rule-onesimple"
+msgstr "Un dardo en el simple {n}"
+
+msgid "modern-challenge-rule-threesimple"
+msgstr "El simple {n} el mayor número de veces"
+
+msgid "modern-challenge-rule-onetriple"
+msgstr "Un dardo en cualquier triple"
+
+msgid "modern-challenge-rule-threetriple"
+msgstr "El máximo de triples, cualesquiera"
+
+msgid "modern-challenge-rule-onedouble"
+msgstr "Un dardo en cualquier doble"
+
+msgid "modern-challenge-rule-threedouble"
+msgstr "El máximo de dobles, cualesquiera"
+
+msgid "modern-challenge-rule-fortune1"
+msgstr "Puntos del 1.er dardo ×5, del 2.º ×10, del 3.º ×15"
+
+msgid "modern-challenge-rule-fortune2"
+msgstr "Puntos del 1.er dardo ×1, del 2.º ×2, del 3.º ×3"
+
+msgid "modern-challenge-rule-score_determine"
+msgstr "Tu total debe acabar entre {min} y {max}"
+
+msgid "modern-challenge-rule-suite"
+msgstr "Acierta los 3 números seguidos"
+
+msgid "modern-challenge-rule-voisin"
+msgstr "Acierta los 3 números vecinos de la diana"
+
+msgid "modern-challenge-rule-lower"
+msgstr "Tu total debe quedar por debajo de {n}"
+
+msgid "modern-challenge-rule-under"
+msgstr "Tu total debe superar {n}"
+
+msgid "modern-challenge-rule-superieur"
+msgstr "Cada dardo debe valer más que el anterior"
+
+msgid "modern-challenge-rule-inferieur"
+msgstr "Menos de {n}, luego cada dardo debe valer menos que el anterior"
+
+msgid "modern-challenge-rule-pair"
+msgstr "Solo números pares (doble diana incluida)"
+
+msgid "modern-challenge-rule-impair"
+msgstr "Solo números impares (diana simple incluida)"
+
+msgid "modern-challenge-rule-color_white"
+msgstr "Solo los segmentos iluminados en blanco"
+
+msgid "modern-challenge-rule-color_blue"
+msgstr "Solo los segmentos iluminados en azul"
+
+msgid "modern-challenge-rule-onebombe"
+msgstr "10 números esconden una bomba: un dardo sin tocar ninguna"
+
+msgid "modern-challenge-rule-oneanimal"
+msgstr "Un animal se esconde bajo uno de los 3 números: encuéntralo"
+
+msgid "modern-challenge-rule-777"
+msgstr "Llega a 777 exactos, con el menor número de dardos"
+
+msgid "modern-challenge-rule-multiple"
+msgstr "Solo múltiplos de {n}"
+
+msgid "modern-challenge-rule-onetiming"
+msgstr "La cuenta atrás desaparece en 5: lanza justo antes de 0"
+
+msgid "modern-challenge-rule-threetiming"
+msgstr "La cuenta atrás desaparece en 5: lanza justo antes de 0"
+
+msgid "modern-challenge-left"
+msgstr "Faltan {n}"
+
+msgid "modern-challenge-over"
+msgstr "Pasado"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

@@ -2868,6 +2868,186 @@ msgstr "Bull: +1 für dich, -1 für die anderen"
 msgid "modern-castle-dbull"
 msgstr "Bullseye: +2 für dich, -2 für die anderen"
 
+msgid "modern-challenge-round"
+msgstr "Herausforderung {n} / {max}"
+
+msgid "modern-challenge-points"
+msgstr "Punkte"
+
+msgid "modern-challenge-score"
+msgstr "Diese Runde"
+
+msgid "modern-challenge-first"
+msgstr "Bester: 2 Punkte"
+
+msgid "modern-challenge-second"
+msgstr "Zweiter: 1 Punkt"
+
+msgid "modern-challenge-darts-1"
+msgstr "1 Pfeil"
+
+msgid "modern-challenge-darts-3"
+msgstr "3 Pfeile"
+
+msgid "modern-challenge-name-score"
+msgstr "Punkte"
+
+msgid "modern-challenge-name-bull"
+msgstr "Bull"
+
+msgid "modern-challenge-name-simple"
+msgstr "Single"
+
+msgid "modern-challenge-name-triple"
+msgstr "Triple"
+
+msgid "modern-challenge-name-double"
+msgstr "Double"
+
+msgid "modern-challenge-name-fortune"
+msgstr "Glück"
+
+msgid "modern-challenge-name-timing"
+msgstr "Countdown"
+
+msgid "modern-challenge-name-score_determine"
+msgstr "Dazwischen"
+
+msgid "modern-challenge-name-suite"
+msgstr "Folge"
+
+msgid "modern-challenge-name-voisin"
+msgstr "Nachbarn"
+
+msgid "modern-challenge-name-lower"
+msgstr "Unter"
+
+msgid "modern-challenge-name-under"
+msgstr "Über"
+
+msgid "modern-challenge-name-superieur"
+msgstr "Immer mehr"
+
+msgid "modern-challenge-name-inferieur"
+msgstr "Immer weniger"
+
+msgid "modern-challenge-name-pair"
+msgstr "Gerade"
+
+msgid "modern-challenge-name-impair"
+msgstr "Ungerade"
+
+msgid "modern-challenge-name-color_white"
+msgstr "Weiß"
+
+msgid "modern-challenge-name-color_blue"
+msgstr "Blau"
+
+msgid "modern-challenge-name-onebombe"
+msgstr "Bomben"
+
+msgid "modern-challenge-name-oneanimal"
+msgstr "Tier"
+
+msgid "modern-challenge-name-777"
+msgstr "777"
+
+msgid "modern-challenge-name-multiple"
+msgstr "Vielfache"
+
+msgid "modern-challenge-rule-onedart"
+msgstr "Ein einziger Pfeil: so viele Punkte wie möglich"
+
+msgid "modern-challenge-rule-threedarts"
+msgstr "Drei Pfeile: so viele Punkte wie möglich"
+
+msgid "modern-challenge-rule-onebulls"
+msgstr "Ein Pfeil ins Bull: 25 oder 50 Punkte"
+
+msgid "modern-challenge-rule-threebulls"
+msgstr "Drei Pfeile: so viele Punkte wie möglich im Bull"
+
+msgid "modern-challenge-rule-onesimple"
+msgstr "Ein Pfeil ins Single {n}"
+
+msgid "modern-challenge-rule-threesimple"
+msgstr "Das Single {n} so oft wie möglich"
+
+msgid "modern-challenge-rule-onetriple"
+msgstr "Ein Pfeil in ein beliebiges Triple"
+
+msgid "modern-challenge-rule-threetriple"
+msgstr "So viele Triples wie möglich, egal welche"
+
+msgid "modern-challenge-rule-onedouble"
+msgstr "Ein Pfeil in ein beliebiges Double"
+
+msgid "modern-challenge-rule-threedouble"
+msgstr "So viele Doubles wie möglich, egal welche"
+
+msgid "modern-challenge-rule-fortune1"
+msgstr "Punkte des 1. Pfeils ×5, des 2. ×10, des 3. ×15"
+
+msgid "modern-challenge-rule-fortune2"
+msgstr "Punkte des 1. Pfeils ×1, des 2. ×2, des 3. ×3"
+
+msgid "modern-challenge-rule-score_determine"
+msgstr "Deine Summe muss zwischen {min} und {max} enden"
+
+msgid "modern-challenge-rule-suite"
+msgstr "Triff die 3 aufeinanderfolgenden Zahlen"
+
+msgid "modern-challenge-rule-voisin"
+msgstr "Triff die 3 benachbarten Zahlen der Scheibe"
+
+msgid "modern-challenge-rule-lower"
+msgstr "Deine Summe muss unter {n} bleiben"
+
+msgid "modern-challenge-rule-under"
+msgstr "Deine Summe muss {n} übersteigen"
+
+msgid "modern-challenge-rule-superieur"
+msgstr "Jeder Pfeil muss mehr zählen als der vorige"
+
+msgid "modern-challenge-rule-inferieur"
+msgstr "Unter {n}, dann muss jeder Pfeil weniger zählen als der vorige"
+
+msgid "modern-challenge-rule-pair"
+msgstr "Nur gerade Zahlen (Bullseye inklusive)"
+
+msgid "modern-challenge-rule-impair"
+msgstr "Nur ungerade Zahlen (Single Bull inklusive)"
+
+msgid "modern-challenge-rule-color_white"
+msgstr "Nur die weiß beleuchteten Segmente"
+
+msgid "modern-challenge-rule-color_blue"
+msgstr "Nur die blau beleuchteten Segmente"
+
+msgid "modern-challenge-rule-onebombe"
+msgstr "10 Zahlen verstecken eine Bombe: ein Pfeil, ohne sie zu treffen"
+
+msgid "modern-challenge-rule-oneanimal"
+msgstr "Ein Tier versteckt sich unter einer der 3 Zahlen: finde es"
+
+msgid "modern-challenge-rule-777"
+msgstr "Erreiche genau 777, mit so wenig Pfeilen wie möglich"
+
+msgid "modern-challenge-rule-multiple"
+msgstr "Nur Vielfache von {n}"
+
+msgid "modern-challenge-rule-onetiming"
+msgstr "Der Countdown verschwindet bei 5: wirf kurz vor 0"
+
+msgid "modern-challenge-rule-threetiming"
+msgstr "Der Countdown verschwindet bei 5: wirf kurz vor 0"
+
+msgid "modern-challenge-left"
+msgstr "Noch {n}"
+
+msgid "modern-challenge-over"
+msgstr "Überschritten"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

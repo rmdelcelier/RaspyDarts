@@ -2869,6 +2869,186 @@ msgstr "Bull: +1 for you, -1 for the others"
 msgid "modern-castle-dbull"
 msgstr "Bullseye: +2 for you, -2 for the others"
 
+msgid "modern-challenge-round"
+msgstr "Challenge {n} / {max}"
+
+msgid "modern-challenge-points"
+msgstr "Points"
+
+msgid "modern-challenge-score"
+msgstr "This challenge"
+
+msgid "modern-challenge-first"
+msgstr "Best: 2 points"
+
+msgid "modern-challenge-second"
+msgstr "2nd: 1 point"
+
+msgid "modern-challenge-darts-1"
+msgstr "1 dart"
+
+msgid "modern-challenge-darts-3"
+msgstr "3 darts"
+
+msgid "modern-challenge-name-score"
+msgstr "Score"
+
+msgid "modern-challenge-name-bull"
+msgstr "Bull"
+
+msgid "modern-challenge-name-simple"
+msgstr "Single"
+
+msgid "modern-challenge-name-triple"
+msgstr "Treble"
+
+msgid "modern-challenge-name-double"
+msgstr "Double"
+
+msgid "modern-challenge-name-fortune"
+msgstr "Fortune"
+
+msgid "modern-challenge-name-timing"
+msgstr "Timer"
+
+msgid "modern-challenge-name-score_determine"
+msgstr "In between"
+
+msgid "modern-challenge-name-suite"
+msgstr "Sequence"
+
+msgid "modern-challenge-name-voisin"
+msgstr "Neighbours"
+
+msgid "modern-challenge-name-lower"
+msgstr "Under"
+
+msgid "modern-challenge-name-under"
+msgstr "Over"
+
+msgid "modern-challenge-name-superieur"
+msgstr "Ever higher"
+
+msgid "modern-challenge-name-inferieur"
+msgstr "Ever lower"
+
+msgid "modern-challenge-name-pair"
+msgstr "Even"
+
+msgid "modern-challenge-name-impair"
+msgstr "Odd"
+
+msgid "modern-challenge-name-color_white"
+msgstr "White"
+
+msgid "modern-challenge-name-color_blue"
+msgstr "Blue"
+
+msgid "modern-challenge-name-onebombe"
+msgstr "Bombs"
+
+msgid "modern-challenge-name-oneanimal"
+msgstr "Animal"
+
+msgid "modern-challenge-name-777"
+msgstr "777"
+
+msgid "modern-challenge-name-multiple"
+msgstr "Multiples"
+
+msgid "modern-challenge-rule-onedart"
+msgstr "A single dart: as many points as you can"
+
+msgid "modern-challenge-rule-threedarts"
+msgstr "Three darts: as many points as you can"
+
+msgid "modern-challenge-rule-onebulls"
+msgstr "One dart in the bull: 25 or 50 points"
+
+msgid "modern-challenge-rule-threebulls"
+msgstr "Three darts: as many points as you can in the bull"
+
+msgid "modern-challenge-rule-onesimple"
+msgstr "One dart in the single {n}"
+
+msgid "modern-challenge-rule-threesimple"
+msgstr "The single {n} as many times as you can"
+
+msgid "modern-challenge-rule-onetriple"
+msgstr "One dart in any treble"
+
+msgid "modern-challenge-rule-threetriple"
+msgstr "As many trebles as you can, any of them"
+
+msgid "modern-challenge-rule-onedouble"
+msgstr "One dart in any double"
+
+msgid "modern-challenge-rule-threedouble"
+msgstr "As many doubles as you can, any of them"
+
+msgid "modern-challenge-rule-fortune1"
+msgstr "Points of the 1st dart ×5, the 2nd ×10, the 3rd ×15"
+
+msgid "modern-challenge-rule-fortune2"
+msgstr "Points of the 1st dart ×1, the 2nd ×2, the 3rd ×3"
+
+msgid "modern-challenge-rule-score_determine"
+msgstr "Your total must end between {min} and {max}"
+
+msgid "modern-challenge-rule-suite"
+msgstr "Hit the 3 numbers in a row"
+
+msgid "modern-challenge-rule-voisin"
+msgstr "Hit the 3 numbers side by side on the board"
+
+msgid "modern-challenge-rule-lower"
+msgstr "Your total must end under {n}"
+
+msgid "modern-challenge-rule-under"
+msgstr "Your total must go over {n}"
+
+msgid "modern-challenge-rule-superieur"
+msgstr "Each dart must score more than the one before"
+
+msgid "modern-challenge-rule-inferieur"
+msgstr "Under {n}, then each dart must score less than the one before"
+
+msgid "modern-challenge-rule-pair"
+msgstr "Even numbers only (bullseye included)"
+
+msgid "modern-challenge-rule-impair"
+msgstr "Odd numbers only (single bull included)"
+
+msgid "modern-challenge-rule-color_white"
+msgstr "Only the segments lit in white"
+
+msgid "modern-challenge-rule-color_blue"
+msgstr "Only the segments lit in blue"
+
+msgid "modern-challenge-rule-onebombe"
+msgstr "10 numbers hide a bomb: one dart without hitting one"
+
+msgid "modern-challenge-rule-oneanimal"
+msgstr "An animal hides under one of the 3 numbers: find it"
+
+msgid "modern-challenge-rule-777"
+msgstr "Reach exactly 777, in as few darts as you can"
+
+msgid "modern-challenge-rule-multiple"
+msgstr "Multiples of {n} only"
+
+msgid "modern-challenge-rule-onetiming"
+msgstr "The countdown vanishes at 5: throw just before 0"
+
+msgid "modern-challenge-rule-threetiming"
+msgstr "The countdown vanishes at 5: throw just before 0"
+
+msgid "modern-challenge-left"
+msgstr "{n} to go"
+
+msgid "modern-challenge-over"
+msgstr "Gone over"
+
 ######## ROBIN STRIP ######
 
 msgid "Robin_Strip-name"

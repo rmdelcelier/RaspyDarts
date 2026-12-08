@@ -1876,6 +1876,134 @@ class GameBoard(cmodern.ModernBoard):
         if tiles or not self.in_pieces:
             self.robin_tiles = tiles
 
+    # ------------------------------------------------------------------ Challenge
+    def plan_challenge(self):
+        # (cut above the darts : his avatar and his points beside his darts and the box of the challenge,
+        # two pieces of the same height)
+        return self.plan_column(585)
+
+    def challenge_dart(self, surface, box, value, color):
+        ''' A dart of the challenge : its points or its time, a tick, a cross, a bomb, the animal found ; empty '''
+        x, y, w, h = box
+        cx, cy = x + w / 2, y + h / 2
+        if value is None:
+            self.box(surface, box, PANEL, GREY, 2, 14, 180)
+            self.say(surface, '·', h * 0.6, GREY, 'mm', (cx, cy))
+            return
+        kind, text = value
+        if kind == 'text':
+            self.box(surface, box, color, radius=14, alpha=235)
+            self.say(surface, text, h * 0.55, BLACK_TEXT if self.dark(color) else WHITE, 'mm', (cx, cy), maxw=w - 12)
+        elif kind == 'ok':
+            self.box(surface, box, (40, 170, 70), radius=14, alpha=235)
+            pygame.draw.lines(surface, WHITE, False, [self.point(cx - 22, cy + 2), self.point(cx - 6, cy + 18), self.point(cx + 24, cy - 16)], max(3, self.size(9)))
+        elif kind == 'animal':
+            self.box(surface, box, GOLD, radius=14, alpha=235)
+            self.bingo_star(surface, cx, cy, h * 0.34, WHITE)
+        else:
+            self.box(surface, box, RED, radius=14, alpha=235)
+            if kind == 'bomb':
+                # (a bomb : its body and its fuse)
+                self.disc(surface, (cx - 4, cy + 6), h * 0.26, fill=(10, 10, 12), outline=(10, 10, 12), width=2)
+                pygame.draw.line(surface, GOLD, self.point(cx + 10, cy - 12), self.point(cx + 20, cy - 24), max(2, self.size(4)))
+            else:
+                for sign in (1, -1):
+                    pygame.draw.line(surface, WHITE, self.point(cx - 18, cy - 18 * sign), self.point(cx + 18, cy + 18 * sign), max(3, self.size(9)))
+
+    def challenge_clock(self, text):
+        ''' The countdown of the timing drawn again alone (its place kept by layout_challenge) ; its rectangle '''
+        place = getattr(self, 'challenge_goal', None)
+        if place is None:
+            return None
+        rect, size, under = place
+        self.screen.blit(under, rect)
+        self.text(self.screen, text, size, GOLD, center=rect.center)
+        return rect
+
+    def layout_challenge(self, surface):
+        challenge = self.data['challenge']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        lang = self.display.lang
+        current = players[cur]
+        # The one who plays : his points, his darts, his score in the challenge, the points of a round
+        color = self.left_panel(surface, radius=90, top=100)
+        self.say(surface, challenge['points_label'], 34, GREY, 'mm', (300, 440), maxw=460)
+        self.say(surface, current['score'], 110, WHITE, 'mm', (300, 515))
+        self.note_spot(current['name'], 'score', (300, 515))
+        darts = list(current.get('challenge_darts') or [None])
+        w, gap = 140, 20
+        left = 300 - (len(darts) * w + (len(darts) - 1) * gap) / 2
+        for index, value in enumerate(darts):
+            box = (left + index * (w + gap), 595, w, 86)
+            self.note_dart(index, self.box_rect(box), value[1] if value and value[0] == 'text' else None)
+            self.challenge_dart(surface, box, value, color)
+        self.box(surface, (70, 720, 460, 320), PANEL, GOLD, 4, 20, 235)
+        self.say(surface, challenge['score_label'], 32, GREY, 'mm', (300, 768), maxw=420)
+        self.say(surface, '—' if challenge['score'] is None else challenge['score'], 96, GOLD, 'mm', (300, 850), maxw=420)
+        for index, text in enumerate(challenge['prizes']):
+            self.say(surface, text, 28, WHITE, 'mm', (300, 945 + index * 44), maxw=420)
+        # The challenge of the round : its name, what to aim at, its rule
+        self.box(surface, (590, 110, 1290, 450), PANEL, GOLD, 4, 24, 230)
+        self.bolt(surface, 616, 130, GOLD)
+        self.say(surface, lang.translate('end-of-game') if end else challenge['round'], 34, GOLD, 'lm', (652, 152), maxw=700)
+        self.pill(surface, (1640, 128, 220, 52), challenge['darts'], (60, 60, 70), WHITE, 28)
+        self.challenge_goal = None
+        if not end:
+            self.say(surface, challenge['name'], 92, WHITE, 'mm', (1235, 255), maxw=1200)
+            if challenge['targets']:
+                count = len(challenge['targets'])
+                for index, (number, done) in enumerate(challenge['targets']):
+                    box = (1235 - (count * 170 + (count - 1) * 30) / 2 + index * 200, 320, 170, 100)
+                    if done:
+                        self.box(surface, box, (40, 170, 70), WHITE, 3, 18, 240)
+                    else:
+                        self.box(surface, box, (40, 40, 48), GOLD, 4, 18, 240)
+                    self.say(surface, number, 66, WHITE, 'mm', (box[0] + 85, 370))
+            elif challenge['goal']:
+                size = 96 if challenge['clock'] else 74
+                if challenge['clock'] and (not self.in_pieces or surface.get_clip().collidepoint(self.point(1235, 372))):
+                    # (the place of the countdown, drawn again alone : challenge_clock ; what is under it kept)
+                    rect = self.box_rect((1035, 312, 400, 120)).clip(surface.get_rect())
+                    self.challenge_goal = (rect, size, surface.subsurface(rect).copy())
+                self.say(surface, challenge['goal'], size, GOLD, 'mm', (1235, 372), maxw=1200)
+            self.say(surface, challenge['rule'], 36, WHITE, 'mm', (1235, 490), maxw=1220)
+        # The players : their points, their score in the challenge ; the one who plays lit
+        count = max(1, len(players))
+        rows = 1 if count <= 4 else 2 if count <= 8 else 3
+        cols = -(-count // rows)
+        gap = 16
+        tile_w = (1290 - gap * (cols - 1)) / cols
+        tile_h = (470 - gap * (rows - 1)) / rows
+        for index, entry in enumerate(players):
+            row, col = divmod(index, cols)
+            x, y = 590 + col * (tile_w + gap), 580 + row * (tile_h + gap)
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            fill = cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL
+            self.box(surface, (x, y, tile_w, tile_h), fill, zone, 6 if lit else 3, 20, 225)
+            if rows == 1:
+                # (tall tiles : the avatar on top)
+                radius = min(70, tile_w * 0.2)
+                self.face(surface, entry, (x + tile_w / 2, y + 30 + radius), radius)
+                self.say(surface, entry['name'], 36, WHITE, 'mm', (x + tile_w / 2, y + 2 * radius + 62), maxw=tile_w - 24)
+                self.say(surface, entry['score'], 84, WHITE, 'mm', (x + tile_w / 2, y + tile_h - 150))
+                if index != cur:
+                    self.note_spot(entry['name'], 'score', (x + tile_w / 2, y + tile_h - 150))
+                self.say(surface, f"{challenge['score_label']} : {'—' if entry['challenge'] is None else entry['challenge']}", 30, GREY, 'mm',
+                         (x + tile_w / 2, y + tile_h - 60), maxw=tile_w - 24)
+            else:
+                radius = min(tile_h * 0.3, 44)
+                self.face(surface, entry, (x + 16 + radius, y + tile_h / 2), radius)
+                left_x = x + 30 + 2 * radius
+                self.say(surface, entry['name'], min(32, tile_h * 0.24), WHITE, 'lm', (left_x, y + tile_h * 0.34), maxw=tile_w - (left_x - x) - 80)
+                self.say(surface, f"{challenge['score_label']} : {'—' if entry['challenge'] is None else entry['challenge']}", min(26, tile_h * 0.2), GREY, 'lm',
+                         (left_x, y + tile_h * 0.7), maxw=tile_w - (left_x - x) - 80)
+                self.say(surface, entry['score'], min(56, tile_h * 0.45), WHITE, 'rm', (x + tile_w - 18, y + tile_h / 2))
+                if index != cur:
+                    self.note_spot(entry['name'], 'score', (x + tile_w - 40, y + tile_h / 2))
+
     # ------------------------------------------------------------------ Castle
     def plan_castle(self):
         return self.plan_column(700)
