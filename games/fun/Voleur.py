@@ -11,7 +11,9 @@ from include import cgame
 ############
 # Game Variables
 ############
-OPTIONS = {'max_round': '10', 'simple50' : False}
+OPTIONS = {'display': 'modern', 'max_round': '10', 'simple50' : False}
+# The display : Classique or Moderne (its own screen : layout_voleur of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Voleur.png'
@@ -49,7 +51,11 @@ class Game(cgame.Game):
         self.options = options
         #  Get the maximum round number
         self.max_round = int(options['max_round'])
-        self.simple = options['simple50']
+        # (an option given as a text : 'True' / 'False')
+        self.simple = str(options.get('simple50', False)) == 'True'
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_own = True
 
 
         if self.simple:
@@ -182,7 +188,7 @@ class Game(cgame.Game):
             
             ### MAJ DES TARGETS DU JOUEUR
             self.rpi.set_target_leds ('')
-            self.rpi.set_target_leds('|'.join(players[actual_player].targets))
+            self.rpi.set_target_leds(self.voleur_leds(players[actual_player]))
                            
 
             #Reset display Table
@@ -488,7 +494,7 @@ class Game(cgame.Game):
                 
                 ### MAJ DES TARGETS DU JOUEUR
                 self.rpi.set_target_leds ('')
-                self.rpi.set_target_leds('|'.join(players[actual_player].targets))
+                self.rpi.set_target_leds(self.voleur_leds(players[actual_player]))
         
                 #message = 'segment volé a ladversaire'
                 #self.display.speech(message, speed=100)
@@ -633,7 +639,13 @@ class Game(cgame.Game):
     ###############
    
     def refresh_game_screen(self, players, actual_round, max_round, rem_darts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
-        
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # An error in the display « Moderne » : the game goes on in the classic display
+                self.modern_fallback()
+
         # Clear
         self.display.screen.fill((0, 0, 0))
         
@@ -863,3 +875,47 @@ class Game(cgame.Game):
         if end_of_game:
             ClickZones = self.display.end_of_game_menu(logo, stat_button=True)
             return ClickZones
+
+    def voleur_leds(self, player):
+        ''' The leds of the target : the parts still lit for him (the display « Moderne » : in his colour) '''
+        targets = getattr(player, 'targets', [])
+        if self.display_mode != 'modern':
+            return '|'.join(targets)
+        try:
+            color = '({},{},{})'.format(*[int(c) for c in tuple(player.color)[:3]])
+        except (TypeError, ValueError):
+            return '|'.join(targets)
+        return '|'.join(target.split('#')[0] + '#' + color for target in targets)
+
+    @staticmethod
+    def voleur_lit(player):
+        ''' The parts of the target still lit for him (S20, T5..., the bull) '''
+        targets = getattr(player, 'targets', None)
+        if targets is None:
+            return [f'{m}{n}' for m in 'SDT' for n in range(1, 21)] + ['SB', 'DB']
+        return [target.split('#')[0] for target in targets]
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_voleur) : the parts still lit for each player, those stolen in this volley
+        '''
+        lang = self.display.lang
+        ident = players[actual_player].ident
+        victim = next((index for index, player in enumerate(players) if player.ident == (ident + 1) % len(players)), (actual_player + 1) % len(players))
+        for entry, player in zip(data['players'], players):
+            lit = self.voleur_lit(player)
+            count = len([part for part in lit if not part.endswith('B')])
+            entry.update({'lit': lit, 'lit_count': lang.translate('modern-voleur-count').replace('{n}', str(count))})
+        stolen = [hit for hit in self.chiffre_joue if isinstance(hit, str) and hit[1:] != 'B'] if not end_of_game else []
+        name = players[victim].name
+        mine = len([part for part in data['players'][actual_player]['lit'] if not part.endswith('B')])
+        data.update({'layout': 'voleur',
+                     'voleur': {'victim': victim, 'stolen': stolen,
+                                'title': lang.translate('modern-voleur-title').replace('{name}', name),
+                                'score_label': lang.translate('modern-voleur-points'),
+                                'victim_label': lang.translate('modern-voleur-victim').replace('{name}', name),
+                                'stolen_label': lang.translate('modern-voleur-stolen').replace('{n}', str(len(stolen))),
+                                'lit_label': lang.translate('modern-voleur-lit').replace('{n}', str(mine)),
+                                'legend': [('own', lang.translate('modern-voleur-own')), ('off', lang.translate('modern-voleur-off')),
+                                           ('steal', lang.translate('modern-voleur-steal').replace('{name}', name)),
+                                           ('bull', lang.translate('modern-voleur-bull').replace('{n}', str(self.score_map['SB'])))]}})
