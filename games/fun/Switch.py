@@ -9,7 +9,9 @@ from include import cgame
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'max_round': 12, 'numerique' : False}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'max_round': 12, 'numerique' : False}
+# The display : Classique or Moderne (its own screen : layout_switch of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'switch.png'
@@ -49,7 +51,13 @@ class Game(cgame.Game):
         self.max_round = int(options['max_round'])
 
         self.winner = None
-        self.numerique = options['numerique']
+        # (given as a text by the command line : 'False' is not true)
+        self.numerique = str(options.get('numerique', False)) == 'True'
+        # Moderne by default (its own screen) ; the display saved by the player is kept
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_own = True
+        self.switch_changed = []
         
         self.video_player = video_player
         self.targets = ''
@@ -285,6 +293,8 @@ class Game(cgame.Game):
         handler = self.init_handler()
         
         score = 0
+        # (the switches of the player before the dart : the display « Moderne » frames those it changed)
+        before = {v[0]: v[2] for v in self.grid if v[3] == players[actual_player].ident}
 
         if hit : 
             
@@ -485,6 +495,7 @@ class Game(cgame.Game):
             #self.display.sounds('plouf')
 
         handler['return_code'] = 0
+        self.switch_changed = [v[0] for v in self.grid if v[3] == players[actual_player].ident and before.get(v[0]) != v[2]]
 
         players[actual_player].add_dart(actual_round, player_launch, hit, score=score, hit_value=0)
 
@@ -540,7 +551,9 @@ class Game(cgame.Game):
         for k,v in enumerate(self.grid) :
             if v[2] == True and v[3] == players[actual_player].ident:
                 self.grid[k] = (v[0], v[1], False, players[actual_player].ident)
-                players[actual_player].score = players[actual_player].score - int(v[0]) 
+                # (the bulls are worth 25 and 50 : int('SB') crashed)
+                players[actual_player].score = players[actual_player].score - {'SB': 25, 'DB': 50}.get(v[0], 0 if not str(v[0]).isdigit() else int(v[0]))
+                self.switch_changed = [v[0]]
                 break
 				
 				
@@ -591,6 +604,12 @@ class Game(cgame.Game):
    # Refresh In-game screen
    #
     def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # An error in the display « Moderne » : the game goes on in the classic display
+                self.modern_fallback()
        
         ClickZones={}
         
@@ -661,7 +680,8 @@ class Game(cgame.Game):
             3. Winner is
         """
         print('early')
-        pass
+        # (before the last round : next player ; it was not given and crashed)
+        return_code = 1
 
         if actual_round == int(self.max_round) and actual_player == self.nb_players - 1:
             self.logs.log(
@@ -674,4 +694,27 @@ class Game(cgame.Game):
         return return_code
         
 
-
+    # ------------------------------------------------------------------ display « Moderne »
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_switch) : the ring of the switches of the player who plays in the order of
+        the target (or of the numbers), the bulls in its middle, those the dart changed ; the switches of each
+        '''
+        lang = self.display.lang
+        for entry, player in zip(data['players'], players):
+            mine = [(v[0], bool(v[2])) for v in self.grid if v[3] == player.ident]
+            entry.update({'switches': mine, 'lit': sum(1 for _, on in mine if on)})
+        display = self.display
+        if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+            name = 'switch/bk_numerique.jpg' if self.numerique else 'switch/bk_nonnumerique.jpg'
+            data['background'] = display.file_class.get_full_filename(name, 'images')
+        data.update({'layout': 'switch',
+                     'switch': {'total': 22, 'changed': [] if end_of_game else list(self.switch_changed),
+                                'lit_label': lang.translate('modern-switch-lit'),
+                                'points_label': lang.translate('modern-risk-points'),
+                                'bulls_label': lang.translate('modern-switch-bulls'),
+                                'title': lang.translate('modern-switch-title'),
+                                'legend': [lang.translate('modern-switch-toggle'),
+                                           lang.translate('modern-switch-double-numeric' if self.numerique else 'modern-switch-double'),
+                                           lang.translate('modern-switch-treble'), lang.translate('modern-switch-bull'),
+                                           lang.translate('modern-switch-miss'), lang.translate('modern-switch-win')]}})
