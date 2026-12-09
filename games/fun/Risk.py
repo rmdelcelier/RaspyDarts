@@ -17,7 +17,9 @@ from include import ctrophies
 
 
 # Dictionary of options - Text format only
-OPTIONS = {'theme': 'default', 'max_round': 20, 'bouclier': 3, 'bonus': 0, 'miss': 0}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'max_round': 20, 'bouclier': 3, 'bonus': 0, 'miss': 0}
+# The display : Classique or Moderne (its own screen : layout_risk of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # background image - relative to images folder - Name it like the game itself
 LOGO = 'Risk.png'  # background image
 # Columns headers - Better as a string
@@ -67,6 +69,11 @@ class Game(cgame.Game):
         self.led = ''
         self.bonus = int(options['bonus'])
         self.miss = int(options['miss'])
+        # Moderne by default (its own screen) ; the display saved by the player is kept
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_own = True
+        self.risk_players = []
         
         # couleurs segment des joueurs (Ordre exact: J1=Green, J2=Blue, J3=Red, J4=Yellow, J5=Purple)
         self.colors = ['green', 'blue', 'red', 'yellow', 'purple']
@@ -413,6 +420,9 @@ class Game(cgame.Game):
     
 
     def blink_box(self, case):
+        if self.display_mode == 'modern':
+            self.risk_blink(case)
+            return
         """
         Fait clignoter la case touchée à travers les couleurs vectorielles 
         des joueurs avant de se stabiliser sur sa vraie couleur.
@@ -432,6 +442,9 @@ class Game(cgame.Game):
         """
         Draw each territory with polygon vectors and shields
         """
+        if self.display_mode == 'modern':
+            # (the display « Moderne » draws the map again after the dart)
+            return
 
         v = self.grid[case]
         
@@ -624,6 +637,10 @@ class Game(cgame.Game):
         strobe_segments = []
 
         leds = self.led 
+        self.risk_players = players
+        if self.display_mode == 'modern':
+            # (the colours of the territories on the screen : those of their players)
+            leds = self.risk_leds()
 
         self.rpi.set_target_leds('')
         self.rpi.set_target_leds('|'.join(leds))
@@ -744,7 +761,8 @@ class Game(cgame.Game):
                     break
 
         for k, v in enumerate(self.grid):
-            if v[0] == hit[1:]:
+            # (not the bull : it gave the points of an attack and lost shields, its own block)
+            if v[0] == hit[1:] and k != 20:
                 if v[2] == -1:
                     self.grid[k] = (v[0], -1, -1)
                     handler['sound'] = 'risk_miss'
@@ -888,6 +906,12 @@ class Game(cgame.Game):
             ctrophies.check_and_unlock_trophies(players[actual_player], round_darts)
         
     def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # An error in the display « Moderne » : the game goes on in the classic display
+                self.modern_fallback()
         ClickZones = {}
         sx = 43 * self.scale
 
@@ -945,3 +969,68 @@ class Game(cgame.Game):
                     return self.backups[roundtorestore + 1]
                 except:
                     return None
+
+    # ------------------------------------------------------------------ display « Moderne »
+    def risk_color(self, owner):
+        players = self.risk_players
+        if 0 <= owner < len(players):
+            return tuple(players[owner].color)[:3]
+        return (230, 230, 230)
+
+    def risk_leds(self):
+        ''' The territories lit in the colour of their player, the bull in white '''
+        leds = []
+        for segment, owner, _ in self.grid[:20]:
+            if owner >= 0:
+                try:
+                    color = '({},{},{})'.format(*[int(c) for c in self.risk_color(owner)])
+                except (TypeError, ValueError):
+                    color = self.colors[owner % len(self.colors)]
+                leds += [f'{mult}{segment}#{color}' for mult in ('S', 'D', 'T')]
+        return leds + ['SB#white', 'DB#white']
+
+    def risk_cell(self, case):
+        segment, owner, strength = self.grid[case]
+        return {'segment': segment, 'owner': owner, 'strength': 0 if case == 20 else max(0, strength)}
+
+    def risk_blink(self, case):
+        ''' The territory hit flashes in the colours of the players, then shows what it became '''
+        board = self.modern
+        if board is None or not hasattr(board, 'conquer_flash'):
+            return
+        try:
+            cell = self.risk_cell(case)
+            colors = [self.risk_color(index) for index in range(len(self.risk_players))] or [(230, 230, 230)]
+            for color in colors * (2 if len(colors) < 3 else 1):
+                rect = board.conquer_flash(case, color, cell)
+                if rect is not None:
+                    self.display.update_screen(rect_array=[rect])
+                pygame.time.delay(90)
+            owner = cell['owner']
+            final = (236, 236, 240) if case == 20 else self.risk_color(owner) if owner >= 0 else (112, 112, 122)
+            rect = board.conquer_flash(case, final, cell)
+            if rect is not None:
+                self.display.update_screen(rect_array=[rect])
+        except Exception:    # pylint: disable=broad-except
+            pass
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_risk) : the map of the territories (the same as Conquer) in the colours
+        of their players with their shields, the territories and the points of each one
+        '''
+        lang = self.display.lang
+        self.risk_players = players
+        cells = [self.risk_cell(case) for case in range(len(self.grid))]
+        for index, (entry, player) in enumerate(zip(data['players'], players)):
+            entry.update({'cells': sum(1 for cell in cells[:20] if cell['owner'] == index), 'alive': bool(getattr(player, 'alive', True))})
+        display = self.display
+        if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+            data['background'] = display.file_class.get_full_filename('risk/risk_back_modern.jpg', 'images')
+        legend = [('enemy', lang.translate('modern-risk-attack')), ('free', lang.translate('modern-risk-fall')),
+                  ('own', lang.translate('modern-risk-own')), ('bull', lang.translate('modern-risk-bull')),
+                  ('shield', lang.translate('modern-risk-last'))]
+        data.update({'layout': 'risk',
+                     'risk': {'cells': cells, 'points_label': lang.translate('modern-risk-points'),
+                              'out_label': lang.translate('modern-pursuit-out'),
+                              'title': lang.translate('modern-risk-title'), 'legend': legend}})
