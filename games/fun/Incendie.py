@@ -17,12 +17,15 @@ VERSION = '1.0'
 DEBUG = {'debug-extra_info': False}
 
 OPTIONS = {
+    'display': 'modern',
     'theme': 'default', 
     'number_of_lives': '35',       # PV collectifs initiaux de la structure
     'nb_feux_depart': '4',         # Nombre de feux jaunes au départ de la partie
     'target_jaune': True,
 }
 
+# The display : Classique or Moderne (its own screen : layout_incendie of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 LOGO = 'incendie/bk_incendie.png' 
 HEADERS = [ 'D1', 'D2', 'D3', '', 'Hit', '', 'PPR']
 NB_DARTS = 3
@@ -98,7 +101,12 @@ class Game(cgame.Game):
       self.feux_initialises = False
       self.secteur_vers_fenetre = {} # Grille de positionnement aléatoire des fenêtres
       
-      self.target_jaune = bool(self.options.get('target_jaune', True))
+      self.target_jaune = str(self.options.get('target_jaune', True)) != 'False'
+      # Moderne by default (its own screen) ; the display saved by the player is kept
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
+      self.incendie_current = 0
 
       self.texture_feu = None
       try:
@@ -565,15 +573,17 @@ class Game(cgame.Game):
             
             if red_fires and random.choice([True, False]):
                 feu_source = random.choice(red_fires)
-                idx = feu_source - 1
+                # (its neighbours on the building : the windows are shuffled, as at the beginning of a turn)
+                fenetres = getattr(self, 'secteur_vers_fenetre', {}) or {s: s - 1 for s in range(1, 21)}
+                idx = fenetres.get(feu_source, feu_source - 1)
                 r, c = idx // 4, idx % 4
                 voisins_potentiels = []
                 for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
                     nr, nc = r + dr, c + dc
                     if 0 <= nr < 5 and 0 <= nc < 4:
-                        ns = nr * 4 + nc + 1
-                        if ns not in self.foyers:
-                            voisins_potentiels.append(ns)
+                        for ns, p_idx in fenetres.items():
+                            if p_idx == nr * 4 + nc and ns not in self.foyers:
+                                voisins_potentiels.append(ns)
                 if voisins_potentiels:
                     ns_propagne = random.choice(voisins_potentiels)
                     self.foyers[ns_propagne] = 1
@@ -654,6 +664,13 @@ class Game(cgame.Game):
         return self.show_hit
 
    def refresh_game_screen(self, players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player, TxtOnlogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+      self.incendie_current = actual_player
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
       ClickZones = {}
       self.display.screen.fill((0, 0, 0))
       self.display.display_background('incendie/bk_incendie')
@@ -685,6 +702,14 @@ class Game(cgame.Game):
 
    def animation_bull_vague(self, actual_player_idx):
         if not self.texture_vague:
+            return
+        if self.display_mode == 'modern':
+            # (the wave of the water tower falls on the building, its fires already out)
+            wave = self.incendie_file('incendie/vague eau')
+            for step in range(10):
+                self.incendie_frame(fires=self.incendie_fires(), wave=(wave, step / 9))
+                time.sleep(0.03)
+            self.incendie_frame(fires=self.incendie_fires())
             return
 
         screen_w = self.display.res['x']
@@ -878,6 +903,14 @@ class Game(cgame.Game):
             if target_hit and target_hit in self.foyers:
                 self.foyers[target_hit] = int(self.foyers[target_hit]) - 1
 
+            if self.display_mode == 'modern':
+                # (the firefighter sprays, the fire goes down a level : his picture and the building only)
+                self.incendie_frame(hero=self.get_player_image_name(current_player, '-action'), fires=self.incendie_fires())
+                time.sleep(0.30)
+                self.incendie_frame(hero=self.get_player_image_name(current_player, '-repos'))
+                time.sleep(0.30)
+                continue
+
             current_player.action_state = 'action'
             self.display.screen.fill((0, 0, 0))
             self.display.display_background('incendie/bk_incendie')
@@ -910,6 +943,13 @@ class Game(cgame.Game):
         
         for _ in range(nb_fois):  
             self.display.play_sound('incendie_erreur')
+            if self.display_mode == 'modern':
+                # (the firefighter misses : his picture only)
+                self.incendie_frame(hero=self.get_player_image_name(current_player, '-rate'))
+                time.sleep(0.25)
+                self.incendie_frame(hero=self.get_player_image_name(current_player, '-repos'))
+                time.sleep(0.25)
+                continue
             current_player.action_state = 'rate'
             self.display.screen.fill((0, 0, 0))
             self.display.display_background('incendie/bk_incendie')
@@ -925,3 +965,85 @@ class Game(cgame.Game):
             time.sleep(0.25)
             
         current_player.action_state = 'repos'
+
+   # ------------------------------------------------------------------ display « Moderne »
+   ROLES = {'specialiste': 'specialist', 'voltigeur': 'acrobat', 'logisticien': 'logistician', 'pompier': 'firefighter'}
+
+   def incendie_file(self, name):
+      return self.display.file_class.get_full_filename(name, 'images')
+
+   def incendie_fires(self):
+      ''' The fires by window : {window: level 1 to 3} '''
+      places = getattr(self, 'secteur_vers_fenetre', {}) or {}
+      return {places[number]: max(1, min(3, int(level))) for number, level in self.foyers.items() if number in places and int(level) > 0}
+
+   def incendie_frame(self, hero=None, fires=None, wave=None):
+      ''' A picture of an animation (the display « Moderne ») : the firefighter who plays, the building '''
+      board = self.modern
+      if board is None or not hasattr(board, 'incendie_frame'):
+         return
+      try:
+         rects = board.incendie_frame(self.incendie_file(hero) if hero else None, fires, wave)
+         if rects:
+            self.display.update_screen(rect_array=rects)
+      except Exception:    # pylint: disable=broad-except
+         pass
+
+   def incendie_building_image(self):
+      ''' The building for the fire (as the classic display) '''
+      if self.game_over:
+         return 'incendie/batiment_detruit'
+      if self.feu_intensite >= 75:
+         return 'incendie/batiment_critique'
+      if self.feu_intensite >= 50:
+         return 'incendie/batiment_moyen'
+      return 'incendie/batiment_sain'
+
+   def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+      '''
+      Its own screen (layout_incendie) : the building and its fires behind the windows (the numbers to
+      hit on them), how much of it stands ; the firefighter who plays (his role, his power) ; the team
+      '''
+      lang = self.display.lang
+      self.players_G = players
+      if not getattr(self, 'secteur_vers_fenetre', None):
+         order = list(range(len(EMPLACEMENTS_FENETRES)))
+         random.shuffle(order)
+         self.secteur_vers_fenetre = {number: order[index] for index, number in enumerate(range(1, 21))}
+      if self.game_over:
+         suffix = '-ko'
+      elif self.victory or end_of_game:
+         suffix = '-win'
+      else:
+         suffix = '-repos'
+      for index, (entry, player) in enumerate(zip(data['players'], players)):
+         key = self.ROLES.get(str(player.classe_nom).lower(), 'specialist')
+         entry.update({'role': lang.translate(f'modern-incendie-{key}'),
+                       'power': lang.translate(f'modern-incendie-{key}-power').split('|'),
+                       'card': self.incendie_file(self.get_player_image_name(player, suffix if index == actual_player else '-repos')),
+                       'power_on': bool(player.pouvoir_actif_tour) and index == actual_player and not end_of_game})
+      display = self.display
+      if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+         data['background'] = self.incendie_file('incendie/bk_incendie')
+      levels = [max(1, min(3, int(level))) for level in self.foyers.values() if int(level) > 0]
+      result = None
+      if self.game_over:
+         result = lang.translate('modern-incendie-lost')
+      elif self.victory or (end_of_game and not self.foyers):
+         result = lang.translate('modern-incendie-won')
+      data.update({'layout': 'incendie',
+                   'incendie': {'building': self.incendie_file(self.incendie_building_image()), 'flame': self.incendie_file('incendie/flamme2'),
+                                'windows': EMPLACEMENTS_FENETRES, 'fires': self.incendie_fires(),
+                                'numbers': {window: number for number, window in self.secteur_vers_fenetre.items()},
+                                'structure': max(0, self.structure_pv), 'structure_max': self.max_structure_pv,
+                                'counts': {level: levels.count(level) for level in (1, 2, 3)},
+                                'result': result, 'won': not self.game_over,
+                                'structure_label': lang.translate('modern-incendie-building'),
+                                'fires_label': lang.translate('modern-incendie-fires'),
+                                'points_label': lang.translate('modern-incendie-points'),
+                                'power_label': lang.translate('modern-incendie-power'),
+                                'legend_title': lang.translate('modern-incendie-legend'),
+                                'legend': [(1, lang.translate('modern-incendie-yellow')), (2, lang.translate('modern-incendie-orange')),
+                                           (3, lang.translate('modern-incendie-red')), ('out', lang.translate('modern-incendie-out')),
+                                           ('miss', lang.translate('modern-incendie-miss')), ('bull', lang.translate('modern-incendie-bull')),
+                                           ('bull', lang.translate('modern-incendie-dbull')), ('grow', lang.translate('modern-incendie-grow'))]}})
