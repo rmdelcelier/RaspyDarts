@@ -6,7 +6,9 @@ from include import cgame
 import random
 
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'dragon_hard': False}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'dragon_hard': False}
+# The display : Classique or Moderne (its own screen : layout_tower of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # background image - relative to images folder - Name it like the game itself
 LOGO = 'Tower.png' # background image
 # Columns headers - Better as a string
@@ -53,7 +55,11 @@ class Game(cgame.Game):
       self.game_records = GAME_RECORDS
 
       self.options = options
-      self.dragon_hard = options['dragon_hard']
+      # (an option given as a text : 'True' / 'False')
+      self.dragon_hard = str(options.get('dragon_hard', False)) == 'True'
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
 
       self.max_round = 100
       #  max floors
@@ -193,7 +199,7 @@ class Game(cgame.Game):
             try:
                 LST = self.check_handicap(players)
             except Exception as e:
-                self.Logs.Log("ERROR","Handicap failed : {}".format(e))
+                self.logs.error("Handicap failed : {}".format(e))
             for player in players:
                 # Init score
                 player.score = 0
@@ -248,9 +254,11 @@ class Game(cgame.Game):
         # Display target color of player
         segments = {}
         if players[actual_player].score < self.floors :
-            segments[f'S{players[actual_player].home}'] = str('green')
-            segments[f'D{players[actual_player].home}'] = str('green')
-            segments[f'T{players[actual_player].home}'] = str('green')
+            # (the display « Moderne » : his number in his colour, as on the screen)
+            home = self.led_color(players[actual_player]) if self.display_mode == 'modern' else 'green'
+            segments[f'S{players[actual_player].home}'] = str(home)
+            segments[f'D{players[actual_player].home}'] = str(home)
+            segments[f'T{players[actual_player].home}'] = str(home)
 
         if not players[actual_player].questFlowersDone :
             segments[f'S{players[actual_player].flower_segment}'] = str('blue')
@@ -413,6 +421,12 @@ class Game(cgame.Game):
    # Refresh In-game screen
    #
    def refresh_game_screen(self, players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
        # do not show the table scores
       ClickZones = {}
 
@@ -496,3 +510,46 @@ class Game(cgame.Game):
 
       return [ClickZones]
 
+   @staticmethod
+   def led_color(player):
+      ''' His colour for the leds of the target '''
+      try:
+         return '({},{},{})'.format(*[int(c) for c in tuple(player.color)[:3]])
+      except (TypeError, ValueError):
+         return 'white'
+
+   def tower_floor(self, player):
+      ''' His floor (the end of the game adds 100 points per quest done, to order the players) '''
+      score = player.score
+      if score > self.floors:
+         score -= 100 * sum((player.questFlowersDone, player.questDragonDone, player.questCrownDone))
+      return max(0, min(self.floors, score))
+
+   def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+      '''
+      Its own screen (layout_tower) : the tower of each player, his knight at his floor, his quests
+      '''
+      lang = self.display.lang
+      image = lambda name: self.display.file_class.get_full_filename(f'tower/{name}', 'images')
+      for entry, player in zip(data['players'], players):
+         flowers = lang.translate('modern-tower-flowers').replace('{n}', str(player.flower_segment)).replace('{k}', str(min(2, player.flowersNbHit)))
+         dragon = lang.translate('modern-tower-dragon').replace('{n}', ' · '.join(str(s) for s in player.dragonSegments))
+         crown = lang.translate('modern-tower-crown').replace('{n}', str(player.crownfloor))
+         done = {'flowers': player.questFlowersDone, 'dragon': player.questDragonDone, 'crown': player.questCrownDone}
+         texts = {'flowers': flowers, 'dragon': dragon, 'crown': crown}
+         entry.update({'home': player.home, 'floor': self.tower_floor(player), 'crownfloor': player.crownfloor, 'done': done,
+                       'quests': [(key, lang.translate('modern-tower-done') if done[key] else texts[key]) for key in ('crown', 'flowers', 'dragon')],
+                       'tower': image(f'tower_{player.ident % 6 + 1}'), 'knight': image(f'tower_knight{player.ident % 6 + 1}')})
+         if not end_of_game:
+            entry['score'] = self.tower_floor(player)
+      display = self.display
+      if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+         data['background'] = display.file_class.get_full_filename('bg_tower', 'images')
+      data.update({'layout': 'tower',
+                   'tower': {'floors': self.floors,
+                             'title': lang.translate('modern-tower-title').replace('{n}', str(self.floors)),
+                             'home_label': lang.translate('modern-tower-home'),
+                             'floor_label': lang.translate('modern-tower-floor'),
+                             'bulls': lang.translate('modern-tower-bulls'),
+                             'icons': {'flowers': image('flowers'), 'dragon': image('dragon'), 'crown': image('crown_1'),
+                                       'marker': image('tower_crown')}}})
