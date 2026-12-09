@@ -9,7 +9,9 @@ import random
 
 GAME_LOGO = 'Hangman.png'
 HEADERS = "D1","D2","D3","","","","CASE" 
-OPTIONS = {'theme': 'default' , 'max_round': 20, 'master': False, 'word_length' : 6} 
+OPTIONS = {'display': 'modern', 'theme': 'default' , 'max_round': 20, 'master': False, 'word_length' : 6}
+# The display : Classique or Moderne (its own screen : layout_hangman of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 NB_DARTS = 3
 GAME_RECORDS = {'Score Per Round': 'DESC', 'Dribbles': 'DESC'}
 
@@ -64,7 +66,12 @@ class Game(cgame.Game):
         
         #  Get the options
         self.max_round = int(options['max_round'])
-        self.master = options['master']
+        # (an option given as text : the command line, a favorite)
+        self.master = str(options['master']) == 'True'
+        # Moderne by default (its own screen) ; the display saved by the player is kept
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_own = True
         
         # Define word length (6 = 6, 7 = 7, 8 = 8, More = random 6-7-8)
         self.word_length = options['word_length']
@@ -85,7 +92,7 @@ class Game(cgame.Game):
         self.show_hit = False
         
     def newWordRound(self, currentPoints):
-        if self.master == False and currentPoints > 0 : self.currentAttempts = 0 # master difficulty, no reset after each word
+        if not self.master and currentPoints > 0 : self.currentAttempts = 0 # master difficulty, no reset after each word
         self.rpi.set_target_leds('DB#yellow')  
         self.goodLetters = []
         self.badLetters = []
@@ -205,6 +212,11 @@ class Game(cgame.Game):
         if player_launch == self.nb_darts and actual_round >= self.max_round and actual_player == len(players)-1 :
             return_code = 2
             
+        if not hit[1:].isdigit():
+            # (the bull is no letter : it played nothing, the game stopped there)
+            players[actual_player].darts_thrown += 1
+            handler['return_code'] = return_code
+            return handler
         hit = int(hit[1:])
         if (self.listAlphabet[hit - 1] in self.currentWord):
             self.goodLetters.append(hit)
@@ -254,7 +266,12 @@ class Game(cgame.Game):
         #return return_code
         
     def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
-       
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # An error in the display « Moderne » : the game goes on in the classic display
+                self.modern_fallback()
         ClickZones={}
         # Clear screen
         # self.display.screen.fill((0,0,0))
@@ -364,3 +381,33 @@ class Game(cgame.Game):
 
     def check_players_allowed(self, nb_players):
         return nb_players <= 1
+
+    # ------------------------------------------------------------------ display « Moderne »
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_hangman) : the hanged man drawn in chalk, the word to find, the letters
+        of the target (a number each), found in green, missed in red
+        '''
+        lang = self.display.lang
+        letters = []
+        for letter in sorted(self.listAlphabet):
+            number = self.listAlphabet.index(letter) + 1
+            state = 'good' if number in self.goodLetters else 'bad' if number in self.badLetters else None
+            letters.append((letter, number, state))
+        lost = self.currentAttempts >= 6
+        word = []
+        for shown, letter in zip(self.hintWord, self.currentWord):
+            if shown != '-':
+                word.append((letter, 'found'))
+            else:
+                # (the game lost : the letters missing shown in red)
+                word.append((letter if end_of_game and lost else '', 'missing'))
+        data.update({'layout': 'hangman',
+                     'hangman': {'drawing': self.display.file_class.get_full_filename('Hangman/hangman' + str(min(self.currentAttempts, 6) + 1), 'images'),
+                                 'attempts': min(self.currentAttempts, 6), 'max': 6, 'words': self.scoreHangman, 'word': word, 'letters': letters,
+                                 'words_label': lang.translate('modern-hangman-words'),
+                                 'attempts_label': lang.translate('modern-hangman-attempts'),
+                                 'title': lang.translate('modern-hangman-title'),
+                                 'legend': [lang.translate('modern-hangman-letters'), lang.translate('modern-hangman-good'),
+                                            lang.translate('modern-hangman-bad'),
+                                            lang.translate('modern-hangman-master' if self.master else 'modern-hangman-reset')]}})
