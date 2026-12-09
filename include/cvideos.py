@@ -182,6 +182,44 @@ def player_command(player, video, volume=None, window=None):
         command += ['--fullscreen']
     return command + [f'{video}']
 
+# Duration of the videos (seconds, None : unknown), read once by file
+DURATIONS = {}
+
+def video_duration(video):
+    '''
+    The duration of a video in seconds (ffprobe), None if it cannot be read
+    '''
+    if video not in DURATIONS:
+        duration = None
+        if shutil.which('ffprobe'):
+            try:
+                out = subp.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'{video}'],
+                               capture_output=True, text=True, timeout=10, stdin=subp.DEVNULL).stdout
+                duration = float(out.strip())
+            except (OSError, ValueError, subp.SubprocessError):
+                duration = None
+        DURATIONS[video] = duration
+    return DURATIONS[video]
+
+def stop_at_end(process, video, logs):
+    '''
+    omxplayer does not always stop at the end of a video : on some short ones (gooseAdv of the Game
+    of Goose, 0.75 s) it waits for ever, keeping its memory of the graphic card (23 MB each : five
+    of them, the LED of the target could not start any more). Stopped 3 s after the end of the video.
+    Run in a thread (ffprobe takes time on a Raspberry Pi 3)
+    '''
+    duration = video_duration(video)
+    if duration is None:
+        return
+    try:
+        process.wait(timeout=duration + 3)
+    except subp.TimeoutExpired:
+        logs.debug(f"Video {video} still played {duration + 3:.1f} s after its start : stopped")
+        try:
+            stop_player('omxplayer', process)
+        except (OSError, ValueError) as error:
+            logs.debug(f"Video not stopped : {error}")
+
 def stop_player(player, process):
     """
     Stop a video launched without waiting for its end
@@ -253,8 +291,19 @@ class Videos():
                 process.wait()
                 return True
         else:
+            # The one launched before stopped first (as play_show and play_event) : the games which
+            # call play_video at each dart piled players up (omxplayer keeps its memory of the
+            # graphic card while it plays : five of them, the LED of the target could not start)
+            if self.played_video is not None:
+                try:
+                    stop_player(self.player, self.played_video)
+                except Exception as error:    # pylint: disable=broad-except
+                    self.logs.debug(f"Video not stopped : {error}")
             process = subp.Popen(command, stdin=subp.PIPE, stdout=subp.DEVNULL, stderr=subp.DEVNULL)
+            self.played_video = process
             PLAYING.append(process)
+            if self.player == 'omxplayer':
+                threading.Thread(target=stop_at_end, args=(process, video, self.logs), daemon=True).start()
             if self.player == 'mpv' and not mpv_has('focus-on'):
                 give_back_keyboard()
             return process
