@@ -12,7 +12,9 @@ from include import cgame
 VERSION = '1.01'
 LOGO = 'Balltrap.png' # Background image - relative to images folder
 HEADERS = ['PL1', 'PL2', '-', '-', '-', 'BULL', '-'] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'Time': 500} # Dictionnay of options
+OPTIONS = {'display': 'modern', 'theme': 'default', 'Time': 500} # Dictionnay of options
+# The display : Classique or Moderne (its own screen : layout_balltrap of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 NB_DARTS = 3
 GAME_RECORDS = {'Score': 'DESC', 'Reached Score': 'DESC', 'Hits': 'DESC'}
 
@@ -54,6 +56,9 @@ class Game(cgame.Game):
 
         self.max_round = 12
         self.time = int(options['Time'])
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_own = True
         self.tirsrestant = 3
         self.repetition = 10
 
@@ -467,10 +472,17 @@ class Game(cgame.Game):
             self.targets_list = [f'{mult}{players[actual_player].goals[players[actual_player].next]}' for mult in ['S', 's', 'D', 'T']]
         
         # gestion leds
+        led = self.colors[0]
+        if self.display_mode == 'modern':
+            # (the display « Moderne » : in the colour of the player who shoots, as on the screen)
+            try:
+                led = '({},{},{})'.format(*[int(c) for c in tuple(players[actual_player].color)[:3]])
+            except (TypeError, ValueError):
+                pass
         if not self.bull:
-            targets_str = '|'.join([f'{value}#{self.colors[0]}' for value in self.targets_list])
+            targets_str = '|'.join([f'{value}#{led}' for value in self.targets_list])
         else:
-            targets_str = f'SB#{self.colors[0]}|DB#{self.colors[0]}'
+            targets_str = f'SB#{led}|DB#{led}'
 
         # Utilisation directe du nouveau gestionnaire de LED indépendant 
         self.rpi.set_target_leds(targets_str)
@@ -551,10 +563,118 @@ class Game(cgame.Game):
     def display_segment(self):
         False
     
+
+    def balltrap_ducks(self, actual_round, res_x, res_y):
+        '''
+        The ducks moved one step (flying, hit, falling, on the ground : the dog) ; what to draw :
+        (picture, x, y, width, height, index of the duck) in pixels of a screen res_x x res_y
+        '''
+        draws = []
+        duck_w = 120 * res_x / 1920
+        duck_h = 100 * res_y / 1080
+        sol_y = res_y - duck_h - 40  
+        
+        for idx, duck in enumerate(self.duck_positions):
+            # --- SI LE CANARD EST MORT DÉFINITIVEMENT, ON L'IGNORE ---
+            if duck.get('dead', False):
+                continue
+
+            if duck.get('falling', False):
+                if duck.get('hit', False):
+                    if pygame.time.get_ticks() - duck['hit_timer'] < 1000:
+                        duck_img_name = 'balltrap/duck_hit.png'
+                    else:
+                        duck['hit'] = False  
+                        duck_img_name = 'balltrap/duck_falling.png'
+                else:
+                    duck['y'] += 65  
+                    if duck['y'] >= sol_y:
+                        duck['falling'] = False
+                        
+                        # --- CE CANARD PRÉCIS (idx) MEURT DÉFINITIVEMENT ---
+                        if actual_round in (3, 6, 9, 12) and not self.bull:
+                            duck['dead'] = True  # Seul CE canard reste au sol
+                            print(f"[DEBUG DUCK] Canard {idx} touché et mort définitivement au round {actual_round}")
+                        else:
+                            duck['dead'] = False 
+                            duck['x'] = -duck_w
+                            if actual_round in (3, 6, 9, 12):
+                                duck['y'] = int(res_y * 0.15) if idx == 0 else int(res_y * 0.35)
+                            else:
+                                duck['y'] = int(res_y * 0.20)
+                            print(f"[DEBUG DUCK] Canard {idx} respawn (revient par la gauche)")
+                        
+                        if actual_round in (3, 6, 9, 12) and len(self.duck_positions) >= 2:
+                            other_duck = self.duck_positions[1] if idx == 0 else self.duck_positions[0]
+                            if other_duck.get('falling', False) or other_duck.get('dead', False) or other_duck['x'] < 0:
+                                self.dog_state = 'success_double'
+                            else:
+                                self.dog_state = 'success'
+                        else:
+                            self.dog_state = 'success'
+                            
+                        self.dog_timer = pygame.time.get_ticks()
+                        
+                        self.display.play_sound('balltrap_success')
+                        
+                    duck_img_name = 'balltrap/duck_falling.png'
+            else:
+                speed = duck.get('speed', 30)
+                duck['x'] += speed  
+                
+                if duck['x'] > res_x:
+                    duck['x'] = -duck_w  
+
+                anim_frame = (pygame.time.get_ticks() // 200) % 2
+                duck_img_name = 'balltrap/duck_fly1.png' if anim_frame == 0 else 'balltrap/duck_fly2.png'
+                
+                
+                # --- JOUE COINCOIN en mm temps que l animation duck_fly1 et 2 ---
+                if idx == 0 and anim_frame == 0:
+                    current_time = pygame.time.get_ticks()
+                    if not hasattr(self, 'last_coin_time'):
+                        self.last_coin_time = 0
+                    
+                    # attendre 5 secondes (5000 ms) entre chaque coincoin
+                    if current_time - self.last_coin_time > 7500:
+                        self.last_coin_time = current_time
+                        self.display.play_sound('balltrap_duckquack')
+
+            draws.append((duck_img_name, duck['x'], duck['y'], duck_w, duck_h, idx))
+        return draws
+
+    def balltrap_dog(self):
+        ''' The picture of the dog : waiting, laughing (missed), holding one or two ducks '''
+        if self.dog_state is not None:
+            elapsed = pygame.time.get_ticks() - self.dog_timer
+            if -1000 < elapsed < 2000:
+                if self.dog_state == 'success_double':
+                    dog_img_name = 'balltrap/dog_caught2.png'
+                elif self.dog_state == 'success':
+                    dog_img_name = 'balltrap/dog_caught.png'
+                else:
+                    # Alternance 4x entre dog_laugh et dog_laugh2 sur les 2000ms (toutes les 500ms)
+                    frame = (elapsed // 500) % 2
+                    dog_img_name = 'balltrap/dog_laugh2.png' if frame == 1 else 'balltrap/dog_laugh.png'
+            else:
+                self.dog_state = None
+                dog_img_name = 'balltrap/dog_wait.png'
+        else:
+            dog_img_name = 'balltrap/dog_wait.png'
+
+        return dog_img_name
+
+
     def refresh_game_screen(self, players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player, TxtOnlogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
         """
         Refresh In-game screen - Style Duck Hunt
         """
+        if self.display_mode == 'modern':
+            try:
+                return self.balltrap_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # An error in the display « Moderne » : the game goes on in the classic display
+                self.modern_fallback()
         ClickZones = {}
 
         # 1. Fond d'écran officiel du jeu via le chemin 'balltrap/Balltrap'
@@ -701,79 +821,10 @@ class Game(cgame.Game):
                 self.display.blit_text(player_text, box_score_x + 15, box_score_y + 35 + (idx * 40), box_score_w - 30, 35, color=p_color)
 
         # 2. GESTION DU MOUVEMENT, ANIMATION ET AFFICHAGE DES CANARDS (DEVANT LE SCORE)
-        duck_w = 120 * res_x / 1920
-        duck_h = 100 * res_y / 1080
-        sol_y = res_y - duck_h - 40  
-        
-        for idx, duck in enumerate(self.duck_positions):
-            # --- SI LE CANARD EST MORT DÉFINITIVEMENT, ON L'IGNORE ---
-            if duck.get('dead', False):
-                continue
-
-            if duck.get('falling', False):
-                if duck.get('hit', False):
-                    if pygame.time.get_ticks() - duck['hit_timer'] < 1000:
-                        duck_img_name = 'balltrap/duck_hit.png'
-                    else:
-                        duck['hit'] = False  
-                        duck_img_name = 'balltrap/duck_falling.png'
-                else:
-                    duck['y'] += 65  
-                    if duck['y'] >= sol_y:
-                        duck['falling'] = False
-                        
-                        # --- CE CANARD PRÉCIS (idx) MEURT DÉFINITIVEMENT ---
-                        if actual_round in (3, 6, 9, 12) and not self.bull:
-                            duck['dead'] = True  # Seul CE canard reste au sol
-                            print(f"[DEBUG DUCK] Canard {idx} touché et mort définitivement au round {actual_round}")
-                        else:
-                            duck['dead'] = False 
-                            duck['x'] = -duck_w
-                            if actual_round in (3, 6, 9, 12):
-                                duck['y'] = int(res_y * 0.15) if idx == 0 else int(res_y * 0.35)
-                            else:
-                                duck['y'] = int(res_y * 0.20)
-                            print(f"[DEBUG DUCK] Canard {idx} respawn (revient par la gauche)")
-                        
-                        if actual_round in (3, 6, 9, 12) and len(self.duck_positions) >= 2:
-                            other_duck = self.duck_positions[1] if idx == 0 else self.duck_positions[0]
-                            if other_duck.get('falling', False) or other_duck.get('dead', False) or other_duck['x'] < 0:
-                                self.dog_state = 'success_double'
-                            else:
-                                self.dog_state = 'success'
-                        else:
-                            self.dog_state = 'success'
-                            
-                        self.dog_timer = pygame.time.get_ticks()
-                        
-                        self.display.play_sound('balltrap_success')
-                        
-                    duck_img_name = 'balltrap/duck_falling.png'
-            else:
-                speed = duck.get('speed', 30)
-                duck['x'] += speed  
-                
-                if duck['x'] > res_x:
-                    duck['x'] = -duck_w  
-
-                anim_frame = (pygame.time.get_ticks() // 200) % 2
-                duck_img_name = 'balltrap/duck_fly1.png' if anim_frame == 0 else 'balltrap/duck_fly2.png'
-                
-                
-                # --- JOUE COINCOIN en mm temps que l animation duck_fly1 et 2 ---
-                if idx == 0 and anim_frame == 0:
-                    current_time = pygame.time.get_ticks()
-                    if not hasattr(self, 'last_coin_time'):
-                        self.last_coin_time = 0
-                    
-                    # attendre 5 secondes (5000 ms) entre chaque coincoin
-                    if current_time - self.last_coin_time > 7500:
-                        self.last_coin_time = current_time
-                        self.display.play_sound('balltrap_duckquack')
-
+        for duck_img_name, duck_x, duck_y, duck_w, duck_h, idx in self.balltrap_ducks(actual_round, res_x, res_y):
             duck_img = self.display.file_class.get_full_filename(duck_img_name, 'images')
             if duck_img:
-                self.display.display_image(duck_img, duck['x'], duck['y'], duck_w, duck_h, True, False, False)
+                self.display.display_image(duck_img, duck_x, duck_y, duck_w, duck_h, True, False, False)
 
         # 6. Chien (dog_wait en permanence OU dog_caught / dog_caught2 / dog_laugh animé en bas à droite)
         dog_w = 250 * res_x / 1920
@@ -781,22 +832,7 @@ class Game(cgame.Game):
         dog_x = res_x - dog_w - 60  
         dog_y = res_y - dog_h - 60
 
-        if self.dog_state is not None:
-            elapsed = pygame.time.get_ticks() - self.dog_timer
-            if -1000 < elapsed < 2000:
-                if self.dog_state == 'success_double':
-                    dog_img_name = 'balltrap/dog_caught2.png'
-                elif self.dog_state == 'success':
-                    dog_img_name = 'balltrap/dog_caught.png'
-                else:
-                    # Alternance 4x entre dog_laugh et dog_laugh2 sur les 2000ms (toutes les 500ms)
-                    frame = (elapsed // 500) % 2
-                    dog_img_name = 'balltrap/dog_laugh2.png' if frame == 1 else 'balltrap/dog_laugh.png'
-            else:
-                self.dog_state = None
-                dog_img_name = 'balltrap/dog_wait.png'
-        else:
-            dog_img_name = 'balltrap/dog_wait.png'
+        dog_img_name = self.balltrap_dog()
 
         dog_img = self.display.file_class.get_full_filename(f'balltrap/{dog_img_name.split("/")[-1]}', 'images')
         if dog_img:
@@ -895,3 +931,78 @@ class Game(cgame.Game):
 
         self.display.update_screen()
         return ClickZones
+
+    def balltrap_aims(self, players, actual_round, actual_player):
+        ''' What each duck is (its number ; B : the bull), what to aim at '''
+        player = players[actual_player]
+        goals = getattr(player, 'goals', None)
+        if not goals:
+            return [], ''
+        if self.bull and self.tirsrestant > 0:
+            return ['B'] * len(self.duck_positions), 'BULL'
+        next_index = player.next
+        target = str(goals[next_index])
+        if actual_round in (3, 6, 9, 12) and len(self.duck_positions) >= 2:
+            opposite = str(goals[(20 + 2 * getattr(self, 'offset', 0) - next_index) % 20])
+            alive = [not (duck.get('falling', False) or duck.get('dead', False)) for duck in self.duck_positions[:2]]
+            tags = [target if alive[0] else '', opposite if alive[1] else '']
+            aims = [tag for tag in tags if tag]
+            return tags, ' / '.join(aims) if aims else target
+        return [target], target
+
+    def balltrap_modern(self, players, actual_round, max_round, actual_player, logo, on_screen_buttons, end_of_game, set_number, max_set):
+        '''
+        The display « Moderne » : drawn whole when something changed (a dart, the player), else only the
+        duck which flies, the dog, the band of the numbers (the target moves every few hundred ms)
+        '''
+        key = (actual_round, actual_player, tuple(player.score for player in players), self.tirsrestant, self.bull, getattr(self, 'left', 2),
+               end_of_game, tuple(players[actual_player].darts or []), getattr(self.display, 'res', {}).get('x'))
+        board = self.modern_board()
+        if key != getattr(self, 'balltrap_key', None) or end_of_game or getattr(board, 'data', None) is None \
+                or board.data.get('layout') != 'balltrap':
+            self.balltrap_key = key
+            self.balltrap_click = self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, on_screen_buttons,
+                                                                  end_of_game, set_number, max_set)
+        if not end_of_game:
+            board.balltrap_frame(self.balltrap_frame_data(players, actual_round, actual_player))
+        return self.balltrap_click
+
+    def balltrap_frame_data(self, players, actual_round, actual_player):
+        ''' One step of the scene : the ducks moved (balltrap_ducks), the dog, the hunter, the numbers lit '''
+        res_x, res_y = self.display.res['x'], self.display.res['y']
+        image = lambda name: self.display.file_class.get_full_filename(name if '/' in name else f'balltrap/{name}', 'images')
+        tags, aim = self.balltrap_aims(players, actual_round, actual_player)
+        hunter = 'balltrap/hunter_back_right.png'
+        flying = next((duck for duck in self.duck_positions if not duck.get('falling', False) and not duck.get('dead', False)), None)
+        if (flying or (self.duck_positions[0] if self.duck_positions else {'x': res_x})).get('x', res_x) + (60 * res_x / 1920) < res_x / 2:
+            hunter = 'balltrap/hunter_back_left.png'
+        ducks = []
+        for name, x, y, w, h, index in self.balltrap_ducks(actual_round, res_x, res_y):
+            flies = 'fly' in name
+            ducks.append((image(name), x, y, w, h, index, tags[index] if flies and index < len(tags) else ''))
+        pan = getattr(self, 'show_pan', False) and pygame.time.get_ticks() - getattr(self, 'pan_timer', 0) <= 750
+        if not pan:
+            self.show_pan = False
+        lit = {'B'} if self.bull else {str(tag) for tag in tags if tag}
+        try:
+            color = tuple(int(c) for c in tuple(players[actual_player].color)[:3])
+        except (TypeError, ValueError):
+            color = (255, 200, 0)
+        return {'res': (res_x, res_y), 'scene': image('balltrap/Balltrap'), 'hunter': image(hunter), 'dog': image(self.balltrap_dog()),
+                'ducks': ducks, 'pan': pan, 'order': self.target_order, 'lit': lit, 'color': color, 'aim': aim,
+                'aim_label': self.display.lang.translate('modern-balltrap-aim')}
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_balltrap) : the hunting scene, the band of the numbers, the cartridges
+        '''
+        lang = self.display.lang
+        display = self.display
+        data.update({'layout': 'balltrap',
+                     'balltrap': {'shots': max(0, min(3, self.tirsrestant)),
+                                  'scene': display.file_class.get_full_filename('balltrap/Balltrap', 'images'),
+                                  'cartridge': display.file_class.get_full_filename('balltrap/cartridge', 'images'),
+                                  'title': lang.translate('modern-balltrap-title'),
+                                  'score_label': lang.translate('modern-balltrap-points'),
+                                  'rules': [lang.translate('modern-balltrap-rule1'), lang.translate('modern-balltrap-rule2'),
+                                            lang.translate('modern-balltrap-rule3')]}})
