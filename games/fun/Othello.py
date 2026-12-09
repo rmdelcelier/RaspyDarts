@@ -10,7 +10,9 @@ import subprocess
 import pygame
 
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'xgrille': '8x8', 'colorised': False }
+OPTIONS = {'display': 'modern', 'theme': 'default', 'xgrille': '8x8', 'colorised': False }
+# The display : Classique or Moderne (its own screen : layout_othello of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # background image - relative to images folder - Name it like the game itself
 GAME_LOGO = 'Othello.png' # background image
 # Columns headers - Better as a string
@@ -49,7 +51,13 @@ class Game(cgame.Game):
       self.nb_darts = NB_DARTS
       self.nb_players = nb_players
       self.options = options
-      self.game_is_ok_for_color = options['colorised']
+      self.game_is_ok_for_color = str(options.get('colorised', False)) == 'True'
+      # Moderne by default (its own screen) ; the display saved by the player is kept
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
+      self.othello_last = None
+      self.othello_flipped = []
       # GameRecords is the dictionnary of stats (see above)
       self.GameRecords = GAME_RECORDS
 
@@ -393,6 +401,7 @@ class Game(cgame.Game):
             self.winner = 1
             print('gagant j2 - 313')
             self.display.play_sound(f'othello_win',wait_finish = True)
+            return 3
         elif self.win == 'egalite' :
             self.winner = None
             print('egalite j2 = j1')
@@ -549,6 +558,9 @@ class Game(cgame.Game):
 
           for line, column in pieces_to_reverse:
               self.grille[line][column] = self.current_player
+          # (the display « Moderne » frames the piece put, marks the ones turned over)
+          self.othello_last = (x, y)
+          self.othello_flipped = list(pieces_to_reverse)
 
    def miss_button(self, players, actual_player, actual_round, player_launch):
       players[actual_player].segments[player_launch-1] = 'MISS'
@@ -572,6 +584,12 @@ class Game(cgame.Game):
    # Refresh In-game screen
    #
    def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
       # do not show the table scores
       ClickZones = {}
 
@@ -654,3 +672,32 @@ class Game(cgame.Game):
                   print(f"grille: {self.grille}, ligne = {ligne}")
                   print(f"grille: colonne {colonne}, position = {position} ")
 
+   # ------------------------------------------------------------------ display « Moderne »
+   def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+      '''
+      Its own screen (layout_othello) : the board (the pieces black and white, the places where to play
+      with their number, the last piece put), the two sides and their pieces
+      '''
+      lang = self.display.lang
+      self.score()
+      side_of = [1 if player.ident in (0, 2) else -1 for player in players]
+      grid = [[value if value in (1, -1) else 0 for value in row] for row in self.grille]
+      moves = [] if end_of_game else [(number, x, y) for number, x, y in self.grid if self.grille[x][y] >= 10]
+      for entry, side in zip(data['players'], side_of):
+         entry['score'] = self.scorej1 if side == 1 else self.scorej2
+      display = self.display
+      if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+         name = {6: 'othello/background6.jpg', 4: 'othello/background4.jpg'}.get(self.taille_grille, 'othello/background.jpg')
+         data['background'] = display.file_class.get_full_filename(name, 'images')
+      count = len(moves)
+      data.update({'layout': 'othello',
+                   'othello': {'grid': grid, 'size': self.taille_grille, 'moves': moves, 'side_of': side_of,
+                               'counts': {1: self.scorej1, -1: self.scorej2},
+                               'last': self.othello_last, 'flipped': self.othello_flipped,
+                               'winner_side': {'J1': 1, 'J2': -1}.get(self.win),
+                               'winner_label': lang.translate('modern-othello-winner'),
+                               'pieces_label': lang.translate('modern-othello-pieces'),
+                               'moves_text': lang.translate('modern-othello-moves').replace('{n}', str(count)),
+                               'title': lang.translate('modern-othello-title'),
+                               'legend': [lang.translate('modern-othello-play'), lang.translate('modern-othello-turn'),
+                                          lang.translate('modern-othello-full'), lang.translate('modern-othello-block')]}})
