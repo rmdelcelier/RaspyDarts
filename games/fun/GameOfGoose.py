@@ -9,7 +9,9 @@ import random
 
 GAME_LOGO = 'GameOfGoose.png'
 HEADERS = "D1","D2","","","","","CASE" 
-OPTIONS = {'theme': 'default' , 'max_round': 20, 'level': 1 , 'master': False, 'tour': False, 'alea': False} 
+OPTIONS = {'display': 'modern', 'theme': 'default' , 'max_round': 20, 'level': 1 , 'master': False, 'tour': False, 'alea': False}
+# The display : Classique or Moderne (its own screen : layout_goose of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 NB_DARTS = 2
 GAME_RECORDS = {'Score Per Round': 'DESC', 'Dribbles': 'DESC'}
 VERSION = '1.00'
@@ -49,7 +51,12 @@ class Game(cgame.Game):
         self.nb_darts = NB_DARTS
         self.options = options
         
-        self.tour = options['tour']
+        # (an option given as text : the command line, a favorite)
+        self.tour = str(options['tour']) == 'True'
+        # Moderne by default (its own screen) ; the display saved by the player is kept
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_own = True
         
         # Generic but copied as reminder
         self.colors = ['green', 'red', 'blue', 'gold', 'silver']
@@ -93,7 +100,7 @@ class Game(cgame.Game):
         
         #  Get the options
         self.max_round = int(options['max_round'])
-        self.master = options['master']
+        self.master = str(options['master']) == 'True'
         self.difficulty = int(options['level'])
         
         # More fun, more videos
@@ -107,7 +114,7 @@ class Game(cgame.Game):
         self.translate = self.display.lang.translate
         self.show_hit = True
         
-        self.alea = options['alea']
+        self.alea = str(options['alea']) == 'True'
    
    
     def pnj_score(self, players, actual_player, computerLevel, player_launch):
@@ -294,18 +301,16 @@ class Game(cgame.Game):
                     self.prison['Prisoner'] = 'Nobody'
             
             
-        return handler            
-            
-            
-        # Square 58 : Death - Go back to start
+        # Square 58 : Death - Go back to start (it came after the return : never done)
         if newPosition == 58:
             self.video_player.play_video(self.display.file_class.get_full_filename('gameofgoose/' + self.videos['58'], 'videos'))
             #handler['video'] = 'gameofgoose/' + self.videos['58']
-            #self.dmd.send_text("MORT !")
-            handler['dmd'] = ("A L'HOTEL !")
+            handler['dmd'] = ("MORT !")
             
             newPosition = 0
             self.positions[player] = newPosition
+
+        return handler
 
     def pre_dart_check(self,  players, actual_round, actual_player, player_launch):
         """
@@ -327,7 +332,9 @@ class Game(cgame.Game):
             for p in players:
                 self.positions.update({p.name : 0})
                 p.token = self.tokens[i]
-                p.color = self.colors[i]
+                if self.display_mode != 'modern':
+                    # (the display « Moderne » keeps his colour : his token is his avatar in it)
+                    p.color = self.colors[i]
                 i += 1
         
         if self.tour:
@@ -367,6 +374,7 @@ class Game(cgame.Game):
                 handler['message'] =([f"{joueur} : {self.translate('GameofGoose-prison')} {tour} {self.translate('GameofGoose-prison2')}"], 2000, None, 'middle', 'big')
                 return_code = 4 # Go to next player           
         else:
+            self.goose_release()
             # We check the hotel to skip turn
             if player_launch == 1 and self.hotel['Resident'] == players[actual_player].name and self.hotel['RemainingTurns'] > 0  and len(players) > 1:
                 self.hotel['RemainingTurns'] -=1 # One turn less to wait
@@ -514,7 +522,14 @@ class Game(cgame.Game):
         #return return_code
         
     def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
-       
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # An error in the display « Moderne » : the game goes on in the classic display
+                self.modern_fallback()
+                for index, p in enumerate(Players):
+                    p.color = self.colors[index]
         ClickZones={}
         # Clear screen
         # self.display.screen.fill((0,0,0))
@@ -672,4 +687,67 @@ class Game(cgame.Game):
         
  
 
+    def goose_release(self):
+        ''' Without turns : who is no longer on the well (31) or the prison (52) is free
+            (sent away by a player arriving on his square, he stayed stuck elsewhere) '''
+        victim = self.well.get('Victim')
+        if victim and self.positions.get(victim) != 31:
+            self.well['Victim'] = ''
+        prisoner = self.prison.get('Prisoner')
+        if prisoner not in ('', 'Nobody') and self.positions.get(prisoner) != 52:
+            self.prison['Prisoner'] = 'Nobody'
 
+    # ------------------------------------------------------------------ display « Moderne »
+    def goose_status(self, player):
+        ''' Where he waits : (key, turns left or None) ; None : he plays '''
+        if not self.tour:
+            self.goose_release()
+        name = player.name
+        if self.hotel.get('Resident') == name and self.hotel.get('RemainingTurns', 0) > 0:
+            return ('hotel', self.hotel['RemainingTurns'])
+        if self.tour:
+            if self.well.get('Resident') == name and self.well.get('RemainingTurns', 0) > 0:
+                return ('well', self.well['RemainingTurns'])
+            if self.prison.get('Resident') == name and self.prison.get('RemainingTurns', 0) > 0:
+                return ('prison', self.prison['RemainingTurns'])
+        else:
+            if self.well.get('Victim') == name:
+                return ('well', None)
+            if self.prison.get('Prisoner') == name:
+                return ('prison', None)
+        return None
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_goose) : the board of the game, the token of each player (his avatar in
+        his colour) on his square, the two dice of the volley, the special squares
+        '''
+        lang = self.display.lang
+        for entry, player in zip(data['players'], players):
+            status = self.goose_status(player)
+            text = None
+            if status is not None:
+                text = lang.translate(f'modern-goose-{status[0]}')
+                if status[1]:
+                    text += f' ({status[1]})'
+            entry.update({'square': self.positions.get(player.name, 0), 'status': text})
+        if self.twoDartsThrown:
+            dice = [self.firstDart, self.secondDart]
+        elif self.onlyOneDart:
+            dice = [self.firstDart, None]
+        else:
+            dice = [None, None]
+        level = 'alea' if self.alea else str(self.difficulty)
+        stuck = 'modern-goose-stuck-turns' if self.tour else 'modern-goose-stuck'
+        data.update({'layout': 'goose',
+                     'goose': {'board': self.display.file_class.get_full_filename('gooseBoard', 'images'),
+                               'coords': self.coords, 'dice': [self.display.file_class.get_full_filename(f'gooseDice{value}' if value is not None else 'gooseDiceWaiting', 'images') for value in dice],
+                               'total': sum(value for value in dice if value) if dice[0] is not None else None,
+                               'square_label': lang.translate('modern-goose-square'),
+                               'total_label': lang.translate('modern-goose-total'),
+                               'level': lang.translate(f'modern-goose-level-{level}'),
+                               'title': lang.translate('modern-goose-title'),
+                               'legend': [('goose', lang.translate('modern-goose-goose')), ('bridge', lang.translate('modern-goose-bridge')),
+                                          ('hotel', lang.translate('modern-goose-hotel-rule')), ('stuck', lang.translate(stuck)),
+                                          ('maze', lang.translate('modern-goose-maze')), ('death', lang.translate('modern-goose-death')),
+                                          ('end', lang.translate('modern-goose-end'))]}})
