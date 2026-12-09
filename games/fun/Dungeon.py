@@ -16,6 +16,7 @@ VERSION = '1.17'
 DEBUG = {'debug-extra_info': False}
 
 OPTIONS = {
+    'display': 'modern',
     'theme': 'default', 
     'nb_boss': '7', 
     'number_of_lives': '15', 
@@ -25,6 +26,8 @@ OPTIONS = {
     'target_jaune': True,
 }
 
+# The display : Classique or Moderne (its own screen : layout_dungeon of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 LOGO = 'dungeon/bk_dungeon.png' 
 HEADERS = [ 'D1', 'D2', 'D3', '', 'Hit', '', 'PPR']
 NB_DARTS = 3
@@ -104,7 +107,14 @@ class Game(cgame.Game):
       
       self.derniere_initialisation_round = -1
       
-      self.target_jaune = bool(self.options.get('target_jaune', True))
+      self.target_jaune = str(self.options.get('target_jaune', True)) != 'False'
+      # Moderne by default (its own screen) ; the display saved by the player is kept
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
+      self.dungeon_round = 1
+      self.dungeon_current = 0
+      self.dungeon_heal = None
 
    def get_player_image_name(self, p, suffix):
       p_name = p.name if hasattr(p, 'name') and p.name else f"j{p.ident+1}"
@@ -351,18 +361,7 @@ class Game(cgame.Game):
                 self.winner = winner
                 # Si tous les joueurs sont morts, on force l'affichage de la victoire du boss
                 if len([p for p in players if p.alive]) == 0:
-                    self.display.screen.fill((0, 0, 0))
-                    self.display.display_background('dungeon/bk_dungeon')
-                    # Force l'affichage du boss en mode vainqueur (ex: bossX-6)
-                    boss_id = min(len(self.bosses_tues) + 1, self.max_round)
-                    boss_scalex = 540 * self.display.res['x'] / 1920
-                    boss_scaley = 547 * self.display.res['y'] / 1080
-                    boss_x = (self.display.res['x'] - boss_scalex) / 2
-                    boss_y = 140 * self.display.res['y'] / 1080
-                    boss_img = f'dungeon/boss{boss_id}-6'
-                    self.display.display_image(self.display.file_class.get_full_filename(boss_img, 'images'), boss_x, boss_y, boss_scalex, boss_scaley, True, False, False)
-                    self.affichage_players(players, actual_player, actual_round, self.max_round, True)
-                    self.display.update_screen()
+                    self.dungeon_all_dead(players, actual_player)
                     self.display.play_sound('dungeon_ko')
                     time.sleep(2.0)
                 return 3
@@ -450,10 +449,14 @@ class Game(cgame.Game):
                             points_gagnes = int((degats_p / total_degats_recueillis) * pool_points)
                             p.score += points_gagnes
 
-                    self.display.screen.fill((0, 0, 0))
-                    self.display.display_background('dungeon/bk_dungeon')
-                    self.affichage_players(players, actual_player, actual_round, self.max_round, False)
-                    self.display.update_screen()
+                    if self.display_mode == 'modern':
+                        # (the boss down, the one who killed it winning)
+                        self.dungeon_show(players, actual_player)
+                    else:
+                        self.display.screen.fill((0, 0, 0))
+                        self.display.display_background('dungeon/bk_dungeon')
+                        self.affichage_players(players, actual_player, actual_round, self.max_round, False)
+                        self.display.update_screen()
     
                     self.display.play_sound('dungeon_win_stage')
                     time.sleep(1.0)
@@ -510,7 +513,11 @@ class Game(cgame.Game):
             winning_player = players[self.winner].name if self.winner > -1 else "BOSS"
             ctrophies.check_game_end_stats(players, winning_player, "DUNGEON")
             
-            if len([p for p in players if p.alive]) == 0:
+            if len([p for p in players if p.alive]) == 0 and self.display_mode == 'modern':
+                self.dungeon_all_dead(players, actual_player)
+                self.display.play_sound('dungeon_ko')
+                time.sleep(2.0)
+            elif len([p for p in players if p.alive]) == 0:
                 self.display.screen.fill((0, 0, 0))
                 self.display.display_background('dungeon/bk_dungeon')
                 boss_id = min(len(self.bosses_tues) + 1, self.max_round)
@@ -598,6 +605,13 @@ class Game(cgame.Game):
         return self.show_hit
 
    def refresh_game_screen(self, players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player, TxtOnlogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+      self.dungeon_round, self.dungeon_current = actual_round, actual_player
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
       ClickZones = {}
       self.display.screen.fill((0, 0, 0))
       self.display.display_background('dungeon/bk_dungeon')
@@ -651,6 +665,11 @@ class Game(cgame.Game):
                 self.animation_combat(degats_piege, actual_player, boss_id, is_defense=True)
 
         # Vérification si tous les joueurs sont morts suite à ce miss
+        if len([p for p in players if p.alive]) == 0 and self.display_mode == 'modern':
+            self.dungeon_all_dead(players, actual_player)
+            self.display.play_sound('dungeon_ko')
+            time.sleep(2.0)
+            return 3
         if len([p for p in players if p.alive]) == 0:
             self.display.screen.fill((0, 0, 0))
             self.display.display_background('dungeon/bk_dungeon')
@@ -674,6 +693,14 @@ class Game(cgame.Game):
             indices_soignes = [i for i, p in enumerate(self.players_G) if p.alive]
         else:
             indices_soignes = [actual_player_idx]
+        if self.display_mode == 'modern':
+            # (the heroes healed shown healing twice : their cards only)
+            for _ in range(2):
+                self.dungeon_frame(heroes={index: self.get_player_image_name(self.players_G[index], '-vie1') for index in indices_soignes})
+                time.sleep(0.4)
+                self.dungeon_frame(heroes={index: self.dungeon_hero_image(self.players_G[index], index) for index in indices_soignes})
+                time.sleep(0.15)
+            return
 
         for frame in range(2): 
             self.display.screen.fill((0, 0, 0))
@@ -959,6 +986,29 @@ class Game(cgame.Game):
 
         p = self.players_G[actual_player_idx]
 
+        if self.display_mode == 'modern':
+            # (the boss and the hero who plays only, in their frames)
+            while coups < max(1, nb_coups):
+                coups += 1
+                if esquive:
+                    boss_image_name = f'boss{boss_id}'
+                    if coups == 1:
+                        self.display.play_sound('dungeon_esquive')
+                    p_image_suffix = f'-esquive{coups}'
+                elif is_defense:
+                    boss_image_name = f'boss{boss_id}-hit{coups}'
+                    self.display.play_sound('dungeon_trap_sound')
+                    p_image_suffix = f'-touche{coups}'
+                else:
+                    boss_image_name = f'boss{boss_id}-touche{coups}'
+                    self.display.play_sound('dungeon_hit_sound')
+                    p_image_suffix = f'-hit{coups}'
+                self.dungeon_frame(boss=f'dungeon/{boss_image_name}', heroes={actual_player_idx: self.get_player_image_name(p, p_image_suffix)},
+                                   text=self.display.lang.translate('modern-dungeon-dodge') if esquive else None)
+                time.sleep(0.35)
+            self.dungeon_frame(boss=self.dungeon_boss_image(), heroes={actual_player_idx: self.dungeon_hero_image(p, actual_player_idx)})
+            return
+
         while coups < max(1, nb_coups):
             coups += 1
             
@@ -991,3 +1041,107 @@ class Game(cgame.Game):
 
             self.display.update_screen()
             time.sleep(0.35)
+
+   # ------------------------------------------------------------------ display « Moderne »
+   CLASSES = {'Guerrier': 'warrior', 'Mage': 'mage', 'Voleur': 'thief', 'Alchimiste': 'alchemist'}
+
+   def dungeon_boss_id(self):
+      ''' The boss shown : the one just killed (the stage won), else the one fought '''
+      if self.boss_lives <= 0 and len(self.bosses_tues) > 0:
+         return self.bosses_tues[-1]
+      return min(len(self.bosses_tues) + 1, self.max_round)
+
+   def dungeon_boss_image(self):
+      ''' The picture of the boss for its life left (as the classic display) '''
+      boss_id = self.dungeon_boss_id()
+      if self.winner >= 0 or self.boss_lives <= 0:
+         return f'dungeon/boss{boss_id}-6'
+      pv_max = self.pv_par_etage.get(boss_id, int(self.options['number_of_lives']))
+      palier = pv_max / 5.0 if pv_max > 5 else 1.0
+      level = max(0, min(int((pv_max - self.boss_lives) // palier), 4))
+      return f'dungeon/boss{boss_id}-{level + 1}'
+
+   def dungeon_hero_image(self, p, index):
+      ''' The picture of a hero : K.O., winning, or more and more hurt (as the classic display) '''
+      if not p.alive:
+         return self.get_player_image_name(p, '-6')
+      if (self.winner >= 0 and self.winner == index) or (self.boss_lives <= 0 and self.last_boss_killer == index):
+         return self.get_player_image_name(p, '-win')
+      return self.get_player_image_name(p, f'-{min(max((p.max_lives - p.lives) // 3, 0), 4) + 1}')
+
+   def dungeon_file(self, name):
+      return self.display.file_class.get_full_filename(name, 'images')
+
+   def dungeon_frame(self, boss=None, heroes=None, text=None):
+      ''' A picture of an animation (the display « Moderne ») : the boss, heroes, a text over the boss '''
+      board = self.modern
+      if board is None or not hasattr(board, 'dungeon_frame'):
+         return
+      try:
+         rects = board.dungeon_frame(self.dungeon_file(boss) if boss else None,
+                                     {index: self.dungeon_file(name) for index, name in (heroes or {}).items()}, text)
+         if rects:
+            self.display.update_screen(rect_array=rects)
+      except Exception:    # pylint: disable=broad-except
+         pass
+
+   def dungeon_show(self, players, actual_player):
+      ''' The screen drawn again now (a stage won) '''
+      try:
+         self.refresh_game_screen_modern(players, self.dungeon_round, self.max_round, actual_player, self.logo, None, False, None, None)
+      except Exception:    # pylint: disable=broad-except
+         pass
+
+   def dungeon_all_dead(self, players, actual_player):
+      ''' All the heroes down : the boss wins (its picture of victory) '''
+      if self.display_mode == 'modern':
+         self.dungeon_show(players, actual_player)
+         return
+      boss_id = min(len(self.bosses_tues) + 1, self.max_round)
+      self.display.screen.fill((0, 0, 0))
+      self.display.display_background('dungeon/bk_dungeon')
+      boss_scalex = 540 * self.display.res['x'] / 1920
+      boss_scaley = 547 * self.display.res['y'] / 1080
+      boss_x = (self.display.res['x'] - boss_scalex) / 2
+      boss_y = 140 * self.display.res['y'] / 1080
+      self.display.display_image(self.dungeon_file(f'dungeon/boss{boss_id}-6'), boss_x, boss_y, boss_scalex, boss_scaley, True, False, False)
+      self.affichage_players(players, actual_player, self.dungeon_round, self.max_round, True)
+      self.display.update_screen()
+
+   def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+      '''
+      Its own screen (layout_dungeon) : the boss of the stage (hurt as it loses its life), the targets
+      of the volley on it, the bosses of the dungeon, the heroes (their cards, their life, their power)
+      '''
+      lang = self.display.lang
+      self.players_G = players
+      boss_id = self.dungeon_boss_id()
+      pv_max = self.pv_par_etage.get(boss_id, 10)
+      for index, (entry, player) in enumerate(zip(data['players'], players)):
+         key = self.CLASSES.get(player.classe_nom, 'warrior')
+         entry.update({'card': self.dungeon_file(self.dungeon_hero_image(player, index)), 'lives': player.lives, 'max_lives': player.max_lives,
+                       'alive': player.alive, 'class': lang.translate(f'modern-dungeon-{key}'),
+                       'power': lang.translate(f'modern-dungeon-{key}-power'),
+                       'icon': self.dungeon_file(f'dungeon/icon_{player.classe_nom.lower()}'),
+                       'power_on': bool(player.pouvoir_actif_tour) and index == actual_player})
+      current = players[actual_player]
+      targets = list(current.targets) if self.boss_lives > 0 and current.alive and not end_of_game else []
+      display = self.display
+      if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+         data['background'] = self.dungeon_file('dungeon/bk_dungeon')
+      stage = min(len(self.bosses_tues) + 1, self.max_round)
+      data.update({'layout': 'dungeon',
+                   'dungeon': {'boss': self.dungeon_file(self.dungeon_boss_image()), 'boss_lives': max(0, self.boss_lives), 'boss_max': pv_max,
+                               'targets': targets, 'target_image': self.dungeon_file('dungeon/hit_target'),
+                               'stage': lang.translate('modern-dungeon-stage').replace('{n}', str(stage)).replace('{max}', str(self.max_round)),
+                               'bosses': [(self.dungeon_file(f'dungeon/boss{number}'), number in self.bosses_tues, number == boss_id and self.boss_lives > 0)
+                                          for number in range(1, self.max_round + 1)],
+                               'cross': self.dungeon_file('dungeon/cross_mark'),
+                               'bosses_label': lang.translate('modern-dungeon-bosses'),
+                               'lives_label': lang.translate('modern-dungeon-lives'),
+                               'points_label': lang.translate('modern-dungeon-points'),
+                               'targets_label': lang.translate('modern-dungeon-targets'),
+                               'power_label': lang.translate('modern-dungeon-power'),
+                               'ko': lang.translate('modern-dungeon-ko'),
+                               'legend': [('target', lang.translate('modern-dungeon-hit')), ('trap', lang.translate('modern-dungeon-trap')),
+                                          ('bull', lang.translate('modern-dungeon-bull')), ('reward', lang.translate('modern-dungeon-reward'))]}})
