@@ -326,6 +326,39 @@ class GameBoard(cmodern.ModernBoard):
         return column + [(main, (20, top, 1040, height), False),
                          (rest, (20, top + height + 14, 1040, 1900 - top - height - 14), False)]
 
+    # (a place out of the landscape screen, drawn only on a portrait page : the cards of the players)
+    CARDS_AT = (0, 2000)
+
+    def plan_under_cards(self, split, main):
+        '''
+        As plan_under, the players under the board on cards made for the page (cards_grid) instead of
+        their band of the landscape screen stretched in height
+        '''
+        plan = self.plan_under(split, main, main)[:3]
+        top = plan[2][1][1] + plan[2][1][3] + 14
+        height = 1900 - top
+        self.cards_box = (self.CARDS_AT[0], self.CARDS_AT[1], 1040, height)
+        return plan + [(self.cards_box, (20, top, 1040, height), False)]
+
+    def cards_grid(self, gap=16):
+        '''
+        The cards of the players on a portrait page, two by row (one by row when only one), not taller
+        than needed : [(index, entry, box)] ; None on a landscape screen
+        '''
+        box = getattr(self, 'cards_box', None)
+        if not self.in_pieces or box is None:
+            return None
+        players = self.data['players']
+        count = max(1, len(players))
+        columns = 1 if count == 1 else 2
+        rows = -(-count // columns)
+        x, y, w, h = box
+        width = (w - gap * (columns - 1)) / columns
+        height = min(360, (h - gap * (rows - 1)) / rows)
+        y += (h - rows * height - gap * (rows - 1)) / 2
+        return [(index, entry, (x + (index % columns) * (width + gap), y + (index // columns) * (height + gap), width, height))
+                for index, entry in enumerate(players)]
+
     def plan_golf(self):
         return self.plan_column(480)
 
@@ -1748,7 +1781,20 @@ class GameBoard(cmodern.ModernBoard):
     ROBIN_LINE = (15, 15, 18)
 
     def robin_points(self, center, r0, r1, a0, a1):
-        ''' The outline of a piece of ring (radiuses r0 to r1 of the design, angles a0 to a1 in degrees, 0 : up) '''
+        '''
+        The outline of a piece of ring (radiuses r0 to r1 of the design, angles a0 to a1 in degrees, 0 : up),
+        kept for the place and the size of the piece drawn (the boards of the Thief : 75 ms a dart on a Pi 3)
+        '''
+        kept = self.__dict__.setdefault('robin_kept', {})
+        key = (self.ox, self.oy, self.sx, self.sy, center, r0, r1, a0, a1)
+        points = kept.get(key)
+        if points is None:
+            if len(kept) > 3000:
+                kept.clear()
+            points = kept[key] = self.robin_outline(center, r0, r1, a0, a1)
+        return points
+
+    def robin_outline(self, center, r0, r1, a0, a1):
         cx, cy = center
         count = max(2, int(abs(a1 - a0) / 3) + 1)
         angles = [a0 + (a1 - a0) * k / count for k in range(count + 1)]
@@ -2069,6 +2115,7 @@ class GameBoard(cmodern.ModernBoard):
             mask = pygame.mask.from_surface(picture, 160).overlap_mask(mask, (0, 0))
             tint = cmodern.ModernBoard.mix(color, (16, 16, 20), 0.35)
             picture.blit(mask.to_surface(setcolor=tuple(tint[:3]) + (255,), unsetcolor=(0, 0, 0, 0)), (0, 0))
+            picture = cmodern.ModernBoard.fast(picture)
             if len(cache) > 40:
                 cache.clear()
             cache[key] = picture
@@ -2370,10 +2417,34 @@ class GameBoard(cmodern.ModernBoard):
             except (pygame.error, FileNotFoundError, TypeError):
                 return None
             scale = min(width / image.get_width(), height / image.get_height())
-            picture = pygame.transform.smoothscale(image, (max(1, int(image.get_width() * scale)), max(1, int(image.get_height() * scale))))
+            picture = cmodern.ModernBoard.fast(pygame.transform.smoothscale(image, (max(1, int(image.get_width() * scale)), max(1, int(image.get_height() * scale)))))
             if len(cache) > 60:
                 cache.clear()
             cache[key] = picture
+        return picture
+
+    @staticmethod
+    def faded(picture, alpha):
+        ''' A copy of a picture of the game see-through (alpha 0 - 255), whatever its kind (see cmodern.fast) '''
+        picture = picture.copy()
+        if picture.get_flags() & pygame.SRCALPHA:
+            picture.fill((255, 255, 255, alpha), special_flags=pygame.BLEND_RGBA_MULT)
+        else:
+            picture.set_alpha(alpha)
+        return picture
+
+    @staticmethod
+    def darkened(picture, level):
+        ''' A copy of a picture of the game darker (level 0 - 255 : its colours multiplied), whatever its kind '''
+        picture = picture.copy()
+        picture.fill((level, level, level, 255), special_flags=pygame.BLEND_RGBA_MULT)
+        key = picture.get_colorkey()
+        if key is not None:
+            # (the colour not drawn darkened too : the same way, on a pixel)
+            pixel = pygame.Surface((1, 1), 0, picture)
+            pixel.fill(key)
+            pixel.fill((level, level, level, 255), special_flags=pygame.BLEND_RGBA_MULT)
+            picture.set_colorkey(pixel.get_at((0, 0)))
         return picture
 
     def dungeon_put(self, surface, path, rect):
@@ -2529,8 +2600,8 @@ class GameBoard(cmodern.ModernBoard):
 
     def plan_goose(self):
         # (his avatar and his square beside his dice and the special squares, the board under them
-        # at the same scale across and down : the tokens on their squares, the players under it)
-        return self.plan_under(580, (580, 90, 1310, 746), (580, 836, 1310, 234))
+        # at the same scale across and down : the tokens on their squares, the players on their cards)
+        return self.plan_under_cards(580, (580, 90, 1310, 746))
 
     def goose_picture(self, path, width, height):
         return self.dungeon_picture(path, width, height)
@@ -2589,6 +2660,11 @@ class GameBoard(cmodern.ModernBoard):
                 self.disc(surface, (cx, cy), radius + 9, fill=WHITE)
             self.face(surface, entry, (cx, cy), radius)
         # The players : their square, where they wait
+        cards = self.cards_grid()
+        if cards is not None:
+            for index, entry, box in cards:
+                self.goose_card(surface, index, entry, box, index == cur and not end, goose)
+            return
         count = max(1, len(players))
         gap = 16
         width = (1290 - gap * (count - 1)) / count
@@ -2607,6 +2683,34 @@ class GameBoard(cmodern.ModernBoard):
             if index != cur:
                 self.note_spot(entry['name'], 'score', (x + width - 50, y + h - 52))
             self.bar(surface, (x + 16, y + h - 14, width - 32, 8), entry['square'] / 63, zone)
+
+    def player_card(self, surface, entry, box, lit, alive=True):
+        '''
+        The card of a player on a portrait page (cards_grid) : framed in his colour (filled with it
+        for the one who plays), his avatar and his name at the top ; the y under them
+        '''
+        x, y, w, h = box
+        zone = tuple(entry['color'][:3])
+        self.box(surface, box, cmodern.ModernBoard.mix(PANEL, zone, 0.3) if lit else PANEL, zone if alive else DEAD, 7 if lit else 4, 24, 235)
+        radius = min(58, h * 0.17)
+        self.face(surface, entry, (x + 22 + radius, y + 20 + radius), radius)
+        left = x + 44 + 2 * radius
+        self.say(surface, entry['name'], 46, WHITE if alive else GREY, 'lm', (left, y + 20 + radius), maxw=w - (left - x) - 20)
+        return y + 40 + 2 * radius
+
+    def goose_card(self, surface, index, entry, box, lit, goose):
+        ''' A player of the Game of Goose on a portrait page : his square in big, where he waits, his way to 63 '''
+        x, y, w, h = box
+        zone = tuple(entry['color'][:3])
+        under = self.player_card(surface, entry, box, lit)
+        middle = (under + y + h - 30) / 2
+        self.say(surface, goose['square_label'], 34, GREY, 'lm', (x + 24, middle), maxw=w * 0.4)
+        self.say(surface, entry['square'], 120, WHITE, 'rm', (x + w - 26, middle))
+        if not lit:
+            self.note_spot(entry['name'], 'score', (x + w - 70, middle))
+        if entry.get('status'):
+            self.pill(surface, (x + 20, middle + 34, min(w * 0.55, 260), 52), entry['status'], (150, 60, 20), WHITE, 28, radius=14)
+        self.bar(surface, (x + 20, y + h - 26, w - 40, 12), entry['square'] / 63, zone)
 
     # ------------------------------------------------------------------ Hangman
     def plan_hangman(self):
@@ -3214,8 +3318,8 @@ class GameBoard(cmodern.ModernBoard):
 
     def plan_pursuit(self):
         # (his avatar and what he aims beside the rules, the track under them at the same scale across
-        # and down : the karts on their squares, the players under it)
-        return self.plan_under(700, (580, 90, 1310, 746), (580, 836, 1310, 234))
+        # and down : the karts on their squares, the players on their cards)
+        return self.plan_under_cards(700, (580, 90, 1310, 746))
 
     def layout_pursuit(self, surface):
         game = self.data['pursuit']
@@ -3264,6 +3368,20 @@ class GameBoard(cmodern.ModernBoard):
         self.disc(surface, (tx + tw - 70, ty + th - 70), 54, fill=(20, 20, 24), outline=WHITE, width=3)
         self.dungeon_put(surface, game['way'], self.box_rect((tx + tw - 112, ty + th - 104, 84, 68)))
         # The players : their kart, the number they must hit or out, the gap to the one ahead
+        cards = self.cards_grid()
+        if cards is not None:
+            for index, entry, (x, y, w, h) in cards:
+                alive = entry.get('alive')
+                zone = tuple(entry['color'][:3])
+                under = self.player_card(surface, entry, (x, y, w, h), index == cur and not end, alive)
+                room = y + h - 18 - under
+                kart_h = min(room, 150)
+                self.dungeon_put(surface, entry['kart'], self.box_rect((x + 20, under + (room - kart_h) / 2, kart_h * 1.6, kart_h)))
+                if alive:
+                    self.pill(surface, (x + w - 170, under + (room - 110) / 2, 150, 110), entry['target'], zone, BLACK_TEXT if self.dark(zone) else WHITE, 76, radius=20)
+                else:
+                    self.pill(surface, (x + w - 210, under + (room - 70) / 2, 190, 70), game['out_label'], (150, 30, 30), WHITE, 36, radius=16)
+            return
         count = max(1, len(players))
         gap = 14
         width = (1290 - gap * (count - 1)) / count
@@ -3438,8 +3556,7 @@ class GameBoard(cmodern.ModernBoard):
         picture = self.dungeon_picture(icon, rect.width, rect.height)
         if picture is not None:
             if not done:
-                picture = picture.copy()
-                picture.fill((255, 255, 255, 120), special_flags=pygame.BLEND_RGBA_MULT)
+                picture = self.faded(picture, 120)
             surface.blit(picture, picture.get_rect(center=rect.center))
         if done:
             x, y = center[0] + size * 0.32, center[1] + size * 0.32
@@ -3592,15 +3709,30 @@ class GameBoard(cmodern.ModernBoard):
             border = GOLD if index == voleur['victim'] and not end else zone
             self.box(surface, (x, y, tile_w, tile_h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, border,
                      6 if lit or border == GOLD else 3, 18, 230)
-            radius = min(32, tile_h * 0.3)
-            self.face(surface, entry, (x + 12 + radius, y + tile_h / 2), radius)
-            left = x + 24 + 2 * radius
-            size = 30 if columns == 1 else 24
-            self.say(surface, entry['name'], size, WHITE, 'lm', (left, y + tile_h * 0.32), maxw=tile_w - (left - x) - 80)
-            self.say(surface, entry['lit_count'], size - 6, GREY, 'lm', (left, y + tile_h * 0.72), maxw=tile_w - (left - x) - 80)
-            self.say(surface, entry['score'], 48 if columns == 1 else 36, WHITE, 'rm', (x + tile_w - 14, y + tile_h / 2), maxw=90)
+            if columns == 1:
+                radius = min(32, tile_h * 0.3)
+                self.face(surface, entry, (x + 12 + radius, y + tile_h / 2), radius)
+                left = x + 24 + 2 * radius
+                self.say(surface, entry['name'], 30, WHITE, 'lm', (left, y + tile_h * 0.32), maxw=tile_w - (left - x) - 80)
+                self.say(surface, entry['lit_count'], 24, GREY, 'lm', (left, y + tile_h * 0.72), maxw=tile_w - (left - x) - 80)
+                self.say(surface, entry['score'], 48, WHITE, 'rm', (x + tile_w - 14, y + tile_h / 2), maxw=90)
+                spot = (x + tile_w - 50, y + tile_h / 2)
+            else:
+                # (two columns, narrow : the name across the card over his avatar's row, under it the parts
+                # still lit in a gauge with their number, and his points)
+                radius = min(24, tile_h * 0.22)
+                top = y + 8 + radius
+                self.face(surface, entry, (x + 10 + radius, top), radius)
+                left = x + 18 + 2 * radius
+                self.say(surface, entry['name'], 30, WHITE, 'lm', (left, top), maxw=tile_w - (left - x) - 10)
+                low = y + tile_h - 8 - (tile_h - 16 - 2 * radius) / 2
+                lit_count = sum(1 for part in entry['lit'] if not part.endswith('B'))
+                self.say(surface, lit_count, 26, GREY, 'lm', (x + 12, low))
+                self.bar(surface, (x + 52, low - 5, tile_w - 52 - 82, 10), lit_count / 60, zone)
+                self.say(surface, entry['score'], 44, WHITE, 'rm', (x + tile_w - 10, low), maxw=72)
+                spot = (x + tile_w - 40, low)
             if index != cur:
-                self.note_spot(entry['name'], 'score', (x + tile_w - 50, y + tile_h / 2))
+                self.note_spot(entry['name'], 'score', spot)
 
     # ------------------------------------------------------------------ Yahtzydarts
     # The pips of a die (a fraction of its side) for its faces 1 to 6
@@ -3740,8 +3872,7 @@ class GameBoard(cmodern.ModernBoard):
             picture = self.dungeon_picture(balltrap['cartridge'], rect.width, rect.height)
             if picture is not None:
                 if index >= balltrap['shots']:
-                    picture = picture.copy()
-                    picture.fill((255, 255, 255, 60), special_flags=pygame.BLEND_RGBA_MULT)
+                    picture = self.faded(picture, 60)
                 surface.blit(picture, picture.get_rect(center=rect.center))
         self.box(surface, self.BALLTRAP_AIM, PANEL, GOLD, 4, 20, 235)
         self.balltrap_keep('aim', surface, self.BALLTRAP_AIM)
@@ -3776,8 +3907,8 @@ class GameBoard(cmodern.ModernBoard):
             radius = min(34, tile_h * 0.32)
             self.face(surface, entry, (tx + 12 + radius, ty + tile_h / 2), radius)
             left = tx + 24 + 2 * radius
-            self.say(surface, entry['name'], 30 if rows == 1 else 24, WHITE, 'lm', (left, ty + tile_h / 2), maxw=tile_w - (left - tx) - 80)
-            self.say(surface, entry['score'], 48 if rows == 1 else 34, WHITE, 'rm', (tx + tile_w - 14, ty + tile_h / 2), maxw=90)
+            self.say(surface, entry['name'], 30 if rows == 1 else 28, WHITE, 'lm', (left, ty + tile_h / 2), maxw=tile_w - (left - tx) - 80)
+            self.say(surface, entry['score'], 48 if rows == 1 else 40, WHITE, 'rm', (tx + tile_w - 14, ty + tile_h / 2), maxw=90)
             if index != cur:
                 self.note_spot(entry['name'], 'score', (tx + tile_w - 40, ty + tile_h / 2))
 
@@ -3943,8 +4074,7 @@ class GameBoard(cmodern.ModernBoard):
                                                                         surface.get_clip() if self.in_pieces else None)
             if picture is not None:
                 if not entry['alive'] and fighters.get('dim_dead', True):
-                    picture = picture.copy()
-                    picture.fill((110, 110, 110, 255), special_flags=pygame.BLEND_RGBA_MULT)
+                    picture = self.darkened(picture, 110)
                 surface.blit(picture, picture.get_rect(center=card.center))
             band = cy + ch * 0.935
             size = max(22, ch * 0.07)
