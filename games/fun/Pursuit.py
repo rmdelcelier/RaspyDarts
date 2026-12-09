@@ -10,7 +10,9 @@ from include import cgame
 ############
 # Game Variables
 ############
-OPTIONS = {'theme': 'default', 'max_round': 20, 'master': True, 'reverse': True}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'max_round': 20, 'master': True, 'reverse': True}
+# The display : Classique or Moderne (its own screen : layout_pursuit of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # Dictionary of stats and display order (For example : Points Per Darts and avg are displayed in ascending order)
 GAME_RECORDS = {'Segment Per Round': 'ASC', 'Nb turns to win': 'DESC'}
 # How many darts per player and per round ? Yes ! this is a feature :)
@@ -101,9 +103,14 @@ class Game(cgame.Game):
         #  Get the maximum round number
         self.max_round = int(options['max_round'])
         # Mode master : have to finish exactly on the concurrent case
-        self.master = options['master']
+        # (given as a text by the command line : 'True' was not True, the options did nothing)
+        self.master = str(options.get('master', True)) == 'True'
         #set mode reverse when bull hited
-        self.reverse = options['reverse']
+        self.reverse = str(options.get('reverse', True)) == 'True'
+        # Moderne by default (its own screen) ; the display saved by the player is kept
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_own = True
         # For rpi
         self.rpi = rpi
         #current Schema order
@@ -152,13 +159,15 @@ class Game(cgame.Game):
                 step = 5
             else :
                 step = 10
+            karts = self.pursuit_karts(players) if self.display_mode == 'modern' else None
             for i, player in enumerate(players):
                 player.score = value
-                player.color = Colors[i]
-                if player.color == 'orange' :
-                    player.kart = 'w'
-                else :
-                    player.kart = player.color[0]
+                if karts is not None:
+                    # (the display « Moderne » keeps his colour : the kart nearest to it is his)
+                    player.kart = karts[i]
+                else:
+                    player.color = Colors[i]
+                    player.kart = 'w' if player.color == 'orange' else player.color[0]
                 for j in range(0, step):
                     value = self.sequence[self.sequence.index(value) + 1]
 
@@ -195,9 +204,10 @@ class Game(cgame.Game):
             segments = {}
             for player in players :
                 if player.score>0 :
-                    segments[f'S{player.score}'] = str(player.color)
-                    segments[f'D{player.score}'] = str(player.color)
-                    segments[f'T{player.score}'] = str(player.color)
+                    led = self.pursuit_led(player)
+                    segments[f'S{player.score}'] = led
+                    segments[f'D{player.score}'] = led
+                    segments[f'T{player.score}'] = led
                     #segments['T'+str(self.sequence[self.sequence.index(p.score)+1])]=str(p.color)
 
             segmentsAsStr = "|".join("{}#{}".format(*s) for s in segments.items()) #convertion du dict segments en string
@@ -535,6 +545,12 @@ class Game(cgame.Game):
     # Refresh In-game screen
     #
     def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # An error in the display « Moderne » : the game goes on in the classic display
+                self.modern_fallback()
         ClickZones={}
 
         # Clear
@@ -631,3 +647,81 @@ class Game(cgame.Game):
         height = self.display.box_height - self.display.line_height - self.display.top_space - self.display.margin
         # Display LOGO
         self.display.display_image(self.display.file_class.get_full_filename(logoimage, 'images'), pos_x, pos_y, width, height, False, False)
+
+    # ------------------------------------------------------------------ display « Moderne »
+    KARTS = {'b': (40, 80, 190), 'g': (70, 200, 40), 'r': (220, 40, 70), 'w': (230, 210, 40)}
+
+    def pursuit_karts(self, players):
+        ''' The kart of each player : the one whose colour is nearest to his, each kart given once '''
+        def far(color, kart):
+            try:
+                return sum((int(a) - b) ** 2 for a, b in zip(tuple(color)[:3], self.KARTS[kart]))
+            except (TypeError, ValueError):
+                return 0
+        pairs = sorted((far(player.color, kart), index, kart) for index, player in enumerate(players) for kart in self.KARTS)
+        given, used = {}, set()
+        for _, index, kart in pairs:
+            if index not in given and kart not in used:
+                given[index] = kart
+                used.add(kart)
+        return [given.get(index, 'w') for index in range(len(players))]
+
+    def pursuit_led(self, player):
+        ''' His colour on the leds : his colour (the display « Moderne ») or its name '''
+        if self.display_mode == 'modern':
+            try:
+                return '({},{},{})'.format(*[int(c) for c in tuple(player.color)[:3]])
+            except (TypeError, ValueError):
+                pass
+        return str(player.color)
+
+    def pursuit_spot(self, target):
+        ''' Where his kart stands : on the case before the number he must hit, and its way (l, r) '''
+        if self.sequence == ringSequence:
+            segment = ringSequenceCCW[ringSequenceCCW.index(target) + 1]
+        else:
+            segment = ringSequence[ringSequence.index(target) + 1]
+        return positions[segment - 1], self.get_direction(segment)
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_pursuit) : the track and the karts, the number each one must hit ringed
+        in his colour, the one each chases and how far
+        '''
+        lang = self.display.lang
+        image = lambda name: self.display.file_class.get_full_filename(name, 'images')
+        order = self.sequence[:-1]
+        alive = [index for index, player in enumerate(players) if player.score > 0 and not end_of_game]
+        for index, (entry, player) in enumerate(zip(data['players'], players)):
+            on = index in alive
+            entry.update({'alive': on, 'target': player.score if on else None})
+            kart = getattr(player, 'kart', 'w')
+            if on and player.score in order:
+                spot, way = self.pursuit_spot(player.score)
+                entry.update({'spot': spot, 'ring': positions[player.score - 1],
+                              'kart': image(f'pursuit_k{kart}_{way}')})
+            else:
+                entry.update({'spot': None, 'ring': None, 'kart': image(f'pursuit_k{kart}_r')})
+        # (the one he chases : the nearest ahead on the race ; the one behind him : the nearest behind)
+        current = players[actual_player]
+        if actual_player in alive and current.score in order and len(alive) > 1:
+            mine = order.index(current.score)
+            gaps = sorted(((order.index(players[i].score) - mine) % len(order), i) for i in alive if i != actual_player)
+            ahead_gap, ahead = gaps[0]
+            behind_gap, behind = gaps[-1]
+            data['players'][actual_player]['chase'] = [
+                lang.translate('modern-pursuit-chase').replace('{name}', players[ahead].name).replace('{n}', str(ahead_gap)),
+                lang.translate('modern-pursuit-behind').replace('{name}', players[behind].name).replace('{n}', str(len(order) - behind_gap))]
+        display = self.display
+        if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+            data['background'] = image('pursuit_back')
+        legend = [lang.translate('modern-pursuit-move'),
+                  lang.translate('modern-pursuit-catch-master' if self.master else 'modern-pursuit-catch'),
+                  lang.translate('modern-pursuit-last')]
+        if self.reverse:
+            legend.insert(2, lang.translate('modern-pursuit-bull'))
+        data.update({'layout': 'pursuit',
+                     'pursuit': {'track': image('pursuit_back'), 'way': image('pursuit_cw' if self.sequence == ringSequence else 'pursuit_ccw'),
+                                 'aim_label': lang.translate('modern-pursuit-aim'),
+                                 'out_label': lang.translate('modern-pursuit-out'),
+                                 'title': lang.translate('modern-pursuit-title'), 'legend': legend}})
