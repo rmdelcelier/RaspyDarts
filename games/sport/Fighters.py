@@ -15,7 +15,9 @@ from include import ctrophies
 VERSION = '1.00'
 DEBUG = {'debug-extra_info': True} #je le force  à True pour le moment
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'max_round': 20, 'number_of_lives': 15, 'points':False, 'colorised': False}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'max_round': 20, 'number_of_lives': 15, 'points':False, 'colorised': False}
+# The display : Classique or Moderne (its own screen : layout_fighters of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # background image - relative to images folder - Name it like the game itself
 LOGO = 'Fighters.png' # background image
 # Columns headers - Better as a string
@@ -60,10 +62,14 @@ class Game(cgame.Game):
       self.nb_darts = NB_DARTS
       self.nb_players = nb_players
 
-      self.game_is_ok_for_color = options['colorised']
+      # (options given as a text : 'True' / 'False')
+      self.game_is_ok_for_color = str(options.get('colorised', False)) == 'True'
       self.debug_info = False 
       self.options = options
-      self.points = options['points']
+      self.points = str(options.get('points', False)) == 'True'
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
       #  Get the maximum round number
       self.max_round = int(options['max_round'])
       # GameRecords is the dictionnary of stats (see above)
@@ -272,14 +278,14 @@ class Game(cgame.Game):
             blinks = {}
             for player in players:
                 if player.ident == actual_player:
-                    color = 'green'
+                    color = self.fighters_led(player, 'green')
                     segments[f'S{player.targets[0]}'] = str(color)
                     segments[f'D{player.targets[0]}'] = str(color)
                     segments[f'T{player.targets[0]}'] = str(color)
                     segments[f'E{player.targets[0]}'] = str(color)
                 else:
                     for header in player.targets:
-                        color = 'red'
+                        color = self.fighters_led(player, 'red')
                         if segments.get(f'S{header}', None) is not None \
                                 or blinks.get(f'S{header}', None) is not None:
                             blinks[f'S{header}'] = str(color)
@@ -373,7 +379,6 @@ class Game(cgame.Game):
                     else: 
                         players[actual_player].score += multi
                         player.lives -= multi
-                    players[actual_player].score += multi
                     players[actual_player].increment_hits(hit)
                     playerHitted = True
                     self.show_hit = False
@@ -478,6 +483,12 @@ class Game(cgame.Game):
       """
       Refresh In-game screen
       """
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
       if self.debug_info:
           info1 = f"refresh_game_screen : players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnlogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None"
           info2 = f"refresh_game_screen : players, {actual_round: ^12}, {max_round: ^9}, {RemDarts: ^8}, {nb_darts: ^8}, logo, headers, {actual_player: ^13}, {TxtOnlogo: ^15}, {Wait: ^10}, {str(OnScreenButtons): ^20}, {showScores: ^15}, {end_of_game: ^17}, {str(endOfSet): ^13}, {str(Set): ^8}, {str(MaxSet): ^11}"
@@ -607,3 +618,44 @@ class Game(cgame.Game):
            info1 = info
        print(info1)
        print(info2)
+
+   def fighters_led(self, player, classic):
+       ''' The colour of his numbers on the target : his own in the display « Moderne » '''
+       if self.display_mode != 'modern':
+           return classic
+       try:
+           return '({},{},{})'.format(*[int(c) for c in tuple(player.color)[:3]])
+       except (TypeError, ValueError):
+           return classic
+
+   def fighters_level(self, player):
+       ''' The picture of his fighter : 1 (fresh) to 4 (hurt) '''
+       if player.lives > self.lives - (self.lives / 4):
+           return 1
+       return max(1, min(4, int(5 - ((player.lives // (self.lives / 5)) + 1))))
+
+   def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+       '''
+       Its own screen (layout_fighters) : the card of each fighter, his lives, the numbers which hurt him, the care
+       '''
+       lang = self.display.lang
+       image = lambda name: self.display.file_class.get_full_filename(f'fighters/{name}', 'images')
+       for entry, player in zip(data['players'], players):
+           targets = list(player.targets)
+           character = player.character or 'j1'
+           entry.update({'lives': player.lives, 'alive': player.alive,
+                         'targets': targets if player.ident != actual_player else [],
+                         'medic': targets[0] if player.ident == actual_player and targets else None,
+                         'card': image(f'{character}-{self.fighters_level(player)}') or image(f'j1-{self.fighters_level(player)}')})
+       display = self.display
+       if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+           data['background'] = display.file_class.get_full_filename('bg_fighters', 'images')
+       data.update({'layout': 'fighters',
+                    'fighters': {'lives': self.lives,
+                                 'title': lang.translate('modern-fighters-title'),
+                                 'lives_label': lang.translate('modern-fighters-lives'),
+                                 'score_label': lang.translate('modern-fighters-points'),
+                                 'medic_label': lang.translate('modern-fighters-medic'),
+                                 'medic_image': image('fighters_medic'), 'ko_image': image('fighters_ko'),
+                                 'rules': [lang.translate('modern-fighters-rule1'), lang.translate('modern-fighters-rule2'),
+                                           lang.translate('modern-fighters-rule3')]}})
