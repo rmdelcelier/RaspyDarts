@@ -13,7 +13,9 @@ import random
 
 GAME_LOGO = 'Yahtzydarts.png'
 HEADERS = "D1","D2","","","","","CASE" 
-OPTIONS = {'theme': 'default', 'video' : True} 
+OPTIONS = {'display': 'modern', 'theme': 'default', 'video' : True}
+# The display : Classique or Moderne (its own screen : layout_yahtzy of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 NB_DARTS = 9
 GAME_RECORDS = {'Score Per Round': 'DESC', 'Dribbles': 'DESC'}
 VERSION = '1.00'
@@ -51,7 +53,11 @@ class Game(cgame.Game):
         self.headers = HEADERS
         self.nb_darts = NB_DARTS
         self.options = options
-        self.video = options['video']
+        # (an option given as a text : 'True' / 'False')
+        self.video = str(options.get('video', True)) != 'False'
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_own = True
                 
         #  Get the options
         self.max_round = 15 
@@ -900,16 +906,22 @@ class Game(cgame.Game):
             self.display.display_background('bk_yahtzydarts.jpg')
             
             ### choix de la couleur des joueurs 
-            i = 0
-            for p in players:
-                p.color = self.colors[i]
-                i += 1
+            # (the display « Moderne » keeps the colour of each player)
+            if self.display_mode != 'modern':
+                i = 0
+                for p in players:
+                    p.color = self.colors[i]
+                    i += 1
  
         # Set total to 0 beginning of turn    
         if player_launch == 1:
             ### reinitialise le compteur bulls et liste dés
             self.des = ['', '', '', '', '']
             self.nb_bull = 0
+            # (a player who passed his turn without choosing a combination left the game waiting for a choice :
+            # the next one validated a combination with an empty score and the game stopped)
+            self.check = False
+            self.wrong = False
                 
         # You will probably save the turn to be used in case of backup turn (each first launch):
         if player_launch == 1:
@@ -920,9 +932,15 @@ class Game(cgame.Game):
                 players[actual_player].columns[i] = ['', 'txt']
                 i += 1
         
+        led = self.colors[0]
+        if self.display_mode == 'modern':
+            try:
+                led = '({},{},{})'.format(*[int(c) for c in tuple(players[actual_player].color)[:3]])
+            except (TypeError, ValueError):
+                pass
         if not self.check :
             ### leds des chiffres a viser    
-            leds = (f'S{self.target[0]}#{self.colors[0]}|D{self.target[0]}#{self.colors[0]}|T{self.target[0]}#{self.colors[0]}|S{self.target[1]}#{self.colors[0]}|D{self.target[1]}#{self.colors[0]}|T{self.target[1]}#{self.colors[0]}|S{self.target[2]}#{self.colors[0]}|D{self.target[2]}#{self.colors[0]}|T{self.target[2]}#{self.colors[0]}|S{self.target[3]}#{self.colors[0]}|D{self.target[3]}#{self.colors[0]}|T{self.target[3]}#{self.colors[0]}|S{self.target[4]}#{self.colors[0]}|D{self.target[4]}#{self.colors[0]}|T{self.target[4]}#{self.colors[0]}|S{self.target[5]}#{self.colors[0]}|D{self.target[5]}#{self.colors[0]}|T{self.target[5]}#{self.colors[0]}')
+            leds = (f'S{self.target[0]}#{led}|D{self.target[0]}#{led}|T{self.target[0]}#{led}|S{self.target[1]}#{led}|D{self.target[1]}#{led}|T{self.target[1]}#{led}|S{self.target[2]}#{led}|D{self.target[2]}#{led}|T{self.target[2]}#{led}|S{self.target[3]}#{led}|D{self.target[3]}#{led}|T{self.target[3]}#{led}|S{self.target[4]}#{led}|D{self.target[4]}#{led}|T{self.target[4]}#{led}|S{self.target[5]}#{led}|D{self.target[5]}#{led}|T{self.target[5]}#{led}')
             self.rpi.set_target_leds(leds)
             self.rpi.set_target_leds_blink('') 
         
@@ -937,7 +955,7 @@ class Game(cgame.Game):
                     self.leds_blink = self.leds4
             
             ### leds pour choisir ou mettre le score
-            ledss = '|'.join(f'S{number}#{self.colors[0]}|D{number}#{self.colors[0]}|T{number}#{self.colors[0]}' for number in self.leds_blink)  
+            ledss = '|'.join(f'S{number}#{led}|D{number}#{led}|T{number}#{led}' for number in self.leds_blink)  
             self.rpi.set_target_leds('')
             self.rpi.set_target_leds_blink(ledss)      
         
@@ -982,7 +1000,7 @@ class Game(cgame.Game):
                                 player.score = self.score_j4
                                 
                     winner = self.best_score(players)
-                    if winner > 0:
+                    if winner >= 0:
                         self.winner = winner
                         return_code = 3
                     else:
@@ -1103,6 +1121,12 @@ class Game(cgame.Game):
         #return return_code
         
     def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # An error in the display « Moderne » : the game goes on in the classic display
+                self.modern_fallback()
        
         ClickZones={}
         
@@ -1470,5 +1494,79 @@ class Game(cgame.Game):
                 #verifie les combinaisons
                 self.check_combinaison(actual_player)
 
+    COMBINATIONS = ['nb1', 'nb2', 'nb3', 'nb4', 'nb5', 'nb6', 'une_paire', 'deux_paires', 'brelan', 'full', 'carre', 'bull', 'suite',
+                    'yahtzydarts', 'chance']
 
+    def yahtzy_totals(self, index):
+        ''' His sub-total of the top (the 6 numbers), his bonus, his total '''
+        values = []
+        for k in range(15):
+            try:
+                values.append(int(self.score_calcul[index * 15 + k][2]))
+            except (ValueError, TypeError, IndexError):
+                values.append(0)
+        top = sum(values[:6])
+        bonus = self.bonus if self.points_bonus and top >= self.points_bonus else 0
+        return top, bonus, top + bonus + sum(values[6:])
 
+    def yahtzy_die(self, value):
+        ''' A die : (its face 1-6, B for a bull, 0 missed ; the number hit) '''
+        if value == '25':
+            return ('B', 'B')
+        try:
+            number = int(value)
+        except (TypeError, ValueError):
+            return (0, '0')
+        if number in self.target:
+            return (list(self.target).index(number) + 1, number)
+        return (0, '0')
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_yahtzy) : the dice, the numbers to aim at, the score sheet of the players
+        '''
+        lang = self.display.lang
+        count = min(4, len(players))
+        totals = [self.yahtzy_totals(index) for index in range(count)]
+        for index, entry in enumerate(data['players'][:count]):
+            entry['score'] = totals[index][2]
+        choosing = self.check and not end_of_game
+        def cell(index, k):
+            filled = self.score_joueur[index * 15 + k]
+            if str(filled[3]) == 'True':
+                return ('filled', filled[2] if str(filled[2]).strip() else 0)
+            if choosing and index == actual_player:
+                value = self.score_preview[index * 15 + k][2]
+                return ('pick', value if str(value).strip() else 0)
+            return ('free', '')
+        labels = {'une_paire': 'modern-yahtzy-pair', 'deux_paires': 'modern-yahtzy-two-pairs', 'brelan': 'modern-yahtzy-three',
+                  'full': 'modern-yahtzy-full', 'carre': 'modern-yahtzy-four', 'bull': 'modern-yahtzy-bull', 'suite': 'modern-yahtzy-straight',
+                  'yahtzydarts': 'modern-yahtzy-yahtzy', 'chance': 'modern-yahtzy-chance'}
+        rows = []
+        for k, name in enumerate(self.COMBINATIONS):
+            if k < 6:
+                label = lang.translate('modern-yahtzy-number').replace('{n}', str(self.target[k]))
+            else:
+                label = lang.translate(labels[name]).replace('{n}', str({'full': self.points_full, 'yahtzydarts': self.points_yahtzydarts}.get(name, '')))
+            rows.append({'kind': 'box', 'number': k + 1, 'label': label, 'cells': [cell(index, k) for index in range(count)]})
+            if k == 5:
+                rows.append({'kind': 'sum', 'label': lang.translate('modern-yahtzy-top').replace('{n}', str(self.points_bonus)),
+                             'cells': [('sum', totals[index][0]) for index in range(count)]})
+                rows.append({'kind': 'sum', 'label': lang.translate('modern-yahtzy-bonus').replace('{n}', str(self.bonus)),
+                             'cells': [('sum', totals[index][1]) for index in range(count)]})
+        rows.append({'kind': 'total', 'label': lang.translate('modern-yahtzy-total'), 'cells': [('sum', totals[index][2]) for index in range(count)]})
+        # (choosing : the dice of the combination)
+        values = [str(value) for value in self.des_int if value != ''] if choosing and any(value != '' for value in self.des_int) else self.des
+        dice = [self.yahtzy_die(value) for value in values if value != ''] if not end_of_game else []
+        dice.sort(key=lambda die: (die[0] == 0, die[0] == 'B', die[0] if isinstance(die[0], int) else 7))
+        display = self.display
+        # (not the background of the game : its score sheet, drawn here)
+        if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+            data['background'] = None
+        data.update({'layout': 'yahtzy',
+                     'yahtzy': {'target': list(self.target), 'dice': dice, 'choosing': choosing, 'rows': rows,
+                                'phase': lang.translate('modern-yahtzy-choose' if choosing else 'modern-yahtzy-throw').replace('{n}', str(5 - len(dice))),
+                                'total_label': lang.translate('modern-yahtzy-total'),
+                                'aim_label': lang.translate('modern-yahtzy-aim'),
+                                'rule1': lang.translate('modern-yahtzy-rule1'),
+                                'rule2': lang.translate('modern-yahtzy-rule2')}})
