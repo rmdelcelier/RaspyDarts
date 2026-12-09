@@ -9592,3 +9592,579 @@ msgstr "Autodarts"
 
 msgid "wizard-card-autodarts-sub"
 msgstr "Camera's, zonder interfacekaart"
+
+msgid "modern-conquer-title"
+msgstr "{n} verbonden vakken om te winnen"
+
+msgid "modern-conquer-kingdom"
+msgstr "Grootste koninkrijk"
+
+msgid "modern-conquer-cells"
+msgstr "Vakken"
+
+msgid "modern-conquer-free"
+msgstr "Vrij: van jou (dubbel 1 schild, triple 2)"
+
+msgid "modern-conquer-own"
+msgstr "Van jou: +1 schild per punt (hoogstens 3)"
+
+msgid "modern-conquer-enemy"
+msgstr "Tegenstander: -1 schild per punt, zonder genomen"
+
+msgid "modern-conquer-bull"
+msgstr "De bull: 3 vakken in het midden, 9 buren"
+
+msgid "modern-dungeon-dodge"
+msgstr "ONTWEKEN!"
+
+msgid "modern-dungeon-warrior"
+msgstr "Krijger"
+
+msgid "modern-dungeon-warrior-power"
+msgstr "Single en triple op de baas: +1 schade"
+
+msgid "modern-dungeon-mage"
+msgstr "Magiër"
+
+msgid "modern-dungeon-mage-power"
+msgstr "Dubbel of triple: geneest de groep (+1 / +2)"
+
+msgid "modern-dungeon-thief"
+msgstr "Dief"
+
+msgid "modern-dungeon-thief-power"
+msgstr "Ontwijkt 4 van de 10 vallen"
+
+msgid "modern-dungeon-alchemist"
+msgstr "Alchemist"
+
+msgid "modern-dungeon-alchemist-power"
+msgstr "Triple op de baas: +1 schade en +2 punten"
+
+msgid "modern-dungeon-stage"
+msgstr "Verdieping {n} / {max}"
+
+msgid "modern-dungeon-bosses"
+msgstr "De bazen van de kerker"
+
+msgid "modern-dungeon-lives"
+msgstr "LP"
+
+msgid "modern-dungeon-points"
+msgstr "Punten"
+
+msgid "modern-dungeon-targets"
+msgstr "Doelen"
+
+msgid "modern-dungeon-power"
+msgstr "Kracht!"
+
+msgid "modern-dungeon-ko"
+msgstr "K.O."
+
+msgid "modern-dungeon-hit"
+msgstr "Doel van de baas: 1 schade, dubbel 2, triple 3"
+
+msgid "modern-dungeon-trap"
+msgstr "Elders: een val, -1 LP (dubbel 2, triple 3)"
+
+msgid "modern-dungeon-bull"
+msgstr "Bull: +1 LP en 5 punten (dubbel: +2 en 10)"
+
+msgid "modern-dungeon-reward"
+msgstr "Baas verslagen: 50 punten verdeeld naar schade"
+
+msgid "modern-goose-square"
+msgstr "Vak"
+
+msgid "modern-goose-total"
+msgstr "Gaat vooruit"
+
+msgid "modern-goose-title"
+msgstr "De speciale vakken"
+
+msgid "modern-goose-level-1"
+msgstr "De dobbelstenen: 1 tot 6 (single, dubbel of triple)"
+
+msgid "modern-goose-level-2"
+msgstr "De dobbelstenen: single 1 tot 6"
+
+msgid "modern-goose-level-3"
+msgstr "De dobbelstenen: dubbel 1 tot 6"
+
+msgid "modern-goose-level-4"
+msgstr "De dobbelstenen: triple 1 tot 6"
+
+msgid "modern-goose-level-alea"
+msgstr "Het hele bord: de dobbelsteen valt willekeurig"
+
+msgid "modern-goose-goose"
+msgstr "Gans: nog eens even ver"
+
+msgid "modern-goose-bridge"
+msgstr "Brug (6): door naar 12"
+
+msgid "modern-goose-hotel-rule"
+msgstr "Hotel (19): 2 beurten overslaan"
+
+msgid "modern-goose-stuck"
+msgstr "Put (31), gevangenis (52): tot de volgende"
+
+msgid "modern-goose-stuck-turns"
+msgstr "Put (31), gevangenis (52): 2 beurten overslaan"
+
+msgid "modern-goose-maze"
+msgstr "Doolhof (42): terug naar 30"
+
+msgid "modern-goose-death"
+msgstr "Dood (58): terug naar de start"
+
+msgid "modern-goose-end"
+msgstr "Precies 63 om te winnen, anders terug"
+
+msgid "modern-goose-hotel"
+msgstr "Hotel"
+
+msgid "modern-goose-well"
+msgstr "Put"
+
+msgid "modern-goose-prison"
+msgstr "Gevangenis"
+
+msgid "GameofGoose-hotel"
+msgstr "in het hotel nog"
+
+msgid "GameofGoose-hotel2"
+msgstr "beurt(en)"
+
+msgid "GameofGoose-well"
+msgstr "in de put nog"
+
+msgid "GameofGoose-well2"
+msgstr "beurt(en)"
+
+msgid "GameofGoose-prison"
+msgstr "in de gevangenis nog"
+
+msgid "GameofGoose-prison2"
+msgstr "beurt(en)"
+
+msgid "modern-hangman-words"
+msgstr "Gevonden woorden"
+
+msgid "modern-hangman-attempts"
+msgstr "Fouten"
+
+msgid "modern-hangman-title"
+msgstr "Vind het woord voor je hangt"
+
+msgid "modern-hangman-letters"
+msgstr "Elk getal van het bord is een letter"
+
+msgid "modern-hangman-good"
+msgstr "In het woord: hij wordt geschreven, groen"
+
+msgid "modern-hangman-bad"
+msgstr "Anders rood: de gehangene groeit (6: verloren)"
+
+msgid "modern-hangman-reset"
+msgstr "Woord gevonden: de fouten beginnen bij nul"
+
+msgid "modern-hangman-master"
+msgstr "Meestermodus: de fouten blijven van woord tot woord"
+
+msgid "modern-incendie-specialist"
+msgstr "Specialist"
+
+msgid "modern-incendie-specialist-power"
+msgstr "Enorme schade:|elke pijl telt 2 stralen meer"
+
+msgid "modern-incendie-acrobat"
+msgstr "Acrobaat"
+
+msgid "modern-incendie-acrobat-power"
+msgstr "Spetter:|-1 op een naburig vuur"
+
+msgid "modern-incendie-logistician"
+msgstr "Logisticus"
+
+msgid "modern-incendie-logistician-power"
+msgstr "Blust geel en oranje in één keer|triple: -1 op een naburig vuur"
+
+msgid "modern-incendie-firefighter"
+msgstr "Brandweerman"
+
+msgid "modern-incendie-firefighter-power"
+msgstr "Enorm debiet:|een single telt 2 stralen"
+
+msgid "modern-incendie-building"
+msgstr "Gebouw"
+
+msgid "modern-incendie-fires"
+msgstr "Vuren"
+
+msgid "modern-incendie-points"
+msgstr "Punten"
+
+msgid "modern-incendie-power"
+msgstr "Kracht!"
+
+msgid "modern-incendie-legend"
+msgstr "De vuren blussen"
+
+msgid "modern-incendie-yellow"
+msgstr "Geel: 1 straal, 5 ptn"
+
+msgid "modern-incendie-orange"
+msgstr "Oranje: 2 stralen, 15 ptn"
+
+msgid "modern-incendie-red"
+msgstr "Rood: 3 stralen, 25 ptn"
+
+msgid "modern-incendie-out"
+msgstr "Vuur geblust: +5 ptn"
+
+msgid "modern-incendie-miss"
+msgstr "Raam zonder vuur: +1 pt"
+
+msgid "modern-incendie-bull"
+msgstr "Bull: blust het sterkste vuur"
+
+msgid "modern-incendie-dbull"
+msgstr "Dubbele bull: de twee sterkste"
+
+msgid "modern-incendie-grow"
+msgstr "Elke speler: de vuren groeien"
+
+msgid "modern-incendie-won"
+msgstr "Brand onder controle!"
+
+msgid "modern-incendie-lost"
+msgstr "Het gebouw is ingestort"
+
+msgid "modern-morpion-grids"
+msgstr "Gewonnen roosters"
+
+msgid "modern-morpion-aim"
+msgstr "Voor een rij"
+
+msgid "modern-morpion-cells"
+msgstr "{n} vak(ken)"
+
+msgid "modern-morpion-title"
+msgstr "Zet drie vakken in jouw kleur op een rij"
+
+msgid "modern-morpion-take"
+msgstr "Een vrij vak geraakt: het is van jou"
+
+msgid "modern-morpion-silver"
+msgstr "Dubbel: zilveren schild (2 treffers)"
+
+msgid "modern-morpion-gold"
+msgstr "Triple: gouden schild, onneembaar"
+
+msgid "modern-morpion-silver-master"
+msgstr "Triple: zilveren schild (2 treffers)"
+
+msgid "modern-morpion-gold-master"
+msgstr "Dubbel: gouden schild, onneembaar"
+
+msgid "modern-morpion-hit"
+msgstr "Vak van tegenstander geraakt: -1 (vrij bij 0)"
+
+msgid "modern-morpion-bull"
+msgstr "Bull: een willekeurig vrij vak, zilver"
+
+msgid "modern-morpion-dbull"
+msgstr "Dubbele bull: elke tegenstander verliest een vak"
+
+msgid "modern-morpion-v-take"
+msgstr "Raak een nummer 4 keer om het te nemen"
+
+msgid "modern-morpion-v-line"
+msgstr "3 vakken op een rij of tegen elkaar: 1 punt"
+
+msgid "modern-morpion-v-bull"
+msgstr "Bull: -1 treffer voor elke tegenstander"
+
+msgid "modern-morpion-v-dbull"
+msgstr "Dubbele bull: +1 treffer op al je vakken"
+
+msgid "modern-othello-winner"
+msgstr "Overwinning!"
+
+msgid "modern-othello-pieces"
+msgstr "Stenen"
+
+msgid "modern-othello-moves"
+msgstr "{n} vak(ken) om te spelen"
+
+msgid "modern-othello-title"
+msgstr "Draai de stenen van je tegenstander om"
+
+msgid "modern-othello-play"
+msgstr "Raak een nummer van het bord:|je steen komt daar"
+
+msgid "modern-othello-turn"
+msgstr "Ingesloten stenen van de tegenstander|worden omgedraaid"
+
+msgid "modern-othello-full"
+msgstr "Bord vol: de meeste stenen wint"
+
+msgid "modern-othello-block"
+msgstr "Geen zet meer voor je tegenstander:|je wint"
+
+msgid "modern-p4-fours"
+msgstr "Vier op een rij"
+
+msgid "modern-p4-pieces"
+msgstr "Nog {n} schijf/schijven te plaatsen"
+
+msgid "modern-p4-pieces-all"
+msgstr "Eén schijf per pijl"
+
+msgid "modern-p4-title"
+msgstr "Zet vier schijven op een rij"
+
+msgid "modern-p4-play"
+msgstr "Raak het nummer van een kolom:|je schijf valt erin (bull: de middelste)"
+
+msgid "modern-p4-four"
+msgstr "Vier op een rij, kolom of diagonaal:|1 punt, nieuw bord"
+
+msgid "modern-p4-full"
+msgstr "Een volle kolom speelt niet meer"
+
+msgid "modern-p4-new"
+msgstr "De nummers veranderen elke ronde"
+
+msgid "modern-p4-same"
+msgstr "De nummers blijven voor het bord"
+
+msgid "modern-pursuit-aim"
+msgstr "Te raken"
+
+msgid "modern-pursuit-out"
+msgstr "Uit"
+
+msgid "modern-pursuit-chase"
+msgstr "Je jaagt op {name}: {n} vak(ken)"
+
+msgid "modern-pursuit-behind"
+msgstr "{name} volgt je: {n} vak(ken)"
+
+msgid "modern-pursuit-title"
+msgstr "De achtervolging"
+
+msgid "modern-pursuit-move"
+msgstr "Jouw nummer: +1 vak (dubbel 2, triple 3)"
+
+msgid "modern-pursuit-catch"
+msgstr "Haal een tegenstander in: hij is uit"
+
+msgid "modern-pursuit-catch-master"
+msgstr "Land precies op een tegenstander: hij is uit"
+
+msgid "modern-pursuit-bull"
+msgstr "Bull: de race verandert van richting"
+
+msgid "modern-pursuit-last"
+msgstr "De laatste in de race wint"
+
+msgid "modern-risk-points"
+msgstr "Punten"
+
+msgid "modern-risk-title"
+msgstr "Haal de vijandelijke gebieden neer"
+
+msgid "modern-risk-attack"
+msgstr "Vijandelijk gebied: -1 schild|per vermenigvuldiger, evenveel punten"
+
+msgid "modern-risk-fall"
+msgstr "Zonder schild valt het: neutraal"
+
+msgid "modern-risk-own"
+msgstr "Pas op met je eigen gebieden:|ook zij verliezen hun schilden"
+
+msgid "modern-risk-bull"
+msgstr "Bull: +1 schild overal|en één neutraal gebied erbij"
+
+msgid "modern-risk-last"
+msgstr "Wie als laatste een gebied houdt, wint|(anders: de meeste punten)"
+
+msgid "modern-switch-lit"
+msgstr "Aan"
+
+msgid "modern-switch-bulls"
+msgstr "Bull 25 · dubbele bull 50"
+
+msgid "modern-switch-title"
+msgstr "Zet al je schakelaars aan"
+
+msgid "modern-switch-toggle"
+msgstr "Een geraakt nummer gaat aan (+) of uit (-)"
+
+msgid "modern-switch-double"
+msgstr "Dubbel: hij en zijn rechterbuur"
+
+msgid "modern-switch-double-numeric"
+msgstr "Dubbel: hij en het volgende nummer"
+
+msgid "modern-switch-treble"
+msgstr "Triple: hij en beide buren"
+
+msgid "modern-switch-bull"
+msgstr "Bull en dubbele bull in het midden"
+
+msgid "modern-switch-miss"
+msgstr "Gemiste pijl: een schakelaar gaat uit"
+
+msgid "modern-switch-win"
+msgstr "Alle 22 aan: gewonnen (anders punten)"
+
+msgid "modern-tower-home"
+msgstr "Klim met"
+
+msgid "modern-tower-floor"
+msgstr "Verdieping"
+
+msgid "modern-tower-title"
+msgstr "3 opdrachten en verdieping {n} om te winnen"
+
+msgid "modern-tower-flowers"
+msgstr "Bloemen: 2 keer de {n} ({k}/2)"
+
+msgid "modern-tower-dragon"
+msgstr "Draak: de {n}"
+
+msgid "modern-tower-crown"
+msgstr "Diadeem: dubbel of triple op verdieping {n}"
+
+msgid "modern-tower-done"
+msgstr "Opdracht gelukt"
+
+msgid "modern-tower-bulls"
+msgstr "Bull: tegenstanders -1 verdieping · dubbele bull: een opdracht kwijt (anders -2)"
+
+msgid "modern-voleur-title"
+msgstr "Steel de vakken van {name}"
+
+msgid "modern-voleur-points"
+msgstr "Punten"
+
+msgid "modern-voleur-victim"
+msgstr "Bij {name}"
+
+msgid "modern-voleur-stolen"
+msgstr "Deze beurt gestolen: {n}"
+
+msgid "modern-voleur-lit"
+msgstr "Je vakken die nog branden: {n} / 60"
+
+msgid "modern-voleur-count"
+msgstr "{n} vakken aan"
+
+msgid "modern-voleur-own"
+msgstr "Brandend vak: levert zijn punten op"
+
+msgid "modern-voleur-off"
+msgstr "Gedoofd vak (gestolen): 0 punten"
+
+msgid "modern-voleur-steal"
+msgstr "Elk geraakt vak gaat uit bij {name}"
+
+msgid "modern-voleur-bull"
+msgstr "De bull telt altijd: {n} en 50"
+
+msgid "modern-yahtzy-number"
+msgstr "De {n}'en"
+
+msgid "modern-yahtzy-pair"
+msgstr "Eén paar"
+
+msgid "modern-yahtzy-two-pairs"
+msgstr "Twee paren"
+
+msgid "modern-yahtzy-three"
+msgstr "Three of a kind"
+
+msgid "modern-yahtzy-full"
+msgstr "Full house ({n})"
+
+msgid "modern-yahtzy-four"
+msgstr "Four of a kind"
+
+msgid "modern-yahtzy-bull"
+msgstr "Bull"
+
+msgid "modern-yahtzy-straight"
+msgstr "Straat (30 · 40 · 50)"
+
+msgid "modern-yahtzy-yahtzy"
+msgstr "Yahtzydarts ({n})"
+
+msgid "modern-yahtzy-chance"
+msgstr "Kans"
+
+msgid "modern-yahtzy-top"
+msgstr "Subtotaal (bonus vanaf {n})"
+
+msgid "modern-yahtzy-bonus"
+msgstr "Bonus (+{n})"
+
+msgid "modern-yahtzy-total"
+msgstr "Totaal"
+
+msgid "modern-yahtzy-throw"
+msgstr "Gooi je dobbelstenen: nog {n}"
+
+msgid "modern-yahtzy-choose"
+msgstr "Kies je vak: raak zijn nummer"
+
+msgid "modern-yahtzy-aim"
+msgstr "Mik op deze nummers"
+
+msgid "modern-yahtzy-rule1"
+msgstr "Enkel: 1 steen · dubbel: 2 · triple: 3"
+
+msgid "modern-yahtzy-rule2"
+msgstr "Ander nummer: een 0-steen · de bull: een B-steen"
+
+msgid "modern-balltrap-aim"
+msgstr "Mik"
+
+msgid "modern-balltrap-points"
+msgstr "Punten"
+
+msgid "modern-balltrap-title"
+msgstr "Schiet de eend als hij langs vliegt"
+
+msgid "modern-balltrap-rule1"
+msgstr "Eend geraakt: +2, dan de bull (+2 / +3)"
+
+msgid "modern-balltrap-rule2"
+msgstr "Rondes 3, 6, 9 en 12: twee eenden"
+
+msgid "modern-balltrap-rule3"
+msgstr "Eerste twee gemist: volgende speler"
+
+msgid "modern-fighters-title"
+msgstr "Wie als laatste staat, wint"
+
+msgid "modern-fighters-lives"
+msgstr "Levens"
+
+msgid "modern-fighters-points"
+msgstr "Punten"
+
+msgid "modern-fighters-medic"
+msgstr "Om te genezen"
+
+msgid "modern-fighters-rule1"
+msgstr "Nummers van een tegenstander: hij verliest levens"
+
+msgid "modern-fighters-rule2"
+msgstr "De bull: alle tegenstanders verliezen"
+
+msgid "modern-fighters-rule3"
+msgstr "Een knock-out: +5 punten"

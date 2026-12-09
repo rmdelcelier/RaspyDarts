@@ -287,6 +287,45 @@ class GameBoard(cmodern.ModernBoard):
                 ((40, split, 520, last - split), (550, top, 505, low), True),
                 ((RX - 10, 90, 1920 - RX - 20, 980), (20, top + band + 20, 1040, 1920 - top - band - 40), False)]
 
+    def plan_beside(self, split, main, sides, width=780):
+        '''
+        The column of the player who plays cut in two at the top ; under it a drawing at the same scale
+        across and down (main : round or square, a piece of the rest of the screen was stretched in
+        height) and beside it pieces one under the other (sides : (where in the landscape design, kept
+        at the same scale too)), the others sharing the height left
+        '''
+        column = self.plan_column(split)[:2]
+        top = column[0][1][1] + max(column[0][1][3], column[1][1][3]) + 20
+        room = 1900 - top
+        height = width * main[3] / main[2]
+        if height > room:
+            width, height = room * main[2] / main[3], room
+        plan = column + [(main, (15, top + (room - height) / 2, width, height), False)]
+        x = 15 + width + 15
+        w = 1065 - x
+        gap = 14
+        fixed = sum(w * source[3] / source[2] for source, same in sides if same)
+        free = max(1, sum(1 for _, same in sides if not same))
+        rest = (room - fixed - gap * (len(sides) - 1)) / free
+        y = top
+        for source, same in sides:
+            h = w * source[3] / source[2] if same else rest
+            plan.append((source, (x, y, w, h), False))
+            y += h + gap
+        return plan
+
+    def plan_under(self, split, main, rest):
+        '''
+        The column of the player who plays cut in two at the top ; under it a picture across the page at
+        the same scale across and down (main : a board, its tokens placed on it), the rest of the
+        screen under it
+        '''
+        column = self.plan_column(split)[:2]
+        top = column[0][1][1] + max(column[0][1][3], column[1][1][3]) + 20
+        height = 1040 * main[3] / main[2]
+        return column + [(main, (20, top, 1040, height), False),
+                         (rest, (20, top + height + 14, 1040, 1900 - top - height - 14), False)]
+
     def plan_golf(self):
         return self.plan_column(480)
 
@@ -2090,6 +2129,1874 @@ class GameBoard(cmodern.ModernBoard):
             if index != cur:
                 self.note_spot(entry['name'], 'score', (x + width / 2, 960))
             self.bar(surface, (x + 24, 1000, width - 48, 22), entry['score'] / max(1, lives), zone)
+
+    # ------------------------------------------------------------------ Conquer
+    # The map of the territories (the paving of the game : 20 hexagons around the block of the bull)
+    CONQUER_R = 92
+    CONQUER_CENTER = (1068, 654)
+
+    def plan_conquer(self, split=585):
+        # (the column of the player cut in two at the top, the map at the same scale in width and
+        # height beside the players)
+        return self.plan_beside(split, (590, 110, 960, 940), [((1570, 100, 320, 960), False)])
+
+    def conquer_centers(self):
+        ''' The centres of the 21 territories (design), in the order of the grid of the game (the bull last) '''
+        cx, cy = self.CONQUER_CENTER
+        dx, dy = self.CONQUER_R * math.sqrt(3), self.CONQUER_R * 1.5
+        rows = [(-3, [0]), (-2, [-1.5, -0.5, 0.5, 1.5]), (-1, [-2, -1, 1, 2]), (0, [-2.5, -1.5, 1.5, 2.5]),
+                (1, [-2, -1, 0, 1, 2]), (2, [-0.5, 0.5])]
+        centers = [(cx + column * dx, cy + row * dy) for row, columns in rows for column in columns]
+        return centers + [(cx, cy)]
+
+    def conquer_bull(self, center):
+        ''' The block of the bull : the centres of its three hexagons, the centre of its text '''
+        r = self.CONQUER_R
+        h, v = r * math.sqrt(3), r * 1.5
+        cx, cy = center
+        top = cy - v * 0.33
+        return [(cx, top - v * 0.65), (cx - h / 2, top + v / 3), (cx + h / 2, top + v / 3)], (cx, top + v * 0.1)
+
+    def hexagon(self, center, radius):
+        ''' The corners of a hexagon (its point at the top), in pixels '''
+        return [self.point(center[0] + radius * math.cos(math.radians(60 * k - 30)), center[1] + radius * math.sin(math.radians(60 * k - 30)))
+                for k in range(6)]
+
+    def conquer_shields(self, surface, center, count):
+        ''' The shields of a territory (its strength) : small diamonds side by side '''
+        size, step = 22, 34
+        left = center[0] - ((count - 1) * step) / 2
+        for k in range(count):
+            x, y = left + k * step, center[1]
+            points = [(x, y - size / 2), (x + size / 2, y), (x, y + size / 2), (x - size / 2, y)]
+            pygame.draw.polygon(surface, (242, 244, 248), [self.point(*point) for point in points])
+            pygame.draw.polygon(surface, (190, 196, 206), [self.point(*point) for point in points[1:] + [(x, y)]])
+            pygame.draw.polygon(surface, (10, 10, 12), [self.point(*point) for point in points], max(1, self.size(2)))
+
+    def conquer_cell(self, surface, index, cell, color, reach=None):
+        '''
+        A territory : a hexagon in relief in the colour of its owner (grey : nobody), its number, its
+        shields ; reach : the colour of the player who can take it (its edge)
+        '''
+        r = self.CONQUER_R
+        center = self.conquer_centers()[index]
+        dark = cmodern.ModernBoard.mix(color, (0, 0, 0), 0.35)
+        light = cmodern.ModernBoard.mix(color, (255, 255, 255), 0.3)
+        if index == 20:
+            # (the bull : three hexagons in one block, no line between them)
+            parts, middle = self.conquer_bull(center)
+            for part in parts:
+                pygame.draw.polygon(surface, (0, 0, 0), self.hexagon((part[0] + 4, part[1] + 6), r))
+            for part in parts:
+                pygame.draw.polygon(surface, dark, self.hexagon(part, r))
+            inner = [self.hexagon(part, r * 0.94) for part in parts]
+            for corners in inner:
+                pygame.draw.polygon(surface, color, corners)
+            # (the sides they share filled : one block)
+            top, left, right = inner
+            for seam in ([top[2], top[3], left[5], left[0]], [top[1], top[2], right[4], right[5]],
+                         [left[0], left[1], right[3], right[4]], [top[2], left[0], right[4]]):
+                pygame.draw.polygon(surface, color, seam)
+            top = inner[0]
+            pygame.draw.lines(surface, light, False, [top[3], top[4], top[5]], max(2, self.size(4)))
+            if reach is not None:
+                self.conquer_reach(surface, index, reach)
+            ink = BLACK_TEXT if self.dark(color) else WHITE
+            self.say(surface, 'B', 64, ink, 'mm', (middle[0], middle[1] - 22))
+            self.conquer_shields(surface, (middle[0], middle[1] + 36), cell['strength'])
+            return
+        pygame.draw.polygon(surface, (0, 0, 0), self.hexagon((center[0] + 4, center[1] + 6), r))
+        outer = self.hexagon(center, r)
+        pygame.draw.polygon(surface, dark, outer)
+        inner = self.hexagon(center, r * 0.85)
+        for k in range(6):
+            # (the bevel : light at the top, shadow at the bottom)
+            facet = [outer[k], outer[(k + 1) % 6], inner[(k + 1) % 6], inner[k]]
+            pygame.draw.polygon(surface, light if k in (2, 3, 4, 5) else dark, facet)
+        pygame.draw.polygon(surface, color, self.hexagon((center[0] - 1.5, center[1] - 1.5), r * 0.85))
+        pygame.draw.polygon(surface, (10, 10, 12), outer, max(2, self.size(3)))
+        if reach is not None:
+            self.conquer_reach(surface, index, reach)
+        ink = BLACK_TEXT if self.dark(color) else WHITE
+        self.say(surface, cell['segment'], 62, ink, 'mm', (center[0], center[1] - (16 if cell['strength'] else 0)))
+        self.conquer_shields(surface, (center[0], center[1] + 40), cell['strength'])
+
+    CONQUER_FREE = (112, 112, 122)
+
+    def conquer_reach(self, surface, index, color):
+        ''' The edge of a territory the player who plays can take (in his colour, a white line inside) '''
+        r = self.CONQUER_R
+        center = self.conquer_centers()[index]
+        if index == 20:
+            # (the block of the bull : the sides of its hexagons which are not shared)
+            parts = self.conquer_bull(center)[0]
+            for inset, ink, width in ((4, color, 8), (11, WHITE, 2)):
+                for part, sides in zip(parts, ((3, 4, 5, 0), (1, 2, 3, 4), (5, 0, 1, 2))):
+                    corners = self.hexagon(part, r - inset)
+                    for k in sides:
+                        pygame.draw.line(surface, ink, corners[k], corners[(k + 1) % 6], max(1, self.size(width)))
+            return
+        pygame.draw.polygon(surface, color, self.hexagon(center, r - 4), max(3, self.size(8)))
+        pygame.draw.polygon(surface, WHITE, self.hexagon(center, r - 11), max(1, self.size(2)))
+
+    def conquer_icon(self, surface, center, size, color):
+        ''' A small hexagon (the legend) '''
+        pygame.draw.polygon(surface, cmodern.ModernBoard.mix(color, (0, 0, 0), 0.35), self.hexagon(center, size))
+        pygame.draw.polygon(surface, color, self.hexagon(center, size * 0.8))
+
+    def layout_conquer(self, surface):
+        conquer = self.data['conquer']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        goal = conquer['goal']
+        current = players[cur]
+        colors = {index: tuple(entry['color'][:3]) for index, entry in enumerate(players)}
+        # The one who plays : his biggest kingdom, his darts, the rules
+        color = self.left_panel(surface, radius=90, top=100)
+        self.say(surface, conquer['kingdom_label'], 32, GREY, 'mm', (300, 435), maxw=460)
+        self.say(surface, f"{min(current['kingdom'], goal)} / {goal}", 96, WHITE, 'mm', (300, 510), maxw=440)
+        self.note_spot(current['name'], 'score', (300, 510))
+        self.darts_row(surface, 70, 600, current.get('darts'), color, w=140, h=86)
+        self.box(surface, (70, 720, 460, 320), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, 738, GOLD)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else conquer['title'], 32, GOLD, 'lm', (124, 760), maxw=390)
+        if not end:
+            enemy = next((colors[index] for index in colors if index != cur), RED)
+            for index, (icon, text) in enumerate(conquer['legend']):
+                y = 822 + index * 60
+                if icon == 'bull':
+                    self.disc(surface, (106, y), 15, fill=GOLD)
+                else:
+                    self.conquer_icon(surface, (106, y), 19, {'free': self.CONQUER_FREE, 'own': color}.get(icon, enemy))
+                self.say(surface, text, 26, WHITE, 'lm', (136, y), maxw=384)
+        # The map : the territories in the colour of their owner, those he can take edged in his colour
+        reach = set(conquer['reach'])
+        cells = {}
+        centers = self.conquer_centers()
+        for index in [20] + list(range(20)):
+            cell = conquer['cells'][index]
+            fill = colors.get(cell['owner'], self.CONQUER_FREE)
+            self.conquer_cell(surface, index, cell, fill)
+            # (blinking when hit ; a portrait screen cut in pieces : those of the piece where they are seen)
+            if not self.in_pieces or surface.get_clip().collidepoint(self.point(*centers[index])):
+                cells[index] = cell
+        for index in reach:
+            # (over all the territories : their edge is not covered by their neighbours)
+            self.conquer_reach(surface, index, color)
+        if cells or not self.in_pieces:
+            self.conquer_cells = cells
+            self.conquer_scale = (self.ox, self.oy, self.sx, self.sy, self.s)
+        # The players : their territories, their biggest kingdom
+        count = max(1, len(players))
+        x, w = 1570, 320
+        tile_h = min(230, (940 - 14 * (count - 1)) / count)
+        top = 110 + (940 - (tile_h * count + 14 * (count - 1))) / 2
+        for index, entry in enumerate(players):
+            y = top + index * (tile_h + 14)
+            zone = colors[index]
+            lit = index == cur and not end
+            self.box(surface, (x, y, w, tile_h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, zone, 6 if lit else 3, 20, 230)
+            radius = min(40, tile_h * 0.2)
+            self.face(surface, entry, (x + 18 + radius, y + 22 + radius), radius)
+            left = x + 34 + 2 * radius
+            self.say(surface, entry['name'], 32, WHITE, 'lm', (left, y + 22 + radius), maxw=w - (left - x) - 14)
+            row = y + tile_h - 46
+            self.conquer_icon(surface, (x + 36, row), 18, zone)
+            self.say(surface, entry['cells'], 40, WHITE, 'lm', (x + 64, row))
+            self.say(surface, f"{min(entry['kingdom'], goal)} / {goal}", 52, WHITE, 'rm', (x + w - 20, row - 4))
+            if index != cur:
+                self.note_spot(entry['name'], 'score', (x + w - 60, row))
+            self.bar(surface, (x + 20, y + tile_h - 18, w - 40, 10), entry['kingdom'] / max(1, goal), zone)
+
+    def conquer_flash(self, index, color, cell=None):
+        '''
+        A territory drawn again in color (None : as it is on the screen), cell : what it is now (its
+        shields) ; its rectangle, None : not drawn
+        '''
+        cells = getattr(self, 'conquer_cells', {})
+        if index not in cells:
+            return None
+        kept = (self.ox, self.oy, self.sx, self.sy, self.s)
+        self.ox, self.oy, self.sx, self.sy, self.s = self.conquer_scale
+        try:
+            center = self.conquer_centers()[index]
+            r = self.CONQUER_R
+            parts = self.conquer_bull(center)[0] if index == 20 else [center]
+            points = [corner for part in parts for corner in self.hexagon(part, r + 10)]
+            xs, ys = [p[0] for p in points], [p[1] for p in points]
+            rect = pygame.Rect(min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1)
+            if color is None:
+                self.screen.blit(self.base, rect, rect)
+            else:
+                self.screen.blit(self.base, rect, rect)
+                clip = self.screen.get_clip()
+                self.screen.set_clip(rect)
+                try:
+                    self.conquer_cell(self.screen, index, cell or cells[index], color, WHITE)
+                finally:
+                    self.screen.set_clip(clip)
+        finally:
+            self.ox, self.oy, self.sx, self.sy, self.s = kept
+        return rect
+
+    # ------------------------------------------------------------------ Dungeon
+    def dungeon_tiles(self, count):
+        ''' The tiles of the heroes, side by side under the boss (one or two : wide) '''
+        count = max(1, count)
+        gap = 20
+        width = min(910, (1840 - gap * (count - 1)) / count)
+        left = 40 + (1840 - (width * count + gap * (count - 1))) / 2
+        return [(left + index * (width + gap), 620, width, 440) for index in range(count)]
+
+    def plan_dungeon(self):
+        # (the player who plays beside the boss, the bosses of the dungeon, the heroes two by two)
+        tiles = self.dungeon_tiles(len(self.data['players']))
+        rows = [(((40, 100, 520, 500), (580, 100, 760, 500)), 1, False), ((1360, 100, 520, 500), 0.8, False)]
+        for index in range(0, len(tiles), 2):
+            rows.append((tuple(tiles[index:index + 2]), 1.14, False))
+        return self.stack(rows, gap=16)
+
+    def dungeon_picture(self, path, width, height):
+        ''' A picture of the game (the boss, a hero) in width x height pixels, its proportions kept ; None : not found '''
+        if not path:
+            return None
+        cache = self.__dict__.setdefault('dungeon_cache', {})
+        key = (path, int(width), int(height))
+        picture = cache.get(key)
+        if picture is None:
+            try:
+                image = pygame.image.load(path).convert_alpha()
+            except (pygame.error, FileNotFoundError, TypeError):
+                return None
+            scale = min(width / image.get_width(), height / image.get_height())
+            picture = pygame.transform.smoothscale(image, (max(1, int(image.get_width() * scale)), max(1, int(image.get_height() * scale))))
+            if len(cache) > 60:
+                cache.clear()
+            cache[key] = picture
+        return picture
+
+    def dungeon_put(self, surface, path, rect):
+        ''' A picture centred in rect (pixels) '''
+        picture = self.dungeon_picture(path, rect.width, rect.height)
+        if picture is not None:
+            surface.blit(picture, picture.get_rect(center=rect.center))
+
+    def layout_dungeon(self, surface):
+        dungeon = self.data['dungeon']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        clip = surface.get_clip() if self.in_pieces else None
+        seen = lambda rect: clip is None or clip.colliderect(rect)
+        spots = {'heroes': {}}
+        # The one who plays : his class, his power, his darts, the targets of his volley
+        color = self.left_panel(surface, radius=60, top=100, height=500)
+        self.say(surface, current['class'], 38, GOLD, 'mm', (300, 355), maxw=460)
+        self.say(surface, current['power'], 26, WHITE, 'mm', (300, 395), maxw=470)
+        self.darts_row(surface, 70, 425, current.get('darts'), color, w=140, h=80)
+        if dungeon['targets']:
+            self.say(surface, dungeon['targets_label'], 26, GREY, 'lm', (70, 548))
+            for index, number in enumerate(dungeon['targets']):
+                self.pill(surface, (200 + index * 66, 523, 58, 50), number, (150, 20, 20), WHITE, 30, radius=12)
+        # The boss : hurt as it loses its life, the targets on it, its life
+        self.box(surface, (580, 100, 760, 500), PANEL, (150, 20, 20), 4, 24, 200)
+        self.pill(surface, (600, 116, 250, 50), dungeon['stage'], (150, 20, 20), WHITE, 30, radius=14)
+        room = self.box_rect((650, 130, 620, 410))
+        picture = self.dungeon_picture(dungeon['boss'], room.width, room.height)
+        if picture is not None:
+            place = picture.get_rect(midbottom=room.midbottom)
+            surface.blit(picture, place)
+            if seen(place):
+                spots['boss'] = place
+            if dungeon['targets']:
+                # (the targets around its head, as the classic display : its picture is 540 wide there)
+                k = place.width / self.s / 540
+                bx, by = self.design_x(place.centerx), (place.y - self.oy) / self.sy + place.height / self.sy / 3
+                count = len(dungeon['targets'])
+                offsets = {3: [(-260, -70), (0, -170), (260, -70)], 4: [(-280, -60), (-125, -165), (125, -165), (280, -60)],
+                           5: [(-280, -50), (-180, -130), (0, -180), (180, -130), (280, -50)]}.get(count)
+                if offsets is None:
+                    offsets = [((index - (count - 1) / 2) * 105, -100) for index in range(count)]
+                size = 90 * k
+                for number, (dx, dy) in zip(dungeon['targets'], offsets):
+                    tx, ty = bx + dx * k, max(150 + size / 2, by + dy * k)
+                    self.dungeon_put(surface, dungeon['target_image'], self.box_rect((tx - size / 2, ty - size / 2, size, size)))
+                    self.say(surface, number, size * 0.5, WHITE, 'mm', (tx, ty))
+        ratio = dungeon['boss_lives'] / max(1, dungeon['boss_max'])
+        self.bar(surface, (610, 552, 700, 30), ratio, (200, 30, 30))
+        self.say(surface, f"{dungeon['boss_lives']} / {dungeon['boss_max']}", 26, WHITE, 'mm', (960, 567))
+        # The bosses of the dungeon : beaten crossed out, the one fought framed ; the rules
+        self.box(surface, (1360, 100, 520, 500), PANEL, GREY, 3, 24, 215)
+        self.say(surface, dungeon['bosses_label'], 32, GOLD, 'mm', (1620, 132), maxw=480)
+        bosses = dungeon['bosses']
+        size, gap = 100, 14
+        for index, (path, beaten, fought) in enumerate(bosses):
+            row, column = (0, index) if index < 4 else (1, index - 4)
+            per_row = min(4, len(bosses)) if row == 0 else len(bosses) - 4
+            x = 1620 - (per_row * size + (per_row - 1) * gap) / 2 + column * (size + gap)
+            y = 160 + row * (size + gap)
+            self.box(surface, (x, y, size, size), (20, 20, 24), GOLD if fought else (70, 70, 80), 5 if fought else 2, 14, 230)
+            self.dungeon_put(surface, path, self.box_rect((x + 6, y + 6, size - 12, size - 12)))
+            if beaten:
+                self.dungeon_put(surface, dungeon['cross'], self.box_rect((x + 8, y + 8, size - 16, size - 16)))
+        if not end:
+            for index, (icon, text) in enumerate(dungeon['legend']):
+                y = 412 + index * 48
+                if icon == 'target':
+                    self.disc(surface, (1392, y), 14, fill=(200, 30, 30))
+                elif icon == 'trap':
+                    pygame.draw.polygon(surface, (230, 120, 20), [self.point(1392, y - 15), self.point(1378, y + 12), self.point(1406, y + 12)])
+                elif icon == 'bull':
+                    self.disc(surface, (1392, y), 14, fill=(40, 190, 70))
+                else:
+                    self.bingo_star(surface, 1392, y, 16, GOLD)
+                self.say(surface, text, 24, WHITE, 'lm', (1416, y), maxw=450)
+        # The heroes : their card (hurt, down, winning), their life, their points ; the one who plays lit
+        for index, (entry, tile) in enumerate(zip(players, self.dungeon_tiles(len(players)))):
+            x, y, w, h = tile
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            edge = GOLD if entry.get('power_on') else zone
+            self.box(surface, tile, cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, edge, 6 if lit else 3, 22, 225)
+            card = self.box_rect((x + 14, y + 14, 230, h - 28))
+            picture = self.dungeon_picture(entry['card'], card.width, card.height)
+            if picture is not None:
+                place = picture.get_rect(center=card.center)
+                surface.blit(picture, place)
+                if seen(place):
+                    spots['heroes'][index] = place
+            left = x + 262
+            room = w - 262 - 16
+            self.face(surface, entry, (left + 26, y + 46), 26)
+            self.say(surface, entry['name'], 34, WHITE, 'lm', (left + 62, y + 46), maxw=room - 62)
+            self.say(surface, entry['class'], 28, GOLD, 'lm', (left, y + 100), maxw=room)
+            # (his power in two lines : when, then what it does)
+            when, _, what = entry['power'].partition(' : ')
+            lines = [when + ' :', what] if what else [when]
+            for row, text in enumerate(lines):
+                self.say(surface, text, 24, GREY, 'lm', (left, y + 134 + row * 28), maxw=room)
+            if entry.get('power_on'):
+                self.pill(surface, (left, y + 184, min(room, 170), 36), dungeon['power_label'], GOLD, BLACK_TEXT, 22, radius=12)
+            low = entry['lives'] <= 5
+            self.say(surface, dungeon['lives_label'], 26, GREY, 'lm', (left, y + 232))
+            if entry['alive']:
+                self.say(surface, f"{entry['lives']} / {entry['max_lives']}", 52, RED if low else WHITE, 'rm', (x + w - 18, y + 232), maxw=room - 60)
+            else:
+                self.pill(surface, (x + w - 18 - 120, y + 210, 120, 46), dungeon['ko'], RED, WHITE, 30, radius=12)
+            self.bar(surface, (left, y + 270, room, 22), entry['lives'] / max(1, entry['max_lives']), RED if low else (40, 190, 70))
+            self.say(surface, dungeon['points_label'], 26, GREY, 'lm', (left, y + 350))
+            self.say(surface, entry['score'], 60, WHITE, 'rm', (x + w - 18, y + 350))
+            self.note_spot(entry['name'], 'score', (x + w - 60, y + 350))
+        if spots.get('boss') or spots['heroes'] or not self.in_pieces:
+            kept = getattr(self, 'dungeon_spots', None) if self.in_pieces else None
+            if kept is not None and kept.get('draw') == id(self.data):
+                kept['heroes'].update(spots['heroes'])
+                kept.setdefault('boss', spots.get('boss'))
+                if spots.get('boss'):
+                    kept['boss'] = spots['boss']
+            else:
+                spots['draw'] = id(self.data)
+                self.dungeon_spots = spots
+
+    def dungeon_frame(self, boss, heroes, text=None):
+        ''' A picture of an animation : the boss, heroes ({index: picture}) in their frames, a text over the boss ; the rectangles drawn '''
+        spots = getattr(self, 'dungeon_spots', None) or {}
+        rects = []
+        place = spots.get('boss')
+        if place is not None and (boss or text):
+            area = place.inflate(self.size(40), self.size(20))
+            self.screen.blit(self.base, area, area)
+            if boss:
+                self.dungeon_put(self.screen, boss, place)
+            else:
+                self.screen.blit(self.base, place, place)
+            if text:
+                self.text(self.screen, text, 90, (0, 255, 255), center=place.center)
+            rects.append(area)
+        for index, path in heroes.items():
+            card = spots.get('heroes', {}).get(index)
+            if card is None:
+                continue
+            self.screen.blit(self.base, card, card)
+            self.dungeon_put(self.screen, path, card)
+            rects.append(card)
+        return rects
+
+    # ------------------------------------------------------------------ Game of Goose
+    GOOSE_BOARD = (590, 100, 1290, 726)
+
+    def plan_goose(self):
+        # (his avatar and his square beside his dice and the special squares, the board under them
+        # at the same scale across and down : the tokens on their squares, the players under it)
+        return self.plan_under(580, (580, 90, 1310, 746), (580, 836, 1310, 234))
+
+    def goose_picture(self, path, width, height):
+        return self.dungeon_picture(path, width, height)
+
+    def layout_goose(self, surface):
+        goose = self.data['goose']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        # The one who plays : his square, his dice, what to aim at, the special squares
+        color = self.left_panel(surface, radius=80, top=100)
+        self.say(surface, goose['square_label'], 32, GREY, 'mm', (300, 415), maxw=460)
+        self.say(surface, current['square'], 100, WHITE, 'mm', (300, 485))
+        self.note_spot(current['name'], 'score', (300, 485))
+        for index, path in enumerate(goose['dice']):
+            box = self.box_rect((140 + index * 180, 595, 140, 140))
+            picture = self.goose_picture(path, box.width, box.height)
+            if picture is not None:
+                surface.blit(picture, picture.get_rect(center=box.center))
+        if goose['total'] is not None:
+            self.say(surface, f"{goose['total_label']} : {goose['total']}", 32, GOLD, 'mm', (300, 755))
+        else:
+            self.say(surface, goose['level'], 26, WHITE, 'mm', (300, 755), maxw=460)
+        self.box(surface, (70, 780, 460, 260), PANEL, GOLD, 4, 20, 235)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else goose['title'], 28, GOLD, 'mm', (300, 806), maxw=420)
+        if not end:
+            for index, (_, text) in enumerate(goose['legend']):
+                self.say(surface, text, 23, WHITE, 'lm', (92, 840 + index * 31), maxw=420)
+        # The board, the tokens on it : the avatar of each player in his colour (the one who plays bigger)
+        bx, by, bw, bh = self.GOOSE_BOARD
+        board = self.box_rect(self.GOOSE_BOARD)
+        picture = self.goose_picture(goose['board'], board.width, board.height)
+        if picture is not None:
+            surface.blit(picture, picture.get_rect(center=board.center))
+        pygame.draw.rect(surface, color, board.inflate(self.size(6), self.size(6)), max(2, self.size(6)), border_radius=self.size(14))
+        k = bw / 1920
+        at_square = {}
+        order = [index for index in range(len(players)) if index != cur] + [cur]
+        for index in range(len(players)):
+            at_square.setdefault(players[index]['square'], []).append(index)
+        for index in order:
+            entry = players[index]
+            square = entry['square']
+            x, y = goose['coords'][square] if 0 <= square < len(goose['coords']) else goose['coords'][0]
+            together = at_square[square]
+            if square == 0:
+                # (the start : side by side, as the classic display)
+                x += index * 64
+            elif len(together) > 1:
+                shift = together.index(index) - (len(together) - 1) / 2
+                x, y = x + shift * 26, y + shift * 16
+            cx, cy = bx + (x + 30) * k, by + (y + 30) * k
+            radius = 30 if index == cur and not end else 23
+            if index == cur and not end:
+                self.disc(surface, (cx, cy), radius + 9, fill=WHITE)
+            self.face(surface, entry, (cx, cy), radius)
+        # The players : their square, where they wait
+        count = max(1, len(players))
+        gap = 16
+        width = (1290 - gap * (count - 1)) / count
+        for index, entry in enumerate(players):
+            x, y, h = 590 + index * (width + gap), 846, 214
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            self.box(surface, (x, y, width, h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, zone, 6 if lit else 3, 20, 230)
+            radius = 40 if count < 4 else 34
+            self.face(surface, entry, (x + 18 + radius, y + 20 + radius), radius)
+            left = x + 34 + 2 * radius
+            self.say(surface, entry['name'], 34, WHITE, 'lm', (left, y + 20 + radius), maxw=width - (left - x) - 16)
+            if entry.get('status'):
+                self.pill(surface, (x + 16, y + h - 64, min(width * 0.58, 220), 46), entry['status'], (150, 60, 20), WHITE, 24, radius=12)
+            self.say(surface, entry['square'], 66, WHITE, 'rm', (x + width - 20, y + h - 52))
+            if index != cur:
+                self.note_spot(entry['name'], 'score', (x + width - 50, y + h - 52))
+            self.bar(surface, (x + 16, y + h - 14, width - 32, 8), entry['square'] / 63, zone)
+
+    # ------------------------------------------------------------------ Hangman
+    def plan_hangman(self):
+        # (the hanged man beside his errors and the rules, the word and the letters under them)
+        return self.plan_column(640)
+
+    def layout_hangman(self, surface):
+        hangman = self.data['hangman']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        # The hanged man in chalk on his board, his errors, the words found
+        color = cmodern.ModernBoard.mix(tuple(current['color'][:3]), WHITE, 0.0)
+        if not self.in_pieces:
+            self.box(surface, (40, 100, 520, 960), PANEL, color, 5, 32)
+        self.spot = {'panel': self.box_rect((40, 100, 520, 960)), 'center': (110, 160), 'radius': 46}
+        self.face(surface, current, (110, 160), 46)
+        self.say(surface, current['name'], 48, WHITE, 'lm', (172, 160), maxw=370)
+        self.box(surface, (70, 230, 460, 400), (36, 44, 40), (90, 100, 92), 3, 18, 245)
+        room = self.box_rect((90, 240, 420, 380))
+        picture = self.dungeon_picture(hangman['drawing'], room.width, room.height)
+        if picture is not None:
+            surface.blit(picture, picture.get_rect(center=room.center))
+        self.say(surface, hangman['attempts_label'], 30, GREY, 'lm', (70, 680))
+        for k in range(hangman['max']):
+            self.disc(surface, (300 + k * 40, 680), 14, fill=RED if k < hangman['attempts'] else None, outline=RED if k < hangman['attempts'] else GREY, width=3)
+        self.say(surface, hangman['words_label'], 30, GREY, 'lm', (70, 740))
+        self.say(surface, hangman['words'], 64, GOLD, 'rm', (530, 740))
+        self.note_spot(current['name'], 'score', (480, 740))
+        self.box(surface, (70, 790, 460, 250), PANEL, GOLD, 4, 20, 235)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else hangman['title'], 30, GOLD, 'mm', (300, 820), maxw=420)
+        if not end:
+            for index, text in enumerate(hangman['legend']):
+                self.say(surface, text, 24, WHITE, 'lm', (92, 868 + index * 46), maxw=420)
+        # The word : its letters found, the others to find
+        word = hangman['word']
+        size = min(140, (1250 - 14 * (len(word) - 1)) / max(1, len(word)))
+        left = 1235 - (len(word) * size + (len(word) - 1) * 14) / 2
+        for index, (letter, state) in enumerate(word):
+            box = (left + index * (size + 14), 120, size, 170)
+            if state == 'found':
+                self.box(surface, box, (40, 150, 70), WHITE, 3, 18, 240)
+                self.say(surface, letter, 110, WHITE, 'mm', (box[0] + size / 2, 205))
+            else:
+                self.box(surface, box, PANEL, GREY, 2, 18, 225)
+                if letter:
+                    self.say(surface, letter, 110, RED, 'mm', (box[0] + size / 2, 205))
+                else:
+                    pygame.draw.line(surface, WHITE, self.point(box[0] + 24, 262), self.point(box[0] + size - 24, 262), max(2, self.size(6)))
+        # The letters of the target : a number each, found in green, missed in red
+        letters = hangman['letters']
+        per_row = 10
+        tile_w, gap = (1290 - 9 * 14) / per_row, 14
+        for index, (letter, number, state) in enumerate(letters):
+            row, column = divmod(index, per_row)
+            x, y = 590 + column * (tile_w + gap), 330 + row * 230
+            fill, edge, ink = {'good': ((40, 150, 70), WHITE, WHITE), 'bad': ((150, 30, 30), (255, 120, 120), (255, 210, 210))}.get(state, (PANEL, (120, 120, 132), WHITE))
+            self.box(surface, (x, y, tile_w, 210), fill, edge, 3, 18, 235)
+            self.say(surface, letter, 92, ink, 'mm', (x + tile_w / 2, y + 82))
+            self.pill(surface, (x + 18, y + 150, tile_w - 36, 46), number, (20, 20, 24), GOLD, 32, radius=12)
+        # The players : they look for the same word together
+        count = max(1, len(players))
+        width = min(420, (1290 - 14 * (count - 1)) / count)
+        for index, entry in enumerate(players):
+            x, y = 590 + index * (width + 14), 820
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            self.box(surface, (x, y, width, 230), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, zone, 6 if lit else 3, 20, 225)
+            radius = min(56, width * 0.18)
+            self.face(surface, entry, (x + width / 2, y + 30 + radius), radius)
+            self.say(surface, entry['name'], 34, WHITE, 'mm', (x + width / 2, y + 2 * radius + 66), maxw=width - 20)
+        if count == 1:
+            self.darts_row(surface, 1060, 880, current.get('darts'), color, w=170, h=110)
+
+    # ------------------------------------------------------------------ Incendie
+    # The building of the game : its part with the windows (pixels of its 1920 x 1080 pictures), its
+    # 20 windows (x, y of each, 175 x 119), the colours of the fires (yellow, orange, red : 1, 2, 3 jets)
+    INCENDIE_CROP = (468, 40, 1086, 970)
+    INCENDIE_WINDOW = (175, 119)
+    INCENDIE_COLORS = {1: (255, 220, 0), 2: (255, 140, 0), 3: (230, 30, 30)}
+    INCENDIE_AREA = (600, 120, 840, 730)
+
+    def plan_incendie(self):
+        # (the firefighter who plays beside his role and his darts, the building under them at the same
+        # scale across and down, the rules and the team beside it)
+        return self.plan_beside(670, (570, 90, 900, 980), [((1470, 90, 420, 980), False)], width=760)
+
+    def incendie_building(self, path, flame, windows, numbers, fires, width, height):
+        '''
+        The building with its fires behind its windows, the numbers on them (the fires in big), in
+        width x height pixels at most ; None : its picture not found
+        '''
+        cache = self.__dict__.setdefault('incendie_cache', {})
+        key = (path, tuple(sorted(fires.items())), int(width), int(height))
+        made = cache.get(key)
+        if made is not None:
+            return made
+        raws = self.__dict__.setdefault('incendie_raw', {})
+
+        def raw(name):
+            if name not in raws:
+                try:
+                    raws[name] = pygame.image.load(name).convert_alpha()
+                except (pygame.error, FileNotFoundError, TypeError):
+                    raws[name] = None
+            return raws[name]
+        building = raw(path)
+        if building is None:
+            return None
+        cx, cy, cw, ch = self.INCENDIE_CROP
+        k = min(width / cw, height / ch)
+        made = pygame.Surface((max(1, int(cw * k)), max(1, int(ch * k))), pygame.SRCALPHA)
+        texture = raw(flame)
+        ww, wh = self.INCENDIE_WINDOW
+        places = {}
+        for index, (x, y) in enumerate(windows):
+            rect = pygame.Rect(int((x - cx) * k), int((y - cy) * k), max(1, int(ww * k)), max(1, int(wh * k)))
+            places[index] = rect
+            if index in fires and texture is not None:
+                made.blit(pygame.transform.smoothscale(texture, rect.size), rect)
+                veil = pygame.Surface(rect.size, pygame.SRCALPHA)
+                veil.fill(self.INCENDIE_COLORS.get(fires[index], (255, 220, 0)) + (120,))
+                made.blit(veil, rect)
+            else:
+                made.fill((32, 44, 70, 255), rect)
+        made.blit(pygame.transform.smoothscale(building.subsurface((cx, cy, cw, ch)), made.get_size()), (0, 0))
+        # (the numbers : big and outlined on the fires, small and pale on the others)
+        for index, number in numbers.items():
+            rect = places.get(index)
+            if rect is None:
+                continue
+            burning = index in fires
+            font = self.display.get_font(max(8, int(rect.height * (0.72 if burning else 0.4))))
+            if burning:
+                shadow = font.render(str(number), True, (20, 10, 10))
+                for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (-2, -2), (2, 2), (-2, 2), (2, -2)):
+                    made.blit(shadow, shadow.get_rect(center=(rect.centerx + dx * max(1, k * 1.5), rect.centery + dy * max(1, k * 1.5))))
+            picture = font.render(str(number), True, WHITE if burning else (150, 165, 195))
+            made.blit(picture, picture.get_rect(center=rect.center))
+        if len(cache) > 12:
+            cache.clear()
+        cache[key] = made
+        return made
+
+    def incendie_flame(self, surface, box, level):
+        ''' A small window on fire (the legend) '''
+        self.box(surface, box, self.INCENDIE_COLORS.get(level, (255, 220, 0)), (40, 20, 20), 2, 8, 255)
+
+    def layout_incendie(self, surface):
+        fire = self.data['incendie']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        clip = surface.get_clip() if self.in_pieces else None
+        seen = lambda rect: clip is None or clip.colliderect(rect)
+        spots = {}
+        # The one who plays : his firefighter (spraying, missing...), his role, his power, his darts, his points
+        color = self.left_panel(surface, radius=70, top=100, height=960)
+        room = self.box_rect((50, 330, 500, 350))
+        picture = self.dungeon_picture(current['card'], room.width, room.height)
+        if picture is not None:
+            place = picture.get_rect(center=room.center)
+            surface.blit(picture, place)
+            if seen(place):
+                spots['hero'] = room
+        if current.get('power_on'):
+            self.pill(surface, (70, 610, 190, 40), fire['power_label'], GOLD, BLACK_TEXT, 24, radius=12)
+        self.say(surface, current['role'], 44, GOLD, 'mm', (300, 705), maxw=470)
+        for row, text in enumerate(current['power']):
+            self.say(surface, text, 26, WHITE, 'mm', (300, 748 + row * 32), maxw=470)
+        self.darts_row(surface, 70, 830, current.get('darts'), color, w=140, h=80)
+        self.say(surface, fire['points_label'], 32, GREY, 'lm', (70, 990))
+        self.say(surface, current['score'], 80, WHITE, 'rm', (530, 990))
+        self.note_spot(current['name'], 'score', (470, 990))
+        # The building : its fires behind the windows, its numbers ; how much of it stands, the fires
+        self.box(surface, (580, 100, 880, 960), PANEL, (230, 90, 30), 4, 24, 200)
+        area = self.box_rect(self.INCENDIE_AREA)
+        made = self.incendie_building(fire['building'], fire['flame'], fire['windows'], fire['numbers'], fire['fires'], area.width, area.height)
+        if made is not None:
+            place = made.get_rect(midtop=area.midtop)
+            surface.blit(made, place)
+            if seen(place):
+                spots['building'] = place
+        ratio = fire['structure'] / max(1, fire['structure_max'])
+        self.say(surface, fire['structure_label'], 32, GREY, 'lm', (610, 890))
+        self.say(surface, f"{fire['structure']} / {fire['structure_max']}", 48, RED if ratio < 0.3 else WHITE, 'rm', (1430, 890))
+        self.bar(surface, (610, 922, 820, 30), ratio, (40, 190, 70) if ratio >= 0.6 else (255, 140, 0) if ratio >= 0.3 else (215, 40, 40))
+        if end or fire.get('result'):
+            won = fire.get('won')
+            self.pill(surface, (700, 975, 640, 64), fire['result'], (40, 150, 70) if won else (150, 30, 30), WHITE, 40, radius=16)
+        else:
+            self.say(surface, fire['fires_label'], 32, GREY, 'lm', (610, 1005))
+            for index, level in enumerate((1, 2, 3)):
+                x = 900 + index * 180
+                self.incendie_flame(surface, (x, 980, 60, 50), level)
+                self.say(surface, fire['counts'][level], 48, WHITE, 'lm', (x + 76, 1005))
+        # The rules : the fires, what they bring, the water tower (bull)
+        self.box(surface, (1480, 100, 400, 440), PANEL, GOLD, 3, 24, 215)
+        self.say(surface, fire['legend_title'], 34, GOLD, 'mm', (1680, 135), maxw=370)
+        for index, (icon, text) in enumerate(fire['legend']):
+            y = 188 + index * 44
+            if icon in (1, 2, 3):
+                self.incendie_flame(surface, (1500, y - 17, 46, 34), icon)
+            elif icon == 'out':
+                self.disc(surface, (1523, y), 16, fill=(40, 190, 70))
+            elif icon == 'bull':
+                self.disc(surface, (1523, y), 17, fill=(30, 140, 230), outline=WHITE, width=2)
+            elif icon == 'miss':
+                self.disc(surface, (1523, y), 16, outline=GREY, width=3)
+            else:
+                self.bolt(surface, 1511, y - 21, (255, 140, 0))
+            self.say(surface, text, 25, WHITE, 'lm', (1560, y), maxw=310)
+        # The team : each firefighter, his role, his points ; the one who plays lit
+        count = max(1, len(players))
+        gap = 14
+        height = min(200, (500 - gap * (count - 1)) / count)
+        for index, entry in enumerate(players):
+            x, y, w, h = 1480, 560 + index * (height + gap), 400, height
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            self.box(surface, (x, y, w, h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, GOLD if entry.get('power_on') else zone, 6 if lit else 3, 20, 225)
+            radius = min(48, h * 0.32)
+            self.face(surface, entry, (x + 18 + radius, y + h / 2), radius)
+            left = x + 36 + 2 * radius
+            self.say(surface, entry['name'], 32, WHITE, 'lm', (left, y + h * 0.32), maxw=w - (left - x) - 110)
+            self.say(surface, entry['role'], 26, GOLD, 'lm', (left, y + h * 0.7), maxw=w - (left - x) - 110)
+            self.say(surface, entry['score'], 54, WHITE, 'rm', (x + w - 18, y + h / 2))
+            self.note_spot(entry['name'], 'score', (x + w - 50, y + h / 2))
+        if spots or not self.in_pieces:
+            kept = getattr(self, 'incendie_spots', None) if self.in_pieces else None
+            if kept is not None and kept.get('draw') == id(self.data):
+                kept.update({key: value for key, value in spots.items()})
+            else:
+                spots['draw'] = id(self.data)
+                self.incendie_spots = spots
+            self.incendie_spots['state'] = (fire['building'], fire['flame'], fire['windows'], fire['numbers'])
+
+    def incendie_frame(self, hero=None, fires=None, wave=None):
+        '''
+        A picture of an animation : the firefighter who plays (a picture), the building with these
+        fires, the wave of the water tower falling on it (picture, 0 to 1) ; the rectangles drawn
+        '''
+        spots = getattr(self, 'incendie_spots', None) or {}
+        rects = []
+        room = spots.get('hero')
+        if hero and room is not None:
+            self.screen.blit(self.base, room, room)
+            self.dungeon_put(self.screen, hero, room)
+            rects.append(room)
+        place = spots.get('building')
+        if place is not None and (fires is not None or wave is not None) and spots.get('state'):
+            path, flame, windows, numbers = spots['state']
+            made = self.incendie_building(path, flame, windows, numbers, fires or {}, place.width + 1, place.height + 1)
+            self.screen.blit(self.base, place, place)
+            if made is not None:
+                self.screen.blit(made, place.topleft)
+            if wave is not None:
+                picture, progress = wave
+                water = self.dungeon_picture(picture, place.width, place.height * 0.3)
+                if water is not None:
+                    keep = self.screen.get_clip()
+                    self.screen.set_clip(place)
+                    top = place.y - water.get_height() + progress * (place.height + water.get_height())
+                    self.screen.blit(water, water.get_rect(midtop=(place.centerx, int(top))))
+                    self.screen.set_clip(keep)
+            rects.append(place)
+        return rects
+
+    # ------------------------------------------------------------------ Morpion
+    MORPION_CELL, MORPION_GAP = 290, 15
+    MORPION_LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+
+    def plan_morpion(self):
+        # (his avatar and his grids beside his darts and the rules, the grid and the players under them)
+        return self.plan_column(700)
+
+    def morpion_box(self, index):
+        row, column = divmod(index, 3)
+        step = self.MORPION_CELL + self.MORPION_GAP
+        return (620 + column * step, 130 + row * step, self.MORPION_CELL, self.MORPION_CELL)
+
+    def layout_morpion(self, surface):
+        game = self.data['morpion']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        clip = surface.get_clip() if self.in_pieces else None
+        seen = lambda rect: clip is None or clip.colliderect(rect)
+        # The one who plays : his grids won, his darts, the numbers which would make his line
+        color = self.left_panel(surface, radius=80, top=100)
+        self.say(surface, game['grids_label'], 32, GREY, 'lm', (70, 425))
+        self.say(surface, f"{current['grids']} / {game['goal']}", 64, GOLD, 'rm', (530, 425))
+        self.note_spot(current['name'], 'score', (480, 425))
+        self.darts_row(surface, 70, 475, current.get('darts'), color, w=140, h=86)
+        aim = game['threats'].get(cur, [])
+        if aim and not end:
+            self.say(surface, game['aim_label'], 28, GREY, 'lm', (70, 625))
+            for index, number in enumerate(aim[:4]):
+                self.pill(surface, (260 + index * 70, 600, 60, 50), number, tuple(color[:3]), BLACK_TEXT if self.dark(color) else WHITE, 30, radius=12)
+        self.box(surface, (70, 720, 460, 320), PANEL, GOLD, 4, 20, 235)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else game['title'], 30, GOLD, 'mm', (300, 750), maxw=420)
+        if not end:
+            for index, (icon, text) in enumerate(game['legend']):
+                y = 795 + index * 42
+                if icon in ('silver', 'gold'):
+                    self.dungeon_put(surface, game[icon], self.box_rect((80, y - 17, 30, 34)))
+                elif icon == 'bull':
+                    self.disc(surface, (95, y), 13, fill=(40, 190, 70))
+                elif icon == 'dbull':
+                    self.disc(surface, (95, y), 13, fill=RED)
+                else:
+                    self.disc(surface, (95, y), 9, fill=GOLD)
+                self.say(surface, text, 23, WHITE, 'lm', (118, y), maxw=400)
+        # The grid : the numbers, the cases taken in the colour of their player (his shield on them),
+        # the free case which would make a line framed in the colour of the one who would make it
+        self.box(surface, (590, 100, 960, 960), PANEL, (90, 90, 104), 3, 26, 200)
+        spots = {}
+        threats = {}
+        for owner, cases in game['threats'].items():
+            for number in cases:
+                if owner == cur or number not in threats:
+                    threats[number] = owner
+        for index, cell in enumerate(game['cells']):
+            box = self.morpion_box(index)
+            x, y, w, h = box
+            owner = cell['owner']
+            if seen(self.box_rect(box)):
+                spots[index] = self.box_rect(box)
+            if owner >= 0 and cell.get('taken', True):
+                zone = tuple(players[owner]['color'][:3]) if owner < len(players) else GREY
+                self.box(surface, box, cmodern.ModernBoard.mix(PANEL, zone, 0.8), WHITE, 3, 22, 245)
+                ink = BLACK_TEXT if self.dark(cmodern.ModernBoard.mix(PANEL, zone, 0.8)) else WHITE
+                if cell['number'] is not None:
+                    self.say(surface, cell['number'], 150, ink, 'mm', (x + w / 2, y + h / 2 + 6))
+                if owner < len(players):
+                    self.face(surface, players[owner], (x + 46, y + 46), 34)
+                shield = {2: game['silver'], 3: game['gold']}.get(cell['state'])
+                if shield:
+                    self.dungeon_put(surface, shield, self.box_rect((x + w - 96, y + h - 106, 84, 96)))
+            else:
+                ring = threats.get(cell['number'])
+                edge = tuple(players[ring]['color'][:3]) if ring is not None and ring < len(players) else (120, 120, 132)
+                self.box(surface, box, (34, 34, 42), edge, 8 if ring is not None else 2, 22, 235)
+                self.say(surface, cell['number'], 150, WHITE, 'mm', (x + w / 2, y + h / 2 + (-14 if cell.get('counts') else 6)))
+            counts = cell.get('counts')
+            if counts and not cell.get('taken'):
+                # (the variant : how many times each player hit it, 4 to take it)
+                width = (w - 20 - 8 * (len(counts) - 1)) / len(counts)
+                for k, count in enumerate(counts):
+                    zone = tuple(players[k]['color'][:3])
+                    self.pill(surface, (x + 10 + k * (width + 8), y + h - 62, width, 48), f'{min(count, 4)}/4',
+                              zone if count else (50, 50, 58), BLACK_TEXT if count and self.dark(zone) else WHITE, 26, radius=12)
+        # The players : their grids won, their cases
+        count = max(1, len(players))
+        gap = 14
+        height = min(230, (960 - gap * (count - 1)) / count)
+        for index, entry in enumerate(players):
+            x, y, w, h = 1570, 100 + index * (height + gap), 310, height
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            self.box(surface, (x, y, w, h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, zone, 6 if lit else 3, 20, 225)
+            radius = min(46, h * 0.22)
+            self.face(surface, entry, (x + 20 + radius, y + 20 + radius), radius)
+            self.say(surface, entry['name'], 32, WHITE, 'lm', (x + 34 + 2 * radius, y + 20 + radius), maxw=w - 54 - 2 * radius)
+            self.say(surface, game['cells_label'].replace('{n}', str(entry['cells'])), 26, GREY, 'lm', (x + 20, y + h - 40), maxw=w - 130)
+            self.say(surface, entry['grids'], 64, GOLD, 'rm', (x + w - 20, y + h - 46))
+        if spots or not self.in_pieces:
+            kept = getattr(self, 'morpion_spots', None) if self.in_pieces else None
+            if kept is not None and kept.get('draw') == id(self.data):
+                kept.update(spots)
+            else:
+                spots['draw'] = id(self.data)
+                self.morpion_spots = spots
+
+    def morpion_flash(self, index, color):
+        ''' A case lit in a colour (None : as drawn) ; its rectangle '''
+        rect = (getattr(self, 'morpion_spots', None) or {}).get(index)
+        if rect is None:
+            return None
+        self.screen.blit(self.base, rect, rect)
+        if color is not None:
+            pygame.draw.rect(self.screen, tuple(color[:3]), rect, border_radius=self.size(22))
+            pygame.draw.rect(self.screen, WHITE, rect, max(2, self.size(6)), border_radius=self.size(22))
+        return rect
+
+    def morpion_win(self, cases, color):
+        ''' The line made : its cases framed, a line across them in the colour of the player ; the rectangles '''
+        spots = getattr(self, 'morpion_spots', None) or {}
+        rects = [spots[index] for index in cases if index in spots]
+        if len(rects) != len(cases) or not rects:
+            return rects
+        for rect in rects:
+            pygame.draw.rect(self.screen, WHITE, rect, max(3, self.size(10)), border_radius=self.size(22))
+        start, end = rects[0].center, rects[-1].center
+        pygame.draw.line(self.screen, (20, 20, 24), start, end, max(6, self.size(34)))
+        pygame.draw.line(self.screen, tuple(color[:3]), start, end, max(4, self.size(24)))
+        for point in (start, end):
+            pygame.draw.circle(self.screen, tuple(color[:3]), point, max(3, self.size(18)))
+        return [rects[0].union(rects[-1]).union(rects[1])]
+
+    # ------------------------------------------------------------------ Othello
+    OTHELLO_BOARD = (600, 110, 940, 940)
+    OTHELLO_SIDES = {1: ((22, 22, 26), (90, 90, 100), WHITE), -1: ((240, 240, 236), (255, 255, 255), BLACK_TEXT)}
+
+    def plan_othello(self):
+        # (his avatar and his pieces beside his darts and the rules, the board under them at the same
+        # scale across and down : square, the sides beside it)
+        return self.plan_beside(660, (580, 90, 980, 980), [((1570, 100, 320, 960), False)])
+
+    def othello_piece(self, surface, center, radius, side):
+        ''' A piece : black (1) or white (-1), lit on its top '''
+        fill, light, _ = self.OTHELLO_SIDES.get(side, self.OTHELLO_SIDES[1])
+        self.disc(surface, (center[0] + radius * 0.08, center[1] + radius * 0.1), radius, fill=(10, 10, 12))
+        self.disc(surface, center, radius, fill=fill)
+        pygame.draw.circle(surface, light, self.point(center[0] - radius * 0.25, center[1] - radius * 0.25), max(1, self.size(radius * 0.35)))
+        pygame.draw.circle(surface, fill, self.point(center[0] - radius * 0.12, center[1] - radius * 0.12), max(1, self.size(radius * 0.4)))
+
+    def layout_othello(self, surface):
+        game = self.data['othello']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        side = game['side_of'][cur]
+        # The one who plays : his pieces, his darts, how many places he may play
+        color = self.left_panel(surface, radius=80, top=100)
+        self.othello_piece(surface, (110, 430), 40, side)
+        self.say(surface, game['pieces_label'], 30, GREY, 'lm', (170, 430))
+        self.say(surface, game['counts'][side], 72, WHITE, 'rm', (530, 430))
+        self.darts_row(surface, 70, 490, current.get('darts'), color, w=140, h=86)
+        if not end:
+            self.say(surface, game['moves_text'], 30, (120, 230, 120), 'mm', (300, 620), maxw=460)
+        self.box(surface, (70, 680, 460, 360), PANEL, GOLD, 4, 20, 235)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else game['title'], 30, GOLD, 'mm', (300, 712), maxw=420)
+        if not end:
+            for index, text in enumerate(game['legend']):
+                self.disc(surface, (95, 768 + index * 66), 9, fill=GOLD)
+                lines = text.split('|')
+                for row, line in enumerate(lines):
+                    self.say(surface, line, 24, WHITE, 'lm', (116, 768 + index * 66 + (row - (len(lines) - 1) / 2) * 28), maxw=400)
+        # The board : the pieces, the places he may play with their number, the last piece put framed
+        bx, by, bw, bh = self.OTHELLO_BOARD
+        n = game['size']
+        self.box(surface, (bx - 16, by - 16, bw + 32, bh + 32), (16, 70, 40), (10, 40, 22), 6, 22, 250)
+        cell = bw / n
+        for row in range(n):
+            for column in range(n):
+                x, y = bx + column * cell, by + row * cell
+                pygame.draw.rect(surface, (24, 120, 64), self.box_rect((x + 3, y + 3, cell - 6, cell - 6)))
+        if n == 8:
+            # (the four marks of the board)
+            for a, b in ((2, 2), (2, 6), (6, 2), (6, 6)):
+                self.disc(surface, (bx + a * cell, by + b * cell), 7, fill=(10, 40, 22))
+        moves = {(x, y): number for number, x, y in game['moves']}
+        flipped = set(map(tuple, game.get('flipped') or []))
+        last = tuple(game['last']) if game.get('last') else None
+        mine = self.OTHELLO_SIDES.get(side)[0]
+        for row in range(n):
+            for column in range(n):
+                cx, cy = bx + (column + 0.5) * cell, by + (row + 0.5) * cell
+                value = game['grid'][row][column]
+                if value in (1, -1):
+                    self.othello_piece(surface, (cx, cy), cell * 0.4, value)
+                    if (row, column) == last:
+                        self.disc(surface, (cx, cy), cell * 0.46, outline=GOLD, width=5)
+                    elif (row, column) in flipped:
+                        self.disc(surface, (cx, cy), cell * 0.1, fill=GOLD)
+                elif (row, column) in moves and not end:
+                    self.disc(surface, (cx, cy), cell * 0.36, fill=cmodern.ModernBoard.mix((24, 120, 64), mine, 0.35), outline=(200, 255, 200), width=3)
+                    self.say(surface, moves[(row, column)], cell * 0.48, WHITE if side == 1 else BLACK_TEXT, 'mm', (cx, cy + 2))
+        # The sides : black and white, their players, their pieces
+        total = max(1, game['counts'][1] + game['counts'][-1])
+        for index, value in enumerate((1, -1)):
+            x, y, w, h = 1580, 110 + index * 480, 300, 460
+            members = [k for k, s in enumerate(game['side_of']) if s == value]
+            lit = side == value and not end
+            zone = tuple(players[members[0]]['color'][:3]) if members else GREY
+            self.box(surface, (x, y, w, h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, zone, 6 if lit else 3, 22, 225)
+            self.othello_piece(surface, (x + w / 2, y + 90), 62, value)
+            self.say(surface, game['counts'][value], 64, BLACK_TEXT if value == -1 else WHITE, 'mm', (x + w / 2, y + 92))
+            for k, member in enumerate(members):
+                entry = players[member]
+                yy = y + 205 + k * 82
+                self.face(surface, entry, (x + 52, yy), 32)
+                self.say(surface, entry['name'], 30, WHITE if member == cur and not end else GREY, 'lm', (x + 96, yy), maxw=w - 110)
+            self.bar(surface, (x + 24, y + h - 60, w - 48, 24), game['counts'][value] / total, (200, 200, 200) if value == -1 else (70, 70, 80))
+            if end and game.get('winner_side') == value:
+                self.pill(surface, (x + 40, y + h - 120, w - 80, 46), game['winner_label'], GOLD, BLACK_TEXT, 28, radius=14)
+
+    # ------------------------------------------------------------------ Puissance 4
+    P4_CELL = 128
+    P4_BOARD = (622, 236, 896, 768)
+
+    def plan_puissance4(self):
+        # (his avatar and his fours beside his darts and the rules, the board and the teams under them)
+        return self.plan_column(660)
+
+    def p4_center(self, row, column):
+        bx, by, _, _ = self.P4_BOARD
+        return bx + (column + 0.5) * self.P4_CELL, by + (row + 0.5) * self.P4_CELL
+
+    def p4_piece(self, surface, center, radius, color):
+        ''' A piece in the colour of its team, its ring a little darker '''
+        color = tuple(color[:3])
+        self.disc(surface, center, radius, fill=cmodern.ModernBoard.mix(color, (0, 0, 0), 0.35))
+        self.disc(surface, center, radius * 0.78, fill=color)
+        self.disc(surface, center, radius * 0.5, outline=cmodern.ModernBoard.mix(color, (0, 0, 0), 0.25), width=4)
+
+    def layout_puissance4(self, surface):
+        game = self.data['puissance4']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        side = game['side_of'][cur]
+        colors = game['colors']
+        clip = surface.get_clip() if self.in_pieces else None
+        # The one who plays : his team's fours, his darts, the pieces he may still put
+        color = self.left_panel(surface, radius=80, top=100)
+        self.p4_piece(surface, (110, 430), 40, colors[side])
+        self.say(surface, game['fours_label'], 30, GREY, 'lm', (170, 430))
+        self.say(surface, f"{game['scores'][side]} / {game['goal']}", 64, GOLD, 'rm', (530, 430))
+        self.note_spot(current['name'], 'score', (480, 430))
+        self.darts_row(surface, 70, 490, current.get('darts'), color, w=140, h=86)
+        if not end:
+            self.say(surface, game['pieces_text'], 30, WHITE, 'mm', (300, 620), maxw=460)
+        self.box(surface, (70, 680, 460, 360), PANEL, GOLD, 4, 20, 235)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else game['title'], 30, GOLD, 'mm', (300, 712), maxw=420)
+        if not end:
+            for index, text in enumerate(game['legend']):
+                self.disc(surface, (95, 768 + index * 66), 9, fill=GOLD)
+                lines = text.split('|')
+                for row, line in enumerate(lines):
+                    self.say(surface, line, 24, WHITE, 'lm', (116, 768 + index * 66 + (row - (len(lines) - 1) / 2) * 28), maxw=400)
+        # The board : the number of each column above it (the bull in the middle), the pieces
+        bx, by, bw, bh = self.P4_BOARD
+        cell = self.P4_CELL
+        for column, (number, full) in enumerate(game['columns']):
+            x = bx + column * cell + 10
+            if full or end:
+                self.pill(surface, (x, 120, cell - 20, 84), number, (50, 50, 58), (120, 120, 132), 52, radius=16)
+            else:
+                mine = tuple(colors[side][:3])
+                self.pill(surface, (x, 120, cell - 20, 84), number, mine, BLACK_TEXT if self.dark(mine) else WHITE, 52, radius=16)
+            pygame.draw.polygon(surface, GREY if full or end else tuple(colors[side][:3]),
+                                [self.point(x + cell / 2 - 26, 212), self.point(x + cell / 2 + 6, 212), self.point(x + cell / 2 - 10, 228)])
+        self.box(surface, (bx - 18, by - 14, bw + 36, bh + 32), (20, 60, 170), (10, 30, 100), 6, 26, 250)
+        rect = self.box_rect((bx, by, bw, bh))
+        if clip is None or clip.colliderect(rect):
+            self.p4_spot = {'board': rect, 'draw': id(self.data)}
+        win = set(map(tuple, game.get('line') or []))
+        for row in range(6):
+            for column in range(7):
+                center = self.p4_center(row, column)
+                value = game['grid'][row][column]
+                if value in (1, -1):
+                    self.p4_piece(surface, center, cell * 0.42, colors[value])
+                    if (row, column) in win:
+                        self.disc(surface, center, cell * 0.46, outline=WHITE, width=6)
+                else:
+                    self.disc(surface, center, cell * 0.42, fill=(14, 14, 20))
+        # The teams : their piece, their fours, their players
+        for index, value in enumerate((1, -1)):
+            x, y, w, h = 1580, 110 + index * 480, 300, 460
+            members = [k for k, s in enumerate(game['side_of']) if s == value]
+            lit = side == value and not end
+            zone = tuple(colors[value][:3])
+            self.box(surface, (x, y, w, h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, zone, 6 if lit else 3, 22, 225)
+            self.p4_piece(surface, (x + 80, y + 80), 50, colors[value])
+            self.say(surface, game['scores'][value], 90, GOLD, 'rm', (x + w - 30, y + 84))
+            for k, member in enumerate(members):
+                entry = players[member]
+                yy = y + 200 + k * 82
+                self.face(surface, entry, (x + 52, yy), 32)
+                self.say(surface, entry['name'], 30, WHITE if member == cur and not end else GREY, 'lm', (x + 96, yy), maxw=w - 160)
+                self.say(surface, entry['score'], 34, WHITE, 'rm', (x + w - 24, yy))
+            if end and game.get('winner_side') == value:
+                self.pill(surface, (x + 40, y + h - 80, w - 80, 50), game['winner_label'], GOLD, BLACK_TEXT, 30, radius=14)
+
+    def p4_frame(self, column, row, progress, color):
+        ''' A piece falling in its column (progress 0 : above the board, 1 : at its row) ; the rectangle drawn '''
+        spot = getattr(self, 'p4_spot', None)
+        if not spot:
+            return None
+        board = spot['board']
+        width = board.width / 7
+        rect = pygame.Rect(int(board.x + column * width), board.y, int(width) + 1, board.height)
+        self.screen.blit(self.base, rect, rect)
+        cy = board.y + (row + 0.5) * width * progress - (1 - progress) * width * 0.5
+        center = (rect.centerx, int(cy))
+        radius = int(width * 0.42)
+        dark = cmodern.ModernBoard.mix(tuple(color[:3]), (0, 0, 0), 0.35)
+        keep = self.screen.get_clip()
+        self.screen.set_clip(rect)
+        pygame.draw.circle(self.screen, dark, center, radius)
+        pygame.draw.circle(self.screen, tuple(color[:3]), center, int(radius * 0.78))
+        self.screen.set_clip(keep)
+        return rect
+
+    # ------------------------------------------------------------------ Pursuit
+    PURSUIT_TRACK = (590, 100, 1290, 726)
+
+    def plan_pursuit(self):
+        # (his avatar and what he aims beside the rules, the track under them at the same scale across
+        # and down : the karts on their squares, the players under it)
+        return self.plan_under(700, (580, 90, 1310, 746), (580, 836, 1310, 234))
+
+    def layout_pursuit(self, surface):
+        game = self.data['pursuit']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        # The one who plays : the number he must hit, his darts, the one he chases, the one behind him
+        color = self.left_panel(surface, radius=80, top=100)
+        if current.get('alive') and not end:
+            self.say(surface, game['aim_label'], 34, GREY, 'lm', (70, 425))
+            zone = tuple(color[:3])
+            self.pill(surface, (330, 385, 200, 84), current['target'], zone, BLACK_TEXT if self.dark(zone) else WHITE, 60, radius=18)
+        self.darts_row(surface, 70, 495, current.get('darts'), color, w=140, h=86)
+        for row, text in enumerate(current.get('chase') or []):
+            self.say(surface, text, 28, WHITE if row == 0 else GREY, 'mm', (300, 625 + row * 40), maxw=470)
+        self.box(surface, (70, 720, 460, 320), PANEL, GOLD, 4, 20, 235)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else game['title'], 30, GOLD, 'mm', (300, 752), maxw=420)
+        if not end:
+            for index, text in enumerate(game['legend']):
+                self.disc(surface, (95, 802 + index * 46), 9, fill=GOLD)
+                self.say(surface, text, 24, WHITE, 'lm', (116, 802 + index * 46), maxw=400)
+        # The track : the number each one must hit ringed in his colour, the karts, the way of the race
+        tx, ty, tw, th = self.PURSUIT_TRACK
+        k = tw / 1920
+        self.box(surface, (tx - 6, ty - 6, tw + 12, th + 12), PANEL, tuple(color[:3]), 6, 18, 255)
+        room = self.box_rect((tx, ty, tw, th))
+        picture = self.dungeon_picture(game['track'], room.width, room.height)
+        if picture is not None:
+            surface.blit(picture, picture.get_rect(center=room.center))
+        for index, entry in enumerate(players):
+            if not entry.get('alive') or entry.get('ring') is None:
+                continue
+            x, y = entry['ring']
+            zone = tuple(entry['color'][:3])
+            self.disc(surface, (tx + x * k, ty + y * k), 46 if index == cur else 38, outline=zone, width=9 if index == cur else 6)
+        for index in sorted(range(len(players)), key=lambda i: i == cur):
+            entry = players[index]
+            if not entry.get('alive') or entry.get('spot') is None:
+                continue
+            x, y = entry['spot']
+            w, h = 231 * k * (1.25 if index == cur else 1.0), 145 * k * (1.25 if index == cur else 1.0)
+            cx, cy = tx + x * k, ty + y * k
+            self.disc(surface, (cx, cy + h * 0.32), w * 0.36, fill=tuple(entry['color'][:3]))
+            self.dungeon_put(surface, entry['kart'], self.box_rect((cx - w / 2, cy - h / 2, w, h)))
+        self.disc(surface, (tx + tw - 70, ty + th - 70), 54, fill=(20, 20, 24), outline=WHITE, width=3)
+        self.dungeon_put(surface, game['way'], self.box_rect((tx + tw - 112, ty + th - 104, 84, 68)))
+        # The players : their kart, the number they must hit or out, the gap to the one ahead
+        count = max(1, len(players))
+        gap = 14
+        width = (1290 - gap * (count - 1)) / count
+        for index, entry in enumerate(players):
+            x, y, w, h = 590 + index * (width + gap), 846, width, 214
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            fill = cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL
+            self.box(surface, (x, y, w, h), fill, zone if entry.get('alive') else DEAD, 6 if lit else 3, 20, 225)
+            self.face(surface, entry, (x + 52, y + 50), 34)
+            self.say(surface, entry['name'], 32, WHITE if entry.get('alive') else GREY, 'lm', (x + 96, y + 50), maxw=w - 110)
+            self.dungeon_put(surface, entry['kart'], self.box_rect((x + 14, y + 96, min(170, w * 0.45), 104)))
+            if entry.get('alive'):
+                self.pill(surface, (x + w - 118, y + 112, 100, 70), entry['target'], zone, BLACK_TEXT if self.dark(zone) else WHITE, 46, radius=16)
+            else:
+                self.pill(surface, (x + w - 158, y + 120, 140, 56), game['out_label'], (150, 30, 30), WHITE, 28, radius=14)
+
+    # ------------------------------------------------------------------ Risk
+    # (the same map as Conquer : its territories, their shields, the block of the bull)
+    RISK_BULL = (236, 236, 240)
+
+    def plan_risk(self):
+        # (cut under his darts)
+        return self.plan_conquer(640)
+
+    def layout_risk(self, surface):
+        risk = self.data['risk']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        colors = {index: tuple(entry['color'][:3]) for index, entry in enumerate(players)}
+        # The one who plays : his territories, his points, his darts, the rules
+        color = self.left_panel(surface, radius=90, top=100)
+        self.conquer_icon(surface, (110, 450), 30, tuple(color[:3]))
+        self.say(surface, current['cells'], 72, WHITE, 'lm', (156, 450))
+        self.say(surface, risk['points_label'], 30, GREY, 'rm', (400, 450))
+        self.say(surface, current['score'], 72, GOLD, 'rm', (530, 450))
+        self.note_spot(current['name'], 'score', (480, 450))
+        self.darts_row(surface, 70, 530, current.get('darts'), color, w=140, h=86)
+        self.box(surface, (70, 660, 460, 380), PANEL, GOLD, 4, 20, 235)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else risk['title'], 30, GOLD, 'mm', (300, 692), maxw=420)
+        if not end:
+            enemy = next((colors[index] for index in colors if index != cur), RED)
+            for index, (icon, text) in enumerate(risk['legend']):
+                y = 742 + index * 58
+                if icon == 'bull':
+                    self.conquer_icon(surface, (100, y), 17, self.RISK_BULL)
+                elif icon == 'shield':
+                    self.conquer_shields(surface, (100, y), 1)
+                else:
+                    self.conquer_icon(surface, (100, y), 17, {'free': self.CONQUER_FREE, 'own': tuple(color[:3])}.get(icon, enemy))
+                lines = text.split('|')
+                for row, line in enumerate(lines):
+                    self.say(surface, line, 23, WHITE, 'lm', (128, y + (row - (len(lines) - 1) / 2) * 26), maxw=392)
+        # The map : the territories in the colour of their owner (grey : neutral), their shields
+        cells = {}
+        centers = self.conquer_centers()
+        for index in [20] + list(range(20)):
+            cell = risk['cells'][index]
+            fill = self.RISK_BULL if index == 20 else colors.get(cell['owner'], self.CONQUER_FREE)
+            self.conquer_cell(surface, index, cell, fill)
+            if not self.in_pieces or surface.get_clip().collidepoint(self.point(*centers[index])):
+                cells[index] = cell
+        if cells or not self.in_pieces:
+            self.conquer_cells = cells
+            self.conquer_scale = (self.ox, self.oy, self.sx, self.sy, self.s)
+        # The players : their territories, their points ; out when they have none left
+        count = max(1, len(players))
+        x, w = 1570, 320
+        tile_h = min(230, (940 - 14 * (count - 1)) / count)
+        top = 110 + (940 - (tile_h * count + 14 * (count - 1))) / 2
+        for index, entry in enumerate(players):
+            y = top + index * (tile_h + 14)
+            zone = colors[index]
+            lit = index == cur and not end
+            self.box(surface, (x, y, w, tile_h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, zone if entry.get('alive') else DEAD, 6 if lit else 3, 20, 230)
+            radius = min(40, tile_h * 0.2)
+            self.face(surface, entry, (x + 18 + radius, y + 22 + radius), radius)
+            left = x + 34 + 2 * radius
+            self.say(surface, entry['name'], 32, WHITE if entry.get('alive') else GREY, 'lm', (left, y + 22 + radius), maxw=w - (left - x) - 14)
+            row = y + tile_h - 40
+            if entry.get('alive'):
+                self.conquer_icon(surface, (x + 36, row), 18, zone)
+                self.say(surface, entry['cells'], 40, WHITE, 'lm', (x + 64, row))
+            else:
+                self.pill(surface, (x + 16, row - 22, 130, 44), risk['out_label'], (150, 30, 30), WHITE, 26, radius=12)
+            self.say(surface, entry['score'], 52, GOLD, 'rm', (x + w - 20, row - 4))
+            if index != cur:
+                self.note_spot(entry['name'], 'score', (x + w - 60, row))
+
+    # ------------------------------------------------------------------ Switch
+    SWITCH_CENTER, SWITCH_RADIUS = (1035, 585), 380
+    SWITCH_ON = (40, 200, 90)
+
+    def plan_switch(self):
+        # (his avatar and his switches lit beside the rules, his ring and the players under them)
+        return self.plan_column(660)
+
+    def switch_toggle(self, surface, box, label, on, changed=False, size=40):
+        ''' A switch : lit green with its value, or dark ; framed in gold when the dart changed it '''
+        x, y, w, h = box
+        if on:
+            self.box(surface, (x - 4, y - 4, w + 8, h + 8), cmodern.ModernBoard.mix(self.SWITCH_ON, (255, 255, 255), 0.25), None, 0, 18, 110)
+        self.box(surface, box, self.SWITCH_ON if on else (34, 34, 42), GOLD if changed else (WHITE if on else (90, 90, 104)), 5 if changed else 2, 14, 245)
+        self.say(surface, label, size, WHITE if on else (150, 150, 162), 'mm', (x + w / 2, y + h / 2 + 2), maxw=w - 8)
+
+    def layout_switch(self, surface):
+        game = self.data['switch']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        # The one who plays : his points, his switches lit, his darts, the rules
+        color = self.left_panel(surface, radius=80, top=100)
+        self.say(surface, game['lit_label'], 30, GREY, 'lm', (70, 425))
+        self.say(surface, f"{current['lit']} / {game['total']}", 64, (120, 230, 140), 'rm', (530, 425))
+        self.darts_row(surface, 70, 490, current.get('darts'), color, w=140, h=86)
+        self.say(surface, game['points_label'], 30, GREY, 'lm', (70, 625))
+        self.say(surface, current['score'], 64, GOLD, 'rm', (530, 625))
+        self.note_spot(current['name'], 'score', (480, 625))
+        self.box(surface, (70, 690, 460, 350), PANEL, GOLD, 4, 20, 235)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else game['title'], 30, GOLD, 'mm', (300, 720), maxw=420)
+        if not end:
+            for index, text in enumerate(game['legend']):
+                self.disc(surface, (95, 770 + index * 46), 9, fill=GOLD)
+                self.say(surface, text, 24, WHITE, 'lm', (116, 770 + index * 46), maxw=400)
+        # His ring : the switches in the order of the target (20 at the top), the bulls in the middle
+        self.box(surface, (590, 100, 890, 960), PANEL, tuple(color[:3]), 4, 26, 240)
+        cx, cy = self.SWITCH_CENTER
+        changed = set(game.get('changed') or [])
+        switches = current['switches']
+        for index, (label, on) in enumerate(switches[:20]):
+            angle = math.radians((index + 1) * 18)
+            x, y = cx + self.SWITCH_RADIUS * math.sin(angle), cy - self.SWITCH_RADIUS * math.cos(angle)
+            self.switch_toggle(surface, (x - 50, y - 35, 100, 70), label, on, label in changed)
+        self.disc(surface, (cx, cy), 250, outline=(70, 70, 82), width=2)
+        for k, (label, on) in enumerate(switches[20:22]):
+            self.switch_toggle(surface, (cx - 130 + k * 140, cy - 10, 120, 84), label, on, label in changed, 36)
+        self.say(surface, current['name'], 40, WHITE, 'mm', (cx, cy - 120), maxw=360)
+        self.say(surface, game['bulls_label'], 26, GREY, 'mm', (cx, cy - 50), maxw=360)
+        # The players : their points, their 22 switches in small
+        count = max(1, len(players))
+        gap = 14
+        height = min(230, (960 - gap * (count - 1)) / count)
+        for index, entry in enumerate(players):
+            x, y, w, h = 1500, 100 + index * (height + gap), 380, height
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            self.box(surface, (x, y, w, h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, zone, 6 if lit else 3, 20, 225)
+            radius = min(36, h * 0.18)
+            self.face(surface, entry, (x + 18 + radius, y + 16 + radius), radius)
+            self.say(surface, entry['name'], 30, WHITE, 'lm', (x + 30 + 2 * radius, y + 16 + radius), maxw=w - 150 - 2 * radius)
+            self.say(surface, entry['score'], 48, GOLD, 'rm', (x + w - 18, y + 16 + radius))
+            cell, step = 28, 31
+            for k, (_, on) in enumerate(entry['switches']):
+                row, column = divmod(k, 11)
+                bx, by = x + 20 + column * step, y + h - 70 + row * 30
+                self.box(surface, (bx, by, cell, 24), self.SWITCH_ON if on else (50, 50, 60), None, 0, 6, 245)
+
+    # ------------------------------------------------------------------ Tower
+    # The picture of a tower (507 x 1978) : its floors 105 high from its bottom, the knight two floors high
+    TOWER_SIZE = (507, 1978)
+    TOWER_STEP = 105
+
+    def plan_tower(self):
+        return self.plan_column(690)
+
+    def tower_quest(self, surface, icon, center, size, done):
+        ''' The picture of a quest, a green tick on it when it is done (dim : not yet) '''
+        rect = self.box_rect((center[0] - size / 2, center[1] - size / 2, size, size))
+        picture = self.dungeon_picture(icon, rect.width, rect.height)
+        if picture is not None:
+            if not done:
+                picture = picture.copy()
+                picture.fill((255, 255, 255, 120), special_flags=pygame.BLEND_RGBA_MULT)
+            surface.blit(picture, picture.get_rect(center=rect.center))
+        if done:
+            x, y = center[0] + size * 0.32, center[1] + size * 0.32
+            r = size * 0.24
+            self.disc(surface, (x, y), r, fill=GREEN, outline=WHITE, width=2)
+            pygame.draw.lines(surface, WHITE, False, [self.point(x - r * 0.5, y), self.point(x - r * 0.1, y + r * 0.4),
+                                                       self.point(x + r * 0.55, y - r * 0.45)], max(2, self.size(r * 0.22)))
+
+    def layout_tower(self, surface):
+        tower = self.data['tower']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        floors = tower['floors']
+        current = players[cur]
+        icons = tower['icons']
+        # The one who plays : his number, his floor, his darts, his quests
+        color = self.left_panel(surface, radius=90, top=100)
+        for x, label in ((180, tower['home_label']), (420, tower['floor_label'])):
+            self.say(surface, label, 32, GREY, 'mm', (x, 435), maxw=220)
+        self.pill(surface, (100, 465, 160, 100), current['home'], color, BLACK_TEXT if self.dark(color) else WHITE, 76, radius=20)
+        self.say(surface, f"{current['floor']} / {floors}", 76, WHITE, 'mm', (420, 515), maxw=220)
+        self.note_spot(current['name'], 'score', (420, 515))
+        self.darts_row(surface, 70, 595, current.get('darts'), color, w=140, h=80)
+        self.box(surface, (70, 700, 460, 345), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, 712, GOLD)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else tower['title'], 30, GOLD, 'lm', (124, 733), maxw=390)
+        for index, (key, text) in enumerate(current['quests']):
+            y = 805 + index * 72
+            done = current['done'][key]
+            self.tower_quest(surface, icons[key], (115, y), 62, done)
+            self.say(surface, text, 27, (150, 230, 160) if done else WHITE, 'lm', (160, y), maxw=360)
+        self.say(surface, tower['bulls'], 22, GREY, 'mm', (300, 1020), maxw=440)
+        # The towers side by side : the knight of each player at his floor, the floor of his diadem
+        count = max(1, len(players))
+        gap = 16 if count > 4 else 20
+        width = (1290 - gap * (count - 1)) / count
+        tw, th = self.TOWER_SIZE
+        for index, entry in enumerate(players):
+            x = 590 + index * (width + gap)
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            fill = cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL
+            self.box(surface, (x, 110, width, 940), fill, zone, 6 if lit else 3, 24, 225)
+            # (the tower standing on the bottom of its room, its proportions kept)
+            scale = min((width - 30) / tw, 680 / th)
+            pw, ph = tw * scale, th * scale
+            left, top = x + (width - pw) / 2, 130 + 680 - ph
+            self.dungeon_put(surface, entry['tower'], self.box_rect((left, top, pw, ph)))
+            step = self.TOWER_STEP * scale
+            bottom = top + ph
+            kh = step * 2
+            kw = kh * 137 / 192
+            if not entry['done']['crown']:
+                # (his diadem at its floor : a double or a triple there)
+                cy = bottom - entry['crownfloor'] * step
+                self.dungeon_put(surface, icons['marker'], self.box_rect((left + pw / 2 - kw * 0.1, cy - kw * 0.3, kw * 1.8, kw * 0.6)))
+            ky = bottom - min(entry['floor'], floors) * step - kh
+            self.dungeon_put(surface, entry['knight'], self.box_rect((left + pw / 2 - kw, ky, kw, kh)))
+            # (his floor beside his knight, in his colour)
+            label_w = min(70, width * 0.36)
+            ly = max(130, min(bottom - 40, ky + kh / 2 - 22))
+            self.pill(surface, (min(x + width - label_w - 6, left + pw / 2 + kw * 0.15), ly, label_w, 44), entry['floor'], zone,
+                      BLACK_TEXT if self.dark(zone) else WHITE, 32, radius=12)
+            if lit and not end:
+                # (his number on his tower, as in the game)
+                self.pill(surface, (x + width / 2 - 55, 140, 110, 74), entry['home'], GOLD, BLACK_TEXT, 54, radius=16)
+            radius = 34 if count > 3 else 40
+            if width >= 230:
+                self.face(surface, entry, (x + 18 + radius, 860), radius)
+                name_x = x + 32 + 2 * radius
+                self.say(surface, entry['name'], 32, WHITE, 'lm', (name_x, 860), maxw=width - (name_x - x) - 14)
+            else:
+                self.face(surface, entry, (x + width / 2, 845), radius)
+                self.say(surface, entry['name'], 28, WHITE, 'mm', (x + width / 2, 845 + radius + 24), maxw=width - 16)
+            size = min(58, (width - 40) / 3.3)
+            for k, key in enumerate(('flowers', 'dragon', 'crown')):
+                self.tower_quest(surface, icons[key], (x + width / 2 + (k - 1) * (size + 10), 950), size, entry['done'][key])
+            self.say(surface, f"{entry['floor']} / {floors}", 34, WHITE, 'mm', (x + width / 2, 1006))
+            if index != cur:
+                self.note_spot(entry['name'], 'score', (x + width / 2, 1006))
+            self.bar(surface, (x + 20, 1030, width - 40, 10), entry['floor'] / max(1, floors), zone)
+
+    # ------------------------------------------------------------------ Voleur
+    def plan_voleur(self):
+        # (his target under the column at the same scale across and down : round ; beside it the target
+        # of the one he robs, round too, and the players)
+        return self.plan_beside(660, (570, 90, 900, 980), [((1470, 90, 420, 480), True), ((1470, 570, 420, 490), False)],
+                                width=760)
+
+    def voleur_colors(self, lit, color):
+        ''' The parts of a target still lit (S20, T5... and the bull) in color, for robin_board '''
+        return {part: color for part in lit if not part.endswith('B')}
+
+    def voleur_icon(self, surface, icon, center, color):
+        if icon == 'off':
+            self.disc(surface, center, 15, fill=self.ROBIN_EMPTY[1], outline=GREY, width=2)
+        elif icon == 'bull':
+            self.disc(surface, center, 16, fill=(0, 150, 60))
+            self.disc(surface, center, 7, fill=RED)
+        else:
+            self.disc(surface, center, 15, fill={'own': color}.get(icon, GOLD))
+
+    def layout_voleur(self, surface):
+        voleur = self.data['voleur']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        victim = players[voleur['victim']]
+        # The one who plays : his points, his darts, the rules
+        color = self.left_panel(surface, radius=90, top=100)
+        self.say(surface, voleur['score_label'], 32, GREY, 'mm', (300, 435), maxw=460)
+        self.say(surface, current['score'], 96, WHITE, 'mm', (300, 510), maxw=440)
+        self.note_spot(current['name'], 'score', (300, 510))
+        self.darts_row(surface, 70, 590, current.get('darts'), color, w=140, h=80)
+        self.box(surface, (70, 700, 460, 345), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, 712, GOLD)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else voleur['title'], 30, GOLD, 'lm', (124, 733), maxw=390)
+        if not end:
+            for index, (icon, text) in enumerate(voleur['legend']):
+                y = 800 + index * 62
+                self.voleur_icon(surface, icon, (106, y), color)
+                self.say(surface, text, 26, WHITE, 'lm', (134, y), maxw=386)
+        # His target : the parts still lit for him in his colour (they score), the others put out
+        victim_color = tuple(victim['color'][:3])
+        self.box(surface, (1480, 100, 400, 460), PANEL, victim_color, 3, 24, 225)
+        self.face(surface, victim, (1520, 145), 28)
+        self.say(surface, voleur['victim_label'], 30, WHITE, 'lm', (1560, 145), maxw=300)
+        stolen = {part: GOLD for part in voleur['stolen']}
+        colors = self.voleur_colors(victim['lit'], victim_color)
+        colors.update(stolen)
+        self.robin_board(surface, (1680, 335), 136, colors, [victim_color], number_size=20)
+        self.say(surface, voleur['stolen_label'], 26, GOLD if stolen else GREY, 'mm', (1680, 534), maxw=380)
+        self.box(surface, (580, 100, 880, 960))
+        self.robin_board(surface, (1020, 560), 370, self.voleur_colors(current['lit'], color), [color], number_size=36)
+        self.say(surface, voleur['lit_label'], 30, GREY, 'mm', (1020, 1022), maxw=840)
+        # The players : their points, the parts still lit (the one who is robbed edged in gold)
+        count = max(1, len(players))
+        columns = 1 if count <= 5 else 2
+        rows = -(-count // columns)
+        gap = 10
+        tile_w = (400 - gap * (columns - 1)) / columns
+        tile_h = min(110, (480 - gap * (rows - 1)) / rows)
+        for index, entry in enumerate(players):
+            row, column = divmod(index, columns)
+            x, y = 1480 + column * (tile_w + gap), 580 + row * (tile_h + gap)
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            border = GOLD if index == voleur['victim'] and not end else zone
+            self.box(surface, (x, y, tile_w, tile_h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, border,
+                     6 if lit or border == GOLD else 3, 18, 230)
+            radius = min(32, tile_h * 0.3)
+            self.face(surface, entry, (x + 12 + radius, y + tile_h / 2), radius)
+            left = x + 24 + 2 * radius
+            size = 30 if columns == 1 else 24
+            self.say(surface, entry['name'], size, WHITE, 'lm', (left, y + tile_h * 0.32), maxw=tile_w - (left - x) - 80)
+            self.say(surface, entry['lit_count'], size - 6, GREY, 'lm', (left, y + tile_h * 0.72), maxw=tile_w - (left - x) - 80)
+            self.say(surface, entry['score'], 48 if columns == 1 else 36, WHITE, 'rm', (x + tile_w - 14, y + tile_h / 2), maxw=90)
+            if index != cur:
+                self.note_spot(entry['name'], 'score', (x + tile_w - 50, y + tile_h / 2))
+
+    # ------------------------------------------------------------------ Yahtzydarts
+    # The pips of a die (a fraction of its side) for its faces 1 to 6
+    PIPS = {1: [(0.5, 0.5)], 2: [(0.27, 0.27), (0.73, 0.73)], 3: [(0.27, 0.27), (0.5, 0.5), (0.73, 0.73)],
+            4: [(0.27, 0.27), (0.73, 0.27), (0.27, 0.73), (0.73, 0.73)],
+            5: [(0.27, 0.27), (0.73, 0.27), (0.5, 0.5), (0.27, 0.73), (0.73, 0.73)],
+            6: [(0.27, 0.25), (0.73, 0.25), (0.27, 0.5), (0.73, 0.5), (0.27, 0.75), (0.73, 0.75)]}
+
+    def plan_yahtzy(self):
+        return self.plan_column(770)
+
+    def yahtzy_die(self, surface, x, y, side, die, color):
+        '''
+        A die : its face (1 to 6 : the place of the number in the numbers to aim at) in pips, the
+        number hit under it ; 'B' : a bull (gold), 0 : missed (red) ; None : not thrown yet
+        '''
+        if die is None:
+            self.box(surface, (x, y, side, side), PANEL, GREY, 2, side * 0.18, 160)
+            return
+        face, value = die
+        fill = GOLD if face == 'B' else (150, 40, 40) if face == 0 else (246, 246, 240)
+        self.box(surface, (x + 3, y + 5, side, side), (0, 0, 0), radius=side * 0.18, alpha=150)
+        self.box(surface, (x, y, side, side), fill, color, 3, side * 0.18, 250)
+        if face in self.PIPS:
+            for px, py in self.PIPS[face]:
+                self.disc(surface, (x + px * side, y + py * side), side * 0.09, fill=(25, 25, 30))
+        else:
+            self.say(surface, 'B' if face == 'B' else '0', side * 0.6, BLACK_TEXT if face == 'B' else WHITE, 'mm', (x + side / 2, y + side / 2))
+
+    def layout_yahtzy(self, surface):
+        yahtzy = self.data['yahtzy']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        # The one who plays : his total, what to do, his dice
+        color = self.left_panel(surface, radius=78, top=100)
+        self.say(surface, yahtzy['total_label'], 30, GREY, 'mm', (300, 395), maxw=460)
+        self.say(surface, current['score'], 76, WHITE, 'mm', (300, 450), maxw=440)
+        self.note_spot(current['name'], 'score', (300, 450))
+        if not end:
+            choosing = yahtzy['choosing']
+            self.pill(surface, (70, 505, 460, 64), yahtzy['phase'], GOLD if choosing else color,
+                      BLACK_TEXT if choosing or self.dark(color) else WHITE, 28, radius=16)
+        side, gap = 78, 17
+        dice = list(yahtzy['dice'])[:5] + [None] * max(0, 5 - len(yahtzy['dice']))
+        for index, die in enumerate(dice):
+            x = 70 + index * (side + gap) + (460 - 5 * side - 4 * gap) / 2
+            self.yahtzy_die(surface, x, 595, side, die, color)
+            if die is not None:
+                self.say(surface, die[1], 30, WHITE, 'mm', (x + side / 2, 700))
+        # The numbers to aim at : the face of the die each one gives
+        self.box(surface, (70, 780, 460, 265), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, 792, GOLD)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else yahtzy['aim_label'], 30, GOLD, 'lm', (124, 813), maxw=390)
+        side, gap = 56, 16
+        for index, number in enumerate(yahtzy['target']):
+            x = 90 + index * (side + gap)
+            self.yahtzy_die(surface, x, 850, side, (index + 1, number), GOLD)
+            self.say(surface, number, 34, WHITE, 'mm', (x + side / 2, 935))
+        self.say(surface, yahtzy['rule1'], 23, WHITE, 'mm', (300, 985), maxw=440)
+        self.say(surface, yahtzy['rule2'], 23, GREY, 'mm', (300, 1018), maxw=440)
+        # The score sheet : the 15 boxes (their number : the segment which chooses them), a column for each player
+        self.box(surface, (580, 100, 1300, 960))
+        count = max(1, len(players))
+        col_w = min(230, 760 / count)
+        left = 1870 - count * col_w
+        for index, entry in enumerate(players):
+            x = left + index * col_w
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            self.box(surface, (x + 4, 110, col_w - 8, 58), cmodern.ModernBoard.mix(PANEL, zone, 0.35) if lit else PANEL, zone, 5 if lit else 2, 14, 230)
+            self.face(surface, entry, (x + 30, 139), 20)
+            self.say(surface, entry['name'], 26, WHITE, 'lm', (x + 56, 139), maxw=col_w - 66)
+        rows = yahtzy['rows']
+        row_h, step, top = 45, 49, 176
+        for row_index, row in enumerate(rows):
+            y = top + row_index * step
+            total = row['kind'] != 'box'
+            if row['kind'] == 'box':
+                self.pill(surface, (594, y + 3, 58, row_h - 6), row['number'], (70, 70, 82), WHITE, 26, radius=10)
+                self.say(surface, row['label'], 28, WHITE, 'lm', (668, y + row_h / 2), maxw=left - 680)
+            else:
+                self.box(surface, (590, y, 1280, row_h), SUMMARY, radius=10, alpha=200)
+                self.say(surface, row['label'], 28, GOLD, 'lm', (604, y + row_h / 2), maxw=left - 616)
+            for index, cell in enumerate(row['cells']):
+                x = left + index * col_w
+                zone = tuple(players[index]['color'][:3])
+                state, value = cell
+                box = (x + 8, y + 2, col_w - 16, row_h - 4)
+                if state == 'pick':
+                    self.box(surface, box, (40, 70, 40), GOLD, 3, 10, 235)
+                    self.say(surface, value, 30, GOLD, 'mm', (x + col_w / 2, y + row_h / 2))
+                elif state == 'filled':
+                    self.box(surface, box, cmodern.ModernBoard.mix(PANEL, zone, 0.3), radius=10, alpha=225)
+                    self.say(surface, value, 30, WHITE, 'mm', (x + col_w / 2, y + row_h / 2))
+                elif total:
+                    self.say(surface, value, 32 if row['kind'] == 'total' else 28, WHITE if row['kind'] == 'total' else GREY, 'mm', (x + col_w / 2, y + row_h / 2))
+                    if row['kind'] == 'total' and index != cur:
+                        self.note_spot(players[index]['name'], 'score', (x + col_w / 2, y + row_h / 2))
+                else:
+                    self.box(surface, box, CELL, radius=10, alpha=170)
+
+    # ------------------------------------------------------------------ Balltrap
+    # The hunting scene (its picture fitted in it), the band of the numbers of the target (the one
+    # the duck crosses : lit), what to aim at : drawn again at each step of the duck (balltrap_frame)
+    BALLTRAP_SCENE = (600, 110, 1270, 690)
+    BALLTRAP_STRIP = (600, 815, 1270, 78)
+    BALLTRAP_AIM = (70, 700, 460, 120)
+
+    def plan_balltrap(self):
+        # (the scene under the column at the same scale across and down, the numbers and the players under it)
+        return self.plan_under(690, (590, 100, 1290, 710), (590, 805, 1290, 265))
+
+    def balltrap_keep(self, key, surface, box):
+        ''' The scale of the piece where box is drawn (a portrait screen : the one where it is seen) '''
+        if not self.in_pieces or surface.get_clip().colliderect(self.box_rect(box)):
+            self.__dict__.setdefault('balltrap_scales', {})[key] = (self.ox, self.oy, self.sx, self.sy, self.s,
+                                                                   surface.get_clip() if self.in_pieces else None)
+
+    def layout_balltrap(self, surface):
+        balltrap = self.data['balltrap']
+        players = self.data['players']
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        if not self.in_pieces or not hasattr(self, 'balltrap_scales'):
+            self.balltrap_scales = {}
+        # The one who plays : his points, his cartridges, what to aim at, the rules
+        color = self.left_panel(surface, radius=90, top=100)
+        self.say(surface, balltrap['score_label'], 32, GREY, 'mm', (300, 435), maxw=460)
+        self.say(surface, current['score'], 96, WHITE, 'mm', (300, 505), maxw=440)
+        self.note_spot(current['name'], 'score', (300, 505))
+        for index in range(3):
+            x = 300 + (index - 1) * 80
+            rect = self.box_rect((x - 22, 570, 44, 88))
+            picture = self.dungeon_picture(balltrap['cartridge'], rect.width, rect.height)
+            if picture is not None:
+                if index >= balltrap['shots']:
+                    picture = picture.copy()
+                    picture.fill((255, 255, 255, 60), special_flags=pygame.BLEND_RGBA_MULT)
+                surface.blit(picture, picture.get_rect(center=rect.center))
+        self.box(surface, self.BALLTRAP_AIM, PANEL, GOLD, 4, 20, 235)
+        self.balltrap_keep('aim', surface, self.BALLTRAP_AIM)
+        self.box(surface, (70, 840, 460, 205), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, 852, GOLD)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else balltrap['title'], 30, GOLD, 'lm', (124, 873), maxw=390)
+        if not end:
+            for index, text in enumerate(balltrap['rules']):
+                self.say(surface, text, 25, WHITE, 'lm', (90, 925 + index * 40), maxw=420)
+        # The scene, the band of the numbers
+        self.box(surface, (590, 100, 1290, 805))
+        x, y, w, h = self.BALLTRAP_SCENE
+        rect = self.box_rect(self.BALLTRAP_SCENE)
+        picture = self.dungeon_picture(balltrap['scene'], rect.width, rect.height)
+        if picture is not None:
+            surface.blit(picture, picture.get_rect(center=rect.center))
+        self.balltrap_keep('scene', surface, self.BALLTRAP_SCENE)
+        self.balltrap_keep('strip', surface, self.BALLTRAP_STRIP)
+        # The players : their points
+        count = max(1, len(players))
+        rows = 1 if count <= 6 else 2
+        per = -(-count // rows)
+        gap = 12
+        tile_w = (1290 - gap * (per - 1)) / per
+        tile_h = (150 - gap * (rows - 1)) / rows
+        for index, entry in enumerate(players):
+            row, slot = divmod(index, per)
+            tx, ty = 590 + slot * (tile_w + gap), 910 + row * (tile_h + gap)
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            self.box(surface, (tx, ty, tile_w, tile_h), cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL, zone, 5 if lit else 3, 18, 230)
+            radius = min(34, tile_h * 0.32)
+            self.face(surface, entry, (tx + 12 + radius, ty + tile_h / 2), radius)
+            left = tx + 24 + 2 * radius
+            self.say(surface, entry['name'], 30 if rows == 1 else 24, WHITE, 'lm', (left, ty + tile_h / 2), maxw=tile_w - (left - tx) - 80)
+            self.say(surface, entry['score'], 48 if rows == 1 else 34, WHITE, 'rm', (tx + tile_w - 14, ty + tile_h / 2), maxw=90)
+            if index != cur:
+                self.note_spot(entry['name'], 'score', (tx + tile_w - 40, ty + tile_h / 2))
+
+    def balltrap_scene(self, surface, frame):
+        ''' The ducks (their number on them), the hunter, the dog, « PAN ! » : positions of a screen of the game '''
+        x, y, w, h = self.BALLTRAP_SCENE
+        rect = self.box_rect(self.BALLTRAP_SCENE)
+        picture = self.dungeon_picture(frame['scene'], rect.width, rect.height)
+        if picture is not None:
+            area = picture.get_rect(center=rect.center)
+        else:
+            area = rect
+        # (the pictures of the game in pixels of its screen : in the picture of the scene)
+        fx, fy = area.width / frame['res'][0], area.height / frame['res'][1]
+        def put(path, px, py, pw, ph):
+            image = self.dungeon_picture(path, max(1, pw * fx), max(1, ph * fy))
+            if image is not None:
+                surface.blit(image, image.get_rect(center=(area.x + (px + pw / 2) * fx, area.y + (py + ph / 2) * fy)))
+        res_x, res_y = frame['res']
+        hw, hh = 420 * res_x / 1920, 520 * res_y / 1080
+        hx, hy = (res_x - hw) / 2, res_y - hh - 40
+        put(frame['hunter'], hx, hy, hw, hh)
+        dw, dh = 250 * res_x / 1920, 250 * res_y / 1080
+        put(frame['dog'], res_x - dw - 60, res_y - dh - 60, dw, dh)
+        color = frame['color']
+        for path, px, py, pw, ph, index, tag in frame['ducks']:
+            put(path, px, py, pw, ph)
+            if tag:
+                center = (area.x + (px + pw / 2) * fx, area.y + (py - 4) * fy)
+                radius = max(14, int(28 * self.s))
+                pygame.draw.circle(surface, color, center, radius)
+                pygame.draw.circle(surface, WHITE, center, radius, max(2, self.size(3)))
+                ink = BLACK_TEXT if self.dark(color) else WHITE
+                font_center = (self.design_x(center[0]), (center[1] - self.oy) / self.sy if self.sy else 0)
+                self.say(surface, tag, 30, ink, 'mm', font_center)
+        if frame['pan']:
+            self.say(surface, 'PAN !', 70, (255, 230, 0), 'mm', (x + w / 2, y + h * 0.42))
+
+    def balltrap_band(self, surface, frame):
+        ''' The 20 numbers of the target in its order, those to aim at lit (the bull : B) '''
+        x, y, w, h = self.BALLTRAP_STRIP
+        numbers = list(frame['order']) + ['B']
+        gap = 6
+        pill_w = (w - gap * (len(numbers) - 1)) / len(numbers)
+        color = frame['color']
+        for index, number in enumerate(numbers):
+            lit = str(number) in frame['lit']
+            fill = color if lit else (50, 50, 60)
+            self.pill(surface, (x + index * (pill_w + gap), y + (8 if not lit else 0), pill_w, h - (16 if not lit else 0)), number, fill,
+                      (BLACK_TEXT if self.dark(fill) else WHITE) if lit else GREY, 30 if lit else 24, radius=10)
+
+    def balltrap_aim(self, surface, frame):
+        x, y, w, h = self.BALLTRAP_AIM
+        self.say(surface, frame['aim_label'], 30, GOLD, 'lm', (x + 24, y + h / 2), maxw=150)
+        self.say(surface, frame['aim'], 76, WHITE, 'mm', (x + 300, y + h / 2), maxw=300)
+
+    def balltrap_frame(self, frame):
+        '''
+        One step of the duck : the scene, the band and what to aim at drawn again over the screen (the rest
+        is still) ; a portrait screen : in the piece where each one is
+        '''
+        scales = getattr(self, 'balltrap_scales', {})
+        screen = self.display.screen
+        kept = (self.ox, self.oy, self.sx, self.sy, self.s)
+        rects = []
+        try:
+            for key, boxes, draw in (('scene', (self.BALLTRAP_SCENE,), (self.balltrap_scene,)),
+                                     ('strip', (self.BALLTRAP_STRIP,), (self.balltrap_band,)),
+                                     ('aim', (self.BALLTRAP_AIM,), (self.balltrap_aim,))):
+                if key not in scales:
+                    continue
+                self.ox, self.oy, self.sx, self.sy, self.s, clip = scales[key]
+                for box, painter in zip(boxes, draw):
+                    rect = self.box_rect(box).inflate(4, 4)
+                    if clip is not None:
+                        rect = rect.clip(clip)
+                    if rect.width <= 0 or rect.height <= 0:
+                        continue
+                    screen.blit(self.base, rect, rect)
+                    old = screen.get_clip()
+                    screen.set_clip(rect)
+                    try:
+                        painter(screen, frame)
+                    finally:
+                        screen.set_clip(old)
+                    rects.append(rect)
+        finally:
+            self.ox, self.oy, self.sx, self.sy, self.s = kept
+        if rects:
+            self.display.update_screen(rect_array=rects)
+
+    # ------------------------------------------------------------------ Fighters
+    # The card of a fighter (368 x 670) : the heart (his lives) and the star (his points) on its band at the bottom
+    FIGHTER_SIZE = (368, 670)
+
+    def plan_fighters(self):
+        # (cut above the box of the medic kit)
+        return self.plan_column(680)
+
+    def fighters_cross(self, surface, center, size, color=(0, 170, 70)):
+        ''' The green cross of the care '''
+        x, y = center
+        arm = size / 3
+        for rect in ((x - arm / 2, y - size / 2, arm, size), (x - size / 2, y - arm / 2, size, arm)):
+            pygame.draw.rect(surface, color, self.box_rect(rect))
+
+    def layout_fighters(self, surface):
+        fighters = self.data['fighters']
+        players = self.data['players']
+        if not self.in_pieces or not hasattr(self, 'fighter_cards'):
+            self.fighter_cards = {}
+        cur = self.data['current']
+        end = self.data.get('end')
+        current = players[cur]
+        top_lives = fighters['lives']
+        # The one who plays : his lives, his points, his darts, his care, the rules
+        color = self.left_panel(surface, radius=90, top=100)
+        for x, label in ((180, fighters['lives_label']), (420, fighters['score_label'])):
+            self.say(surface, label, 32, GREY, 'mm', (x, 435), maxw=220)
+        self.say(surface, f"{max(0, current['lives'])} / {top_lives}", 64, WHITE, 'mm', (180, 495), maxw=220)
+        self.say(surface, current['score'], 76, WHITE, 'mm', (420, 495), maxw=220)
+        self.note_spot(current['name'], 'score', (420, 495))
+        self.bar(surface, (80, 545, 200, 14), max(0, current['lives']) / max(1, top_lives), (220, 50, 60))
+        self.darts_row(surface, 70, 585, current.get('darts'), color, w=140, h=80)
+        self.box(surface, (70, 690, 460, 120), PANEL, (0, 170, 70), 4, 20, 235)
+        self.dungeon_put(surface, fighters['medic_image'], self.box_rect((88, 705, 120, 90)))
+        self.say(surface, fighters['medic_label'], 28, WHITE, 'lm', (222, 725), maxw=200)
+        if current.get('medic'):
+            self.pill(surface, (240, 748, 110, 52), current['medic'], (0, 170, 70), WHITE, 40, radius=14)
+        self.box(surface, (70, 830, 460, 215), PANEL, GOLD, 4, 20, 235)
+        self.bolt(surface, 90, 842, GOLD)
+        self.say(surface, self.display.lang.translate('end-of-game') if end else fighters['title'], 30, GOLD, 'lm', (124, 863), maxw=390)
+        if not end:
+            for index, text in enumerate(fighters['rules']):
+                self.say(surface, text, 24, WHITE, 'lm', (90, 912 + index * 42), maxw=420)
+        # The fighters side by side : the numbers which hurt them (his care for the one who plays), their card
+        count = max(1, len(players))
+        gap = 20
+        width = (1290 - gap * (count - 1)) / count
+        fw, fh = self.FIGHTER_SIZE
+        for index, entry in enumerate(players):
+            x = 590 + index * (width + gap)
+            zone = tuple(entry['color'][:3])
+            lit = index == cur and not end
+            fill = cmodern.ModernBoard.mix(PANEL, zone, 0.25) if lit else PANEL
+            self.box(surface, (x, 110, width, 940), fill, zone, 6 if lit else 3, 24, 225)
+            pills = entry['targets'] if not lit else ([entry['medic']] if entry.get('medic') else [])
+            if entry['alive'] and pills:
+                pw = min(96, (width - 30 - 10 * (len(pills) - 1)) / len(pills))
+                px = x + (width - (pw * len(pills) + 10 * (len(pills) - 1))) / 2
+                for k, number in enumerate(pills):
+                    fill = (0, 170, 70) if lit else (200, 40, 40)
+                    self.pill(surface, (px + k * (pw + 10), 125, pw, 62), number, fill, WHITE, 40, radius=14)
+            # (the card, its proportions kept : the heart and the star of its band with his lives and points)
+            scale = min((width - 24) / fw, 620 / fh)
+            cw, ch = fw * scale, fh * scale
+            cx, cy = x + (width - cw) / 2, 200 + (620 - ch) / 2
+            card = self.box_rect((cx, cy, cw, ch))
+            picture = self.dungeon_picture(entry['card'], card.width, card.height)
+            if not self.in_pieces or surface.get_clip().colliderect(card):
+                # (the card drawn again by an animation : fighters_flash)
+                self.__dict__.setdefault('fighter_cards', {})[index] = (self.ox, self.oy, self.sx, self.sy, self.s, (cx, cy, cw, ch),
+                                                                        surface.get_clip() if self.in_pieces else None)
+            if picture is not None:
+                if not entry['alive'] and fighters.get('dim_dead', True):
+                    picture = picture.copy()
+                    picture.fill((110, 110, 110, 255), special_flags=pygame.BLEND_RGBA_MULT)
+                surface.blit(picture, picture.get_rect(center=card.center))
+            band = cy + ch * 0.935
+            size = max(22, ch * 0.07)
+            self.say(surface, max(0, entry['lives']), size, WHITE, 'mm', (cx + cw * 0.34, band))
+            self.say(surface, entry['score'], size, WHITE, 'mm', (cx + cw * 0.8, band))
+            if not entry['alive'] and fighters.get('ko_image'):
+                self.dungeon_put(surface, fighters['ko_image'], card)
+            radius = 30 if count > 3 else 36
+            if width >= 260:
+                self.face(surface, entry, (x + 18 + radius, 870), radius)
+                name_x = x + 32 + 2 * radius
+                self.say(surface, entry['name'], 32, WHITE, 'lm', (name_x, 870), maxw=width - (name_x - x) - 14)
+            else:
+                self.face(surface, entry, (x + width / 2, 860), radius)
+                self.say(surface, entry['name'], 26, WHITE, 'mm', (x + width / 2, 860 + radius + 22), maxw=width - 16)
+            self.say(surface, f"{max(0, entry['lives'])} / {top_lives}", 34, WHITE if entry['alive'] else GREY, 'mm', (x + width / 2, 975))
+            if index != cur:
+                self.note_spot(entry['name'], 'score', (x + width * 0.8, band))
+            self.bar(surface, (x + 20, 1010, width - 40, 14), max(0, entry['lives']) / max(1, top_lives), zone if entry['alive'] else DEAD)
+
+    def fighters_flash(self, pictures):
+        '''
+        Pictures shown in the place of cards (the punch, the care : {index of the player: picture}) over
+        the screen ; the next drawing of the screen puts the cards back
+        '''
+        cards = getattr(self, 'fighter_cards', {})
+        screen = self.display.screen
+        kept = (self.ox, self.oy, self.sx, self.sy, self.s)
+        rects = []
+        try:
+            for index, path in pictures.items():
+                if index not in cards or not path:
+                    continue
+                self.ox, self.oy, self.sx, self.sy, self.s, box, clip = cards[index]
+                rect = self.box_rect(box)
+                if clip is not None:
+                    rect = rect.clip(clip)
+                if rect.width <= 0 or rect.height <= 0:
+                    continue
+                screen.blit(self.base, rect, rect)
+                picture = self.dungeon_picture(path, self.box_rect(box).width, self.box_rect(box).height)
+                if picture is not None:
+                    old = screen.get_clip()
+                    screen.set_clip(rect)
+                    screen.blit(picture, picture.get_rect(center=self.box_rect(box).center))
+                    screen.set_clip(old)
+                rects.append(rect)
+        finally:
+            self.ox, self.oy, self.sx, self.sy, self.s = kept
+        if rects:
+            self.display.update_screen(rect_array=rects)
+        return rects
 
     # ------------------------------------------------------------------ Bingo
     def plan_bingo(self):

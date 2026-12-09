@@ -9545,3 +9545,579 @@ msgstr "Autodarts"
 
 msgid "wizard-card-autodarts-sub"
 msgstr "Cámaras, sin tarjeta de interfaz"
+
+msgid "modern-conquer-title"
+msgstr "{n} casillas unidas para ganar"
+
+msgid "modern-conquer-kingdom"
+msgstr "Mayor reino"
+
+msgid "modern-conquer-cells"
+msgstr "Casillas"
+
+msgid "modern-conquer-free"
+msgstr "Libre: tuya (doble 1 escudo, triple 2)"
+
+msgid "modern-conquer-own"
+msgstr "Tuya: +1 escudo por punto (3 como máximo)"
+
+msgid "modern-conquer-enemy"
+msgstr "Rival: -1 escudo por punto, tomada sin ellos"
+
+msgid "modern-conquer-bull"
+msgstr "La diana: 3 casillas en el centro, 9 vecinas"
+
+msgid "modern-dungeon-dodge"
+msgstr "¡ESQUIVA!"
+
+msgid "modern-dungeon-warrior"
+msgstr "Guerrero"
+
+msgid "modern-dungeon-warrior-power"
+msgstr "Simple y triple al jefe: +1 de daño"
+
+msgid "modern-dungeon-mage"
+msgstr "Mago"
+
+msgid "modern-dungeon-mage-power"
+msgstr "Doble o triple: cura al grupo (+1 / +2)"
+
+msgid "modern-dungeon-thief"
+msgstr "Ladrón"
+
+msgid "modern-dungeon-thief-power"
+msgstr "Esquiva 4 trampas de cada 10"
+
+msgid "modern-dungeon-alchemist"
+msgstr "Alquimista"
+
+msgid "modern-dungeon-alchemist-power"
+msgstr "Triple al jefe: +1 de daño y +2 puntos"
+
+msgid "modern-dungeon-stage"
+msgstr "Piso {n} / {max}"
+
+msgid "modern-dungeon-bosses"
+msgstr "Los jefes de la mazmorra"
+
+msgid "modern-dungeon-lives"
+msgstr "PV"
+
+msgid "modern-dungeon-points"
+msgstr "Puntos"
+
+msgid "modern-dungeon-targets"
+msgstr "Dianas"
+
+msgid "modern-dungeon-power"
+msgstr "¡Poder!"
+
+msgid "modern-dungeon-ko"
+msgstr "K.O."
+
+msgid "modern-dungeon-hit"
+msgstr "Diana del jefe: 1 de daño, doble 2, triple 3"
+
+msgid "modern-dungeon-trap"
+msgstr "En otro sitio: trampa, -1 PV (doble 2, triple 3)"
+
+msgid "modern-dungeon-bull"
+msgstr "Diana: +1 PV y 5 puntos (doble: +2 y 10)"
+
+msgid "modern-dungeon-reward"
+msgstr "Jefe vencido: 50 puntos repartidos según el daño"
+
+msgid "modern-goose-square"
+msgstr "Casilla"
+
+msgid "modern-goose-total"
+msgstr "Avanza"
+
+msgid "modern-goose-title"
+msgstr "Las casillas especiales"
+
+msgid "modern-goose-level-1"
+msgstr "Los dados: 1 a 6 (simple, doble o triple)"
+
+msgid "modern-goose-level-2"
+msgstr "Los dados: simples 1 a 6"
+
+msgid "modern-goose-level-3"
+msgstr "Los dados: dobles 1 a 6"
+
+msgid "modern-goose-level-4"
+msgstr "Los dados: triples 1 a 6"
+
+msgid "modern-goose-level-alea"
+msgstr "Toda la diana: el dado cae al azar"
+
+msgid "modern-goose-goose"
+msgstr "Oca: avanzas otra vez lo mismo"
+
+msgid "modern-goose-bridge"
+msgstr "Puente (6): pasas al 12"
+
+msgid "modern-goose-hotel-rule"
+msgstr "Hotel (19): 2 turnos sin jugar"
+
+msgid "modern-goose-stuck"
+msgstr "Pozo (31), cárcel (52): hasta el siguiente"
+
+msgid "modern-goose-stuck-turns"
+msgstr "Pozo (31), cárcel (52): 2 turnos sin jugar"
+
+msgid "modern-goose-maze"
+msgstr "Laberinto (42): vuelta al 30"
+
+msgid "modern-goose-death"
+msgstr "Muerte (58): vuelta a la salida"
+
+msgid "modern-goose-end"
+msgstr "63 justo para ganar, si no retrocedes"
+
+msgid "modern-goose-hotel"
+msgstr "Hotel"
+
+msgid "modern-goose-well"
+msgstr "Pozo"
+
+msgid "modern-goose-prison"
+msgstr "Cárcel"
+
+msgid "GameofGoose-hotel"
+msgstr "en el hotel aún"
+
+msgid "GameofGoose-hotel2"
+msgstr "turno(s)"
+
+msgid "GameofGoose-well"
+msgstr "en el pozo aún"
+
+msgid "GameofGoose-well2"
+msgstr "turno(s)"
+
+msgid "GameofGoose-prison"
+msgstr "en la cárcel aún"
+
+msgid "GameofGoose-prison2"
+msgstr "turno(s)"
+
+msgid "modern-hangman-words"
+msgstr "Palabras halladas"
+
+msgid "modern-hangman-attempts"
+msgstr "Errores"
+
+msgid "modern-hangman-title"
+msgstr "Encuentra la palabra antes del ahorcado"
+
+msgid "modern-hangman-letters"
+msgstr "Cada número de la diana es una letra"
+
+msgid "modern-hangman-good"
+msgstr "En la palabra: se escribe, en verde"
+
+msgid "modern-hangman-bad"
+msgstr "Si no, en rojo: el ahorcado avanza (6: perdido)"
+
+msgid "modern-hangman-reset"
+msgstr "Palabra hallada: los errores vuelven a cero"
+
+msgid "modern-hangman-master"
+msgstr "Modo maestro: los errores se mantienen entre palabras"
+
+msgid "modern-incendie-specialist"
+msgstr "Especialista"
+
+msgid "modern-incendie-specialist-power"
+msgstr "Daño masivo:|cada dardo cuenta 2 chorros más"
+
+msgid "modern-incendie-acrobat"
+msgstr "Acróbata"
+
+msgid "modern-incendie-acrobat-power"
+msgstr "Salpicadura:|-1 en un fuego vecino"
+
+msgid "modern-incendie-logistician"
+msgstr "Logista"
+
+msgid "modern-incendie-logistician-power"
+msgstr "Apaga de golpe el amarillo y el naranja|triple: -1 en un fuego vecino"
+
+msgid "modern-incendie-firefighter"
+msgstr "Bombero"
+
+msgid "modern-incendie-firefighter-power"
+msgstr "Caudal masivo:|un simple cuenta 2 chorros"
+
+msgid "modern-incendie-building"
+msgstr "Edificio"
+
+msgid "modern-incendie-fires"
+msgstr "Fuegos"
+
+msgid "modern-incendie-points"
+msgstr "Puntos"
+
+msgid "modern-incendie-power"
+msgstr "¡Poder!"
+
+msgid "modern-incendie-legend"
+msgstr "Apagar los fuegos"
+
+msgid "modern-incendie-yellow"
+msgstr "Amarillo: 1 chorro, 5 pts"
+
+msgid "modern-incendie-orange"
+msgstr "Naranja: 2 chorros, 15 pts"
+
+msgid "modern-incendie-red"
+msgstr "Rojo: 3 chorros, 25 pts"
+
+msgid "modern-incendie-out"
+msgstr "Fuego apagado: +5 pts"
+
+msgid "modern-incendie-miss"
+msgstr "Ventana sin fuego: +1 pt"
+
+msgid "modern-incendie-bull"
+msgstr "Bull: apaga el fuego más fuerte"
+
+msgid "modern-incendie-dbull"
+msgstr "Doble bull: los dos más fuertes"
+
+msgid "modern-incendie-grow"
+msgstr "Cada jugador: los fuegos crecen"
+
+msgid "modern-incendie-won"
+msgstr "¡Fuego controlado!"
+
+msgid "modern-incendie-lost"
+msgstr "El edificio se ha derrumbado"
+
+msgid "modern-morpion-grids"
+msgstr "Cuadrículas ganadas"
+
+msgid "modern-morpion-aim"
+msgstr "Para alinear"
+
+msgid "modern-morpion-cells"
+msgstr "{n} casilla(s)"
+
+msgid "modern-morpion-title"
+msgstr "Alinea tres casillas de tu color"
+
+msgid "modern-morpion-take"
+msgstr "Una casilla libre tocada: es tuya"
+
+msgid "modern-morpion-silver"
+msgstr "Doble: escudo de plata (2 toques)"
+
+msgid "modern-morpion-gold"
+msgstr "Triple: escudo de oro, inexpugnable"
+
+msgid "modern-morpion-silver-master"
+msgstr "Triple: escudo de plata (2 toques)"
+
+msgid "modern-morpion-gold-master"
+msgstr "Doble: escudo de oro, inexpugnable"
+
+msgid "modern-morpion-hit"
+msgstr "Casilla rival tocada: -1 (libre en 0)"
+
+msgid "modern-morpion-bull"
+msgstr "Bull: una casilla libre al azar, plata"
+
+msgid "modern-morpion-dbull"
+msgstr "Doble bull: cada rival pierde una casilla"
+
+msgid "modern-morpion-v-take"
+msgstr "Toca un número 4 veces para tomarlo"
+
+msgid "modern-morpion-v-line"
+msgstr "3 casillas alineadas o juntas: 1 punto"
+
+msgid "modern-morpion-v-bull"
+msgstr "Bull: -1 toque para cada rival"
+
+msgid "modern-morpion-v-dbull"
+msgstr "Doble bull: +1 toque en todas tus casillas"
+
+msgid "modern-othello-winner"
+msgstr "¡Victoria!"
+
+msgid "modern-othello-pieces"
+msgstr "Fichas"
+
+msgid "modern-othello-moves"
+msgstr "{n} casilla(s) donde jugar"
+
+msgid "modern-othello-title"
+msgstr "Voltea las fichas rivales"
+
+msgid "modern-othello-play"
+msgstr "Toca un número del tablero:|tu ficha se pone allí"
+
+msgid "modern-othello-turn"
+msgstr "Las fichas rivales encerradas|se voltean"
+
+msgid "modern-othello-full"
+msgstr "Tablero lleno: gana quien tenga más fichas"
+
+msgid "modern-othello-block"
+msgstr "Sin jugada para el rival:|ganas"
+
+msgid "modern-p4-fours"
+msgstr "Cuatros"
+
+msgid "modern-p4-pieces"
+msgstr "Aún {n} ficha(s) por poner"
+
+msgid "modern-p4-pieces-all"
+msgstr "Una ficha por dardo"
+
+msgid "modern-p4-title"
+msgstr "Alinea cuatro fichas"
+
+msgid "modern-p4-play"
+msgstr "Toca el número de una columna:|tu ficha cae en ella (bull: la del medio)"
+
+msgid "modern-p4-four"
+msgstr "Cuatro en fila, columna o diagonal:|1 punto, nuevo tablero"
+
+msgid "modern-p4-full"
+msgstr "Una columna llena ya no se juega"
+
+msgid "modern-p4-new"
+msgstr "Los números cambian cada ronda"
+
+msgid "modern-p4-same"
+msgstr "Los números se mantienen en el tablero"
+
+msgid "modern-pursuit-aim"
+msgstr "A tocar"
+
+msgid "modern-pursuit-out"
+msgstr "Eliminado"
+
+msgid "modern-pursuit-chase"
+msgstr "Persigues a {name}: {n} casilla(s)"
+
+msgid "modern-pursuit-behind"
+msgstr "{name} te sigue: {n} casilla(s)"
+
+msgid "modern-pursuit-title"
+msgstr "La persecución"
+
+msgid "modern-pursuit-move"
+msgstr "Tu número: +1 casilla (doble 2, triple 3)"
+
+msgid "modern-pursuit-catch"
+msgstr "Alcanza a un rival: queda eliminado"
+
+msgid "modern-pursuit-catch-master"
+msgstr "Cae justo sobre un rival: queda eliminado"
+
+msgid "modern-pursuit-bull"
+msgstr "Bull: la carrera cambia de sentido"
+
+msgid "modern-pursuit-last"
+msgstr "El último en carrera gana"
+
+msgid "modern-risk-points"
+msgstr "Puntos"
+
+msgid "modern-risk-title"
+msgstr "Derriba los territorios enemigos"
+
+msgid "modern-risk-attack"
+msgstr "Territorio enemigo: -1 escudo|por multiplicador, tantos puntos"
+
+msgid "modern-risk-fall"
+msgstr "Sin escudo, cae: neutral"
+
+msgid "modern-risk-own"
+msgstr "Cuidado con tus territorios:|también pierden sus escudos"
+
+msgid "modern-risk-bull"
+msgstr "Bull: +1 escudo en todos|y un territorio neutral más"
+
+msgid "modern-risk-last"
+msgstr "El último con un territorio gana|(si no: más puntos)"
+
+msgid "modern-switch-lit"
+msgstr "Encendidos"
+
+msgid "modern-switch-bulls"
+msgstr "Bull 25 · doble bull 50"
+
+msgid "modern-switch-title"
+msgstr "Enciende todos tus interruptores"
+
+msgid "modern-switch-toggle"
+msgstr "Un número tocado se enciende (+) o se apaga (-)"
+
+msgid "modern-switch-double"
+msgstr "Doble: él y su vecino de la derecha"
+
+msgid "modern-switch-double-numeric"
+msgstr "Doble: él y el número siguiente"
+
+msgid "modern-switch-treble"
+msgstr "Triple: él y sus dos vecinos"
+
+msgid "modern-switch-bull"
+msgstr "Bull y doble bull en el centro"
+
+msgid "modern-switch-miss"
+msgstr "Dardo fallado: un interruptor se apaga"
+
+msgid "modern-switch-win"
+msgstr "Los 22 encendidos: ganado (si no, puntos)"
+
+msgid "modern-tower-home"
+msgstr "Sube con"
+
+msgid "modern-tower-floor"
+msgstr "Piso"
+
+msgid "modern-tower-title"
+msgstr "3 misiones y el piso {n} para ganar"
+
+msgid "modern-tower-flowers"
+msgstr "Ramo: 2 veces el {n} ({k}/2)"
+
+msgid "modern-tower-dragon"
+msgstr "Dragón: el {n}"
+
+msgid "modern-tower-crown"
+msgstr "Diadema: doble o triple en el piso {n}"
+
+msgid "modern-tower-done"
+msgstr "Misión cumplida"
+
+msgid "modern-tower-bulls"
+msgstr "Bull: rivales -1 piso · doble bull: una misión perdida (si no, -2)"
+
+msgid "modern-voleur-title"
+msgstr "Roba las zonas de {name}"
+
+msgid "modern-voleur-points"
+msgstr "Puntos"
+
+msgid "modern-voleur-victim"
+msgstr "La diana de {name}"
+
+msgid "modern-voleur-stolen"
+msgstr "Robadas este turno: {n}"
+
+msgid "modern-voleur-lit"
+msgstr "Tus zonas aún encendidas: {n} / 60"
+
+msgid "modern-voleur-count"
+msgstr "{n} zonas encendidas"
+
+msgid "modern-voleur-own"
+msgstr "Zona encendida: da sus puntos"
+
+msgid "modern-voleur-off"
+msgstr "Zona apagada (robada): 0 puntos"
+
+msgid "modern-voleur-steal"
+msgstr "Cada zona tocada se apaga para {name}"
+
+msgid "modern-voleur-bull"
+msgstr "El bull siempre puntúa: {n} y 50"
+
+msgid "modern-yahtzy-number"
+msgstr "Los {n}"
+
+msgid "modern-yahtzy-pair"
+msgstr "Una pareja"
+
+msgid "modern-yahtzy-two-pairs"
+msgstr "Dobles parejas"
+
+msgid "modern-yahtzy-three"
+msgstr "Trío"
+
+msgid "modern-yahtzy-full"
+msgstr "Full ({n})"
+
+msgid "modern-yahtzy-four"
+msgstr "Póker"
+
+msgid "modern-yahtzy-bull"
+msgstr "Bull"
+
+msgid "modern-yahtzy-straight"
+msgstr "Escalera (30 · 40 · 50)"
+
+msgid "modern-yahtzy-yahtzy"
+msgstr "Yahtzydarts ({n})"
+
+msgid "modern-yahtzy-chance"
+msgstr "Suerte"
+
+msgid "modern-yahtzy-top"
+msgstr "Subtotal (bonus con {n})"
+
+msgid "modern-yahtzy-bonus"
+msgstr "Bonus (+{n})"
+
+msgid "modern-yahtzy-total"
+msgstr "Total"
+
+msgid "modern-yahtzy-throw"
+msgstr "Lanza tus dados: quedan {n}"
+
+msgid "modern-yahtzy-choose"
+msgstr "Elige tu casilla: toca su número"
+
+msgid "modern-yahtzy-aim"
+msgstr "Apunta a estos números"
+
+msgid "modern-yahtzy-rule1"
+msgstr "Simple: 1 dado · doble: 2 · triple: 3"
+
+msgid "modern-yahtzy-rule2"
+msgstr "Otro número: un dado 0 · el bull: un dado B"
+
+msgid "modern-balltrap-aim"
+msgstr "Apunta"
+
+msgid "modern-balltrap-points"
+msgstr "Puntos"
+
+msgid "modern-balltrap-title"
+msgstr "Dispara al pato cuando pase"
+
+msgid "modern-balltrap-rule1"
+msgstr "Pato tocado: +2, luego el bull (+2 / +3)"
+
+msgid "modern-balltrap-rule2"
+msgstr "Rondas 3, 6, 9 y 12: dos patos"
+
+msgid "modern-balltrap-rule3"
+msgstr "Fallas las dos primeras: siguiente"
+
+msgid "modern-fighters-title"
+msgstr "Gana el último en pie"
+
+msgid "modern-fighters-lives"
+msgstr "Vidas"
+
+msgid "modern-fighters-points"
+msgstr "Puntos"
+
+msgid "modern-fighters-medic"
+msgstr "Para curarte"
+
+msgid "modern-fighters-rule1"
+msgstr "Los números de un rival: pierde vidas"
+
+msgid "modern-fighters-rule2"
+msgstr "El bull: todos los rivales pierden"
+
+msgid "modern-fighters-rule3"
+msgstr "Un K.O.: +5 puntos"

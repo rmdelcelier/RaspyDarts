@@ -9540,3 +9540,579 @@ msgstr "Autodarts"
 
 msgid "wizard-card-autodarts-sub"
 msgstr "Kameras, ohne Schnittstellenkarte"
+
+msgid "modern-conquer-title"
+msgstr "{n} verbundene Felder zum Sieg"
+
+msgid "modern-conquer-kingdom"
+msgstr "Größtes Königreich"
+
+msgid "modern-conquer-cells"
+msgstr "Felder"
+
+msgid "modern-conquer-free"
+msgstr "Frei: deins (Doppel 1 Schild, Triple 2)"
+
+msgid "modern-conquer-own"
+msgstr "Deins: +1 Schild pro Punkt (höchstens 3)"
+
+msgid "modern-conquer-enemy"
+msgstr "Gegnerisch: -1 Schild pro Punkt, ohne erobert"
+
+msgid "modern-conquer-bull"
+msgstr "Das Bull: 3 Felder in der Mitte, 9 Nachbarn"
+
+msgid "modern-dungeon-dodge"
+msgstr "AUSGEWICHEN!"
+
+msgid "modern-dungeon-warrior"
+msgstr "Krieger"
+
+msgid "modern-dungeon-warrior-power"
+msgstr "Single und Triple auf den Boss: +1 Schaden"
+
+msgid "modern-dungeon-mage"
+msgstr "Magier"
+
+msgid "modern-dungeon-mage-power"
+msgstr "Doppel oder Triple: heilt die Gruppe (+1 / +2)"
+
+msgid "modern-dungeon-thief"
+msgstr "Dieb"
+
+msgid "modern-dungeon-thief-power"
+msgstr "Weicht 4 von 10 Fallen aus"
+
+msgid "modern-dungeon-alchemist"
+msgstr "Alchemist"
+
+msgid "modern-dungeon-alchemist-power"
+msgstr "Triple auf den Boss: +1 Schaden und +2 Punkte"
+
+msgid "modern-dungeon-stage"
+msgstr "Etage {n} / {max}"
+
+msgid "modern-dungeon-bosses"
+msgstr "Die Bosse des Kerkers"
+
+msgid "modern-dungeon-lives"
+msgstr "LP"
+
+msgid "modern-dungeon-points"
+msgstr "Punkte"
+
+msgid "modern-dungeon-targets"
+msgstr "Ziele"
+
+msgid "modern-dungeon-power"
+msgstr "Kraft!"
+
+msgid "modern-dungeon-ko"
+msgstr "K.O."
+
+msgid "modern-dungeon-hit"
+msgstr "Bossziel: 1 Schaden, Doppel 2, Triple 3"
+
+msgid "modern-dungeon-trap"
+msgstr "Woanders: eine Falle, -1 LP (Doppel 2, Triple 3)"
+
+msgid "modern-dungeon-bull"
+msgstr "Bull: +1 LP und 5 Punkte (Doppel: +2 und 10)"
+
+msgid "modern-dungeon-reward"
+msgstr "Boss besiegt: 50 Punkte nach Schaden geteilt"
+
+msgid "modern-goose-square"
+msgstr "Feld"
+
+msgid "modern-goose-total"
+msgstr "Zieht"
+
+msgid "modern-goose-title"
+msgstr "Die Sonderfelder"
+
+msgid "modern-goose-level-1"
+msgstr "Die Würfel: 1 bis 6 (Single, Doppel oder Triple)"
+
+msgid "modern-goose-level-2"
+msgstr "Die Würfel: Single 1 bis 6"
+
+msgid "modern-goose-level-3"
+msgstr "Die Würfel: Doppel 1 bis 6"
+
+msgid "modern-goose-level-4"
+msgstr "Die Würfel: Triple 1 bis 6"
+
+msgid "modern-goose-level-alea"
+msgstr "Die ganze Scheibe: der Würfel fällt zufällig"
+
+msgid "modern-goose-goose"
+msgstr "Gans: noch einmal so weit"
+
+msgid "modern-goose-bridge"
+msgstr "Brücke (6): weiter zur 12"
+
+msgid "modern-goose-hotel-rule"
+msgstr "Hotel (19): 2 Runden aussetzen"
+
+msgid "modern-goose-stuck"
+msgstr "Brunnen (31), Gefängnis (52): bis zum Nächsten"
+
+msgid "modern-goose-stuck-turns"
+msgstr "Brunnen (31), Gefängnis (52): 2 Runden aussetzen"
+
+msgid "modern-goose-maze"
+msgstr "Labyrinth (42): zurück zur 30"
+
+msgid "modern-goose-death"
+msgstr "Tod (58): zurück zum Start"
+
+msgid "modern-goose-end"
+msgstr "Genau 63 zum Sieg, sonst zurück"
+
+msgid "modern-goose-hotel"
+msgstr "Hotel"
+
+msgid "modern-goose-well"
+msgstr "Brunnen"
+
+msgid "modern-goose-prison"
+msgstr "Gefängnis"
+
+msgid "GameofGoose-hotel"
+msgstr "im Hotel noch"
+
+msgid "GameofGoose-hotel2"
+msgstr "Runde(n)"
+
+msgid "GameofGoose-well"
+msgstr "im Brunnen noch"
+
+msgid "GameofGoose-well2"
+msgstr "Runde(n)"
+
+msgid "GameofGoose-prison"
+msgstr "im Gefängnis noch"
+
+msgid "GameofGoose-prison2"
+msgstr "Runde(n)"
+
+msgid "modern-hangman-words"
+msgstr "Gefundene Wörter"
+
+msgid "modern-hangman-attempts"
+msgstr "Fehler"
+
+msgid "modern-hangman-title"
+msgstr "Finde das Wort, bevor du hängst"
+
+msgid "modern-hangman-letters"
+msgstr "Jede Zahl der Scheibe ist ein Buchstabe"
+
+msgid "modern-hangman-good"
+msgstr "Im Wort: er wird geschrieben, grün"
+
+msgid "modern-hangman-bad"
+msgstr "Sonst rot: der Gehängte wächst (6: verloren)"
+
+msgid "modern-hangman-reset"
+msgstr "Wort gefunden: die Fehler beginnen bei null"
+
+msgid "modern-hangman-master"
+msgstr "Meistermodus: die Fehler bleiben von Wort zu Wort"
+
+msgid "modern-incendie-specialist"
+msgstr "Spezialist"
+
+msgid "modern-incendie-specialist-power"
+msgstr "Massiver Schaden:|jeder Pfeil zählt 2 Strahlen mehr"
+
+msgid "modern-incendie-acrobat"
+msgstr "Akrobat"
+
+msgid "modern-incendie-acrobat-power"
+msgstr "Spritzer:|-1 auf ein benachbartes Feuer"
+
+msgid "modern-incendie-logistician"
+msgstr "Logistiker"
+
+msgid "modern-incendie-logistician-power"
+msgstr "Löscht Gelb und Orange auf einmal|Triple: -1 auf ein benachbartes Feuer"
+
+msgid "modern-incendie-firefighter"
+msgstr "Feuerwehrmann"
+
+msgid "modern-incendie-firefighter-power"
+msgstr "Massiver Durchfluss:|ein Single zählt 2 Strahlen"
+
+msgid "modern-incendie-building"
+msgstr "Gebäude"
+
+msgid "modern-incendie-fires"
+msgstr "Feuer"
+
+msgid "modern-incendie-points"
+msgstr "Punkte"
+
+msgid "modern-incendie-power"
+msgstr "Kraft!"
+
+msgid "modern-incendie-legend"
+msgstr "Die Feuer löschen"
+
+msgid "modern-incendie-yellow"
+msgstr "Gelb: 1 Strahl, 5 Pkt."
+
+msgid "modern-incendie-orange"
+msgstr "Orange: 2 Strahlen, 15 Pkt."
+
+msgid "modern-incendie-red"
+msgstr "Rot: 3 Strahlen, 25 Pkt."
+
+msgid "modern-incendie-out"
+msgstr "Feuer gelöscht: +5 Pkt."
+
+msgid "modern-incendie-miss"
+msgstr "Fenster ohne Feuer: +1 Pkt."
+
+msgid "modern-incendie-bull"
+msgstr "Bull: löscht das stärkste Feuer"
+
+msgid "modern-incendie-dbull"
+msgstr "Doppel-Bull: die zwei stärksten"
+
+msgid "modern-incendie-grow"
+msgstr "Jeder Spieler: die Feuer wachsen"
+
+msgid "modern-incendie-won"
+msgstr "Feuer unter Kontrolle!"
+
+msgid "modern-incendie-lost"
+msgstr "Das Gebäude ist eingestürzt"
+
+msgid "modern-morpion-grids"
+msgstr "Gewonnene Gitter"
+
+msgid "modern-morpion-aim"
+msgstr "Für die Reihe"
+
+msgid "modern-morpion-cells"
+msgstr "{n} Feld(er)"
+
+msgid "modern-morpion-title"
+msgstr "Drei Felder in deiner Farbe in eine Reihe"
+
+msgid "modern-morpion-take"
+msgstr "Ein freies Feld getroffen: es gehört dir"
+
+msgid "modern-morpion-silver"
+msgstr "Double: Silberschild (2 Treffer)"
+
+msgid "modern-morpion-gold"
+msgstr "Triple: Goldschild, uneinnehmbar"
+
+msgid "modern-morpion-silver-master"
+msgstr "Triple: Silberschild (2 Treffer)"
+
+msgid "modern-morpion-gold-master"
+msgstr "Double: Goldschild, uneinnehmbar"
+
+msgid "modern-morpion-hit"
+msgstr "Gegnerisches Feld getroffen: -1 (frei bei 0)"
+
+msgid "modern-morpion-bull"
+msgstr "Bull: ein zufälliges freies Feld, Silber"
+
+msgid "modern-morpion-dbull"
+msgstr "Doppel-Bull: jeder Gegner verliert ein Feld"
+
+msgid "modern-morpion-v-take"
+msgstr "Triff eine Zahl 4-mal, um sie zu nehmen"
+
+msgid "modern-morpion-v-line"
+msgstr "3 Felder in Reihe oder aneinander: 1 Punkt"
+
+msgid "modern-morpion-v-bull"
+msgstr "Bull: -1 Treffer für jeden Gegner"
+
+msgid "modern-morpion-v-dbull"
+msgstr "Doppel-Bull: +1 Treffer auf alle deine Felder"
+
+msgid "modern-othello-winner"
+msgstr "Sieg!"
+
+msgid "modern-othello-pieces"
+msgstr "Steine"
+
+msgid "modern-othello-moves"
+msgstr "{n} Feld(er) zum Spielen"
+
+msgid "modern-othello-title"
+msgstr "Drehe die gegnerischen Steine um"
+
+msgid "modern-othello-play"
+msgstr "Triff eine Zahl des Bretts:|dein Stein wird dort gesetzt"
+
+msgid "modern-othello-turn"
+msgstr "Eingeschlossene gegnerische Steine|werden umgedreht"
+
+msgid "modern-othello-full"
+msgstr "Brett voll: die meisten Steine gewinnen"
+
+msgid "modern-othello-block"
+msgstr "Kein Zug mehr für den Gegner:|du gewinnst"
+
+msgid "modern-p4-fours"
+msgstr "Vierer"
+
+msgid "modern-p4-pieces"
+msgstr "Noch {n} Stein(e) zu setzen"
+
+msgid "modern-p4-pieces-all"
+msgstr "Ein Stein pro Pfeil"
+
+msgid "modern-p4-title"
+msgstr "Vier Steine in eine Reihe"
+
+msgid "modern-p4-play"
+msgstr "Triff die Zahl einer Spalte:|dein Stein fällt hinein (Bull: die mittlere)"
+
+msgid "modern-p4-four"
+msgstr "Vier in Reihe, Spalte oder Diagonale:|1 Punkt, neues Brett"
+
+msgid "modern-p4-full"
+msgstr "Eine volle Spalte ist nicht mehr spielbar"
+
+msgid "modern-p4-new"
+msgstr "Die Zahlen ändern sich jede Runde"
+
+msgid "modern-p4-same"
+msgstr "Die Zahlen bleiben für das Brett"
+
+msgid "modern-pursuit-aim"
+msgstr "Zu treffen"
+
+msgid "modern-pursuit-out"
+msgstr "Raus"
+
+msgid "modern-pursuit-chase"
+msgstr "Du jagst {name}: {n} Feld(er)"
+
+msgid "modern-pursuit-behind"
+msgstr "{name} folgt dir: {n} Feld(er)"
+
+msgid "modern-pursuit-title"
+msgstr "Die Verfolgungsjagd"
+
+msgid "modern-pursuit-move"
+msgstr "Deine Zahl: +1 Feld (Double 2, Triple 3)"
+
+msgid "modern-pursuit-catch"
+msgstr "Hol einen Gegner ein: er ist raus"
+
+msgid "modern-pursuit-catch-master"
+msgstr "Lande genau auf einem Gegner: er ist raus"
+
+msgid "modern-pursuit-bull"
+msgstr "Bull: das Rennen wechselt die Richtung"
+
+msgid "modern-pursuit-last"
+msgstr "Der Letzte im Rennen gewinnt"
+
+msgid "modern-risk-points"
+msgstr "Punkte"
+
+msgid "modern-risk-title"
+msgstr "Erobere die feindlichen Gebiete"
+
+msgid "modern-risk-attack"
+msgstr "Feindliches Gebiet: -1 Schild|pro Multiplikator, so viele Punkte"
+
+msgid "modern-risk-fall"
+msgstr "Ohne Schild fällt es: neutral"
+
+msgid "modern-risk-own"
+msgstr "Vorsicht bei deinen Gebieten:|sie verlieren auch ihre Schilde"
+
+msgid "modern-risk-bull"
+msgstr "Bull: +1 Schild überall|und ein neutrales Gebiet mehr"
+
+msgid "modern-risk-last"
+msgstr "Wer zuletzt ein Gebiet hält, gewinnt|(sonst: die meisten Punkte)"
+
+msgid "modern-switch-lit"
+msgstr "An"
+
+msgid "modern-switch-bulls"
+msgstr "Bull 25 · Doppel-Bull 50"
+
+msgid "modern-switch-title"
+msgstr "Schalte alle deine Schalter ein"
+
+msgid "modern-switch-toggle"
+msgstr "Eine getroffene Zahl geht an (+) oder aus (-)"
+
+msgid "modern-switch-double"
+msgstr "Double: sie und ihr rechter Nachbar"
+
+msgid "modern-switch-double-numeric"
+msgstr "Double: sie und die nächste Zahl"
+
+msgid "modern-switch-treble"
+msgstr "Triple: sie und beide Nachbarn"
+
+msgid "modern-switch-bull"
+msgstr "Bull und Doppel-Bull in der Mitte"
+
+msgid "modern-switch-miss"
+msgstr "Daneben: ein Schalter geht aus"
+
+msgid "modern-switch-win"
+msgstr "Alle 22 an: gewonnen (sonst Punkte)"
+
+msgid "modern-tower-home"
+msgstr "Steige mit"
+
+msgid "modern-tower-floor"
+msgstr "Stockwerk"
+
+msgid "modern-tower-title"
+msgstr "3 Aufgaben und Stockwerk {n} zum Sieg"
+
+msgid "modern-tower-flowers"
+msgstr "Blumen: 2-mal die {n} ({k}/2)"
+
+msgid "modern-tower-dragon"
+msgstr "Drache: die {n}"
+
+msgid "modern-tower-crown"
+msgstr "Diadem: Double oder Triple auf Stockwerk {n}"
+
+msgid "modern-tower-done"
+msgstr "Aufgabe erfüllt"
+
+msgid "modern-tower-bulls"
+msgstr "Bull: Gegner -1 Stockwerk · Doppel-Bull: eine Aufgabe verloren (sonst -2)"
+
+msgid "modern-voleur-title"
+msgstr "Stiehl die Felder von {name}"
+
+msgid "modern-voleur-points"
+msgstr "Punkte"
+
+msgid "modern-voleur-victim"
+msgstr "Bei {name}"
+
+msgid "modern-voleur-stolen"
+msgstr "In dieser Runde gestohlen: {n}"
+
+msgid "modern-voleur-lit"
+msgstr "Deine noch leuchtenden Felder: {n} / 60"
+
+msgid "modern-voleur-count"
+msgstr "{n} Felder an"
+
+msgid "modern-voleur-own"
+msgstr "Leuchtendes Feld: bringt seine Punkte"
+
+msgid "modern-voleur-off"
+msgstr "Erloschenes Feld (gestohlen): 0 Punkte"
+
+msgid "modern-voleur-steal"
+msgstr "Jedes getroffene Feld erlischt bei {name}"
+
+msgid "modern-voleur-bull"
+msgstr "Bull zählt immer: {n} und 50"
+
+msgid "modern-yahtzy-number"
+msgstr "Die {n}"
+
+msgid "modern-yahtzy-pair"
+msgstr "Ein Paar"
+
+msgid "modern-yahtzy-two-pairs"
+msgstr "Zwei Paare"
+
+msgid "modern-yahtzy-three"
+msgstr "Dreierpasch"
+
+msgid "modern-yahtzy-full"
+msgstr "Full House ({n})"
+
+msgid "modern-yahtzy-four"
+msgstr "Viererpasch"
+
+msgid "modern-yahtzy-bull"
+msgstr "Bull"
+
+msgid "modern-yahtzy-straight"
+msgstr "Straße (30 · 40 · 50)"
+
+msgid "modern-yahtzy-yahtzy"
+msgstr "Yahtzydarts ({n})"
+
+msgid "modern-yahtzy-chance"
+msgstr "Chance"
+
+msgid "modern-yahtzy-top"
+msgstr "Zwischensumme (Bonus ab {n})"
+
+msgid "modern-yahtzy-bonus"
+msgstr "Bonus (+{n})"
+
+msgid "modern-yahtzy-total"
+msgstr "Gesamt"
+
+msgid "modern-yahtzy-throw"
+msgstr "Wirf deine Würfel: noch {n}"
+
+msgid "modern-yahtzy-choose"
+msgstr "Wähle dein Feld: triff seine Zahl"
+
+msgid "modern-yahtzy-aim"
+msgstr "Ziele auf diese Zahlen"
+
+msgid "modern-yahtzy-rule1"
+msgstr "Single: 1 Würfel · Double: 2 · Triple: 3"
+
+msgid "modern-yahtzy-rule2"
+msgstr "Andere Zahl: ein 0-Würfel · Bull: ein B-Würfel"
+
+msgid "modern-balltrap-aim"
+msgstr "Ziel"
+
+msgid "modern-balltrap-points"
+msgstr "Punkte"
+
+msgid "modern-balltrap-title"
+msgstr "Triff die Ente im Vorbeiflug"
+
+msgid "modern-balltrap-rule1"
+msgstr "Ente getroffen: +2, dann Bull (+2 / +3)"
+
+msgid "modern-balltrap-rule2"
+msgstr "Runden 3, 6, 9 und 12: zwei Enten"
+
+msgid "modern-balltrap-rule3"
+msgstr "Mit den ersten zwei verfehlt: Nächster"
+
+msgid "modern-fighters-title"
+msgstr "Wer zuletzt steht, gewinnt"
+
+msgid "modern-fighters-lives"
+msgstr "Leben"
+
+msgid "modern-fighters-points"
+msgstr "Punkte"
+
+msgid "modern-fighters-medic"
+msgstr "Zum Heilen"
+
+msgid "modern-fighters-rule1"
+msgstr "Zahlen eines Gegners: er verliert Leben"
+
+msgid "modern-fighters-rule2"
+msgstr "Bull: alle Gegner verlieren"
+
+msgid "modern-fighters-rule3"
+msgstr "Ein K.O.: +5 Punkte"
