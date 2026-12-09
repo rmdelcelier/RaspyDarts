@@ -13,7 +13,9 @@ from include import ctrophies
 VERSION = '1.00'
 DEBUG = {'debug-extra_info': False}
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'max_round': '20', 'number_of_lives': '15', 'points':False}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'max_round': '20', 'number_of_lives': '15', 'points':False}
+# The display : Classique or Moderne (its own screen : layout_fighters of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # background image - relative to images folder - Name it like the game itself
 LOGO = 'Punch-Out.png' # background image
 # Columns headers - Better as a string
@@ -71,7 +73,12 @@ class Game(cgame.Game):
           #on charge les options (le dictionnaire DEBUG est inclus dans OPTIONS lorsque l'on est en debuglevel 2
           self.debug_info = options['debug-extra_info']
       
-      self.points = options['points']
+      # (an option given as a text : 'True' / 'False')
+      self.points = str(options.get('points', False)) == 'True'
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
+      self.lives = int(options.get('number_of_lives', 15))
       print('self.point ests')
       print(self.points)
      
@@ -310,14 +317,14 @@ class Game(cgame.Game):
             blinks = {}
             for player in players:
                 if player.ident == actual_player:
-                    color = 'green'
+                    color = self.punch_led(player, 'green')
                     segments[f'S{player.targets[0]}'] = str(color)
                     segments[f'D{player.targets[0]}'] = str(color)
                     segments[f'T{player.targets[0]}'] = str(color)
                     segments[f'E{player.targets[0]}'] = str(color)
                 else:
                     for header in player.targets:
-                        color = 'red'
+                        color = self.punch_led(player, 'red')
                         if segments.get(f'S{header}', None) is not None \
                                 or blinks.get(f'S{header}', None) is not None:
                             blinks[f'S{header}'] = str(color)
@@ -364,7 +371,7 @@ class Game(cgame.Game):
 
 
         # Record total dart thrown, total hits (S=1, D=2, T=3) and refresh players stats
-        players[actual_player].darts_thrown += self.score_map[hit] ###1
+        players[actual_player].darts_thrown += 1
 
         # stock the segment hitted
         players[actual_player].columns[player_launch - 1] = (hit[1:], 'int')
@@ -476,8 +483,12 @@ class Game(cgame.Game):
                     players[actual_player].lives = self.lives
                     
 ### AFFICHE l'image RECUPERATION VIE
-                self.display.display_image(self.display.file_class.get_full_filename(f'punch-out/{self.joueur_medic}-vie1', 'images'),index99, y, scalex, scaley, True, False, False)
-                self.display.update_screen()
+                if self.display_mode == 'modern':
+                    # (the display « Moderne » : the picture of his care in the place of his card)
+                    self.modern_board().fighters_flash({actual_player: self.display.file_class.get_full_filename(f'punch-out/{self.joueur_medic}-vie1', 'images')})
+                else:
+                    self.display.display_image(self.display.file_class.get_full_filename(f'punch-out/{self.joueur_medic}-vie1', 'images'),index99, y, scalex, scaley, True, False, False)
+                    self.display.update_screen()
                 time.sleep(0.9)
 
             # check d'un segment adversaire
@@ -636,6 +647,12 @@ class Game(cgame.Game):
       """
       Refresh In-game screen
       """
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
       if self.debug_info:
           info1 = f"refresh_game_screen : players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnlogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None"
           info2 = f"refresh_game_screen : players, {actual_round: ^12}, {max_round: ^9}, {RemDarts: ^8}, {nb_darts: ^8}, logo, headers, {actual_player: ^13}, {TxtOnlogo: ^15}, {Wait: ^10}, {str(OnScreenButtons): ^20}, {showScores: ^15}, {end_of_game: ^17}, {str(endOfSet): ^13}, {str(Set): ^8}, {str(MaxSet): ^11}"
@@ -861,6 +878,19 @@ class Game(cgame.Game):
            
        coups = 0
        len_liste = len(liste)
+       if self.display_mode == 'modern':
+           # (the display « Moderne » : the punch of the one who plays, the blow of those he hits, in the place of their cards)
+           board = self.modern_board()
+           image = lambda name: self.display.file_class.get_full_filename(f'punch-out/{name}', 'images')
+           while coups < nb_coups:
+               coups += 1
+               self.display.play_sound('punch-out_hit')
+               pictures = {self.index_joueur_actif: image(f'{self.joueur_actif}-hit{coups}')}
+               for k in range(0, len_liste - 1, 2):
+                   pictures[int(liste[k])] = image(f'{liste[k + 1]}-touche{coups}')
+               board.fighters_flash(pictures)
+               time.sleep(0.3)
+           return
 ### definition de la taille des images 
        if len_players == 7 :
            scalex = 268 * self.display.res['x'] / 1920
@@ -948,3 +978,50 @@ class Game(cgame.Game):
            info1 = info
        print(info1)
        print(info2)
+
+   def punch_led(self, player, classic):
+       ''' The colour of his numbers on the target : his own in the display « Moderne » '''
+       if self.display_mode != 'modern':
+           return classic
+       try:
+           return '({},{},{})'.format(*[int(c) for c in tuple(player.color)[:3]])
+       except (TypeError, ValueError):
+           return classic
+
+   def punch_card(self, player, end_of_game):
+       ''' The picture of his boxer : 1 (fresh) to 4 (hurt), 6 knocked out, the winner at the end '''
+       character = player.character or 'j1'
+       if end_of_game and self.winner is not None and self.winner >= 0 and player.ident == self.winner:
+           name = f'{character}-win'
+       elif not player.alive or player.lives <= 0:
+           name = f'{character}-6'
+       elif player.lives > self.lives - (self.lives / 4):
+           name = f'{character}-1'
+       else:
+           name = f'{character}-{max(1, min(4, int(5 - ((player.lives // (self.lives / 5)) + 1))))}'
+       return self.display.file_class.get_full_filename(f'punch-out/{name}', 'images')
+
+   def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+       '''
+       Its own screen (layout_fighters, as Fighters) : the boxers, their lives, the numbers which hurt them, the care
+       '''
+       lang = self.display.lang
+       image = lambda name: self.display.file_class.get_full_filename(f'punch-out/{name}', 'images')
+       for entry, player in zip(data['players'], players):
+           targets = list(player.targets)
+           entry.update({'lives': player.lives, 'alive': player.alive and player.lives > 0,
+                         'targets': targets if player.ident != actual_player else [],
+                         'medic': targets[0] if player.ident == actual_player and targets else None,
+                         'card': self.punch_card(player, end_of_game)})
+       display = self.display
+       if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+           data['background'] = display.file_class.get_full_filename('bg_fighters', 'images')
+       data.update({'layout': 'fighters',
+                    'fighters': {'lives': self.lives, 'dim_dead': False, 'ko_image': None,
+                                 'title': lang.translate('modern-fighters-title'),
+                                 'lives_label': lang.translate('modern-fighters-lives'),
+                                 'score_label': lang.translate('modern-fighters-points'),
+                                 'medic_label': lang.translate('modern-fighters-medic'),
+                                 'medic_image': image('fighters_medic'),
+                                 'rules': [lang.translate('modern-fighters-rule1'), lang.translate('modern-fighters-rule2'),
+                                           lang.translate('modern-fighters-rule3')]}})
