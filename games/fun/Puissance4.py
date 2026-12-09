@@ -12,7 +12,9 @@ from include import ctrophies
 
 
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'win_points':'2', 'fleche':'2', 'regenere': True}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'win_points':'2', 'fleche':'2', 'regenere': True}
+# The display : Classique or Moderne (its own screen : layout_puissance4 of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # background image - relative to images folder - Name it like the game itself
 GAME_LOGO = 'Puissance4.png' # background image
 # Columns headers - Better as a string
@@ -61,7 +63,15 @@ class Game(cgame.Game):
         self.fleche = 3
       
       self.touche = 0
-      self.regenere = self.options['regenere']
+      # (given as a text by the command line : 'False' is not true)
+      self.regenere = str(self.options.get('regenere', True)) != 'False'
+      # Moderne by default (its own screen) ; the display saved by the player is kept
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
+      self.p4_players = []
+      self.p4_round = 1
+      self.p4_line = []
       
       self.segmentsLed = []
       self.grid = []
@@ -190,10 +200,14 @@ class Game(cgame.Game):
         ### GESTION LEDS ET MISS (pour son miss)
         self.leds = []
         self.miss = []
+        self.p4_players = players
         if players[actual_player].ident == 0 or players[actual_player].ident == 2:
             color = "#green"
         else :
             color = "#blue"
+        if self.display_mode == 'modern':
+            # (the colour of his team's pieces on the screen)
+            color = '#' + self.p4_led(1 if players[actual_player].ident in (0, 2) else -1, color[1:])
         
         ### ajoute les chiffres a la liste des leds si ligne 0 de self.grille est egale a 0 + creation liste 'miss' pour son     
         if self.grille[0][0] == 0 :  #col 1
@@ -461,7 +475,11 @@ class Game(cgame.Game):
                           self.jeton += 1
                           handler['sound'] = 'p4_hit'
                           stop = True
+                        self.p4_drop(colonne, ligne, self.grille[ligne][colonne])
                       ligne = ligne - 1 
+                    if not stop:
+                      # (its column full : no piece put, the dart does not count as one)
+                      self.touche -= 1
 
         else :            
               for k,v in enumerate(self.grid): 
@@ -482,7 +500,11 @@ class Game(cgame.Game):
                           self.jeton += 1
                           handler['sound'] = 'p4_hit'
                           stop = True
+                        self.p4_drop(colonne, ligne, self.grille[ligne][colonne])
                       ligne = ligne - 1 
+                    if not stop:
+                      # (its column full : no piece put, the dart does not count as one)
+                      self.touche -= 1
         
         if str(hit[1:]) not in (self.miss) :    
               handler['sound'] = 'p4_miss'
@@ -494,6 +516,10 @@ class Game(cgame.Game):
         self.display.update_screen()
 
 
+        if self.win != "" and self.display_mode == 'modern':
+              # (the four shown framed before the grid is emptied)
+              self.p4_line = self.p4_four()
+              self.p4_show(players, actual_player)
         # si ligne gagnante - ajoute point et nouvelle grille
         if self.win != "" :
               players[actual_player].score += 1
@@ -612,6 +638,15 @@ class Game(cgame.Game):
           ctrophies.check_and_unlock_trophies(players[actual_player], round_darts)
         
    def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+      self.p4_round = actual_round
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
+          finally:
+              self.p4_line = []
       ClickZones = {}
 
       self.display.screen.fill( (0,0,0) )
@@ -667,6 +702,8 @@ class Game(cgame.Game):
       return ClickZones
 
    def DrawCase(self, case, redrawgrid = False) :
+      if self.display_mode == 'modern':
+         return
       for ligne in range(len(self.grille)):
         for colonne in range(len(self.grille[ligne])):
           if self.grille[ligne][colonne] == 1:
@@ -684,3 +721,88 @@ class Game(cgame.Game):
 
       if redrawgrid :
         self.display.display_image(self.display.file_class.get_full_filename('puissance4/p4_board', 'images'), self.x_board, self.y_board, self.x_echelle_board, self.y_echelle_board, True, False, False)
+
+   # ------------------------------------------------------------------ display « Moderne »
+   def p4_color(self, side):
+      ''' The colour of a team's pieces : that of its first player '''
+      players = self.p4_players
+      first = 0 if side == 1 else 1
+      if first < len(players):
+         return tuple(players[first].color)[:3]
+      return (230, 200, 0) if side == 1 else (220, 40, 40)
+
+   def p4_led(self, side, default):
+      try:
+         return '({},{},{})'.format(*[int(c) for c in self.p4_color(side)])
+      except (TypeError, ValueError):
+         return default
+
+   def p4_drop(self, column, row, side):
+      ''' The piece falls in its column down to its place (the display « Moderne ») '''
+      board = self.modern
+      if self.display_mode != 'modern' or board is None or not hasattr(board, 'p4_frame'):
+         return
+      try:
+         steps = 4 + row * 2
+         for step in range(1, steps + 1):
+            rect = board.p4_frame(column, row, step / steps, self.p4_color(side))
+            if rect is None:
+               return
+            self.display.update_screen(rect_array=[rect])
+            pygame.time.delay(22)
+      except Exception:    # pylint: disable=broad-except
+         pass
+
+   def p4_four(self):
+      ''' The cells of the four made ([] : none) '''
+      g = self.grille
+      for row in range(6):
+         for column in range(7):
+            value = g[row][column]
+            if value not in (1, -1):
+               continue
+            for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
+               cells = [(row + k * dr, column + k * dc) for k in range(4)]
+               if all(0 <= r < 6 and 0 <= c < 7 and g[r][c] == value for r, c in cells):
+                  return cells
+      return []
+
+   def p4_show(self, players, actual_player):
+      ''' The screen drawn again now (the four framed) '''
+      try:
+         self.refresh_game_screen_modern(players, self.p4_round, self.max_round, actual_player, self.logo, None, False, None, None)
+      except Exception:    # pylint: disable=broad-except
+         pass
+
+   def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+      '''
+      Its own screen (layout_puissance4) : the board and its pieces in the colours of the teams, the
+      number of each column above it, the fours of each team
+      '''
+      lang = self.display.lang
+      self.p4_players = players
+      if not self.grid:
+         self.creategrid()
+      side_of = [1 if player.ident in (0, 2) else -1 for player in players]
+      scores = {1: sum(p.score for p, s in zip(players, side_of) if s == 1), -1: sum(p.score for p, s in zip(players, side_of) if s == -1)}
+      columns = [(number, self.grille[0][column] != 0) for number, column in sorted(self.grid, key=lambda item: item[1])]
+      winners = self.check_win_condition(players)
+      left = self.fleche - self.touche if self.fleche < 3 else None
+      if left is None:
+         pieces = lang.translate('modern-p4-pieces-all')
+      else:
+         pieces = lang.translate('modern-p4-pieces').replace('{n}', str(max(0, left)))
+      display = self.display
+      if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+         data['background'] = display.file_class.get_full_filename('puissance4/background.jpg', 'images')
+      data.update({'layout': 'puissance4',
+                   'puissance4': {'grid': [row[:] for row in self.grille], 'columns': columns, 'side_of': side_of,
+                                  'colors': {1: self.p4_color(1), -1: self.p4_color(-1)}, 'scores': scores, 'goal': self.winpoints,
+                                  'line': list(self.p4_line),
+                                  'winner_side': side_of[winners[0]] if winners else None,
+                                  'winner_label': lang.translate('modern-othello-winner'),
+                                  'fours_label': lang.translate('modern-p4-fours'),
+                                  'pieces_text': pieces,
+                                  'title': lang.translate('modern-p4-title'),
+                                  'legend': [lang.translate('modern-p4-play'), lang.translate('modern-p4-four'),
+                                             lang.translate('modern-p4-full'), lang.translate('modern-p4-new' if self.regenere else 'modern-p4-same')]}})
