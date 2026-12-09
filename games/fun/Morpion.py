@@ -12,7 +12,9 @@ from include import ctrophies
 
 
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'win_points': 2, 'master': False, 'variante': False}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'win_points': 2, 'master': False, 'variante': False}
+# The display : Classique or Moderne (its own screen : layout_morpion of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # background image - relative to images folder - Name it like the game itself
 LOGO = 'Morpion.png' # background image
 # Columns headers - Better as a string
@@ -54,8 +56,14 @@ class Game(cgame.Game):
 
       self.max_round = 100
       self.winpoints = int(options['win_points'])
-      self.master = options['master']
-      self.variante = options['variante']
+      # (given as a text by the command line : 'False' is not true)
+      self.master = str(options.get('master', False)) == 'True'
+      self.variante = str(options.get('variante', False)) == 'True'
+      # Moderne by default (its own screen) ; the display saved by the player is kept
+      self.display_mode = options.get('display', 'modern')
+      self.modern = None
+      self.modern_own = True
+      self.morpion_players = []
       
       self.segmentsLed = []
       self.grid = []
@@ -242,6 +250,7 @@ class Game(cgame.Game):
         segments = {}
         g = self.grid
         colors = ['green','blue','red','yellow']
+        self.morpion_players = players
         tmp_players=[]
         for p in players :
             if p.ident != actual_player :
@@ -479,9 +488,9 @@ class Game(cgame.Game):
 
 
             for s in self.segmentsLed :
-                segments[f'S{s}'] = colors[p.ident]
-                segments[f'D{s}'] = colors[p.ident]
-                segments[f'T{s}'] = colors[p.ident]
+                segments[f'S{s}'] = self.led_color(p.ident, colors)
+                segments[f'D{s}'] = self.led_color(p.ident, colors)
+                segments[f'T{s}'] = self.led_color(p.ident, colors)
 
         # show segments led
         segmentsAsStr = "|".join("{}#{}".format(*s) for s in segments.items()) #convertion du dict segments en string
@@ -563,11 +572,13 @@ class Game(cgame.Game):
               for key, value in enumerate(self.grid):
                   if value[1] == -1:
                       lst.append(key)
-              h = lst[random.randint(0, len(lst) - 1)]
-              self.grid[h] = (self.grid[h][0],actual_player,2)
-              self.BlinkCase(h)
-              self.DrawCase(h, True)
-              self.display.update_screen()
+              # (no free case left : nothing to give, it crashed)
+              if lst:
+                  h = lst[random.randint(0, len(lst) - 1)]
+                  self.grid[h] = (self.grid[h][0],actual_player,2)
+                  self.BlinkCase(h)
+                  self.DrawCase(h, True)
+                  self.display.update_screen()
   
           # cancel 1 case for each opponent
           elif hit == 'DB':
@@ -594,13 +605,15 @@ class Game(cgame.Game):
                   if v[0] == int(hit[1:]):
                       if v[2] <= 0 : # cas de prise
                           self.show_hit = False
-                          self.grid[k] = (v[0], actual_player, multi)
+                          # (Master : a double gives the gold shield, a triple the silver one ; 3 : gold, 2 : silver)
+                          self.grid[k] = (v[0], actual_player, {2: 3, 3: 2}.get(multi, multi) if self.master else multi)
                           self.BlinkCase(k)
                           self.DrawCase(k, True)
                           self.display.update_screen()
                       elif v[1] != actual_player and v[2]<3 : # cas d'orphelinage ou supression bouclier
                           self.show_hit = False
-                          niv = v[2] - multi
+                          # (a double or a treble count for 1 on a case taken, as the rules say)
+                          niv = v[2] - 1
                           if niv <= 0:
                               self.grid[k] = (v[0], -1, 0)
                           else:
@@ -1034,6 +1047,12 @@ class Game(cgame.Game):
    # Refresh In-game screen
    #
    def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player,TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+      if self.display_mode == 'modern':
+          try:
+              return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+          except Exception:    # pylint: disable=broad-except
+              # An error in the display « Moderne » : the game goes on in the classic display
+              self.modern_fallback()
        # do not show the table scores
       ClickZones = {}
 
@@ -1099,6 +1118,9 @@ class Game(cgame.Game):
 
    #######################"
    def BlinkCase(self,case) :
+      if self.display_mode == 'modern':
+         self.morpion_blink(case)
+         return
       for i in range (0,4) :
         self.display.display_image(self.display.file_class.get_full_filename(f'morpion/morpion_j{self.grid[case][1]}', 'images'), self.pos[case][0], self.pos[case][1], self.jw, self.jw, True, False, False)
         self.display.update_screen(rect=(self.pos[case][0], self.pos[case][1], self.jw, self.jw))
@@ -1107,36 +1129,27 @@ class Game(cgame.Game):
 
    #######################"
    def DrawCase(self, case, redrawgrid = False) :
+      if self.display_mode == 'modern':
+         # (the display « Moderne » draws the grid again after the dart)
+         return
 
       if not self.variante :
         if self.grid[case][1] >= 0:
           self.display.display_image(self.display.file_class.get_full_filename(f'morpion/morpion_j{self.grid[case][1]}', 'images'),self.pos[case][0],self.pos[case][1], self.jw, self.jw, True, False, False)
         
-        if self.master :
-          if self.grid[case][2] == 3:
-            self.display.display_image(self.display.file_class.get_full_filename('morpion/morpion_shield', 'images'),self.pos[case][0]+self.jw/4,self.pos[case][1]+self.jw/4, self.jw/2,self.jw/2, True, False, False)
-            self.display.blit_text(str(self.grid[case][0]),self.pos[case][0]+self.jw/4,self.pos[case][1]+self.jw/4, self.jw/2, self.jw/2, color=(230,250,230))
-          elif self.grid[case][2] == 2:
-            self.display.display_image(self.display.file_class.get_full_filename('morpion/morpion_lock', 'images'),self.pos[case][0]+self.jw/4,self.pos[case][1]+self.jw/4, self.jw/2,self.jw/2, True, False, False)
-          elif self.grid[case][1] >= 0:
-            self.display.blit_text(str(self.grid[case][0]),self.pos[case][0],self.pos[case][1], self.jw, self.jw, color=(150, 150, 150))
-            self.display.blit_text(str(self.grid[case][0]),self.pos[case][0]+5,self.pos[case][1]+5, self.jw-10, self.jw-10, color=(30, 50, 30))
-          else:
-            self.display.blit_text(str(self.grid[case][0]),self.pos[case][0],self.pos[case][1], self.jw, self.jw, color=(150, 150, 150))
-            self.display.blit_text(str(self.grid[case][0]),self.pos[case][0]+5,self.pos[case][1]+5, self.jw-10, self.jw-10, color=(230, 250, 230))
-        if not self.master :
-          if self.grid[case][2] == 2:
-            self.display.display_image(self.display.file_class.get_full_filename('morpion/morpion_shield', 'images'),self.pos[case][0]+self.jw/4,self.pos[case][1]+self.jw/4, self.jw/2,self.jw/2, True, False, False)
-            self.display.blit_text(str(self.grid[case][0]),self.pos[case][0]+self.jw/4,self.pos[case][1]+self.jw/4, self.jw/2, self.jw/2, color=(230,250,230))
-          elif self.grid[case][2] == 3:
-            self.display.display_image(self.display.file_class.get_full_filename('morpion/morpion_lock', 'images'),self.pos[case][0]+self.jw/4,self.pos[case][1]+self.jw/4, self.jw/2,self.jw/2, True, False, False)
-          elif self.grid[case][1] >= 0:
-            self.display.blit_text(str(self.grid[case][0]),self.pos[case][0],self.pos[case][1], self.jw, self.jw, color=(150, 150, 150))
-            self.display.blit_text(str(self.grid[case][0]),self.pos[case][0]+5,self.pos[case][1]+5, self.jw-10, self.jw-10, color=(30, 50, 30))
-          else:
-            self.display.blit_text(str(self.grid[case][0]),self.pos[case][0],self.pos[case][1], self.jw, self.jw, color=(150, 150, 150))
-            self.display.blit_text(str(self.grid[case][0]),self.pos[case][0]+5,self.pos[case][1]+5, self.jw-10, self.jw-10, color=(230, 250, 230))
-          
+        # (the shields by their state, Master or not : 2 silver, 3 gold - Master gives them swapped)
+        if self.grid[case][2] == 2:
+          self.display.display_image(self.display.file_class.get_full_filename('morpion/morpion_shield', 'images'),self.pos[case][0]+self.jw/4,self.pos[case][1]+self.jw/4, self.jw/2,self.jw/2, True, False, False)
+          self.display.blit_text(str(self.grid[case][0]),self.pos[case][0]+self.jw/4,self.pos[case][1]+self.jw/4, self.jw/2, self.jw/2, color=(230,250,230))
+        elif self.grid[case][2] == 3:
+          self.display.display_image(self.display.file_class.get_full_filename('morpion/morpion_lock', 'images'),self.pos[case][0]+self.jw/4,self.pos[case][1]+self.jw/4, self.jw/2,self.jw/2, True, False, False)
+        elif self.grid[case][1] >= 0:
+          self.display.blit_text(str(self.grid[case][0]),self.pos[case][0],self.pos[case][1], self.jw, self.jw, color=(150, 150, 150))
+          self.display.blit_text(str(self.grid[case][0]),self.pos[case][0]+5,self.pos[case][1]+5, self.jw-10, self.jw-10, color=(30, 50, 30))
+        else:
+          self.display.blit_text(str(self.grid[case][0]),self.pos[case][0],self.pos[case][1], self.jw, self.jw, color=(150, 150, 150))
+          self.display.blit_text(str(self.grid[case][0]),self.pos[case][0]+5,self.pos[case][1]+5, self.jw-10, self.jw-10, color=(230, 250, 230))
+        
       else :
         
         ### changement de place, normalement a la fin mais chiffre efface par les lignes ci dessous
@@ -1212,7 +1225,10 @@ class Game(cgame.Game):
           win = [(2,'wdg'),(4,'wdg'),(6,'wdg')]
 
       ### RETIRE DU CODE POUR VARIANTE - ON N EST PLUS LIMITE PAR LES LIGNES Hor-Vert-Diag en VARIANTE
-      if not self.variante :
+      if not self.variante and self.display_mode == 'modern':
+        self.morpion_line([v[0] for v in win], actual_player)
+        self.display.play_sound('morpion_win1', wait_finish=True)
+      elif not self.variante :
         for v in win :
             self.display.display_image(self.display.file_class.get_full_filename(f'morpion/morpion_{v[1]}', 'images'),self.pos[v[0]][0],self.pos[v[0]][1], self.jw, self.jw, True, False, False)
             self.display.update_screen(rect=(self.pos[v[0]][0], self.pos[v[0]][1], self.jw, self.jw))
@@ -1224,3 +1240,103 @@ class Game(cgame.Game):
       
       pygame.time.delay(1500)
       return handler
+
+   # ------------------------------------------------------------------ display « Moderne »
+   LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+
+   def led_color(self, owner, colors):
+      ''' The colour of a player on the leds : his colour in the display « Moderne » (that of his cases) '''
+      if self.display_mode == 'modern' and 0 <= owner < len(self.morpion_players):
+         try:
+            return '({},{},{})'.format(*[int(c) for c in tuple(self.morpion_players[owner].color)[:3]])
+         except (TypeError, ValueError):
+            pass
+      return colors[owner % len(colors)]
+
+   def morpion_board(self):
+      board = self.modern
+      return board if board is not None and hasattr(board, 'morpion_flash') else None
+
+   def morpion_blink(self, case):
+      ''' The case taken (or freed) flashes in the colour of the player who hit it '''
+      board = self.morpion_board()
+      if board is None:
+         return
+      try:
+         owner = self.grid[case][1]
+         players = self.morpion_players
+         color = players[owner].color if 0 <= owner < len(players) else (230, 230, 230)
+         for _ in range(3):
+            for lit in (color, None):
+               rect = board.morpion_flash(case, lit)
+               if rect is not None:
+                  self.display.update_screen(rect_array=[rect])
+               pygame.time.delay(110)
+      except Exception:    # pylint: disable=broad-except
+         pass
+
+   def morpion_line(self, cases, actual_player):
+      ''' The line made : drawn across its cases in the colour of the player '''
+      board = self.morpion_board()
+      if board is None:
+         return
+      try:
+         rects = board.morpion_win(cases, self.morpion_players[actual_player].color)
+         if rects:
+            self.display.update_screen(rect_array=rects)
+      except Exception:    # pylint: disable=broad-except
+         pass
+
+   def morpion_threats(self, players):
+      ''' The free cases which would make a line : {player: [numbers]} (as lit on the target) '''
+      threats = {}
+      if self.variante or len(self.grid) < 9:
+         return threats
+      for line in self.LINES:
+         cells = [self.grid[index] for index in line]
+         for player in range(len(players)):
+            mine = [cell for cell in cells if cell[1] == player]
+            free = [cell for cell in cells if cell[1] == -1]
+            if len(mine) == 2 and len(free) == 1 and free[0][0] not in threats.setdefault(player, []):
+               threats[player].append(free[0][0])
+      return threats
+
+   def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+      '''
+      Its own screen (layout_morpion) : the grid (the numbers, the cases taken in the colour of their
+      player with his shield), the free cases which would make a line, the grids won
+      '''
+      lang = self.display.lang
+      self.morpion_players = players
+      if len(self.grid) < 9:
+         self.creategrid()
+      cells = []
+      for cell in self.grid:
+         if self.variante:
+            taken = len(cell) > 7 and cell[7] == 1
+            cells.append({'number': None if taken else cell[0], 'owner': cell[1] if taken else -1, 'state': 0, 'taken': taken,
+                          'counts': [cell[3 + k] for k in range(min(4, len(players)))]})
+         else:
+            cells.append({'number': cell[0], 'owner': cell[1], 'state': cell[2], 'taken': cell[1] >= 0})
+      for index, (entry, player) in enumerate(zip(data['players'], players)):
+         entry.update({'grids': player.score, 'cells': sum(1 for cell in cells if cell['owner'] == index and cell['taken'])})
+      display = self.display
+      if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+         data['background'] = display.file_class.get_full_filename('morpion/background.jpg', 'images')
+      if self.variante:
+         legend = [('dot', lang.translate('modern-morpion-v-take')), ('dot', lang.translate('modern-morpion-v-line')),
+                   ('bull', lang.translate('modern-morpion-v-bull')), ('dbull', lang.translate('modern-morpion-v-dbull'))]
+      else:
+         legend = [('dot', lang.translate('modern-morpion-take')),
+                   ('silver', lang.translate('modern-morpion-silver-master' if self.master else 'modern-morpion-silver')),
+                   ('gold', lang.translate('modern-morpion-gold-master' if self.master else 'modern-morpion-gold')),
+                   ('dot', lang.translate('modern-morpion-hit')),
+                   ('bull', lang.translate('modern-morpion-bull')), ('dbull', lang.translate('modern-morpion-dbull'))]
+      image = lambda name: display.file_class.get_full_filename(name, 'images')
+      data.update({'layout': 'morpion',
+                   'morpion': {'cells': cells, 'threats': {} if end_of_game else self.morpion_threats(players), 'goal': self.winpoints,
+                               'silver': image('morpion/morpion_shield'), 'gold': image('morpion/morpion_lock'),
+                               'grids_label': lang.translate('modern-morpion-grids'),
+                               'aim_label': lang.translate('modern-morpion-aim'),
+                               'cells_label': lang.translate('modern-morpion-cells'),
+                               'title': lang.translate('modern-morpion-title'), 'legend': legend}})
