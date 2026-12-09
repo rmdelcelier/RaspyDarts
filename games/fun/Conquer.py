@@ -15,7 +15,9 @@ from include import ctrophies
 
 
 # Dictionnay of options - Text format only
-OPTIONS = {'theme': 'default', 'max_round': 20, 'max_territory': 7}
+OPTIONS = {'display': 'modern', 'theme': 'default', 'max_round': 20, 'max_territory': 7}
+# The display : Classique or Moderne (its own screen : layout_conquer of include/cmoderngames.py)
+OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 # background image - relative to images folder - Name it like the game itself
 LOGO = 'Conquer.png'  # background image
 # Columns headers - Better as a string
@@ -153,6 +155,11 @@ class Game(cgame.Game):
         self.grid.append(('B', -1, 0))  # segment, player, strengh
 
         self.show_segment = False
+        # Moderne by default (its own screen) ; the display saved by the player is kept
+        self.display_mode = options.get('display', 'modern')
+        self.modern = None
+        self.modern_own = True
+        self.conquer_players = []
         self.backups = []
         self.backups_grid = []
 
@@ -187,9 +194,11 @@ class Game(cgame.Game):
             else:
                 strobe_segments.append(segment)
 
-        self.rpi.set_target_leds('|'.join(f"{mult}{segment}#{self.colors[actual_player]}" for mult in (
+        self.conquer_players = players
+        color = self.led_color(actual_player)
+        self.rpi.set_target_leds('|'.join(f"{mult}{segment}#{color}" for mult in (
             'S', 'D', 'T') for segment in light_segments))
-        self.rpi.set_target_leds_blink('|'.join(f"{mult}{segment}#{self.colors[actual_player]}" for mult in (
+        self.rpi.set_target_leds_blink('|'.join(f"{mult}{segment}#{color}" for mult in (
             'S', 'D', 'T') for segment in strobe_segments))
 
         return 0
@@ -354,8 +363,11 @@ class Game(cgame.Game):
                     self.grid[k] = (v[0], v[1], niv)
                     handler['sound'] = 'conquer_up'
 
-                self.blink_box(k)
-                self.draw_box(k, refresh=True)
+                if self.display_mode == 'modern':
+                    self.conquer_blink(k)
+                else:
+                    self.blink_box(k)
+                    self.draw_box(k, refresh=True)
 
                 if hit[1:] == 'B':
                     handler['video'] = 'conquer/conquer_bull'
@@ -647,6 +659,12 @@ class Game(cgame.Game):
             pygame.draw.polygon(surface, self.rgb_colors['border'], shield_points, max(1, int(2 * self.scale)))
 
     def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
+        if self.display_mode == 'modern':
+            try:
+                return self.refresh_game_screen_modern(Players, actual_round, max_round, actual_player, logo, OnScreenButtons, end_of_game, Set, MaxSet)
+            except Exception:    # pylint: disable=broad-except
+                # An error in the display « Moderne » : the game goes on in the classic display
+                self.modern_fallback()
         ClickZones = {}
         sx = 43 * self.scale
 
@@ -748,6 +766,82 @@ class Game(cgame.Game):
             width = 500 * self.scale
             height = 500 * self.scale
             self.display.update_screen((pos_x, pos_y, width, height))
+
+    # ------------------------------------------------------------------ display « Moderne »
+    def led_color(self, owner):
+        '''
+        The colour of a player for the leds of the target : that of his territories on the screen (the
+        display « Moderne » : his colour ; the classic one : green, blue, red, yellow)
+        '''
+        if self.display_mode == 'modern' and 0 <= owner < len(self.conquer_players):
+            try:
+                return '({},{},{})'.format(*[int(c) for c in tuple(self.conquer_players[owner].color)[:3]])
+            except (TypeError, ValueError):
+                pass
+        return self.colors[owner % len(self.colors)]
+
+    def conquer_color(self, owner):
+        ''' His colour on the screen « Moderne » '''
+        try:
+            return tuple(int(c) for c in tuple(self.conquer_players[owner].color)[:3])
+        except (IndexError, TypeError, ValueError, AttributeError):
+            return self.rgb_colors[self.colors[owner % len(self.colors)]]
+
+    def conquer_kingdom(self, owner):
+        ''' The territories of his biggest kingdom (linked together) '''
+        best = 0
+        for segment, player, _ in self.grid:
+            if player == owner:
+                best = max(best, len(self.findLink(owner, segment, [segment], [])[0]))
+        return best
+
+    def conquer_blink(self, case):
+        '''
+        The territory hit blinks through the colours of the players (as the classic display), then
+        stays in that of its owner (the display « Moderne »)
+        '''
+        board = self.modern
+        if board is None or not hasattr(board, 'conquer_flash'):
+            return
+        colors = [self.conquer_color(owner) for owner in range(len(self.conquer_players))]
+        owner = self.grid[case][1]
+        cell = {'segment': self.grid[case][0], 'owner': owner, 'strength': max(0, self.grid[case][2])}
+        try:
+            for color, wait in [(color, 110) for color in colors * 2] + [(self.conquer_color(owner) if owner >= 0 else None, 260)]:
+                rect = board.conquer_flash(case, color, cell)
+                if rect is None:
+                    return
+                self.display.update_screen(rect_array=[rect])
+                pygame.time.wait(wait)
+        except Exception:    # pylint: disable=broad-except
+            pass
+
+    def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
+        '''
+        Its own screen (layout_conquer) : the map of the territories, their owners and their shields,
+        those the player who plays can reach ; the kingdom of each player
+        '''
+        lang = self.display.lang
+        self.conquer_players = players
+        cells = [{'segment': segment, 'owner': owner, 'strength': max(0, strength)} for segment, owner, strength in self.grid]
+        reach = []
+        if not end_of_game and any(owner == actual_player for _, owner, _ in self.grid):
+            # (the territories next to his : those the leds of the target light)
+            neighbors = self.find_neighbors(actual_player)
+            reach = [index for index, (segment, owner, _) in enumerate(self.grid) if segment in neighbors and owner != actual_player]
+        for entry, player in zip(data['players'], players):
+            entry.update({'cells': sum(1 for _, owner, _ in self.grid if owner == player.ident),
+                          'kingdom': self.conquer_kingdom(player.ident)})
+        display = self.display
+        if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
+            data['background'] = display.file_class.get_full_filename('bg_conquer', 'images')
+        data.update({'layout': 'conquer',
+                     'conquer': {'cells': cells, 'reach': reach, 'goal': self.max_territory,
+                                 'title': lang.translate('modern-conquer-title').replace('{n}', str(self.max_territory)),
+                                 'kingdom_label': lang.translate('modern-conquer-kingdom'),
+                                 'cells_label': lang.translate('modern-conquer-cells'),
+                                 'legend': [('free', lang.translate('modern-conquer-free')), ('own', lang.translate('modern-conquer-own')),
+                                            ('enemy', lang.translate('modern-conquer-enemy')), ('bull', lang.translate('modern-conquer-bull'))]}})
 
     def backup_round(self, players, actual_round):
         if len(self.backups) < actual_round:
