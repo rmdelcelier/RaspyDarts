@@ -389,7 +389,11 @@ class Game(cgame.Game):
              # We check the prison to skip turn
             if player_launch == 1 and self.prison['Prisoner'] == players[actual_player].name and len(players) > 1:
                 # Video
-                return_code = 4 # Go to next player            
+                return_code = 4 # Go to next player
+            # (all of them in the well or the prison : nobody can free them any more, the turns
+            # would go by to the end of the game : they play)
+            if return_code == 4 and all(p.name in (self.well['Victim'], self.prison['Prisoner']) for p in players):
+                return_code = 0
         # Set total to 0 beginning of turn    
         if player_launch == 1:
             self.totalTurn = 0

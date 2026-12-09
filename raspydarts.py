@@ -751,6 +751,24 @@ def light_turn(player):
     publish_goals()
 
 
+def pre_dart_code(answer):
+    '''
+    The answer of game.pre_dart_check : a number (4 : this player passes his turn), or a handler
+    (Pursuit, Jeu de l'oie) : its number, and its message shown (why he passes : the hotel...).
+    The handler was compared to 4 as it was : never equal, the player passed nothing (issue #18 :
+    a player overtaken in Pursuit was still called)
+    '''
+    if not isinstance(answer, dict):
+        return answer
+    message = answer.get('message')
+    if message:
+        if isinstance(message, tuple):
+            display.message(*message)
+        else:
+            display.message([message], 2000, None, 'middle', 'big')
+    return answer.get('return_code', 0)
+
+
 def report_error(context):
     '''
     A serious error caught (a game which fails) : its report, shown at the next menu
@@ -2081,7 +2099,7 @@ try:
                 # Read at each turn : changed in Paramètres > Afficheur (Raspy2DMD)
                 dmd.player_color = players[actual_player].color \
                     if bool(Config.get_value('SectionGlobals', 'dmd_player_color', False)) else None
-                pre_dart = game.pre_dart_check(players, actual_round, actual_player, player_launch)
+                pre_dart = pre_dart_code(game.pre_dart_check(players, actual_round, actual_player, player_launch))
                 publish_match()
 
                 # The target lit for this dart before the board (see below)
@@ -2207,7 +2225,7 @@ try:
                                 if dart_stroke is False:
                                     logs.debug(f"Timeout {game.time}")
                                     lit_before = (rpi.target_leds, rpi.target_leds_blink)
-                                    pre_dart = game.pre_dart_check(players, actual_round, actual_player, player_launch)
+                                    pre_dart = pre_dart_code(game.pre_dart_check(players, actual_round, actual_player, player_launch))
                                     # The target moved : lit at once, before the board is drawn (about
                                     # 100 ms on a Pi 3, the LED showed the old segment meanwhile). Only
                                     # when it moved : a chrono (Fiesta) ticks every 60 ms, « off » and

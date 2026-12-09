@@ -513,8 +513,8 @@ class Game(cgame.Game):
         # Jump to next player by default
         return_code=1
 
-        # darts_thrown for missing target
-        players[actual_player].darts_thrown += (self.nb_darts - self.nb_dartsHitInTurn)
+        # (the darts not thrown : counted by the main loop, as missed ; nb_dartsHitInTurn, from
+        # Tower, did not exist here : AttributeError, the game stopped, issue #18)
 
         # Refresh stats
         players[actual_player].columns[6] = (players[actual_player].show_ppr(), 'int')
