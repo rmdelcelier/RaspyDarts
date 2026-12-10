@@ -92,14 +92,119 @@ def new_session_data():
             "last_update": now.strftime("%Y-%m-%d %H:%M"), "players": {}}
 
 
+# --- JOURNÉES PASSÉES (stats_jour/AAAA-MM-JJ.json) ---
+# La session d'un jour fini est rangée là au premier lancer du jour suivant, et gardée le temps du
+# réglage stats_days_kept de Personnalisation du jeu (0 : toujours)
+STATS_DAYS_DIR = os.path.join(os.path.dirname(DATA_FILE), "stats_jour")
+STATS_DAYS_DEFAULT = 90
+STATS_DAYS_CHOICES = ('30', '90', '365', '0')
+
+
+def stats_days_kept():
+    """Le nombre de jours gardés (réglage stats_days_kept de raspydarts.cfg) ; 0 : toujours"""
+    try:
+        with open(cpaths.config_file(), "r", encoding="utf-8") as f:
+            for line in f:
+                key, sep, value = line.partition(":")
+                if sep and key.strip() == "stats_days_kept":
+                    return max(0, int(value.strip()))
+    except (OSError, ValueError):
+        pass
+    return STATS_DAYS_DEFAULT
+
+
+def session_has_players(data):
+    """True si la session a au moins un joueur avec une partie ou une statistique"""
+    players = data.get("players") if isinstance(data, dict) else None
+    return isinstance(players, dict) and any(
+        isinstance(entry, dict) and entry.get("stats") for entry in players.values())
+
+
+def day_file(day):
+    """Le fichier d'une journée passée (day : « AAAA-MM-JJ »)"""
+    return os.path.join(STATS_DAYS_DIR, f"{day}.json")
+
+
+def archive_session(data):
+    """Range la session d'un autre jour dans stats_jour (si elle a des joueurs), puis élague"""
+    if not session_has_players(data):
+        return
+    day = session_day(str(data.get("started_at") or ""))
+    if day is None or day == session_day():
+        return
+    try:
+        os.makedirs(STATS_DAYS_DIR, exist_ok=True)
+        tmp_path = f"{day_file(day.isoformat())}.tmp"
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=4, ensure_ascii=False)
+        os.replace(tmp_path, day_file(day.isoformat()))
+    except Exception as e:
+        print(f"[ERREUR] Archivage de la session du {day} : {e}")
+    prune_stats_days()
+
+
+def stats_days():
+    """Les journées passées gardées, de la plus récente à la plus ancienne (« AAAA-MM-JJ »)"""
+    try:
+        names = os.listdir(STATS_DAYS_DIR)
+    except OSError:
+        return []
+    days = []
+    for name in names:
+        stem, ext = os.path.splitext(name)
+        try:
+            if ext == ".json" and datetime.strptime(stem, "%Y-%m-%d"):
+                days.append(stem)
+        except ValueError:
+            continue
+    return sorted(days, reverse=True)
+
+
+def prune_stats_days():
+    """Efface les journées plus anciennes que le réglage (rien si « toujours »)"""
+    kept = stats_days_kept()
+    if kept <= 0:
+        return
+    limit = session_day() - timedelta(days=kept)
+    for day in stats_days():
+        if datetime.strptime(day, "%Y-%m-%d").date() < limit:
+            try:
+                os.remove(day_file(day))
+            except OSError:
+                pass
+
+
+def load_stats_day(day):
+    """La session d'une journée passée ; une session vide si elle n'existe plus"""
+    try:
+        with open(day_file(day), "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and isinstance(data.get("players"), dict):
+            return data
+    except (OSError, ValueError):
+        pass
+    return {"session_id": "", "started_at": "", "last_update": "", "players": {}}
+
+
+def delete_stats_day(day):
+    """Efface une journée passée"""
+    try:
+        os.remove(day_file(day))
+    except OSError:
+        pass
+
+
 def _load_session_if_exists():
-    """La session du jour ; une nouvelle (écrite au premier enregistrement) s'il n'y en a pas ou si elle date d'un autre jour"""
+    """La session du jour ; une nouvelle (écrite au premier enregistrement) s'il n'y en a pas ou si elle date d'un autre jour
+    (celle d'un autre jour est alors rangée dans les journées passées)"""
     if os.path.exists(EVENING_SESSION_FILE):
         try:
             with open(EVENING_SESSION_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            if isinstance(data, dict) and isinstance(data.get("players"), dict) and is_current_session(data):
-                return data
+            if isinstance(data, dict) and isinstance(data.get("players"), dict):
+                if is_current_session(data):
+                    return data
+                archive_session(data)
         except Exception as e:
             print(f"[AVERTISSEMENT] Lecture session_stats.json impossible : {e}")
     return new_session_data()

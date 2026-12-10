@@ -993,7 +993,7 @@ try:
                         import trophees
                         
                         # On lance la fonction principale du module
-                        trophees.main(rpi, Lang.translate)
+                        trophees.main(rpi, Lang.translate, display)
                         
                     except Exception as e:
                         print(f"Erreur lors du lancement des trophées : {e}")            

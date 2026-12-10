@@ -9308,32 +9308,20 @@ msgstr "PODIO DEL DÍA ({0})"
 msgid "PODIUM DU JOUR"
 msgstr "PODIO DEL DÍA"
 
-msgid "DÉTAIL PAR JEU DU JOUR"
-msgstr "DETALLE POR JUEGO DEL DÍA"
-
 msgid "Aucun jeu joué cette journée."
 msgstr "Hoy no se ha jugado ningún juego."
 
 msgid "Oui"
 msgstr "Sí"
 
-msgid "SESSION STATS DU JOUR"
-msgstr "ESTADÍSTICAS DE LA SESIÓN DEL DÍA"
-
 msgid "Effacer"
 msgstr "Borrar"
-
-msgid "Exporter en PDF"
-msgstr "Exportar a PDF"
 
 msgid "HAUT/BAS : Défiler  |  GAUCHE/DROITE : Boutons  |  ENTRÉE (Nextplayer) : Valider  |  ÉCHAP : Quitter"
 msgstr "ARRIBA/ABAJO: Desplazar  |  IZQUIERDA/DERECHA: Botones  |  INTRO (Nextplayer): Validar  |  ESC: Salir"
 
 msgid "Remettre la session du jour à zéro ?"
 msgstr "¿Reiniciar la sesión del día?"
-
-msgid "GAUCHE/DROITE : Choisir NON/OUI  |  ENTRÉE : Valider  |  ÉCHAP : Quitter"
-msgstr "IZQUIERDA/DERECHA: Elegir NO/SÍ  |  INTRO: Validar  |  ESC: Salir"
 
 msgid "NON"
 msgstr "NO"
@@ -9349,9 +9337,6 @@ msgstr "ARRIBA/ABAJO: Jugador | IZQUIERDA/DERECHA: Botones | INTRO (nextplayer):
 
 msgid "HAUT/BAS : Défiler le tableau | DROITE (ou ÉCHAP) : Fermer le popup"
 msgstr "ARRIBA/ABAJO: Desplazar la tabla | DERECHA (o ESC): Cerrar la ventana"
-
-msgid "Lire les stats"
-msgstr "Ver las estadísticas"
 
 msgid "stats ; jouer 1 partie"
 msgstr "estadísticas: juega 1 partida"
@@ -10146,3 +10131,84 @@ msgstr "Vuestros recuerdos"
 
 msgid "end-scan"
 msgstr "Fotos y vídeos de la partida"
+
+msgid "STATISTIQUES DU JOUR ({0})"
+msgstr "ESTADÍSTICAS DEL DÍA ({0})"
+
+msgid "STATISTIQUES DU {0}"
+msgstr "ESTADÍSTICAS DEL {0}"
+
+msgid "DÉTAIL PAR JEU"
+msgstr "RESULTADOS POR JUEGO"
+
+msgid "suite"
+msgstr "continuación"
+
+msgid "Page {0} / {1}"
+msgstr "Página {0} / {1}"
+
+msgid "Exporter"
+msgstr "Exportar"
+
+msgid "Exporter les statistiques"
+msgstr "Exportar las estadísticas"
+
+msgid "Exporter les statistiques en PDF"
+msgstr "Exportar las estadísticas en PDF"
+
+msgid "Dans un dossier"
+msgstr "En una carpeta"
+
+msgid "Sur le téléphone"
+msgstr "En el teléfono"
+
+msgid "Annuler"
+msgstr "Cancelar"
+
+msgid "Choisissez le dossier où enregistrer le PDF"
+msgstr "Elija la carpeta donde guardar el PDF"
+
+msgid "Impossible d'écrire dans ce dossier"
+msgstr "No se puede escribir en esta carpeta"
+
+msgid "Scannez avec votre téléphone"
+msgstr "Escanee con su teléfono"
+
+msgid "Le téléphone doit être sur le même réseau que la borne"
+msgstr "El teléfono debe estar en la misma red que la máquina"
+
+msgid "GAUCHE/DROITE : Choisir  |  ENTRÉE : Valider  |  ÉCHAP : Annuler"
+msgstr "IZQUIERDA/DERECHA: Elegir  |  ENTRAR: Validar  |  ESC: Cancelar"
+
+msgid "Jour précédent"
+msgstr "Día anterior"
+
+msgid "Jour suivant"
+msgstr "Día siguiente"
+
+msgid "Statistiques effacées"
+msgstr "Estadísticas borradas"
+
+msgid "Préparation du PDF..."
+msgstr "Preparando el PDF..."
+
+msgid "Export impossible : {0}"
+msgstr "Exportación imposible: {0}"
+
+msgid "Effacer les statistiques du {0} ?"
+msgstr "¿Borrar las estadísticas del {0}?"
+
+msgid "stats_days_kept"
+msgstr "Estadísticas diarias guardadas"
+
+msgid "stats-days-30"
+msgstr "30 días"
+
+msgid "stats-days-90"
+msgstr "90 días"
+
+msgid "stats-days-365"
+msgstr "1 año"
+
+msgid "stats-days-0"
+msgstr "Siempre"

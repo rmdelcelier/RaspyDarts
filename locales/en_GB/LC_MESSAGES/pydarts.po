@@ -9574,32 +9574,20 @@ msgstr "TODAY'S PODIUM ({0})"
 msgid "PODIUM DU JOUR"
 msgstr "TODAY'S PODIUM"
 
-msgid "DÉTAIL PAR JEU DU JOUR"
-msgstr "TODAY'S RESULTS BY GAME"
-
 msgid "Aucun jeu joué cette journée."
 msgstr "No game played today."
 
 msgid "Oui"
 msgstr "Yes"
 
-msgid "SESSION STATS DU JOUR"
-msgstr "TODAY'S SESSION STATS"
-
 msgid "Effacer"
 msgstr "Clear"
-
-msgid "Exporter en PDF"
-msgstr "Export to PDF"
 
 msgid "HAUT/BAS : Défiler  |  GAUCHE/DROITE : Boutons  |  ENTRÉE (Nextplayer) : Valider  |  ÉCHAP : Quitter"
 msgstr "UP/DOWN: Scroll  |  LEFT/RIGHT: Buttons  |  ENTER (Nextplayer): Confirm  |  ESC: Quit"
 
 msgid "Remettre la session du jour à zéro ?"
 msgstr "Reset today's session?"
-
-msgid "GAUCHE/DROITE : Choisir NON/OUI  |  ENTRÉE : Valider  |  ÉCHAP : Quitter"
-msgstr "LEFT/RIGHT: Choose NO/YES  |  ENTER: Confirm  |  ESC: Quit"
 
 msgid "NON"
 msgstr "NO"
@@ -9615,9 +9603,6 @@ msgstr "UP/DOWN: Player | LEFT/RIGHT: Buttons | ENTER (nextplayer): Confirm | M 
 
 msgid "HAUT/BAS : Défiler le tableau | DROITE (ou ÉCHAP) : Fermer le popup"
 msgstr "UP/DOWN: Scroll the table | RIGHT (or ESC): Close the popup"
-
-msgid "Lire les stats"
-msgstr "Read the stats"
 
 msgid "stats ; jouer 1 partie"
 msgstr "stats: play 1 game"
@@ -10412,3 +10397,84 @@ msgstr "Your memories"
 
 msgid "end-scan"
 msgstr "Photos and videos of the game"
+
+msgid "STATISTIQUES DU JOUR ({0})"
+msgstr "TODAY'S STATISTICS ({0})"
+
+msgid "STATISTIQUES DU {0}"
+msgstr "STATISTICS OF {0}"
+
+msgid "DÉTAIL PAR JEU"
+msgstr "RESULTS BY GAME"
+
+msgid "suite"
+msgstr "continued"
+
+msgid "Page {0} / {1}"
+msgstr "Page {0} / {1}"
+
+msgid "Exporter"
+msgstr "Export"
+
+msgid "Exporter les statistiques"
+msgstr "Export the statistics"
+
+msgid "Exporter les statistiques en PDF"
+msgstr "Export the statistics as PDF"
+
+msgid "Dans un dossier"
+msgstr "To a folder"
+
+msgid "Sur le téléphone"
+msgstr "To the phone"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Choisissez le dossier où enregistrer le PDF"
+msgstr "Choose the folder where the PDF is saved"
+
+msgid "Impossible d'écrire dans ce dossier"
+msgstr "This folder cannot be written to"
+
+msgid "Scannez avec votre téléphone"
+msgstr "Scan with your phone"
+
+msgid "Le téléphone doit être sur le même réseau que la borne"
+msgstr "The phone must be on the same network as the machine"
+
+msgid "GAUCHE/DROITE : Choisir  |  ENTRÉE : Valider  |  ÉCHAP : Annuler"
+msgstr "LEFT/RIGHT: Choose  |  ENTER: Confirm  |  ESC: Cancel"
+
+msgid "Jour précédent"
+msgstr "Previous day"
+
+msgid "Jour suivant"
+msgstr "Next day"
+
+msgid "Statistiques effacées"
+msgstr "Statistics cleared"
+
+msgid "Préparation du PDF..."
+msgstr "Preparing the PDF..."
+
+msgid "Export impossible : {0}"
+msgstr "Export failed: {0}"
+
+msgid "Effacer les statistiques du {0} ?"
+msgstr "Clear the statistics of {0}?"
+
+msgid "stats_days_kept"
+msgstr "Daily statistics kept"
+
+msgid "stats-days-30"
+msgstr "30 days"
+
+msgid "stats-days-90"
+msgstr "90 days"
+
+msgid "stats-days-365"
+msgstr "1 year"
+
+msgid "stats-days-0"
+msgstr "Always"

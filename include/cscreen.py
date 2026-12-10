@@ -8333,6 +8333,14 @@ class Screen(pygame.Surface):
             elif option == 'update_ready':
                 option_type = 'dropdown'
                 option_values = [('ask', 'update-ready-ask'), ('historic', 'update-ready-historic')]
+            elif option == 'stats_days_kept':
+                # Statistiques du jour : the past days kept (include/ctrophies.py)
+                from include import ctrophies    # pylint: disable=import-outside-toplevel
+                option_type = 'dropdown'
+                customization[option] = str(customization[option] or ctrophies.STATS_DAYS_DEFAULT)
+                option_values = [(days, f'stats-days-{days}') for days in ctrophies.STATS_DAYS_CHOICES]
+                if customization[option] not in ctrophies.STATS_DAYS_CHOICES:
+                    option_values.append((customization[option], customization[option]))
             elif option == 'activity_corner':
                 # The corner of the activity indicator (include/cactivity.py)
                 option_type = 'dropdown'

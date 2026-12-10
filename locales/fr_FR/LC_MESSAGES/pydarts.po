@@ -9796,3 +9796,18 @@ msgstr "Vos souvenirs"
 
 msgid "end-scan"
 msgstr "Photos et vidéos de la partie"
+
+msgid "stats_days_kept"
+msgstr "Statistiques du jour gardées"
+
+msgid "stats-days-30"
+msgstr "30 jours"
+
+msgid "stats-days-90"
+msgstr "90 jours"
+
+msgid "stats-days-365"
+msgstr "1 an"
+
+msgid "stats-days-0"
+msgstr "Toujours"

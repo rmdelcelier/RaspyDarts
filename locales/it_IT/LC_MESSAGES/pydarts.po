@@ -3967,7 +3967,7 @@ msgid "menu-restart"
 msgstr "Riavvia il gioco"
 
 msgid "restart"
-msgstr "Rigica"
+msgstr "Rigioca"
 
 msgid "timeout"
 msgstr "Tempo scaduto"
@@ -9369,32 +9369,20 @@ msgstr "PODIO DEL GIORNO ({0})"
 msgid "PODIUM DU JOUR"
 msgstr "PODIO DEL GIORNO"
 
-msgid "DÉTAIL PAR JEU DU JOUR"
-msgstr "DETTAGLIO PER GIOCO DEL GIORNO"
-
 msgid "Aucun jeu joué cette journée."
 msgstr "Oggi non è stato giocato nessun gioco."
 
 msgid "Oui"
 msgstr "Sì"
 
-msgid "SESSION STATS DU JOUR"
-msgstr "STATISTICHE DELLA SESSIONE DEL GIORNO"
-
 msgid "Effacer"
 msgstr "Cancella"
-
-msgid "Exporter en PDF"
-msgstr "Esporta in PDF"
 
 msgid "HAUT/BAS : Défiler  |  GAUCHE/DROITE : Boutons  |  ENTRÉE (Nextplayer) : Valider  |  ÉCHAP : Quitter"
 msgstr "SU/GIÙ: Scorri  |  SINISTRA/DESTRA: Pulsanti  |  INVIO (Nextplayer): Conferma  |  ESC: Esci"
 
 msgid "Remettre la session du jour à zéro ?"
 msgstr "Azzerare la sessione del giorno?"
-
-msgid "GAUCHE/DROITE : Choisir NON/OUI  |  ENTRÉE : Valider  |  ÉCHAP : Quitter"
-msgstr "SINISTRA/DESTRA: Scegli NO/SÌ  |  INVIO: Conferma  |  ESC: Esci"
 
 msgid "NON"
 msgstr "NO"
@@ -9410,9 +9398,6 @@ msgstr "SU/GIÙ: Giocatore | SINISTRA/DESTRA: Pulsanti | INVIO (nextplayer): Con
 
 msgid "HAUT/BAS : Défiler le tableau | DROITE (ou ÉCHAP) : Fermer le popup"
 msgstr "SU/GIÙ: Scorri la tabella | DESTRA (o ESC): Chiudi la finestra"
-
-msgid "Lire les stats"
-msgstr "Leggi le statistiche"
 
 msgid "stats ; jouer 1 partie"
 msgstr "statistiche: gioca 1 partita"
@@ -10207,3 +10192,84 @@ msgstr "I vostri ricordi"
 
 msgid "end-scan"
 msgstr "Foto e video della partita"
+
+msgid "STATISTIQUES DU JOUR ({0})"
+msgstr "STATISTICHE DEL GIORNO ({0})"
+
+msgid "STATISTIQUES DU {0}"
+msgstr "STATISTICHE DEL {0}"
+
+msgid "DÉTAIL PAR JEU"
+msgstr "RISULTATI PER GIOCO"
+
+msgid "suite"
+msgstr "continua"
+
+msgid "Page {0} / {1}"
+msgstr "Pagina {0} / {1}"
+
+msgid "Exporter"
+msgstr "Esporta"
+
+msgid "Exporter les statistiques"
+msgstr "Esporta le statistiche"
+
+msgid "Exporter les statistiques en PDF"
+msgstr "Esporta le statistiche in PDF"
+
+msgid "Dans un dossier"
+msgstr "In una cartella"
+
+msgid "Sur le téléphone"
+msgstr "Sul telefono"
+
+msgid "Annuler"
+msgstr "Annulla"
+
+msgid "Choisissez le dossier où enregistrer le PDF"
+msgstr "Scegli la cartella dove salvare il PDF"
+
+msgid "Impossible d'écrire dans ce dossier"
+msgstr "Impossibile scrivere in questa cartella"
+
+msgid "Scannez avec votre téléphone"
+msgstr "Scansiona con il telefono"
+
+msgid "Le téléphone doit être sur le même réseau que la borne"
+msgstr "Il telefono deve essere sulla stessa rete della postazione"
+
+msgid "GAUCHE/DROITE : Choisir  |  ENTRÉE : Valider  |  ÉCHAP : Annuler"
+msgstr "SINISTRA/DESTRA: Scegli  |  INVIO: Conferma  |  ESC: Annulla"
+
+msgid "Jour précédent"
+msgstr "Giorno prima"
+
+msgid "Jour suivant"
+msgstr "Giorno dopo"
+
+msgid "Statistiques effacées"
+msgstr "Statistiche cancellate"
+
+msgid "Préparation du PDF..."
+msgstr "Preparazione del PDF..."
+
+msgid "Export impossible : {0}"
+msgstr "Esportazione impossibile: {0}"
+
+msgid "Effacer les statistiques du {0} ?"
+msgstr "Cancellare le statistiche del {0}?"
+
+msgid "stats_days_kept"
+msgstr "Statistiche giornaliere conservate"
+
+msgid "stats-days-30"
+msgstr "30 giorni"
+
+msgid "stats-days-90"
+msgstr "90 giorni"
+
+msgid "stats-days-365"
+msgstr "1 anno"
+
+msgid "stats-days-0"
+msgstr "Sempre"

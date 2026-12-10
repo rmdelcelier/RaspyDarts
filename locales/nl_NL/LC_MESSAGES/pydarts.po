@@ -9354,32 +9354,20 @@ msgstr "PODIUM VAN DE DAG ({0})"
 msgid "PODIUM DU JOUR"
 msgstr "PODIUM VAN DE DAG"
 
-msgid "DÉTAIL PAR JEU DU JOUR"
-msgstr "DETAILS PER SPEL VAN DE DAG"
-
 msgid "Aucun jeu joué cette journée."
 msgstr "Vandaag is er geen spel gespeeld."
 
 msgid "Oui"
 msgstr "Ja"
 
-msgid "SESSION STATS DU JOUR"
-msgstr "SESSIESTATISTIEKEN VAN DE DAG"
-
 msgid "Effacer"
 msgstr "Wissen"
-
-msgid "Exporter en PDF"
-msgstr "Exporteren naar PDF"
 
 msgid "HAUT/BAS : Défiler  |  GAUCHE/DROITE : Boutons  |  ENTRÉE (Nextplayer) : Valider  |  ÉCHAP : Quitter"
 msgstr "OMHOOG/OMLAAG: Scrollen  |  LINKS/RECHTS: Knoppen  |  ENTER (Nextplayer): Bevestigen  |  ESC: Afsluiten"
 
 msgid "Remettre la session du jour à zéro ?"
 msgstr "Sessie van vandaag op nul zetten?"
-
-msgid "GAUCHE/DROITE : Choisir NON/OUI  |  ENTRÉE : Valider  |  ÉCHAP : Quitter"
-msgstr "LINKS/RECHTS: NEE/JA kiezen  |  ENTER: Bevestigen  |  ESC: Afsluiten"
 
 msgid "NON"
 msgstr "NEE"
@@ -9395,9 +9383,6 @@ msgstr "OMHOOG/OMLAAG: Speler | LINKS/RECHTS: Knoppen | ENTER (nextplayer): Beve
 
 msgid "HAUT/BAS : Défiler le tableau | DROITE (ou ÉCHAP) : Fermer le popup"
 msgstr "OMHOOG/OMLAAG: Tabel scrollen | RECHTS (of ESC): Venster sluiten"
-
-msgid "Lire les stats"
-msgstr "Statistieken bekijken"
 
 msgid "stats ; jouer 1 partie"
 msgstr "statistieken: speel 1 spel"
@@ -10192,3 +10177,84 @@ msgstr "Jullie herinneringen"
 
 msgid "end-scan"
 msgstr "Foto's en video's van het spel"
+
+msgid "STATISTIQUES DU JOUR ({0})"
+msgstr "STATISTIEKEN VAN VANDAAG ({0})"
+
+msgid "STATISTIQUES DU {0}"
+msgstr "STATISTIEKEN VAN {0}"
+
+msgid "DÉTAIL PAR JEU"
+msgstr "RESULTATEN PER SPEL"
+
+msgid "suite"
+msgstr "vervolg"
+
+msgid "Page {0} / {1}"
+msgstr "Pagina {0} / {1}"
+
+msgid "Exporter"
+msgstr "Exporteren"
+
+msgid "Exporter les statistiques"
+msgstr "Statistieken exporteren"
+
+msgid "Exporter les statistiques en PDF"
+msgstr "Statistieken als PDF exporteren"
+
+msgid "Dans un dossier"
+msgstr "In een map"
+
+msgid "Sur le téléphone"
+msgstr "Op de telefoon"
+
+msgid "Annuler"
+msgstr "Annuleren"
+
+msgid "Choisissez le dossier où enregistrer le PDF"
+msgstr "Kies de map waarin de PDF wordt opgeslagen"
+
+msgid "Impossible d'écrire dans ce dossier"
+msgstr "Er kan niet in deze map worden geschreven"
+
+msgid "Scannez avec votre téléphone"
+msgstr "Scan met je telefoon"
+
+msgid "Le téléphone doit être sur le même réseau que la borne"
+msgstr "De telefoon moet op hetzelfde netwerk zitten als de kast"
+
+msgid "GAUCHE/DROITE : Choisir  |  ENTRÉE : Valider  |  ÉCHAP : Annuler"
+msgstr "LINKS/RECHTS: Kiezen  |  ENTER: Bevestigen  |  ESC: Annuleren"
+
+msgid "Jour précédent"
+msgstr "Vorige dag"
+
+msgid "Jour suivant"
+msgstr "Volgende dag"
+
+msgid "Statistiques effacées"
+msgstr "Statistieken gewist"
+
+msgid "Préparation du PDF..."
+msgstr "PDF wordt voorbereid..."
+
+msgid "Export impossible : {0}"
+msgstr "Exporteren mislukt: {0}"
+
+msgid "Effacer les statistiques du {0} ?"
+msgstr "Statistieken van {0} wissen?"
+
+msgid "stats_days_kept"
+msgstr "Dagstatistieken bewaren"
+
+msgid "stats-days-30"
+msgstr "30 dagen"
+
+msgid "stats-days-90"
+msgstr "90 dagen"
+
+msgid "stats-days-365"
+msgstr "1 jaar"
+
+msgid "stats-days-0"
+msgstr "Altijd"

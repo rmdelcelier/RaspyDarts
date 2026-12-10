@@ -127,7 +127,10 @@ DefaultConfig['SectionGlobals'] = {
     'activity_corner': 'top-right',
     # An update downloaded : ask (restart now or at the next start ; downloaded in the
     # background), historic (downloaded, installed and the game started again at once)
-    'update_ready': 'ask'
+    'update_ready': 'ask',
+    # Statistiques du jour : les journées passées gardées tant de jours (0 : toujours ; trophees.py,
+    # include/ctrophies.py)
+    'stats_days_kept': '90'
     }
 #
 DefaultConfig['SectionAdvanced'] = {
@@ -1526,6 +1529,8 @@ class Config:
         self.conf += f"activity_corner:{Global.get('activity_corner', 'top-right')}\n"
         self.conf += "### An update downloaded : ask (restart now or at the next start), historic (installed at once)\n"
         self.conf += f"update_ready:{Global.get('update_ready', 'ask')}\n"
+        self.conf += "### Daily statistics : the past days kept so many days (30, 90, 365 ; 0 : always)\n"
+        self.conf += f"stats_days_kept:{Global.get('stats_days_kept', '90')}\n"
 
         Advanced = self.config["SectionAdvanced"]
 

@@ -27,6 +27,7 @@ import hmac
 import html
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -46,8 +47,11 @@ from include import cplayersweb  # noqa: E402
 PORT = 8080
 # Changed with what the server answers (pages added) : the game starts the new one in place of a
 # server still running an older version (see ensure_current)
-VERSION = 3
+VERSION = 4
 PHOTOS = ('.jpg', '.jpeg', '.png')
+# The statistics of a day exported for a phone (trophees.py, button Exporter > Sur le téléphone)
+STATS_PDF_DIR = os.path.join(cpaths.user_dir(), 'stats_jour', 'pdf')
+STATS_NAME = re.compile(r'\d{4}-\d{2}-\d{2}\.pdf')
 VIDEOS = ('.mp4',)
 THUMB_SIZE = 360
 CACHE_DIR = os.path.join(cpaths.user_dir(), 'gallery_cache')
@@ -112,6 +116,14 @@ def address(ip, partie=None, stored=''):
     path = f"/p/{partie}" if partie else "/"
     key = f"?k={token(stored)}" if stored else ""
     return f"http://{ip}:{PORT}{path}{key}"
+
+
+def stats_address(ip, day, stored=''):
+    '''
+    Address of the PDF of the statistics of a day (« AAAA-MM-JJ ») for a QR code of the borne
+    '''
+    key = f"?k={token(stored)}" if stored else ""
+    return f"http://{ip}:{PORT}/stats/{day}.pdf{key}"
 
 
 def local_ip():
@@ -525,6 +537,12 @@ class Handler(BaseHTTPRequestHandler):
                                       f'<img src="{source}" style="width:100%"></body></html>')
             if parts[0] == 'zip' and len(parts) == 2:
                 return self.zip(conf, parts[1])
+            # Statistics of a day (stats_address) : shown by the browser of the phone
+            if parts[0] == 'stats' and len(parts) == 2 and STATS_NAME.fullmatch(parts[1]):
+                path = os.path.join(STATS_PDF_DIR, parts[1])
+                if not os.path.isfile(path):
+                    return self.not_found(conf, 'gallery-gone')
+                return self.send_file(path, 'application/pdf')
             # Page Joueurs (include/cplayersweb.py)
             if parts[0] in ('joueurs', 'joueurs-img', 'joueurs-own') and cplayersweb.get(self, conf, parts):
                 return None
