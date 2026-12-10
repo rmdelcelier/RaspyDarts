@@ -238,6 +238,7 @@ class Game(cgame.Game):
         if player_launch <= len(volley):
             volley[player_launch - 1] = hit
         
+        # The last dart of the game : its end at once (else after the darts taken out, post_round_check)
         if player_launch == self.nb_darts and actual_round >= self.max_round and actual_player == len(players)-1 :
             return_code = 2
 
@@ -481,10 +482,18 @@ class Game(cgame.Game):
             self.video_player.play_video(self.display.file_class.get_full_filename('horse/victoire', 'videos'))
             self.winner = players[actual_player].ident
             return_code = 3
-        
-        if actual_round == int(self.max_round) and actual_player == self.nb_players - 1:
-            return_code = 2
+        # (the end of the game at the last round : post_round_check, called after the darts not thrown)
         return return_code
+
+    def post_round_check(self, players, actual_round, actual_player):
+        """
+        After the last player's turn : the end of the game at the last round (no winner : no horse
+        reached the finish). Also here and not only after a dart : a last dart missed (MISS button,
+        the piezo) ended no game, the game went on to a round more
+        """
+        if actual_round < self.max_round:
+            return -2
+        return -1
         
     def miss_button(self, players, actual_player, actual_round, player_launch):
         """

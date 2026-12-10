@@ -361,20 +361,44 @@ class Game(cgame.Game):
             handler['return_code'] = 3
 
         elif handler['return_code'] == 2:
-            self.high_score = -1
-            for player in players:
-                print(f"Scores : {player.ident} = {player.score}")
-                if (player.score > self.high_score):
-                    self.high_score = player.score
-                    self.winner = player.ident
-                    print(f"High Score : {self.winner} = {self.high_score}")
-                    handler['return_code'] = 3
+            self.winner = self.best_score_player(players)
+            if self.winner is not None:
+                handler['return_code'] = 3
 
         # Time for shot or video ?
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
 
         self.logs.debug(self.infos)
         return handler
+
+    def best_score_player(self, players):
+        '''
+        The last round reached : the player with the best score wins (the first of them if tied)
+        '''
+        winner = None
+        self.high_score = -1
+        for player in players:
+            print(f"Scores : {player.ident} = {player.score}")
+            if (player.score > self.high_score):
+                self.high_score = player.score
+                winner = player.ident
+                print(f"High Score : {winner} = {self.high_score}")
+        return winner
+
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn : the end of the game at the last round, as after its last dart
+        (post_dart_check). Also here and not only after a dart : a last dart missed (MISS button, the
+        piezo, a robot) or Joueur suivant ended no game, the game went on to a round more and
+        stopped on it (IndexError). Nothing counted here : called again after the last dart, the
+        same winner
+        '''
+        if actual_round < self.max_round:
+            return -2
+        self.winner = self.check_winner(players, True)
+        if self.winner is None:
+            self.winner = self.best_score_player(players)
+        return -1 if self.winner is None else self.winner
 
 #    def check_winner(self, players, actual_player, player_launch):
 #        '''
@@ -483,9 +507,8 @@ class Game(cgame.Game):
         # and refresh screen
         if self.master:
             players[actual_player].score -= players[actual_player].columns[1][0]
-        if actual_round == self.max_round and actual_player == self.nb_players - 1:
-            # If its a early_player_button just at the last round - return GameOver code
-            return 2
+        # At the last round : its end (the best score wins) in post_round_check, after the darts
+        # not thrown (miss_button)
         return 1
 
     def refresh_stats(self, players, actual_round):

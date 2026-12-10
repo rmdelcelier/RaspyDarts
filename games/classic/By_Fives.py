@@ -315,6 +315,18 @@ class Game(cgame.Game):
             players[actual_player].columns[3] = ('cross-mark', 'image')
             return 1
 
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn : the end of the game at the last round. Also here and not only
+        after a dart : a last dart missed (MISS button, the piezo, a robot) ended no game, the game went
+        on to a round more and stopped on it (IndexError)
+        '''
+        if actual_round < self.max_round:
+            return -2
+        # (a winner : already seen by the dart which made him win)
+        winner = self.check_winner(players)
+        return -1 if winner is None else winner
+
     def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
         '''
         Display « Moderne » : the race to the volleys to win (or to 51 : volleys / 5), the score

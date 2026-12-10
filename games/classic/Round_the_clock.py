@@ -64,6 +64,8 @@ class Game(cgame.Game):
         self.time = int(options['Time'])
 
         self.m_list = []
+        # The game over (winner chosen) : once
+        self.ended = False
 
     def post_dart_check(self, hit, players, actual_round, actual_player, player_launch):
         '''
@@ -102,6 +104,8 @@ class Game(cgame.Game):
                 self.infos += f'self.jump={players[actual_player].next}{self.lf}'
             if len(players[actual_player].goals) == 0:
                 self.winner = players[actual_player].ident
+                # (the game over : not chosen again by the score in post_round_check)
+                self.ended = True
                 handler['return_code'] = 3
             else:
                 handler['sound'] = hit
@@ -119,12 +123,11 @@ class Game(cgame.Game):
             handler['show'] = (players[actual_player].darts, hit, True)
             handler['sound'] = hit
 
-        # Last round
+        # Last round : the end at once at the last dart (else after the darts taken out, post_round_check)
         if actual_round >= self.max_round and actual_player == self.nb_players - 1 \
                 and player_launch == int(self.nb_darts) and handler['return_code'] == 0:
             self.infos += rf"\n/!\ Last round reached ({actual_round})\n"
-            self.winner = self.check_winner(players)
-            if self.winner != -1:
+            if self.end_of_game(players) != -1:
                 self.infos += 'Here is a winner'
                 handler['return_code'] = 3
             else:
@@ -156,6 +159,7 @@ class Game(cgame.Game):
 
         # First round, first player, first dart
         if player_launch == 1 and actual_round == 1 and actual_player == 0:
+            self.ended = False
             for player in players:
                 if self.order:
                     player.goals = [str(num) for num in range(1,21)]
@@ -289,15 +293,25 @@ class Game(cgame.Game):
         '''
         Pushed Player Early
         '''
-        return_code = 1
-        if actual_round == self.max_round and actual_player == self.nb_players - 1:
+        # (the end of the game at the last round : post_round_check)
+        return 1
+
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn : the end of the game at the last round. Also here and not only
+        after a dart : a last dart missed (MISS button, the piezo, a robot) ended no game, the game went
+        on to a round more (the default post_round_check ends after max_round)
+        '''
+        if actual_round < self.max_round:
+            return -2
+        return self.end_of_game(players)
+
+    def end_of_game(self, players):
+        ''' The winner (the best score, then the fewest numbers left ; tied : -1), chosen once '''
+        if not self.ended:
+            self.ended = True
             self.winner = self.check_winner(players)
-            if self.winner != -1:
-                self.infos += rf"Current winner is Player {self.winner}"
-                return_code = 3
-            else:
-                return_code = 2
-        return return_code
+        return self.winner
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''

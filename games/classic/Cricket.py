@@ -108,6 +108,7 @@ class Game(cgame.Game):
             self.display_hit = self.display_hit_classic
 
         self.winner = None
+        self.ended = False
         self.infos = ''
         self.to_randomize = []
 
@@ -325,25 +326,14 @@ class Game(cgame.Game):
         winner = self.check_winner(players, actual_round, actual_player, player_launch)
         if winner is not None:
             self.infos += f"Player {winner} wins !{self.lf}"
-            self.winner = winner
-            
-            ### TROPHEES DE VICTOIRE ---
-            if not self.teaming:
-                if self.winner < len(players):
-                    winning_player = players[self.winner]
-                    ctrophies.check_game_end_stats(players, winning_player, "CRICKET")
-            else:
-                mate_idx = self.mate(self.winner, len(players))
-                winning_names = [players[self.winner].name, players[mate_idx].name]
-                ctrophies.check_team_game_end_stats(players, winning_names, "CRICKET")
-                
-
+            self.end_of_game(players, winner)
             handler['return_code'] = 3
 
-        # Last throw of the last round
+        # Last throw of the last round : its end at once (else after the darts taken out, post_round_check)
         elif actual_round >= self.max_round and actual_player == self.nb_players - 1 \
                 and player_launch == self.nb_darts:
             self.infos += f"Last Round Reached ({actual_round}{self.lf}"
+            self.end_of_game(players, None)
             handler['return_code'] = 2
 
         # Display Recap text
@@ -551,6 +541,7 @@ class Game(cgame.Game):
         self.ok = False
         # If first round - set display as leds
         if player_launch == 1 and actual_round == 1 and actual_player == 0:
+            self.ended = False
             for player in players:
                 for column, value in enumerate(player.columns):
                     player.columns[column] = [0, 'leds', 'game-grey2']
@@ -818,15 +809,38 @@ class Game(cgame.Game):
         if players[actual_player].roundhits == 0:
             self.display.play_sound('chaussette')
 
-        # If last round reached
-        if actual_round == self.max_round and actual_player == self.nb_players - 1:
-            winner = self.check_winner(players, actual_round, actual_player, self.nb_darts)
-            if winner is not None:
-                self.winner = winner
-                self.infos += f"Player {winner} wins !{self.lf}"
-                return 3
-            return 2
+        # The last round : its end in post_round_check, after the darts not thrown (miss_button)
         return return_code
+
+    def post_round_check(self, players, actual_round, actual_player):
+        """
+        After the last player's turn : the end of the game at the last round. Also here and not only
+        after a dart : a last dart missed (MISS button, the piezo, a robot) ended no game, the game went
+        on to a round more and stopped on it (IndexError)
+        """
+        if actual_round < self.max_round:
+            return -2
+        if not getattr(self, 'ended', False):
+            self.end_of_game(players, self.check_winner(players, actual_round, actual_player, self.nb_darts))
+        return -1 if self.winner is None else self.winner
+
+    def end_of_game(self, players, winner):
+        """
+        The end of the game, once : the winner (None : tied), the trophies with it
+        """
+        if getattr(self, 'ended', False):
+            return self.winner
+        self.ended = True
+        self.winner = winner
+        ### TROPHEES DE VICTOIRE ---
+        if winner is not None and not self.teaming:
+            if winner < len(players):
+                ctrophies.check_game_end_stats(players, players[winner], "CRICKET")
+        elif winner is not None:
+            mate_idx = self.mate(winner, len(players))
+            winning_names = [players[winner].name, players[mate_idx].name]
+            ctrophies.check_team_game_end_stats(players, winning_names, "CRICKET")
+        return winner
 
     def refresh_stats(self, players, actual_round):
         """

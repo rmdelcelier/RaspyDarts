@@ -72,6 +72,7 @@ class Game(cgame.Game):
         self.penality = int(options['penality'])
 
         self.winner = None
+        self.ended = False
 
     def pnj_score(self, players, actual_player, computerLevel, player_launch):
         '''
@@ -140,6 +141,7 @@ class Game(cgame.Game):
 
         # Set score at startup
         if actual_round == 1 and player_launch == 1 and actual_player == 0:
+            self.ended = False
             try:
                 self.check_handicap(players)
             except Exception as exception: # pylint: disable=broad-except
@@ -218,26 +220,9 @@ class Game(cgame.Game):
         players[actual_player].columns[6] = (players[actual_player].show_ppr(), 'int')
         self.refresh_stats(players,actual_round)
 
-        # Check for end of game (no more rounds to play)
-        if player_launch == self.nb_darts and actual_round >= self.max_round \
-                and actual_player == len(players) - 1:
-            
-            self.winner = self.check_winner(players, high=False)
-           
-            if self.winner is not None:
-                winning_player = players[self.winner].name
-                
-                print('winner lowscore')
-                print(winning_player)
-                
-                # On enregistre les stats uniquement si on a un vrai gagnant
-                ctrophies.check_game_end_stats(players, winning_player, "low_score")
-                
-                handler['return_code'] = 3
-            else:
-                # No winner : last round reached
-                ctrophies.check_game_end_stats(players, None, "low_score")
-                handler['return_code'] = 2
+        # The last dart of the game : its end at once (else after the darts taken out, post_round_check)
+        if player_launch == self.nb_darts and actual_round >= self.max_round and actual_player == len(players) - 1:
+            handler['return_code'] = 3 if self.end_of_game(players) is not None else 2
 
         # Time for shot or video ?
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
@@ -279,23 +264,27 @@ class Game(cgame.Game):
         return_code = 1
 
         # The darts not thrown : counted and penalised by miss_button, called by the game for each of
-        # them right after (its penalty here was always 0, darts_thrown being set to nb_darts just
-        # before ; the winner of the last round was chosen without the penalty of these darts)
-        missing = self.nb_darts - sum(1 for dart in players[actual_player].darts if dart is not None)
-
-        if actual_round >= self.max_round and actual_player == self.nb_players - 1:
-            bestscoreid = -1
-            bestscore = 10000
-            for player in players:
-                # (with the penalty of the darts he did not throw, added just after)
-                score = player.score + (missing * self.penality if player.ident == players[actual_player].ident else 0)
-                if score < bestscore:
-                    bestscore = score
-                    bestscoreid = player.ident
-            self.winner = bestscoreid
-            return_code = 3
-
+        # them right after ; the end of the game, with their penalty : post_round_check
         return return_code
+
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn : the end of the game at the last round. Also here and not only
+        after a dart : a last dart missed (MISS button, the piezo, a robot) ended no game, the game went
+        on to a round more and stopped on it (IndexError)
+        '''
+        if actual_round < self.max_round:
+            return -2
+        winner = self.end_of_game(players)
+        return -1 if winner is None else winner
+
+    def end_of_game(self, players):
+        ''' The winner (the lowest score ; tied : None), chosen once, the trophies with it '''
+        if not getattr(self, 'ended', False):
+            self.ended = True
+            self.winner = self.check_winner(players, high=False)
+            ctrophies.check_game_end_stats(players, None if self.winner is None else players[self.winner].name, "low_score")
+        return self.winner
 
     def refresh_stats(self, players, actual_round):
         '''

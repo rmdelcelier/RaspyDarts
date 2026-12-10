@@ -195,8 +195,10 @@ class Game(cgame.Game):
         self.infos += "Fleches lancees : {}\n".format(str(player_launch))
         self.infos += "Total des touches : {}\n".format(players[actual_player].get_total_hit())
 
-        # If its the last launch of last round
-        if actual_round >= self.max_round and actual_player == self.nb_players - 1 and player_launch == self.nb_darts:
+        # If its the last launch of last round : its end at once (else after the darts taken out,
+        # post_round_check) ; a win with this dart stays a win (it was turned into « last round reached »)
+        if actual_round >= self.max_round and actual_player == self.nb_players - 1 and player_launch == self.nb_darts \
+                and handler['return_code'] != 3:
             self.infos += "/!\\Last round reached ({})\n".format(actual_round)
             handler['return_code'] = 2
 
@@ -417,6 +419,15 @@ class Game(cgame.Game):
         if player_launch == 3:
             round_darts = players[actual_player].darts[-3:]
             ctrophies.check_and_unlock_trophies(players[actual_player], round_darts)
+
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn : the last round reached, the game over (no winner : only 321
+        exactly wins, with a dart). Also here and not only after a dart : a last dart missed (MISS
+        button, the piezo, a robot) ended no game, the game went on to a round more and stopped on
+        it (IndexError)
+        '''
+        return -1 if actual_round >= self.max_round else -2
 
     def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
         '''

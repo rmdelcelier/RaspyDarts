@@ -62,6 +62,7 @@ class Game(cgame.Game):
 
         self.actual_round = 1
         self.winner = None
+        self.ended = False
         self.rate = 0
 
     def pre_dart_check(self, players, actual_round, actual_player, player_launch):
@@ -75,6 +76,7 @@ class Game(cgame.Game):
 
         # Set score at startup
         if actual_round == 1 and player_launch == 1 and actual_player == 0:
+            self.ended = False
             try:
                 self.check_handicap(players)
             except Exception as exception: # pylint: disable=broad-except
@@ -247,22 +249,10 @@ class Game(cgame.Game):
 
         self.refresh_stats(players, actual_round)
 
-        # Check for end of game (no more rounds to play)
+        # The last dart of the game : its end at once (else after the darts taken out, post_round_check)
         if player_launch == self.nb_darts and actual_round >= self.max_round \
                 and actual_player == len(players) - 1:
-            bestscoreid = -1
-            bestscore = -10000
-            for player in players:
-                if player.score > bestscore:
-                    bestscore = player.score
-                    bestscoreid = player.ident
-            self.winner = bestscoreid
-            
-            winning_player = players[self.winner]
-                
-            ctrophies.check_game_end_stats(players, winning_player, "UP AND DOWN")
-            
-            
+            self.end_of_game(players)
             handler['return_code'] = 3
         else:
             handler['show'] = (players[actual_player].darts, hit, True)
@@ -288,7 +278,26 @@ class Game(cgame.Game):
 
         self.display.play_sound('penality')
 
-        if actual_round >= self.max_round and actual_player == self.nb_players - 1:
+        # The darts not thrown : passed to miss_button by the game right after (the penalty of a
+        # negative round) ; the end of the game, with them : post_round_check
+        return return_code
+
+    def post_round_check(self, players, actual_round, actual_player):
+        """
+        After the last player's turn : the end of the game at the last round. Also here and not only
+        after a dart : a last dart missed (MISS button, the piezo, a robot) ended no game, the game went
+        on to a round more and stopped on it (IndexError)
+        """
+        if actual_round < self.max_round:
+            return -2
+        return self.end_of_game(players)
+
+    def end_of_game(self, players):
+        """
+        The winner (the best score ; tied : the first of them), chosen once, the trophies with it
+        """
+        if not getattr(self, 'ended', False):
+            self.ended = True
             bestscoreid = -1
             bestscore = -10000
             for player in players:
@@ -296,9 +305,8 @@ class Game(cgame.Game):
                     bestscore = player.score
                     bestscoreid = player.ident
             self.winner = bestscoreid
-            return_code = 3
-
-        return return_code
+            ctrophies.check_game_end_stats(players, players[self.winner], "UP AND DOWN")
+        return self.winner
 
     def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
         '''

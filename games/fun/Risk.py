@@ -619,6 +619,7 @@ class Game(cgame.Game):
             for player in players:
                 player.score = 0
                 player.alive = True
+            self.ended = False
 
             self.display.specialbg = 'bg_risk'
             self.display.display_background(image='bg_risk.jpg')
@@ -846,39 +847,66 @@ class Game(cgame.Game):
             players[self.winner].score += 100
             
             winning_player = players[self.winner].name
-            
+            self.ended = True
+
             ### Trophee pour la victoire par élimination
             ctrophies.check_game_end_stats(players, winning_player, "RISK")
-            
+
             print('WINNING_PLAYER (Elimination)')
             print(winning_player)
             return self.winner
 
+        # The last dart of the game : its end at once (else after the darts taken out, post_round_check)
         elif len(alive_players) == 0 or (player_launch == self.nb_darts and \
                 actual_round >= self.max_round and actual_player == self.nb_players - 1):
-            bestscoreid = -1
-            bestscore = -1
-            
-            for player in players:
-                if player.score > bestscore:
-                    bestscore = player.score
-                    bestscoreid = player.ident
-            
-            if bestscoreid == -1:
-                bestscoreid = 0
-                
-            self.winner = bestscoreid
-            
-            # Récupération propre du nom du vainqueur au score
-            winning_player = next(p.name for p in players if p.ident == bestscoreid)
-            
-            ## Trophee pour la victoire au score max
-            ctrophies.check_game_end_stats(players, winning_player, "RISK")
-            
-            print('WINNING_PLAYER (Max Round)')
-            print(winning_player)
-            return bestscoreid
+            return self.end_of_game(players)
         return -1
+
+    def end_of_game(self, players):
+        ''' No more rounds to play : the winner is the best score (the first of them if tied), chosen once, the trophies with it '''
+        if getattr(self, 'ended', False):
+            return self.winner
+        self.ended = True
+        bestscoreid = -1
+        bestscore = -1
+
+        for player in players:
+            if player.score > bestscore:
+                bestscore = player.score
+                bestscoreid = player.ident
+
+        if bestscoreid == -1:
+            bestscoreid = 0
+
+        self.winner = bestscoreid
+
+        # Récupération propre du nom du vainqueur au score
+        winning_player = next(p.name for p in players if p.ident == bestscoreid)
+
+        ## Trophee pour la victoire au score max
+        ctrophies.check_game_end_stats(players, winning_player, "RISK")
+
+        print('WINNING_PLAYER (Max Round)')
+        print(winning_player)
+        return bestscoreid
+
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn (or his turn passed, he is out) : the end of the game at the last
+        round. Also here and not only after a dart : a last dart missed (MISS button, the piezo) or a
+        last player out ended no game (a round more), Joueur suivant ended it without a winner
+        '''
+        if getattr(self, 'ended', False):
+            # (already ended by a dart)
+            return self.winner
+        if actual_round < self.max_round:
+            return -2
+        return self.end_of_game(players)
+
+    def early_player_button(self, players, actual_player, actual_round):
+        ''' Next player, at the last round too (the end of the game and its winner : post_round_check) '''
+        return_code = super().early_player_button(players, actual_player, actual_round)
+        return 1 if return_code == 2 else return_code
 
     def getCaseFromSegment(self, segment):
         for k, v in enumerate(self.grid):

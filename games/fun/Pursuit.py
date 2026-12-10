@@ -141,6 +141,7 @@ class Game(cgame.Game):
                 # Init score
                 Player.score = 0
                 Player.trueScore = 0
+            self.ended = False
 
             if not self.intro_done:
                 self.display.play_sound('pursuit_intro')
@@ -468,28 +469,28 @@ class Game(cgame.Game):
                     handler['video'] = 'pursuit/pursuit_move'
                     
 
-                # Check for end of game (no more rounds to play or only on player is in game)
+                # Check for end of game (only one player is in game)
                 NbPlayerInGame=0
                 for i,p in enumerate(players):
                     if p.score>0:
                         NbPlayerInGame+=1
 
-                if player_launch == self.nb_darts and actual_round >= self.max_round and actual_player == len(players)-1:
-                    for player in players:
-                        if player.trueScore <=0 :
-                            player.trueScore = self.loosePosition
-                        player.score = player.trueScore
-
-                    return_code = 2
-                elif NbPlayerInGame==1:
+                if NbPlayerInGame==1:
                     players[actual_player].trueScore = self.loosePosition
                     for player in players:
                         player.score = player.trueScore
                     self.winner =  players[actual_player].ident
+                    self.ended = True
                     return_code = 3
                     self.display.play_sound('pursuit_win')
                     #self.video_player.play_video(self.display.file_class.get_full_filename('pursuit/pursuit_win', 'videos'))
                     handler['video'] = 'pursuit/pursuit_win'
+
+        # The last dart of the game (no more rounds to play) : its end at once, his segment hit or not
+        # (else after the darts taken out, post_round_check)
+        if return_code != 3 and player_launch == self.nb_darts and actual_round >= self.max_round and actual_player == len(players)-1:
+            self.end_of_game(players)
+            return_code = 2
 
         # Time for shot or video ?
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
@@ -520,10 +521,33 @@ class Game(cgame.Game):
         players[actual_player].columns[6] = (players[actual_player].show_ppr(), 'int')
         self.refresh_stats(players,actual_round)
 
-        if actual_round >= self.max_round and actual_player == self.nb_players - 1:
-            return_code = 2
-
+        # (the end of the game at the last round : post_round_check, called after the darts not thrown)
         return return_code
+
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn (or his turn passed, he is out) : the end of the game at the last
+        round. Also here and not only after a dart : a last dart missed (MISS button, the piezo), a
+        last player out or a dart outside his segment ended no game, the game went on to a round more
+        '''
+        if getattr(self, 'ended', False):
+            # (already ended by a dart : the last player out of the race, or the last dart)
+            return self.winner if self.winner is not None and self.winner >= 0 else -1
+        if actual_round < self.max_round:
+            return -2
+        self.end_of_game(players)
+        return -1
+
+    def end_of_game(self, players):
+        ''' The last round played : no winner, the players ranked by their order of elimination, once '''
+        if getattr(self, 'ended', False):
+            return
+        self.ended = True
+        self.winner = -1
+        for player in players:
+            if player.trueScore <=0 :
+                player.trueScore = self.loosePosition
+            player.score = player.trueScore
 
 
     ###############

@@ -315,6 +315,7 @@ class Game(cgame.Game):
             #self.video_player.play_video(self.display.file_class.get_full_filename('castle/castle_win', 'videos'))
             handler['video'] = 'castle/castle_win'
             
+        # The last dart of the game : its end at once (else after the darts taken out, post_round_check)
         elif player_launch == self.nb_darts and actual_round >= self.max_round and actual_player == len(players)-1:
             print(f"====================> match nul")
             return_code = 2
@@ -322,8 +323,18 @@ class Game(cgame.Game):
         # Time for shot or video ?
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
         handler['return_code'] = return_code
-        
+
         return handler
+
+   def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn : the end of the game at the last round (no winner : nobody built
+        his castle). Also here and not only after a dart : a last dart missed (MISS button, the piezo)
+        or Joueur suivant ended no game, the game went on to a round more
+        '''
+        if actual_round < self.max_round:
+            return -2
+        return -1
 
    ###############
    # Method to frefresh player.stat - Adapt to the stats you want. They represent mathematical formulas used to calculate stats. Refreshed after every launch

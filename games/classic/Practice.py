@@ -86,6 +86,8 @@ class Game(cgame.Game):
         self.frozen = False
         self.infos = ""
         self.winner = None
+        # The game over (winner chosen, message shown) : once
+        self.ended = False
         self.finish = False
         if not self.split_bull:
             self.score_map.update({'SB': 50})
@@ -177,6 +179,7 @@ class Game(cgame.Game):
             if player_launch == 1:
                 players[actual_player].reset_darts()
                 if actual_round == 1 and actual_player == 0:
+                    self.ended = False
                     for player in players:
                         player.reset_rounds(self.max_round)
     
@@ -457,20 +460,10 @@ class Game(cgame.Game):
                     players[actual_player].columns[player_launch] = ("cross-mark", 'image')
 
                     
-            # Check for end of game (no more rounds to play)
+            # Check for end of game (no more rounds to play) : at once at the last dart (else after the
+            # darts taken out, post_round_check)
             if player_launch >= self.nb_darts and actual_round >= self.max_round and actual_player >= len(players) - 1:
-                bestscoreid = -1
-                bestscore = -1
-                for player in players:
-                    if player.score > bestscore:
-                        bestscore = player.score
-                        bestscoreid = player.ident
-                self.winner = bestscoreid
-                if not self.triple and not self.double and not self.threeonthebed and not self.suite and not self.voisin :
-                    pourcent = bestscore 
-                else : 
-                    pourcent = int((bestscore / 3))
-                self.display.message([self.display.lang.translate('Practice-pourcent')+ str(pourcent) + ' fois '], 5000, None, 'middle', 'big')
+                self.end_of_game(players)
                 handler['return_code'] = 3
     
             # Record total dart thrown, total hits (S=1, D=2, T=3) and refresh players stats
@@ -515,6 +508,42 @@ class Game(cgame.Game):
         self.refresh_stats(players, actual_round)
         # The main loop waits for a return code (as cgame.miss_button)
         return handler['return_code']
+
+    def early_player_button(self, players, actual_player, actual_round):
+        '''
+        Pushed Player Early : as cgame (the message « Missed ! »), but at the last round, no game over
+        without a winner : the end of the game is post_round_check (the best score wins)
+        '''
+        return_code = super().early_player_button(players, actual_player, actual_round)
+        return 1 if return_code == 2 else return_code
+
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn : the end of the game at the last round. Also here and not only
+        after a dart : a last dart missed (MISS button, the piezo, a robot) ended no game, the game went
+        on to a round more and stopped on it (IndexError)
+        '''
+        if actual_round < self.max_round:
+            return -2
+        return self.end_of_game(players)
+
+    def end_of_game(self, players):
+        ''' The winner (the best score ; tied : the first of them) and his result shown, once '''
+        if not self.ended:
+            self.ended = True
+            bestscoreid = -1
+            bestscore = -1
+            for player in players:
+                if player.score > bestscore:
+                    bestscore = player.score
+                    bestscoreid = player.ident
+            self.winner = bestscoreid
+            if not self.triple and not self.double and not self.threeonthebed and not self.suite and not self.voisin :
+                pourcent = bestscore 
+            else : 
+                pourcent = int((bestscore / 3))
+            self.display.message([self.display.lang.translate('Practice-pourcent')+ str(pourcent) + ' fois '], 5000, None, 'middle', 'big')
+        return self.winner
 
     def update_stats(self, players, actual_player, hit):
         """

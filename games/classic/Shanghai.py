@@ -65,6 +65,7 @@ class Game(cgame.Game):
 
         self.infos = ''
         self.winner = None
+        self.ended = False
 
     def save_turn(self, players):
         '''
@@ -173,7 +174,7 @@ class Game(cgame.Game):
 
         if player_launch == 3 and self.check_shangai(players[actual_player].darts):
             self.infos += f"Victory of player {players[actual_player].ident} !{self.lf}"
-            self.winner = players[actual_player].ident
+            self.end_of_game(players, players[actual_player].ident)
             handler['return_code'] = 3
         elif player_launch == 3:
             # Check actual winnner
@@ -199,22 +200,18 @@ class Game(cgame.Game):
         if self.winner != -1:
             self.infos += f"Current winner is Player {self.winner}{self.lf}"
 
-        # Last round
+        # Last round : its end at once at the last dart, or when the last player's turn stops on a
+        # dart missed in master (else after the darts taken out, post_round_check)
         if actual_round >= self.max_round and actual_player == self.nb_players - 1 \
-                and player_launch == int(self.nb_darts) and handler['return_code'] == 0:
+                and (player_launch == int(self.nb_darts) or handler['return_code'] == 1) \
+                and handler['return_code'] != 3:
             self.infos += f"Last round reached ({actual_round}){self.lf}"
-            if self.winner != -1 and self.points:
+            if self.end_of_game(players) is not None:
                 self.infos += "Here is a winner"
                 handler['return_code'] = 3
             else:
                 self.infos += "No winner"
                 handler['return_code'] = 2
-
-        # --- VÉRIFICATION DES TROPHÉES DE FIN DE PARTIE ---
-        if handler.get('return_code') == 3 and self.winner is not None and self.winner != -1:
-            winning_player = players[self.winner]
-            ctrophies.check_game_end_stats(players, winning_player, "SHANGHAI")
-        # --------------------------------------------------
 
         # You may want to count darts played
         players[actual_player].darts_thrown += 1
@@ -350,6 +347,8 @@ class Game(cgame.Game):
                 players[actual_player].columns[0] = (players[actual_player].actual_hit, 'str')
             else:
                 players[actual_player].columns[0] = (players[actual_player].actual_hit, 'int')
+            if actual_round == 1 and actual_player == 0:
+                self.ended = False
             # (his rounds made once : made again at each volley, those already played were lost)
             if actual_round == 1:
                 players[actual_player].reset_rounds(self.max_round)
@@ -414,15 +413,35 @@ class Game(cgame.Game):
         '''
         Pushed Player Early
         '''
-        if actual_round == self.max_round and actual_player == self.nb_players - 1:
-            self.winner = self.check_winner(players)
-            if self.winner != -1:
-                self.infos += f"Current winner is Player {self.winner}"
-                winning_player = players[self.winner]
-                ctrophies.check_game_end_stats(players, winning_player, "SHANGHAI")
-                return 3
-            return 2
+        # At the last round : its end in post_round_check, after the darts not thrown (miss_button)
         return 1
+
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn : the end of the game at the last round. Also here and not only
+        after a dart : a last dart missed (MISS button, the piezo, a robot) ended no game, the game went
+        on to a round more and stopped on it (IndexError)
+        '''
+        if actual_round < self.max_round:
+            return -2
+        winner = self.end_of_game(players)
+        return -1 if winner is None else winner
+
+    def end_of_game(self, players, winner=-1):
+        '''
+        The end of the game, once : the winner given (a Shanghai), else at the last round the best
+        score if the points count (tied, or no points : None, no winner) ; the trophies with it
+        '''
+        if getattr(self, 'ended', False):
+            return self.winner
+        self.ended = True
+        if winner == -1:
+            winner = self.check_winner(players) if self.points else None
+        self.winner = winner
+        if winner is not None:
+            self.infos += f"Current winner is Player {winner}{self.lf}"
+            ctrophies.check_game_end_stats(players, players[winner], "SHANGHAI")
+        return winner
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''

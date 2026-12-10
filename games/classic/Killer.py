@@ -172,8 +172,8 @@ class Game(cgame.Game):
             self.infos += f"Nobody left alive{self.lf}"
             handler['return_code'] = 2
 
-        # Check last round
-        if actual_round >= self.max_round and actual_player == self.nb_players - 1 \
+        # Check last round (a victory by the last dart of the game stays one)
+        if actual_round >= self.max_round and actual_player == self.nb_players - 1 and handler['return_code'] != 3 \
                 and (player_launch == int(self.nb_darts) or handler['return_code'] == 1):
             self.infos += f"Last round reached ({actual_round}){self.lf}"
             handler['return_code'] = 2
@@ -433,6 +433,18 @@ class Game(cgame.Game):
         self.display.play_sound('miss')
         players[actual_player].darts_thrown += 1
         players[actual_player].add_dart(actual_round, player_launch, 'MISS', score=0)
+
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn : the last round reached, the game over without a winner (as
+        post_dart_check after the last dart). Also here and not only after a dart : a last dart missed
+        (MISS button, the piezo, a robot) or the last player dead (he passes his turn) ended no game,
+        the game went on to a round more and stopped on it (IndexError)
+        '''
+        if actual_round < self.max_round:
+            return -2
+        self.infos += f"Last round reached ({actual_round}){self.lf}"
+        return -1
 
     def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
         '''

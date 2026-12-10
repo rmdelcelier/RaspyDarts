@@ -109,6 +109,7 @@ class Game(cgame.Game):
         self.dmd = dmd
         self.video_player = video_player
         self.winner = None
+        self.ended = False
         self.last_action_msg = ""
         self.last_combos_str = "AUCUN COMBO"
         # (its own screen in the display « Moderne » : layout_duel, the last actions newest first)
@@ -136,6 +137,7 @@ class Game(cgame.Game):
             curr_player.modern_start_pending = curr_player.pending_damage
 
         if actual_round == 1 and player_launch == 1 and actual_player == 0:
+            self.ended = False
             for player in players:
                 if hasattr(player, "reset_stats_game"):
                     player.reset_stats_game(self.start_hp)
@@ -492,36 +494,9 @@ class Game(cgame.Game):
         if len(alive_players) <= 1 or (
             actual_round >= self.max_round and player_launch == self.nb_darts and actual_player == len(players) - 1
         ):
-            # S'il reste des dégâts en attente (notamment suite à une contre-attaque au dernier tour),
-            # ils sont immédiatement convertis en perte de PV définitive puisque la partie s'arrête.
-            
-            
-            for p in players:
-                if getattr(p, "pending_damage", 0) > 0:
-                    unblocked = p.pending_damage
-                    p.hp -= unblocked
-                    p.pending_damage = 0
-                    if p.hp <= 0:
-                        p.hp = 0
-                        p.alive = False
-
-            self.winner = self.best_score(players)
-
-            winning_player = players[self.winner]
-            
-            
-            # --- CALCUL ET MISE À JOUR DES STATS (PPR, PPD, ETC.) ---
-            for p in players:
-                    p.stats["Points Per Round"] = str(p.show_ppr())
-                    p.stats["Points Per Dart"] = str(p.show_ppd())
-                    p.stats["Max Damage Turn"] = str(getattr(p, "max_damage_turn", 0))
-                    p.stats["Total Parried"] = str(getattr(p, "total_damage_blocked", 0))
-                # ---------------------------------------------------------
-   
-                
-
-            ctrophies.check_game_end_stats(players, winning_player, "DUEL")
-            
+            # (the last dart of the game or a K.O. : its end at once ; else after the darts taken out,
+            # post_round_check)
+            self.end_of_game(players)
             handler["return_code"] = 3 if self.winner >= 0 else 2
 
         return handler
@@ -654,35 +629,56 @@ class Game(cgame.Game):
             if len(alive_players) <= 1 or (
                 actual_round >= self.max_round and player_launch == self.nb_darts and actual_player == len(players) - 1
             ):
-                # S'il reste des dégâts en attente (notamment suite à une contre-attaque au dernier tour),
-                # ils sont immédiatement convertis en perte de PV définitive puisque la partie s'arrête.
-                for p in players:
-                    if getattr(p, "pending_damage", 0) > 0:
-                        unblocked = p.pending_damage
-                        p.hp -= unblocked
-                        p.pending_damage = 0
-                        if p.hp <= 0:
-                            p.hp = 0
-                            p.alive = False
-
-                self.winner = self.best_score(players)
-                
-                winning_player = players[self.winner] if self.winner >= 0 else players[0]
-
-                
-                # --- CALCUL ET MISE À JOUR DES STATS (PPR, PPD, ETC.) ---
-                for p in players:
-                    p.stats["Points Per Round"] = str(p.show_ppr())
-                    p.stats["Points Per Dart"] = str(p.show_ppd())
-                    p.stats["Max Damage Turn"] = str(getattr(p, "max_damage_turn", 0))
-                    p.stats["Total Parried"] = str(getattr(p, "total_damage_blocked", 0))
-                # ---------------------------------------------------------
-
-
-                ctrophies.check_game_end_stats(players, winning_player, "DUEL")
+                self.end_of_game(players)
                 handler["return_code"] = 3 if self.winner >= 0 else 2
 
-        return handler
+        # Its code, not the handler : the game reads only a number (a handler was never equal to 3 :
+        # the K.O. or the end of the game on a dart missed was not seen)
+        return handler["return_code"]
+
+    def post_round_check(self, players, actual_round, actual_player):
+        """
+        After the last player's turn : the end of the game at the last round or after a K.O. Also
+        here and not only after a dart : the darts left when Joueur suivant is pressed (their code is
+        not read) ended no game, the game went on to a round more and stopped on it (IndexError)
+        """
+        alive_players = [p for p in players if getattr(p, "alive", True) and p.hp > 0]
+        if not getattr(self, "ended", False) and len(alive_players) > 1 and actual_round < self.max_round:
+            return -2
+        winner = self.end_of_game(players)
+        return winner if winner >= 0 else -1
+
+    def end_of_game(self, players):
+        """
+        The end of the game, once : the damages still pending taken, the winner (the most HP left),
+        the stats, the trophies
+        """
+        if getattr(self, "ended", False):
+            return self.winner
+        self.ended = True
+        # S'il reste des dégâts en attente (notamment suite à une contre-attaque au dernier tour),
+        # ils sont immédiatement convertis en perte de PV définitive puisque la partie s'arrête.
+        for p in players:
+            if getattr(p, "pending_damage", 0) > 0:
+                unblocked = p.pending_damage
+                p.hp -= unblocked
+                p.pending_damage = 0
+                if p.hp <= 0:
+                    p.hp = 0
+                    p.alive = False
+
+        self.winner = self.best_score(players)
+        winning_player = players[self.winner] if self.winner >= 0 else players[0]
+
+        # --- CALCUL ET MISE À JOUR DES STATS (PPR, PPD, ETC.) ---
+        for p in players:
+            p.stats["Points Per Round"] = str(p.show_ppr())
+            p.stats["Points Per Dart"] = str(p.show_ppd())
+            p.stats["Max Damage Turn"] = str(getattr(p, "max_damage_turn", 0))
+            p.stats["Total Parried"] = str(getattr(p, "total_damage_blocked", 0))
+
+        ctrophies.check_game_end_stats(players, winning_player, "DUEL")
+        return self.winner
 
 
     def pnj(self, players, actual_player, player_launch):
