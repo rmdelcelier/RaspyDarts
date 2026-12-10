@@ -15,6 +15,11 @@ OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 NB_DARTS = 3
 GAME_RECORDS = {'Score Per Round': 'DESC', 'Dribbles': 'DESC'}
 
+
+def check_players_allowed(nb_players):
+    ''' One player only : refused in the menu already, as the game itself does (Game.check_players_allowed) '''
+    return nb_players <= 1
+
 class CPlayerExtended(cplayer.Player):
     """
     Extend the basic player

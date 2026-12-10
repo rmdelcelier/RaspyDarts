@@ -81,11 +81,13 @@ class Game(cgame.Game):
         random.shuffle(target_suite)
         self.target = random.choice(target_suite)
 
-        self.points_bonus = 0
-        self.points_full = 0
-        self.points_yahtzydarts = 0
+        # What the combinations are worth, by the numbers to play : known from the start (the screen
+        # drawn before the first dart shows them)
+        self.points_bonus = sum(self.target) * 3
+        self.points_yahtzydarts = (5 * int(self.target[5])) + 20  ### 50 d origine pour 66666 (30 points max - ajouter 20points)
+        self.points_full = (3 * int(self.target[5])) + (2 * self.target[4]) - 3    ### 25 d origine pour 66655 (28 points max - retirer 3points)
         self.points_suite = 30
-        self.bonus = 35
+        self.bonus = sum(self.target) + 14 ### 35 d origine pour 1-2-3-4-5-6 (21 points max) - ajouter 14 points
         self.nb_bull = 0
         
         self.des = ['', '', '', '', '']
@@ -889,11 +891,7 @@ class Game(cgame.Game):
         
         #initialisation des leds + points des 
         if actual_round == 1 and player_launch == 1 and actual_player == 0:    
-            ### calcul bonus - yahtzydarts - full suivant la valeur des chiffres a jouer
-            self.points_bonus = (self.target[0] + self.target[1] + self.target[2] + self.target[3] + self.target[4] + self.target[5]) * 3
-            self.points_yahtzydarts = (5 * int(self.target[5])) + 20  ### 50 d origine pour 66666 (30 points max - ajouter 20points)  
-            self.points_full = (3 * int(self.target[5])) + (2 * self.target[4]) - 3    ### 25 d origine pour 66655 (28 points max - retirer 3points)
-            self.bonus = (self.target[0] + self.target[1] + self.target[2] + self.target[3] + self.target[4] + self.target[5]) + 14 ### 35 d origine pour 1-2-3-4-5-6 (21 points max) - ajouter 14 points
+            # (what the combinations are worth : computed in __init__)
             
             '''
             for player in players :

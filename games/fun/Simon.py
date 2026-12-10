@@ -134,7 +134,8 @@ class Game(cgame.Game):
         self.sequence.append(i)
 
     def post_pre_dart_check(self, players, actual_round, actual_player, player_launch):
-        seq_len = (self.scores.get(actual_player, 0) + self.start_seq_len) - 1
+        # The whole sequence shown, the one to play again (pre_dart_check made it this long)
+        seq_len = self.scores.get(actual_player, 0) + self.start_seq_len
         if player_launch == 1:
             time.sleep(0.8)
             for i in self.sequence[0:seq_len]:
@@ -143,7 +144,7 @@ class Game(cgame.Game):
                 self.reset_leds()
                 time.sleep(0.1)
 
-        return None
+        return []
 
     def pre_dart_check(self, players, actual_round, actual_player, player_launch):
         if actual_round == 1 and player_launch == 1 and actual_player == 0:

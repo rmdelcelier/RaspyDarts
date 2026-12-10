@@ -472,7 +472,7 @@ class Videos():
                 special_move = 'CHAMPAGNE_BREAKFAST'
 
             # ROUND OF TERMS = T1 - T1 - T1
-            elif dart1[0:1] == 'T' and dart2[0:1] == 'T' and dart3[0:1] == 'T':
+            elif all(x == 'T1' for x in darts):
                 special_move = 'ROUND_OF_TERMS'
 
             # BAG (BUCKET) OF NAIL = S1 - S1- S1
@@ -486,7 +486,8 @@ class Videos():
         if special_move is not None:
             return special_move
 
-        if all(x is None for x in darts):
+        # WHITE HORSE = three triples, three numbers (as its trophy, include/ctrophies.py)
+        if all(x[0:1] == 'T' for x in darts) and len({x[1:] for x in darts}) == 3:
             special_move = 'WHITE_HORSE'
 
         # BLACK HAT = DB - DB - DB

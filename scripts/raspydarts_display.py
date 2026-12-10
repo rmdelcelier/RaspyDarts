@@ -25,7 +25,7 @@ lent a repondre.
   raspydarts-display --choisir G M   mode choisi (groupe 1 CEA / 2 DMT, numero), a l'essai
   raspydarts-display --choisir auto  retour au choix automatique
 
-Choix manuel (Parametrage > Resolution de l'ecran, ou ecran.txt depose a la racine de la carte
+Choix manuel (Personnalisation du jeu > General > Resolution de l'ecran, ou ecran.txt depose a la racine de la carte
 SD : « resolution=1024x768 », « frequence=60 » facultatif, ou « resolution=auto ») : utile
 quand l'ecran est branche par un convertisseur (HDMI vers VGA), qui annonce sa propre
 resolution et non celle de l'ecran (image coupee). Il est lui aussi a l'essai : sans action sur

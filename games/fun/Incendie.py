@@ -21,7 +21,6 @@ OPTIONS = {
     'theme': 'default', 
     'number_of_lives': '35',       # PV collectifs initiaux de la structure
     'nb_feux_depart': '4',         # Nombre de feux jaunes au départ de la partie
-    'target_jaune': True,
 }
 
 # The display : Classique or Moderne (its own screen : layout_incendie of include/cmoderngames.py)
@@ -101,7 +100,6 @@ class Game(cgame.Game):
       self.feux_initialises = False
       self.secteur_vers_fenetre = {} # Grille de positionnement aléatoire des fenêtres
       
-      self.target_jaune = str(self.options.get('target_jaune', True)) != 'False'
       # Moderne by default (its own screen) ; the display saved by the player is kept
       self.display_mode = options.get('display', 'modern')
       self.modern = None
