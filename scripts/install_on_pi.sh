@@ -41,7 +41,7 @@ APT_REQUIRED="python3-pip python3-dev python3-tk python3-pygame python3-numpy py
 python3-requests python3-yaml python3-evdev python3-usb python3-rpi-lgpio python3-lgpio python3-libgpiod python3-smbus python3-serial python3-netifaces python3-qrcode python3-websocket
 python3-googleapi python3-google-auth-oauthlib python3-google-auth-httplib2
 i2c-tools vlc ffmpeg v4l-utils espeak mpg123 alsa-utils pipewire-alsa pulseaudio-utils
-xdotool scrot feh picom gettext git curl swig
+xdotool x11-xserver-utils xinput scrot feh picom gettext git curl swig
 bluez libbluetooth-dev mosquitto mosquitto-clients"
 
 # Paquets systeme facultatifs (un echec n'arrete pas l'installation)

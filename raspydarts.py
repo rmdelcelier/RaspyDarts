@@ -1471,7 +1471,10 @@ try:
                         # Resolution of the screen chosen : for the system, at the next start
                         display.screen_mode_apply()
                         # Orientation of the screen changed : for the system, the Raspberry restarted
-                        display.rotation_apply()
+                        # (a Pi 5, a PC : the screen turned at once, the game started again for its window)
+                        if display.rotation_apply() == 'game':
+                            game_type = 'restart'
+                            break
                         config_globals = Config.read_file("SectionGlobals")
                         video_level = int(Config.get_value('SectionGlobals', 'videos'))
                         video_player.set_level(video_level)

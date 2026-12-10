@@ -13,10 +13,16 @@ the system, which takes it at its start (a change needs a restart) :
 
 screen_rotation 90 : the picture turned a quarter clockwise, for a screen turned a quarter to the
 left ; 270 : the other way, a screen turned to the right.
+
+A Raspberry Pi 5 or a PC (the display by KMS, the graphic server X11) : the graphic server turns the
+screen at once (xrandr), at each start of the game before its window is made, and the touch with it
+(xinput) ; nothing to restart but the game. A session Wayland (a desktop of a PC) : not offered.
 '''
 import os
 import re
+import shutil
 import subprocess
+import sys
 
 from include import cpaths
 
@@ -57,12 +63,45 @@ def config_file():
     return next((path for path in CONFIG_FILES if os.path.isfile(path)), None)
 
 
+def buster():
+    ''' A Raspberry whose display is made by the firmware, the graphic server on /dev/fb0 (no KMS : the mode Buster) '''
+    return config_file() is not None and not os.path.exists('/dev/dri/card0')
+
+
+# The graphic server X11 turning the screen itself (a Pi 5, a PC) : xrandr's names of the orientations
+XRANDR_ROTATE = {0: 'normal', 90: 'right', 180: 'inverted', 270: 'left'}
+XRANDR_OUTPUT = re.compile(r'^(\S+) connected (primary )?(?:\d+x\d+\+\d+\+\d+ )?(normal|left|inverted|right)?', re.MULTILINE)
+
+
+def xrandr_query():
+    ''' What xrandr says of the screens, None without it (no X11, a session Wayland) '''
+    if buster() or shutil.which('xrandr') is None or not os.environ.get('DISPLAY'):
+        return None
+    if os.environ.get('WAYLAND_DISPLAY') or os.environ.get('XDG_SESSION_TYPE') == 'wayland':
+        # (XWayland answers, but does not turn the screen : the compositor does)
+        return None
+    try:
+        result = subprocess.run(['xrandr', '--query'], capture_output=True, text=True, timeout=10, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
+def xrandr_screen():
+    ''' The screen of the game (the main one, else the first one plugged) : (name, rotation), None if none '''
+    found = XRANDR_OUTPUT.findall(xrandr_query() or '')
+    if not found:
+        return None
+    name, _primary, rotation = next((item for item in found if item[1]), found[0])
+    return name, next((angle for angle, word in XRANDR_ROTATE.items() if word == (rotation or 'normal')), 0)
+
+
 def supported():
     '''
-    The orientation can be chosen : a Raspberry whose display is made by the firmware, the
-    graphic server on /dev/fb0 (no KMS : the mode Buster)
+    The orientation can be chosen : the mode Buster (the graphic server turns /dev/fb0), or the
+    graphic server X11 of a Pi 5 or a PC (xrandr)
     '''
-    return config_file() is not None and not os.path.exists('/dev/dri/card0')
+    return buster() or xrandr_screen() is not None
 
 
 def degrees(value):
@@ -109,7 +148,46 @@ def xorg():
 
 def current():
     ''' The orientation of the system : the graphic server's, or the firmware's (until 4.6.8) '''
+    if not buster():
+        screen = xrandr_screen()
+        return screen[1] if screen else 0
     return xorg() or firmware()
+
+
+def xrandr_write(rotation):
+    '''
+    The screen turned at once by the graphic server X11 (a Pi 5, a PC), the touch of a touch screen
+    with it. True : done
+    '''
+    screen = xrandr_screen()
+    if screen is None:
+        return False
+    try:
+        result = subprocess.run(['xrandr', '--output', screen[0], '--rotate', XRANDR_ROTATE[rotation]],
+                                capture_output=True, text=True, timeout=15, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if result.returncode != 0:
+        return False
+    xinput_touch(rotation)
+    return True
+
+
+def xinput_touch(rotation):
+    ''' The touch screens turned as the picture (xinput, at once ; nothing without xinput) '''
+    if shutil.which('xinput') is None:
+        return
+    matrix = (MATRICES.get(rotation, '1 0 0 0 1 0') + ' 0 0 1').split()
+    try:
+        names = subprocess.run(['xinput', 'list', '--name-only'], capture_output=True, text=True, timeout=10,
+                               check=False).stdout.splitlines()
+    except (OSError, subprocess.SubprocessError):
+        return
+    for name in names:
+        if 'touch' not in name.lower():
+            continue
+        subprocess.run(['xinput', 'set-prop', name, 'Coordinate Transformation Matrix'] + matrix,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=False)
 
 
 def config_lines(lines, rotation=0):
@@ -200,8 +278,11 @@ def plymouth(rotation):
 def write(rotation):
     '''
     The system turned to this orientation (taken at the next start) : graphic server, console,
-    picture of the start, touch screen ; display_rotate of the firmware taken away. True : done
+    picture of the start, touch screen ; display_rotate of the firmware taken away. True : done.
+    A Pi 5, a PC : the screen turned at once by the graphic server X11
     '''
+    if not buster():
+        return xrandr_write(rotation)
     path = config_file()
     lines = read_lines(path)
     if lines is None:
@@ -251,6 +332,12 @@ def follow(config, logs):
         logs.info(f"Orientation of the screen : {now} degrees, as the system has it (screen_rotation added)")
         return None
     asked = wanted(config)
+    if not buster():
+        # (a Pi 5, a PC : turned now, before the window of the game is made ; nothing to restart)
+        if asked != now:
+            done = xrandr_write(asked)
+            logs.info(f"Orientation of the screen : {now} -> {asked} degrees by xrandr ({'done' if done else 'not done'})")
+        return None
     if asked == now and not firmware():
         return None
     done = write(asked)
@@ -285,11 +372,17 @@ def forget_wizard_choice():
 
 def restart():
     '''
-    The Raspberry restarted for the orientation (include/creboot.py) ; first the initramfs made
+    The Raspberry restarted for the orientation (include/creboot.py) (a Pi 5, a PC : the game only) ; first the initramfs made
     again when the picture of the start was turned (about a minute on a Raspberry Pi 3 : the
     restart before its end would leave the Raspberry without a start)
     '''
     from include import creboot    # pylint: disable=import-outside-toplevel
+    if not buster():
+        # (never the computer restarted : the game, started again by RaspyDarts.sh, its window made
+        # at the size of the screen turned)
+        with open('restart', 'w', encoding='utf-8'):
+            pass
+        sys.exit(0)
     if os.path.exists(INITRAMFS_PENDING):
         result = subprocess.run(['sudo', '-n', 'update-initramfs', '-u'], check=False, timeout=600,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

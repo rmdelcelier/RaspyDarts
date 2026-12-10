@@ -709,9 +709,21 @@ class Screen(pygame.Surface):
     def rotation_apply(self):
         '''
         After the save of the customization : the orientation chosen given to the system, and the
-        Raspberry restarted if wanted (else at its next start). True : it restarts
+        Raspberry restarted if wanted (else at its next start). True : it restarts ; 'game' (a Pi 5,
+        a PC : the screen turned at once) : the game to start again, for its window
         '''
         from include import corientation    # pylint: disable=import-outside-toplevel
+        if not corientation.buster():
+            # A Pi 5, a PC : the screen turned at once (xrandr), the game started again (its window)
+            asked = corientation.wanted(self.config)
+            if not corientation.supported() or asked == corientation.current():
+                return False
+            if not corientation.write(asked):
+                self.message([self.lang.translate('orientation-not-written')], 4000, self.colorset['menu-ko'], 'middle', 'big')
+                return False
+            # (the game started again by the caller : game_type 'restart', its ending made as usual)
+            self.message([self.lang.translate('restarting')], 1500, None, 'middle', 'big')
+            return 'game'
         change = corientation.follow(self.config, self.logs)
         if change is None:
             return False
@@ -8229,7 +8241,7 @@ class Screen(pygame.Surface):
                 avoid.append([option, customization[option], '', 0, []])
                 continue
             if option == 'screen_rotation':
-                # (only where the display of the Raspberry can turn : without KMS)
+                # (only where the screen can turn : a Raspberry without KMS, or xrandr in an X11 session)
                 from include import corientation    # pylint: disable=import-outside-toplevel
                 if not corientation.supported():
                     avoid.append([option, customization[option], '', 0, []])
