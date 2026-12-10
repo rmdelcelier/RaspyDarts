@@ -668,6 +668,10 @@ logs.debug(f"pref_category option is set to : {pref_category}")
 # time (ms) by the first dart of the next player
 next_music = None
 NEXT_MUSIC_FADE = 800
+# The sound of the last dart of a turn (a missed volley mocked) still playing when the turn ends :
+# not waited for, faded out by the first dart of the next player (or by the music or the
+# announcement of the next player)
+turn_end_sound = None
 
 if game_type not in ('restart', 'quit', 'shutdown'):
 
@@ -2022,6 +2026,7 @@ try:
             played_video = None
             played_sound = None
             next_music = None
+            turn_end_sound = None
             cupdate.send_infos(logs, Game, players_count, game_options, Config.rpi_version, "start", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
 
         else:
@@ -2510,6 +2515,11 @@ try:
                         if next_music.get_busy():
                             next_music.fadeout(NEXT_MUSIC_FADE)
                         next_music = None
+                    # The sound of the end of the last turn too
+                    if turn_end_sound is not None:
+                        if turn_end_sound.get_busy():
+                            turn_end_sound.fadeout(NEXT_MUSIC_FADE)
+                        turn_end_sound = None
 
                     # EARLY PLAYERBUTTON PRESSED
                     if dart_stroke in ['BTN_NEXTPLAYER', 'PLAYERBUTTON'] and player_launch <= game.nb_darts:
@@ -2976,9 +2986,13 @@ try:
 
                     # Next Player ?
                     if player_launch > game.nb_darts or post_dart in (1, 4) or dart_stroke == 'PLAYERBUTTON':
-                        if played_sound is not None:
-                            logs.debug(f"Waif for end of sound")
-                            display.wait_end_sound(played_sound)
+                        # The sound of the last dart (a mockery) : not waited for (the next player
+                        # waited for its end, several seconds after the time to take the darts out) ;
+                        # it goes on until the first dart of the next player, which fades it out
+                        if played_sound is not None and played_sound.get_busy():
+                            logs.debug("Sound of the end of the turn : not waited for, faded out by the next dart")
+                            turn_end_sound = played_sound
+                        played_sound = None
 
                         if not players[actual_player].computer:
                             rpi.light_toys(['LIGHT_LASER'])
@@ -2987,6 +3001,12 @@ try:
                             # The segments of this player : not lit again after the animations
                             dispatcher.publish('nogoal', limit=['TARGET'])
                             dispatcher.publish('nextplayer', players[actual_player].name, limit=['TARGET', 'STRIP', 'OTHER', 'LIGHT', 'STROBE'])
+                            # The music or the announcement of the next player : not over the sound
+                            # of the end of the turn
+                            if turn_end_sound is not None and (handler['announcement'] is not None or nextplayer_music):
+                                if turn_end_sound.get_busy():
+                                    turn_end_sound.fadeout(NEXT_MUSIC_FADE)
+                                turn_end_sound = None
                             if handler['announcement'] is not None:
                                 logs.debug(f"announcement {handler['announcement']} ({handler['speech_speed']})")
                                 dmd.send_text(handler['announcement'])
