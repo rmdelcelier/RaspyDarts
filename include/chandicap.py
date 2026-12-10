@@ -10,11 +10,22 @@ class Handicap:
         self.maxid = 0
 
     def findcrickethandicap(self, lstmpr):
+        """
+        Marks given to the weaker of 2 teams (players 0 + 2 against 1 + 3, MPR of each player) :
+        a mark count for 20, 19, 18, 17, 16, 15 and the bull ; returnmaxid() : the stronger team
+        """
+        team_a = round((float(lstmpr[0]) + float(lstmpr[2])) / 2, 2)
+        team_b = round((float(lstmpr[1]) + float(lstmpr[3])) / 2, 2)
+        return self.cricket_team_marks(team_a, team_b)
+
+    def cricket_team_marks(self, team_a, team_b):
+        """
+        Marks given to the weaker of 2 teams from their average MPR (computed again from nothing at
+        each call) ; returnmaxid() : 0 if team_a is the stronger, 1 if team_b
+        """
         handicol = 0
-        # Get team average MPR
-        self.LSTteammpr.append(round((float(lstmpr[0]) + float(lstmpr[2])) / 2, 2))
-        self.LSTteammpr.append(round((float(lstmpr[1]) + float(lstmpr[3])) / 2, 2))
-        self.logs.debug("List mpr: {}, self.LSTteammpr: {}".format(lstmpr, self.LSTteammpr))
+        self.LSTteammpr = [float(team_a), float(team_b)]
+        self.logs.debug("self.LSTteammpr: {}".format(self.LSTteammpr))
         for i in self.LSTteammpr:
             if i <= 1.99:
                 handicol += 0.5
@@ -27,7 +38,7 @@ class Handicap:
         maxval = max(self.LSTteammpr)
         self.maxid = self.LSTteammpr.index(maxval)
         minval = min(self.LSTteammpr)
-        diff = maxval - minval
+        diff = round(maxval - minval, 2)   # (2.3 - 2.1 = 0.1999... : between two steps)
         self.logs.debug("maxval: {}. minval: {}, maxid: {}, diff: {}".format(maxval, minval, self.maxid, diff))
         # Load new marks into a list
         if handicol < 1.5:

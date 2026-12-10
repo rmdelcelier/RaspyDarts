@@ -42,6 +42,26 @@ def player_average_ppd(name, game):
     return 0.0
 
 
+def player_average_mpr(name, game):
+    """
+    MPR moyen d'un joueur (nom sans tenir compte de la casse) à ce jeu, 0.0 si inconnu
+    (moyenne_mpr_<jeu>, avant mpr_moyen_<jeu>)
+    """
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return 0.0
+    for p_name, content in data.items():
+        if p_name.strip().lower() == name.strip().lower() and isinstance(content, dict):
+            stats = content.get("stats", {})
+            try:
+                return float(stats.get(f"moyenne_mpr_{game}", stats.get(f"mpr_moyen_{game}", 0.0)))
+            except (TypeError, ValueError):
+                return 0.0
+    return 0.0
+
+
 # --- AJOUT SESSION SOIRÉE (session_stats.json) ---
 # Une session par jour : elle repart à zéro au premier lancer d'un nouveau jour, qui commence à 6 h
 # (une soirée qui passe minuit reste la même session)

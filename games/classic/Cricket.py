@@ -26,6 +26,9 @@ OPTIONS = {'theme': 'default', 'display': 'modern', 'sens': 'vertical', 'max_rou
 # The display : Classique or Moderne (include/cmoderngames.py) ; its way : the numbers in rows
 # (Vertical : the classic screen of always) or in columns (Horizontal)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES, 'sens': cgame.SENS_CHOICES}
+# Shared marks and handicap : only for a game in teams (and the teams only with an even number of
+# players, see the screen of the options)
+OPTION_WHEN = {'optionteamscore': {'Teaming': True}, 'optionhandicap': {'Teaming': True}}
 NB_DARTS = 3
 GAME_RECORDS = {'MPR': 'DESC', 'Hits per round': 'DESC', 'GiveOut': 'ASC'}
 
@@ -74,7 +77,8 @@ class Game(cgame.Game):
             self.teaming = options['Teaming']
         self.teamscore = options['optionteamscore']
         self.crazy = options['optioncrazy']
-        self.handicap = options['optionhandicap']
+        # (self.handicap : the computation of chandicap ; the option only says if it is used)
+        self.use_handicap = options['optionhandicap']
         self.show_mpr = options['mpr']
         self.drink_score = int(options['drinkscore'])
         self.game_is_ok_for_color = options['colorised']
@@ -546,7 +550,7 @@ class Game(cgame.Game):
                 for column, value in enumerate(player.columns):
                     player.columns[column] = [0, 'leds', 'game-grey2']
                 player.reset_rounds(self.max_round)
-            if self.handicap and self.teaming:
+            if self.use_handicap and self.teaming:
                 self.check_handicap(players)
 
         if player_launch == 1:
@@ -921,40 +925,30 @@ class Game(cgame.Game):
 
     def check_handicap(self, players):
         """
-        Check for handicap and record appropriate marks for player
+        Handicap (teams only) : the teams are compared on the average MPR of their players at the
+        Cricket (statistics of the players) ; each team weaker than the best starts with marks
+        already on 20 to 15 and the bull (0 to 2 on each, according to the gap with the best team).
+        Teams of the game : the player i with the player i + half the players (see mate)
         """
-        if len(players) != 4:
-            self.logs.warning("Handicap is available in Cricket only for 4 players.")
-        else:
-            self.logs.debug("Looking for handicaps")
-            handimarks = []
-            mpr = []
-            maxid = 0
-            for player in players:
-                name = player.name
-                if name.lower() not in self.stats.PlayerStatDict:
-                    mpr.append(0.0)
-                else:
-                    mpr.append(self.stats.PlayerStatDict[name.lower()][2])
-                # Load Handicaps from CHandicap
-            handimarks = self.handicap.FindCricketHandicap(mpr)
-            maxid = self.handicap.ReturnMaxid()
-            # load handicaps into players
-            for column in range(0, int(self.nbcol + 1)):
-                for handmark in range(handimarks[column] + 1):
-                    self.logs.debug(f"Handicap : Column = {column}, handmark = {handmark}")
-                    if maxid == 0:
-                        if handmark == 0:
-                            pass
-                        else:
-                            players[1].increment_column_touch(column)
-                            players[3].increment_column_touch(column)
-                    elif maxid == 1:
-                        if handmark == 0:
-                            pass
-                    else:
-                        players[0].increment_column_touch(column)
-                        players[2].increment_column_touch(column)
+        nb_teams = len(players) // 2
+        team_mpr = []
+        for team in range(nb_teams):
+            mprs = [ctrophies.player_average_mpr(players[ident].name, 'cricket')
+                    for ident in (team, team + nb_teams)]
+            team_mpr.append(round(sum(mprs) / 2, 2))
+        best = team_mpr.index(max(team_mpr))
+        self.logs.debug(f"Handicap : average MPR of the teams {team_mpr}, best team {best}")
+        for team in range(nb_teams):
+            if team == best:
+                continue
+            marks = self.handicap.cricket_team_marks(team_mpr[best], team_mpr[team])
+            if self.handicap.returnmaxid() != 0:
+                continue    # (as good as the best team)
+            for column, count in enumerate(marks[:int(self.nbcol) + 1]):
+                if count > 0:
+                    for ident in (team, team + nb_teams):
+                        players[ident].increment_column_touch(column, count)
+            self.logs.debug(f"Handicap : team {team} starts with the marks {marks}")
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         """

@@ -13175,7 +13175,7 @@ class Screen(pygame.Surface):
             # (the options shown : some only with others, see option_hidden)
             count = 0
             for option_name in game_options:
-                if (option_name.endswith('Teaming') or option_name.endswith('optionteamscore'))                         and not teaming:
+                if option_name.endswith(('Teaming', 'optionteamscore', 'optionhandicap')) and not teaming:
                     continue
                 if option_name == 'theme' and len(themes) == 0:
                     continue
@@ -13246,8 +13246,7 @@ class Screen(pygame.Surface):
             for option_name, option_value in game_options.items():
                 text = self.translate_option(game,option_name)
 
-                if (option_name.endswith('Teaming') or \
-                        option_name.endswith('optionteamscore')) and not teaming:
+                if option_name.endswith(('Teaming', 'optionteamscore', 'optionhandicap')) and not teaming:
                     continue
                 if option_name == 'theme' and len(themes) == 0:
                     continue
