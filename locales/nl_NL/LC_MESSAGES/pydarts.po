@@ -4832,8 +4832,6 @@ msgstr "Installatie van Raspy2DMD {version}: voortgang op het DMD"
 msgid "raspy2dmd-updated"
 msgstr "Raspy2DMD {version} geïnstalleerd"
 
-msgid "raspy2dmd-update-failed"
-msgstr "Update niet voltooid: zie de webpagina van Raspy2DMD"
 
 msgid "raspy2dmd-install-elapsed"
 msgstr "Verstreken tijd: {time}"
@@ -10258,3 +10256,12 @@ msgstr "1 jaar"
 
 msgid "stats-days-0"
 msgstr "Altijd"
+
+msgid "activity-raspy2dmd-update"
+msgstr "Raspy2DMD {version} wordt bijgewerkt"
+
+msgid "activity-raspy2dmd-update-failed"
+msgstr "Raspy2DMD {version}: update niet voltooid"
+
+msgid "raspy2dmd-update-background"
+msgstr "De update gaat door: volg deze in het informatievenster"

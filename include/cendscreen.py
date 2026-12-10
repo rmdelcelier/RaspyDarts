@@ -38,6 +38,8 @@ CUP_FRAME = 0.11       # seconds an image of the cups
 FRAME = 1 / 30         # a frame of the show at most every
 PULSES = 12            # images of the « ? » beating
 GROW_STEP = 0.05       # the cup growing : an image every
+# « Et le gagnant est... » : the winner shown after it, this long after the start at most
+ANNOUNCE_LONGEST = 3.0
 BURST_TIME = 3.3       # the two handfuls of confetti : from their throw to their fall
 
 
@@ -87,6 +89,9 @@ class EndScreen:
         self.frames = 0
         self.qr = None                    # {'picture'} : the QR code of the memories, when it is ready
         self.qr_drawn = False
+        # « Et le gagnant est... » said from the start of the show (seconds) : the card of the
+        # winner turns, his name shown, once it is said (see announce)
+        self.announce_time = 0.0
         self.layout()
         self.timeline()
         self.prepare()
@@ -203,7 +208,7 @@ class EndScreen:
         last_other = max([self.flip_at[i] for i in range(n) if not self.rows[i]['first']] or [0.3])
         for index in range(n):
             if self.rows[index]['first']:
-                self.flip_at[index] = last_other + 0.7
+                self.flip_at[index] = max(last_other + 0.7, self.announce_time + 0.1)
         self.reveal = max(self.flip_at) + 0.35 if n else 0.5
         self.buttons_at = self.reveal + 1.0
         self.done_at = self.buttons_at + 0.8
@@ -402,6 +407,15 @@ class EndScreen:
     def showing(self):
         ''' The show still going on (a key : skip) '''
         return self.now() < self.buttons_at
+
+    def announce(self, seconds):
+        '''
+        « Et le gagnant est... » started with the show, this long : the winner shown after it (his
+        name said then, see Screen.end_screen_menu)
+        '''
+        # (a long one, the music of the theme with the announcement in it : 3 s of suspense at most)
+        self.announce_time = min(ANNOUNCE_LONGEST, max(0.0, float(seconds or 0)))
+        self.timeline()
 
     def skip(self):
         ''' All of it at once '''

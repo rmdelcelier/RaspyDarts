@@ -11698,6 +11698,16 @@ class Screen(pygame.Surface):
     RASPY2DMD_PICO_SEUL = '/Raspy2DMD/.pico_seul'
     # Its update followed this long at most (download of about 40 MB, copy, its scripts)
     RASPY2DMD_UPDATE_TIME = 600
+    # Its engine started again : its update begun within this time (its lock), else it did not
+    # take it (no internet, its updates switched off meanwhile)
+    RASPY2DMD_UPDATE_START = 120
+    # What its engine leaves while it updates itself (DMDRenderer.performUpdate), read for the
+    # progress in the activity indicator : the lock of the whole update, the copy of the old
+    # version, the zip downloaded then extracted. Its own steps on the DMD : 10 % the copy, 15 to
+    # 60 % the download, 65 % the extraction, 75 to 88 % the files copied, 90 % its VERSION written
+    RASPY2DMD_UPDATE_LOCK = '/tmp/raspy2dmd_updating'
+    RASPY2DMD_UPDATE_BACKUP = '/Raspy2DMD_backup'
+    RASPY2DMD_UPDATE_TEMP = '/var/tmp/raspy2dmd_update'
 
     @classmethod
     def raspy2dmd_installed(cls):
@@ -11823,6 +11833,9 @@ class Screen(pygame.Surface):
             for release in response.json():
                 match = pattern.match(str(release.get('tag_name', '')))
                 if match and not release.get('draft'):
+                    # The size of its zip (the one its engine downloads) : the progress of the download
+                    self.raspy2dmd_latest_size = next((int(asset.get('size') or 0) for asset in release.get('assets', [])
+                                                       if str(asset.get('name', '')).endswith('.zip')), 0)
                     return installed, match.group(1)
             return installed, None
         except Exception as error:    # pylint: disable=broad-except
@@ -11886,22 +11899,82 @@ class Screen(pygame.Surface):
                                translate('raspy2dmd-update-explain').replace('{version}', installed or '?')):
             return
         self.logs.info(f"Raspy2DMD : update {installed} -> {latest} by its engine")
+        self.message([translate('raspy2dmd-updating').replace('{version}', latest)], 0, None, 'middle', 'big')
         self.raspy2dmd_restart()
-        started = time.monotonic()
-        while time.monotonic() - started < self.RASPY2DMD_UPDATE_TIME:
-            seconds = int(time.monotonic() - started)
-            # The time in the same text (two texts were drawn one over the other)
-            self.message([f"{translate('raspy2dmd-updating').replace('{version}', latest)} ({seconds // 60}:{seconds % 60:02d})"],
-                         0, None, 'middle', 'big')
-            # Its version written at the end of the copy ; then its engine starts again
-            if self.raspy2dmd_installed_version() == latest and self.raspy2dmd_running():
-                self.logs.info(f"Raspy2DMD : {latest} installed in {seconds} s")
-                self.message([translate('raspy2dmd-updated').replace('{version}', latest)], 3000,
-                             self.colorset['menu-ok'], 'middle', 'big')
-                return
-            pygame.time.wait(1000)
-        self.logs.error(f"Raspy2DMD : {latest} not installed after {self.RASPY2DMD_UPDATE_TIME} s")
-        self.message([translate('raspy2dmd-update-failed')], 5000, self.colorset['menu-ko'], 'middle', 'big')
+        # Followed in the activity indicator (as the download of an update of RaspyDarts), the
+        # screens free meanwhile
+        self.raspy2dmd_update_job = {'version': latest, 'size': getattr(self, 'raspy2dmd_latest_size', 0),
+                                     'started': time.time(), 'locked': False, 'state': None}
+        self.activities.add('raspy2dmd-update', self.raspy2dmd_update_activity)
+        self.message([translate('raspy2dmd-update-background')], 3000, None, 'middle', 'big')
+
+    def raspy2dmd_update_fraction(self, job):
+        '''
+        Where its engine is in its update (0 to 1), read from what it leaves (see
+        RASPY2DMD_UPDATE_LOCK) ; None : not started yet (its engine starting, looking for it)
+        '''
+        def recent(path):
+            # (an old folder of a previous update : not this one ; the copy of the old version
+            # keeps its dates, its change time is new)
+            try:
+                return max(os.path.getmtime(path), os.path.getctime(path)) >= job['started'] - 5
+            except OSError:
+                return False
+        if self.raspy2dmd_installed_version() == job['version']:
+            return 0.9
+        archive = os.path.join(self.RASPY2DMD_UPDATE_TEMP, 'update.zip')
+        extracted = os.path.join(self.RASPY2DMD_UPDATE_TEMP, 'extracted')
+        if recent(extracted):
+            return 0.65 if os.path.exists(archive) else 0.75
+        if recent(archive):
+            try:
+                done = os.path.getsize(archive) / job['size'] if job['size'] else 0
+            except OSError:
+                done = 0
+            return 0.15 + 0.45 * max(0.0, min(1.0, done))
+        if recent(self.RASPY2DMD_UPDATE_TEMP):
+            return 0.15
+        if recent(self.RASPY2DMD_UPDATE_BACKUP):
+            return 0.1
+        return 0.05 if job['locked'] else None
+
+    def raspy2dmd_update_activity(self):
+        '''
+        Its update in the activity indicator (include/cactivity.py) : its progress, then its end
+        (its new version running, or its lock gone without it : back to the old one). Read every
+        second
+        '''
+        job = getattr(self, 'raspy2dmd_update_job', None)
+        if job is None:
+            return None
+        now = time.time()
+        if job['state'] is not None and (job['state'].get('final') or now - job['read'] < 1):
+            return job['state']
+        translate = self.lang.translate
+        version = job['version']
+        locked = os.path.exists(self.RASPY2DMD_UPDATE_LOCK)
+        job['locked'] = job['locked'] or locked
+        if self.raspy2dmd_installed_version() == version and not locked and self.raspy2dmd_running():
+            self.logs.info(f"Raspy2DMD : {version} installed in {int(now - job['started'])} s")
+            state = {'text': translate('raspy2dmd-updated').replace('{version}', version), 'final': True}
+        elif (job['locked'] and not locked and self.raspy2dmd_installed_version() != version) \
+                or (not job['locked'] and now - job['started'] > self.RASPY2DMD_UPDATE_START) \
+                or now - job['started'] > self.RASPY2DMD_UPDATE_TIME:
+            self.logs.error(f"Raspy2DMD : {version} not installed ({int(now - job['started'])} s, "
+                            f"{'its update stopped' if job['locked'] else 'its update never started'})")
+            state = {'text': translate('activity-raspy2dmd-update-failed').replace('{version}', version),
+                     'final': True, 'failed': True}
+        else:
+            fraction = self.raspy2dmd_update_fraction(job)
+            # (never back : its old version put back after a failure removes what it left)
+            if fraction is not None:
+                fraction = job['best'] = max(fraction, job.get('best') or 0)
+            text = translate('activity-raspy2dmd-update').replace('{version}', version)
+            if fraction is not None:
+                text += f" {int(fraction * 100)} %"
+            state = {'text': text, 'fraction': fraction}
+        job['state'], job['read'] = state, now
+        return state
 
     def raspy2dmd_installed_version(self):
         '''
@@ -14120,6 +14193,11 @@ class Screen(pygame.Surface):
             except Exception as error:    # pylint: disable=broad-except
                 self.logs.error(f"End screen : {error}")
                 self.idle_hook = None
+        # Without the screen of the end : the winner said here, the music under the buttons
+        said = self.take_end_winner()
+        if said:
+            pygame.time.wait(int(self.end_announce(said) * 1000))
+            self.say_winner(said)
         if logo is not None:
             self.display_logo(logo)
         self.end_of_game_text(logo is not None)
@@ -14182,8 +14260,19 @@ class Screen(pygame.Surface):
         from include import cendscreen    # pylint: disable=import-outside-toplevel
         end = cendscreen.EndScreen.make(self, context['game'], context['players'], context.get('winner'),
                                         context.get('sets'), stat_button, context.get('qr'))
+        # The music of the winner and « Et le gagnant est... » from the first picture of the show ;
+        # the name of the winner said when his card turns and shows it
+        said = [self.take_end_winner()]
+        if said[0]:
+            end.announce(self.end_announce(said[0]))
+
+        def tick():
+            end.tick()
+            if said[0] and end.now() >= end.reveal:
+                self.say_winner(said[0])
+                said[0] = None
         self.rpi.light_toys(['LIGHT_NEXTPLAYER', 'LIGHT_BACK', 'LIGHT_VALIDATE', 'LIGHT_NAVIGATE'], True)
-        self.idle_hook = end.tick
+        self.idle_hook = tick
         names = [name for name, _ in end.buttons]
         try:
             while True:
@@ -15695,32 +15784,36 @@ class Screen(pygame.Surface):
             if not user_speech:
                 self.play_sound()
 
-    def sound_end_game(self, player, delay=None, duration=0):
+    def take_end_winner(self):
         '''
-        Play Winner at the end of the Game (priority : personnal sound / speech / "you")
+        The winner to say at the end of the game (given by the main loop : end_winner_said), once
         '''
-        play_sound_end_game = "winneris"
-        if player.find(',') > 0:
-            play_sound_end_game = "winnerare"
+        said, self.end_winner_said = getattr(self, 'end_winner_said', None), None
+        return said
 
-        if self.file_class.is_dir(play_sound_end_game, 'sounds'):
-            self.play_sound(play_sound_end_game, wait_finish=False, duration=duration)
-            self.play_sound(f'{self.config.root_dir}/sounds/{play_sound_end_game}.ogg', wait_finish=True, duration=duration)
-        else:
-            self.play_sound(play_sound_end_game, wait_finish=True, duration=duration)        
+    def end_announce(self, player):
+        '''
+        « Et le gagnant est... » (« Et les gagnants sont... » for a tie) and the music of the winner,
+        both started now, not waited for. How long the announcement lasts (seconds)
+        '''
+        channel = self.play_sound('winnerare' if ',' in str(player) else 'winneris')
+        length = 0.0
+        try:
+            sound = channel.get_sound() if channel is not None else None
+            length = sound.get_length() if sound is not None else 0.0
+        except pygame.error:
+            pass
+        self.play_sound('victory')
+        return length
 
-        if delay is not None:
-            pygame.time.wait(delay)
-        user_sound = self.play_sound(player, False)
-        if not user_sound:
-            user_speech = self.speech(player)
-            if not user_speech:
+    def say_winner(self, player):
+        '''
+        The name of the winner : his own sound, else the voice, else « you »
+        '''
+        if not self.play_sound(player, False):
+            if not self.speech(player):
                 self.play_sound('you', False)
-        if duration > 0:
-            self.play_sound('set_victory', wait_finish=True, duration=duration)
-        else:
-            self.play_sound('victory', wait_finish=True, duration=duration)
-            
+
     def sound_for_touch(self, touch):
         '''
         Method to play sound for double, triple and bullseye

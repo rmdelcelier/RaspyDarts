@@ -4713,8 +4713,6 @@ msgstr "Installazione di Raspy2DMD {version}: controlla i progressi sul DMD"
 msgid "raspy2dmd-updated"
 msgstr "Raspy2DMD {version} installato"
 
-msgid "raspy2dmd-update-failed"
-msgstr "Aggiornamento incompleto: controlla l'interfaccia web di Raspy2DMD"
 
 msgid "raspy2dmd-install-elapsed"
 msgstr "Tempo trascorso: {time}"
@@ -10273,3 +10271,12 @@ msgstr "1 anno"
 
 msgid "stats-days-0"
 msgstr "Sempre"
+
+msgid "activity-raspy2dmd-update"
+msgstr "Aggiornamento di Raspy2DMD {version}"
+
+msgid "activity-raspy2dmd-update-failed"
+msgstr "Raspy2DMD {version}: aggiornamento non completato"
+
+msgid "raspy2dmd-update-background"
+msgstr "L'aggiornamento continua: seguilo nella finestra informativa"

@@ -241,6 +241,7 @@ class GameBoard(cmodern.ModernBoard):
         self.suspended = False
         display.idle_hook = None if data.get('end') else self.tick
         display.modern_press = None if data.get('end') else self.show_press
+        display.modern_memory_busy = None if data.get('end') else self.memory_busy
         try:
             from include import ccamera    # pylint: disable=import-outside-toplevel
             ccamera.MEMORY_SINK = None if data.get('end') or data.get('online') else self.take_memory

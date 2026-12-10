@@ -21,6 +21,15 @@ import time
 
 import pygame
 
+
+def video_playing():
+    ''' A video of the game being played (include/cvideos.py) '''
+    try:
+        from include import cvideos    # pylint: disable=import-outside-toplevel
+        return cvideos.playing()
+    except Exception:    # pylint: disable=broad-except
+        return False
+
 W, H = 1920, 1080
 WHITE = (255, 255, 255)
 GREY = (150, 150, 150)
@@ -120,6 +129,8 @@ class ModernBoard:
         self.freeze_since = time.monotonic()
         self.previous = None
         self.memory = None
+        # The photos of the memories come one after the other (two darts in a row : both seen)
+        self.memory_queue = []
         self.press = None
         self.corner_fading = False
         self.race_moving = False
@@ -528,6 +539,7 @@ class ModernBoard:
                       if (str(value), self.size(size), WHITE) not in self.text_cache]
         # « Appuyez... » and the photos of the memories : shown here while the game is on
         display.modern_press = None if data.get('end') else self.show_press
+        display.modern_memory_busy = None if data.get('end') else self.memory_busy
         try:
             from include import ccamera    # pylint: disable=import-outside-toplevel
             ccamera.MEMORY_SINK = None if data.get('end') or data.get('online') else self.take_memory
@@ -2082,8 +2094,19 @@ class ModernBoard:
             duration = max(1.5, float(duration_ms) / 1000)
         except (TypeError, ValueError):
             duration = 3.0
-        self.memory = {'picture': picture, 'duration': duration, 'start': None}
+        memory = {'picture': picture, 'duration': duration, 'start': None}
+        if self.memory is not None:
+            self.memory_queue.append(memory)
+        else:
+            self.memory = memory
         return True
+
+    def memory_busy(self):
+        '''
+        A photo of the memories shown or waiting (Screen.modern_memory_busy : the end of the turn
+        waits for it, the band of « Appuyez... » would cover it)
+        '''
+        return self.active() and (self.memory is not None or bool(self.memory_queue))
 
     def memory_geometry(self):
         '''
@@ -2129,7 +2152,8 @@ class ModernBoard:
         elif elapsed < 2 * grow + memory['duration']:
             progress = 1 - ease((elapsed - grow - memory['duration']) / grow)
         else:
-            self.memory = None
+            # The next photo, if there is one
+            self.memory = self.memory_queue.pop(0) if self.memory_queue else None
             self.billboard_under(zone)
             return zone
         current = self.data['players'][self.data['current']]
@@ -2607,7 +2631,10 @@ class ModernBoard:
                 if drawn is not None:
                     rects.append(drawn)
                     board_now = True
-            if self.memory is not None:
+            # (a memory waits for the end of a video of the game : it would be under it)
+            if self.memory is not None and self.memory.get('start') is None and video_playing():
+                pass
+            elif self.memory is not None:
                 if self.memory.get('start') is None:
                     self.memory['start'] = now
                 # Held still : drawn again only if the score or the billboard was drawn over its edge

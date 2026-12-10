@@ -522,6 +522,7 @@ class Game:
         self.display_mode = 'classic'
         self.display.idle_hook = None
         self.display.modern_press = None
+        self.display.modern_memory_busy = None
         try:
             from include import ccamera    # pylint: disable=import-outside-toplevel
             ccamera.MEMORY_SINK = None

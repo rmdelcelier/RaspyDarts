@@ -840,6 +840,31 @@ def apply_play_mode(competition):
     logs.debug(f"releasedartstime  : {releasedartstime}")
 
 
+def wait_memories(longest=15.0):
+    '''
+    The end of a turn (display « Moderne ») : the photos of the memories of this turn (taken in the
+    background, a second or two after their dart) shown in the card before the band of « Retirez
+    les fléchettes » / « Appuyez sur Joueur suivant » covers it ; two photos : both, one after the
+    other. At most longest seconds
+    '''
+    import time    # pylint: disable=import-outside-toplevel
+    busy = getattr(display, 'modern_memory_busy', None)
+    if busy is None or camera is None:
+        return
+    start = time.monotonic()
+    waited = False
+    while time.monotonic() - start < longest:
+        # (a photo still being taken : 3 s at most)
+        taking = getattr(camera, 'shots_pending', 0) > 0 and time.monotonic() - start < 3
+        if not taking and not busy():
+            break
+        waited = True
+        display.idle_turn()
+        time.sleep(0.02)
+    if waited:
+        logs.debug(f"End of the turn : the memories shown first ({time.monotonic() - start:.1f} s)")
+
+
 def wait_release(release_time, click_zones=None):
     '''
     « Retirez vos fléchettes » with a time : the inputs read during that time (and not a blind
@@ -2767,6 +2792,9 @@ try:
                     # the time given to take the darts out (the next player would play with the
                     # darts of the last one still in the target)
                     release_time = 0 if rpi.autodarts_takeout_next() else releasedartstime
+                    # The turn ends (not the game) : its memories seen before the band covers the card
+                    if post_dart not in (2, 3) and (player_launch == game.nb_darts or post_dart == 1):
+                        wait_memories()
                     # DISPLAY RELEASE DARTS IF SOLO ENABLED
                     if  (release_time > 0
                             and (player_launch == game.nb_darts or (dart_stroke in ('BTN_NEXTPLAYER', 'PLAYERBUTTON') and player_launch < game.nb_darts))
@@ -3086,12 +3114,15 @@ try:
                         # The video WINNER of the theme if there is one, to its end, then the winner said
                         if not competition_mode:
                             video_player.play_event('WINNER', wait=True)
+                        # Said by the screen of the end (Screen.end_screen_menu) : « Et le gagnant est... »
+                        # and the music from its first picture, the name when the card of the winner turns
                         if type(set_winner) is str and set_winner.find(',') > 0:
-                            display.sound_end_game(set_winner)
+                            display.end_winner_said = set_winner
                         else:
-                            display.sound_end_game(game.get_player_name(players, set_winner))
+                            display.end_winner_said = game.get_player_name(players, set_winner)
                     else:
                         logs.debug("No winner")
+                        display.end_winner_said = None
                         txtwinner = Lang.translate('nowinner')
                         #display.message([txtwinner], None, None, 'middle', 'big', bg_color='menu-warning')
                         display.set_end_of_game_winner(txtwinner)
