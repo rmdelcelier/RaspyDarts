@@ -274,15 +274,19 @@ class Videos():
 
         self.volume = -log
 
-    def play_video(self, video, wait=False):
+    def play_video(self, video, wait=False, until_shown=0):
         """
-        Play video
+        Play video ; until_shown : seconds at most to wait for its first picture (omxplayer : its
+        layer set, « PortSettingsChanged »), the screen under it drawn after (the intro of a game :
+        its screen was seen half a second before the video)
         """
         if video is None or self.player is None:
             return False
 
         self.logs.debug(f"Play {video} wait={wait}")
         command = player_command(self.player, video, self.volume)
+        if until_shown and not wait and self.player == 'omxplayer' and shutil.which('stdbuf'):
+            return self.play_until_shown(video, ['stdbuf', '-oL'] + command, until_shown)
 
         self.logs.debug(f"{' '.join(command)}")
         if wait:
@@ -307,6 +311,33 @@ class Videos():
             if self.player == 'mpv' and not mpv_has('focus-on'):
                 give_back_keyboard()
             return process
+
+    def play_until_shown(self, video, command, longest):
+        '''
+        omxplayer launched, its lines read (stdbuf : else they come at its end) until its picture is
+        set, longest seconds at most ; its lines read to its end after (its pipe never full)
+        '''
+        if self.played_video is not None:
+            try:
+                stop_player(self.player, self.played_video)
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.debug(f"Video not stopped : {error}")
+        started = time.monotonic()
+        process = subp.Popen(command, stdin=subp.PIPE, stdout=subp.PIPE, stderr=subp.DEVNULL, text=True, errors='replace')
+        self.played_video = process
+        PLAYING.append(process)
+        shown = threading.Event()
+
+        def read():
+            for line in process.stdout:
+                if 'PortSettingsChanged' in line:
+                    shown.set()
+            shown.set()
+        threading.Thread(target=read, daemon=True).start()
+        threading.Thread(target=stop_at_end, args=(process, video, self.logs), daemon=True).start()
+        seen = shown.wait(longest)
+        self.logs.debug(f"Video shown after {time.monotonic() - started:.2f} s" if seen else f"Video not shown after {longest} s")
+        return process
 
     ################################################################
     ### Methode pour lire un plusieurs videos

@@ -14091,8 +14091,16 @@ class Screen(pygame.Surface):
 
     def end_of_game_menu(self, logo=None, stat_button=True):
         '''
-        Manage End game menu
+        Manage End game menu : the screen of the end of the game (include/cendscreen.py) when the main
+        loop gave the game and its players (end_context), else the band « Partie terminée » and the buttons
         '''
+        context = getattr(self, 'end_context', None)
+        if context is not None:
+            try:
+                return self.end_screen_menu(context, stat_button)
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.error(f"End screen : {error}")
+                self.idle_hook = None
         if logo is not None:
             self.display_logo(logo)
         self.end_of_game_text(logo is not None)
@@ -14145,6 +14153,42 @@ class Screen(pygame.Surface):
                 self.update_screen(rect_array = click_zones.values())
         # Return Clickable zones
         return click_zones
+
+    def end_screen_menu(self, context, stat_button):
+        '''
+        The screen of the end of the game, common to all the games : its show, then the choice of
+        Statistiques, Menu or Rejouer (as end_of_game_menu : 'stats', 'continue', 'startagain'). A key
+        during the show : all of it at once
+        '''
+        from include import cendscreen    # pylint: disable=import-outside-toplevel
+        end = cendscreen.EndScreen.make(self, context['game'], context['players'], context.get('winner'),
+                                        context.get('sets'), stat_button, context.get('qr'))
+        self.rpi.light_toys(['LIGHT_NEXTPLAYER', 'LIGHT_BACK', 'LIGHT_VALIDATE', 'LIGHT_NAVIGATE'], True)
+        self.idle_hook = end.tick
+        names = [name for name, _ in end.buttons]
+        try:
+            while True:
+                key = self.rpi.listen_inputs(['arrows'], ['escape', 'enter', 'TOGGLEFULLSCREEN', 'BACKUPBUTTON', 'GAMEBUTTON', 'single-click'])
+                if end.showing:
+                    end.skip()
+                    continue
+                if key in ARROW_KEYS:
+                    places = [(index, end.zones.get(name)) for index, name in enumerate(names)]
+                    end.choose(self.spatial_step([place for place in places if place[1] is not None], end.selected, key))
+                    continue
+                clicked = self.is_clicked(end.zones, key)
+                if clicked:
+                    key = clicked
+                chosen = names[end.selected]
+                if key == 'stats' or (key in ENTER_KEYS and chosen == 'stats'):
+                    return 'stats'
+                if key == 'restart' or (key in ENTER_KEYS and chosen == 'restart'):
+                    return 'startagain'
+                if key == 'continue' or key in CONTINUE_KEYS + ESCAPE_KEYS + BACK_KEYS or (key in ENTER_KEYS and chosen == 'continue'):
+                    return 'continue'
+        finally:
+            self.idle_hook = None
+            self.end_context = None
 
     def new_display_logo(self, logo=False):
         '''

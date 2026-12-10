@@ -10168,3 +10168,33 @@ msgstr "De bull: alle tegenstanders verliezen"
 
 msgid "modern-fighters-rule3"
 msgstr "Een knock-out: +5 punten"
+
+msgid "end-ranking"
+msgstr "klassement"
+
+msgid "end-suspense"
+msgstr "En de winnaar is…"
+
+msgid "end-winner"
+msgstr "WINNAAR"
+
+msgid "end-tie"
+msgstr "GELIJKSPEL"
+
+msgid "end-ppd"
+msgstr "Gem. / pijl"
+
+msgid "end-darts"
+msgstr "Pijlen"
+
+msgid "end-points"
+msgstr "Punten"
+
+msgid "end-sets"
+msgstr "Sets"
+
+msgid "end-memories"
+msgstr "Jullie herinneringen"
+
+msgid "end-scan"
+msgstr "Foto's en video's van het spel"

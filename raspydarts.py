@@ -3042,6 +3042,12 @@ try:
                         logs.debug("Set {} won by {}".format(Set, game.get_player_name(players, set_winner)))
 
                 if match_done or nb_sets == 1:
+                    # The screen of the end of the game (include/cendscreen.py) : the game, its players, the winner
+                    display.end_context = {'game': game, 'players': players, 'winner': set_winner, 'sets': nb_sets}
+                    # The photo of the last dart (taken in the background) seen before the winner ;
+                    # then the QR code of the memories of the game, drawn in the screen of the end
+                    camera.wait_last_memory(display.idle_turn)
+                    display.end_context['qr'] = camera.qr_later()
                     if set_winner is not None:
                         logs.debug("And the winner is...")
                         if type(set_winner) is str and set_winner.find(',') > 0:
@@ -3067,9 +3073,7 @@ try:
                         #display.message([txtwinner], None, None, 'middle', 'big', bg_color='menu-warning')
                         display.set_end_of_game_winner(txtwinner)
                         dmd.send_text(txtwinner)
-                        
-                    camera.show_qr_code_for_pictures_videos()
-                          
+
                     if nb_sets > 1:
                         last_game_screen = display.display_sets(Sets, end_of_game=match_done)
                     else:
@@ -3159,6 +3163,7 @@ try:
                     image_player.set_level(Config.get_value('SectionGlobals', 'videos'))
                   
         camera.close_qr_popup()                    
+        display.end_context = None
         camera.game_end()
         display.bganim.game(False)
         File.remember(False)

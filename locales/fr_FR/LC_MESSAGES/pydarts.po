@@ -9772,3 +9772,33 @@ msgstr "Le bull : tous les adversaires en perdent"
 
 msgid "modern-fighters-rule3"
 msgstr "Un K.O. : +5 points"
+
+msgid "end-ranking"
+msgstr "classement"
+
+msgid "end-suspense"
+msgstr "Et le vainqueur est…"
+
+msgid "end-winner"
+msgstr "VAINQUEUR"
+
+msgid "end-tie"
+msgstr "ÉGALITÉ"
+
+msgid "end-ppd"
+msgstr "Moy. / fl."
+
+msgid "end-darts"
+msgstr "Fléchettes"
+
+msgid "end-points"
+msgstr "Points"
+
+msgid "end-sets"
+msgstr "Sets"
+
+msgid "end-memories"
+msgstr "Vos souvenirs"
+
+msgid "end-scan"
+msgstr "Photos et vidéos de la partie"

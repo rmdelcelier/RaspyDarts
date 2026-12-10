@@ -580,7 +580,8 @@ class PlayersScreen:
             elif key in ENTER_KEYS and selected == ROBOT:
                 if can_add and self.add_robot(players):
                     selected = len(players)
-            elif (key in MINUS_KEYS and player is not None or key in ENTER_KEYS and selected > REMOVE) and count > 1:
+            # (the button « - » on the button of a tile to take its player out : that player too)
+            elif (key in MINUS_KEYS and (player is not None or selected > REMOVE) or key in ENTER_KEYS and selected > REMOVE) and count > 1:
                 index = player if player is not None else selected - REMOVE
                 self.remove(players, index, players_color)
                 selected = max(1, min(index, len(players)))

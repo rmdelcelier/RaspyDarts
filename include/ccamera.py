@@ -734,6 +734,11 @@ class Camera:
         self.init_list_of_filters()
         self.init_var(self.settings(config), show_in_parametrage)
         self.showing_in_progress = False
+        # The photos being taken (in their threads) ; when the last one was shown : the end of the game
+        # waits for the photo of its last dart (wait_last_memory)
+        self.shots_pending = 0
+        self.shots_lock = threading.Lock()
+        self.shown_at = 0.0
         self.qrPopThread = None
         self.qrPopWindow = None
         self.runningQRPop = False
@@ -1166,9 +1171,38 @@ class Camera:
         '''
         try:
             first = self.read_last_picture()
-            threading.Thread(target=self.take_a_shot, args=(start_stop, game, picture_name, first), daemon=True).start()
+            with self.shots_lock:
+                self.shots_pending += 1
+            threading.Thread(target=self.counted_shot, args=(start_stop, game, picture_name, first), daemon=True).start()
         except Exception as ex:
             self.logs.error(f"Error in ccamera take_shot() : {ex}")
+
+    def counted_shot(self, *args):
+        ''' A photo taken in its thread, counted while it is (shots_pending) '''
+        try:
+            self.take_a_shot(*args)
+        finally:
+            with self.shots_lock:
+                self.shots_pending -= 1
+
+    def wait_last_memory(self, turn, shown=2.0, longest=3.0):
+        '''
+        The end of a game : the photo of its last dart, taken in the background, waited for (longest
+        seconds at most) and seen (shown seconds since it was shown) before the screen of the winner ;
+        turn : a turn of the screen meanwhile (the photo drawn by the game)
+        '''
+        try:
+            start = time.monotonic()
+            if self.shots_pending <= 0 and start - self.shown_at > shown:
+                return
+            while self.shots_pending > 0 and time.monotonic() - start < longest:
+                turn()
+                time.sleep(0.02)
+            while time.monotonic() - self.shown_at < shown and time.monotonic() - start < longest + shown:
+                turn()
+                time.sleep(0.02)
+        except Exception as ex:    # pylint: disable=broad-except
+            self.logs.error(f"Error in ccamera wait_last_memory() : {ex}")
 
     def read_last_picture(self):
         '''
@@ -1253,6 +1287,7 @@ class Camera:
                         popup = self.popup_picture(picture_shot, f"{time.monotonic_ns()}")
                         show_in_turn(lambda path=popup: self.show_image_popup(path, fullscreen=self.fullscreen, duree=self.duree),
                                      after=lambda path=popup: os.path.exists(path) and os.remove(path))
+                    self.shown_at = time.monotonic()
 
                     # save
                     photo = f"{directory_default_name}/{pictureName}.jpg"
@@ -1416,25 +1451,46 @@ class Camera:
             self.logs.error(f"Error in ccamera show_action_video() : {ex}")
             return None
 
-    def show_qr_code(self):   
-            try:
-                if self._uploadToGoogleDrive is not None:
-                    if self._uploadToGoogleDrive.get_folder_id() is not None:
-                        qrPop = self._uploadToGoogleDrive.get_qrcode_to_new_google_drive_folder()
-                        if qrPop is not None:
-                            self.show_qr_popup(qrPop)
-                elif self.last_partie is not None:
-                    # The page of this game in the gallery of the borne (see cgallery)
-                    from include import cgallery
-                    import qrcode
-                    # Hash of the password, set on the gallery screen (see Screen.gallery_menu)
-                    stored = str(self.config.config.get('Gallery', {}).get('password', '')).strip()
-                    url = cgallery.address(cgallery.local_ip(), cgallery.partie_id(*self.last_partie), stored)
-                    picture = qrcode.make(url)
-                    self.show_qr_popup(picture.get_image() if hasattr(picture, 'get_image') else picture)
-                        
-            except Exception as ex:
-                self.logs.error(f"Error in ccamera show_qr_code() : {ex}") 
+    def qr_picture(self):
+        '''
+        The QR code of the memories of this game (PIL image) : its folder in Google Drive, else its page
+        in the gallery of the borne ; None : no memory, or no QR code asked (its time at 0 s)
+        '''
+        try:
+            if getattr(self, 'qr_seconds', 30) <= 0:
+                return None
+            if self._uploadToGoogleDrive is not None:
+                if self._uploadToGoogleDrive.get_folder_id() is not None:
+                    return self._uploadToGoogleDrive.get_qrcode_to_new_google_drive_folder()
+            elif self.last_partie is not None:
+                # The page of this game in the gallery of the borne (see cgallery)
+                from include import cgallery
+                import qrcode
+                # Hash of the password, set on the gallery screen (see Screen.gallery_menu)
+                stored = str(self.config.config.get('Gallery', {}).get('password', '')).strip()
+                url = cgallery.address(cgallery.local_ip(), cgallery.partie_id(*self.last_partie), stored)
+                picture = qrcode.make(url)
+                return picture.get_image() if hasattr(picture, 'get_image') else picture
+        except Exception as ex:
+            self.logs.error(f"Error in ccamera qr_picture() : {ex}")
+        return None
+
+    def qr_later(self):
+        '''
+        The QR code made in the background (Google Drive asked on the network) : {'picture'} filled when
+        it is ready (the screen of the end of the game draws it then)
+        '''
+        holder = {'picture': None}
+
+        def make():
+            holder['picture'] = self.qr_picture()
+        threading.Thread(target=make, daemon=True).start()
+        return holder
+
+    def show_qr_code(self):
+            picture = self.qr_picture()
+            if picture is not None:
+                self.show_qr_popup(picture)
 
     def show_qr_code_for_pictures_videos(self):
             try:

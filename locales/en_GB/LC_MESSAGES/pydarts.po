@@ -10387,3 +10387,33 @@ msgstr "The bull: all opponents lose some"
 
 msgid "modern-fighters-rule3"
 msgstr "A knockout: +5 points"
+
+msgid "end-ranking"
+msgstr "ranking"
+
+msgid "end-suspense"
+msgstr "And the winner is…"
+
+msgid "end-winner"
+msgstr "WINNER"
+
+msgid "end-tie"
+msgstr "TIE"
+
+msgid "end-ppd"
+msgstr "Avg / dart"
+
+msgid "end-darts"
+msgstr "Darts"
+
+msgid "end-points"
+msgstr "Points"
+
+msgid "end-sets"
+msgstr "Sets"
+
+msgid "end-memories"
+msgstr "Your memories"
+
+msgid "end-scan"
+msgstr "Photos and videos of the game"

@@ -10116,3 +10116,33 @@ msgstr "Bull: alle Gegner verlieren"
 
 msgid "modern-fighters-rule3"
 msgstr "Ein K.O.: +5 Punkte"
+
+msgid "end-ranking"
+msgstr "Rangliste"
+
+msgid "end-suspense"
+msgstr "Und der Sieger ist…"
+
+msgid "end-winner"
+msgstr "SIEGER"
+
+msgid "end-tie"
+msgstr "UNENTSCHIEDEN"
+
+msgid "end-ppd"
+msgstr "Ø / Pfeil"
+
+msgid "end-darts"
+msgstr "Pfeile"
+
+msgid "end-points"
+msgstr "Punkte"
+
+msgid "end-sets"
+msgstr "Sätze"
+
+msgid "end-memories"
+msgstr "Eure Erinnerungen"
+
+msgid "end-scan"
+msgstr "Fotos und Videos des Spiels"

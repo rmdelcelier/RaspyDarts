@@ -1202,11 +1202,15 @@ class ModernBoard:
                 gap = 4
                 sine = math.sin(math.pi / len(group))
                 small = max(9.0, (48 - gap / sine) / (1 + 1 / sine))
+                # More than 8 at the same place : the circle would go out of the band (only the band is
+                # drawn again : what went over the card stayed on it) : flattened into an ellipse, as
+                # wide, no higher than the band
                 orbit = self.size((small + gap) / sine)
+                orbit_y = min(orbit, self.size(48 - small))
                 small = self.size(small)
                 spots = [(x0 + orbit * math.cos(math.radians(self.angle + 360 * i / len(group))),
-                          y + orbit * math.sin(math.radians(self.angle + 360 * i / len(group)))) for i in range(len(group))]
-                pygame.draw.circle(surface, (90, 90, 100), (int(x0), y), orbit, 2)
+                          y + orbit_y * math.sin(math.radians(self.angle + 360 * i / len(group)))) for i in range(len(group))]
+                pygame.draw.ellipse(surface, (90, 90, 100), pygame.Rect(int(x0) - orbit, y - orbit_y, orbit * 2, orbit_y * 2), 2)
             for player, (x, yy) in zip(group, spots):
                 current = player['name'] == current_name
                 radius = self.size(30 if current else 22) if small is None else small

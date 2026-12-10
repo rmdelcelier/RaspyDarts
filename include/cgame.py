@@ -118,7 +118,9 @@ class Game:
         sound = self.display.file_class.get_full_filename(
                 f"{self.game}_intro", 'sounds')
 
-        return self.display.play_sound(sound), self.video_player.play_video(video)
+        # (its screen drawn once the video is seen : not before it ; its sound with it)
+        played_video = self.video_player.play_video(video, until_shown=2)
+        return self.display.play_sound(sound), played_video
 
     def play_intro_only_video(self):
         """
@@ -128,7 +130,7 @@ class Game:
         video = self.display.file_class.get_full_filename(
             f"intros/intro_{self.game}", 'videos')
 
-        return self.video_player.play_video(video)
+        return self.video_player.play_video(video, until_shown=2)
 
     def get_score_from_hit(self, hit, sb_value=25, db_value=50):
         """
@@ -717,6 +719,26 @@ class Game:
         except (TypeError, ValueError, AttributeError):
             return None
         return goal if goal > 0 else None
+
+    def end_columns(self, player):
+        '''
+        The three figures of a player on the screen of the end of the game (include/cendscreen.py) :
+        (label, value), the last one the big one. By default : his points a dart, his darts, his score
+        '''
+        lang = self.display.lang
+        try:
+            average = self.modern_number(player.show_ppd())
+        except Exception:    # pylint: disable=broad-except
+            average = '0'
+        return [(lang.translate('end-ppd'), average), (lang.translate('end-darts'), str(player.stat_darts)),
+                (lang.translate('end-points'), str(player.score))]
+
+    def end_ranking(self, players, winners):
+        '''
+        The players in their order on the screen of the end of the game ; None : the winners first,
+        then by score (the lowest first where it wins)
+        '''
+        return None
 
     def modern_low_wins(self):
         ''' The lowest score is the best (Low Score, Golf) '''
