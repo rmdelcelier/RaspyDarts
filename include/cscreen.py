@@ -4615,7 +4615,7 @@ class Screen(pygame.Surface):
             # (favorites first in the list : the same logos)
             for game in games:
                 try:
-                    low, high, pairs = self.config.get_value('NbOfPlayersPerGame', game.replace(' ', '_'))[:3]
+                    low, high, pairs = self.config.get_value('NbOfPlayersPerGame', game.replace(' ', '_'), False)[:3]
                 except Exception:    # pylint: disable=broad-except
                     low, high, pairs = 0, 0, False
                 for players in (1, 2):
@@ -5402,7 +5402,7 @@ class Screen(pygame.Surface):
         buttons, else the last players), among those its game allows. None : back
         '''
         try:
-            limits = self.config.get_value('NbOfPlayersPerGame', game.replace(' ', '_'))
+            limits = self.config.get_value('NbOfPlayersPerGame', game.replace(' ', '_'), False)
             low, high = max(1, int(limits[0])), max(1, int(limits[1]))
         except Exception:    # pylint: disable=broad-except
             low, high = 1, 8
@@ -8989,7 +8989,7 @@ class Screen(pygame.Surface):
         options.update({option: value for option, value in saved.items() if option in options})
         options.update({option: value for option, value in (preset or {}).items() if option in options})
         try:
-            limits = self.config.get_value('NbOfPlayersPerGame', name)
+            limits = self.config.get_value('NbOfPlayersPerGame', name, False)
             count = max(1, int(limits[0])) + (1 if bool(limits[2]) and int(limits[0]) % 2 else 0)
         except Exception:    # pylint: disable=broad-except
             count = 1
@@ -12548,7 +12548,11 @@ class Screen(pygame.Surface):
             games = []
             for foundfiles in fileiter:
                 name, extension = os.path.splitext(foundfiles)
-                if extension == '.py' and os.path.basename(name) != '__init__':
+                # (only the names of the games : letters, digits, _ and - ; an old file left by the
+                # updates, such as tmp.Castle.py of the 4.6.1, or a copy such as Challenge(test).py,
+                # is not a game)
+                if extension == '.py' and os.path.basename(name) != '__init__' \
+                        and re.fullmatch(r'[\w-]+', os.path.basename(name), re.ASCII):
                     games.append(os.path.basename(name).replace('_', ' '))
                     menu_data.append(os.path.basename(name).replace('_', ' '))
 
@@ -12669,7 +12673,7 @@ class Screen(pygame.Surface):
                 game, slot = self.favorite_entry(entry)
                 shortcut = f'F{index}'
                 try:
-                    min_max_players_per_game = self.config.get_value('NbOfPlayersPerGame', game.replace(" ", "_"))
+                    min_max_players_per_game = self.config.get_value('NbOfPlayersPerGame', game.replace(" ", "_"), False)
                 except:
                     self.logs.error("[] No game with name '{0}' find in DefaultConfig['NbOfPlayersPerGame'] dict".format(game.replace(" ", "_")))
                     min_max_players_per_game = [0, 0, False]
@@ -13283,7 +13287,7 @@ class Screen(pygame.Surface):
             self.display_background()            
             
             try:
-                min_max_players_per_game = self.config.get_value('NbOfPlayersPerGame', game.replace(" ", "_"))
+                min_max_players_per_game = self.config.get_value('NbOfPlayersPerGame', game.replace(" ", "_"), False)
             except:
                 self.logs.error("[] No game with name '{0}' find in DefaultConfig['NbOfPlayersPerGame'] dict".format(game.replace(" ", "_")))
                 min_max_players_per_game = [ 0, 0, False ]
