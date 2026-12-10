@@ -1159,7 +1159,7 @@ class Config:
         # pyDarts running Version
         self.pyDartsVersion = self.get_version()
         self.pyDartsFullVersion = self.get_version()
-        self.pyDartsVersion = self.pyDartsVersion[1:6]
+        self.pyDartsVersion = self.pyDartsVersion.lstrip('vV').split('_')[0]    # (4.6.10 : not [1:6])
         # pyDarts running wiki
         self.wiki = wiki
         # Official website
