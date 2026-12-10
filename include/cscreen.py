@@ -50,6 +50,7 @@ from include import cmenustyle
 from include import cfavorites
 from include import cbganim
 from include import cactivity
+from include import cchoice
 
 try:
     from include import cqrcode
@@ -9574,6 +9575,25 @@ class Screen(pygame.Surface):
             wait.want_resume('abandon')
         return answer
 
+    def menu_card(self, rect, button, selected):
+        '''
+        A button drawn as a card (layout cards, Type de jeu) : its logo, its text, its description
+        (a key of the language files, or a text), the number of games it leads to (count)
+        '''
+        logo = str(button.get('logo') or '')
+        path = self.file_class.get_full_filename(f'logos_menu/{logo}', 'images') if logo else None
+        description = button.get('description')
+        if isinstance(description, dict):
+            language = str(self.config.get_value('SectionGlobals', 'locale', False) or 'en')[:2]
+            description = description.get(language) or description.get('en') or next(iter(description.values()), '')
+        chip = None
+        if button.get('count') is not None:
+            chip = self.lang.translate('games-count').replace('{count}', str(button['count']))
+        shortcut = next(iter(cmenus.as_list(button.get('shortcut'))), None)
+        return cchoice.card(self, rect, selected, path, self.lang.translate(self.button_text(button)),
+                            self.lang.translate(str(description)) if description else None, chip,
+                            cmenus.key_name(shortcut).upper() if shortcut else None)
+
     def menu_of_files(self, name, items, everything, hook=None, initial=None, title=None, subtitle=None, columns=None):
         '''
         A menu of the files, drawn as a list of classic buttons (menu_item) and the buttons
@@ -9597,7 +9617,7 @@ class Screen(pygame.Surface):
                 ('up', 'down', 'left', 'right', 'next', 'previous', 'validate', 'back')}
         listed = [button for button in items if button.get('footer') not in self.FOOTER_KINDS]
         footers = [button for button in items if button.get('footer') in self.FOOTER_KINDS]
-        if layout == 'tiles' and not all(button.get('logo') for button in listed):
+        if layout in ('tiles', 'cards') and not all(button.get('logo') for button in listed):
             # The tiles of always are a row of logos (categories) : buttons without logo (the
             # 4 columns of Paramétrage, drawn so by the themes with menus.yaml) shown as a list,
             # in two columns when there are many (the list of always has 2 columns at most)
@@ -9607,6 +9627,8 @@ class Screen(pygame.Surface):
         shown = listed + footers
         nb_listed = len(listed)
         nb_shown = len(shown)
+        # The cards (Type de jeu) : their places, in a row
+        card_places = cchoice.cards_places(self, nb_listed, cchoice.cards_area(self, menu)) if layout == 'cards' else None
         selected = self.selected_menu.get(name, 1) if remember else 1
         if initial is not None:
             selected = next((index for index, button in enumerate(shown, 1) if menus.button_id(button) == initial), selected)
@@ -9645,6 +9667,9 @@ class Screen(pygame.Surface):
                 rects[index] = self.activities.focus_place(index == selected)
             elif index > nb_listed:
                 rects[index] = self.draw_menu_footer(menu, button, index == selected)
+            elif layout == 'cards':
+                # A card : the logo, the name, a few words to explain, the number of games
+                rects[index] = self.menu_card(card_places[index - 1], button, index == selected)
             elif layout == 'tiles':
                 # The tiles of always : the logo of each button, in a row (logo_item)
                 rects[index] = self.logo_item((index, nb_listed, selected), str(button.get('logo') or ''), nb_listed, 'Center',
@@ -9688,7 +9713,10 @@ class Screen(pygame.Surface):
                 if pristine is None:
                     self.display_background()
                     self.menu_version(show_version)
-                    if title:
+                    if layout == 'cards':
+                        # The steps of the choice of a game, the line of help (the subtitle)
+                        cchoice.header(self, name, title, self.lang.translate(subtitle) if subtitle else None)
+                    elif title:
                         self.menu_header(title, subtitle)
                     # The informations of the band at the top (their places : Boutons et raccourcis)
                     self.draw_info(info)
@@ -12585,6 +12613,21 @@ class Screen(pygame.Surface):
         menus = self.menus()
         everything = [button for button in menus.buttons('categories')
                       if favorites or button.get('requires') != 'favorite_games']
+        # The number of games of each category (shown on its card) : favorites, the list of its
+        # entries (True only : not counted)
+        counted = []
+        for button in everything:
+            try:
+                result = str(menus.result(button) or '')
+            except Exception:    # pylint: disable=broad-except
+                result = ''
+            button = dict(button)
+            if result in ('classic', 'fun', 'sport'):
+                button['count'] = len(self.get_games_list(result))
+            elif result in ('favorites', 'favoris') and isinstance(favorites, (list, tuple)):
+                button['count'] = len(favorites)
+            counted.append(button)
+        everything = counted
         buttons = [button for button in everything if button.get('visible', True) is not False]
         initial = None if category is None else next((menus.button_id(button) for button in buttons
                                                       if menus.result(button) == category), None)
@@ -12623,6 +12666,12 @@ class Screen(pygame.Surface):
             # several times)
             games = list(games_list)
             selected = next((position for position, entry in enumerate(games, 1) if entry == selected_game), 1)
+
+        # The screen of the rows of games and the card of the game (layout cards, the default)
+        if not load and str(self.menus().menu('games').get('layout') or '') == 'cards':
+            from include import cgamechoice    # pylint: disable=import-outside-toplevel
+            selected_entry = games[selected - 1] if 1 <= selected <= len(games) else selected_game
+            return cgamechoice.GameChoice(self, category, games, favorites, nb_player).run(selected_entry)
 
         nb_elements = len(games)
         if nb_elements > 16:
@@ -13234,6 +13283,10 @@ class Screen(pygame.Surface):
         Game options menu. favorite : options of a favorite game (screen Jeux favoris) : the
         buttons Back and Save only, Save returns the options
         '''
+        if str(self.menus().menu('options').get('layout') or '') == 'cards':
+            # The screen of the options in columns with the explanation of each one
+            from include import coptionschoice    # pylint: disable=import-outside-toplevel
+            return coptionschoice.OptionsChoice(self, game_options, game, number_of_players, favorite).run()
         # Buttons at the bottom : (zone, text, place)
         if favorite:
             footers = [('escape', 'back', 'escape'), ('continue', 'save', 'return')]

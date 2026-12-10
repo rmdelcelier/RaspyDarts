@@ -4164,7 +4164,7 @@ msgid "favorite-empty"
 msgstr "vacío"
 
 msgid "favorite-save"
-msgstr "Guardar como favorito"
+msgstr "Guardar"
 
 msgid "favorite-save-sub"
 msgstr "Elija el número de favorito (el favorito existente requiere confirmación para sobrescribir)"
@@ -10219,3 +10219,210 @@ msgstr "Raspy2DMD {version}: actualización no terminada"
 
 msgid "raspy2dmd-update-background"
 msgstr "La actualización continúa: sígala en la ventana de información"
+
+msgid "step-players"
+msgstr "Jugadores"
+
+msgid "step-type"
+msgstr "Tipo de juego"
+
+msgid "step-game"
+msgstr "Juego"
+
+msgid "step-options"
+msgstr "Opciones"
+
+msgid "step-play"
+msgstr "Partida"
+
+msgid "game-cat-help"
+msgstr "Toque una tarjeta, o apunte al 20, 3, 11, 6 para moverse y al centro para validar"
+
+msgid "cat-classic"
+msgstr "Clásicos"
+
+msgid "cat-fun"
+msgstr "Diversión"
+
+msgid "cat-sport"
+msgstr "Deportes"
+
+msgid "cat-favorites"
+msgstr "Mis favoritos"
+
+msgid "cat-classic-desc"
+msgstr "Los juegos de dardos conocidos: 501, Cricket, Killer…"
+
+msgid "cat-fun-desc"
+msgstr "Juegos de mesa y de ambiente, jugados en la diana"
+
+msgid "cat-sport-desc"
+msgstr "Fútbol, golf, bolos… jugados con dardos"
+
+msgid "cat-favorites-desc"
+msgstr "Sus juegos preferidos, con sus ajustes guardados"
+
+msgid "games-count"
+msgstr "{count} juegos"
+
+msgid "game-list-help"
+msgstr "Toque un juego para leer sus reglas, o apunte al 20, 3, 11, 6 para moverse y al centro para validar"
+
+msgid "game-options-help"
+msgstr "Toque una opción para cambiarla, o apunte al 20, 3, 11, 6 para moverse y al centro para validar"
+
+msgid "more-games-below"
+msgstr "{count} juegos más abajo"
+
+msgid "more-options-below"
+msgstr "{count} opciones más abajo"
+
+msgid "game-playable"
+msgstr "Jugable con {count} jugadores"
+
+msgid "game-not-playable"
+msgstr "No se juega con {count} jugadores"
+
+msgid "game-players-range"
+msgstr "Para: {low} a {high} jugadores"
+
+msgid "game-players-only"
+msgstr "solo {count} jugadores"
+
+msgid "game-players-pairs"
+msgstr "(por parejas)"
+
+msgid "pale-games"
+msgstr "Los juegos pálidos no se juegan con {count} ({game}: {players})"
+
+msgid "choose-game"
+msgstr "Elegir este juego"
+
+msgid "game-goal"
+msgstr "El objetivo"
+
+msgid "game-howto"
+msgstr "Cómo se juega"
+
+msgid "game-rule"
+msgstr "Las reglas"
+
+msgid "game-players-short"
+msgstr "{low} a {high} jugadores"
+
+msgid "players-chip"
+msgstr "{count} jugadores"
+
+msgid "options-count"
+msgstr "{count} opciones"
+
+msgid "keep-settings"
+msgstr "Guardar estos ajustes"
+
+msgid "add-favorite"
+msgstr "Añadir a favoritos"
+
+msgid "launch-game"
+msgstr "Empezar la partida"
+
+msgid "option-heading"
+msgstr "Opción"
+
+msgid "option-values"
+msgstr "Valores: {values}"
+
+msgid "option-values-yesno"
+msgstr "Sí o No"
+
+msgid "option-values-range"
+msgstr "de {low} a {high}"
+
+msgid "option-values-or"
+msgstr " o "
+
+msgid "option-advice"
+msgstr "Consejo: {advice}"
+
+msgid "game-rule-full"
+msgstr "Las reglas del juego"
+
+msgid "rule-on-phone"
+msgstr "Las reglas completas en el móvil:"
+
+msgid "favorite-added"
+msgstr "Añadido a tus favoritos"
+
+msgid "favorite-already"
+msgstr "Ya está en tus favoritos con estos ajustes"
+
+msgid "option-no-help"
+msgstr "Todavía no hay explicación para esta opción: las reglas completas la describen."
+
+msgid "editor-screen-categories"
+msgstr "Tipo de juego"
+
+msgid "editor-screen-games"
+msgstr "Elección del juego"
+
+msgid "editor-screen-options"
+msgstr "Opciones del juego"
+
+msgid "choice-editor-cards"
+msgstr "Zona de las tarjetas"
+
+msgid "choice-editor-games"
+msgstr "Zona de los juegos"
+
+msgid "choice-editor-game-card"
+msgstr "Ficha del juego"
+
+msgid "choice-editor-note"
+msgstr "Juegos atenuados"
+
+msgid "choice-editor-game-title"
+msgstr "Título del juego"
+
+msgid "choice-editor-options"
+msgstr "Zona de las opciones"
+
+msgid "choice-editor-option-card"
+msgstr "Descripción de la opción"
+
+msgid "choice-editor-portrait"
+msgstr "ajustes del modo vertical"
+
+msgid "choice-editor-reset-all"
+msgstr "Dejarlo todo como antes"
+
+msgid "choice-editor-reset-one"
+msgstr "Dejar como antes"
+
+msgid "choice-editor-columns-games"
+msgstr "Juegos por fila"
+
+msgid "choice-editor-columns-options"
+msgstr "Columnas de opciones"
+
+msgid "choice-editor-show-game-card"
+msgstr "Ficha del juego"
+
+msgid "choice-editor-show-option-card"
+msgstr "Descripción de la opción"
+
+msgid "choice-editor-layout"
+msgstr "Presentación"
+
+msgid "choice-editor-layout-cards"
+msgstr "Tarjetas"
+
+msgid "choice-editor-layout-tiles"
+msgstr "Logos"
+
+msgid "more-games-below-one"
+msgstr "1 juego más abajo"
+
+msgid "more-options-below-one"
+msgstr "1 opción más abajo"
+
+msgid "Help-theme"
+msgstr "El tema (colores, fondos, sonidos) usado durante esta partida. default: el elegido para la máquina."

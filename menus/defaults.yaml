@@ -219,28 +219,40 @@ menus:
         shortcut: escape
         footer: left
 
+  # Cards (layout cards) : the logo, the text, the description (a few words for a beginner), the
+  # number of games ; the steps of the choice of a game at the top, the subtitle as the help.
+  # layout: tiles : the row of logos of always
   categories:
     title: game-cat
-    layout: tiles
+    subtitle: game-cat-help
+    layout: cards
     buttons:
       - id: classic
         action: category:classic
         logo: menu_classic
+        text: cat-classic
+        description: cat-classic-desc
         shortcut: F1
         dmd: dmd-game-classic
       - id: fun
         action: category:fun
         logo: menu_fun
+        text: cat-fun
+        description: cat-fun-desc
         shortcut: F2
         dmd: dmd-game-fun
       - id: sport
         action: category:sport
         logo: menu_sport
+        text: cat-sport
+        description: cat-sport-desc
         shortcut: F3
         dmd: dmd-game-sport
       - id: favorites
         action: category:favorites
         logo: menu_favoris
+        text: cat-favorites
+        description: cat-favorites-desc
         shortcut: F4
         dmd: dmd-game-favorites
         requires: favorite_games
@@ -249,6 +261,23 @@ menus:
         text: back
         shortcut: escape
         footer: left
+
+  # Choix du jeu and Options du jeu : their buttons come from the game (section 7.6). layout cards : the
+  # games in rows which scroll and the card of the game on the right (details), the options in columns
+  # and their explanation on the right ; columns_portrait, places_portrait : on a portrait screen ;
+  # places : the elements moved (Modifier les écrans). Another layout : the screens of always
+  games:
+    layout: cards
+    subtitle: game-list-help
+    columns: 5
+    columns_portrait: 3
+    details: true
+  options:
+    layout: cards
+    subtitle: game-options-help
+    columns: 2
+    columns_portrait: 1
+    details: true
 
   # Screens of the favorites (Jeux favoris) : their buttons come from the game. A favorite
   # game chosen again : its options changed or removed (title : the game)

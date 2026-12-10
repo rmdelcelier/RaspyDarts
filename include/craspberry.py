@@ -1338,6 +1338,20 @@ class Craspberry():
             # the wrong one could press a button of the next screen. The finger only
             elif event.type == pygame.MOUSEBUTTONDOWN and from_finger:
                 continue
+            # The wheel of the mouse (buttons 4 and 5) : asked by the screens which scroll (wheel),
+            # not a click
+            elif event.type == pygame.MOUSEBUTTONDOWN and getattr(event, 'button', 1) in (4, 5) and 'wheel' in specials:
+                return 'wheel-up' if event.button == 4 else 'wheel-down'
+            # A finger (or the mouse, its button held) moving : asked by the screens which scroll
+            # (drag) ; 'drag:<pixels>' (down : positive)
+            elif 'drag' in specials and event.type == pygame.FINGERMOTION:
+                moved = int(event.dy * pygame.display.get_surface().get_size()[1])
+                if moved:
+                    return f'drag:{moved}'
+            elif 'drag' in specials and event.type == pygame.MOUSEMOTION and not from_finger and event.buttons[0] \
+                    and event.rel[1]:
+                self.last_mouse_motion = time.monotonic()
+                return f'drag:{event.rel[1]}'
             # Case of MOUSE BUTTON PRESSED
             elif (event.type == pygame.MOUSEBUTTONDOWN or event.type == pygame.FINGERDOWN):
                 # The pointer is shown for a mouse, not for a finger

@@ -1584,10 +1584,8 @@ try:
                 dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
 
                 # Favoris : favorite games, or numbered favorites (with their options)
-                if not display.favorite_entries(config_favorites['games']):
-                    response = display.game_category_menu(False, category=category)
-                else:
-                    response = display.game_category_menu(True, category=category)
+                # (the entries of Favoris : its card shown only if there are some, with their number)
+                response = display.game_category_menu(display.favorite_entries(config_favorites['games']), category=category)
                 if response == 'escape':
                     menu = 'players'
                     if net_status is not None:

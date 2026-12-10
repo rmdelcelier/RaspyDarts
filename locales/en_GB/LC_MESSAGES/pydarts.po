@@ -4163,7 +4163,7 @@ msgid "favorite-empty"
 msgstr "empty"
 
 msgid "favorite-save"
-msgstr "Save as favorite"
+msgstr "Save"
 
 msgid "favorite-save-sub"
 msgstr "Choose favorite number (existing favorite requires confirmation to overwrite)"
@@ -10485,3 +10485,210 @@ msgstr "Raspy2DMD {version}: update not completed"
 
 msgid "raspy2dmd-update-background"
 msgstr "The update goes on: follow it in the information window"
+
+msgid "step-players"
+msgstr "Players"
+
+msgid "step-type"
+msgstr "Game type"
+
+msgid "step-game"
+msgstr "Game"
+
+msgid "step-options"
+msgstr "Options"
+
+msgid "step-play"
+msgstr "Play"
+
+msgid "game-cat-help"
+msgstr "Touch a card, or aim at 20, 3, 11, 6 to move and at the bull to confirm"
+
+msgid "cat-classic"
+msgstr "Classics"
+
+msgid "cat-fun"
+msgstr "Fun"
+
+msgid "cat-sport"
+msgstr "Sports"
+
+msgid "cat-favorites"
+msgstr "My favourites"
+
+msgid "cat-classic-desc"
+msgstr "The well-known darts games: 501, Cricket, Killer…"
+
+msgid "cat-fun-desc"
+msgstr "Board and party games, played on the dartboard"
+
+msgid "cat-sport-desc"
+msgstr "Football, golf, bowling… played with darts"
+
+msgid "cat-favorites-desc"
+msgstr "Your favourite games, with their saved settings"
+
+msgid "games-count"
+msgstr "{count} games"
+
+msgid "game-list-help"
+msgstr "Touch a game to read its rules, or aim at 20, 3, 11, 6 to move and at the bull to confirm"
+
+msgid "game-options-help"
+msgstr "Touch an option to change it, or aim at 20, 3, 11, 6 to move and at the bull to confirm"
+
+msgid "more-games-below"
+msgstr "{count} more games below"
+
+msgid "more-options-below"
+msgstr "{count} more options below"
+
+msgid "game-playable"
+msgstr "Playable with {count} players"
+
+msgid "game-not-playable"
+msgstr "Not playable with {count} players"
+
+msgid "game-players-range"
+msgstr "For: {low} to {high} players"
+
+msgid "game-players-only"
+msgstr "{count} players only"
+
+msgid "game-players-pairs"
+msgstr "(in pairs)"
+
+msgid "pale-games"
+msgstr "The pale games cannot be played with {count} ({game}: {players})"
+
+msgid "choose-game"
+msgstr "Choose this game"
+
+msgid "game-goal"
+msgstr "The goal"
+
+msgid "game-howto"
+msgstr "How to play"
+
+msgid "game-rule"
+msgstr "The rules"
+
+msgid "game-players-short"
+msgstr "{low} to {high} players"
+
+msgid "players-chip"
+msgstr "{count} players"
+
+msgid "options-count"
+msgstr "{count} options"
+
+msgid "keep-settings"
+msgstr "Keep these settings"
+
+msgid "add-favorite"
+msgstr "Add to favourites"
+
+msgid "launch-game"
+msgstr "Start the game"
+
+msgid "option-heading"
+msgstr "Option"
+
+msgid "option-values"
+msgstr "Values: {values}"
+
+msgid "option-values-yesno"
+msgstr "Yes or No"
+
+msgid "option-values-range"
+msgstr "from {low} to {high}"
+
+msgid "option-values-or"
+msgstr " or "
+
+msgid "option-advice"
+msgstr "Advice: {advice}"
+
+msgid "game-rule-full"
+msgstr "The rules of the game"
+
+msgid "rule-on-phone"
+msgstr "The full rules on your phone:"
+
+msgid "favorite-added"
+msgstr "Added to your favourites"
+
+msgid "favorite-already"
+msgstr "Already in your favourites with these settings"
+
+msgid "option-no-help"
+msgstr "No explanation for this option yet: the full rules describe it."
+
+msgid "editor-screen-categories"
+msgstr "Game type"
+
+msgid "editor-screen-games"
+msgstr "Game choice"
+
+msgid "editor-screen-options"
+msgstr "Game options"
+
+msgid "choice-editor-cards"
+msgstr "Cards area"
+
+msgid "choice-editor-games"
+msgstr "Games area"
+
+msgid "choice-editor-game-card"
+msgstr "Game card"
+
+msgid "choice-editor-note"
+msgstr "Greyed-out games"
+
+msgid "choice-editor-game-title"
+msgstr "Game title"
+
+msgid "choice-editor-options"
+msgstr "Options area"
+
+msgid "choice-editor-option-card"
+msgstr "Option description"
+
+msgid "choice-editor-portrait"
+msgstr "portrait mode settings"
+
+msgid "choice-editor-reset-all"
+msgstr "Put everything back as before"
+
+msgid "choice-editor-reset-one"
+msgstr "Put back as before"
+
+msgid "choice-editor-columns-games"
+msgstr "Games per row"
+
+msgid "choice-editor-columns-options"
+msgstr "Option columns"
+
+msgid "choice-editor-show-game-card"
+msgstr "Game card"
+
+msgid "choice-editor-show-option-card"
+msgstr "Option description"
+
+msgid "choice-editor-layout"
+msgstr "Layout"
+
+msgid "choice-editor-layout-cards"
+msgstr "Cards"
+
+msgid "choice-editor-layout-tiles"
+msgstr "Logos"
+
+msgid "more-games-below-one"
+msgstr "1 more game below"
+
+msgid "more-options-below-one"
+msgstr "1 more option below"
+
+msgid "Help-theme"
+msgstr "The theme (colours, backgrounds, sounds) used during this game. default: the one chosen for the machine."

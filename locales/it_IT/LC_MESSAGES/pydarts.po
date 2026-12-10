@@ -4159,7 +4159,7 @@ msgid "favorite-empty"
 msgstr "vuoto"
 
 msgid "favorite-save"
-msgstr "Salva come preferito"
+msgstr "Salva"
 
 msgid "favorite-save-sub"
 msgstr "Scegli il numero del preferito (quelli esistenti richiedono conferma per essere sovrascritti)"
@@ -10280,3 +10280,210 @@ msgstr "Raspy2DMD {version}: aggiornamento non completato"
 
 msgid "raspy2dmd-update-background"
 msgstr "L'aggiornamento continua: seguilo nella finestra informativa"
+
+msgid "step-players"
+msgstr "Giocatori"
+
+msgid "step-type"
+msgstr "Tipo di gioco"
+
+msgid "step-game"
+msgstr "Gioco"
+
+msgid "step-options"
+msgstr "Opzioni"
+
+msgid "step-play"
+msgstr "Partita"
+
+msgid "game-cat-help"
+msgstr "Tocca una carta, oppure mira al 20, 3, 11, 6 per spostarti e al centro per confermare"
+
+msgid "cat-classic"
+msgstr "Classici"
+
+msgid "cat-fun"
+msgstr "Divertimento"
+
+msgid "cat-sport"
+msgstr "Sport"
+
+msgid "cat-favorites"
+msgstr "I miei preferiti"
+
+msgid "cat-classic-desc"
+msgstr "I giochi di darts conosciuti: 501, Cricket, Killer…"
+
+msgid "cat-fun-desc"
+msgstr "Giochi da tavolo e di festa, giocati sul bersaglio"
+
+msgid "cat-sport-desc"
+msgstr "Calcio, golf, bowling… giocati con i darts"
+
+msgid "cat-favorites-desc"
+msgstr "I tuoi giochi preferiti, con le loro impostazioni salvate"
+
+msgid "games-count"
+msgstr "{count} giochi"
+
+msgid "game-list-help"
+msgstr "Tocca un gioco per leggerne le regole, oppure mira al 20, 3, 11, 6 per spostarti e al centro per confermare"
+
+msgid "game-options-help"
+msgstr "Tocca un'opzione per cambiarla, oppure mira al 20, 3, 11, 6 per spostarti e al centro per confermare"
+
+msgid "more-games-below"
+msgstr "altri {count} giochi più in basso"
+
+msgid "more-options-below"
+msgstr "altre {count} opzioni più in basso"
+
+msgid "game-playable"
+msgstr "Giocabile in {count} giocatori"
+
+msgid "game-not-playable"
+msgstr "Non si gioca in {count} giocatori"
+
+msgid "game-players-range"
+msgstr "Per: da {low} a {high} giocatori"
+
+msgid "game-players-only"
+msgstr "solo {count} giocatori"
+
+msgid "game-players-pairs"
+msgstr "(a coppie)"
+
+msgid "pale-games"
+msgstr "I giochi sbiaditi non si giocano in {count} ({game}: {players})"
+
+msgid "choose-game"
+msgstr "Scegli questo gioco"
+
+msgid "game-goal"
+msgstr "Lo scopo"
+
+msgid "game-howto"
+msgstr "Come si gioca"
+
+msgid "game-rule"
+msgstr "Le regole"
+
+msgid "game-players-short"
+msgstr "da {low} a {high} giocatori"
+
+msgid "players-chip"
+msgstr "{count} giocatori"
+
+msgid "options-count"
+msgstr "{count} opzioni"
+
+msgid "keep-settings"
+msgstr "Tieni queste impostazioni"
+
+msgid "add-favorite"
+msgstr "Aggiungi ai preferiti"
+
+msgid "launch-game"
+msgstr "Inizia la partita"
+
+msgid "option-heading"
+msgstr "Opzione"
+
+msgid "option-values"
+msgstr "Valori: {values}"
+
+msgid "option-values-yesno"
+msgstr "Sì o No"
+
+msgid "option-values-range"
+msgstr "da {low} a {high}"
+
+msgid "option-values-or"
+msgstr " o "
+
+msgid "option-advice"
+msgstr "Consigliato: {advice}"
+
+msgid "game-rule-full"
+msgstr "Le regole del gioco"
+
+msgid "rule-on-phone"
+msgstr "Le regole complete sul telefono:"
+
+msgid "favorite-added"
+msgstr "Aggiunto ai preferiti"
+
+msgid "favorite-already"
+msgstr "Già nei preferiti con queste impostazioni"
+
+msgid "option-no-help"
+msgstr "Ancora nessuna spiegazione per questa opzione: le regole complete la descrivono."
+
+msgid "editor-screen-categories"
+msgstr "Tipo di gioco"
+
+msgid "editor-screen-games"
+msgstr "Scelta del gioco"
+
+msgid "editor-screen-options"
+msgstr "Opzioni del gioco"
+
+msgid "choice-editor-cards"
+msgstr "Zona delle schede"
+
+msgid "choice-editor-games"
+msgstr "Zona dei giochi"
+
+msgid "choice-editor-game-card"
+msgstr "Scheda del gioco"
+
+msgid "choice-editor-note"
+msgstr "Giochi sbiaditi"
+
+msgid "choice-editor-game-title"
+msgstr "Titolo del gioco"
+
+msgid "choice-editor-options"
+msgstr "Zona delle opzioni"
+
+msgid "choice-editor-option-card"
+msgstr "Descrizione dell'opzione"
+
+msgid "choice-editor-portrait"
+msgstr "impostazioni della modalità verticale"
+
+msgid "choice-editor-reset-all"
+msgstr "Rimetti tutto come prima"
+
+msgid "choice-editor-reset-one"
+msgstr "Rimetti come prima"
+
+msgid "choice-editor-columns-games"
+msgstr "Giochi per riga"
+
+msgid "choice-editor-columns-options"
+msgstr "Colonne di opzioni"
+
+msgid "choice-editor-show-game-card"
+msgstr "Scheda del gioco"
+
+msgid "choice-editor-show-option-card"
+msgstr "Descrizione dell'opzione"
+
+msgid "choice-editor-layout"
+msgstr "Presentazione"
+
+msgid "choice-editor-layout-cards"
+msgstr "Schede"
+
+msgid "choice-editor-layout-tiles"
+msgstr "Loghi"
+
+msgid "more-games-below-one"
+msgstr "ancora 1 gioco più in basso"
+
+msgid "more-options-below-one"
+msgstr "ancora 1 opzione più in basso"
+
+msgid "Help-theme"
+msgstr "Il tema (colori, sfondi, suoni) usato durante questa partita. default: quello scelto per la macchina."

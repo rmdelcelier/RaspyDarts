@@ -37,6 +37,9 @@ LAYOUT_DEFAULTS = {
              'button_size': {'width': 1.0, 'height': '9%'}},
     'grid': {'area': {'x': '10%', 'y': '18%', 'width': '80%', 'height': '72%'}, 'columns': 3,
              'button_size': {'width': 1.0, 'height': '9%'}},
+    # Cards (Type de jeu, drawn by include/cchoice.py) : here for the editor of the screens, in a row
+    'cards': {'area': {'x': '5%', 'y': '21%', 'width': '90%', 'height': '59%'}, 'columns': 4,
+              'button_size': {'width': 1.0, 'height': '59%'}},
     'tiles': {'area': {'x': '10%', 'y': '18%', 'width': '80%', 'height': '72%'}, 'columns': 3,
               'button_size': {'width': 1.0, 'height': None}},
 }

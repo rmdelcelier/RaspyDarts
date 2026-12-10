@@ -4159,7 +4159,7 @@ msgid "favorite-empty"
 msgstr "leer"
 
 msgid "favorite-save"
-msgstr "Als Favorit speichern"
+msgstr "Speichern"
 
 msgid "favorite-save-sub"
 msgstr "Favoritennummer wählen (bestehender erfordert Bestätigung zum Überschreiben)"
@@ -10214,3 +10214,210 @@ msgstr "Raspy2DMD {version}: Aktualisierung nicht abgeschlossen"
 
 msgid "raspy2dmd-update-background"
 msgstr "Die Aktualisierung läuft weiter: im Informationsfenster verfolgen"
+
+msgid "step-players"
+msgstr "Spieler"
+
+msgid "step-type"
+msgstr "Spielart"
+
+msgid "step-game"
+msgstr "Spiel"
+
+msgid "step-options"
+msgstr "Optionen"
+
+msgid "step-play"
+msgstr "Partie"
+
+msgid "game-cat-help"
+msgstr "Tippen Sie auf eine Karte oder zielen Sie auf 20, 3, 11, 6 zum Bewegen und auf das Bull zum Bestätigen"
+
+msgid "cat-classic"
+msgstr "Klassiker"
+
+msgid "cat-fun"
+msgstr "Fun"
+
+msgid "cat-sport"
+msgstr "Sport"
+
+msgid "cat-favorites"
+msgstr "Meine Favoriten"
+
+msgid "cat-classic-desc"
+msgstr "Die bekannten Dartspiele: 501, Cricket, Killer…"
+
+msgid "cat-fun-desc"
+msgstr "Gesellschafts- und Partyspiele, auf der Dartscheibe gespielt"
+
+msgid "cat-sport-desc"
+msgstr "Fußball, Golf, Bowling… mit Pfeilen gespielt"
+
+msgid "cat-favorites-desc"
+msgstr "Ihre Lieblingsspiele, mit ihren gespeicherten Einstellungen"
+
+msgid "games-count"
+msgstr "{count} Spiele"
+
+msgid "game-list-help"
+msgstr "Tippen Sie auf ein Spiel, um seine Regeln zu lesen, oder zielen Sie auf 20, 3, 11, 6 zum Bewegen und auf das Bull zum Bestätigen"
+
+msgid "game-options-help"
+msgstr "Tippen Sie auf eine Option, um sie zu ändern, oder zielen Sie auf 20, 3, 11, 6 zum Bewegen und auf das Bull zum Bestätigen"
+
+msgid "more-games-below"
+msgstr "noch {count} Spiele weiter unten"
+
+msgid "more-options-below"
+msgstr "noch {count} Optionen weiter unten"
+
+msgid "game-playable"
+msgstr "Spielbar mit {count} Spielern"
+
+msgid "game-not-playable"
+msgstr "Nicht spielbar mit {count} Spielern"
+
+msgid "game-players-range"
+msgstr "Für: {low} bis {high} Spieler"
+
+msgid "game-players-only"
+msgstr "nur {count} Spieler"
+
+msgid "game-players-pairs"
+msgstr "(paarweise)"
+
+msgid "pale-games"
+msgstr "Die blassen Spiele sind nicht mit {count} spielbar ({game}: {players})"
+
+msgid "choose-game"
+msgstr "Dieses Spiel wählen"
+
+msgid "game-goal"
+msgstr "Das Ziel"
+
+msgid "game-howto"
+msgstr "So wird gespielt"
+
+msgid "game-rule"
+msgstr "Die Regeln"
+
+msgid "game-players-short"
+msgstr "{low} bis {high} Spieler"
+
+msgid "players-chip"
+msgstr "{count} Spieler"
+
+msgid "options-count"
+msgstr "{count} Optionen"
+
+msgid "keep-settings"
+msgstr "Diese Einstellungen behalten"
+
+msgid "add-favorite"
+msgstr "Zu Favoriten hinzufügen"
+
+msgid "launch-game"
+msgstr "Spiel starten"
+
+msgid "option-heading"
+msgstr "Option"
+
+msgid "option-values"
+msgstr "Werte: {values}"
+
+msgid "option-values-yesno"
+msgstr "Ja oder Nein"
+
+msgid "option-values-range"
+msgstr "von {low} bis {high}"
+
+msgid "option-values-or"
+msgstr " oder "
+
+msgid "option-advice"
+msgstr "Empfohlen: {advice}"
+
+msgid "game-rule-full"
+msgstr "Die Spielregeln"
+
+msgid "rule-on-phone"
+msgstr "Die vollständigen Regeln auf dem Handy:"
+
+msgid "favorite-added"
+msgstr "Zu Ihren Favoriten hinzugefügt"
+
+msgid "favorite-already"
+msgstr "Mit diesen Einstellungen bereits in Ihren Favoriten"
+
+msgid "option-no-help"
+msgstr "Noch keine Erklärung für diese Option: die vollständigen Regeln beschreiben sie."
+
+msgid "editor-screen-categories"
+msgstr "Spieltyp"
+
+msgid "editor-screen-games"
+msgstr "Spielauswahl"
+
+msgid "editor-screen-options"
+msgstr "Spieloptionen"
+
+msgid "choice-editor-cards"
+msgstr "Kartenbereich"
+
+msgid "choice-editor-games"
+msgstr "Spielebereich"
+
+msgid "choice-editor-game-card"
+msgstr "Spielbeschreibung"
+
+msgid "choice-editor-note"
+msgstr "Blasse Spiele"
+
+msgid "choice-editor-game-title"
+msgstr "Spieltitel"
+
+msgid "choice-editor-options"
+msgstr "Optionsbereich"
+
+msgid "choice-editor-option-card"
+msgstr "Optionsbeschreibung"
+
+msgid "choice-editor-portrait"
+msgstr "Einstellungen für Hochformat"
+
+msgid "choice-editor-reset-all"
+msgstr "Alles zurücksetzen"
+
+msgid "choice-editor-reset-one"
+msgstr "Zurücksetzen"
+
+msgid "choice-editor-columns-games"
+msgstr "Spiele pro Zeile"
+
+msgid "choice-editor-columns-options"
+msgstr "Optionsspalten"
+
+msgid "choice-editor-show-game-card"
+msgstr "Spielbeschreibung"
+
+msgid "choice-editor-show-option-card"
+msgstr "Optionsbeschreibung"
+
+msgid "choice-editor-layout"
+msgstr "Darstellung"
+
+msgid "choice-editor-layout-cards"
+msgstr "Karten"
+
+msgid "choice-editor-layout-tiles"
+msgstr "Logos"
+
+msgid "more-games-below-one"
+msgstr "noch 1 Spiel weiter unten"
+
+msgid "more-options-below-one"
+msgstr "noch 1 Option weiter unten"
+
+msgid "Help-theme"
+msgstr "Das Thema (Farben, Hintergründe, Töne) für dieses Spiel. default: das für den Automaten gewählte."

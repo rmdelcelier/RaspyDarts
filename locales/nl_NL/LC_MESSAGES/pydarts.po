@@ -4277,7 +4277,7 @@ msgid "favorite-empty"
 msgstr "leeg"
 
 msgid "favorite-save"
-msgstr "Opslaan als favoriet"
+msgstr "Opslaan"
 
 msgid "favorite-save-sub"
 msgstr "Kies het nummer (een al opgeslagen favoriet wordt pas na bevestiging vervangen)"
@@ -10265,3 +10265,210 @@ msgstr "Raspy2DMD {version}: update niet voltooid"
 
 msgid "raspy2dmd-update-background"
 msgstr "De update gaat door: volg deze in het informatievenster"
+
+msgid "step-players"
+msgstr "Spelers"
+
+msgid "step-type"
+msgstr "Soort spel"
+
+msgid "step-game"
+msgstr "Spel"
+
+msgid "step-options"
+msgstr "Opties"
+
+msgid "step-play"
+msgstr "Spelen"
+
+msgid "game-cat-help"
+msgstr "Tik op een kaart, of mik op 20, 3, 11, 6 om te bewegen en op de bull om te bevestigen"
+
+msgid "cat-classic"
+msgstr "Klassiekers"
+
+msgid "cat-fun"
+msgstr "Fun"
+
+msgid "cat-sport"
+msgstr "Sport"
+
+msgid "cat-favorites"
+msgstr "Mijn favorieten"
+
+msgid "cat-classic-desc"
+msgstr "De bekende darts-spellen: 501, Cricket, Killer…"
+
+msgid "cat-fun-desc"
+msgstr "Gezelschaps- en feestspellen, gespeeld op het dartbord"
+
+msgid "cat-sport-desc"
+msgstr "Voetbal, golf, bowling… gespeeld met pijlen"
+
+msgid "cat-favorites-desc"
+msgstr "Uw favoriete spellen, met hun opgeslagen instellingen"
+
+msgid "games-count"
+msgstr "{count} spellen"
+
+msgid "game-list-help"
+msgstr "Tik op een spel om de regels te lezen, of mik op 20, 3, 11, 6 om te bewegen en op de bull om te bevestigen"
+
+msgid "game-options-help"
+msgstr "Tik op een optie om ze te wijzigen, of mik op 20, 3, 11, 6 om te bewegen en op de bull om te bevestigen"
+
+msgid "more-games-below"
+msgstr "nog {count} spellen lager"
+
+msgid "more-options-below"
+msgstr "nog {count} opties lager"
+
+msgid "game-playable"
+msgstr "Speelbaar met {count} spelers"
+
+msgid "game-not-playable"
+msgstr "Niet speelbaar met {count} spelers"
+
+msgid "game-players-range"
+msgstr "Voor: {low} tot {high} spelers"
+
+msgid "game-players-only"
+msgstr "alleen {count} spelers"
+
+msgid "game-players-pairs"
+msgstr "(in paren)"
+
+msgid "pale-games"
+msgstr "De vervaagde spellen zijn niet speelbaar met {count} ({game}: {players})"
+
+msgid "choose-game"
+msgstr "Dit spel kiezen"
+
+msgid "game-goal"
+msgstr "Het doel"
+
+msgid "game-howto"
+msgstr "Hoe speel je"
+
+msgid "game-rule"
+msgstr "De regels"
+
+msgid "game-players-short"
+msgstr "{low} tot {high} spelers"
+
+msgid "players-chip"
+msgstr "{count} spelers"
+
+msgid "options-count"
+msgstr "{count} opties"
+
+msgid "keep-settings"
+msgstr "Deze instellingen bewaren"
+
+msgid "add-favorite"
+msgstr "Aan favorieten toevoegen"
+
+msgid "launch-game"
+msgstr "Spel starten"
+
+msgid "option-heading"
+msgstr "Optie"
+
+msgid "option-values"
+msgstr "Waarden: {values}"
+
+msgid "option-values-yesno"
+msgstr "Ja of Nee"
+
+msgid "option-values-range"
+msgstr "van {low} tot {high}"
+
+msgid "option-values-or"
+msgstr " of "
+
+msgid "option-advice"
+msgstr "Aanbevolen: {advice}"
+
+msgid "game-rule-full"
+msgstr "De spelregels"
+
+msgid "rule-on-phone"
+msgstr "De volledige regels op je telefoon:"
+
+msgid "favorite-added"
+msgstr "Toegevoegd aan je favorieten"
+
+msgid "favorite-already"
+msgstr "Staat al in je favorieten met deze instellingen"
+
+msgid "option-no-help"
+msgstr "Nog geen uitleg voor deze optie: de volledige regels beschrijven haar."
+
+msgid "editor-screen-categories"
+msgstr "Speltype"
+
+msgid "editor-screen-games"
+msgstr "Spelkeuze"
+
+msgid "editor-screen-options"
+msgstr "Spelopties"
+
+msgid "choice-editor-cards"
+msgstr "Kaartenzone"
+
+msgid "choice-editor-games"
+msgstr "Spellenzone"
+
+msgid "choice-editor-game-card"
+msgstr "Spelkaart"
+
+msgid "choice-editor-note"
+msgstr "Vervaagde spellen"
+
+msgid "choice-editor-game-title"
+msgstr "Speltitel"
+
+msgid "choice-editor-options"
+msgstr "Optiezone"
+
+msgid "choice-editor-option-card"
+msgstr "Optiebeschrijving"
+
+msgid "choice-editor-portrait"
+msgstr "instellingen voor staande stand"
+
+msgid "choice-editor-reset-all"
+msgstr "Alles terugzetten"
+
+msgid "choice-editor-reset-one"
+msgstr "Terugzetten"
+
+msgid "choice-editor-columns-games"
+msgstr "Spellen per rij"
+
+msgid "choice-editor-columns-options"
+msgstr "Optiekolommen"
+
+msgid "choice-editor-show-game-card"
+msgstr "Spelkaart"
+
+msgid "choice-editor-show-option-card"
+msgstr "Optiebeschrijving"
+
+msgid "choice-editor-layout"
+msgstr "Weergave"
+
+msgid "choice-editor-layout-cards"
+msgstr "Kaarten"
+
+msgid "choice-editor-layout-tiles"
+msgstr "Logo's"
+
+msgid "more-games-below-one"
+msgstr "nog 1 spel verderop"
+
+msgid "more-options-below-one"
+msgstr "nog 1 optie verderop"
+
+msgid "Help-theme"
+msgstr "Het thema (kleuren, achtergronden, geluiden) voor dit spel. default: het thema dat voor de kast is gekozen."

@@ -30,7 +30,9 @@ except ImportError:
 
 # Menus the editor changes (name of the menu, text of the list of the screens)
 SCREENS = (('main', 'editor-screen-main'), ('miscellaneous', 'editor-screen-miscellaneous'),
-           ('settings', 'editor-screen-settings'), ('players', 'editor-screen-players'))
+           ('settings', 'editor-screen-settings'), ('players', 'editor-screen-players'),
+           ('categories', 'editor-screen-categories'), ('games', 'editor-screen-games'),
+           ('options', 'editor-screen-options'))
 # Steps of a move or a resize, in parts of the screen (0 : one pixel ; + and - change it)
 STEPS = (0, 0.0025, 0.005, 0.01, 0.02, 0.05)
 FIRST_STEP = 3
@@ -2003,6 +2005,10 @@ def screens_choice(screen, keys, name):
         # Choix des joueurs : its elements and images (include/cplayerseditor.py)
         from include import cplayerseditor
         cplayerseditor.PlayersEditor(screen, 'players', keys).run()
+    elif name in ('categories', 'games', 'options'):
+        # Type de jeu, Choix du jeu, Options du jeu : their elements and settings (include/cchoiceeditor.py)
+        from include import cchoiceeditor
+        cchoiceeditor.ChoiceEditor(screen, name, keys).run()
     else:
         Editor(screen, name, keys).run()
 

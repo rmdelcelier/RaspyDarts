@@ -4300,7 +4300,7 @@ msgid "favorite-empty"
 msgstr "vide"
 
 msgid "favorite-save"
-msgstr "Enregistrer comme favori"
+msgstr "Enregistrer"
 
 msgid "favorite-save-sub"
 msgstr "Choisissez son numéro (un favori déjà enregistré n'est remplacé qu'après confirmation)"
@@ -9818,3 +9818,210 @@ msgstr "Raspy2DMD {version} : mise à jour non terminée"
 
 msgid "raspy2dmd-update-background"
 msgstr "La mise à jour continue : suivez-la dans la fenêtre d'information"
+
+msgid "step-players"
+msgstr "Joueurs"
+
+msgid "step-type"
+msgstr "Type de jeu"
+
+msgid "step-game"
+msgstr "Jeu"
+
+msgid "step-options"
+msgstr "Options"
+
+msgid "step-play"
+msgstr "Partie"
+
+msgid "game-cat-help"
+msgstr "Touchez une carte, ou visez 20, 3, 11, 6 pour vous déplacer et le centre pour valider"
+
+msgid "cat-classic"
+msgstr "Classiques"
+
+msgid "cat-fun"
+msgstr "Fun"
+
+msgid "cat-sport"
+msgstr "Sports"
+
+msgid "cat-favorites"
+msgstr "Mes favoris"
+
+msgid "cat-classic-desc"
+msgstr "Les jeux de fléchettes connus : 501, Cricket, Killer…"
+
+msgid "cat-fun-desc"
+msgstr "Jeux de société et d'ambiance, joués avec la cible"
+
+msgid "cat-sport-desc"
+msgstr "Le foot, le golf, le bowling… joués aux fléchettes"
+
+msgid "cat-favorites-desc"
+msgstr "Vos jeux préférés, avec leurs réglages enregistrés"
+
+msgid "games-count"
+msgstr "{count} jeux"
+
+msgid "game-list-help"
+msgstr "Touchez un jeu pour lire sa règle, ou visez 20, 3, 11, 6 pour vous déplacer et le centre pour valider"
+
+msgid "game-options-help"
+msgstr "Touchez une option pour la changer, ou visez 20, 3, 11, 6 pour vous déplacer et le centre pour valider"
+
+msgid "more-games-below"
+msgstr "encore {count} jeux plus bas"
+
+msgid "more-options-below"
+msgstr "encore {count} options plus bas"
+
+msgid "game-playable"
+msgstr "Jouable à {count} joueurs"
+
+msgid "game-not-playable"
+msgstr "Ne se joue pas à {count} joueurs"
+
+msgid "game-players-range"
+msgstr "Pour : {low} à {high} joueurs"
+
+msgid "game-players-only"
+msgstr "{count} joueurs seulement"
+
+msgid "game-players-pairs"
+msgstr "(par paires)"
+
+msgid "pale-games"
+msgstr "Les jeux pâles ne se jouent pas à {count} ({game} : {players})"
+
+msgid "choose-game"
+msgstr "Choisir ce jeu"
+
+msgid "game-goal"
+msgstr "Le but"
+
+msgid "game-howto"
+msgstr "Comment on joue"
+
+msgid "game-rule"
+msgstr "La règle"
+
+msgid "game-players-short"
+msgstr "{low} à {high} joueurs"
+
+msgid "players-chip"
+msgstr "{count} joueurs"
+
+msgid "options-count"
+msgstr "{count} options"
+
+msgid "keep-settings"
+msgstr "Garder ces réglages"
+
+msgid "add-favorite"
+msgstr "Ajouter aux favoris"
+
+msgid "launch-game"
+msgstr "Lancer la partie"
+
+msgid "option-heading"
+msgstr "Option"
+
+msgid "option-values"
+msgstr "Valeurs : {values}"
+
+msgid "option-values-yesno"
+msgstr "Oui ou Non"
+
+msgid "option-values-range"
+msgstr "de {low} à {high}"
+
+msgid "option-values-or"
+msgstr " ou "
+
+msgid "option-advice"
+msgstr "Conseillé : {advice}"
+
+msgid "game-rule-full"
+msgstr "La règle du jeu"
+
+msgid "rule-on-phone"
+msgstr "La règle complète sur le téléphone :"
+
+msgid "favorite-added"
+msgstr "Ajouté à vos favoris"
+
+msgid "favorite-already"
+msgstr "Déjà dans vos favoris avec ces réglages"
+
+msgid "option-no-help"
+msgstr "Pas encore d'explication pour cette option : la règle complète la décrit."
+
+msgid "editor-screen-categories"
+msgstr "Type de jeu"
+
+msgid "editor-screen-games"
+msgstr "Choix du jeu"
+
+msgid "editor-screen-options"
+msgstr "Options du jeu"
+
+msgid "choice-editor-cards"
+msgstr "Zone des cartes"
+
+msgid "choice-editor-games"
+msgstr "Zone des jeux"
+
+msgid "choice-editor-game-card"
+msgstr "Fiche du jeu"
+
+msgid "choice-editor-note"
+msgstr "Jeux pâles"
+
+msgid "choice-editor-game-title"
+msgstr "Titre du jeu"
+
+msgid "choice-editor-options"
+msgstr "Zone des options"
+
+msgid "choice-editor-option-card"
+msgstr "Descriptif de l'option"
+
+msgid "choice-editor-portrait"
+msgstr "réglages du mode portrait"
+
+msgid "choice-editor-reset-all"
+msgstr "Tout remettre comme avant"
+
+msgid "choice-editor-reset-one"
+msgstr "Remettre comme avant"
+
+msgid "choice-editor-columns-games"
+msgstr "Jeux par ligne"
+
+msgid "choice-editor-columns-options"
+msgstr "Colonnes d'options"
+
+msgid "choice-editor-show-game-card"
+msgstr "Fiche du jeu"
+
+msgid "choice-editor-show-option-card"
+msgstr "Descriptif de l'option"
+
+msgid "choice-editor-layout"
+msgstr "Présentation"
+
+msgid "choice-editor-layout-cards"
+msgstr "Cartes"
+
+msgid "choice-editor-layout-tiles"
+msgstr "Logos"
+
+msgid "more-games-below-one"
+msgstr "encore 1 jeu plus bas"
+
+msgid "more-options-below-one"
+msgstr "encore 1 option plus bas"
+
+msgid "Help-theme"
+msgstr "Le thème (couleurs, fonds, sons) utilisé pendant cette partie. default : celui choisi pour la borne."
