@@ -2813,7 +2813,7 @@ msgid "Risk-bouclier"
 msgstr "Nb de renforts"
 
 msgid "Risk-miss"
-msgstr "Pénalite territoire allié détruit"
+msgstr "Pénalité territoire allié détruit"
 
 msgid "Risk-bonus"
 msgstr "Bonus territoire ennemi détruit"
