@@ -111,6 +111,8 @@ class Game(cgame.Game):
             players[actual_player].round_points = 0
             players[actual_player].pre_play_score = players[actual_player].score
             players[actual_player].segments = ['__','__','__']
+            # (the switches changed by the last dart of the one before : not framed on this player's ring)
+            self.switch_changed = []
             
             if actual_round == 1 and actual_player == 0:
                 for player in players:
@@ -548,6 +550,8 @@ class Game(cgame.Game):
         
         players[actual_player].segments[player_launch-1] = 'MISS'
         self.display.play_sound('miss')
+        # (nothing turned off : the switches of the dart before not framed any more)
+        self.switch_changed = []
         for k,v in enumerate(self.grid) :
             if v[2] == True and v[3] == players[actual_player].ident:
                 self.grid[k] = (v[0], v[1], False, players[actual_player].ident)
@@ -704,10 +708,6 @@ class Game(cgame.Game):
         for entry, player in zip(data['players'], players):
             mine = [(v[0], bool(v[2])) for v in self.grid if v[3] == player.ident]
             entry.update({'switches': mine, 'lit': sum(1 for _, on in mine if on)})
-        display = self.display
-        if not (display.in_theme_images(display.game_background_name(self.logo)) or display.in_theme_images(display.GAMES_BACKGROUND)):
-            name = 'switch/bk_numerique.jpg' if self.numerique else 'switch/bk_nonnumerique.jpg'
-            data['background'] = display.file_class.get_full_filename(name, 'images')
         data.update({'layout': 'switch',
                      'switch': {'total': 22, 'changed': [] if end_of_game else list(self.switch_changed),
                                 'lit_label': lang.translate('modern-switch-lit'),

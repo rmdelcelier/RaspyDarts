@@ -219,13 +219,21 @@ menus:
         shortcut: escape
         footer: left
 
-  # Cards (layout cards) : the logo, the text, the description (a few words for a beginner), the
-  # number of games ; the steps of the choice of a game at the top, the subtitle as the help.
+  # The journey of a game (layout journey, include/cparcours.py) : Qui joue ?, Type de jeu, Choix du jeu
+  # and Options du jeu share the column of the steps on the left (column: false to hide it) and the decor
+  # behind them (decor: game : the image of the game blurred, theme : the background of the theme, none).
+  # Light or dark : as the tiles of the theme
+  journey:
+    column: true
+    decor: game
+
+  # Panels (layout journey) : the image of each kind, its logo, its text, its description, the number
+  # of games (image: the image of the panel). layout: cards : the cards with the steps at the top ;
   # layout: tiles : the row of logos of always
   categories:
     title: game-cat
     subtitle: game-cat-help
-    layout: cards
+    layout: journey
     buttons:
       - id: classic
         action: category:classic
@@ -262,18 +270,19 @@ menus:
         shortcut: escape
         footer: left
 
-  # Choix du jeu and Options du jeu : their buttons come from the game (section 7.6). layout cards : the
+  # Choix du jeu and Options du jeu : their buttons come from the game (section 7.6). layout journey : the
+  # game in big over its image and the games in a row, the options on a see-through panel. layout cards : the
   # games in rows which scroll and the card of the game on the right (details), the options in columns
   # and their explanation on the right ; columns_portrait, places_portrait : on a portrait screen ;
   # places : the elements moved (Modifier les écrans). Another layout : the screens of always
   games:
-    layout: cards
+    layout: journey
     subtitle: game-list-help
     columns: 5
     columns_portrait: 3
     details: true
   options:
-    layout: cards
+    layout: journey
     subtitle: game-options-help
     columns: 2
     columns_portrait: 1

@@ -51,6 +51,7 @@ from include import cfavorites
 from include import cbganim
 from include import cactivity
 from include import cchoice
+from include import cparcours
 
 try:
     from include import cqrcode
@@ -380,6 +381,13 @@ class Screen(pygame.Surface):
         # The logos of the games made while a menu waits, one at each turn (see plan_logos)
         if getattr(self, 'logo_jobs', None) and getattr(self, 'menu_shown', None):
             self.warm_logo(self.logo_jobs.pop(0))
+        # Then the decor of the journey (Qui joue ?, Type de jeu), a step at each turn
+        elif getattr(self, 'menu_shown', None) and not getattr(self, 'journey_warmed', False):
+            try:
+                self.journey_warmed = cparcours.warm_start(self)
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.debug(f"Journey : decor not made in advance ({error})")
+                self.journey_warmed = True
         # The mode capture ended (Exporter le thème vers RaspyHub) : back to the screen of the
         # export, from a menu (drawn again after it)
         # The themes sent from this borne : asked once in the background when the menus are first
@@ -3733,6 +3741,12 @@ class Screen(pygame.Surface):
                 break
 
         border_radius = self.get_radius(int(height / 2))
+        # Always within the screen : opened from a box low on the screen (Manches of Qui joue ?), the list
+        # goes up (it went under the edge, its values not seen)
+        total_height = height * ((2 if add_arrows else 0) + min(nb_elements, max_items)) + 2 * border_size
+        screen_w, screen_h = self.screen.get_size()
+        pos_y = max(border_size, min(pos_y, screen_h - total_height + border_size))
+        pos_x = max(border_size, min(pos_x, screen_w - width - border_size))
         while True:
             key_pressed = ''
             click_zones = {}
@@ -9588,7 +9602,7 @@ class Screen(pygame.Surface):
             description = description.get(language) or description.get('en') or next(iter(description.values()), '')
         chip = None
         if button.get('count') is not None:
-            chip = self.lang.translate('games-count').replace('{count}', str(button['count']))
+            chip = self.lang.translate('games-count-one' if button['count'] == 1 else 'games-count').replace('{count}', str(button['count']))
         shortcut = next(iter(cmenus.as_list(button.get('shortcut'))), None)
         return cchoice.card(self, rect, selected, path, self.lang.translate(self.button_text(button)),
                             self.lang.translate(str(description)) if description else None, chip,
@@ -12603,20 +12617,16 @@ class Screen(pygame.Surface):
             self.logs.warning(f"Unable to get a description for game {game}")
         return description
 
-    def game_category_menu(self, favorites, category=None, load=False):
+    def category_buttons(self, favorites):
         '''
-        Menu which display a table to choose the category of the game : described by the
-        files of menus (menus/defaults.yaml...). Favorites : only if there are favorite games
+        The buttons of Type de jeu : (those shown, all of them), with the number of games of each one
+        (favorites : the list of its entries ; True only : not counted)
         '''
-        if load:
-            return None
         menus = self.menus()
-        everything = [button for button in menus.buttons('categories')
-                      if favorites or button.get('requires') != 'favorite_games']
-        # The number of games of each category (shown on its card) : favorites, the list of its
-        # entries (True only : not counted)
-        counted = []
-        for button in everything:
+        everything = []
+        for button in menus.buttons('categories'):
+            if not favorites and button.get('requires') == 'favorite_games':
+                continue
             try:
                 result = str(menus.result(button) or '')
             except Exception:    # pylint: disable=broad-except
@@ -12626,12 +12636,48 @@ class Screen(pygame.Surface):
                 button['count'] = len(self.get_games_list(result))
             elif result in ('favorites', 'favoris') and isinstance(favorites, (list, tuple)):
                 button['count'] = len(favorites)
-            counted.append(button)
-        everything = counted
-        buttons = [button for button in everything if button.get('visible', True) is not False]
+            everything.append(button)
+        return [button for button in everything if button.get('visible', True) is not False], everything
+
+    @staticmethod
+    def ordered_games(category, games_list, favorites, selected_game=None):
+        '''
+        The games of Choix du jeu in their order (the favorite ones first ; Favoris : its entries) and the
+        place (from 1) of the one chosen first
+        '''
+        if category == 'favoris':
+            games = list(games_list)
+            return games, next((position for position, entry in enumerate(games, 1) if entry == selected_game), 1)
+        games = [game for game in games_list if game in favorites] + [game for game in games_list if game not in favorites]
+        return games, next((position for position, game in enumerate(games, 1) if selected_game is not None and game == selected_game), 1)
+
+    def game_category_menu(self, favorites, category=None, load=False):
+        '''
+        Menu which display a table to choose the category of the game : described by the
+        files of menus (menus/defaults.yaml...). Favorites : only if there are favorite games
+        '''
+        if load:
+            return None
+        menus = self.menus()
+        buttons, everything = self.category_buttons(favorites)
         initial = None if category is None else next((menus.button_id(button) for button in buttons
                                                       if menus.result(button) == category), None)
-        return menus.result(self.run_menu('categories', buttons, everything, initial=initial))
+        chosen = None
+        if cparcours.used(self, 'categories'):
+            # The journey : the panels of the kinds of games (include/cparcourstype.py)
+            try:
+                from include.cparcourstype import TypeChoice    # pylint: disable=import-outside-toplevel
+                chosen = TypeChoice(self, buttons, everything, initial).run()
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.error(f"Type de jeu of the journey unavailable : {error}")
+                import traceback    # pylint: disable=import-outside-toplevel
+                self.logs.error(traceback.format_exc())
+        if chosen is None:
+            chosen = self.run_menu('categories', buttons, everything, initial=initial)
+        result = menus.result(chosen)
+        if result != 'escape':
+            cparcours.reached(self, 1, result, 'category')
+        return result
 
     @with_look('games')
     def game_menu(self, category, games_list, favorites, nb_player, selected_game=None, load=False):
@@ -12667,7 +12713,19 @@ class Screen(pygame.Surface):
             games = list(games_list)
             selected = next((position for position, entry in enumerate(games, 1) if entry == selected_game), 1)
 
-        # The screen of the rows of games and the card of the game (layout cards, the default)
+        # The journey : the game in big over its image, the games in a row (layout journey, the default)
+        if not load and cparcours.used(self, 'games'):
+            selected_entry = games[selected - 1] if 1 <= selected <= len(games) else selected_game
+            try:
+                from include.cparcoursjeu import JourneyGameChoice    # pylint: disable=import-outside-toplevel
+                return JourneyGameChoice(self, category, games, favorites, nb_player).run(selected_entry)
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.error(f"Choix du jeu of the journey unavailable : {error}")
+                import traceback    # pylint: disable=import-outside-toplevel
+                self.logs.error(traceback.format_exc())
+                from include import cgamechoice    # pylint: disable=import-outside-toplevel
+                return cgamechoice.GameChoice(self, category, games, favorites, nb_player).run(selected_entry)
+        # The screen of the rows of games and the card of the game (layout cards)
         if not load and str(self.menus().menu('games').get('layout') or '') == 'cards':
             from include import cgamechoice    # pylint: disable=import-outside-toplevel
             selected_entry = games[selected - 1] if 1 <= selected <= len(games) else selected_game
@@ -13283,6 +13341,17 @@ class Screen(pygame.Surface):
         Game options menu. favorite : options of a favorite game (screen Jeux favoris) : the
         buttons Back and Save only, Save returns the options
         '''
+        if cparcours.used(self, 'options'):
+            # The journey : the options on a see-through panel over the image of the game
+            try:
+                from include.cparcoursoptions import JourneyOptionsChoice    # pylint: disable=import-outside-toplevel
+                return JourneyOptionsChoice(self, game_options, game, number_of_players, favorite).run()
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.error(f"Options of the journey unavailable : {error}")
+                import traceback    # pylint: disable=import-outside-toplevel
+                self.logs.error(traceback.format_exc())
+                from include import coptionschoice    # pylint: disable=import-outside-toplevel
+                return coptionschoice.OptionsChoice(self, game_options, game, number_of_players, favorite).run()
         if str(self.menus().menu('options').get('layout') or '') == 'cards':
             # The screen of the options in columns with the explanation of each one
             from include import coptionschoice    # pylint: disable=import-outside-toplevel
@@ -15853,7 +15922,14 @@ class Screen(pygame.Surface):
         « Et le gagnant est... » (« Et les gagnants sont... » for a tie) and the music of the winner,
         both started now, not waited for. How long the announcement lasts (seconds)
         '''
-        channel = self.play_sound('winnerare' if ',' in str(player) else 'winneris')
+        name = 'winnerare' if ',' in str(player) else 'winneris'
+        if self.file_class.is_dir(name, 'sounds'):
+            # A folder of the theme : its music (one taken in it), the voice of the game with it (as before
+            # the screen of the end : only the music was heard)
+            self.play_sound(name)
+            channel = self.play_sound(f'{self.config.root_dir}/sounds/{name}.ogg')
+        else:
+            channel = self.play_sound(name)
         length = 0.0
         try:
             sound = channel.get_sound() if channel is not None else None

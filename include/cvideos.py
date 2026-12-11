@@ -5,6 +5,7 @@ Class used to play videos
 """
 
 from math import log as math_log
+import io
 import shutil
 import subprocess as subp
 import threading
@@ -227,8 +228,9 @@ def stop_player(player, process):
     if process is None or not hasattr(process, 'poll') or process.poll() is not None:
         return
     if player == 'omxplayer':
-        # omxplayer is a script which launch omxplayer.bin : only the 'q' key stops both
-        process.stdin.write(b'q')
+        # omxplayer is a script which launch omxplayer.bin : only the 'q' key stops both (its pipe in
+        # text when its lines are read, see play_until_shown : a byte refused there, the video went on)
+        process.stdin.write('q' if isinstance(process.stdin, io.TextIOBase) else b'q')
         process.stdin.flush()
         process.stdin.close()
     elif player == 'mpv':

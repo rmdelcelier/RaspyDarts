@@ -10378,7 +10378,7 @@ msgid "options-count"
 msgstr "{count} opzioni"
 
 msgid "keep-settings"
-msgstr "Tieni queste impostazioni"
+msgstr "Salva queste impostazioni"
 
 msgid "add-favorite"
 msgstr "Aggiungi ai preferiti"
@@ -10487,3 +10487,81 @@ msgstr "ancora 1 opzione più in basso"
 
 msgid "Help-theme"
 msgstr "Il tema (colori, sfondi, suoni) usato durante questa partita. default: quello scelto per la macchina."
+
+msgid "journey-step"
+msgstr "Passo {number}"
+
+msgid "journey-who"
+msgstr "Chi gioca?"
+
+msgid "journey-type"
+msgstr "Che tipo di gioco?"
+
+msgid "journey-options"
+msgstr "Ultime impostazioni"
+
+msgid "journey-players"
+msgstr "{count} giocatori"
+
+msgid "journey-player-one"
+msgstr "1 giocatore"
+
+msgid "journey-from-favorite"
+msgstr "Dal preferito"
+
+msgid "journey-favorite-direct"
+msgstr "La partita parte subito: niente schermata delle opzioni"
+
+msgid "journey-more-rule"
+msgstr "+ {count} righe di regole in più"
+
+msgid "journey-more-rule-one"
+msgstr "+ 1 riga di regole in più"
+
+msgid "journey-more-options"
+msgstr "{count} opzioni in più"
+
+msgid "journey-more-options-one"
+msgstr "1 opzione in più"
+
+msgid "journey-values"
+msgstr "Valori"
+
+msgid "journey-favorite"
+msgstr "Aggiungi ai preferiti"
+
+msgid "journey-setting-layout"
+msgstr "Presentazione"
+
+msgid "journey-layout-journey"
+msgstr "Percorso"
+
+msgid "journey-layout-cards"
+msgstr "Schede"
+
+msgid "journey-layout-tiles"
+msgstr "Loghi"
+
+msgid "journey-setting-column"
+msgstr "Colonna dei passi"
+
+msgid "journey-setting-decor"
+msgstr "Sfondo"
+
+msgid "journey-decor-game"
+msgstr "Immagine del gioco"
+
+msgid "journey-decor-theme"
+msgstr "Sfondo del tema"
+
+msgid "journey-decor-none"
+msgstr "Nessuno"
+
+msgid "journey-setting-elements"
+msgstr "Posiziona gli elementi"
+
+msgid "journey-settings-sub"
+msgstr "La colonna e lo sfondo valgono per le 4 schermate del percorso"
+
+msgid "games-count-one"
+msgstr "{count} gioco"

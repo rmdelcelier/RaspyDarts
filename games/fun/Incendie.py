@@ -239,11 +239,10 @@ class Game(cgame.Game):
         if self.structure_pv <= 0:
             self.structure_pv = 0
             self.game_over = True
-        
+
         if self.game_over or self.victory:
-            # --- AJOUT TROPHEES ---
-            winning_player = players[self.winner].name if getattr(self, 'winner', -1) > -1 else "BOSS"
-            ctrophies.check_game_end_stats(players, winning_player, "INCENDIE")
+            # (the main loop ends the game at once : no dart asked)
+            self.incendie_end(players, actual_round, actual_player)
             return 3
 
         if actual_round == 1 and actual_player == 0 and player_launch == 1 and self.derniere_initialisation_round != 1:
@@ -355,9 +354,11 @@ class Game(cgame.Game):
         if self.structure_pv <= 0:
             self.structure_pv = 0
             self.game_over = True
-            
+
         if self.game_over or self.victory:
-            return 3    
+            # (the building fell as the fires grew : no dart, the game ends at once, the fire wins)
+            self.incendie_end(players, actual_round, actual_player)
+            return 3
 
         if not self.game_over and not self.victory:
             for header, etat in self.foyers.items():
@@ -547,14 +548,12 @@ class Game(cgame.Game):
             self.game_over = True
 
         if self.game_over or self.victory:
-			
+            self.incendie_end(players, actual_round, actual_player)
             return 3
-        
+
         winner = self.check_winner(players, actual_round, player_launch, actual_player)
         if winner > -1:
-            #trophee
-            winning_player = players[winner].name if winner > -1 else "BOSS"
-            ctrophies.check_game_end_stats(players, winning_player, "INCENDIE")
+            self.incendie_end(players, actual_round, actual_player)
             return 3
         
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
@@ -562,6 +561,13 @@ class Game(cgame.Game):
         return handler
 
    def post_round_check(self, players, actual_round, actual_player):
+        # (its answer is the id of the winner, not a code : 3 made the player 4 win ; the building down : the
+        # next pre_dart_check ends the game, the fire winner « Ennemi » (-1 here : « Dernier tour atteint »))
+        if self.game_over:
+            return -2
+        if self.victory:
+            return self.incendie_end(players, actual_round, actual_player)
+
         # 1. Propagation des feux pour le tour suivant de manière aléatoire
         if self.foyers:
             for s in list(self.foyers.keys()):
@@ -606,27 +612,34 @@ class Game(cgame.Game):
         if self.structure_pv <= 0:
             self.structure_pv = 0
             self.game_over = True
-            # --- AJOUT TROPHEES ---
-            winning_player = players[self.winner].name if getattr(self, 'winner', -1) > -1 else "BOSS"
-            ctrophies.check_game_end_stats(players, winning_player, "INCENDIE")
-            return 3
+            return -2
 
         if not self.foyers:
             self.feu_intensite = 0.0
             winner = self.check_winner(players, actual_round, 3, actual_player)
             if winner > -1 or self.victory:
-                # --- AJOUT TROPHEES ---
-                winning_player = players[winner].name if winner > -1 else "BOSS"
-                ctrophies.check_game_end_stats(players, winning_player, "INCENDIE")
-                return 3
+                return self.incendie_end(players, actual_round, actual_player)
 
-        if self.game_over or self.victory:
-            # --- AJOUT TROPHEES ---
-            winning_player = players[self.winner].name if getattr(self, 'winner', -1) > -1 else "BOSS"
-            ctrophies.check_game_end_stats(players, winning_player, "INCENDIE")
-            return 3
-            
+        if self.victory:
+            return self.incendie_end(players, actual_round, actual_player)
+
         return -2
+
+   def incendie_end(self, players, actual_round, actual_player):
+        '''
+        The end (the building down, or its fires out) : its winner (the best score of the team, see
+        check_winner), its statistics and trophies once (pre_dart_check is called for each player left)
+        '''
+        self.check_winner(players, actual_round, 3, actual_player)
+        if self.game_over:
+            # (the building down : the fire wins, « Ennemi » for the main loop, see Game.get_player_name)
+            self.winner = -1
+        if not getattr(self, 'incendie_stats_done', False):
+            self.incendie_stats_done = True
+            # --- AJOUT TROPHEES --- (the building down : the fire wins)
+            winning_player = "BOSS" if self.game_over or self.winner < 0 else self.get_player_name(players, self.winner)
+            ctrophies.check_game_end_stats(players, winning_player, "INCENDIE")
+        return self.winner
         
    def check_winner(self, players, actual_round, player_launch, actual_player):
         if self.structure_pv <= 0:
@@ -682,9 +695,7 @@ class Game(cgame.Game):
      
    def early_player_button(self, players, actual_player, actual_round):
         if self.game_over or self.victory:
-            ### trophee
-            winning_player = players[self.winner].name if getattr(self, 'winner', -1) > -1 else "BOSS"
-            ctrophies.check_game_end_stats(players, winning_player, "INCENDIE")
+            self.incendie_end(players, actual_round, actual_player)
             return 3
         return 1
 

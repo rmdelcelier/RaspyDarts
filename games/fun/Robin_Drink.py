@@ -296,13 +296,7 @@ class Game(crobin.RobinModern, cgame.Game):
 
         # Check for end of game (no more rounds to play)
         if (player_launch == self.nb_darts or return_code==4)and actual_round >= self.max_round and actual_player == len(players)-1:
-          bestscoreid = -1
-          bestscore = 10000
-          for player in players:
-             if player.score < bestscore:
-                bestscore = player.score
-                bestscoreid = player.ident
-          self.winner = bestscoreid
+          self.winner = self.robin_winner(players)
           return_code = 3
 
         # Time for shot or video ?
@@ -311,6 +305,26 @@ class Game(crobin.RobinModern, cgame.Game):
         return handler
 
         #return return_code
+
+   def robin_winner(self, players):
+        ''' The one with the fewest points (the first of them if tied) '''
+        bestscoreid = -1
+        bestscore = 10000
+        for player in players:
+           if player.score < bestscore:
+              bestscore = player.score
+              bestscoreid = player.ident
+        return bestscoreid
+
+   def post_round_check(self, players, actual_round, actual_player):
+        '''
+        End of the last round : the last turn ended by a miss or Joueur suivant (post_dart_check not
+        run) ; the default ends it only after one more round (actual_round > max_round)
+        '''
+        if actual_round >= self.max_round and actual_player == len(players) - 1:
+            self.winner = self.robin_winner(players)
+            return self.winner
+        return -2
 
    ###############
    # Method to frefresh player.stat - Adapt to the stats you want. They represent mathematical formulas used to calculate stats. Refreshed after every launch

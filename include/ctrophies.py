@@ -792,10 +792,30 @@ def check_and_unlock_trophies(player, darts):
     elif 150 < somme < 180:
         save_unlocked_trophy(p_name, "HIGH_TON")
 
+# La fin de la partie en cours enregistrée par le jeu (check_game_end_stats / check_team_game_end_stats) ;
+# sinon la boucle principale l'enregistre (record_game_end_if_missing) : 38 jeux ne l'appelaient pas, leurs
+# fléchettes comptaient dans la journée mais pas leurs parties (« 0 partie » avec des simples et des doubles)
+GAME_END_RECORDED = False
+
+
+def game_started():
+    """Une nouvelle partie (ou manche) commence : sa fin n'est pas encore enregistrée"""
+    global GAME_END_RECORDED
+    GAME_END_RECORDED = False
+
+
+def record_game_end_if_missing(players, winner, game_name):
+    """La fin de la partie enregistrée par la boucle principale si le jeu ne l'a pas fait lui-même"""
+    if not GAME_END_RECORDED:
+        check_game_end_stats(players, winner, game_name)
+
+
 def check_game_end_stats(players, winner, game_name):
     """Enregistre proprement les statistiques de fin de partie individuelle et déclenche les trophées de victoires."""
+    global GAME_END_RECORDED
     if not players:
         return
+    GAME_END_RECORDED = True
 
     game_key = str(game_name).strip().lower().replace(" ", "_")
     is_cricket_like = game_key in ["cricket", "mickey"]
@@ -885,8 +905,10 @@ def check_game_end_stats(players, winner, game_name):
 
 def check_team_game_end_stats(players, winning_players, game_name):
     """Enregistre proprement les statistiques de fin de partie en équipe et déclenche les trophées."""
+    global GAME_END_RECORDED
     if not players:
         return
+    GAME_END_RECORDED = True
 
     game_key = str(game_name).strip().lower().replace(" ", "_")
     is_cricket_like = game_key in ["cricket", "mickey"]

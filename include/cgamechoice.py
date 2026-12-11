@@ -173,37 +173,9 @@ def game_texts(screen, game):
     return [(translate('game-rule'), ' '.join(line.strip() for line in description.splitlines() if line.strip()))]
 
 
-# The backgrounds of the screens (with their panels) and the cards drawn, kept from one opening to the
-# next : {key : surface}
-DRAWN = {}
-DRAWN_MAX = 48 * 1024 * 1024    # bytes kept at most (a full screen is 8 Mo in 1080p)
-
-
-# What stops the cards drawn while waiting
-PRESSED = [pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN, pygame.FINGERDOWN, pygame.JOYBUTTONDOWN, pygame.JOYHATMOTION, pygame.QUIT]
-
-
-def keep(key, surface):
-    ''' A surface drawn kept in DRAWN, within DRAWN_MAX : the ones used the longest ago forgotten first '''
-    def size(image):
-        return image.get_width() * image.get_height() * image.get_bytesize()
-    DRAWN.pop(key, None)
-    total = sum(size(image) for image in DRAWN.values()) + size(surface)
-    # (the backgrounds of the screens last : a card is drawn again in 50 ms, a background in 250 to 450)
-    for kept in sorted(DRAWN, key=lambda kept: kept[0] in ('games', 'options')):
-        if total <= DRAWN_MAX:
-            break
-        total -= size(DRAWN.pop(kept))
-    DRAWN[key] = surface
-    return surface
-
-
-def recall(key):
-    ''' A surface kept in DRAWN (None : not there), marked as the last used '''
-    surface = DRAWN.pop(key, None)
-    if surface is not None:
-        DRAWN[key] = surface
-    return surface
+# The backgrounds of the screens and the cards drawn, kept from one opening to the next : shared with the
+# journey (include/cparcours.py)
+from include.cparcours import DRAWN, DRAWN_MAX, PRESSED, keep, recall    # pylint: disable=wrong-import-position,unused-import
 
 
 def clamp(value, low, high):

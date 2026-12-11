@@ -10363,7 +10363,7 @@ msgid "options-count"
 msgstr "{count} opties"
 
 msgid "keep-settings"
-msgstr "Deze instellingen bewaren"
+msgstr "Deze instellingen opslaan"
 
 msgid "add-favorite"
 msgstr "Aan favorieten toevoegen"
@@ -10472,3 +10472,81 @@ msgstr "nog 1 optie verderop"
 
 msgid "Help-theme"
 msgstr "Het thema (kleuren, achtergronden, geluiden) voor dit spel. default: het thema dat voor de kast is gekozen."
+
+msgid "journey-step"
+msgstr "Stap {number}"
+
+msgid "journey-who"
+msgstr "Wie speelt er?"
+
+msgid "journey-type"
+msgstr "Welk soort spel?"
+
+msgid "journey-options"
+msgstr "Laatste instellingen"
+
+msgid "journey-players"
+msgstr "{count} spelers"
+
+msgid "journey-player-one"
+msgstr "1 speler"
+
+msgid "journey-from-favorite"
+msgstr "Van de favoriet"
+
+msgid "journey-favorite-direct"
+msgstr "Het spel start meteen: geen optiescherm"
+
+msgid "journey-more-rule"
+msgstr "+ {count} regels meer"
+
+msgid "journey-more-rule-one"
+msgstr "+ 1 regel meer"
+
+msgid "journey-more-options"
+msgstr "{count} opties meer"
+
+msgid "journey-more-options-one"
+msgstr "1 optie meer"
+
+msgid "journey-values"
+msgstr "Waarden"
+
+msgid "journey-favorite"
+msgstr "Als favoriet"
+
+msgid "journey-setting-layout"
+msgstr "Weergave"
+
+msgid "journey-layout-journey"
+msgstr "Parcours"
+
+msgid "journey-layout-cards"
+msgstr "Kaarten"
+
+msgid "journey-layout-tiles"
+msgstr "Logo's"
+
+msgid "journey-setting-column"
+msgstr "Kolom met stappen"
+
+msgid "journey-setting-decor"
+msgstr "Achtergrond"
+
+msgid "journey-decor-game"
+msgstr "Afbeelding van het spel"
+
+msgid "journey-decor-theme"
+msgstr "Achtergrond van het thema"
+
+msgid "journey-decor-none"
+msgstr "Geen"
+
+msgid "journey-setting-elements"
+msgstr "Elementen plaatsen"
+
+msgid "journey-settings-sub"
+msgstr "De kolom en de achtergrond gelden voor de 4 schermen van het parcours"
+
+msgid "games-count-one"
+msgstr "{count} spel"

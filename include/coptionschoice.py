@@ -74,6 +74,8 @@ class OptionsChoice:
     '''
     The screen Options du jeu
     '''
+    # The wheel of a mouse : the list scrolled (the journey : the choice moved, see cparcoursoptions)
+    WHEEL_MOVES = False
 
     def __init__(self, screen, game_options, game, players, favorite=False):
         self.screen = screen
@@ -567,6 +569,10 @@ class OptionsChoice:
             elif column < (len(self.names) - 1) // self.rows:
                 self.selected = len(self.names) - 1
 
+    def step_touched(self, key):    # pylint: disable=unused-argument
+        ''' The step of the journey touched (see include/cparcoursoptions.py) : none here '''
+        return None
+
     def keep(self):
         screen = self.screen
         screen.config.set_game_config(self.game, self.options)
@@ -631,11 +637,19 @@ class OptionsChoice:
             if isinstance(key, str) and key.startswith('drag:'):
                 self.offset = clamp(self.offset - int(key[5:]), 0, self.max_offset())
                 continue
+            if key in ('wheel-up', 'wheel-down') and self.WHEEL_MOVES:
+                # (the journey : a wheel goes through the screen as ← →)
+                key = RIGHT_KEYS[0] if key == 'wheel-down' else LEFT_KEYS[0]
             if key in ('wheel-up', 'wheel-down'):
                 step = self.row_h + self.gap
                 self.offset = clamp(self.offset + (step if key == 'wheel-down' else -step), 0, self.max_offset())
                 continue
             if isinstance(key, tuple):
+                step = self.step_touched(key)
+                if step is not None:
+                    # A step of the journey touched (include/cparcoursoptions.py) : back to it
+                    screen.journey_jump = step
+                    return self.finish('escape')
                 if self.rects['list'].collidepoint(key):
                     hit = next((index for index, rect in enumerate(self.row_rects) if rect.move(0, -self.offset).collidepoint(key)), None)
                     if hit is None:

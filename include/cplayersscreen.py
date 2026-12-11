@@ -237,6 +237,8 @@ class PlayersScreen:
         self.translate = screen.lang.translate
         self.avatars = cavatars.Avatars(screen.logs)
         self.surfaces = {}
+        # The journey of a game (include/cparcours.py) : its column of the steps, its decor, « Qui joue ? »
+        self.journey = False
 
     # ------------------------------------------------------------------ drawing
     def image(self, file, width, height=None):
@@ -406,6 +408,8 @@ class PlayersScreen:
         The places of the elements of the screen as the game draws them {name : rect}
         '''
         screen = self.screen
+        if self.journey:
+            return self.journey_places()
         side = screen.res_x_16
         # The buttons at the bottom where Screen.display_button puts them
         footer = {name: pygame.Rect(screen.footer_rect(special)) for name, special in
@@ -415,6 +419,68 @@ class PlayersScreen:
                   'tiles': pygame.Rect(3 * side, int(2.9 * screen.res_y_16), 12 * side, int(10.6 * screen.res_y_16))}
         places.update(footer)
         return places
+
+    def journey_places(self):
+        '''
+        The places in the journey : the tiles under « Qui joue ? », Manches and Mode at the bottom on the
+        left, the buttons at the bottom on the right (under the column of the steps standing)
+        '''
+        from include import cparcours    # pylint: disable=import-outside-toplevel
+        places = cparcours.Places(self.screen, cparcours.settings(self.screen)['column'])
+        px = places.px
+        final = places.primary()
+        if places.portrait:
+            top = places.top + px(170)
+            back = places.back()
+            return {'tiles': pygame.Rect(places.left, top, places.right - places.left, final.y - px(150) - top),
+                    'sets': pygame.Rect(places.left, final.y - px(130), px(200), px(110)),
+                    'mode': pygame.Rect(places.left + px(220), final.y - px(130), px(200), px(110)),
+                    'shake': pygame.Rect(places.right - px(300), final.y - px(115), px(300), px(84)),
+                    'back': back, 'final': final}
+        top = px(200)
+        back = pygame.Rect(final.x - px(20) - px(240), final.y, px(240), final.height)
+        return {'tiles': pygame.Rect(places.left, top, places.right - places.left, final.y - px(40) - top),
+                'sets': pygame.Rect(places.left, final.y - px(20), px(170), px(100)),
+                'mode': pygame.Rect(places.left + px(190), final.y - px(20), px(170), px(100)),
+                'shake': pygame.Rect(back.x - px(20) - px(240), final.y, px(240), final.height),
+                'back': back, 'final': final}
+
+    def journey_background(self):
+        ''' The decor, the column of the steps and « Qui joue ? » : drawn once '''
+        from include import cparcours    # pylint: disable=import-outside-toplevel
+        screen = self.screen
+        settings = cparcours.settings(screen)
+        places = cparcours.Places(screen, settings['column'])
+        colours = cparcours.palette(screen)
+        question = self.translate('journey-who')
+        source = cparcours.source_of(screen, None, 'none' if settings['decor'] == 'none' else 'theme')
+        if source[0] != 'none':
+            # The background of this screen as it was chosen (Boutons et raccourcis, the main one, the animated
+            # one, the theme), seen as it is : not blurred under the decor
+            animated = getattr(screen, 'bganim', None)
+            source = ('own', repr(self.menu_part().get('background')), repr(screen.menus().menu('main').get('background')),
+                      str(screen.background), repr(screen.colorset.get('bg-global')),
+                      getattr(animated, 'mode', None) if animated is not None else None)
+        entries = cparcours.steps(screen, 0)
+        key = ('journey', 'players', places.key, colours['key'], question, source, screen.defaultfontpath, repr(entries))
+        surface = cparcours.recall(key)
+        if surface is None:
+            started = time.perf_counter()
+            if source[0] == 'own':
+                self.draw_background()
+                if places.column:
+                    # (the column of the steps over it, see-through as on the decor)
+                    column = pygame.Surface(places.column.size, pygame.SRCALPHA, 32)
+                    column.fill(colours['column'] + (colours['column-alpha'],))
+                    screen.screen.blit(column, places.column.topleft)
+            else:
+                screen.screen.blit(cparcours.decor(screen, source, colours, places), (0, 0))
+            cparcours.draw_steps(screen, colours, places, entries)
+            cparcours.title(screen, colours, places, question, places.top / places.unit + (40 if places.portrait else 40), 110)
+            surface = cparcours.keep(key, screen.screen.copy())
+            cparcours.took(screen, 'players background', started)
+        else:
+            screen.screen.blit(surface, (0, 0))
 
     def menu_part(self):
         '''
@@ -432,6 +498,9 @@ class PlayersScreen:
         '''
         width, height = self.screen.res['x'], self.screen.res['y']
         places = self.default_places()
+        if self.journey and chosen is None:
+            # The journey : its own places (those chosen in Boutons et raccourcis were made for the whole screen)
+            return places
         given = chosen if chosen is not None else (self.menu_part().get('places') or {})
         for name, place in given.items():
             if name in places and isinstance(place, dict):
@@ -487,6 +556,7 @@ class PlayersScreen:
     # ------------------------------------------------------------------ the screen of the tiles
     def run(self, favorites, context='game', bank=None, sets=None, competition_mode=False, colors_available=None,
             players_color=None):
+        from include import cparcours    # pylint: disable=import-outside-toplevel
         screen = self.screen
         translate = self.translate
         if context == 'pref':
@@ -503,6 +573,12 @@ class PlayersScreen:
         self.colors = [(value, tuple(pygame.Color(value))[:3]) for value in colors_available or []
                        if value in pygame.color.THECOLORS]
         online = context in ('netcreate', 'netjoin')
+        self.journey = context == 'game' and cparcours.used(screen, 'games')
+        if context == 'game':
+            # A new journey : the screens shown from now on
+            cparcours.journey(screen)['shown'] = set()
+            # (the logos chosen at random in their folder : others this time)
+            cparcours.new_visit()
         selected = FINAL
         shown_count = None
         # The orders given by Mélanger (see shake)
@@ -519,10 +595,19 @@ class PlayersScreen:
             if selected not in zones:
                 selected = FINAL
             screen.update_screen()
+            if self.journey:
+                # Type de jeu made while waiting (seen at once after Continuer)
+                try:
+                    from include import cparcourstype    # pylint: disable=import-outside-toplevel
+                    # (the players shown : those of the steps of the screens to come)
+                    cparcours.journey(screen)['players'] = [name for name in players if len(name) > 0]
+                    cparcourstype.warm(screen)
+                except Exception as error:    # pylint: disable=broad-except
+                    screen.logs.warning(f"Journey : Type de jeu not prepared ({error})")
 
             key = self.wait_key(['alpha', 'num', 'fx', 'math', 'arrows'],
                                 ['PLAYERBUTTON', 'BACKUPBUTTON', 'GAMEBUTTON', 'EXTRABUTTON', 'escape', 'enter',
-                                 'backspace', 'tab', 'TOGGLEFULLSCREEN', 'space', 'single-click'],
+                                 'backspace', 'tab', 'TOGGLEFULLSCREEN', 'space', 'single-click', 'wheel'],
                                 events=[(screen.wait_event_time, 'EVENT', 'wait')])
             if key is False:
                 # A phone sent an image : the tiles drawn again
@@ -537,6 +622,9 @@ class PlayersScreen:
             # Right and left : everything in reading order (Manches, Mode, the tiles each followed by
             # its button to take the player out, the buttons), round : a knob goes through it all
             order = [ident for ident in [SETS, MODE] + order + [BACK, SHAKE, FINAL] if ident in zones]
+            # (a knob or a wheel : the same way)
+            if key in ('wheel-up', 'wheel-down'):
+                key = LEFT_KEYS[0] if key == 'wheel-up' else RIGHT_KEYS[0]
             if key in LEFT_KEYS + RIGHT_KEYS and selected in order:
                 selected = order[(order.index(selected) + (1 if key in RIGHT_KEYS else -1)) % len(order)]
                 continue
@@ -568,6 +656,7 @@ class PlayersScreen:
                     return sets, sorted(chosen), players_color
                 if online:
                     return sets, chosen, True, players_color
+                cparcours.reached(screen, 0, list(chosen), 'players')
                 return sets, chosen, competition_mode, players_color
 
             if key in TAB_KEYS or (key in ENTER_KEYS and selected == SHAKE):
@@ -652,11 +741,17 @@ class PlayersScreen:
         raccourcis (buttons : those being edited) drawn as the buttons of the menus, else as always.
         own_text False : the text of the game kept (Enregistrer of the favorites). Its rect
         '''
+        from include import cparcours    # pylint: disable=import-outside-toplevel
         screen = self.screen
         given = buttons if buttons is not None else (self.menu_part().get('buttons') or {})
         look = given.get(place) if isinstance(given, dict) else None
         style = [key for key in look if key not in ('id', 'text')] if isinstance(look, dict) else []
         if not style and not (own_text and isinstance(look, dict) and 'text' in look):
+            if self.journey:
+                # The buttons of the journey : pills, Continuer in the colour of what is chosen
+                places = cparcours.Places(screen, cparcours.settings(screen)['column'])
+                return cparcours.button(screen, cparcours.palette(screen), places, rect, self.translate(text),
+                                        primary=place == 'final', focus=selected)
             return pygame.Rect(screen.display_button(selected, text, special='escape', rect=rect))
         button = {key: value for key, value in look.items() if key != 'id'}
         button['id'] = place
@@ -676,8 +771,11 @@ class PlayersScreen:
         hidden = self.hidden(hidden)
         self.images_shown = {name: self.image_file(name, images) for name in IMAGES}
         count = len(players)
-        self.draw_background(background)
-        screen.menu_header(translate('players-names'), translate('players-tiles-subtitle'))
+        if self.journey:
+            self.journey_background()
+        else:
+            self.draw_background(background)
+            screen.menu_header(translate('players-names'), translate('players-tiles-subtitle'))
         rects = dict(zip(items, self.layout(len(items), places['tiles'])))
         zones = {}
         for ident, rect in rects.items():

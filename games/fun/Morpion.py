@@ -732,7 +732,7 @@ class Game(cgame.Game):
                         j3 = v[5]
               
                 print('maj de la grille apres sb')
-                self.grid[k] = (v[0], v[1], v[2], j1, j2, j3, j4, 0)
+                self.grid[k] = (v[0], v[1], v[2], j1, j2, j3, j4, v[7])  # (a case taken stays taken)
                 print(self.grid)
               print('sb touche')
           
@@ -788,7 +788,7 @@ class Game(cgame.Game):
                         j4 = v[6]
       
                 print('maj de la grille apres db')
-                self.grid[k] = (v[0], v[1], v[2], j1, j2, j3, j4, 0)
+                self.grid[k] = (v[0], v[1], v[2], j1, j2, j3, j4, v[7])  # (a case taken stays taken)
                 print(self.grid)
           
           else :
@@ -1243,6 +1243,9 @@ class Game(cgame.Game):
 
    # ------------------------------------------------------------------ display « Moderne »
    LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+   # The variant : the lines and the 3 cases which touch (an L in each square of 2 x 2), as in post_dart_check
+   LINES_VARIANTE = LINES + [(0, 1, 3), (0, 1, 4), (0, 3, 4), (1, 3, 4), (1, 2, 4), (1, 2, 5), (1, 4, 5), (2, 4, 5),
+                             (3, 4, 6), (3, 4, 7), (3, 6, 7), (4, 6, 7), (4, 5, 7), (4, 5, 8), (4, 7, 8), (5, 7, 8)]
 
    def led_color(self, owner, colors):
       ''' The colour of a player on the leds : his colour in the display « Moderne » (that of his cases) '''
@@ -1290,13 +1293,15 @@ class Game(cgame.Game):
    def morpion_threats(self, players):
       ''' The free cases which would make a line : {player: [numbers]} (as lit on the target) '''
       threats = {}
-      if self.variante or len(self.grid) < 9:
+      if len(self.grid) < 9:
          return threats
-      for line in self.LINES:
+      # (the variant : a case is taken once [7] is 1, its [1] is only the last one who hit it)
+      taken = (lambda cell: len(cell) > 7 and cell[7] == 1) if self.variante else (lambda cell: cell[1] >= 0)
+      for line in self.LINES_VARIANTE if self.variante else self.LINES:
          cells = [self.grid[index] for index in line]
          for player in range(len(players)):
-            mine = [cell for cell in cells if cell[1] == player]
-            free = [cell for cell in cells if cell[1] == -1]
+            mine = [cell for cell in cells if taken(cell) and cell[1] == player]
+            free = [cell for cell in cells if not taken(cell)]
             if len(mine) == 2 and len(free) == 1 and free[0][0] not in threats.setdefault(player, []):
                threats[player].append(free[0][0])
       return threats

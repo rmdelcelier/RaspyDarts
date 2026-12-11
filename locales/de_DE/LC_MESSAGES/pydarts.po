@@ -10312,7 +10312,7 @@ msgid "options-count"
 msgstr "{count} Optionen"
 
 msgid "keep-settings"
-msgstr "Diese Einstellungen behalten"
+msgstr "Diese Einstellungen speichern"
 
 msgid "add-favorite"
 msgstr "Zu Favoriten hinzufügen"
@@ -10421,3 +10421,81 @@ msgstr "noch 1 Option weiter unten"
 
 msgid "Help-theme"
 msgstr "Das Thema (Farben, Hintergründe, Töne) für dieses Spiel. default: das für den Automaten gewählte."
+
+msgid "journey-step"
+msgstr "Schritt {number}"
+
+msgid "journey-who"
+msgstr "Wer spielt?"
+
+msgid "journey-type"
+msgstr "Welche Spielart?"
+
+msgid "journey-options"
+msgstr "Letzte Einstellungen"
+
+msgid "journey-players"
+msgstr "{count} Spieler"
+
+msgid "journey-player-one"
+msgstr "1 Spieler"
+
+msgid "journey-from-favorite"
+msgstr "Vom Favoriten"
+
+msgid "journey-favorite-direct"
+msgstr "Das Spiel startet sofort: kein Optionsbildschirm"
+
+msgid "journey-more-rule"
+msgstr "+ {count} weitere Regelzeilen"
+
+msgid "journey-more-rule-one"
+msgstr "+ 1 weitere Regelzeile"
+
+msgid "journey-more-options"
+msgstr "{count} weitere Optionen"
+
+msgid "journey-more-options-one"
+msgstr "1 weitere Option"
+
+msgid "journey-values"
+msgstr "Werte"
+
+msgid "journey-favorite"
+msgstr "Zu Favoriten"
+
+msgid "journey-setting-layout"
+msgstr "Darstellung"
+
+msgid "journey-layout-journey"
+msgstr "Ablauf"
+
+msgid "journey-layout-cards"
+msgstr "Karten"
+
+msgid "journey-layout-tiles"
+msgstr "Logos"
+
+msgid "journey-setting-column"
+msgstr "Spalte der Schritte"
+
+msgid "journey-setting-decor"
+msgstr "Hintergrund"
+
+msgid "journey-decor-game"
+msgstr "Bild des Spiels"
+
+msgid "journey-decor-theme"
+msgstr "Hintergrund des Themas"
+
+msgid "journey-decor-none"
+msgstr "Keiner"
+
+msgid "journey-setting-elements"
+msgstr "Elemente platzieren"
+
+msgid "journey-settings-sub"
+msgstr "Spalte und Hintergrund gelten für die 4 Bildschirme des Ablaufs"
+
+msgid "games-count-one"
+msgstr "{count} Spiel"

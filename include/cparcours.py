@@ -1,0 +1,959 @@
+'''
+The journey of a game (Qui joue ?, Type de jeu, Choix du jeu, Options du jeu) : what its screens share.
+
+- the column of the steps on the left (a band at the top on a screen taller than wide) : the steps done
+  with what was chosen and a tick, the current one standing out, those to come outlined ; a step filled
+  by a favorite has a star. A step done whose screen was shown goes back to it when touched ;
+- the decor behind everything : the image of the game (else its logo enlarged), blurred, under a veil of
+  the colours of the theme (light or dark) ; or the background of the theme, or nothing (Modifier les
+  écrans, menu journey of the files) ;
+- the buttons, the glow of what is chosen.
+
+Everything costly is drawn once and kept (DRAWN) : the blur and the veil are made on an image four
+times smaller (a Pi 3 took 390 ms to lay a veil on a whole screen, 175 ms like this), then the screens
+only copy what is kept and draw what changes.
+'''
+import concurrent.futures
+import contextlib
+import math
+import time
+
+import pygame
+
+from include import cchoice
+from include.cchoice import font, fitted, mix, light, visible
+
+# ----------------------------------------------------------------------------------------- kept drawings
+# The backgrounds of the screens and the parts drawn, kept from one opening to the next : {key : surface}
+DRAWN = {}
+DRAWN_MAX = 96 * 1024 * 1024    # bytes kept at most (a full screen : 8 MB in 1080p ; a Pi 3 has 330 MB free)
+# Their kinds forgotten last (a background or a decor : 150 to 450 ms to draw again on a Pi 3, a card 50)
+LASTING = ('games', 'options', 'journey', 'type-panel')
+# The screens a player comes back to (Qui joue ?, Type de jeu) : forgotten after all the others (one of
+# each, 16 MB : the 274 ms of the return to the players screen gone)
+RETURNS = (('journey', 'players'), ('journey', 'type'))
+# What stops the drawings made while waiting : a key pressed, a click, a touch, a button (not the key
+# released of the last key)
+PRESSED = [pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN, pygame.FINGERDOWN, pygame.JOYBUTTONDOWN, pygame.JOYHATMOTION, pygame.QUIT]
+
+
+def size_of(image):
+    return image.get_width() * image.get_height() * image.get_bytesize()
+
+
+def rank(key):
+    ''' The order in which the drawings are forgotten (the lowest first, the oldest first for a same rank) '''
+    if key[:2] in RETURNS:
+        return 2
+    return 1 if key[0] in LASTING else 0
+
+
+def keep(key, surface):
+    ''' A surface drawn kept in DRAWN, within DRAWN_MAX : the ones used the longest ago forgotten first '''
+    DRAWN.pop(key, None)
+    if key[:2] in RETURNS:
+        # (only the last one of a kind kept : the ones of other players, other types would stay before all)
+        for kept in [kept for kept in DRAWN if kept[:2] == key[:2]]:
+            del DRAWN[kept]
+    total = sum(size_of(image) for image in DRAWN.values()) + size_of(surface)
+    for kept in sorted(DRAWN, key=rank):
+        if total <= DRAWN_MAX:
+            break
+        total -= size_of(DRAWN.pop(kept))
+    DRAWN[key] = surface
+    return surface
+
+
+def recall(key):
+    ''' A surface kept in DRAWN (None : not there), marked as the last used '''
+    surface = DRAWN.pop(key, None)
+    if surface is not None:
+        DRAWN[key] = surface
+    return surface
+
+
+def took(screen, what, started):
+    ''' The time a drawing took, in the log (the screens are measured on the borne) '''
+    screen.logs.debug(f"Journey : {what} drawn in {int((time.perf_counter() - started) * 1000)} ms")
+
+
+def pressed():
+    ''' Something is waiting (a key, a click...) : the drawings made in advance stop '''
+    return bool(pygame.event.peek(PRESSED))
+
+
+# ----------------------------------------------------------------------------------------- settings
+# The menus of the journey drawn so (layout of the menus categories, games and options of the files)
+LAYOUT = 'journey'
+# The decor : the image of the game, the background of the theme, nothing
+DECORS = ('game', 'theme', 'none')
+
+
+def menu_of(screen, name):
+    try:
+        return screen.menus().menu(name) or {}
+    except Exception:    # pylint: disable=broad-except
+        return {}
+
+
+def used(screen, name):
+    ''' The screen name (categories, games, options) drawn as the journey '''
+    return str(menu_of(screen, name).get('layout') or '') == LAYOUT
+
+
+def settings(screen):
+    '''
+    What was chosen for the journey (menu journey of the files, Modifier les écrans) : the column of the
+    steps shown, the decor
+    '''
+    menu = menu_of(screen, 'journey')
+    decor = str(menu.get('decor') or 'game')
+    return {'column': menu.get('column', True) is not False, 'decor': decor if decor in DECORS else 'game'}
+
+
+# ----------------------------------------------------------------------------------------- colours
+RED = (226, 35, 45)
+GREEN = (60, 180, 100)
+GOLD = (245, 170, 20)
+WHITE = (245, 245, 247)
+INK = (20, 20, 24)
+
+
+def accent_of(screen):
+    ''' The colour of what is chosen : the one of the theme if it is bright, else a red '''
+    colour = screen.colorset.get('menu-selected')
+    if visible(colour) and max(colour[:3]) - min(colour[:3]) >= 90:
+        return tuple(colour[:3])
+    return RED
+
+
+def palette(screen):
+    '''
+    The colours of the journey : dark or light as the tiles of the theme (Personnaliser le thème), its
+    colour of what is chosen. The see-through ones given solid, mixed with the veil they are drawn over
+    (a box with alpha costs much on a Pi 3)
+    '''
+    look = cchoice.colours(screen)
+    dark = not light(look['card'])
+    accent = accent_of(screen)
+    favorite = screen.colorset.get('menu-favorite')
+    favorite = tuple(favorite[:3]) if visible(favorite) else GOLD
+    if dark:
+        veil, text, muted = (8, 10, 14), WHITE, (200, 202, 212)
+        column = (16, 18, 24)
+        own = {'veil-min': 120, 'veil-max': 235, 'column-alpha': 215,
+               'done': mix(column, (255, 255, 255), 0.09), 'todo': mix(column, (255, 255, 255), 0.2),
+               'todo-text': (120, 124, 136), 'brand': (110, 114, 126),
+               'tile': mix(veil, (255, 255, 255), 0.12), 'tile-selected': (250, 250, 252), 'tile-text-selected': INK,
+               'glass': (20, 22, 30), 'glass-alpha': 160, 'glass-line': mix(veil, (255, 255, 255), 0.22),
+               'button': mix(veil, (255, 255, 255), 0.16), 'button-text': WHITE}
+    else:
+        veil, text, muted = (244, 245, 248), (22, 24, 32), (90, 94, 106)
+        column = (255, 255, 255)
+        own = {'veil-min': 150, 'veil-max': 240, 'column-alpha': 225,
+               'done': mix(column, (24, 26, 34), 0.055), 'todo': mix(column, (24, 26, 34), 0.18),
+               'todo-text': (150, 154, 166), 'brand': (150, 154, 166),
+               'tile': mix(veil, (255, 255, 255), 0.78), 'tile-selected': (22, 24, 32), 'tile-text-selected': WHITE,
+               'glass': (255, 255, 255), 'glass-alpha': 190, 'glass-line': (255, 255, 255),
+               'button': mix(veil, (24, 26, 34), 0.1), 'button-text': (22, 24, 32)}
+    own.update({'dark': dark, 'veil': veil, 'text': text, 'muted': muted, 'column': column, 'accent': accent,
+                'accent-text': cchoice.readable(WHITE, accent), 'step-sub': mix(accent, (255, 255, 255), 0.72),
+                'favorite': favorite, 'ok': GREEN, 'ko': (190, 60, 60)})
+    own['key'] = (dark, accent, favorite)
+    return own
+
+
+# ----------------------------------------------------------------------------------------- places
+class Places:
+    '''
+    The places of the journey for this screen : those of a screen of 1920 x 1080 (1080 x 1920 standing),
+    grown or shrunk with it. column : the column (the band) of the steps, None when hidden ; left : where
+    the contents start ; top : under the band
+    '''
+
+    def __init__(self, screen, column=True):
+        width, height = screen.screen.get_size()
+        self.width, self.height = width, height
+        self.portrait = height > width
+        self.unit = min(width, height) / 1080
+        if column:
+            self.column = pygame.Rect(0, 0, width, self.px(190)) if self.portrait else pygame.Rect(0, 0, self.px(300), height)
+        else:
+            self.column = None
+        if self.portrait:
+            self.left = self.px(50)
+            self.right = width - self.px(50)
+            self.top = self.column.bottom if self.column else 0
+            self.buttons_y = height - self.px(110)
+            self.button_h = self.px(84)
+        else:
+            self.left = (self.column.right if self.column else 0) + self.px(70)
+            self.right = width - self.px(60)
+            self.top = 0
+            self.buttons_y = height - self.px(120)
+            self.button_h = self.px(80)
+        self.key = (width, height, bool(column))
+
+    def px(self, value):
+        return int(round(value * self.unit))
+
+    def rect(self, x, y, width, height):
+        return pygame.Rect(self.px(x), self.px(y), self.px(width), self.px(height))
+
+    def back(self, width=240):
+        ''' Retour, bottom left '''
+        if self.portrait:
+            return pygame.Rect(self.left, self.buttons_y, self.px(400), self.button_h)
+        return pygame.Rect(self.left, self.buttons_y, self.px(width), self.button_h)
+
+    def primary(self):
+        ''' The main button, bottom right (Continuer, Choisir ce jeu, Lancer la partie) '''
+        if self.portrait:
+            return pygame.Rect(self.left + self.px(430), self.buttons_y, self.right - self.left - self.px(430), self.button_h)
+        return pygame.Rect(self.right - self.px(380), self.buttons_y, self.px(380), self.button_h)
+
+
+# ----------------------------------------------------------------------------------------- images
+IMAGES = {}
+IMAGES_MAX = 120
+
+
+def remembered(store, key, make, most):
+    ''' A drawing kept in a small store of its own (the oldest forgotten) '''
+    if key in store:
+        store[key] = store.pop(key)
+        return store[key]
+    value = make()
+    store[key] = value
+    while len(store) > most:
+        store.pop(next(iter(store)))
+    return value
+
+
+MEDIUM = {}
+MEDIUM_MAX = 48
+
+
+def load(path):
+    '''
+    An image of the disk made smaller once and kept, 32 bits (smoothscale refuses the screens of 16 bits) :
+    a logo (858 x 798, 40 ms to read on a Pi 3) its longest side 400 at most, a background (8 MB) its
+    shortest side 540. None : not readable
+    '''
+    def make():
+        try:
+            picture = pygame.image.load(path)
+        except (pygame.error, OSError, TypeError, ValueError):
+            return None
+        if picture.get_bitsize() not in (24, 32):
+            picture = picture.convert_alpha()
+        width, height = picture.get_size()
+        share = min(1, 540 / max(1, min(width, height))) if width * height > 1200 * 700 else min(1, 400 / max(1, width, height))
+        if share < 1:
+            picture = pygame.transform.smoothscale(picture, (max(1, int(width * share)), max(1, int(height * share))))
+        return picture
+    if not path:
+        return None
+    return remembered(MEDIUM, path, make, MEDIUM_MAX)
+
+
+def small_cover(path, size, share=16):
+    ''' An image filling size (a quarter of its place), blurred : kept (0.5 MB for a screen in 1080p) '''
+    def make():
+        picture = load(path) if path else None
+        if picture is None:
+            return None
+        return blur(cover(picture, size), share)
+    return remembered(SMALL, ('cover', path, size, share), make, 32)
+
+
+def scaled(path, width, height=None):
+    ''' An image at this size, smooth (kept) '''
+    height = height or width
+
+    def make():
+        picture = load(path)
+        if picture is None:
+            return None
+        if picture.get_flags() & pygame.SRCALPHA:
+            return pygame.transform.smoothscale(picture, (max(1, width), max(1, height))).convert_alpha()
+        return pygame.transform.smoothscale(picture, (max(1, width), max(1, height))).convert()
+    return remembered(IMAGES, ('scaled', path, width, height), make, IMAGES_MAX)
+
+
+def fitted_image(path, side):
+    ''' An image within a square, its proportions kept (a logo) '''
+    picture = load(path)
+    if picture is None:
+        return None
+    width, height = picture.get_size()
+    share = side / max(1, max(width, height))
+    return scaled(path, max(1, int(width * share)), max(1, int(height * share)))
+
+
+def round_image(path, diameter):
+    ''' An image cut as a disc (an avatar) '''
+    def make():
+        picture = load(path)
+        if picture is None:
+            return None
+        image = pygame.transform.smoothscale(picture.convert_alpha(), (diameter, diameter))
+        mask = pygame.Surface((diameter, diameter), pygame.SRCALPHA, 32)
+        pygame.draw.circle(mask, (255, 255, 255, 255), (diameter // 2, diameter // 2), diameter // 2)
+        image.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
+        return image
+    return remembered(IMAGES, ('round', path, diameter), make, IMAGES_MAX)
+
+
+def greyed(path, side):
+    ''' A logo grey and pale (a game which cannot be played with these players) '''
+    def make():
+        picture = fitted_image(path, side)
+        if picture is None:
+            return None
+        try:
+            grey = pygame.transform.grayscale(picture)
+        except AttributeError:
+            grey = picture.copy()
+        grey.fill((255, 255, 255, 90), special_flags=pygame.BLEND_RGBA_MULT)
+        return grey
+    return remembered(IMAGES, ('grey', path, side), make, IMAGES_MAX)
+
+
+def cover(picture, size):
+    ''' The image filling size, cut (not stretched) : 32 bits '''
+    width, height = picture.get_size()
+    share = max(size[0] / max(1, width), size[1] / max(1, height))
+    big = pygame.transform.smoothscale(picture, (max(size[0], int(math.ceil(width * share))), max(size[1], int(math.ceil(height * share)))))
+    out = pygame.Surface(size, 0, 32)
+    out.blit(big, ((size[0] - big.get_width()) // 2, (size[1] - big.get_height()) // 2))
+    return out
+
+
+def blur(surface, share=32):
+    ''' Halved then enlarged (smooth, without blocks) : as blurred as an image share times smaller '''
+    width, height = surface.get_size()
+    sizes = []
+    current = (width, height)
+    small = surface
+    while current[0] > max(4, width // share * 2):
+        current = (max(1, current[0] // 2), max(1, current[1] // 2))
+        sizes.append(current)
+        small = pygame.transform.smoothscale(small, current)
+    for size in reversed([(width, height)] + sizes[:-1]):
+        small = pygame.transform.smoothscale(small, size)
+    return small
+
+
+GLOWS = {}
+
+
+def glow(screen, rect, colour, dark, spread=26, strength=110, radius=24):
+    '''
+    A glow around rect (what is chosen) : light added on a dark screen, a shadow on a light one. Made
+    once for each size (blurred), then added in a few ms
+    '''
+    rect = pygame.Rect(rect)
+    pad = max(2, int(spread))
+
+    def make():
+        width, height = rect.width + 2 * pad, rect.height + 2 * pad
+        small = pygame.Surface((max(4, width // 4), max(4, height // 4)), 0, 32)
+        small.fill((0, 0, 0))
+        share = strength / 255
+        shade = tuple(int(value * share) for value in (colour[:3] if dark else (70, 70, 70)))
+        pygame.draw.rect(small, shade, pygame.Rect(pad // 4, pad // 4, max(1, rect.width // 4), max(1, rect.height // 4)),
+                         border_radius=max(0, radius // 4))
+        small = blur(small, 4)
+        return pygame.transform.smoothscale(small, (width, height)).convert()
+    surface = remembered(GLOWS, (rect.size, tuple(colour[:3]), dark, pad, strength, radius), make, 24)
+    screen.screen.blit(surface, (rect.x - pad, rect.y - pad), special_flags=pygame.BLEND_RGB_ADD if dark else pygame.BLEND_RGB_SUB)
+
+
+# ----------------------------------------------------------------------------------------- the decor
+SMALL = {}
+
+
+def source_of(screen, game=None, decor=None):
+    '''
+    What the decor shows : ('image', file), ('logo', file), ('theme', file or colour), ('none', None).
+    The image of the game (Modifier les écrans > Fond des jeux, else its own), else its logo enlarged
+    '''
+    decor = decor or settings(screen)['decor']
+    if decor == 'none':
+        return ('none', None)
+    if decor == 'game' and game:
+        name = game.replace(' ', '_')
+        try:
+            path = screen.game_background_file(name)
+        except Exception:    # pylint: disable=broad-except
+            path = None
+        if path and str(path).lower().endswith(('.png', '.jpg', '.jpeg', '.bmp', '.gif', '.webp')):
+            return ('image', path)
+        logo = image_file(screen, f'logos_menu/{name}')
+        if logo:
+            return ('logo', logo)
+    if screen.colorset.get('bg-global'):
+        return ('theme', tuple(screen.colorset['bg-global'])[:3])
+    return ('theme', screen.background)
+
+
+def small_picture(screen, source, size, colours):
+    ''' The image of the decor at a quarter of the screen, blurred (kept : 0.5 MB in 1080p) '''
+    def make():
+        kind, value = source
+        base = pygame.Surface(size, 0, 32)
+        base.fill(colours['veil'])
+        if kind == 'theme' and isinstance(value, tuple):
+            base.fill(value)
+            return base
+        if kind == 'logo':
+            picture = load(value) if value else None
+            if picture is None:
+                return base
+            # The logo enlarged, on the right (at the bottom when standing), cut by the edges
+            unit = min(size) / 270
+            width = int(1300 / 4 * unit)
+            height = int(width * picture.get_height() / max(1, picture.get_width()))
+            big = pygame.transform.smoothscale(picture, (width, height))
+            if size[1] > size[0]:
+                base.blit(big, (int(-110 / 4 * unit), int(300 / 4 * unit)))
+            else:
+                base.blit(big, (size[0] - int(1120 / 4 * unit), int(-150 / 4 * unit)))
+            return blur(base, 16)
+        return small_cover(value, size) or base
+    return remembered(SMALL, (source, size, colours['veil']), make, 32)
+
+
+VEILS = {}
+
+
+def veil_of(colours, places, size, panels):
+    '''
+    The veil of the decor (heavier on the side of the texts, the column, the see-through panels) : the same
+    for every game, made once (its lines cost 20 to 40 ms on a Pi 3)
+    '''
+    def make():
+        veil = pygame.Surface(size, pygame.SRCALPHA, 32)
+        low, high = colours['veil-min'], colours['veil-max']
+        base = colours['veil']
+        if places.portrait:
+            for y in range(size[1]):
+                share = y / size[1]
+                alpha = int(high - (high - low) * min(1, max(0, 1 - abs(share - 0.45) * 2)))
+                pygame.draw.line(veil, base + (alpha,), (0, y), (size[0], y))
+        else:
+            start = (places.column.right if places.column else 0) / 4
+            for x in range(size[0]):
+                share = max(0, 1 - (x - start) / (size[0] * 0.7))
+                pygame.draw.line(veil, base + (int(low + (high - low) * min(1, share)),), (x, 0), (x, size[1]))
+            # (the bottom heavier : the tiles and the buttons over it ; made apart then laid over : a line drawn
+            # replaces the alpha under it, it would take away the veil at the top of the bottom)
+            bottom = int(size[1] * 0.352)
+            heavier = pygame.Surface((size[0], bottom), pygame.SRCALPHA, 32)
+            for y in range(bottom):
+                pygame.draw.line(heavier, base + (int(200 * y / bottom),), (0, y), (size[0], y))
+            veil.blit(heavier, (0, size[1] - bottom))
+        if places.column:
+            pygame.draw.rect(veil, colours['column'] + (colours['column-alpha'],),
+                             (0, 0, max(1, places.column.width // 4), max(1, places.column.height // 4)))
+        for rect in panels:
+            # A see-through panel : the decor is blurred already, its tint is enough (made small too ; its edge
+            # drawn whole after)
+            rect = pygame.Rect(rect)
+            pygame.draw.rect(veil, colours['glass'] + (colours['glass-alpha'],),
+                             (rect.x // 4, rect.y // 4, max(1, rect.width // 4), max(1, rect.height // 4)),
+                             border_radius=max(1, places.px(30) // 4))
+        return veil
+    return remembered(VEILS, (size, colours['key'], places.key, tuple(tuple(pygame.Rect(rect)) for rect in panels)), make, 8)
+
+
+def decor_work(screen, source, colours, places, panels=()):
+    '''
+    The decor of a screen of the journey, whole : the image blurred, the veil, the column of the steps under
+    its boxes, see-through panels (panels : rects). Made in pieces (a generator : a key can come between
+    them, see advance) ; its result : the surface. Not kept : the screens keep what they draw over it
+    '''
+    width, height = places.width, places.height
+    size = (max(16, width // 4), max(16, height // 4))
+    if source[0] == 'none':
+        small = pygame.Surface(size, 0, 32)
+        small.fill(colours['veil'])
+    else:
+        if source[0] in ('image', 'logo') and source[1] not in MEDIUM:
+            load(source[1])
+            yield
+        known = (source, size, colours['veil']) in SMALL
+        small = small_picture(screen, source, size, colours)
+        if not known:
+            yield
+        small = small.copy()
+    small.blit(veil_of(colours, places, size, panels), (0, 0))
+    yield
+    # Enlarged twice smooth, then twice as it is : 45 ms on a Pi 3 instead of 81 (it is blurred : the same) ;
+    # not made like the screen (33 ms) : it is copied on it at once
+    half = pygame.transform.smoothscale(small, (max(1, width // 2), max(1, height // 2)))
+    surface = pygame.transform.scale(half, (width, height))
+    for rect in panels:
+        pygame.draw.rect(surface, colours['glass-line'], rect, max(1, places.px(2)), border_radius=places.px(30))
+    return surface
+
+
+def decor(screen, source, colours, places, panels=()):
+    ''' The decor made at once (see decor_work) '''
+    started = time.perf_counter()
+    surface = finished(decor_work(screen, source, colours, places, panels))
+    took(screen, f'decor {source[0]}', started)
+    return surface
+
+
+# ----------------------------------------------------------------------------------------- work in pieces
+# What the screens make while waiting is cut in pieces (generators : 20 to 80 ms each on a Pi 3), a key
+# looked for between them : a key pressed while a screen of 250 ms was made in one go waited for its end.
+# What was begun is taken up again where it was : {key : [surface it is drawn on, generator]}
+PENDING = {}
+PENDING_MAX = 4
+# A piece longer than this (s) in the log : a key pressed meanwhile waited that long
+LONG_PIECE = 0.08
+
+
+# The images read and enlarged by a thread of their own (pygame lets the other threads go on while it
+# reads a file or enlarges : 175 ms for an image of the panels of Type de jeu on a Pi 3) : the screens
+# keep answering the keys meanwhile. {key : future}
+WORKER = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+ASIDE = {}
+
+
+def aside(key, make):
+    '''
+    What make() gives, made by the thread (a generator : its result, waiting a piece at a time). make must
+    not convert for the screen (the main thread does it)
+    '''
+    job = ASIDE.get(key)
+    if job is None:
+        job = ASIDE[key] = WORKER.submit(make)
+    while not job.done():
+        yield
+        job_wait(job)
+    ASIDE.pop(key, None)
+    try:
+        return job.result()
+    except Exception:    # pylint: disable=broad-except
+        return None
+
+
+def job_wait(job):
+    ''' A short wait for the thread (a key looked for every 10 ms) '''
+    try:
+        job.result(timeout=0.01)
+    except concurrent.futures.TimeoutError:
+        pass
+    except Exception:    # pylint: disable=broad-except
+        pass
+
+
+def finished(work):
+    ''' A generator run to its end : what it returns '''
+    try:
+        while True:
+            next(work)
+    except StopIteration as done:
+        return done.value
+
+
+def made(screen, key, start):
+    '''
+    The drawing of key : the one kept, else made now on the screen (what was begun while waiting finished
+    on its own surface, then copied). start() : the generator drawing it on screen.screen ; it returns the
+    surface to keep, None : the whole screen
+    '''
+    surface = recall(key)
+    if surface is not None:
+        return surface
+    job = PENDING.pop(key, None)
+    if job is None:
+        job = [hidden(screen), None]
+    with drawing_on(screen, job[0]):
+        result = finished(job[1] if job[1] is not None else start())
+    return keep(key, result if result is not None else job[0])
+
+
+def advance(screen, key, start):
+    '''
+    A drawing made while waiting, piece by piece on a surface of its own, kept when ended. False : stopped
+    by a key (taken up again at the next call), True : made
+    '''
+    if key in DRAWN:
+        return True
+    if pressed():
+        return False
+    job = PENDING.pop(key, None)
+    if job is None:
+        job = [hidden(screen), None]
+    # (the last one begun : the last forgotten)
+    PENDING[key] = job
+    while len(PENDING) > PENDING_MAX:
+        PENDING.pop(next(iter(PENDING)))
+    with drawing_on(screen, job[0]):
+        if job[1] is None:
+            job[1] = start()
+        try:
+            while True:
+                started = time.perf_counter()
+                next(job[1])
+                spent = time.perf_counter() - started
+                if spent > LONG_PIECE:
+                    screen.logs.debug(f"Journey : a piece of {key[:2]} took {int(spent * 1000)} ms")
+                if pressed():
+                    return False
+        except StopIteration as done:
+            result = done.value
+    PENDING.pop(key, None)
+    keep(key, result if result is not None else job[0])
+    return True
+
+
+def warm_start(screen):
+    '''
+    While the main menu waits (after its logos) : the decor of Qui joue ? and Type de jeu made in advance,
+    one step at each call (its image read, 400 ms on a Pi 3 ; then made small and blurred). True : nothing
+    more to do (950 ms at the first Qui joue ? instead of 250 without it)
+    '''
+    if not used(screen, 'games'):
+        return True
+    if pressed():
+        return False
+    source = source_of(screen, None, 'none' if settings(screen)['decor'] == 'none' else 'theme')
+    kind, value = source
+    if kind != 'theme' or isinstance(value, tuple) or not value:
+        return True
+    if value not in MEDIUM:
+        started = time.perf_counter()
+        found = load(value) is not None
+        took(screen, 'decor image read in advance', started)
+        return not found
+    if MEDIUM[value] is None:
+        return True
+    places = Places(screen, settings(screen)['column'])
+    started = time.perf_counter()
+    small_picture(screen, source, (max(16, places.width // 4), max(16, places.height // 4)), palette(screen))
+    took(screen, 'decor made in advance', started)
+    return True
+
+# A key held : repeated after this delay, at this interval (ms), on the screens of the journey
+REPEAT = (350, 70)
+
+
+@contextlib.contextmanager
+def repeating():
+    ''' The keys held repeated while a screen of the journey runs (← → held : the games go by) '''
+    pygame.key.set_repeat(*REPEAT)
+    try:
+        yield
+    finally:
+        pygame.key.set_repeat()
+
+
+@contextlib.contextmanager
+def drawing_on(screen, surface):
+    ''' The drawings of the screen made on surface for a while (a tile, a screen made in advance) '''
+    shown = screen.screen
+    screen.screen = surface
+    try:
+        yield surface
+    finally:
+        screen.screen = shown
+
+
+def hidden(screen):
+    ''' A surface as the screen, not shown : the screens to come drawn on it '''
+    return pygame.Surface(screen.screen.get_size(), 0, screen.screen)
+
+
+FILES = {}
+
+
+def new_visit():
+    '''
+    A new game being set up (Qui joue ? opened) : the logos which are chosen at random in their folder
+    (logos_menu/fun : fun_1, fun_2...) drawn again, the same ones then kept until the game
+    '''
+    for key in [key for key in FILES if str(key[0]).startswith('logos_menu/')]:
+        del FILES[key]
+
+
+def image_file(screen, name):
+    '''
+    The file of an image of the game or of the theme (logos_menu/Castle...) : the same all along (a folder
+    of images gives one at random each time : the screens drawn in advance would not be those shown)
+    '''
+    key = (name, getattr(screen.file_class, 'theme_dir', None))
+    if key not in FILES:
+        try:
+            FILES[key] = screen.file_class.get_full_filename(name, 'images')
+        except Exception:    # pylint: disable=broad-except
+            FILES[key] = None
+    return FILES[key]
+
+
+def context(screen):
+    ''' What the main loop gave to prepare the screens to come (favorites, players, category, preferred games) '''
+    given = getattr(screen, 'journey_context', None)
+    return given if isinstance(given, dict) else {}
+
+
+# ----------------------------------------------------------------------------------------- the steps
+STEP_KEYS = ('step-players', 'step-type', 'step-game', 'step-options')
+# The menu of the main loop of each step (a step touched : back to it)
+STEP_MENUS = ('players', 'gamecategory', 'gamelist', 'gameoptions')
+_AVATARS = []
+
+
+def journey(screen):
+    '''
+    What was chosen in the journey under way : the players, the category, the game, the screens shown
+    (only those are gone back to)
+    '''
+    state = getattr(screen, 'journey', None)
+    if not isinstance(state, dict):
+        state = {'players': [], 'category': None, 'game': None, 'shown': set()}
+        screen.journey = state
+    return state
+
+
+def reached(screen, step, value=None, key=None):
+    ''' A step done on its screen : what was chosen (key : players, category, game) '''
+    state = journey(screen)
+    state['shown'].add(step)
+    if key is not None:
+        state[key] = value
+
+
+def jump(screen):
+    '''
+    The menu of the main loop to go back to, when a step was touched in the column (once), None : the
+    usual way back
+    '''
+    step = getattr(screen, 'journey_jump', None)
+    screen.journey_jump = None
+    return STEP_MENUS[step] if isinstance(step, int) and 0 <= step < len(STEP_MENUS) else None
+
+
+def avatar_of(screen, name):
+    if not _AVATARS:
+        from include import cavatars    # pylint: disable=import-outside-toplevel
+        _AVATARS.append(cavatars.Avatars(screen.logs))
+    try:
+        return _AVATARS[0].of(name)
+    except Exception:    # pylint: disable=broad-except
+        return None
+
+
+def category_look(screen, category):
+    ''' (text, logo file) of a category as its card of Type de jeu shows it '''
+    try:
+        menus = screen.menus()
+        for button in menus.buttons('categories'):
+            result = menus.result(button)
+            if result == category or (category == 'favoris' and result in ('favorites', 'favoris')):
+                logo = str(button.get('logo') or '')
+                path = image_file(screen, f'logos_menu/{logo}') if logo else None
+                return screen.lang.translate(screen.button_text(button)), path
+    except Exception:    # pylint: disable=broad-except
+        pass
+    return str(category or ''), None
+
+
+def game_look(screen, game):
+    name = str(game).replace(' ', '_')
+    key = f'{name}-name'
+    text = screen.lang.translate(key)
+    return (str(game).replace('_', ' ') if text == key else text), image_file(screen, f'logos_menu/{name}')
+
+
+def steps(screen, current, players=None, favorite=False, category=None, game=None):
+    '''
+    The 4 steps for the screen of the step current (0 to 3) : [(label, value, icons, state)] ; state :
+    done, current, todo, favorite (the options of a favorite : no screen). category, game : those of the
+    screen to come (prepared while waiting), else those chosen
+    '''
+    translate = screen.lang.translate
+    state = journey(screen)
+    names = list(state.get('players') or [])
+    count = len(names) or int(players or 0)
+    out = []
+    for index, key in enumerate(STEP_KEYS):
+        label = translate(key)
+        if index == current:
+            out.append((label, '', [], 'current'))
+            continue
+        if index > current:
+            if index == 3 and favorite:
+                out.append((label, translate('journey-from-favorite'), [], 'favorite'))
+            else:
+                out.append((label, '', [], 'todo'))
+            continue
+        value, icons = '', []
+        if index == 0:
+            value = translate('journey-player-one' if count == 1 else 'journey-players').replace('{count}', str(count))
+            icons = [avatar_of(screen, name) for name in names[:3]]
+            icons = [icon for icon in icons if icon]
+        elif index == 1:
+            value, logo = category_look(screen, category or state.get('category'))
+            icons = [logo] if logo else []
+        elif index == 2:
+            value, logo = game_look(screen, game or state.get('game') or '')
+            icons = [logo] if logo else []
+        out.append((label, value, icons, 'done'))
+    return out
+
+
+def draw_steps(screen, colours, places, entries):
+    '''
+    The column (the band) of the steps. The rects of the steps done whose screen was shown {step : rect}
+    (touched : back to it)
+    '''
+    if places.column is None:
+        return {}
+    px = places.px
+    shown = journey(screen)['shown']
+    target = screen.screen
+    touch = {}
+    step_text = screen.lang.translate('journey-step')
+    if places.portrait:
+        brand = font(screen, px(22)).render('RASPYDARTS', True, colours['brand'])
+        target.blit(brand, (px(24), px(16)))
+        width = (places.width - px(24) * 2 - px(12) * 3) // 4
+        for index, (label, value, icons, state) in enumerate(entries):
+            x, y = px(24) + index * (width + px(12)), px(52)
+            rect = pygame.Rect(x, y, width, px(118))
+            step_card(screen, colours, places, rect, index, label, value, icons, state, step_text, small=True)
+            if state == 'done' and index in shown:
+                touch[index] = rect
+        return touch
+    brand = font(screen, px(26)).render('RASPYDARTS', True, colours['brand'])
+    target.blit(brand, (px(36), px(34)))
+    y = px(90)
+    for index, (label, value, icons, state) in enumerate(entries):
+        height = px(72) if state == 'todo' else px(104)
+        rect = pygame.Rect(px(20), y, px(260), height)
+        step_card(screen, colours, places, rect, index, label, value, icons, state, step_text)
+        if state == 'done' and index in shown:
+            touch[index] = rect
+        y += height + px(12)
+    return touch
+
+
+def step_card(screen, colours, places, rect, index, label, value, icons, state, step_text, small=False):
+    ''' One step of the column '''
+    px = places.px
+    target = screen.screen
+    pad = px(16) if small else px(18)
+    radius = px(16) if small else px(18)
+    if state == 'current':
+        glow(screen, rect, colours['accent'], colours['dark'], spread=px(20), strength=90, radius=radius)
+        pygame.draw.rect(target, colours['accent'], rect, border_radius=radius)
+        head = font(screen, px(18) if small else px(20)).render(step_text.replace('{number}', str(index + 1)).upper(), True,
+                                                              colours['step-sub'])
+        target.blit(head, (rect.x + pad, rect.y + px(12) if small else rect.y + px(14)))
+        name = fitted(screen, label, px(34) if small else px(42), rect.width - 2 * pad, colours['accent-text'])
+        target.blit(name, name.get_rect(midleft=(rect.x + pad, rect.y + (px(74) if small else px(66)))))
+        return
+    if state == 'todo':
+        pygame.draw.rect(target, colours['todo'], rect, max(1, px(2)), border_radius=radius)
+        name = fitted(screen, label, px(30) if small else px(32), rect.width - 2 * pad, colours['todo-text'])
+        target.blit(name, name.get_rect(midleft=(rect.x + pad, rect.centery)))
+        return
+    # Done (or filled by a favorite) : its name small, its icons, what was chosen
+    pygame.draw.rect(target, colours['done'], rect, border_radius=radius)
+    head = font(screen, px(18) if small else px(20)).render(label.upper(), True, colours['muted'])
+    target.blit(head, (rect.x + pad, rect.y + (px(12) if small else px(14))))
+    middle = rect.y + (px(76) if small else px(68))
+    radius_icon = px(17) if small else px(20)
+    step = px(20) if small else px(26)
+    x = rect.x + pad + radius_icon - px(6)
+    for icon in icons[:3]:
+        disc = round_image(icon, 2 * radius_icon) if icon else None
+        if disc is not None:
+            pygame.draw.circle(target, colours['done'], (x, middle), radius_icon + max(1, px(2)))
+            target.blit(disc, (x - radius_icon, middle - radius_icon))
+        x += step
+    left = x - step + radius_icon + px(8) if icons else rect.x + pad
+    text = fitted(screen, value, px(28) if small else px(34), rect.right - px(10) - left, colours['text'])
+    target.blit(text, text.get_rect(midleft=(left, middle)))
+    corner = (rect.right - px(22), rect.y + px(22))
+    if state == 'favorite':
+        star(screen, corner, px(12), colours['favorite'])
+    else:
+        cchoice.tick(screen, corner, px(18) if small else px(20), colours['ok'])
+
+
+# ----------------------------------------------------------------------------------------- drawn shapes
+def star(screen, centre, radius, colour):
+    ''' A star (★) drawn : the fonts of the themes rarely have it '''
+    points = []
+    for index in range(10):
+        angle = math.pi / 2 + index * math.pi / 5
+        length = radius if index % 2 == 0 else radius * 0.42
+        points.append((centre[0] + length * math.cos(angle), centre[1] - length * math.sin(angle)))
+    pygame.draw.polygon(screen.screen, tuple(colour)[:3], points)
+
+
+def save_icon(screen, centre, size, colour):
+    ''' A floppy disk (Enregistrer) '''
+    x, y = centre
+    body = pygame.Rect(0, 0, size, int(size * 1.05))
+    body.center = (x, y)
+    pygame.draw.rect(screen.screen, colour, body, max(2, size // 8), border_radius=max(1, size // 6))
+    pygame.draw.rect(screen.screen, colour, (body.x + size // 4, body.y, size // 2, int(size * 0.36)))
+
+
+def chevron(screen, centre, size, colour, direction=1, width=3):
+    x, y = centre
+    half = size / 2
+    points = [(x - half / 2 * direction, y - half), (x + half / 2 * direction, y), (x - half / 2 * direction, y + half)]
+    pygame.draw.lines(screen.screen, colour, False, points, max(2, int(width)))
+
+
+def pill(screen, rect, colour, text, text_colour, size):
+    ''' A rounded label (a count, +N...) '''
+    rect = pygame.Rect(rect)
+    pygame.draw.rect(screen.screen, colour, rect, border_radius=rect.height // 2)
+    label = fitted(screen, text, size, rect.width - rect.height // 2, text_colour)
+    screen.screen.blit(label, label.get_rect(center=rect.center))
+    return rect
+
+
+def button(screen, colours, places, rect, text, primary=False, focus=False, icon=None):
+    ''' A button of the bottom : a pill, the main one in the colour of what is chosen '''
+    rect = pygame.Rect(rect)
+    radius = rect.height // 2
+    target = screen.screen
+    if primary:
+        glow(screen, rect, colours['accent'], colours['dark'], spread=places.px(24), strength=100, radius=radius)
+        background, colour = colours['accent'], colours['accent-text']
+    else:
+        background, colour = colours['button'], colours['button-text']
+    pygame.draw.rect(target, background, rect, border_radius=radius)
+    if focus:
+        ring = places.px(5)
+        pygame.draw.rect(target, colours['text'], rect.inflate(2 * ring, 2 * ring), max(2, places.px(3)), border_radius=radius + ring)
+    room = rect.width - rect.height // 2 - (places.px(46) if icon else 0)
+    label = fitted(screen, text, places.px(36), room, colour)
+    shift = places.px(18) if icon else 0
+    x = rect.centerx + shift - label.get_width() // 2
+    target.blit(label, (x, rect.centery - label.get_height() // 2))
+    if icon == 'star':
+        star(screen, (x - places.px(28), rect.centery), places.px(15), colours['favorite'])
+    elif icon == 'save':
+        save_icon(screen, (x - places.px(30), rect.centery), places.px(24), colour)
+    return rect
+
+
+def title(screen, colours, places, text, y, size=96):
+    ''' The question of the screen (Qui joue ?) : its surface (kept) '''
+    def make():
+        return fitted(screen, text, places.px(size), places.right - places.left, colours['text'])
+    surface = remembered(IMAGES, ('title', text, places.key, size, colours['text'], screen.defaultfontpath), make, IMAGES_MAX)
+    screen.screen.blit(surface, (places.left, places.px(y)))
+    return surface

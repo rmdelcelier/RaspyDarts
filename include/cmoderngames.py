@@ -2876,11 +2876,18 @@ class GameBoard(cmodern.ModernBoard):
         picture = self.dungeon_picture(current['card'], room.width, room.height)
         if picture is not None:
             place = picture.get_rect(center=room.center)
-            surface.blit(picture, place)
             if seen(place):
                 spots['hero'] = room
+                # (what is under him, kept : each picture of an animation replaces this one, see incendie_frame)
+                under = room.clip(clip if clip is not None else surface.get_rect())
+                if under.width > 0 and under.height > 0:
+                    spots['hero_under'] = (under, surface.subsurface(under).copy())
+            surface.blit(picture, place)
         if current.get('power_on'):
             self.pill(surface, (70, 610, 190, 40), fire['power_label'], GOLD, BLACK_TEXT, 24, radius=12)
+            over = self.box_rect((70, 610, 190, 40))
+            if seen(over):
+                spots['hero_over'] = over
         self.say(surface, current['role'], 44, GOLD, 'mm', (300, 705), maxw=470)
         for row, text in enumerate(current['power']):
             self.say(surface, text, 26, WHITE, 'mm', (300, 748 + row * 32), maxw=470)
@@ -2960,9 +2967,23 @@ class GameBoard(cmodern.ModernBoard):
         rects = []
         room = spots.get('hero')
         if hero and room is not None:
-            self.screen.blit(self.base, room, room)
-            self.dungeon_put(self.screen, hero, room)
-            rects.append(room)
+            under = spots.get('hero_under')
+            if under is not None:
+                # (on what was under the picture of the board, not on it : seen through his new one)
+                zone, kept = under
+                self.screen.blit(kept, zone)
+                keep = self.screen.get_clip()
+                self.screen.set_clip(zone)
+                self.dungeon_put(self.screen, hero, room)
+                over = spots.get('hero_over')
+                if over is not None:
+                    self.screen.blit(self.base, over, over)
+                self.screen.set_clip(keep)
+                rects.append(zone)
+            else:
+                self.screen.blit(self.base, room, room)
+                self.dungeon_put(self.screen, hero, room)
+                rects.append(room)
         place = spots.get('building')
         if place is not None and (fires is not None or wave is not None) and spots.get('state'):
             path, flame, windows, numbers = spots['state']
@@ -3322,6 +3343,26 @@ class GameBoard(cmodern.ModernBoard):
         # and down : the karts on their squares, the players on their cards)
         return self.plan_under_cards(700, (580, 90, 1310, 746))
 
+    def pursuit_way(self, path, side):
+        '''
+        The sign of the way of the race in a square of side pixels, its proportions kept : its drawing
+        only (pursuit_cw / ccw have an empty band on their right, for the classic display) ; None : not found
+        '''
+        cache = self.__dict__.setdefault('pursuit_way_cache', {})
+        key = (path, int(side))
+        if key not in cache:
+            try:
+                image = pygame.image.load(path).convert_alpha()
+            except (pygame.error, FileNotFoundError, TypeError):
+                return None
+            drawn = image.get_bounding_rect(min_alpha=20)
+            if drawn.width and drawn.height:
+                image = image.subsurface(drawn)
+            scale = side / max(image.get_width(), image.get_height())
+            size = (max(1, int(image.get_width() * scale)), max(1, int(image.get_height() * scale)))
+            cache[key] = cmodern.ModernBoard.fast(pygame.transform.smoothscale(image, size))
+        return cache[key]
+
     def layout_pursuit(self, surface):
         game = self.data['pursuit']
         players = self.data['players']
@@ -3366,8 +3407,11 @@ class GameBoard(cmodern.ModernBoard):
             cx, cy = tx + x * k, ty + y * k
             self.disc(surface, (cx, cy + h * 0.32), w * 0.36, fill=tuple(entry['color'][:3]))
             self.dungeon_put(surface, entry['kart'], self.box_rect((cx - w / 2, cy - h / 2, w, h)))
-        self.disc(surface, (tx + tw - 70, ty + th - 70), 54, fill=(20, 20, 24), outline=WHITE, width=3)
-        self.dungeon_put(surface, game['way'], self.box_rect((tx + tw - 112, ty + th - 104, 84, 68)))
+        sign = (tx + tw - 70, ty + th - 70)
+        self.disc(surface, sign, 54, fill=(20, 20, 24), outline=WHITE, width=3)
+        picture = self.pursuit_way(game['way'], self.size(78))
+        if picture is not None:
+            surface.blit(picture, picture.get_rect(center=self.point(*sign)))
         # The players : their kart, the number they must hit or out, the gap to the one ahead
         cards = self.cards_grid()
         if cards is not None:

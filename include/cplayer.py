@@ -339,6 +339,15 @@ class Player:
             return 0.00
         return round(float(self.hits) * 3 / self.stat_darts, 2)
 
+    def see_dart(self, actual_round, launch, hit):
+        '''
+        A dart of the volley as the main loop saw it ({round : {launch : hit}}, the volley being played only)
+        '''
+        seen = getattr(self, 'volley_seen', None)
+        if seen is None or seen[0] != actual_round or launch == 1:
+            seen = self.volley_seen = (actual_round, {})
+        seen[1][launch] = hit
+
     def count_dart(self):
         """
         Count a dart thrown (or declared missed) for the averages

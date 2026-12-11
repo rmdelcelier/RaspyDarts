@@ -305,7 +305,11 @@ class Game(cgame.Game):
         #players[actual_player].columns[player_launch-1] = ('MISS', 'str')
         self.display.play_sound('miss')
         players[actual_player].darts_thrown += 1
-        
+        # A dart out of the target (« pneu ») : one floor down (above the floor of the diadem : back to it)
+        players[actual_player].score = max(0, players[actual_player].score - 1)
+        # (counted as played : Joueur suivant takes one floor only for each dart not thrown)
+        self.nb_dartsHitInTurn += 1
+
    def post_dart_check(self, hit, players, actual_round, actual_player, player_launch):
         return_code = 0
         

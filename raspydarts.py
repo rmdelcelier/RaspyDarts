@@ -253,6 +253,7 @@ from include import cimages
 from include import cupdate
 #from include import cplayer
 from include import cscreen
+from include import cparcours
 from include import cband
 from include import clocale
 from include import cclient
@@ -668,6 +669,12 @@ logs.debug(f"pref_category option is set to : {pref_category}")
 # time (ms) by the first dart of the next player
 next_music = None
 NEXT_MUSIC_FADE = 800
+# « Joueur suivant » this long at most (s) : waited for before the name ; longer, a music, said over it
+NEXT_VOICE_LONGEST = 4
+# Then this pause (s) before the name
+NEXT_VOICE_PAUSE = 0.3
+# « Joueur suivant » while it is said (a channel), see NEXT_VOICE_LONGEST
+next_voice = None
 # The sound of the last dart of a turn (a missed volley mocked) still playing when the turn ends :
 # not waited for, faded out by the first dart of the next player (or by the music or the
 # announcement of the next player)
@@ -1078,6 +1085,7 @@ try:
                                 versionGame = ''
                             local_players = favorite_players[:]
                             players_count = len(local_players)
+                            cparcours.journey(display)['players'] = list(local_players)
                             # Their colours : the screen of the players, which reads them, is skipped
                             players_favorite_color = Config.get_players_color()
                             nb_sets = int(Config.get_value('SectionAdvanced', 'nb_sets', False, None))
@@ -1135,6 +1143,10 @@ try:
                         # Back to a local game : its players again
                         local_players = local_before_network
                         local_before_network = None
+                    # What the journey prepares while waiting (the screen after this one)
+                    display.journey_context = {'favorites': config_favorites['games'], 'players': len(local_players or []), 'category': category,
+                                               'preferred': {'fun': pref_fun_game, 'classic': pref_classic_game, 'sport': pref_sport_game},
+                                               'selected': selected_game}
                     nb_sets, players_list, competition_mode, players_favorite_color = \
                             display.players_menu(local_players, bank=players_bank, sets=nb_sets, competition_mode=competition_mode,
                                                  colors_available = dispatcher.get_colors(), players_color = players_favorite_color)
@@ -1585,9 +1597,15 @@ try:
 
                 # Favoris : favorite games, or numbered favorites (with their options)
                 # (the entries of Favoris : its card shown only if there are some, with their number)
+                # What the journey prepares while waiting (the screen after this one)
+                display.journey_context = {'favorites': config_favorites['games'], 'players': len(local_players or []), 'category': category,
+                                           'preferred': {'fun': pref_fun_game, 'classic': pref_classic_game, 'sport': pref_sport_game},
+                                           'selected': selected_game}
                 response = display.game_category_menu(display.favorite_entries(config_favorites['games']), category=category)
                 if response == 'escape':
                     menu = 'players'
+                    # (a step of the journey touched : back to it)
+                    menu = cparcours.jump(display) or menu
                     if net_status is not None:
                         net_client.leave_game(netgamename, local_players, net_status)
                         net_client.close_host()
@@ -1627,10 +1645,14 @@ try:
                     Game = 'escape'
                 else:
                     dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
-                    if str(display.menus().menu('games').get('layout') or '') != 'cards':
+                    if str(display.menus().menu('games').get('layout') or '') not in ('cards', 'journey'):
                         # (the list of always prepares all the logos first ; the screen in rows shows
                         # at once)
                         display.update_screen(display.message(["Loading"], wait=0, refresh=False))
+                    # What the journey prepares while waiting (the screen after this one)
+                    display.journey_context = {'favorites': config_favorites['games'], 'players': len(local_players or []), 'category': category,
+                                               'preferred': {'fun': pref_fun_game, 'classic': pref_classic_game, 'sport': pref_sport_game},
+                                               'selected': selected_game}
                     Game = display.game_menu(category, games, config_favorites['games'], players_count, selected_game=selected_game)
 
                 if Game == 'escape':
@@ -1642,6 +1664,7 @@ try:
                     else:
                         menu = 'players'
                         category = ''
+                    menu = cparcours.jump(display) or menu
                 else:
                     # A numbered favorite of the list Favoris : its game, with its options
                     Game, favorite_slot = display.favorite_entry(Game)
@@ -1719,6 +1742,7 @@ try:
                     # Straight to a game : its list was not shown, back to the players
                     target = display.menu_target if game_type == 'local' else None
                     menu = 'players' if target is not None and target[0] == 'game' else 'gamelist'
+                    menu = cparcours.jump(display) or menu
                 elif net_status is None:
                     menu = True
                 else:
@@ -2053,6 +2077,8 @@ try:
             played_sound = None
             next_music = None
             turn_end_sound = None
+            # (its end recorded in the statistics by the game, else by this loop : see below)
+            ctrophies.game_started()
             cupdate.send_infos(logs, Game, players_count, game_options, Config.rpi_version, "start", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
 
         else:
@@ -2134,11 +2160,15 @@ try:
                 dmd.player_color = players[actual_player].color \
                     if bool(Config.get_value('SectionGlobals', 'dmd_player_color', False)) else None
                 pre_dart = pre_dart_code(game.pre_dart_check(players, actual_round, actual_player, player_launch))
+                if pre_dart in (2, 3):
+                    # The game over before this dart (Incendie : the building fell as the fires grew ; Othello,
+                    # Puissance 4 : nothing left to play) : no dart asked, the end at once (a dart more was needed)
+                    post_dart = pre_dart
                 publish_match()
 
                 # The target lit for this dart before the board (see below)
                 turn_lit = False
-                if player_launch == 1 and len(magickey) == 0 and pre_dart != 4:
+                if player_launch == 1 and len(magickey) == 0 and pre_dart not in (2, 3, 4):
                     # Ring girl / Ring boy of Raspy2DMD : a new one for this volley, then the name
                     dmd.volley_start()
                     # Its text : the name, or what the game adds (Game.dmd_turn_text)
@@ -2150,6 +2180,21 @@ try:
                     modern_display = getattr(game, 'display_mode', None) == 'modern'
                     if handler['announcement'] is None and not modern_display:
                         display.message([players[actual_player].name], 0, None, 'middle', 'big')
+                    # « Joueur suivant » said (a short sound) : the name after it and a short pause, not over it
+                    # (a music between the players goes on under the name, see next_music)
+                    if next_voice is not None and next_voice.get_busy():
+                        try:
+                            said = next_voice.get_sound()
+                            length = said.get_length() if said is not None else 0
+                        except Exception:    # pylint: disable=broad-except
+                            length = 0
+                        if 0 < length <= NEXT_VOICE_LONGEST:
+                            waited = 0
+                            while next_voice.get_busy() and waited < length:
+                                sleep(0.02)
+                                waited += 0.02
+                            sleep(NEXT_VOICE_PAUSE)
+                    next_voice = None
                     # Play sound for first dart (playername otherwise default)
                     display.sound_start_round(players[actual_player].name, play_firstname=play_firstname)
                     if handler['announcement'] is None:
@@ -2175,7 +2220,7 @@ try:
                         dispatcher.publish('off', limit=['TARGET', 'STRIP', 'OTHER'])
 
                 # If the player is allowed to play
-                if pre_dart != 4 and player_launch <= game.nb_darts:
+                if pre_dart not in (2, 3, 4) and player_launch <= game.nb_darts:
 
                     # PRESSURE / NOPRESSURE (Cricket, Ho One, Ch'ti 501, Mickey : at each dart) : their
                     # animations (nopressure : off on the target, by default) put out the segments
@@ -2591,6 +2636,9 @@ try:
                             cghost.record(players[actual_player].name, rpi.target_leds, dart_stroke.upper(), logs)
                         # The only count of the darts for the averages (PPD, PPR) : before the game uses them
                         players[actual_player].count_dart()
+                        # The darts of the volley seen by the main loop : shown by « Moderne » for the games
+                        # which do not record them (Incendie, Morpion, Risk, Tower... : player.darts stays empty)
+                        players[actual_player].see_dart(actual_round, player_launch, dart_stroke.upper())
                         # POST DART CHECKS
                         #
                         # Return codes are:
@@ -3047,6 +3095,11 @@ try:
                                 # until the end of the music, 11 s on the borne) ; faded out by its
                                 # first dart (see next_music)
                                 next_music = display.play_sound('next_player', duration=sound_duration)
+                                # « Joueur suivant » said, then the name (see sound_start_round) : the voice of the
+                                # game with the music of a theme (its folder next_player : musics only)
+                                next_voice = next_music
+                                if File.is_dir('next_player', 'sounds'):
+                                    next_voice = display.play_sound(f'{Config.root_dir}/sounds/next_player.ogg')
 
                         actual_player += 1
                         player_launch = 1
@@ -3096,6 +3149,13 @@ try:
                 if match_done or nb_sets == 1:
                     # The screen of the end of the game (include/cendscreen.py) : the game, its players, the winner
                     display.end_context = {'game': game, 'players': players, 'winner': set_winner, 'sets': nb_sets}
+                    # The game counted in the statistics (of the day, of the players) when the game did not
+                    # record its end itself (Switch, Tower, Castle... : their darts counted, not their games)
+                    try:
+                        drawn = set_winner is None or (isinstance(set_winner, str) and ',' in set_winner)
+                        ctrophies.record_game_end_if_missing(players, None if drawn else game.get_player_name(players, set_winner), Game)
+                    except Exception as error:    # pylint: disable=broad-except
+                        logs.error(f"Statistics : end of {Game} not recorded ({error})")
                     # The photo of the last dart (taken in the background) seen before the winner ;
                     # then the QR code of the memories of the game, drawn in the screen of the end
                     camera.wait_last_memory(display.idle_turn)

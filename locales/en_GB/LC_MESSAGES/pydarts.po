@@ -10583,7 +10583,7 @@ msgid "options-count"
 msgstr "{count} options"
 
 msgid "keep-settings"
-msgstr "Keep these settings"
+msgstr "Save these settings"
 
 msgid "add-favorite"
 msgstr "Add to favourites"
@@ -10692,3 +10692,81 @@ msgstr "1 more option below"
 
 msgid "Help-theme"
 msgstr "The theme (colours, backgrounds, sounds) used during this game. default: the one chosen for the machine."
+
+msgid "journey-step"
+msgstr "Step {number}"
+
+msgid "journey-who"
+msgstr "Who's playing?"
+
+msgid "journey-type"
+msgstr "What kind of game?"
+
+msgid "journey-options"
+msgstr "Final settings"
+
+msgid "journey-players"
+msgstr "{count} players"
+
+msgid "journey-player-one"
+msgstr "1 player"
+
+msgid "journey-from-favorite"
+msgstr "From the favourite"
+
+msgid "journey-favorite-direct"
+msgstr "The game starts straight away: no options screen"
+
+msgid "journey-more-rule"
+msgstr "+ {count} more lines of rules"
+
+msgid "journey-more-rule-one"
+msgstr "+ 1 more line of rules"
+
+msgid "journey-more-options"
+msgstr "{count} more options"
+
+msgid "journey-more-options-one"
+msgstr "1 more option"
+
+msgid "journey-values"
+msgstr "Values"
+
+msgid "journey-favorite"
+msgstr "Add to favourites"
+
+msgid "journey-setting-layout"
+msgstr "Layout"
+
+msgid "journey-layout-journey"
+msgstr "Journey"
+
+msgid "journey-layout-cards"
+msgstr "Cards"
+
+msgid "journey-layout-tiles"
+msgstr "Logos"
+
+msgid "journey-setting-column"
+msgstr "Steps column"
+
+msgid "journey-setting-decor"
+msgstr "Backdrop"
+
+msgid "journey-decor-game"
+msgstr "Game picture"
+
+msgid "journey-decor-theme"
+msgstr "Theme background"
+
+msgid "journey-decor-none"
+msgstr "None"
+
+msgid "journey-setting-elements"
+msgstr "Place the elements"
+
+msgid "journey-settings-sub"
+msgstr "The column and the backdrop apply to the 4 screens of the journey"
+
+msgid "games-count-one"
+msgstr "{count} game"

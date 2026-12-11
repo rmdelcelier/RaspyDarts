@@ -9916,7 +9916,7 @@ msgid "options-count"
 msgstr "{count} options"
 
 msgid "keep-settings"
-msgstr "Garder ces réglages"
+msgstr "Enregistrer ces réglages"
 
 msgid "add-favorite"
 msgstr "Ajouter aux favoris"
@@ -10025,3 +10025,81 @@ msgstr "encore 1 option plus bas"
 
 msgid "Help-theme"
 msgstr "Le thème (couleurs, fonds, sons) utilisé pendant cette partie. default : celui choisi pour la borne."
+
+msgid "journey-step"
+msgstr "Étape {number}"
+
+msgid "journey-who"
+msgstr "Qui joue ?"
+
+msgid "journey-type"
+msgstr "Quel type de jeu ?"
+
+msgid "journey-options"
+msgstr "Derniers réglages"
+
+msgid "journey-players"
+msgstr "{count} joueurs"
+
+msgid "journey-player-one"
+msgstr "1 joueur"
+
+msgid "journey-from-favorite"
+msgstr "Du favori"
+
+msgid "journey-favorite-direct"
+msgstr "La partie part tout de suite : pas d'écran des options"
+
+msgid "journey-more-rule"
+msgstr "+ {count} lignes de règle"
+
+msgid "journey-more-rule-one"
+msgstr "+ 1 ligne de règle"
+
+msgid "journey-more-options"
+msgstr "{count} options de plus"
+
+msgid "journey-more-options-one"
+msgstr "1 option de plus"
+
+msgid "journey-values"
+msgstr "Valeurs"
+
+msgid "journey-favorite"
+msgstr "Mettre en favori"
+
+msgid "journey-setting-layout"
+msgstr "Présentation"
+
+msgid "journey-layout-journey"
+msgstr "Parcours"
+
+msgid "journey-layout-cards"
+msgstr "Cartes"
+
+msgid "journey-layout-tiles"
+msgstr "Logos"
+
+msgid "journey-setting-column"
+msgstr "Colonne des étapes"
+
+msgid "journey-setting-decor"
+msgstr "Décor"
+
+msgid "journey-decor-game"
+msgstr "Image du jeu"
+
+msgid "journey-decor-theme"
+msgstr "Fond du thème"
+
+msgid "journey-decor-none"
+msgstr "Aucun"
+
+msgid "journey-setting-elements"
+msgstr "Placer les éléments"
+
+msgid "journey-settings-sub"
+msgstr "La colonne et le décor valent pour les 4 écrans du parcours"
+
+msgid "games-count-one"
+msgstr "{count} jeu"

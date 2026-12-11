@@ -10426,3 +10426,81 @@ msgstr "1 opción más abajo"
 
 msgid "Help-theme"
 msgstr "El tema (colores, fondos, sonidos) usado durante esta partida. default: el elegido para la máquina."
+
+msgid "journey-step"
+msgstr "Paso {number}"
+
+msgid "journey-who"
+msgstr "¿Quién juega?"
+
+msgid "journey-type"
+msgstr "¿Qué tipo de juego?"
+
+msgid "journey-options"
+msgstr "Últimos ajustes"
+
+msgid "journey-players"
+msgstr "{count} jugadores"
+
+msgid "journey-player-one"
+msgstr "1 jugador"
+
+msgid "journey-from-favorite"
+msgstr "Del favorito"
+
+msgid "journey-favorite-direct"
+msgstr "La partida empieza enseguida: sin pantalla de opciones"
+
+msgid "journey-more-rule"
+msgstr "+ {count} líneas más de reglas"
+
+msgid "journey-more-rule-one"
+msgstr "+ 1 línea más de reglas"
+
+msgid "journey-more-options"
+msgstr "{count} opciones más"
+
+msgid "journey-more-options-one"
+msgstr "1 opción más"
+
+msgid "journey-values"
+msgstr "Valores"
+
+msgid "journey-favorite"
+msgstr "Añadir a favoritos"
+
+msgid "journey-setting-layout"
+msgstr "Presentación"
+
+msgid "journey-layout-journey"
+msgstr "Recorrido"
+
+msgid "journey-layout-cards"
+msgstr "Tarjetas"
+
+msgid "journey-layout-tiles"
+msgstr "Logotipos"
+
+msgid "journey-setting-column"
+msgstr "Columna de pasos"
+
+msgid "journey-setting-decor"
+msgstr "Fondo"
+
+msgid "journey-decor-game"
+msgstr "Imagen del juego"
+
+msgid "journey-decor-theme"
+msgstr "Fondo del tema"
+
+msgid "journey-decor-none"
+msgstr "Ninguno"
+
+msgid "journey-setting-elements"
+msgstr "Colocar los elementos"
+
+msgid "journey-settings-sub"
+msgstr "La columna y el fondo valen para las 4 pantallas del recorrido"
+
+msgid "games-count-one"
+msgstr "{count} juego"

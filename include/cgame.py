@@ -926,7 +926,12 @@ class Game:
                             'info': self.modern_info(player)})
         player = players[actual_player]
         current = entries[actual_player]
-        current['darts'] = self.modern_with_misses(player, actual_round, list(player.darts[:3]) if getattr(player, 'darts', None) else [None, None, None])
+        darts = list(player.darts[:3]) if getattr(player, 'darts', None) else [None, None, None]
+        seen = getattr(player, 'volley_seen', None)
+        if not any(darts) and seen is not None and seen[0] == actual_round:
+            # (a game which does not record its darts in player.darts : those the main loop saw)
+            darts = [seen[1].get(launch) for launch in (1, 2, 3)]
+        current['darts'] = self.modern_with_misses(player, actual_round, darts)
         # (the scores at the beginning of the volley : what each volley brought, modern_round_total)
         self.modern_volley_start(players, actual_player, actual_round)
         online = self.display.game_type == 'online'

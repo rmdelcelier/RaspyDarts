@@ -2006,9 +2006,10 @@ def screens_choice(screen, keys, name):
         from include import cplayerseditor
         cplayerseditor.PlayersEditor(screen, 'players', keys).run()
     elif name in ('categories', 'games', 'options'):
-        # Type de jeu, Choix du jeu, Options du jeu : their elements and settings (include/cchoiceeditor.py)
-        from include import cchoiceeditor
-        cchoiceeditor.ChoiceEditor(screen, name, keys).run()
+        # Type de jeu, Choix du jeu, Options du jeu : their presentation, the column and the decor of the
+        # journey (include/cparcoursreglages.py), the elements of the cards (include/cchoiceeditor.py)
+        from include import cparcoursreglages
+        cparcoursreglages.menu(screen, name, keys)
     else:
         Editor(screen, name, keys).run()
 
