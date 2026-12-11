@@ -10426,3 +10426,6 @@ msgstr "1 opción más abajo"
 
 msgid "Help-theme"
 msgstr "El tema (colores, fondos, sonidos) usado durante esta partida. default: el elegido para la máquina."
+
+msgid "granboard"
+msgstr "GranBoard"

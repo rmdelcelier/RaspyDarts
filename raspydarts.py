@@ -1328,6 +1328,15 @@ try:
                     cautodartsmenu.autodarts_menu(display)
                     menu = ''
 
+                elif menu == 'granboard':
+                    # GRANBOARD : Bluetooth electronic dartboard
+                    dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
+                    from include import cgranboardmenu
+                    result = cgranboardmenu.granboard_menu(display)
+                    if result == 'restart':
+                        game_type = 'restart'
+                    menu = ''
+
                 elif menu == 'servers':
                     # SERVERS MENU
                     dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])

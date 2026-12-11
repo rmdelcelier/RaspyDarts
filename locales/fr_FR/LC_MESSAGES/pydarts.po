@@ -10025,3 +10025,6 @@ msgstr "encore 1 option plus bas"
 
 msgid "Help-theme"
 msgstr "Le thème (couleurs, fonds, sons) utilisé pendant cette partie. default : celui choisi pour la borne."
+
+msgid "granboard"
+msgstr "GranBoard"

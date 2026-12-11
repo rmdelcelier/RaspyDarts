@@ -141,6 +141,10 @@ menus:
         shortcut: F12
         place_free: true
       # Editor of the screens of menus on the borne (include/cmenueditor.py)
+      - id: granboard
+        action: granboard
+        text: granboard
+        place_free: true
       - id: edit-screens
         action: edit_screens
         text: edit-screens

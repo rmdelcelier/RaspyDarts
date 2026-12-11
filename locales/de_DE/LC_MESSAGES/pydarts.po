@@ -10421,3 +10421,6 @@ msgstr "noch 1 Option weiter unten"
 
 msgid "Help-theme"
 msgstr "Das Thema (Farben, Hintergründe, Töne) für dieses Spiel. default: das für den Automaten gewählte."
+
+msgid "granboard"
+msgstr "GranBoard"

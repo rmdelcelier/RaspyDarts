@@ -10472,3 +10472,6 @@ msgstr "nog 1 optie verderop"
 
 msgid "Help-theme"
 msgstr "Het thema (kleuren, achtergronden, geluiden) voor dit spel. default: het thema dat voor de kast is gekozen."
+
+msgid "granboard"
+msgstr "GranBoard"
