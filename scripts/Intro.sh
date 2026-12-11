@@ -82,17 +82,40 @@ sound_output() {
 	esac
 }
 
-# The volume of the videos of the game (include/cvideos.py set_volume) : the setting of the volume
-# and the multiplier of the videos ; played at the level of its file, the intro was about 9 dB
-# louder than the videos and the sounds of the game (measured : -8.8 LUFS, the others -12 to -18)
+# The volume of the intro : the one of the musics of the games (their intros, sounds/*_intro.ogg,
+# include/cscreen.py play_sound : volume of the sounds × their multiplier, 1 at most), its file
+# being as loud as them (measured : -8.8 LUFS, the musics -9.1)
 setting() {
 	grep "^$1:" "$PYDARTS_HOME/$PYDARTS_CFG" 2> /dev/null | head -n 1 | cut -d':' -f 2 | tr -d ' \r'
 }
 volume="`setting soundvolume`"
-multiplier="`setting videosound_multiplier`"
-millibels="`awk -v v="${volume:-100}" -v m="${multiplier:-1}" 'BEGIN { x = int(v / 3 * m); if (x < 1) x = 1; printf "%d", -int(4000 - log(x) / log(10) * 2000) }' 2> /dev/null`"
+multiplier="`setting sound_multiplier`"
+millibels="`awk -v v="${volume:-100}" -v m="${multiplier:-100}" 'BEGIN { x = v * m / 10000; if (x > 1) x = 1; if (x <= 0.001) { print -6000; exit } printf "%d", log(x) / log(10) * 2000 }' 2> /dev/null`"
 millibels="${millibels:-0}"
 gain="`awk -v mb="$millibels" 'BEGIN { printf "%.3f", 10 ^ (mb / 2000) }' 2> /dev/null`"
+
+# The general volume of the output (desktop, Volume général of the USB pads) : the game and its
+# musics play through PipeWire, which applies it ; omxplayer plays on the card itself, before
+# PipeWire starts : without it, the intro was 15 dB louder than the musics (volume of 40 %). Read
+# where WirePlumber keeps it for the next start : the volume of the route of the default output
+# (alsa_output.<card>.<profile> -> alsa_card.<card>:output:...), linear (0.064 : -23.9 dB). In
+# millibels, 0 if unknown (no PipeWire : a PC, an old system), -6000 if muted
+system_millibels() {
+	state="${USER_HOME:-/home/pi}/.local/state/wireplumber"
+	sink="`sed -n 's/^default\.configured\.audio\.sink=//p' "$state/default-nodes" 2> /dev/null | head -n 1`"
+	card="${sink#alsa_output.}"
+	card="${card%.*}"
+	if [ -z "$sink" ] || [ "$card" = "$sink" ]; then
+		echo 0
+		return
+	fi
+	grep -F "alsa_card.$card:output:" "$state/default-routes" 2> /dev/null | grep -F channelVolumes | head -n 1 \
+		| awk '{ if ($0 ~ /"mute": *true/) { print -6000; exit }
+			v = $0; sub(/.*"channelVolumes": *\[ */, "", v); sub(/[^0-9.].*/, "", v)
+			if (v == "") { print 0; exit } v += 0
+			if (v <= 0.001) { print -6000; exit } printf "%d\n", log(v) / log(10) * 2000; exit }
+			END { if (NR == 0) print 0 }'
+}
 
 # The screen turned by the graphic server (portrait, include/corientation.py) : omxplayer draws on
 # a layer of the firmware, which is not turned, the video turned as the picture
@@ -136,6 +159,9 @@ keep_duration() {
 # omxplayer only exists on Raspbian Buster
 if command -v omxplayer > /dev/null 2>&1; then
 	started="`uptime_now`"
+	system="`system_millibels`"
+	millibels="`awk -v a="$millibels" -v b="${system:-0}" 'BEGIN { x = a + b; if (x < -6000) x = -6000; printf "%d", x }'`"
+	echo "Intro at $millibels mB (general volume of the output : ${system:-0} mB)" >&2
 	omxplayer --orientation "$orientation" --vol "$millibels" -o "`sound_output`" "$video"
 	keep_duration "$started"
 elif command -v cvlc > /dev/null 2>&1; then
