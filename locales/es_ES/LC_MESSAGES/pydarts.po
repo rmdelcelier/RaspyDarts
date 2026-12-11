@@ -10409,15 +10409,6 @@ msgstr "Ficha del juego"
 msgid "choice-editor-show-option-card"
 msgstr "Descripción de la opción"
 
-msgid "choice-editor-layout"
-msgstr "Presentación"
-
-msgid "choice-editor-layout-cards"
-msgstr "Tarjetas"
-
-msgid "choice-editor-layout-tiles"
-msgstr "Logos"
-
 msgid "more-games-below-one"
 msgstr "1 juego más abajo"
 
@@ -10496,11 +10487,74 @@ msgstr "Fondo del tema"
 msgid "journey-decor-none"
 msgstr "Ninguno"
 
-msgid "journey-setting-elements"
-msgstr "Colocar los elementos"
-
-msgid "journey-settings-sub"
-msgstr "La columna y el fondo valen para las 4 pantallas del recorrido"
-
 msgid "games-count-one"
 msgstr "{count} juego"
+
+msgid "journey-editor-screen-players"
+msgstr "¿Quién juega? (recorrido de la partida)"
+
+msgid "journey-editor-players-always"
+msgstr "Elección de jugadores (presentaciones Tarjetas y Logotipos)"
+
+msgid "journey-editor-title"
+msgstr "Título de la pantalla"
+
+msgid "journey-editor-panels"
+msgstr "Paneles de tipos de juego"
+
+msgid "journey-editor-panels-edit"
+msgstr "Modificar los paneles"
+
+msgid "journey-editor-game"
+msgstr "El juego elegido"
+
+msgid "journey-editor-rule"
+msgstr "Reglas del juego"
+
+msgid "journey-editor-row"
+msgstr "Fila de juegos"
+
+msgid "journey-editor-veil"
+msgstr "Intensidad del velo"
+
+msgid "journey-editor-decor-image"
+msgstr "Imagen del decorado"
+
+msgid "journey-decor-image"
+msgstr "Imagen elegida"
+
+msgid "journey-editor-panel-image"
+msgstr "Imagen del panel"
+
+msgid "journey-editor-panel-logo"
+msgstr "Logotipo"
+
+msgid "journey-editor-panel-description"
+msgstr "Descripción"
+
+msgid "journey-editor-panel-visible"
+msgstr "Visible"
+
+msgid "journey-editor-panel-shown"
+msgstr "visible"
+
+msgid "journey-editor-panel-hidden"
+msgstr "oculto"
+
+msgid "journey-editor-panel-earlier"
+msgstr "Adelantar un puesto"
+
+msgid "journey-editor-panel-later"
+msgstr "Retrasar un puesto"
+
+msgid "theme-plate-journey"
+msgstr "Elección de partida (recorrido)"
+
+msgid "journey-layout-journey-long"
+msgstr "Recorrido (moderno, con la columna de pasos)"
+
+msgid "journey-layout-cards-long"
+msgstr "Tarjetas (moderno y más sobrio)"
+
+msgid "journey-layout-tiles-long"
+msgstr "Logotipos (como antes: tipo de juego en logotipos, elección del juego y opciones en tarjetas)"

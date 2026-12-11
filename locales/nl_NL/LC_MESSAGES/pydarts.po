@@ -10455,15 +10455,6 @@ msgstr "Spelkaart"
 msgid "choice-editor-show-option-card"
 msgstr "Optiebeschrijving"
 
-msgid "choice-editor-layout"
-msgstr "Weergave"
-
-msgid "choice-editor-layout-cards"
-msgstr "Kaarten"
-
-msgid "choice-editor-layout-tiles"
-msgstr "Logo's"
-
 msgid "more-games-below-one"
 msgstr "nog 1 spel verderop"
 
@@ -10542,11 +10533,74 @@ msgstr "Achtergrond van het thema"
 msgid "journey-decor-none"
 msgstr "Geen"
 
-msgid "journey-setting-elements"
-msgstr "Elementen plaatsen"
-
-msgid "journey-settings-sub"
-msgstr "De kolom en de achtergrond gelden voor de 4 schermen van het parcours"
-
 msgid "games-count-one"
 msgstr "{count} spel"
+
+msgid "journey-editor-screen-players"
+msgstr "Wie speelt er? (spelverloop)"
+
+msgid "journey-editor-players-always"
+msgstr "Spelerskeuze (weergaven Kaarten en Logo's)"
+
+msgid "journey-editor-title"
+msgstr "Schermtitel"
+
+msgid "journey-editor-panels"
+msgstr "Panelen van de speltypes"
+
+msgid "journey-editor-panels-edit"
+msgstr "Panelen wijzigen"
+
+msgid "journey-editor-game"
+msgstr "Het gekozen spel"
+
+msgid "journey-editor-rule"
+msgstr "Spelregels"
+
+msgid "journey-editor-row"
+msgstr "Rij met spellen"
+
+msgid "journey-editor-veil"
+msgstr "Sterkte van de sluier"
+
+msgid "journey-editor-decor-image"
+msgstr "Decorafbeelding"
+
+msgid "journey-decor-image"
+msgstr "Gekozen afbeelding"
+
+msgid "journey-editor-panel-image"
+msgstr "Afbeelding van het paneel"
+
+msgid "journey-editor-panel-logo"
+msgstr "Logo"
+
+msgid "journey-editor-panel-description"
+msgstr "Beschrijving"
+
+msgid "journey-editor-panel-visible"
+msgstr "Getoond"
+
+msgid "journey-editor-panel-shown"
+msgstr "getoond"
+
+msgid "journey-editor-panel-hidden"
+msgstr "verborgen"
+
+msgid "journey-editor-panel-earlier"
+msgstr "Eén plaats naar voren"
+
+msgid "journey-editor-panel-later"
+msgstr "Eén plaats naar achteren"
+
+msgid "theme-plate-journey"
+msgstr "Spelkeuze (traject)"
+
+msgid "journey-layout-journey-long"
+msgstr "Parcours (modern, met de kolom van de stappen)"
+
+msgid "journey-layout-cards-long"
+msgstr "Kaarten (modern en soberder)"
+
+msgid "journey-layout-tiles-long"
+msgstr "Logo's (zoals vroeger: speltype als logo's, spelkeuze en opties als kaarten)"

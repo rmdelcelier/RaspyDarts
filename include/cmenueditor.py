@@ -317,8 +317,7 @@ class Editor:
             if index == self.selected and getattr(self, 'forced_state', None):
                 # Its colour being chosen : drawn in this state
                 state = self.forced_state
-            text = '' if shown.get('text', True) is None or ('text' not in shown and shown.get('logo')) else \
-                screen.lang.translate(screen.button_text(shown))
+            text = '' if screen.logo_alone(self.menu, shown) else screen.lang.translate(screen.button_text(shown))
             painter.draw_button(screen.screen, item['rect'], style, text, screen.button_icon(shown), state, self.units,
                                 shortcut=screen.button_label(shown, self.menu) if shortcuts.get('show') else None,
                                 shortcuts=shortcuts)
@@ -497,6 +496,9 @@ class Editor:
             if self.key_in(key, 'back') or key == 'menu':
                 # The screen is all the menu's : adding, saving and leaving are behind Back
                 choice = self.editor_menu()
+                if choice == 'switch':
+                    # Another presentation : its editor (include/cparcoursreglages.py)
+                    return None
                 if choice == 'save' and self.save():
                     return True
                 if choice == 'quit' and self.give_up():
@@ -617,7 +619,8 @@ class Editor:
         '''
         # The likely choice selected : save after changes, else leave (Add first : two times down
         # left without saving)
-        initial = 'save' if self.changed else 'quit'
+        from include import cparcoursreglages    # pylint: disable=import-outside-toplevel
+        initial = 'save' if self.changed or getattr(self, 'presentation_changed', False) else 'quit'
         while True:
             items = [{'id': 'add', 'action': 'add', 'text': 'editor-add-title', 'shortcut': 'F1'},
                      {'id': 'save', 'action': 'save', 'text': 'editor-save-quit', 'shortcut': 'F2'},
@@ -626,10 +629,19 @@ class Editor:
                      {'id': 'snap', 'action': 'snap', 'text': 'editor-snap', 'value': self.snap, 'shortcut': 'F5'},
                      {'id': 'background', 'action': 'background', 'shortcut': 'F6', 'text': 'editor-background',
                       'value': self.backdrop_name(self.backdrop)}]
+            # Type de jeu as logos : the presentation of the choice of a game (include/cparcoursreglages.py)
+            presentation = cparcoursreglages.presentation_item(self)
+            if presentation is not None:
+                items.append(dict(presentation, shortcut='F7'))
             back = {'id': 'back', 'action': 'back', 'text': 'editor-continue', 'footer': 'left', 'shortcut': 'escape'}
             title = f"{self.translate('editor-title')} : {self.translate(dict(SCREENS)[self.name])}"
             choice = self.screen.run_menu('editor_menu', items + [back], items + [back], title=title,
                                           initial=initial).get('id')
+            if choice == 'presentation':
+                if cparcoursreglages.choose_presentation(self) == 'switch':
+                    return 'switch'
+                initial = choice
+                continue
             if choice != 'snap':
                 return choice
             self.snap = not self.snap
@@ -690,7 +702,8 @@ class Editor:
         '''
         Leaving without saving : asked if something changed
         '''
-        return not self.changed or self.screen.ask_yes_no(self.translate('editor-discard'))
+        changed = self.changed or getattr(self, 'presentation_changed', False)
+        return not changed or self.screen.ask_yes_no(self.translate('editor-discard'))
 
     def shortcut_text(self, button):
         keys = cmenus.as_list(button.get('shortcut'))
@@ -2002,14 +2015,24 @@ def screens_choice(screen, keys, name):
         from include import cthemefiles
         (cthemefiles.create_theme if name == 'theme-create' else cthemefiles.delete_theme)(screen, keys)
     elif name == 'players':
-        # Choix des joueurs : its elements and images (include/cplayerseditor.py)
-        from include import cplayerseditor
-        cplayerseditor.PlayersEditor(screen, 'players', keys).run()
+        # Choix des joueurs : its elements and images (include/cplayerseditor.py) ; the journey of a game
+        # used (Qui joue ?) : that screen or the one of always (favorites, bank) (include/cparcoursediteur.py)
+        from include import cparcours, cparcoursediteur, cplayerseditor
+        which = 'always'
+        if cparcours.used(screen, 'games'):
+            which = screen.dropdown(screen.res['x'] * 5 / 16, 3 * screen.res_y_16,
+                                    [['journey', screen.lang.translate('journey-editor-screen-players')],
+                                     ['always', screen.lang.translate('journey-editor-players-always')]],
+                                    navigate='journey', width=6 * screen.res_x_16)
+        if which == 'journey':
+            cparcoursediteur.JourneyEditor(screen, 'players', keys).run()
+        elif which == 'always':
+            cplayerseditor.PlayersEditor(screen, 'players', keys).run()
     elif name in ('categories', 'games', 'options'):
-        # Type de jeu, Choix du jeu, Options du jeu : their presentation, the column and the decor of the
-        # journey (include/cparcoursreglages.py), the elements of the cards (include/cchoiceeditor.py)
+        # Type de jeu, Choix du jeu, Options du jeu : the editor of their presentation (the journey, the
+        # cards, the logos), another one chosen in its menu (include/cparcoursreglages.py)
         from include import cparcoursreglages
-        cparcoursreglages.menu(screen, name, keys)
+        cparcoursreglages.edit(screen, name, keys)
     else:
         Editor(screen, name, keys).run()
 

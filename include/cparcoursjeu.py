@@ -42,21 +42,45 @@ class JourneyGameChoice(GameChoice):
         cparcours.journey(screen)['category'] = category
 
     # ----------------------------------------------------------------------------- places
+    # The height of the block of the game (its logo, its name, playable or not) and of the row under its tiles
+    # (the name of the game chosen), as drawn on a screen of 1080
+    HEAD = 228
+    ROW_NAME = 52
+
+    def default_places(self):
+        '''
+        The places of its elements as the game draws them {name : rect} : the game (its logo, its name,
+        playable or not), its rule, the row of the games, Retour, Choisir ce jeu
+        '''
+        places = self.places
+        px = places.px
+        size = px(150)
+        big = int(size * 1.25)
+        row_y = places.height - (px(380) if places.portrait else px(360))
+        top = places.top + (px(30) if places.portrait else 0)
+        head = pygame.Rect(places.left, top + px(30), places.right - places.left, px(self.HEAD))
+        rule_y = head.bottom + px(32)
+        rule = pygame.Rect(places.left, rule_y, places.right - places.left, row_y - big + size - px(40) - rule_y)
+        row = pygame.Rect(places.left, row_y - (big - size), places.width - places.left, big + px(self.ROW_NAME))
+        return {'head': head, 'rule': rule, 'row': row, 'back': places.back(), 'choose': places.primary()}
+
     def layout(self):
         screen = self.screen
         self.settings = cparcours.settings(screen)
         self.places = places = cparcours.Places(screen, self.settings['column'])
         self.colours = cparcours.palette(screen)
+        self.part = cparcours.part(screen, 'games')
+        self.elements = cparcours.placed(screen, self.part, self.default_places())
         px = places.px
-        self.size = px(150)
+        # The tiles as big as the row lets them
+        row = self.elements['row']
+        self.size = max(px(40), int((row.height - px(self.ROW_NAME)) / 1.25))
         self.big = int(self.size * 1.25)
-        self.gap = px(20)
-        if places.portrait:
-            self.row_y = places.height - px(380)
-        else:
-            self.row_y = places.height - px(360)
-        self.limit = places.width - int(self.size * 1.35)
-        self.rects = {'back': places.back(), 'choose': places.primary()}
+        self.gap = max(2, int(px(20) * self.size / max(1, px(150))))
+        self.row_y = row.y + self.big - self.size
+        self.row_left = row.x
+        self.limit = row.right - int(self.size * 1.35)
+        self.rects = {'back': self.elements['back'], 'choose': self.elements['choose']}
         # (what the parent class reads)
         self.tile_h, self.columns = self.size, 1
 
@@ -73,7 +97,7 @@ class JourneyGameChoice(GameChoice):
         return min(2, self.first)
 
     def fits(self, index):
-        x = self.places.left + self.before() * (self.size + self.gap)
+        x = self.row_left + self.before() * (self.size + self.gap)
         for number in range(self.first, index + 1):
             width = self.big if number == index else self.size
             if x + width > self.limit:
@@ -119,7 +143,8 @@ class JourneyGameChoice(GameChoice):
         game, _ = self.screen.favorite_entry(entry)
         return ('journey', 'game', self.places.key, self.colours['key'], self.category, entry, self.players,
                 self.screen.defaultfontpath, self.settings['decor'], repr(self.preset(index)), repr(self.steps_of(index)),
-                self.playable(game), self.screen.lang.translate('game-rule'))
+                self.playable(game), self.screen.lang.translate('game-rule'), repr(self.part), tuple(self.elements['head']),
+                tuple(self.elements['rule']))
 
     def game_screen(self, index):
         ''' The screen of a game without the row : kept (what was begun while waiting finished) '''
@@ -146,28 +171,33 @@ class JourneyGameChoice(GameChoice):
         yield
         cparcours.draw_steps(screen, colours, places, self.steps_of(index))
         yield
-        x0 = places.left
-        top = places.top + (px(30) if places.portrait else 0)
         ok = self.playable(game)
+        # The block of the game at its place, its sizes as its height (hp : its pixels)
+        head = self.elements['head']
+        share = head.height / max(1, px(self.HEAD))
+
+        def hp(value):
+            return max(1, int(round(px(value) * share)))
+        x0, right = head.x, head.right
         # Its logo, its name (the number of its favorite)
         logo_path = cparcours.image_file(screen, f"logos_menu/{game.replace(' ', '_')}")
-        logo = cparcours.fitted_image(logo_path, px(170)) if logo_path else None
+        logo = cparcours.fitted_image(logo_path, hp(170)) if logo_path else None
         if logo is not None:
-            target.blit(logo, logo.get_rect(center=(x0 + px(85), top + px(40) + px(85))))
-        name_x = x0 + px(190)
-        name = fitted(screen, self.name_of(game), px(130) if places.portrait else px(150), places.right - name_x - px(80),
-                      colours['text'])
-        target.blit(name, (name_x, top + px(30)))
+            target.blit(logo, logo.get_rect(center=(x0 + hp(85), head.y + hp(10) + hp(85))))
+        name_x = x0 + hp(190)
+        name = fitted(screen, self.name_of(game), hp(130) if places.portrait else hp(150), max(8, right - name_x - hp(80)),
+                      colours['title'])
+        target.blit(name, (name_x, head.y))
         if slot and slot.startswith('fav'):
-            centre = (name_x + name.get_width() + px(44), top + px(30) + name.get_height() // 2)
-            pygame.draw.circle(target, colours['favorite'], centre, px(30))
-            number = font(screen, px(40)).render(slot[3:], True, cparcours.INK)
+            centre = (name_x + name.get_width() + hp(44), head.y + name.get_height() // 2)
+            pygame.draw.circle(target, colours['favorite'], centre, hp(30))
+            number = font(screen, hp(40)).render(slot[3:], True, cparcours.INK)
             target.blit(number, number.get_rect(center=centre))
         # Playable with these players, how many play it
-        chip_y = top + px(210)
+        chip_y = head.y + hp(180)
         text = translate('game-playable' if ok else 'game-not-playable').replace('{count}', str(self.players))
-        label = font(screen, px(30)).render(text, True, (255, 255, 255))
-        chip = pygame.Rect(name_x + px(6), chip_y, label.get_width() + px(44), px(48))
+        label = font(screen, hp(30)).render(text, True, (255, 255, 255))
+        chip = pygame.Rect(name_x + hp(6), chip_y, label.get_width() + hp(44), hp(48))
         pygame.draw.rect(target, colours['ok'] if ok else colours['ko'], chip, border_radius=chip.height // 2)
         target.blit(label, label.get_rect(center=chip.center))
         low, high, pairs = self.limits_of(game)
@@ -175,11 +205,15 @@ class JourneyGameChoice(GameChoice):
             players = translate('game-players-range').replace('{low}', str(low)).replace('{high}', str(high))
             if pairs:
                 players += f" {translate('game-players-pairs')}"
-            line = fitted(screen, players, px(30), places.right - chip.right - px(20), colours['muted'])
-            target.blit(line, line.get_rect(midleft=(chip.right + px(20), chip.centery)))
-        # Its rule (a favorite : its settings)
-        y = chip.bottom + px(32)
-        bottom = self.row_y - self.big + self.size - px(40)
+            line = fitted(screen, players, hp(30), max(8, right - chip.right - hp(20)), colours['muted'])
+            target.blit(line, line.get_rect(midleft=(chip.right + hp(20), chip.centery)))
+        # Its rule (a favorite : its settings) at its place
+        if cparcours.is_hidden(self.part, 'rule'):
+            return None
+        rule = self.elements['rule']
+        x0, right = rule.x, rule.right
+        y = rule.y
+        bottom = rule.bottom
         if preset is not None:
             head = font(screen, px(26)).render(translate('favorite-options-title').upper(), True, colours['favorite'])
             target.blit(head, (x0, y))
@@ -188,17 +222,17 @@ class JourneyGameChoice(GameChoice):
             for text in screen.favorite_options_lines(game, preset):
                 if y + size > bottom - px(50):
                     break
-                line = fitted(screen, text, size, places.right - x0, colours['text'])
+                line = fitted(screen, text, size, right - x0, colours['text'])
                 target.blit(line, (x0, y))
                 y += int(size * 1.3)
-            note = fitted(screen, translate('journey-favorite-direct'), px(30), places.right - x0, colours['muted'])
+            note = fitted(screen, translate('journey-favorite-direct'), px(30), right - x0, colours['muted'])
             target.blit(note, (x0, y + px(20)))
             return None
         head = font(screen, px(26)).render(translate('game-rule').upper(), True, colours['accent'])
         target.blit(head, (x0, y))
         y += head.get_height() + px(8)
         yield
-        self.draw_rule(game, x0, y, places.right, bottom)
+        self.draw_rule(game, x0, y, right, bottom)
         return None
 
     def draw_rule(self, game, left, top, right, bottom):
@@ -295,7 +329,7 @@ class JourneyGameChoice(GameChoice):
             tile.set_alpha(None)
             self.ghosts.append((number, pygame.Rect(x, y, self.size, self.size)))
 
-        x = places.left
+        x = self.row_left
         # Before the row (on the left)
         for number, alpha in ((self.first - 2, 50), (self.first - 1, 120))[2 - self.before():]:
             ghost(number, x, alpha)
@@ -327,7 +361,6 @@ class JourneyGameChoice(GameChoice):
     # ----------------------------------------------------------------------------- the screen
     def draw(self, selected, update=True):
         screen = self.screen
-        translate = screen.lang.translate
         places, colours = self.places, self.colours
         if not self.entries:
             screen.screen.blit(cparcours.decor(screen, ('none', None), colours, places), (0, 0))
@@ -337,22 +370,28 @@ class JourneyGameChoice(GameChoice):
             self.touch = self.touch_of(selected)
             self.draw_row(selected)
         primary = 'launch-game' if self.entries and self.preset(selected) is not None else 'choose-game'
-        cparcours.button(screen, colours, places, self.rects['back'], translate('back'), focus=self.focus == 'back')
-        cparcours.button(screen, colours, places, self.rects['choose'], translate(primary), primary=True, focus=self.focus == 'choose')
+        self.draw_buttons(primary)
         if update:
             screen.update_screen()
 
     def draw_fast(self, selected):
         ''' The row over the game shown before (keys coming fast : its screen made when they stop) '''
         screen = self.screen
-        translate = screen.lang.translate
-        places, colours = self.places, self.colours
         screen.screen.blit(self.shown, (0, 0))
         self.draw_row(selected)
         primary = 'launch-game' if self.preset(selected) is not None else 'choose-game'
-        cparcours.button(screen, colours, places, self.rects['back'], translate('back'), focus=self.focus == 'back')
-        cparcours.button(screen, colours, places, self.rects['choose'], translate(primary), primary=True, focus=self.focus == 'choose')
+        self.draw_buttons(primary)
         screen.update_screen()
+
+    def draw_buttons(self, primary):
+        ''' Retour and Choisir ce jeu (Lancer la partie : a favorite with its settings), with their look '''
+        screen = self.screen
+        translate = screen.lang.translate
+        places, colours = self.places, self.colours
+        self.rects['back'] = cparcours.look_button(screen, colours, places, self.elements['back'], translate('back'), self.part,
+                                                   'back', 'games', focus=self.focus == 'back')
+        self.rects['choose'] = cparcours.look_button(screen, colours, places, self.elements['choose'], translate(primary),
+                                                     self.part, 'choose', 'games', primary=True, focus=self.focus == 'choose')
 
     def touch_of(self, selected):
         ''' The steps which can be touched (the same for every game) '''

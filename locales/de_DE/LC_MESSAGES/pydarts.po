@@ -10404,15 +10404,6 @@ msgstr "Spielbeschreibung"
 msgid "choice-editor-show-option-card"
 msgstr "Optionsbeschreibung"
 
-msgid "choice-editor-layout"
-msgstr "Darstellung"
-
-msgid "choice-editor-layout-cards"
-msgstr "Karten"
-
-msgid "choice-editor-layout-tiles"
-msgstr "Logos"
-
 msgid "more-games-below-one"
 msgstr "noch 1 Spiel weiter unten"
 
@@ -10491,11 +10482,74 @@ msgstr "Hintergrund des Themas"
 msgid "journey-decor-none"
 msgstr "Keiner"
 
-msgid "journey-setting-elements"
-msgstr "Elemente platzieren"
-
-msgid "journey-settings-sub"
-msgstr "Spalte und Hintergrund gelten für die 4 Bildschirme des Ablaufs"
-
 msgid "games-count-one"
 msgstr "{count} Spiel"
+
+msgid "journey-editor-screen-players"
+msgstr "Wer spielt? (Spielablauf)"
+
+msgid "journey-editor-players-always"
+msgstr "Spielerauswahl (Darstellungen Karten und Logos)"
+
+msgid "journey-editor-title"
+msgstr "Bildschirmtitel"
+
+msgid "journey-editor-panels"
+msgstr "Felder der Spielarten"
+
+msgid "journey-editor-panels-edit"
+msgstr "Felder bearbeiten"
+
+msgid "journey-editor-game"
+msgstr "Das gewählte Spiel"
+
+msgid "journey-editor-rule"
+msgstr "Spielregel"
+
+msgid "journey-editor-row"
+msgstr "Spielereihe"
+
+msgid "journey-editor-veil"
+msgstr "Stärke des Schleiers"
+
+msgid "journey-editor-decor-image"
+msgstr "Hintergrundbild"
+
+msgid "journey-decor-image"
+msgstr "Gewähltes Bild"
+
+msgid "journey-editor-panel-image"
+msgstr "Bild des Feldes"
+
+msgid "journey-editor-panel-logo"
+msgstr "Logo"
+
+msgid "journey-editor-panel-description"
+msgstr "Beschreibung"
+
+msgid "journey-editor-panel-visible"
+msgstr "Angezeigt"
+
+msgid "journey-editor-panel-shown"
+msgstr "angezeigt"
+
+msgid "journey-editor-panel-hidden"
+msgstr "ausgeblendet"
+
+msgid "journey-editor-panel-earlier"
+msgstr "Eine Stelle nach vorn"
+
+msgid "journey-editor-panel-later"
+msgstr "Eine Stelle nach hinten"
+
+msgid "theme-plate-journey"
+msgstr "Spielauswahl (Ablauf)"
+
+msgid "journey-layout-journey-long"
+msgstr "Ablauf (modern, mit der Spalte der Schritte)"
+
+msgid "journey-layout-cards-long"
+msgstr "Karten (modern und schlichter)"
+
+msgid "journey-layout-tiles-long"
+msgstr "Logos (wie früher: Spieltyp als Logos, Spielauswahl und Optionen als Karten)"

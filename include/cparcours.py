@@ -86,7 +86,7 @@ def pressed():
 # The menus of the journey drawn so (layout of the menus categories, games and options of the files)
 LAYOUT = 'journey'
 # The decor : the image of the game, the background of the theme, nothing
-DECORS = ('game', 'theme', 'none')
+DECORS = ('game', 'theme', 'image', 'none')
 
 
 def menu_of(screen, name):
@@ -101,14 +101,102 @@ def used(screen, name):
     return str(menu_of(screen, name).get('layout') or '') == LAYOUT
 
 
+# What the editor of the journey changes while it runs (include/cparcoursediteur.py) : the screens draw
+# themselves from it instead of the files. 'journey' : the shared settings ; a screen name : its own part
+EDITING = {}
+# The screens of the journey (the name of their menu) : each has its part (journey: in its menu)
+SCREENS = ('players', 'categories', 'games', 'options')
+
+
+def shared(screen):
+    '''
+    The settings shared by the 4 screens (menu journey of the files) : column, decor, image, veil (their
+    colours : in the Colorset, chosen_colours)
+    '''
+    if isinstance(EDITING.get('journey'), dict):
+        return EDITING['journey']
+    return menu_of(screen, 'journey')
+
+
 def settings(screen):
     '''
     What was chosen for the journey (menu journey of the files, Modifier les écrans) : the column of the
-    steps shown, the decor
+    steps shown, the decor (image : the one chosen, image), the strength of the veil (veil, in %)
     '''
-    menu = menu_of(screen, 'journey')
+    menu = shared(screen)
     decor = str(menu.get('decor') or 'game')
-    return {'column': menu.get('column', True) is not False, 'decor': decor if decor in DECORS else 'game'}
+    try:
+        veil = max(0, min(200, int(menu.get('veil', 100))))
+    except (TypeError, ValueError):
+        veil = 100
+    return {'column': menu.get('column', True) is not False, 'decor': decor if decor in DECORS else 'game',
+            'image': str(menu.get('image') or ''), 'veil': veil}
+
+
+def part(screen, name):
+    '''
+    What the theme says of a screen of the journey (journey: in its menu) : places (places_portrait) of its
+    elements, in parts of the screen ; hidden : those taken off ; buttons : the look of its buttons
+    '''
+    if isinstance(EDITING.get(name), dict):
+        return EDITING[name]
+    given = menu_of(screen, name).get('journey')
+    return given if isinstance(given, dict) else {}
+
+
+def part_key(screen, name):
+    ''' What of the part changes the drawings (in the keys of the drawings kept) '''
+    return repr(part(screen, name))
+
+
+def placed(screen, given, defaults):
+    '''
+    The places of the elements : those of the part given (places, or places_portrait on a screen taller
+    than wide), else those of always (defaults {name : rect})
+    '''
+    width, height = screen.screen.get_size()
+    chosen = given.get('places_portrait' if height > width else 'places') if isinstance(given, dict) else None
+    out = {name: pygame.Rect(rect) for name, rect in defaults.items()}
+    for name, place in (chosen or {}).items() if isinstance(chosen, dict) else ():
+        if name in out and isinstance(place, dict):
+            try:
+                out[name] = pygame.Rect(int(float(place['x']) * width), int(float(place['y']) * height),
+                                        max(8, int(float(place['width']) * width)), max(8, int(float(place['height']) * height)))
+            except (KeyError, TypeError, ValueError):
+                continue
+    return out
+
+
+def is_hidden(given, name):
+    ''' An element taken off the screen (hidden of the part) '''
+    hidden = given.get('hidden') if isinstance(given, dict) else None
+    return isinstance(hidden, (list, tuple, set)) and name in hidden
+
+
+def picture_file(screen, name):
+    '''
+    The file of an image written in the files : a name of the images of the game or of the theme
+    (type_classic), or a path chosen in the editor (images/journey/...)
+    '''
+    name = str(name or '')
+    if not name:
+        return None
+    if '/' in name or name.lower().endswith(('.png', '.jpg', '.jpeg', '.bmp', '.gif', '.webp')):
+        try:
+            return screen.menu_painter().image_path(name)
+        except Exception:    # pylint: disable=broad-except
+            return None
+    return image_file(screen, name)
+
+
+def logo_file(screen, logo):
+    ''' The file of the logo of a button : a name of logos_menu (menu_classic), or a path chosen '''
+    logo = str(logo or '')
+    if not logo:
+        return None
+    if '/' in logo or logo.lower().endswith(('.png', '.jpg', '.jpeg', '.bmp', '.gif', '.webp')):
+        return picture_file(screen, logo)
+    return image_file(screen, f'logos_menu/{logo}')
 
 
 # ----------------------------------------------------------------------------------------- colours
@@ -117,6 +205,45 @@ GREEN = (60, 180, 100)
 GOLD = (245, 170, 20)
 WHITE = (245, 245, 247)
 INK = (20, 20, 24)
+# The colours which can be chosen (Modifier les écrans : colours of journey in the files), and the
+# transparencies (in %, 0 : wholly see-through)
+COLOURS = ('accent', 'title', 'text', 'muted', 'veil', 'column', 'done', 'todo', 'tile', 'tile-selected',
+           'tile-text-selected', 'glass', 'button', 'button-text', 'favorite', 'ok', 'ko')
+ALPHAS = ('column-alpha', 'glass-alpha')
+
+
+def colour_value(value):
+    ''' A colour of the files (#RRGGBB, [r, g, b]) as (r, g, b), None : not one '''
+    try:
+        if isinstance(value, str) and value.startswith('#') and len(value) == 7:
+            return tuple(int(value[index:index + 2], 16) for index in (1, 3, 5))
+        if isinstance(value, (list, tuple)) and len(value) >= 3:
+            return tuple(max(0, min(255, int(part))) for part in value[:3])
+    except (TypeError, ValueError):
+        pass
+    return None
+
+
+def tag_of(key):
+    ''' The tag of the Colorset of a colour of the journey (Personnaliser le thème > Parcours) '''
+    return f'journey-{key}'
+
+
+def chosen_colours(screen):
+    '''
+    The colours chosen in the Colorset (Personnaliser le thème > Parcours, or Colorset.cfg of the theme :
+    journey-accent...) {key : (r, g, b)} and the transparencies (journey-column-alpha... in %) {key : 0-255} ;
+    none (Auto) : made from the colours of the theme
+    '''
+    colorset = getattr(screen, 'colorset', None) or {}
+    colours = {key: colour_value(colorset.get(tag_of(key))) for key in COLOURS}
+    alphas = {}
+    for key in ALPHAS:
+        try:
+            alphas[key] = int(round(max(0, min(100, int(colorset[tag_of(key)]))) * 2.55))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return {key: value for key, value in colours.items() if value is not None}, alphas
 
 
 def accent_of(screen):
@@ -130,40 +257,75 @@ def accent_of(screen):
 def palette(screen):
     '''
     The colours of the journey : dark or light as the tiles of the theme (Personnaliser le thème), its
-    colour of what is chosen. The see-through ones given solid, mixed with the veil they are drawn over
-    (a box with alpha costs much on a Pi 3)
+    colour of what is chosen ; those chosen in Modifier les écrans over them (a voile chosen : dark or light
+    as it). The see-through ones given solid, mixed with the veil they are drawn over (a box with alpha
+    costs much on a Pi 3)
     '''
+    given, alphas = chosen_colours(screen)
     look = cchoice.colours(screen)
-    dark = not light(look['card'])
-    accent = accent_of(screen)
+    dark = not light(given['veil']) if 'veil' in given else not light(look['card'])
+    accent = given.get('accent') or accent_of(screen)
     favorite = screen.colorset.get('menu-favorite')
-    favorite = tuple(favorite[:3]) if visible(favorite) else GOLD
+    favorite = given.get('favorite') or (tuple(favorite[:3]) if visible(favorite) else GOLD)
     if dark:
-        veil, text, muted = (8, 10, 14), WHITE, (200, 202, 212)
-        column = (16, 18, 24)
+        veil, text, muted, column = (8, 10, 14), WHITE, (200, 202, 212), (16, 18, 24)
+    else:
+        veil, text, muted, column = (244, 245, 248), (22, 24, 32), (90, 94, 106), (255, 255, 255)
+    # (what follows the colours chosen : made from them ; without them, as always)
+    shades = 'column' in given or 'muted' in given
+    veil, text = given.get('veil', veil), given.get('text', text)
+    muted, column = given.get('muted', muted), given.get('column', column)
+    if dark:
         own = {'veil-min': 120, 'veil-max': 235, 'column-alpha': 215,
                'done': mix(column, (255, 255, 255), 0.09), 'todo': mix(column, (255, 255, 255), 0.2),
-               'todo-text': (120, 124, 136), 'brand': (110, 114, 126),
+               'todo-text': mix(column, muted, 0.55) if shades else (120, 124, 136),
+               'brand': mix(column, muted, 0.5) if shades else (110, 114, 126),
                'tile': mix(veil, (255, 255, 255), 0.12), 'tile-selected': (250, 250, 252), 'tile-text-selected': INK,
-               'glass': (20, 22, 30), 'glass-alpha': 160, 'glass-line': mix(veil, (255, 255, 255), 0.22),
-               'button': mix(veil, (255, 255, 255), 0.16), 'button-text': WHITE}
+               'glass': mix(veil, (36, 38, 50), 0.5) if 'veil' in given else (20, 22, 30), 'glass-alpha': 160,
+               'glass-line': mix(veil, (255, 255, 255), 0.22),
+               'button': mix(veil, (255, 255, 255), 0.16), 'button-text': text}
     else:
-        veil, text, muted = (244, 245, 248), (22, 24, 32), (90, 94, 106)
-        column = (255, 255, 255)
         own = {'veil-min': 150, 'veil-max': 240, 'column-alpha': 225,
                'done': mix(column, (24, 26, 34), 0.055), 'todo': mix(column, (24, 26, 34), 0.18),
-               'todo-text': (150, 154, 166), 'brand': (150, 154, 166),
+               'todo-text': mix(column, muted, 0.6) if shades else (150, 154, 166),
+               'brand': mix(column, muted, 0.6) if shades else (150, 154, 166),
                'tile': mix(veil, (255, 255, 255), 0.78), 'tile-selected': (22, 24, 32), 'tile-text-selected': WHITE,
                'glass': (255, 255, 255), 'glass-alpha': 190, 'glass-line': (255, 255, 255),
-               'button': mix(veil, (24, 26, 34), 0.1), 'button-text': (22, 24, 32)}
+               'button': mix(veil, (24, 26, 34), 0.1), 'button-text': text}
+    # The strength of the veil (Modifier les écrans : 0 to 200 %)
+    strength = settings(screen)['veil'] / 100
+    own['veil-min'] = max(0, min(255, int(own['veil-min'] * strength)))
+    own['veil-max'] = max(0, min(255, int(own['veil-max'] * strength)))
+    own['veil-bottom'] = max(0, min(255, int(200 * strength)))
     own.update({'dark': dark, 'veil': veil, 'text': text, 'muted': muted, 'column': column, 'accent': accent,
-                'accent-text': cchoice.readable(WHITE, accent), 'step-sub': mix(accent, (255, 255, 255), 0.72),
                 'favorite': favorite, 'ok': GREEN, 'ko': (190, 60, 60)})
-    own['key'] = (dark, accent, favorite)
+    own.update({key: value for key, value in given.items() if key not in ('veil', 'text', 'muted', 'column', 'accent', 'favorite')})
+    own.update(alphas)
+    own.setdefault('title', own['text'])
+    own.update({'accent-text': cchoice.readable(WHITE, accent), 'step-sub': mix(accent, (255, 255, 255), 0.72)})
+    own['key'] = (dark, accent, favorite, repr(sorted(given.items())), repr(sorted(alphas.items())), strength)
     return own
 
 
 # ----------------------------------------------------------------------------------------- places
+# The size of the column of the steps (its width, the height of the band standing), on a screen of 1920 x 1080 :
+# the one of always, the smallest, the biggest (chosen in Modifier les écrans : column_size, column_size_portrait)
+COLUMN_SIZES = {False: (300, 200, 600), True: (190, 170, 400)}
+
+
+def column_size_key(portrait):
+    return 'column_size_portrait' if portrait else 'column_size'
+
+
+def column_size(screen, portrait):
+    ''' The size of the column of the steps chosen (that of always if none) '''
+    usual, smallest, biggest = COLUMN_SIZES[bool(portrait)]
+    try:
+        return max(smallest, min(biggest, int(shared(screen).get(column_size_key(portrait), usual))))
+    except (TypeError, ValueError):
+        return usual
+
+
 class Places:
     '''
     The places of the journey for this screen : those of a screen of 1920 x 1080 (1080 x 1920 standing),
@@ -176,8 +338,9 @@ class Places:
         self.width, self.height = width, height
         self.portrait = height > width
         self.unit = min(width, height) / 1080
+        size = column_size(screen, self.portrait) if column else 0
         if column:
-            self.column = pygame.Rect(0, 0, width, self.px(190)) if self.portrait else pygame.Rect(0, 0, self.px(300), height)
+            self.column = pygame.Rect(0, 0, width, self.px(size)) if self.portrait else pygame.Rect(0, 0, self.px(size), height)
         else:
             self.column = None
         if self.portrait:
@@ -192,7 +355,7 @@ class Places:
             self.top = 0
             self.buttons_y = height - self.px(120)
             self.button_h = self.px(80)
-        self.key = (width, height, bool(column))
+        self.key = (width, height, bool(column), size)
 
     def px(self, value):
         return int(round(value * self.unit))
@@ -379,9 +542,15 @@ def source_of(screen, game=None, decor=None):
     What the decor shows : ('image', file), ('logo', file), ('theme', file or colour), ('none', None).
     The image of the game (Modifier les écrans > Fond des jeux, else its own), else its logo enlarged
     '''
-    decor = decor or settings(screen)['decor']
+    chosen = settings(screen)
+    decor = decor or chosen['decor']
     if decor == 'none':
         return ('none', None)
+    if decor == 'image':
+        # The image chosen in Modifier les écrans (else the background of the theme)
+        path = picture_file(screen, chosen['image'])
+        if path and str(path).lower().endswith(('.png', '.jpg', '.jpeg', '.bmp', '.gif', '.webp')):
+            return ('image', path)
     if decor == 'game' and game:
         name = game.replace(' ', '_')
         try:
@@ -452,7 +621,7 @@ def veil_of(colours, places, size, panels):
             bottom = int(size[1] * 0.352)
             heavier = pygame.Surface((size[0], bottom), pygame.SRCALPHA, 32)
             for y in range(bottom):
-                pygame.draw.line(heavier, base + (int(200 * y / bottom),), (0, y), (size[0], y))
+                pygame.draw.line(heavier, base + (int(colours['veil-bottom'] * y / bottom),), (0, y), (size[0], y))
             veil.blit(heavier, (0, size[1] - bottom))
         if places.column:
             pygame.draw.rect(veil, colours['column'] + (colours['column-alpha'],),
@@ -623,9 +792,9 @@ def warm_start(screen):
         return True
     if pressed():
         return False
-    source = source_of(screen, None, 'none' if settings(screen)['decor'] == 'none' else 'theme')
+    source = source_of(screen, None, {'none': 'none', 'image': 'image'}.get(settings(screen)['decor'], 'theme'))
     kind, value = source
-    if kind != 'theme' or isinstance(value, tuple) or not value:
+    if kind not in ('theme', 'image') or isinstance(value, tuple) or not value:
         return True
     if value not in MEDIUM:
         started = time.perf_counter()
@@ -756,9 +925,7 @@ def category_look(screen, category):
         for button in menus.buttons('categories'):
             result = menus.result(button)
             if result == category or (category == 'favoris' and result in ('favorites', 'favoris')):
-                logo = str(button.get('logo') or '')
-                path = image_file(screen, f'logos_menu/{logo}') if logo else None
-                return screen.lang.translate(screen.button_text(button)), path
+                return screen.lang.translate(screen.button_text(button)), logo_file(screen, button.get('logo'))
     except Exception:    # pylint: disable=broad-except
         pass
     return str(category or ''), None
@@ -826,7 +993,7 @@ def draw_steps(screen, colours, places, entries):
         width = (places.width - px(24) * 2 - px(12) * 3) // 4
         for index, (label, value, icons, state) in enumerate(entries):
             x, y = px(24) + index * (width + px(12)), px(52)
-            rect = pygame.Rect(x, y, width, px(118))
+            rect = pygame.Rect(x, y, width, max(px(56), places.column.height - px(72)))
             step_card(screen, colours, places, rect, index, label, value, icons, state, step_text, small=True)
             if state == 'done' and index in shown:
                 touch[index] = rect
@@ -836,7 +1003,7 @@ def draw_steps(screen, colours, places, entries):
     y = px(90)
     for index, (label, value, icons, state) in enumerate(entries):
         height = px(72) if state == 'todo' else px(104)
-        rect = pygame.Rect(px(20), y, px(260), height)
+        rect = pygame.Rect(px(20), y, max(px(100), places.column.width - px(40)), height)
         step_card(screen, colours, places, rect, index, label, value, icons, state, step_text)
         if state == 'done' and index in shown:
             touch[index] = rect
@@ -950,10 +1117,39 @@ def button(screen, colours, places, rect, text, primary=False, focus=False, icon
     return rect
 
 
-def title(screen, colours, places, text, y, size=96):
-    ''' The question of the screen (Qui joue ?) : its surface (kept) '''
+def title_place(places, y, size=96):
+    ''' The place of the question of the screen where it is drawn without one of its own '''
+    height = int(math.ceil(places.px(size) * 1.25)) + 1
+    return pygame.Rect(places.left, places.px(y), places.right - places.left, height)
+
+
+def title(screen, colours, places, text, rect, size=96):
+    '''
+    The question of the screen (Qui joue ?) in rect, its letters as high as size (smaller in a rect lower
+    than them) : its surface (kept)
+    '''
+    rect = pygame.Rect(rect)
+    size = min(places.px(size), max(8, int(rect.height / 1.25)))
+
     def make():
-        return fitted(screen, text, places.px(size), places.right - places.left, colours['text'])
-    surface = remembered(IMAGES, ('title', text, places.key, size, colours['text'], screen.defaultfontpath), make, IMAGES_MAX)
-    screen.screen.blit(surface, (places.left, places.px(y)))
+        return fitted(screen, text, size, rect.width, colours['title'])
+    surface = remembered(IMAGES, ('title', text, tuple(rect), size, colours['title'], screen.defaultfontpath), make, IMAGES_MAX)
+    screen.screen.blit(surface, rect.topleft)
     return surface
+
+
+def look_button(screen, colours, places, rect, text, given, place, menu, primary=False, focus=False, icon=None):
+    '''
+    A button of the bottom with the name and the look chosen for it in Modifier les écrans (buttons of
+    the part given : its shape, colours, images, icon, drawn as the buttons of the menus), else a pill
+    '''
+    look = (given.get('buttons') or {}).get(place) if isinstance(given, dict) else None
+    if isinstance(look, dict):
+        if look.get('text') is not None:
+            text = screen.lang.translate(screen.button_text({'text': look['text']}))
+        style = [key for key in look if key not in ('id', 'text')]
+        if style:
+            shown = {key: value for key, value in look.items() if key != 'id'}
+            shown.update({'id': place, 'text': text})
+            return pygame.Rect(screen.draw_menu_footer(menu_of(screen, menu), shown, focus, rect=rect))
+    return button(screen, colours, places, rect, text, primary=primary, focus=focus, icon=icon)

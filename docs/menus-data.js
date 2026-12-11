@@ -2852,6 +2852,7 @@ const MENUS_DATA = {
    "theme-plate-fighters": "Fighters / Punch-Out",
    "theme-plate-game": "Écran de jeu",
    "theme-plate-games": "Couleurs utilisées par certains jeux",
+   "theme-plate-journey": "Choix d'une partie (parcours)",
    "theme-plate-menus": "Écran principal",
    "theme-plate-messages": "Messages",
    "theme-plate-players": "Couleurs des joueurs",
@@ -3232,6 +3233,7 @@ const MENUS_DATA = {
    "theme-plate-fighters": "Fighters / Punch-Out",
    "theme-plate-game": "Game screen",
    "theme-plate-games": "Colours used by some games",
+   "theme-plate-journey": "Choosing a game (journey)",
    "theme-plate-menus": "Main screen",
    "theme-plate-messages": "Messages",
    "theme-plate-players": "Colours of the players",
@@ -3612,6 +3614,7 @@ const MENUS_DATA = {
    "theme-plate-fighters": "Fighters / Punch-Out",
    "theme-plate-game": "Spielbildschirm",
    "theme-plate-games": "Von manchen Spielen verwendete Farben",
+   "theme-plate-journey": "Spielauswahl (Ablauf)",
    "theme-plate-menus": "Hauptbildschirm",
    "theme-plate-messages": "Meldungen",
    "theme-plate-players": "Spielerfarben",
@@ -3992,6 +3995,7 @@ const MENUS_DATA = {
    "theme-plate-fighters": "Fighters / Punch-Out",
    "theme-plate-game": "Pantalla de juego",
    "theme-plate-games": "Colores usados por algunos juegos",
+   "theme-plate-journey": "Elección de partida (recorrido)",
    "theme-plate-menus": "Pantalla principal",
    "theme-plate-messages": "Mensajes",
    "theme-plate-players": "Colores de los jugadores",
@@ -4372,6 +4376,7 @@ const MENUS_DATA = {
    "theme-plate-fighters": "Fighters / Punch-Out",
    "theme-plate-game": "Schermata di gioco",
    "theme-plate-games": "Colori usati da alcuni giochi",
+   "theme-plate-journey": "Scelta della partita (percorso)",
    "theme-plate-menus": "Schermata principale",
    "theme-plate-messages": "Messaggi",
    "theme-plate-players": "Colori dei giocatori",
@@ -4752,6 +4757,7 @@ const MENUS_DATA = {
    "theme-plate-fighters": "Fighters / Punch-Out",
    "theme-plate-game": "Spelscherm",
    "theme-plate-games": "Kleuren die sommige spellen gebruiken",
+   "theme-plate-journey": "Spelkeuze (traject)",
    "theme-plate-menus": "Hoofdscherm",
    "theme-plate-messages": "Berichten",
    "theme-plate-players": "Kleuren van de spelers",
@@ -7430,6 +7436,450 @@ const MENUS_DATA = {
     ]
    },
    {
+    "name": "theme-plate-journey",
+    "tags": [
+     "journey-muted",
+     "journey-done",
+     "journey-accent",
+     "journey-todo",
+     "journey-column",
+     "journey-column-alpha",
+     "journey-title",
+     "journey-text",
+     "journey-ok",
+     "journey-tile",
+     "journey-button",
+     "journey-button-text",
+     "journey-veil",
+     "journey-glass",
+     "journey-glass-alpha",
+     "journey-ko",
+     "journey-tile-selected",
+     "journey-tile-text-selected",
+     "journey-favorite"
+    ],
+    "points": [
+     [
+      "journey-muted",
+      0.1,
+      0.05
+     ],
+     [
+      "journey-done",
+      0.05,
+      0.165
+     ],
+     [
+      "journey-accent",
+      0.05,
+      0.325
+     ],
+     [
+      "journey-todo",
+      0.05,
+      0.47
+     ],
+     [
+      "journey-column",
+      0.1,
+      0.7
+     ],
+     [
+      "journey-column-alpha",
+      0.1,
+      0.8
+     ],
+     [
+      "journey-title",
+      0.35,
+      0.09
+     ],
+     [
+      "journey-text",
+      0.4,
+      0.245
+     ],
+     [
+      "journey-ok",
+      0.37,
+      0.415
+     ],
+     [
+      "journey-tile",
+      0.31,
+      0.69
+     ],
+     [
+      "journey-button",
+      0.28,
+      0.905
+     ],
+     [
+      "journey-button-text",
+      0.35,
+      0.905
+     ],
+     [
+      "journey-veil",
+      0.85,
+      0.45
+     ],
+     [
+      "journey-glass",
+      0.7,
+      0.22
+     ],
+     [
+      "journey-glass-alpha",
+      0.72,
+      0.5
+     ],
+     [
+      "journey-ko",
+      0.61,
+      0.415
+     ],
+     [
+      "journey-tile-selected",
+      0.445,
+      0.62
+     ],
+     [
+      "journey-tile-text-selected",
+      0.445,
+      0.72
+     ],
+     [
+      "journey-favorite",
+      0.66,
+      0.63
+     ]
+    ],
+    "drawing": [
+     {
+      "op": "fill",
+      "tag": "journey-veil"
+     },
+     {
+      "op": "box",
+      "x": 0.0,
+      "y": 0.0,
+      "w": 0.2,
+      "h": 1.0,
+      "tag": "journey-column",
+      "radius": 0.0,
+      "alphaTag": "journey-column-alpha"
+     },
+     {
+      "op": "text",
+      "text": "RASPYDARTS",
+      "x": 0.02,
+      "y": 0.02,
+      "w": 0.16,
+      "h": 0.06,
+      "tag": "journey-muted",
+      "size": 0.6,
+      "align": "left",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.015,
+      "y": 0.1,
+      "w": 0.17,
+      "h": 0.13,
+      "tag": "journey-done",
+      "radius": 0.012
+     },
+     {
+      "op": "text",
+      "text": "Joueurs",
+      "x": 0.015,
+      "y": 0.1,
+      "w": 0.17,
+      "h": 0.13,
+      "tag": "journey-text",
+      "size": 0.4,
+      "align": "left",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.15,
+      "y": 0.12,
+      "w": 0.025,
+      "h": 0.035,
+      "tag": "journey-ok",
+      "radius": 0.006
+     },
+     {
+      "op": "box",
+      "x": 0.015,
+      "y": 0.26,
+      "w": 0.17,
+      "h": 0.13,
+      "tag": "journey-accent",
+      "radius": 0.012
+     },
+     {
+      "op": "text",
+      "text": "Jeu",
+      "x": 0.015,
+      "y": 0.26,
+      "w": 0.17,
+      "h": 0.13,
+      "tag": "journey-text",
+      "size": 0.4,
+      "align": "left",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.015,
+      "y": 0.42,
+      "w": 0.17,
+      "h": 0.13,
+      "tag": "journey-todo",
+      "radius": 0.012
+     },
+     {
+      "op": "text",
+      "text": "Options",
+      "x": 0.015,
+      "y": 0.42,
+      "w": 0.17,
+      "h": 0.13,
+      "tag": "journey-muted",
+      "size": 0.4,
+      "align": "left",
+      "valign": "center"
+     },
+     {
+      "op": "text",
+      "text": "Choix du jeu",
+      "x": 0.25,
+      "y": 0.03,
+      "w": 0.7,
+      "h": 0.12,
+      "tag": "journey-title",
+      "size": 0.8,
+      "align": "left",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.25,
+      "y": 0.18,
+      "w": 0.5,
+      "h": 0.36,
+      "tag": "journey-glass",
+      "radius": 0.015,
+      "alphaTag": "journey-glass-alpha"
+     },
+     {
+      "op": "text",
+      "text": "Le Cricket classique",
+      "x": 0.27,
+      "y": 0.21,
+      "w": 0.46,
+      "h": 0.07,
+      "tag": "journey-text",
+      "size": 0.6,
+      "align": "left",
+      "valign": "center"
+     },
+     {
+      "op": "text",
+      "text": "Pour : 1 à 8 joueurs",
+      "x": 0.27,
+      "y": 0.29,
+      "w": 0.46,
+      "h": 0.06,
+      "tag": "journey-muted",
+      "size": 0.6,
+      "align": "left",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.27,
+      "y": 0.38,
+      "w": 0.2,
+      "h": 0.07,
+      "tag": "journey-ok",
+      "radius": 0.021
+     },
+     {
+      "op": "text",
+      "text": "Jouable",
+      "x": 0.27,
+      "y": 0.38,
+      "w": 0.2,
+      "h": 0.07,
+      "tag": "journey-text",
+      "size": 0.6,
+      "align": "center",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.5,
+      "y": 0.38,
+      "w": 0.22,
+      "h": 0.07,
+      "tag": "journey-ko",
+      "radius": 0.021
+     },
+     {
+      "op": "text",
+      "text": "Pas jouable",
+      "x": 0.5,
+      "y": 0.38,
+      "w": 0.22,
+      "h": 0.07,
+      "tag": "journey-text",
+      "size": 0.6,
+      "align": "center",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.25,
+      "y": 0.6,
+      "w": 0.12,
+      "h": 0.17,
+      "tag": "journey-tile",
+      "radius": 0.015
+     },
+     {
+      "op": "text",
+      "text": "501",
+      "x": 0.25,
+      "y": 0.6,
+      "w": 0.12,
+      "h": 0.17,
+      "tag": "journey-text",
+      "size": 0.3,
+      "align": "center",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.385,
+      "y": 0.6,
+      "w": 0.12,
+      "h": 0.17,
+      "tag": "journey-tile-selected",
+      "radius": 0.015
+     },
+     {
+      "op": "text",
+      "text": "Cricket",
+      "x": 0.385,
+      "y": 0.6,
+      "w": 0.12,
+      "h": 0.17,
+      "tag": "journey-tile-text-selected",
+      "size": 0.3,
+      "align": "center",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.52,
+      "y": 0.6,
+      "w": 0.12,
+      "h": 0.17,
+      "tag": "journey-tile",
+      "radius": 0.015
+     },
+     {
+      "op": "text",
+      "text": "Killer",
+      "x": 0.52,
+      "y": 0.6,
+      "w": 0.12,
+      "h": 0.17,
+      "tag": "journey-text",
+      "size": 0.3,
+      "align": "center",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.655,
+      "y": 0.6,
+      "w": 0.12,
+      "h": 0.17,
+      "tag": "journey-tile",
+      "radius": 0.015
+     },
+     {
+      "op": "text",
+      "text": "Bob 27",
+      "x": 0.655,
+      "y": 0.6,
+      "w": 0.12,
+      "h": 0.17,
+      "tag": "journey-text",
+      "size": 0.3,
+      "align": "center",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.665,
+      "y": 0.61,
+      "w": 0.025,
+      "h": 0.035,
+      "tag": "journey-favorite",
+      "radius": 0.006
+     },
+     {
+      "op": "box",
+      "x": 0.25,
+      "y": 0.86,
+      "w": 0.2,
+      "h": 0.09,
+      "tag": "journey-button",
+      "radius": 0.0299
+     },
+     {
+      "op": "text",
+      "text": "Retour",
+      "x": 0.25,
+      "y": 0.86,
+      "w": 0.2,
+      "h": 0.09,
+      "tag": "journey-button-text",
+      "size": 0.6,
+      "align": "center",
+      "valign": "center"
+     },
+     {
+      "op": "box",
+      "x": 0.68,
+      "y": 0.86,
+      "w": 0.28,
+      "h": 0.09,
+      "tag": "journey-accent",
+      "radius": 0.0299
+     },
+     {
+      "op": "text",
+      "text": "Choisir ce jeu",
+      "x": 0.68,
+      "y": 0.86,
+      "w": 0.28,
+      "h": 0.09,
+      "tag": "journey-button-text",
+      "size": 0.6,
+      "align": "center",
+      "valign": "center"
+     }
+    ]
+   },
+   {
     "name": "theme-plate-shortcuts",
     "tags": [
      "main-sub-menu-shortcuts",
@@ -7623,7 +8073,8 @@ const MENUS_DATA = {
      "theme-plate-messages",
      "theme-plate-shortcuts",
      "theme-plate-borders",
-     "theme-plate-tiles"
+     "theme-plate-tiles",
+     "theme-plate-journey"
     ]
    ],
    [
@@ -7647,7 +8098,24 @@ const MENUS_DATA = {
    "game-type",
    "game-darts",
    "fighters-dead-player",
-   "suggestion-color-allplayer"
+   "suggestion-color-allplayer",
+   "journey-accent",
+   "journey-title",
+   "journey-text",
+   "journey-muted",
+   "journey-veil",
+   "journey-column",
+   "journey-done",
+   "journey-todo",
+   "journey-tile",
+   "journey-tile-selected",
+   "journey-tile-text-selected",
+   "journey-glass",
+   "journey-button",
+   "journey-button-text",
+   "journey-favorite",
+   "journey-ok",
+   "journey-ko"
   ],
   "transparentAllowed": [
    "menu-buttons",
@@ -7760,7 +8228,9 @@ const MENUS_DATA = {
    "tile-name-size",
    "tile-name-width",
    "tile-remove-size",
-   "tile-ring-size"
+   "tile-ring-size",
+   "journey-column-alpha",
+   "journey-glass-alpha"
   ],
   "radiusTags": [
    "border-radius",
@@ -7783,7 +8253,9 @@ const MENUS_DATA = {
    "tile-remove-size": 60,
    "tile-round-x": 50,
    "tile-round-y": 50,
-   "tile-ring-size": 30
+   "tile-ring-size": 30,
+   "journey-column-alpha": 100,
+   "journey-glass-alpha": 100
   },
   "palette": [
    [
@@ -7988,7 +8460,9 @@ const MENUS_DATA = {
    "tile-remove-size": 5,
    "tile-round-x": -50,
    "tile-round-y": -50,
-   "tile-ring-size": 0
+   "tile-ring-size": 0,
+   "journey-column-alpha": 0,
+   "journey-glass-alpha": 0
   },
   "percentTags": [
    "tile-radius",
@@ -8002,7 +8476,9 @@ const MENUS_DATA = {
    "tile-remove-size",
    "tile-round-x",
    "tile-round-y",
-   "tile-ring-size"
+   "tile-ring-size",
+   "journey-column-alpha",
+   "journey-glass-alpha"
   ],
   "tileRemoveTag": "tile-remove",
   "tileRemoveChoices": [

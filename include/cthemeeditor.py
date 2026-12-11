@@ -38,9 +38,16 @@ PALETTE = [(255, 255, 255), (214, 214, 214), (160, 160, 160), (100, 100, 100), (
            (128, 255, 0), (0, 255, 0), (0, 128, 0), (0, 128, 128), (0, 255, 255), (107, 134, 176),
            (0, 128, 255), (0, 0, 255), (0, 0, 128), (128, 0, 255), (255, 0, 255), (255, 105, 180),
            (139, 69, 19), (205, 127, 50), (213, 206, 186), (112, 156, 118), (205, 144, 110), (189, 108, 109)]
-# Tags which can be None (the code draws nothing then)
+# The screens of the journey (Qui joue ?, Type de jeu, Choix du jeu, Options : include/cparcours.py) : their
+# colours can be Auto (None : made from the colours of the theme, as cparcours.palette does) ; the
+# transparencies of the column and of the panel in %
+JOURNEY_COLOUR_TAGS = ('journey-accent', 'journey-title', 'journey-text', 'journey-muted', 'journey-veil', 'journey-column',
+                       'journey-done', 'journey-todo', 'journey-tile', 'journey-tile-selected', 'journey-tile-text-selected',
+                       'journey-glass', 'journey-button', 'journey-button-text', 'journey-favorite', 'journey-ok', 'journey-ko')
+JOURNEY_ALPHA_TAGS = ('journey-column-alpha', 'journey-glass-alpha')
+# Tags which can be None (the code draws nothing then ; Auto for the tiles and the journey)
 NONE_ALLOWED = ('info-version', 'info-model', 'info-ips', 'menu-header', 'game-bg', 'game-option', 'game-type', 'game-darts', 'fighters-dead-player',
-                'suggestion-color-allplayer')
+                'suggestion-color-allplayer') + JOURNEY_COLOUR_TAGS
 # The tiles of the screen of the players (include/cplayersscreen.py) : their colours can be Auto (None :
 # the colour of the menus ; the border : the colour of the player), their shapes are numbers (%)
 # (with the informations of the screen Paramètres : Auto (None) too, the colour of the texts of the buttons ;
@@ -78,7 +85,7 @@ EXAMPLES = (('main-sub-menu', 'Partie simple'), ('parametrage-menu', 'Paramétra
 # Shapes (not colours) : thickness of the border and margin of the item chosen, rounding of the
 # buttons and frames of the menus and of the buttons at the bottom ('max' : round)
 SHAPE_TAGS = ('border-size', 'padding', 'border-radius', 'button-radius', 'tile-radius', 'tile-border-size', 'tile-avatar',
-              'tile-name-size', 'tile-name-width', 'tile-remove-size', 'tile-ring-size')
+              'tile-name-size', 'tile-name-width', 'tile-remove-size', 'tile-ring-size') + JOURNEY_ALPHA_TAGS
 # The free place of the name (Position libre of tile-name), and of a round tile (Position du rond of tile-radius)
 TILE_NAME_OFFSETS = ('tile-name-x', 'tile-name-y')
 TILE_ROUND_OFFSETS = ('tile-round-x', 'tile-round-y')
@@ -91,13 +98,14 @@ RADIUS_TAGS = ('border-radius', 'button-radius')
 SHAPE_LIMITS = {'border-size': 15, 'padding': 15, 'border-radius': 40, 'button-radius': 40,
                 'tile-radius': 50, 'tile-border-size': 30, 'tile-avatar': 95, 'tile-name-size': 60, 'tile-name-width': 300,
                 'tile-name-x': 100, 'tile-name-y': 100, 'tile-remove-x': 100, 'tile-remove-y': 100, 'tile-remove-size': 60,
-                'tile-round-x': 50, 'tile-round-y': 50, 'tile-ring-size': 30}
+                'tile-round-x': 50, 'tile-round-y': 50, 'tile-ring-size': 30, 'journey-column-alpha': 100,
+                'journey-glass-alpha': 100}
 # Their smallest values, and those given in % (the others : in pixels)
 SHAPE_MINIMA = {'tile-avatar': 30, 'tile-name-size': 5, 'tile-name-width': 30, 'tile-name-x': -100, 'tile-name-y': -100,
                 'tile-remove-x': -100, 'tile-remove-y': -100, 'tile-remove-size': 5, 'tile-round-x': -50, 'tile-round-y': -50,
-                'tile-ring-size': 0}
+                'tile-ring-size': 0, 'journey-column-alpha': 0, 'journey-glass-alpha': 0}
 PERCENT_TAGS = ('tile-radius', 'tile-avatar', 'tile-name-size', 'tile-name-width', 'tile-name-x', 'tile-name-y', 'tile-remove-x',
-                'tile-remove-y', 'tile-remove-size', 'tile-round-x', 'tile-round-y', 'tile-ring-size')
+                'tile-remove-y', 'tile-remove-size', 'tile-round-x', 'tile-round-y', 'tile-ring-size') + JOURNEY_ALPHA_TAGS
 
 # Plates : (name, drawer, tags on the left [(tag, x, y)], tags on the right) ; x, y : the point
 # of the mock-up the arrow goes to (parts of the mock-up)
@@ -150,6 +158,14 @@ PLATES = (
       ('tile-ring', 0.08, 0.5)],
      [('tile-radius', 0.925, 0.29), ('tile-round-position', 0.9, 0.3), ('tile-border-size', 0.935, 0.5), ('tile-avatar', 0.56, 0.4),
       ('tile-ring-size', 0.6, 0.45), ('tile-name', 0.81, 0.62), ('tile-name-size', 0.86, 0.6), ('tile-name-width', 0.72, 0.62)]),
+    ('theme-plate-journey', 'draw_journey',
+     [('journey-muted', 0.1, 0.05), ('journey-done', 0.05, 0.165), ('journey-accent', 0.05, 0.325),
+      ('journey-todo', 0.05, 0.47), ('journey-column', 0.1, 0.7), ('journey-column-alpha', 0.1, 0.8),
+      ('journey-title', 0.35, 0.09), ('journey-text', 0.4, 0.245), ('journey-ok', 0.37, 0.415),
+      ('journey-tile', 0.31, 0.69), ('journey-button', 0.28, 0.905), ('journey-button-text', 0.35, 0.905)],
+     [('journey-veil', 0.85, 0.45), ('journey-glass', 0.7, 0.22), ('journey-glass-alpha', 0.72, 0.5),
+      ('journey-ko', 0.61, 0.415), ('journey-tile-selected', 0.445, 0.62), ('journey-tile-text-selected', 0.445, 0.72),
+      ('journey-favorite', 0.66, 0.63)]),
     ('theme-plate-shortcuts', 'draw_shortcuts',
      [('main-sub-menu-shortcuts', 0.08, 0.15), ('main-sub-menu-text-position', 0.3, 0.15),
       ('parametrage-menu-shortcuts', 0.08, 0.4), ('parametrage-menu-text-position', 0.3, 0.4),
@@ -164,7 +180,8 @@ PLATES = (
 
 # The plates by use : those of the menus, those of the games (a panel each on the first page)
 GROUPS = (('theme-group-menus', ('theme-plate-menus', 'theme-plate-settings', 'theme-plate-description',
-                                 'theme-plate-messages', 'theme-plate-shortcuts', 'theme-plate-borders', 'theme-plate-tiles')),
+                                 'theme-plate-messages', 'theme-plate-shortcuts', 'theme-plate-borders', 'theme-plate-tiles',
+                                 'theme-plate-journey')),
           ('theme-group-games', ('theme-plate-game', 'theme-plate-players', 'theme-plate-games',
                                  'theme-plate-bob27', 'theme-plate-fighters')))
 # The third panel : what makes the look of the theme besides its colours (their screens in
@@ -506,7 +523,30 @@ class ThemeEditor:
             return None
         if isinstance(value, (tuple, list)) and len(value) >= 3:
             return tuple(int(part) for part in value[:3])
+        if tag in JOURNEY_COLOUR_TAGS:
+            # Auto : the colour the journey makes from those of the theme
+            return self.journey_auto(tag)
         return None
+
+    def journey_auto(self, tag):
+        '''
+        What the journey takes for a tag of its own with the colours of the moment (include/cparcours.py
+        palette) : a colour (r, g, b), a transparency in %
+        '''
+        from include import cparcours    # pylint: disable=import-outside-toplevel
+        screen = self.screen
+        saved = screen.colorset
+        try:
+            screen.colorset = self.work
+            colours = cparcours.palette(screen)
+        except Exception:    # pylint: disable=broad-except
+            return None
+        finally:
+            screen.colorset = saved
+        value = colours.get(tag[len('journey-'):])
+        if tag in JOURNEY_ALPHA_TAGS:
+            return int(round(value / 2.55)) if isinstance(value, (int, float)) else None
+        return tuple(value[:3]) if isinstance(value, (tuple, list)) else None
 
     def transparent(self, tag):
         '''
@@ -767,6 +807,14 @@ class ThemeEditor:
             text = font.render('L' if moved else '0', True, (255, 255, 255))
             self.screen.screen.blit(text, text.get_rect(center=rect.center))
             return
+        if tag in JOURNEY_COLOUR_TAGS and self.work.get(tag) is None:
+            # Auto : the colour the journey makes from the theme, an A
+            fallback = self.journey_auto(tag)
+            pygame.draw.rect(self.screen.screen, fallback or (30, 30, 30), rect)
+            pygame.draw.rect(self.screen.screen, (255, 255, 255), rect, 1)
+            text = font.render('A', True, (0, 0, 0) if fallback and sum(fallback) > 380 else (255, 255, 255))
+            self.screen.screen.blit(text, text.get_rect(center=rect.center))
+            return
         if tag in TILE_COLOUR_TAGS and self.work.get(tag) is None:
             # Auto : the colour of the menus it follows (the border : the colour of the player), an A
             fallback = self.color(TILE_AUTO[tag]) if tag in TILE_AUTO else None
@@ -849,6 +897,60 @@ class ThemeEditor:
 
     def draw_background(self, mockup):
         self.fill(mockup)
+
+    def glass(self, rect, tag, alpha_tag, radius=6):
+        '''
+        A see-through box (the column and the panel of the journey) : the colour of tag, its transparency in
+        alpha_tag (%, Auto : the one of the journey)
+        '''
+        color = self.color(tag)
+        if color is None:
+            return
+        alpha = self.work.get(alpha_tag)
+        alpha = self.journey_auto(alpha_tag) if alpha is None else alpha
+        alpha = 100 if alpha is None else max(0, min(100, int(alpha)))
+        surface = pygame.Surface(rect.size, pygame.SRCALPHA, 32)
+        pygame.draw.rect(surface, color + (int(alpha * 2.55),), surface.get_rect(), border_radius=radius)
+        self.screen.screen.blit(surface, rect.topleft)
+
+    def draw_journey(self, mockup):
+        '''
+        Choix du jeu of the journey (include/cparcoursjeu.py) : the column of the steps (done, the one of now,
+        to come), the title, the game on its see-through panel (playable or not), the row of the games (the
+        one chosen, a favorite), Retour and Choisir ce jeu, over the veil of the decor
+        '''
+        self.fill(mockup, 'journey-veil')
+        self.glass(self.part(mockup, 0, 0, 0.2, 1), 'journey-column', 'journey-column-alpha', 0)
+        self.text('RASPYDARTS', self.part(mockup, 0.02, 0.02, 0.16, 0.06), 'journey-muted', align='left')
+        for (label, y, tag, text_tag) in (('Joueurs', 0.1, 'journey-done', 'journey-text'),
+                                          ('Jeu', 0.26, 'journey-accent', 'journey-text'),
+                                          ('Options', 0.42, 'journey-todo', 'journey-muted')):
+            step = self.part(mockup, 0.015, y, 0.17, 0.13)
+            self.box(step, tag, 8)
+            self.text(label, step, text_tag, size=0.4, align='left')
+            if tag == 'journey-done':
+                self.box(self.part(mockup, 0.15, y + 0.02, 0.025, 0.035), 'journey-ok', 4)
+        self.text('Choix du jeu', self.part(mockup, 0.25, 0.03, 0.7, 0.12), 'journey-title', size=0.8, align='left')
+        self.glass(self.part(mockup, 0.25, 0.18, 0.5, 0.36), 'journey-glass', 'journey-glass-alpha', 10)
+        self.text('Le Cricket classique', self.part(mockup, 0.27, 0.21, 0.46, 0.07), 'journey-text', align='left')
+        self.text('Pour : 1 à 8 joueurs', self.part(mockup, 0.27, 0.29, 0.46, 0.06), 'journey-muted', align='left')
+        for (label, x, width, tag) in (('Jouable', 0.27, 0.2, 'journey-ok'), ('Pas jouable', 0.5, 0.22, 'journey-ko')):
+            pill = self.part(mockup, x, 0.38, width, 0.07)
+            self.box(pill, tag, 14)
+            self.text(label, pill, 'journey-text', size=0.6)
+        for index, label in enumerate(('501', 'Cricket', 'Killer', 'Bob 27')):
+            tile = self.part(mockup, 0.25 + index * 0.135, 0.6, 0.12, 0.17)
+            chosen = index == 1
+            self.box(tile, 'journey-tile-selected' if chosen else 'journey-tile', 10)
+            self.text(label, tile, 'journey-tile-text-selected' if chosen else 'journey-text', size=0.3)
+            if index == 3:
+                self.box(self.part(mockup, 0.25 + index * 0.135 + 0.01, 0.61, 0.025, 0.035), 'journey-favorite', 4)
+        back = self.part(mockup, 0.25, 0.86, 0.2, 0.09)
+        self.box(back, 'journey-button', 20)
+        self.text('Retour', back, 'journey-button-text')
+        choose = self.part(mockup, 0.68, 0.86, 0.28, 0.09)
+        self.box(choose, 'journey-accent', 20)
+        self.text('Choisir ce jeu', choose, 'journey-button-text')
 
     def draw_menus(self, mockup):
         self.draw_background(mockup)
@@ -1438,6 +1540,9 @@ class ThemeEditor:
         values = []
         for tag, (lowest, highest) in zip(tags, limits):
             value = self.work.get(tag)
+            if value is None and tag in JOURNEY_ALPHA_TAGS:
+                # Auto : from the transparency the journey takes without it
+                value = self.journey_auto(tag)
             values.append(max(lowest, min(highest, int(value))) if isinstance(value, (int, float)) and not isinstance(value, bool)
                           else max(lowest, min(highest, 0 if lowest < 0 else 10)))
         count = len(tags)
@@ -1573,11 +1678,13 @@ class ThemeEditor:
         The palette of a tag : a colour, Réglage fin (red, green, blue), Couleur d'origine du
         thème, Aucune (if it can be None). Returns the colour, None (Aucune), 'origin', or 'back'
         '''
+        # (the journey : its transparencies apart, journey-column-alpha and journey-glass-alpha)
         buttons = ['fine', 'origin'] + (['none'] if tag in NONE_ALLOWED else []) + \
-            ['transparent']
+            ([] if tag in JOURNEY_COLOUR_TAGS else ['transparent'])
         current = 'transparent' if self.transparent(tag) else self.color(tag)
+        auto = TILE_COLOUR_TAGS + JOURNEY_COLOUR_TAGS
         chosen = pick_color(self.screen, self.keys, tag, current, buttons,
-                            lambda name: self.translate('theme-tile-auto' if name == 'none' and tag in TILE_COLOUR_TAGS else f'theme-{name}'),
+                            lambda name: self.translate('theme-tile-auto' if name == 'none' and tag in auto else f'theme-{name}'),
                             redraw=lambda: self.redraw() if getattr(self, 'redraw', None) is not None else None)
         if chosen == 'transparent':
             # Its colour kept under it (where its box is drawn otherwise than as a box)

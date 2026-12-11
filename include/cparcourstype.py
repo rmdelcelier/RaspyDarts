@@ -43,25 +43,35 @@ class TypeChoice:
         self.rects = []
 
     # ----------------------------------------------------------------------------- places
+    def default_places(self):
+        ''' The places of its elements as the game draws them {name : rect} : the question, the panels, Retour '''
+        places = self.places
+        if places.portrait:
+            top = places.top + places.px(130)
+            area = pygame.Rect(0, top, places.width, places.buttons_y - places.px(70) - top)
+        else:
+            # (under the question : the images have their banner at the top)
+            left = places.column.right if places.column else 0
+            top = places.px(180)
+            area = pygame.Rect(left, top, places.width - left, places.height - top)
+        title = cparcours.title_place(places, places.top / places.unit + (15 if places.portrait else 40),
+                                      90 if places.portrait else 96)
+        return {'title': title, 'panels': area, 'back': places.back()}
+
     def layout(self):
         screen = self.screen
         self.settings = cparcours.settings(screen)
         self.places = cparcours.Places(screen, self.settings['column'])
         self.colours = cparcours.palette(screen)
+        self.part = cparcours.part(screen, 'categories')
+        self.elements = cparcours.placed(screen, self.part, self.default_places())
         places = self.places
         count = max(1, len(self.buttons))
-        if places.portrait:
-            top = places.top + places.px(130)
-            self.area = pygame.Rect(0, top, places.width, places.buttons_y - places.px(70) - top)
-        else:
-            # (under the question : the images have their banner at the top)
-            left = places.column.right if places.column else 0
-            top = places.px(180)
-            self.area = pygame.Rect(left, top, places.width - left, places.height - top)
+        self.area = self.elements['panels']
         side = self.area.height if places.portrait else self.area.width
         self.big = int(side * min(0.5, 1.47 / count)) if count > 1 else side
         self.small = (side - self.big) // (count - 1) if count > 1 else side
-        self.back_rect = places.back()
+        self.back_rect = self.elements['back']
 
     def panels(self, selected):
         ''' The rects of the panels when selected is the one chosen '''
@@ -88,14 +98,13 @@ class TypeChoice:
     def image_of(self, button):
         ''' The image of its panel : the one of the button, else the one of its kind, else its logo '''
         name = button.get('image') or IMAGES.get(self.result_of(button)) or IMAGES.get(str(button.get('id')))
-        path = cparcours.image_file(self.screen, str(name)) if name else None
+        path = cparcours.picture_file(self.screen, name) if name else None
         if path and str(path).lower().endswith(('.png', '.jpg', '.jpeg', '.bmp', '.webp')):
             return path
         return self.logo_of(button)
 
     def logo_of(self, button):
-        logo = str(button.get('logo') or '')
-        return cparcours.image_file(self.screen, f'logos_menu/{logo}') if logo else None
+        return cparcours.logo_file(self.screen, button.get('logo'))
 
     def description_of(self, button):
         screen = self.screen
@@ -111,8 +120,9 @@ class TypeChoice:
         places, colours = self.places, self.colours
         entries = cparcours.steps(screen, 1)
         question = screen.lang.translate('journey-type')
-        source = cparcours.source_of(screen, None, 'none' if self.settings['decor'] == 'none' else 'theme')
-        return ('journey', 'type', places.key, colours['key'], repr(entries), question, screen.defaultfontpath, source), entries, source
+        source = cparcours.source_of(screen, None, {'none': 'none', 'image': 'image'}.get(self.settings['decor'], 'theme'))
+        return ('journey', 'type', places.key, colours['key'], repr(entries), question, screen.defaultfontpath, source,
+                repr(self.part)), entries, source
 
     def background_work(self):
         ''' The decor, the column of the steps, the question : a generator (see cparcours.made) '''
@@ -123,8 +133,9 @@ class TypeChoice:
         screen.screen.blit(decor, (0, 0))
         yield
         cparcours.draw_steps(screen, colours, places, entries)
-        cparcours.title(screen, colours, places, screen.lang.translate('journey-type'),
-                        places.top / places.unit + (15 if places.portrait else 40), 90 if places.portrait else 96)
+        if not cparcours.is_hidden(self.part, 'title'):
+            cparcours.title(screen, colours, places, screen.lang.translate('journey-type'), self.elements['title'],
+                            90 if places.portrait else 96)
         return None
 
     def background(self):
@@ -240,8 +251,10 @@ class TypeChoice:
         if places.portrait or picture is None:
             y = rect.y + (rect.height - block) // 2
         else:
-            # (under the banner of the image)
+            # (under the banner of the image ; higher when it would go under Retour : a description on two
+            # lines in a narrower panel, the column of the steps wider)
             y = rect.y + int(rect.height * 0.42)
+            y = max(rect.y + px(16), min(y, places.buttons_y - px(16) - block))
         logo = cparcours.fitted_image(self.logo_of(button), side) if self.logo_of(button) else None
         if logo is not None:
             target.blit(logo, logo.get_rect(midtop=(rect.centerx, y + (side - logo.get_height()) // 2)))
@@ -294,7 +307,7 @@ class TypeChoice:
         surface.blit(face, (0, 0))
         return surface
 
-    def draw(self):
+    def draw(self, update=True):
         screen = self.screen
         places, colours = self.places, self.colours
         self.background()
@@ -302,10 +315,13 @@ class TypeChoice:
         for index, rect in enumerate(self.rects):
             self.panel(index, rect, index == self.selected)
         back = dict(colours)
-        if not places.portrait:
+        if not places.portrait and 'button' not in cparcours.chosen_colours(screen)[0]:
+            # (over the images : dark, as they are)
             back.update({'button': (16, 16, 20), 'button-text': (255, 255, 255), 'text': (255, 255, 255)})
-        cparcours.button(screen, back, places, self.back_rect, screen.lang.translate('back'), focus=self.focus == 'back')
-        screen.update_screen()
+        self.back_rect = cparcours.look_button(screen, back, places, self.back_rect, screen.lang.translate('back'),
+                                               self.part, 'back', 'categories', focus=self.focus == 'back')
+        if update:
+            screen.update_screen()
 
     def wanted(self):
         ''' What can be shown next, the closest first : [(key, how it is drawn)] '''

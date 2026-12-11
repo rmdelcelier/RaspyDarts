@@ -10008,15 +10008,6 @@ msgstr "Fiche du jeu"
 msgid "choice-editor-show-option-card"
 msgstr "Descriptif de l'option"
 
-msgid "choice-editor-layout"
-msgstr "Présentation"
-
-msgid "choice-editor-layout-cards"
-msgstr "Cartes"
-
-msgid "choice-editor-layout-tiles"
-msgstr "Logos"
-
 msgid "more-games-below-one"
 msgstr "encore 1 jeu plus bas"
 
@@ -10095,11 +10086,74 @@ msgstr "Fond du thème"
 msgid "journey-decor-none"
 msgstr "Aucun"
 
-msgid "journey-setting-elements"
-msgstr "Placer les éléments"
-
-msgid "journey-settings-sub"
-msgstr "La colonne et le décor valent pour les 4 écrans du parcours"
-
 msgid "games-count-one"
 msgstr "{count} jeu"
+
+msgid "journey-editor-screen-players"
+msgstr "Qui joue ? (parcours d'une partie)"
+
+msgid "journey-editor-players-always"
+msgstr "Choix des joueurs (présentations Cartes et Logos)"
+
+msgid "journey-editor-title"
+msgstr "Titre de l'écran"
+
+msgid "journey-editor-panels"
+msgstr "Volets des types de jeu"
+
+msgid "journey-editor-panels-edit"
+msgstr "Modifier les volets"
+
+msgid "journey-editor-game"
+msgstr "Le jeu choisi"
+
+msgid "journey-editor-rule"
+msgstr "Règle du jeu"
+
+msgid "journey-editor-row"
+msgstr "Rangée des jeux"
+
+msgid "journey-editor-veil"
+msgstr "Force du voile"
+
+msgid "journey-editor-decor-image"
+msgstr "Image du décor"
+
+msgid "journey-decor-image"
+msgstr "Image choisie"
+
+msgid "journey-editor-panel-image"
+msgstr "Image du volet"
+
+msgid "journey-editor-panel-logo"
+msgstr "Logo"
+
+msgid "journey-editor-panel-description"
+msgstr "Description"
+
+msgid "journey-editor-panel-visible"
+msgstr "Affiché"
+
+msgid "journey-editor-panel-shown"
+msgstr "affiché"
+
+msgid "journey-editor-panel-hidden"
+msgstr "caché"
+
+msgid "journey-editor-panel-earlier"
+msgstr "Avancer d'une place"
+
+msgid "journey-editor-panel-later"
+msgstr "Reculer d'une place"
+
+msgid "theme-plate-journey"
+msgstr "Choix d'une partie (parcours)"
+
+msgid "journey-layout-journey-long"
+msgstr "Parcours (moderne, avec la colonne des étapes)"
+
+msgid "journey-layout-cards-long"
+msgstr "Cartes (moderne et plus sobre)"
+
+msgid "journey-layout-tiles-long"
+msgstr "Logos (comme avant : Type de jeu en logos, Choix du jeu et Options en cartes)"

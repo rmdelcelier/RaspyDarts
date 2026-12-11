@@ -81,9 +81,16 @@ def theme_editor():
     ''' Les planches de Personnaliser le theme (include/cthemeeditor.py, lu sans pygame) '''
     tree = ast.parse(open(os.path.join(ROOT, 'include', 'cthemeeditor.py'), encoding='utf-8').read())
     values = {}
+    # Les constantes dans l'ordre, chacune avec celles d'avant (NONE_ALLOWED reprend JOURNEY_COLOUR_TAGS)
+    known = {'range': range}
     for node in tree.body:
-        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in THEME_EDITOR:
-            values[node.targets[0].id] = eval(compile(ast.Expression(node.value), 'cthemeeditor', 'eval'), {'range': range})  # noqa: S307
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+            try:
+                known[node.targets[0].id] = eval(compile(ast.Expression(node.value), 'cthemeeditor', 'eval'), known)  # noqa: S307
+            except Exception:  # pylint: disable=broad-except
+                continue
+            if node.targets[0].id in THEME_EDITOR:
+                values[node.targets[0].id] = known[node.targets[0].id]
     missing = set(THEME_EDITOR) - set(values)
     if missing:
         raise SystemExit(f'cthemeeditor : {missing} introuvable(s)')
@@ -297,6 +304,10 @@ def mockup_drawings():
             if border is not None:
                 op.update(border=border, borderWidth=_length(3))
             ops.append(op)
+
+        def glass(self, area, tag, alpha_tag, radius=6):
+            # (le parcours : la colonne et le panneau, leur transparence dans alpha_tag, en %)
+            ops.append({'op': 'box', **_area(area), 'tag': tag, 'radius': _length(radius), 'alphaTag': alpha_tag})
 
         def swatch(self, area, tag):
             ops.append({'op': 'swatch', **_area(area), 'tag': tag, 'radius': _length(8),

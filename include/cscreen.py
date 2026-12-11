@@ -3544,6 +3544,26 @@ class Screen(pygame.Surface):
                     )
         return color
 
+    @staticmethod
+    def readable_on(background, preferred):
+        '''
+        The colour of a text on a background : the one of the theme, else black or white when it
+        does not stand out (Sombre : white on the light grey of the selected line, 1.8 : 1)
+        '''
+        def luminance(rgb):
+            parts = [value / 255 / 12.92 if value <= 10 else ((value / 255 + 0.055) / 1.055) ** 2.4 for value in rgb[:3]]
+            return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+        def contrast(first, second):
+            light, dark = sorted((luminance(first), luminance(second)), reverse=True)
+            return (light + 0.05) / (dark + 0.05)
+        try:
+            if contrast(preferred, background) >= 3:
+                return preferred
+            return max(((0, 0, 0), (255, 255, 255)), key=lambda color: contrast(color, background))
+        except (TypeError, IndexError):
+            return preferred
+
     def invert_color(self, color):
         '''
         Return inverted color
@@ -4273,7 +4293,8 @@ class Screen(pygame.Surface):
                 shortcut_bg_color = self.colorset['menu-ko']
             value_bg_color = self.menu_color(self.colorset['menu-selected'])
             shortcut_text_color = self.colorset['menu-text-white']
-            value_text_color = self.colorset['menu-text-white']
+            # The name read on the selected line whatever the theme
+            value_text_color = self.readable_on(value_bg_color, self.colorset['menu-text-white'])
 
             if self.colorset['border-radius'] == 'max':
                 border_radius = int(height / 2) - minus
@@ -10008,6 +10029,16 @@ class Screen(pygame.Surface):
                 self.defaultfontpath = saved_font
                 self.scale_text.cache_clear()
 
+    @staticmethod
+    def logo_alone(menu, button):
+        '''
+        A button drawn without its name : none wanted (text: null), a logo without a name, or a logo in the
+        tiles of always (Type de jeu as logos : its name is for the cards and the journey)
+        '''
+        if button.get('text', True) is None or not button.get('logo'):
+            return button.get('text', True) is None
+        return 'text' not in button or str((menu or {}).get('layout') or '') == 'tiles'
+
     def menu_painter(self):
         '''
         Drawer of the buttons of the styles (kept : it keeps the buttons drawn)
@@ -10111,8 +10142,7 @@ class Screen(pygame.Surface):
             button = listed[index - 1]
             patch = pristine.subsurface(target).copy()
             painter.draw_button(patch, rect.move(-target.x, -target.y), styles[index - 1],
-                                '' if button.get('text', True) is None or ('text' not in button and button.get('logo')) else
-                                self.styled_text(button),
+                                '' if self.logo_alone(menu, button) else self.styled_text(button),
                                 self.button_icon(button), look, units,
                                 shortcut=self.button_label(button, menu) if shortcuts.get('show') else None, shortcuts=shortcuts)
             return patch

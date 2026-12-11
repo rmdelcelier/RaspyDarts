@@ -10675,15 +10675,6 @@ msgstr "Game card"
 msgid "choice-editor-show-option-card"
 msgstr "Option description"
 
-msgid "choice-editor-layout"
-msgstr "Layout"
-
-msgid "choice-editor-layout-cards"
-msgstr "Cards"
-
-msgid "choice-editor-layout-tiles"
-msgstr "Logos"
-
 msgid "more-games-below-one"
 msgstr "1 more game below"
 
@@ -10762,11 +10753,74 @@ msgstr "Theme background"
 msgid "journey-decor-none"
 msgstr "None"
 
-msgid "journey-setting-elements"
-msgstr "Place the elements"
-
-msgid "journey-settings-sub"
-msgstr "The column and the backdrop apply to the 4 screens of the journey"
-
 msgid "games-count-one"
 msgstr "{count} game"
+
+msgid "journey-editor-screen-players"
+msgstr "Who's playing? (game journey)"
+
+msgid "journey-editor-players-always"
+msgstr "Player selection (Cards and Logos layouts)"
+
+msgid "journey-editor-title"
+msgstr "Screen title"
+
+msgid "journey-editor-panels"
+msgstr "Game type panels"
+
+msgid "journey-editor-panels-edit"
+msgstr "Edit the panels"
+
+msgid "journey-editor-game"
+msgstr "The chosen game"
+
+msgid "journey-editor-rule"
+msgstr "Game rules"
+
+msgid "journey-editor-row"
+msgstr "Row of games"
+
+msgid "journey-editor-veil"
+msgstr "Veil strength"
+
+msgid "journey-editor-decor-image"
+msgstr "Decor image"
+
+msgid "journey-decor-image"
+msgstr "Chosen image"
+
+msgid "journey-editor-panel-image"
+msgstr "Panel image"
+
+msgid "journey-editor-panel-logo"
+msgstr "Logo"
+
+msgid "journey-editor-panel-description"
+msgstr "Description"
+
+msgid "journey-editor-panel-visible"
+msgstr "Shown"
+
+msgid "journey-editor-panel-shown"
+msgstr "shown"
+
+msgid "journey-editor-panel-hidden"
+msgstr "hidden"
+
+msgid "journey-editor-panel-earlier"
+msgstr "Move one place earlier"
+
+msgid "journey-editor-panel-later"
+msgstr "Move one place later"
+
+msgid "theme-plate-journey"
+msgstr "Choosing a game (journey)"
+
+msgid "journey-layout-journey-long"
+msgstr "Journey (modern, with the column of steps)"
+
+msgid "journey-layout-cards-long"
+msgstr "Cards (modern and plainer)"
+
+msgid "journey-layout-tiles-long"
+msgstr "Logos (as before: game type as logos, game choice and options as cards)"

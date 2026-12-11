@@ -27,43 +27,64 @@ class JourneyOptionsChoice(OptionsChoice):
 
     WHEEL_MOVES = True
 
+    # The elements which can be taken off the screen (Modifier les écrans)
+    REMOVABLE = ('title', 'card', 'keep', 'favorite')
+
+    def default_places(self):
+        '''
+        The places of its elements as the game draws them {name : rect} : the question, the panel of the
+        options, the explanation of the option, the buttons
+        '''
+        places = self.places
+        px = places.px
+        x0 = places.left
+        if places.portrait:
+            panel = pygame.Rect(px(40), places.top + px(140), places.width - px(80),
+                                places.height - places.top - px(140) - px(530))
+            card = pygame.Rect(px(40), panel.bottom + px(50), panel.width, px(230))
+            low, high, half = places.height - px(220), places.height - px(110), (places.width - px(80) - px(20))
+            left_w = px(300)
+            rects = {'back': pygame.Rect(px(40), low, left_w, px(84)),
+                     'keep': pygame.Rect(px(60) + left_w, low, half - left_w, px(84)),
+                     'favorite': pygame.Rect(px(40), high, left_w, px(84)),
+                     'launch': pygame.Rect(px(60) + left_w, high, half - left_w, px(84))}
+        else:
+            total = places.right - px(10) - x0
+            card_w = int(total * 0.268)
+            panel = pygame.Rect(x0, px(170), total - card_w - px(20), places.buttons_y - px(30) - px(170))
+            card = pygame.Rect(panel.right + px(20), px(170), card_w, panel.height)
+            y, h = places.buttons_y, places.button_h
+            rects = {'back': pygame.Rect(x0, y, px(200), h), 'keep': pygame.Rect(x0 + px(220), y, px(410), h),
+                     'favorite': pygame.Rect(x0 + px(650), y, px(360), h),
+                     'launch': places.primary()}
+            if rects['favorite'].right > rects['launch'].x - px(20):
+                # (a narrow screen : the two middle ones share what is left)
+                room = rects['launch'].x - px(20) - (x0 + px(220))
+                rects['keep'] = pygame.Rect(x0 + px(220), y, room * 3 // 5 - px(10), h)
+                rects['favorite'] = pygame.Rect(rects['keep'].right + px(20), y, room - room * 3 // 5 - px(10), h)
+        rects['title'] = cparcours.title_place(places, places.top / places.unit + (20 if places.portrait else 40),
+                                               90 if places.portrait else 96)
+        rects.update({'panel': panel, 'card': card})
+        return rects
+
     def layout(self):
         screen = self.screen
         self.settings = cparcours.settings(screen)
         self.places = places = cparcours.Places(screen, self.settings['column'] and not self.favorite)
         self.colours = cparcours.palette(screen)
+        self.part = cparcours.part(screen, 'options')
+        self.elements = cparcours.placed(screen, self.part, self.default_places())
         px = places.px
-        x0 = places.left
+        self.panel, self.card = self.elements['panel'], self.elements['card']
+        self.rects = {name: pygame.Rect(self.elements[name]) for name in ('back', 'keep', 'favorite', 'launch')
+                      if not (name in self.REMOVABLE and cparcours.is_hidden(self.part, name))}
         if places.portrait:
-            self.panel = pygame.Rect(px(40), places.top + px(140), places.width - px(80),
-                                     places.height - places.top - px(140) - px(530))
-            self.card = pygame.Rect(px(40), self.panel.bottom + px(50), self.panel.width, px(230))
-            low, high, half = places.height - px(220), places.height - px(110), (places.width - px(80) - px(20))
-            left_w = px(300)
-            self.rects = {'back': pygame.Rect(px(40), low, left_w, px(84)),
-                          'keep': pygame.Rect(px(60) + left_w, low, half - left_w, px(84)),
-                          'favorite': pygame.Rect(px(40), high, left_w, px(84)),
-                          'launch': pygame.Rect(px(60) + left_w, high, half - left_w, px(84))}
             self.row_h, self.gap, self.text_size = px(84), px(12), px(38)
         else:
-            total = places.right - px(10) - x0
-            card_w = int(total * 0.268)
-            self.panel = pygame.Rect(x0, px(170), total - card_w - px(20), places.buttons_y - px(30) - px(170))
-            self.card = pygame.Rect(self.panel.right + px(20), px(170), card_w, self.panel.height)
-            y, h = places.buttons_y, places.button_h
-            self.rects = {'back': pygame.Rect(x0, y, px(200), h), 'keep': pygame.Rect(x0 + px(220), y, px(410), h),
-                          'favorite': pygame.Rect(x0 + px(650), y, px(360), h),
-                          'launch': places.primary()}
-            if self.rects['favorite'].right > self.rects['launch'].x - px(20):
-                # (a narrow screen : the two middle ones share what is left)
-                room = self.rects['launch'].x - px(20) - (x0 + px(220))
-                self.rects['keep'] = pygame.Rect(x0 + px(220), y, room * 3 // 5 - px(10), h)
-                self.rects['favorite'] = pygame.Rect(self.rects['keep'].right + px(20), y, room - room * 3 // 5 - px(10), h)
             self.row_h, self.gap, self.text_size = px(90), px(14), px(34)
         if self.favorite:
             # Retour and Enregistrer : at the places of Retour and Lancer la partie
-            self.rects.pop('keep', None)
-            self.rects.pop('favorite', None)
+            self.rects = {'back': pygame.Rect(self.elements['back']), 'launch': pygame.Rect(self.elements['launch'])}
         kind = orientation(screen)
         self.columns = max(1, min(3, int(setting(self.menu, 'columns', kind, 1 if places.portrait else 2))))
         self.names = self.shown()
@@ -100,7 +121,7 @@ class JourneyOptionsChoice(OptionsChoice):
         screen = self.screen
         return ('journey', 'options', self.places.key, self.colours['key'], self.game, self.favorite, screen.defaultfontpath,
                 self.settings['decor'], tuple(self.panel), tuple(self.card), repr(self.steps_of()),
-                screen.lang.translate('journey-options'), self.players)
+                screen.lang.translate('journey-options'), self.players, repr(self.part))
 
     def steps_of(self):
         return cparcours.steps(self.screen, 3, self.players, game=self.game)
@@ -110,13 +131,19 @@ class JourneyOptionsChoice(OptionsChoice):
         screen = self.screen
         places, colours = self.places, self.colours
         source = cparcours.source_of(screen, self.game, self.settings['decor'])
-        decor = yield from cparcours.decor_work(screen, source, colours, places, panels=(self.panel, self.card))
+        panels = (self.panel,) if self.card_hidden() else (self.panel, self.card)
+        decor = yield from cparcours.decor_work(screen, source, colours, places, panels=panels)
         screen.screen.blit(decor, (0, 0))
         yield
         cparcours.draw_steps(screen, colours, places, self.steps_of())
-        cparcours.title(screen, colours, places, screen.lang.translate('journey-options'),
-                        places.top / places.unit + (20 if places.portrait else 40), 90 if places.portrait else 96)
+        if not cparcours.is_hidden(self.part, 'title'):
+            cparcours.title(screen, colours, places, screen.lang.translate('journey-options'), self.elements['title'],
+                            90 if places.portrait else 96)
         return None
+
+    def card_hidden(self):
+        ''' The explanation of the option taken off the screen (Modifier les écrans) '''
+        return cparcours.is_hidden(self.part, 'card')
 
     def background(self):
         ''' The background drawn once for each game, then copied '''
@@ -214,6 +241,8 @@ class JourneyOptionsChoice(OptionsChoice):
 
     def draw_details(self):
         ''' The explanation of the option chosen : kept for each option '''
+        if self.card_hidden():
+            return
         box = self.card
         name = self.names[self.selected] if self.names else None
         key = ('journey-option-card', self.pristine[0] if self.pristine else None, self.game, name)
@@ -277,8 +306,9 @@ class JourneyOptionsChoice(OptionsChoice):
         icons = {'keep': 'save', 'favorite': 'star'}
         for name, text in self.buttons():
             if name in self.rects:
-                cparcours.button(screen, colours, places, self.rects[name], translate(text), primary=(name == 'launch'),
-                                 focus=self.focus == name, icon=icons.get(name))
+                self.rects[name] = cparcours.look_button(screen, colours, places, self.rects[name], translate(text), self.part,
+                                                         name, 'options', primary=(name == 'launch'), focus=self.focus == name,
+                                                         icon=icons.get(name))
         if update:
             screen.update_screen()
 

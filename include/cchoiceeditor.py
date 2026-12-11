@@ -1,10 +1,11 @@
 """
-Modifier les écrans > Boutons et raccourcis > Type de jeu, Choix du jeu, Options du jeu : the screens of
-the choice of a game (include/cchoice.py, include/cgamechoice.py, include/coptionschoice.py) drawn as
-they are, edited as the screen of the players (the editor of include/cmenueditor.py : the same keys,
-mouse, finger, handles, snapping, steps) : their elements moved and resized, and the menu of an element
-(Entrée) with what belongs to it : games per row, the card of the game, columns of options, the
-explanation of the option, the presentation of Type de jeu (cards or logos).
+Modifier les écrans > Fonds, boutons et raccourcis > Type de jeu, Choix du jeu, Options du jeu presented as
+cards : the screens of the choice of a game (include/cchoice.py, include/cgamechoice.py,
+include/coptionschoice.py) drawn as they are, edited as the screen of the players (the editor of
+include/cmenueditor.py : the same keys, mouse, finger, handles, snapping, steps) : their elements moved and
+resized, and the menu of an element (Entrée) with what belongs to it : games per row, the card of the game,
+columns of options, the explanation of the option. Their presentation (Parcours, Cartes, Logos) : in the menu
+of the editor (include/cparcoursreglages.py).
 
 Saved in the menus of the theme (themes/<theme>/menu/menus.yaml, the file before kept as .bak), for the
 orientation of the screen (a borne in portrait : the keys *_portrait) :
@@ -14,8 +15,6 @@ orientation of the screen (a borne in portrait : the keys *_portrait) :
         columns: 5                 (games per row ; options : columns of options)
         details: false             (the card of the game, or the explanation of the option, hidden)
         hidden: [note]             (elements taken off the screen)
-      categories:
-        layout: cards              (or tiles : the row of logos of always)
 Only what differs from the game is written ; the colours : Personnaliser le thème > Tuiles.
 """
 
@@ -95,7 +94,6 @@ class ChoiceEditor(cmenueditor.Editor):
                                (GAME_COLUMNS if name == 'games' else OPTION_COLUMNS).get(self.kind)
                                if name != 'categories' else None),
             'details': bool(setting(self.menu, 'details', self.kind, True)),
-            'layout': str(self.menu.get('layout') or 'cards'),
         }
         self.before = copy.deepcopy(self.settings)
         self.hidden = set(self.menu.get('hidden') or [])
@@ -166,7 +164,7 @@ class ChoiceEditor(cmenueditor.Editor):
         menu.pop('places', None)
         menu.pop('places_portrait', None)
         menu['hidden'] = sorted(self.hidden)
-        menu['layout'] = self.settings['layout']
+        menu['layout'] = 'cards'
         return menu
 
     def make_view(self):
@@ -234,27 +232,11 @@ class ChoiceEditor(cmenueditor.Editor):
             pygame.draw.rect(screen.screen, color, rect.inflate(8, 8), 3 if self.mode == 'select' else 5)
             if self.mode != 'move':
                 self.draw_handles(rect)
-        self.draw_labels()
         self.draw_guides()
         self.help_bar()
         if update:
             screen.update_screen()
         screen.logs.debug(f"Choice editor : drawn in {(time.perf_counter() - started) * 1000:.0f} ms")
-
-    def draw_labels(self):
-        ''' The name of each element in its top left corner (dashed frame : the element can be moved) '''
-        screen = self.screen
-        height = max(16, int(self.size[1] * 0.024))
-        font = screen.font(screen.defaultfontpath, height)
-        for index, item in enumerate(self.items, 1):
-            rect = item['rect']
-            if index != self.selected:
-                dashed(screen.screen, rect.inflate(6, 6), (0, 190, 255))
-            label = font.render(self.button_name(item['button']), True, (0, 0, 0))
-            box = pygame.Rect(rect.x + 4, rect.y + 4, label.get_width() + height // 2, label.get_height())
-            pygame.draw.rect(screen.screen, (0, 190, 255) if index != self.selected else cmenueditor.MOVING, box,
-                             border_radius=height // 3)
-            screen.screen.blit(label, (box.x + height // 4, box.y))
 
     # ------------------------------------------------------------------ menus
     def editor_menu(self):
@@ -262,7 +244,8 @@ class ChoiceEditor(cmenueditor.Editor):
         Back (or the button Menu) : save, leave without saving, everything back to its place, the
         snapping on or off (back : the editor again)
         '''
-        initial = 'save' if self.changed else 'quit'
+        from include import cparcoursreglages    # pylint: disable=import-outside-toplevel
+        initial = 'save' if self.changed or getattr(self, 'presentation_changed', False) else 'quit'
         while True:
             items = [{'id': 'save', 'action': 'save', 'text': 'editor-save-quit'},
                      {'id': 'quit', 'action': 'quit', 'text': 'editor-quit'}]
@@ -270,6 +253,9 @@ class ChoiceEditor(cmenueditor.Editor):
                 items.append({'id': 'putback', 'action': 'putback', 'text': 'players-editor-put-back'})
             items += [{'id': 'reset', 'action': 'reset', 'text': 'choice-editor-reset-all'},
                       {'id': 'snap', 'action': 'snap', 'text': 'editor-snap', 'value': self.snap}]
+            presentation = cparcoursreglages.presentation_item(self)
+            if presentation is not None:
+                items.append(presentation)
             for number, entry in enumerate(items, 1):
                 entry['shortcut'] = f'F{number}'
             back = {'id': 'back', 'action': 'back', 'text': 'editor-continue', 'footer': 'left', 'shortcut': 'escape'}
@@ -279,6 +265,11 @@ class ChoiceEditor(cmenueditor.Editor):
             if choice == 'snap':
                 self.snap = not self.snap
                 initial = 'snap'
+                continue
+            if choice == 'presentation':
+                if cparcoursreglages.choose_presentation(self) == 'switch':
+                    return 'switch'
+                initial = choice
                 continue
             if choice == 'reset':
                 self.reset_all()
@@ -290,7 +281,7 @@ class ChoiceEditor(cmenueditor.Editor):
 
     def reset_all(self):
         self.settings = {'columns': (GAME_COLUMNS if self.name == 'games' else OPTION_COLUMNS).get(self.kind)
-                         if self.name != 'categories' else None, 'details': True, 'layout': 'cards'}
+                         if self.name != 'categories' else None, 'details': True}
         self.hidden = set()
         self.defaults_before = self.default_places()
         self.build(self.defaults_before)
@@ -299,7 +290,6 @@ class ChoiceEditor(cmenueditor.Editor):
 
     def setting_items(self, place):
         ''' The settings shown in the menu of an element '''
-        translate = self.translate
         items = []
         if place == self.spec['list'] and self.name in COLUMN_LIMITS:
             items.append({'id': 'columns', 'action': 'columns',
@@ -309,10 +299,6 @@ class ChoiceEditor(cmenueditor.Editor):
             items.append({'id': 'details', 'action': 'details',
                           'text': 'choice-editor-show-game-card' if self.name == 'games' else 'choice-editor-show-option-card',
                           'value': self.settings['details']})
-        if self.name == 'categories':
-            items.append({'id': 'layout', 'action': 'layout', 'text': 'choice-editor-layout',
-                          'value': translate('choice-editor-layout-cards' if self.settings['layout'] == 'cards'
-                                             else 'choice-editor-layout-tiles')})
         return items
 
     def button_actions(self):
@@ -344,10 +330,6 @@ class ChoiceEditor(cmenueditor.Editor):
                 self.relayout()
                 if place == self.spec['details'] and not self.settings['details']:
                     return
-                continue
-            if choice == 'layout':
-                self.settings['layout'] = 'tiles' if self.settings['layout'] == 'cards' else 'cards'
-                self.changed = True
                 continue
             if choice == 'save':
                 if self.save():
@@ -437,6 +419,9 @@ class ChoiceEditor(cmenueditor.Editor):
                 continue
             if self.key_in(key, 'back') or key == 'menu':
                 choice = self.editor_menu()
+                if choice == 'switch':
+                    # Another presentation : its editor (include/cparcoursreglages.py)
+                    return None
                 if choice == 'save' and self.save():
                     return True
                 if choice == 'quit' and self.give_up():
@@ -490,8 +475,6 @@ class ChoiceEditor(cmenueditor.Editor):
                 menu.pop(f'details{suffix}', None)
                 if self.settings['details'] != under:
                     menu[f'details{suffix}'] = bool(self.settings['details'])
-            if self.name == 'categories' and self.settings['layout'] != self.before['layout']:
-                menu['layout'] = self.settings['layout']
             if self.hidden:
                 menu['hidden'] = sorted(self.hidden)
             else:
