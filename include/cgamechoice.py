@@ -91,7 +91,7 @@ def button(screen, rect, text, selected=False, primary=False, icon=None):
         background = tuple(screen.colorset.get('menu-selected') or background)[:3]
     else:
         background = look['selected'] if selected else look['card']
-    rounded(screen, rect, background, rect.height // 2, alpha=245)
+    rounded(screen, rect, background, rect.height // 2)
     if selected:
         # The frame around it (as the tiles chosen), seen over the button as over the background
         ring = max(3, rect.height // 14)
@@ -132,7 +132,7 @@ def more_below(screen, area, text):
     box = pygame.Rect(0, 0, label.get_width() + int(height * 1.9), height)
     box.midbottom = (area.centerx, area.bottom - int(height * 0.25))
     rounded(screen, box, mix(look['card'], (0, 0, 0) if cchoice.light(look['card']) else (255, 255, 255), 0.12),
-            height // 2, alpha=245)
+            height // 2)
     triangle_down(screen, (box.x + int(height * 0.6), box.centery), height * 0.26, look['accent'])
     screen.screen.blit(label, (box.x + int(height * 1.1), box.centery - label.get_height() // 2))
     return box
@@ -171,6 +171,39 @@ def game_texts(screen, game):
         description = '\n'.join(str(part) for part in description)
     description = str(description).split('-----\n')[0].strip()
     return [(translate('game-rule'), ' '.join(line.strip() for line in description.splitlines() if line.strip()))]
+
+
+# The backgrounds of the screens (with their panels) and the cards drawn, kept from one opening to the
+# next : {key : surface}
+DRAWN = {}
+DRAWN_MAX = 48 * 1024 * 1024    # bytes kept at most (a full screen is 8 Mo in 1080p)
+
+
+# What stops the cards drawn while waiting
+PRESSED = [pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN, pygame.FINGERDOWN, pygame.JOYBUTTONDOWN, pygame.JOYHATMOTION, pygame.QUIT]
+
+
+def keep(key, surface):
+    ''' A surface drawn kept in DRAWN, within DRAWN_MAX : the ones used the longest ago forgotten first '''
+    def size(image):
+        return image.get_width() * image.get_height() * image.get_bytesize()
+    DRAWN.pop(key, None)
+    total = sum(size(image) for image in DRAWN.values()) + size(surface)
+    # (the backgrounds of the screens last : a card is drawn again in 50 ms, a background in 250 to 450)
+    for kept in sorted(DRAWN, key=lambda kept: kept[0] in ('games', 'options')):
+        if total <= DRAWN_MAX:
+            break
+        total -= size(DRAWN.pop(kept))
+    DRAWN[key] = surface
+    return surface
+
+
+def recall(key):
+    ''' A surface kept in DRAWN (None : not there), marked as the last used '''
+    surface = DRAWN.pop(key, None)
+    if surface is not None:
+        DRAWN[key] = surface
+    return surface
 
 
 def clamp(value, low, high):
@@ -272,16 +305,38 @@ class GameChoice:
 
     # ----------------------------------------------------------------------------- drawing
     def background(self):
-        ''' The background, the steps and the help : drawn once '''
+        '''
+        The background, the steps, the help and the panels (the zone of the games, the card, the note) :
+        drawn once. Their see-through boxes cost 330 ms on a Pi 3 when drawn at each key
+        '''
         screen = self.screen
-        key = ('games', tuple(screen.screen.get_size()), screen.background)
+        # (the colours, the font and the language in the key : a theme changed, another language)
+        key = ('games', tuple(screen.screen.get_size()), screen.background, repr(colours(screen)), screen.defaultfontpath,
+               screen.lang.translate('game-list-help'), screen.menu_text_look('games', 'subtitle')[0],
+               tuple(sorted((name, tuple(rect)) for name, rect in self.rects.items())), self.details,
+               bool(self.pale()))
         if self.pristine is None or self.pristine[0] != key:
+            surface = recall(key)
+            if surface is not None:
+                screen.screen.blit(surface, (0, 0))
+                self.pristine = (key, surface)
+                return
             screen.display_background()
             subtitle = screen.menu_text_look('games', 'subtitle')[0] or 'game-list-help'
             cchoice.header(screen, 'games', None, screen.lang.translate(subtitle))
-            self.pristine = (key, screen.screen.copy())
+            look = colours(screen)
+            area = self.rects['list']
+            rounded(screen, area, look['card'], screen.get_radius(area.width * 0.03), alpha=235)
+            if self.details and 'details' in self.rects:
+                box = self.rects['details']
+                rounded(screen, box, look['card'], screen.get_radius(box.width * 0.05), alpha=245)
+            if 'note' in self.rects and self.pale():
+                box = self.rects['note']
+                rounded(screen, box, look['card'], box.height // 2, alpha=235)
+            self.pristine = (key, keep(key, screen.screen.copy()))
         else:
             screen.screen.blit(self.pristine[1], (0, 0))
+            recall(key)    # (in use : not forgotten for the cards drawn)
 
     def draw_tile(self, index, selected):
         screen = self.screen
@@ -310,16 +365,28 @@ class GameChoice:
 
     def draw_list(self, selected):
         screen = self.screen
-        look = colours(screen)
         area = self.rects['list']
-        rounded(screen, area, look['card'], screen.get_radius(area.width * 0.03), alpha=235)
-        screen.screen.set_clip(area.inflate(-4, -4))
-        for index, rect in enumerate(self.tile_rects):
-            shown = rect.move(0, -self.offset)
-            if shown.bottom < area.y or shown.y > area.bottom:
-                continue
-            self.draw_tile(index, index == selected and self.focus == 'list')
-        screen.screen.set_clip(None)
+        clip = area.inflate(-4, -4)
+        # (the tiles not chosen drawn once for each scroll : all of them at each key took 25 to 40 ms on a Pi 3,
+        # then only the chosen one over them)
+        key = ('tiles', self.pristine[0] if self.pristine else None, self.category, tuple(self.entries), self.offset,
+               self.players, repr(self.favorites))
+        surface = recall(key)
+        if surface is None:
+            screen.screen.set_clip(clip)
+            for index, rect in enumerate(self.tile_rects):
+                shown = rect.move(0, -self.offset)
+                if shown.bottom < area.y or shown.y > area.bottom:
+                    continue
+                self.draw_tile(index, False)
+            screen.screen.set_clip(None)
+            keep(key, screen.screen.subsurface(clip.clip(screen.screen.get_rect())).copy())
+        else:
+            screen.screen.blit(surface, clip.topleft)
+        if self.focus == 'list' and 0 <= selected < len(self.tile_rects):
+            screen.screen.set_clip(clip)
+            self.draw_tile(selected, True)
+            screen.screen.set_clip(None)
         scrollbar(screen, area, self.offset, self.total)
         below = sum(1 for rect in self.tile_rects if rect.bottom - self.offset > area.bottom)
         if below:
@@ -329,11 +396,51 @@ class GameChoice:
         ''' The card of the game chosen : its logo, name, playable or not, goal, how to play, players '''
         if not self.details or 'details' not in self.rects or not 0 <= index < len(self.entries):
             return
+        # (drawn once for each game : its text laid out took 40 to 60 ms on a Pi 3 at each key)
+        surface = recall(self.card_key(index))
+        if surface is not None:
+            self.screen.screen.blit(surface, self.rects['details'].topleft)
+            return
+        self.draw_card(index)
+        self.keep_card(index)
+
+    def card_key(self, index):
+        return ('card', self.pristine[0] if self.pristine else None, self.category, self.entries[index], self.players)
+
+    def keep_card(self, index):
+        box = self.rects['details']
+        keep(self.card_key(index), self.screen.screen.subsurface(box.clip(self.screen.screen.get_rect())).copy())
+
+    def prepare(self, selected):
+        '''
+        The cards of the games around the chosen one drawn while waiting (not shown) : seen at once at
+        the next key. Stopped as soon as something comes
+        '''
+        if not self.details or 'details' not in self.rects or self.pristine is None:
+            return
+        screen = self.screen
+        box = self.rects['details'].clip(screen.screen.get_rect())
+        around = [selected + 1, selected - 1, selected + self.columns, selected - self.columns]
+        shown = None
+        for index in around:
+            if not 0 <= index < len(self.entries) or self.card_key(index) in DRAWN:
+                continue
+            # (a key pressed, a click, a touch, a button : not the key released of the last key)
+            if pygame.event.peek(PRESSED):
+                break
+            if shown is None:
+                shown = screen.screen.subsurface(box).copy()
+            screen.screen.blit(self.pristine[1], box.topleft, box)
+            self.draw_card(index)
+            self.keep_card(index)
+        if shown is not None:
+            screen.screen.blit(shown, box.topleft)
+
+    def draw_card(self, index):
         screen = self.screen
         translate = screen.lang.translate
         look = colours(screen)
         box = self.rects['details']
-        rounded(screen, box, look['card'], screen.get_radius(box.width * 0.05), alpha=245)
         entry = self.entries[index]
         game, _ = screen.favorite_entry(entry)
         pad = int(box.width * 0.06)
@@ -383,18 +490,21 @@ class GameChoice:
     def game_texts(self, game):
         return game_texts(self.screen, game)
 
+    def pale(self):
+        ''' The games which cannot be played with these players '''
+        return [entry for entry in self.entries if not self.playable(self.screen.favorite_entry(entry)[0])]
+
     def draw_note(self):
         ''' Why some games are pale : the first of them as an example '''
         if 'note' not in self.rects:
             return
-        pale = [entry for entry in self.entries if not self.playable(self.screen.favorite_entry(entry)[0])]
+        pale = self.pale()
         if not pale:
             return
         screen = self.screen
         translate = screen.lang.translate
         look = colours(screen)
         box = self.rects['note']
-        rounded(screen, box, look['card'], box.height // 2, alpha=235)
         game = screen.favorite_entry(pale[0])[0]
         low, high, pairs = self.limits_of(game)
         example = translate('game-players-short').replace('{low}', str(low)).replace('{high}', str(high))
@@ -484,6 +594,7 @@ class GameChoice:
         row = self.tile_h + self.gap
         while True:
             self.draw(selected)
+            self.prepare(selected)
             key = screen.rpi.listen_inputs(INPUTS[0], INPUTS[1], events=[(screen.wait_event_time, 'EVENT', 'wait')])
             if first is not None:
                 first.cancel()

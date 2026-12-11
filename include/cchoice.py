@@ -281,7 +281,7 @@ def card(screen, rect, selected, logo_path, title, description, chip=None, short
     radius = look['look']['tile-radius']
     radius = screen.get_radius(rect.width * 0.08) if radius in (None, 'round') else int(rect.height * min(50, radius) / 100)
     background = look['selected'] if selected else look['card']
-    rounded(screen, rect, background, radius, alpha=245)
+    rounded(screen, rect, background, radius)
     if selected:
         border = max(3, int(rect.width * 0.012))
         rounded(screen, rect, look['accent'], radius, width=border)

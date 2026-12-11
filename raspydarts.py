@@ -1627,7 +1627,10 @@ try:
                     Game = 'escape'
                 else:
                     dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
-                    display.update_screen(display.message(["Loading"], wait=0, refresh=False))
+                    if str(display.menus().menu('games').get('layout') or '') != 'cards':
+                        # (the list of always prepares all the logos first ; the screen in rows shows
+                        # at once)
+                        display.update_screen(display.message(["Loading"], wait=0, refresh=False))
                     Game = display.game_menu(category, games, config_favorites['games'], players_count, selected_game=selected_game)
 
                 if Game == 'escape':

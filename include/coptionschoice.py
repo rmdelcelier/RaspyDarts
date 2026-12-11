@@ -14,7 +14,7 @@ import pygame
 from include import cchoice
 from include.cchoice import font, fitted, wrapped, rounded, mix, colours
 from include.cgamechoice import (ENTER_KEYS, ESCAPE_KEYS, UP_KEYS, DOWN_KEYS, LEFT_KEYS, RIGHT_KEYS, INPUTS, orientation,
-                                 menu_look, setting, places, button, more_below, scrollbar, clamp, game_texts)
+                                 menu_look, setting, places, button, more_below, scrollbar, clamp, game_texts, keep, recall)
 
 MINUS_KEYS = ['-', 'BTN_MINUS', 'minus', 'S13']
 PLUS_KEYS = ['+', 'BTN_PLUS', 'add', 'plus', 'S10']
@@ -293,15 +293,35 @@ class OptionsChoice:
 
     # ----------------------------------------------------------------------------- drawing
     def background(self):
+        '''
+        The background, the steps, the help and the panels (the title, the explanation) : drawn once.
+        Their see-through boxes cost much on a Pi 3 when drawn at each key
+        '''
         screen = self.screen
-        key = ('options', tuple(screen.screen.get_size()), screen.background)
+        # (the colours, the font and the language in the key : a theme changed, another language)
+        key = ('options', tuple(screen.screen.get_size()), screen.background, repr(colours(screen)), screen.defaultfontpath,
+               screen.lang.translate('game-options-help'), screen.menu_text_look('options', 'subtitle')[0], self.favorite,
+               tuple(sorted((name, tuple(rect)) for name, rect in self.rects.items())))
         if self.pristine is None or self.pristine[0] != key:
+            surface = recall(key)
+            if surface is not None:
+                screen.screen.blit(surface, (0, 0))
+                self.pristine = (key, surface)
+                return
             screen.display_background()
             subtitle = screen.menu_text_look('options', 'subtitle')[0] or 'game-options-help'
             cchoice.header(screen, 'options', None, screen.lang.translate(subtitle), steps=not self.favorite)
-            self.pristine = (key, screen.screen.copy())
+            look = colours(screen)
+            if 'title' in self.rects:
+                box = self.rects['title']
+                rounded(screen, box, look['card'], box.height // 3, alpha=245)
+            if 'details' in self.rects:
+                box = self.rects['details']
+                rounded(screen, box, look['card'], screen.get_radius(box.width * 0.05), alpha=245)
+            self.pristine = (key, keep(key, screen.screen.copy()))
         else:
             screen.screen.blit(self.pristine[1], (0, 0))
+            recall(key)    # (in use : not forgotten for the cards drawn)
 
     def limits_of_game(self):
         try:
@@ -317,7 +337,6 @@ class OptionsChoice:
         translate = screen.lang.translate
         look = colours(screen)
         box = self.rects['title']
-        rounded(screen, box, look['card'], box.height // 3, alpha=245)
         side = int(box.height * 0.82)
         path = screen.file_class.get_full_filename(f"logos_menu/{self.game.replace(' ', '_')}", 'images')
         screen.display_image(path, box.x + box.height // 5, box.centery - side // 2, side, side, True, False, False)
@@ -354,7 +373,7 @@ class OptionsChoice:
         rect = self.row_rects[index].move(0, -self.offset)
         background = look['selected'] if selected else look['card']
         radius = rect.height // 4
-        rounded(screen, rect, background, radius, alpha=245)
+        rounded(screen, rect, background, radius)
         if selected:
             rounded(screen, rect, look['accent'], radius, width=max(3, rect.height // 18))
         text = look['text-selected'] if selected else look['text']
@@ -428,11 +447,22 @@ class OptionsChoice:
     def draw_details(self):
         if 'details' not in self.rects:
             return
+        # (drawn once for each option : its texts laid out took tens of ms on a Pi 3 at each key)
+        box = self.rects['details']
+        name = self.names[self.selected] if self.names else None
+        key = ('option-card', self.pristine[0] if self.pristine else None, self.game, name)
+        surface = recall(key)
+        if surface is not None:
+            self.screen.screen.blit(surface, box.topleft)
+            return
+        self.draw_explanation()
+        keep(key, self.screen.screen.subsurface(box.clip(self.screen.screen.get_rect())).copy())
+
+    def draw_explanation(self):
         screen = self.screen
         translate = screen.lang.translate
         look = colours(screen)
         box = self.rects['details']
-        rounded(screen, box, look['card'], screen.get_radius(box.width * 0.05), alpha=245)
         pad = int(min(box.width, box.height) * 0.07)
         width = box.width - 2 * pad
         size = max(14, int(min(min(screen.res_x, screen.res_y) * 0.029, box.width * 0.075)))
