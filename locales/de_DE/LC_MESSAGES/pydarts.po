@@ -11660,3 +11660,15 @@ msgstr "Zahl eine Runde: 200"
 
 msgid "Lets switch it up!"
 msgstr "Rollentausch!"
+
+msgid "theme-offer-title"
+msgstr "Neues Thema"
+
+msgid "theme-offer-question"
+msgstr "Eine neue Version des Themas {theme} ist verfügbar ({size} MB). Herunterladen?"
+
+msgid "theme-offer-explain"
+msgstr "Ja: Das alte Thema wird aufbewahrt, Ihre Änderungen (Menüs, Farben) werden nicht übernommen. Nein: Sie finden sie später unter „Thema importieren“."
+
+msgid "theme-offer-done"
+msgstr "Thema {theme} aktualisiert"

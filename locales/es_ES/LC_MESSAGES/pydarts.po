@@ -11665,3 +11665,15 @@ msgstr "Paga tu ronda: 200"
 
 msgid "Lets switch it up!"
 msgstr "¡Cambio de papeles!"
+
+msgid "theme-offer-title"
+msgstr "Nuevo tema"
+
+msgid "theme-offer-question"
+msgstr "Hay una nueva versión del tema {theme} ({size} MB). ¿Descargarla?"
+
+msgid "theme-offer-explain"
+msgstr "Sí: el tema antiguo se guarda aparte, sus cambios (menús, colores) no se conservan. No: la encontrará más tarde en Importar un tema."
+
+msgid "theme-offer-done"
+msgstr "Tema {theme} actualizado"

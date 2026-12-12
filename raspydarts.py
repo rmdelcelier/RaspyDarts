@@ -268,6 +268,7 @@ from include import cghost
 from include import cchat
 from include import cspectator
 from include import cgallery
+from include import cthemecatalog
 
 # Create locale instance. A borne not configured yet whose wizard was restarted (the orientation of
 # the screen) : the language chosen in it (include/cwizard.py)
@@ -457,6 +458,8 @@ if pending_update is not None:
 elif Config.get_value('SectionGlobals', 'check_for_updates', False):
     # In the background : the menu without waiting for the network, asked there once known
     display.start_update_check(version)
+    # A new version of the theme in use, given with RaspyDarts (Sombre) : asked by the main menu too
+    cthemecatalog.start_offer(display)
 
 ##############
 # INIT

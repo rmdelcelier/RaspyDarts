@@ -11726,3 +11726,15 @@ msgstr "Paga il giro: 200"
 
 msgid "Lets switch it up!"
 msgstr "Si invertono i ruoli!"
+
+msgid "theme-offer-title"
+msgstr "Nuovo tema"
+
+msgid "theme-offer-question"
+msgstr "È disponibile una nuova versione del tema {theme} ({size} MB). Scaricarla?"
+
+msgid "theme-offer-explain"
+msgstr "Sì: il vecchio tema viene conservato, le vostre modifiche (menu, colori) non vengono riprese. No: la troverete più tardi in Importare un tema."
+
+msgid "theme-offer-done"
+msgstr "Tema {theme} aggiornato"

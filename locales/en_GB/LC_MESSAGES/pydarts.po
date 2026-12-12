@@ -11661,3 +11661,15 @@ msgstr "Pay your round: 200"
 
 msgid "Lets switch it up!"
 msgstr "Let's switch it up!"
+
+msgid "theme-offer-title"
+msgstr "New theme"
+
+msgid "theme-offer-question"
+msgstr "A new version of the {theme} theme is available ({size} MB). Download it?"
+
+msgid "theme-offer-explain"
+msgstr "Yes: the old theme is kept aside, your changes (menus, colours) are not carried over. No: you will find it later in Import a theme."
+
+msgid "theme-offer-done"
+msgstr "{theme} theme updated"

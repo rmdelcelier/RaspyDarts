@@ -11273,3 +11273,15 @@ msgstr "Paye ton coup : 200"
 
 msgid "Lets switch it up!"
 msgstr "On inverse les rôles !"
+
+msgid "theme-offer-title"
+msgstr "Nouveau thème"
+
+msgid "theme-offer-question"
+msgstr "Une nouvelle version du thème {theme} est disponible ({size} Mo). La télécharger ?"
+
+msgid "theme-offer-explain"
+msgstr "Oui : l'ancien thème est gardé à côté, vos modifications (menus, couleurs) ne sont pas reprises. Non : vous la trouverez plus tard dans Importer un thème."
+
+msgid "theme-offer-done"
+msgstr "Thème {theme} mis à jour"

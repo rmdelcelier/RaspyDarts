@@ -430,6 +430,11 @@ class Screen(pygame.Surface):
                 and not getattr(self, 'update_found_woken', False):
             self.update_found_woken = True
             return True
+        # (a new version of the theme in use, see cthemecatalog.start_offer)
+        if can_redraw and getattr(self, 'menu_shown', None) == 'main' and getattr(self, 'theme_offer', None) is not None \
+                and not getattr(self, 'theme_offer_woken', False):
+            self.theme_offer_woken = True
+            return True
         return self.bganim.tick(can_redraw)
 
     # ------------------------------------------------------------------ update in the background
@@ -10820,6 +10825,11 @@ class Screen(pygame.Surface):
             if self.reboot_question_due():
                 # A setting of the Pi put by the update (reserve CMA) : restarted now if wanted
                 self.reboot_question()
+                return True
+            if getattr(self, 'theme_offer', None) is not None:
+                from include import cthemecatalog    # pylint: disable=import-outside-toplevel
+                if cthemecatalog.offer(self):
+                    return {'id': 'restart', 'action': 'restart'}
                 return True
             return banned()
 

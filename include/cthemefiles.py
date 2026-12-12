@@ -293,11 +293,12 @@ def import_theme(screen, keys):
     install(screen, source)
 
 
-def install(screen, source, origin=None, name=None):
+def install(screen, source, origin=None, name=None, replace=False):
     '''
     A zip or a folder copied in the themes, then used if wanted ; origin : what RaspyHub knows of
     it (written in HUB_FILE) ; name : its name (that of the catalogue) instead of the folder of the
-    zip. Returns its name, or
+    zip ; replace : the update of the theme in use, put in its place without a question, nor
+    applied here (the game starts again). Returns its name, or
     None (not a theme, refused, failed)
     '''
     translate = screen.lang.translate
@@ -322,28 +323,40 @@ def install(screen, source, origin=None, name=None):
         if name == 'clear':
             name = 'clear_importe'
         target = os.path.join(themes_dir(screen), name)
+        kept = None
         if os.path.exists(target):
-            answer = screen.ask_yes_no(translate('theme-import-exists').replace('{theme}', name),
-                                       translate('theme-import-exists-explain'), cancel=True)
+            answer = replace or screen.ask_yes_no(translate('theme-import-exists').replace('{theme}', name),
+                                                  translate('theme-import-exists-explain'), cancel=True)
             if answer is None:
                 return None
             if answer:
-                kept = f"{target}.avant-import-{time.strftime('%Y%m%d_%H%M')}"
-                os.rename(target, kept)
-                screen.logs.info(f"Theme {name} replaced : the old one kept in {kept}")
+                kept = f"{target}.avant-import-{time.strftime('%Y%m%d_%H%M%S')}"
             else:
                 number = 2
                 while os.path.exists(f"{target}_{number}"):
                     number += 1
                 name, target = f"{name}_{number}", f"{target}_{number}"
+        # The new theme made ready first : the old one may be the one in use, whose fonts and
+        # images show these messages ; nothing is shown between the two renames
         screen.message([translate('theme-import-copying')], 0, None, 'middle', 'big')
-        if os.path.isfile(source):
-            shutil.move(root, target)
-        else:
-            shutil.copytree(root, target, ignore=shutil.ignore_patterns('*.bak', '*.tmp'))
+        if not os.path.isfile(source):
+            ready = os.path.join(work, 'copie')
+            shutil.copytree(root, ready, ignore=shutil.ignore_patterns('*.bak', '*.tmp'))
+            root = ready
         if origin:
-            with open(os.path.join(target, HUB_FILE), 'w', encoding='utf-8') as written:
+            with open(os.path.join(root, HUB_FILE), 'w', encoding='utf-8') as written:
                 json.dump(origin, written, indent=2, ensure_ascii=False)
+        if kept:
+            os.rename(target, kept)
+        try:
+            # (root may be work itself : a zip without a folder)
+            os.rename(root, target)
+        except OSError:
+            if kept:
+                os.rename(kept, target)
+            raise
+        if kept:
+            screen.logs.info(f"Theme {name} replaced : the old one kept in {kept}")
         screen.logs.info(f"Theme {name} imported from {source}")
     except (OSError, ValueError, zipfile.BadZipFile) as error:
         screen.logs.error(f"Theme not imported from {source} ({error})")
@@ -351,7 +364,7 @@ def install(screen, source, origin=None, name=None):
         return None
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    if screen.ask_yes_no(translate('theme-import-use').replace('{theme}', name)):
+    if not replace and screen.ask_yes_no(translate('theme-import-use').replace('{theme}', name)):
         screen.apply_look(theme=name)
     return name
 

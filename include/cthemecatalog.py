@@ -13,6 +13,7 @@ RaspyHub (the API of the themes, include/cthemehub.py).
 """
 
 import html
+import json
 import os
 import re
 import shutil
@@ -47,15 +48,19 @@ def version_tuple(text):
 
 # The author of the themes given with RaspyDarts (clear, sombre) in the catalogue
 DELIVERED_AUTHOR = 'RaspyDarts'
+# Their last version given without HUB_FILE (the example files of the 4.6.10 and before) : a
+# newer one in the catalogue is an update
+DELIVERED_VERSIONS = {'clear': 1, 'sombre': 2}
+# The versions of a theme already proposed at the start : {"<id>": version}
+OFFERS_FILE = os.path.join(cpaths.user_dir(), 'raspyhub', 'theme_offers.json')
 
 
 def installed(screen, themes=None):
     '''
     The themes of RaspyHub installed here : their id -> (version, folder). themes (the catalogue) :
     a theme given with RaspyDarts is installed when a folder has its name (without raspyhub.json :
-    it came with the game), at the version of the catalogue
+    it came with the game), at the last version given so (DELIVERED_VERSIONS)
     '''
-    import json    # pylint: disable=import-outside-toplevel
     from include import cthemefiles    # pylint: disable=import-outside-toplevel
     found = {}
     folder = cthemefiles.themes_dir(screen)
@@ -63,6 +68,8 @@ def installed(screen, themes=None):
         names = os.listdir(folder)
     except OSError:
         return found
+    # (an old theme kept by an update has its mark too : not the theme installed)
+    names = [name for name in names if '.avant-import-' not in name]
     for name in names:
         try:
             with open(os.path.join(folder, name, cthemefiles.HUB_FILE), encoding='utf-8') as source:
@@ -76,7 +83,8 @@ def installed(screen, themes=None):
             continue
         name = folders.get(str(theme.get('name') or '').casefold())
         if name is not None:
-            found[theme['id']] = (int(theme.get('version') or 0), name)
+            version = int(theme.get('version') or 0)
+            found[theme['id']] = (min(version, DELIVERED_VERSIONS.get(name.casefold(), version)), name)
     return found
 
 
@@ -221,6 +229,114 @@ def download(screen, theme):
     return target
 
 
+def offers_said():
+    try:
+        with open(OFFERS_FILE, encoding='utf-8') as source:
+            said = json.load(source)
+        return said if isinstance(said, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def offer_said(theme):
+    ''' This version proposed : not again (it stays in the catalogue, « Mise à jour disponible ») '''
+    said = offers_said()
+    said[str(theme['id'])] = int(theme.get('version') or 0)
+    try:
+        os.makedirs(os.path.dirname(OFFERS_FILE), exist_ok=True)
+        with open(OFFERS_FILE + '.tmp', 'w', encoding='utf-8') as target:
+            json.dump(said, target)
+        os.replace(OFFERS_FILE + '.tmp', OFFERS_FILE)
+    except OSError:
+        pass
+
+
+def find_offer(screen):
+    '''
+    The theme given with RaspyDarts in use here, when the catalogue has a newer version this game
+    can show, not proposed yet ; else None
+    '''
+    used = str(screen.config.get_value('SectionGlobals', 'colorset', False) or '')
+    if used.casefold() not in DELIVERED_VERSIONS:
+        return None
+    themes = read_catalog(screen.logs) or []
+    here = installed(screen, themes)
+    said = offers_said()
+    for theme in themes:
+        version, folder = here.get(theme['id'], (0, None))
+        newer = int(theme.get('version') or 0)
+        if folder != used or str(theme.get('author') or '') != DELIVERED_AUTHOR or newer <= version:
+            continue
+        if said.get(str(theme['id'])) == newer:
+            continue
+        if version_tuple(theme.get('raspydarts_min_version')) > version_tuple(cthemehub.theme_version(screen)):
+            continue
+        return theme
+    return None
+
+
+def start_offer(screen):
+    ''' At the start, in the background : screen.theme_offer, asked by the main menu '''
+    def search():
+        try:
+            screen.theme_offer = find_offer(screen)
+        except Exception as error:    # pylint: disable=broad-except
+            screen.logs.warning(f"RaspyHub : update of the theme not read ({error})")
+
+    threading.Thread(target=search, daemon=True, name='theme-offer').start()
+
+
+def offer(screen):
+    '''
+    The new version of the theme in use : downloaded and put in its place (the old one kept
+    beside it) if wanted. True : installed, the game to start again
+    '''
+    from include import cthemefiles    # pylint: disable=import-outside-toplevel
+    theme, screen.theme_offer = screen.theme_offer, None
+    size = int(theme.get('size') or 0)
+    wanted = screen.popup_yes_no(translate(screen, 'theme-offer-question').replace('{theme}', str(theme.get('name')))
+                                 .replace('{size}', f"{size / 1048576:.0f}"),
+                                 translate(screen, 'theme-offer-explain'), title=translate(screen, 'theme-offer-title'))
+    if not wanted or not room(screen, size):
+        offer_said(theme)
+        return False
+    zip_path = download(screen, theme)
+    if zip_path is None:
+        # (proposed again at the next start)
+        return False
+    _version, folder = installed(screen, [theme])[theme['id']]
+    try:
+        name = cthemefiles.install(screen, zip_path, origin=origin_of(theme), name=folder, replace=True)
+    finally:
+        shutil.rmtree(os.path.dirname(zip_path), ignore_errors=True)
+    if name is None:
+        return False
+    offer_said(theme)
+    screen.message([translate(screen, 'theme-offer-done').replace('{theme}', str(theme.get('name'))), 'restarting'], 2000,
+                   'menu-ok', 'middle', 'big')
+    return True
+
+
+def origin_of(theme):
+    ''' What is kept of a theme of RaspyHub with it (HUB_FILE) '''
+    return {'id': theme['id'], 'version': theme.get('version'), 'name': theme.get('name'),
+            'author': theme.get('author'), 'installed': time.strftime('%Y-%m-%d %H:%M')}
+
+
+def room(screen, size):
+    ''' The room on the card for a theme (the zip, then the theme unpacked beside it) ; said if not '''
+    from include import cthemefiles    # pylint: disable=import-outside-toplevel
+    try:
+        free = shutil.disk_usage(cthemefiles.themes_dir(screen)).free
+    except OSError:
+        return True
+    if free >= 2.2 * size + 200 * 1024 ** 2:
+        return True
+    screen.message([translate(screen, 'hub-no-room').replace('{size}', f"{size / 1048576:.0f}")
+                    .replace('{free}', f"{free / 1048576:.0f}")], 5000, 'menu-ko', 'middle', 'big')
+    return False
+
+
 def take(screen, theme):
     '''
     Télécharger : the theme downloaded, installed (its id and version kept), applied if wanted
@@ -234,13 +350,7 @@ def take(screen, theme):
     # A big theme (its videos) : its size said first, the room on the card checked (the zip, then
     # the theme unpacked beside it)
     size = int(theme.get('size') or 0)
-    try:
-        free = shutil.disk_usage(cthemefiles.themes_dir(screen)).free
-    except OSError:
-        free = None
-    if free is not None and free < 2.2 * size + 200 * 1024 ** 2:
-        screen.message([translate(screen, 'hub-no-room').replace('{size}', f"{size / 1048576:.0f}")
-                        .replace('{free}', f"{free / 1048576:.0f}")], 5000, 'menu-ko', 'middle', 'big')
+    if not room(screen, size):
         return
     if size > BIG and not screen.ask_yes_no(translate(screen, 'hub-download-big').replace('{size}', f"{size / 1048576:.0f}"),
                                             translate(screen, 'hub-download-big-explain')):
@@ -248,11 +358,11 @@ def take(screen, theme):
     zip_path = download(screen, theme)
     if zip_path is None:
         return
-    name = re.sub(r'[^\w.-]+', '_', str(theme.get('name') or '')).strip('._') or None
-    origin = {'id': theme['id'], 'version': theme.get('version'), 'name': theme.get('name'),
-              'author': theme.get('author'), 'installed': time.strftime('%Y-%m-%d %H:%M')}
+    # (installed here : in its folder, « sombre » and not « Sombre » beside it)
+    name = installed(screen, [theme]).get(theme['id'], (0, None))[1] \
+        or re.sub(r'[^\w.-]+', '_', str(theme.get('name') or '')).strip('._') or None
     try:
-        cthemefiles.install(screen, zip_path, origin=origin, name=name)
+        cthemefiles.install(screen, zip_path, origin=origin_of(theme), name=name)
     finally:
         shutil.rmtree(os.path.dirname(zip_path), ignore_errors=True)
 
