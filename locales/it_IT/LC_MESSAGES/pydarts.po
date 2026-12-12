@@ -83,7 +83,7 @@ msgid "refresh"
 msgstr "Aggiorna"
 
 msgid "remaining-darts"
-msgstr "Darts"
+msgstr "Freccette"
 
 msgid "back-to-menu"
 msgstr "Menu"
@@ -131,7 +131,7 @@ msgid "none"
 msgstr "Nessuno"
 
 msgid "darts"
-msgstr "Darts"
+msgstr "Freccette"
 
 msgid "winner"
 msgstr "Vincitore"
@@ -263,7 +263,7 @@ msgid "blinktime"
 msgstr "Durata di visualizzazione dei messaggi"
 
 msgid "releasedartstime"
-msgstr "Tempo a disposizione per raccogliere i darts"
+msgstr "Tempo a disposizione per raccogliere le freccette"
 
 msgid "pnj_time"
 msgstr "Tempo di mossa del computer"
@@ -376,7 +376,7 @@ msgid "event-pressure"
 msgstr "Pressione!"
 
 msgid "event-release"
-msgstr "Raccogli i darts"
+msgstr "Raccogli le freccette"
 
 msgid "event-miss"
 msgstr "Bersaglio mancato"
@@ -952,10 +952,10 @@ msgid "press-player-remote"
 msgstr "In attesa del giocatore remoto"
 
 msgid "release-darts"
-msgstr "Raccogli i darts"
+msgstr "Raccogli le freccette"
 
 msgid "release-darts-and-press-player"
-msgstr "Raccogli i darts e premi Giocatore successivo"
+msgstr "Raccogli le freccette e premi Giocatore successivo"
 
 msgid "version-mismatch"
 msgstr "Attenzione! La tua versione di Raspydarts non corrisponde a quella del server."
@@ -1020,7 +1020,7 @@ msgid "ranking"
 msgstr "Classifica"
 
 msgid "Points Per Dart"
-msgstr "Punti per Dart"
+msgstr "Punti per freccetta"
 
 msgid "Points Per Round"
 msgstr "Punti per turno"
@@ -1137,7 +1137,7 @@ msgstr "Precisione, riflessi e rapidità sono le parole chiave di questo gioco\n
 "Colpisci l'anatra con 1 o 2 freccette per convalidare il tiro e guadagnare\n"
 "tiri bonus sul Bull.\n"
 "\n"
-"Vince chi totalizza più punti al termine dei 12 round.\n"
+"Vince chi totalizza più punti al termine dei 12 turni.\n"
 "\n"
 "-----\n"
 "Punti (turni normali):\n"
@@ -1151,7 +1151,7 @@ msgstr "Precisione, riflessi e rapidità sono le parole chiave di questo gioco\n
 "- Single Bull (SB): +2 punti bonus.\n"
 "- Double Bull (DB): +3 punti bonus.\n"
 "\n"
-"Round speciali (round 3, 6, 9 e 12):\n"
+"Turni speciali (turni 3, 6, 9 e 12):\n"
 "In questi turni compaiono due anatre contemporaneamente sullo schermo!\n"
 "- Entrambe le anatre colpite con una sola freccetta:\n"
 "  con la 1ª freccetta: 8 punti (doppia anatra al 1° tiro, bonus x2);\n"
@@ -1213,28 +1213,28 @@ msgid "Batard-name"
 msgstr "Bastardo"
 
 msgid "Description-Batard"
-msgstr "Il primo dart apre il punteggio. Ogni punto successivo\n"
+msgstr "La prima freccetta apre il punteggio. Ogni punto successivo\n"
 "deve essere uguale o superiore al precedente.\n"
 "\n"
-"Se è inferiore al dart precedente, viene sottratto.\n"
+"Se è inferiore alla freccetta precedente, viene sottratto.\n"
 "\n"
 "Vince il punteggio più alto.\n"
 "-----\n"
-"Si gioca in 10 turni da 3 darts.\n"
+"Si gioca in 10 turni da 3 freccette.\n"
 "\n"
-"Il primo dart apre il turno. Ogni dart successivo\n"
+"La prima freccetta apre il turno. Ogni freccetta successiva\n"
 "deve valere almeno quanto il precedente.\n"
 "\n"
-"Se il punteggio è inferiore al dart precedente, viene sottratto.\n"
+"Se il punteggio è inferiore alla freccetta precedente, viene sottratto.\n"
 "\n"
-"Ogni turno reimposta il requisito minimo sul 1° dart.\n"
+"Ogni turno reimposta il requisito minimo sulla 1ª freccetta.\n"
 "\n"
 "Un rimbalzo o un errore costa una penalità di -10 punti.\n"
 "\n"
 "Vince il punteggio più alto.\n"
 "\n"
 "Opzioni:\n"
-"- 1° Dart: Il 1° dart stabilisce il punteggio minimo.\n"
+"- 1ª freccetta: La 1ª freccetta stabilisce il punteggio minimo.\n"
 "- Single Bull: Il SB vale 50 punti.\n"
 "- Penalità: Valore della penalità\n"
 " "
@@ -1246,7 +1246,7 @@ msgid "Batard-penality"
 msgstr "Penalità"
 
 msgid "Batard-first_dart"
-msgstr "1° Dart"
+msgstr "1ª freccetta"
 
 ######## BERMUDE TRIANGLE ########
 
@@ -1284,14 +1284,14 @@ msgstr "I giocatori mirano a turno al segmento stabilito dal giocatore precedent
 "\n"
 "Si inizia con 3 vite, il primo obiettivo è il segmento S6.\n"
 "\n"
-"Se manchi l'obiettivo con tutti e 3 i darts, perdi una vita.\n"
+"Se manchi l'obiettivo con tutte e 3 le freccette, perdi una vita.\n"
 "\n"
 "Vince l'ultimo giocatore rimasto con vite o con il\n"
 "punteggio più alto dopo 10 turni.\n"
 "-----\n"
-"Si gioca in 10 turni da 3 darts.\n"
+"Si gioca in 10 turni da 3 freccette.\n"
 "\n"
-"Devi colpire il segmento obiettivo con uno dei tuoi 3 darts.\n"
+"Devi colpire il segmento obiettivo con una delle tue 3 freccette.\n"
 "\n"
 "- Se colpisci il segmento obiettivo:\n"
 "  Si spegne. Ora colpisci un qualsiasi segmento per fare punti\n"
@@ -1300,7 +1300,7 @@ msgstr "I giocatori mirano a turno al segmento stabilito dal giocatore precedent
 "\n"
 "- Se manchi il segmento obiettivo, non fai punti.\n"
 "\n"
-"- Se manchi il bersaglio con tutti e 3 i darts, perdi una vita\n"
+"- Se manchi il bersaglio con tutte e 3 le freccette, perdi una vita\n"
 "  e l'obiettivo torna a S6.\n"
 "\n"
 "Opzioni:\n"
@@ -1369,14 +1369,14 @@ msgstr "Gioco inventato dall'ex professionista Bob Anderson.\n"
 "Tutti iniziano con 27 punti. L'obiettivo è fare il giro\n"
 "del bersaglio colpendo esclusivamente i double.\n"
 "\n"
-"Lancia 3 darts sul Double 1, poi Double 2, Double 3\n"
+"Lancia 3 freccette sul Double 1, poi Double 2, Double 3\n"
 "e così via fino al Bullseye.\n"
 "\n"
 "Il punteggio più alto vince.\n"
 "-----\n"
 "Colpire il double obiettivo aggiunge punti al tuo punteggio.\n"
 "\n"
-"Mancare tutti e 3 i darts sottrae il valore del double\n"
+"Mancare tutte e 3 le freccette sottrae il valore del double\n"
 "(es. errore su D1 sottrae 2 punti, nuovo punteggio 25).\n"
 "\n"
 "Puoi guadagnare fino al triplo del double, ma puoi perdere solo una volta per turno.\n"
@@ -1400,7 +1400,7 @@ msgid "bob27-nextnumber"
 msgstr "Il prossimo numero è"
 
 msgid "bob27-touchit"
-msgstr "Colpiscilo con 3 darts"
+msgstr "Colpiscilo con 3 freccette"
 
 msgid "bob27-yourscore"
 msgstr "Il tuo punteggio"
@@ -1410,30 +1410,30 @@ msgstr "Il tuo punteggio"
 msgid "Description-Bowling"
 msgstr "Come nel vero bowling, si gioca su 10 frame.\n"
 "\n"
-"Ogni frame offre 3 darts: il 1° determina la tua corsia,\n"
+"Ogni frame offre 3 freccette: la 1ª determina la tua corsia,\n"
 "i 2 successivi valgono per i punti.\n"
 "\n"
 "Opzioni:\n"
 "- Frame: Numero di frame.\n"
 "- Master: Per uno spare servono single e double.\n"
 "-----\n"
-"Scegli una corsia con il 1° dart.\n"
+"Scegli una corsia con la 1ª freccetta.\n"
 "- Colpire una corsia già occupata costa il turno.\n"
 "\n"
-"Colpisci la tua corsia con il 2° e 3° dart per fare punti.\n"
+"Colpisci la tua corsia con la 2ª e 3ª freccetta per fare punti.\n"
 "- Single = 5 punti (4 in Master)\n"
 "- Double = 9 punti (7 in Master)\n"
 "- Triple = 10 punti\n"
 "\n"
 "STRIKE:\n"
-"- Colpire il triple della tua corsia con il 2° dart.\n"
+"- Colpire il triple della tua corsia con la 2ª freccetta.\n"
 "SPARE:\n"
-"- La somma del 2° e 3° dart è 10 o più.\n"
+"- La somma della 2ª e 3ª freccetta è 10 o più.\n"
 "\n"
 "Bonus STRIKE:\n"
-"- Raddoppia i punti del 2° e 3° dart nel frame successivo.\n"
+"- Raddoppia i punti della 2ª e 3ª freccetta nel frame successivo.\n"
 "Bonus SPARE:\n"
-"- Raddoppia i punti del 2° dart nel frame successivo.\n"
+"- Raddoppia i punti della 2ª freccetta nel frame successivo.\n"
 "\n"
 "Vince il punteggio totale più alto dopo l'ultimo frame.\n"
 " "
@@ -1565,28 +1565,28 @@ msgstr "8 minigiochi (predefiniti) scelti a caso tra 29 disponibili\n"
 "- Bomba: Evita 10 bombe nascoste tra 20 segmenti.\n"
 "- Double / Triple / Bull: Colpisci qualsiasi double, triple o bull.\n"
 "- Tra due: Punteggio compreso tra un limite minimo e massimo.\n"
-"- Fortuna: Moltiplica i punti per il miglior totale da 3 darts.\n"
+"- Fortuna: Moltiplica i punti per il miglior totale da 3 freccette.\n"
 "- Lower / Under: Punteggio superiore o inferiore alla soglia.\n"
 "- Multiplo: Colpisci un multiplo di 3, 4, 5 o 6.\n"
 "- Pari / Dispari: Colpisci solo segmenti pari o dispari.\n"
-"- Punteggio: Miglior punteggio con 1 o 3 darts.\n"
-"- Single: Colpisci il single richiesto con 1 o 3 darts.\n"
+"- Punteggio: Miglior punteggio con 1 o 3 freccette.\n"
+"- Single: Colpisci il single richiesto con 1 o 3 freccette.\n"
 "- Sequenza / Vicini: Colpisci una sequenza di 3 numeri o vicini.\n"
-"- Superiore / Inferiore: Darts superiori/inferiori al precedente.\n"
+"- Superiore / Inferiore: Freccette superiori/inferiori al precedente.\n"
 " "
 
 msgid "Challenge-max_round"
 msgstr "Numero di sfide"
 
 msgid "Challenge-only3"
-msgstr "Solo sfide da 3 darts"
+msgstr "Solo sfide da 3 freccette"
 
 ######## CHAOS ######
 
 msgid "Description-Chaos"
 msgstr "Ottieni il punteggio più alto alla fine della partita.\n"
 "\n"
-"All'inizio di ogni turno, ogni dart riceve un simbolo matematico:\n"
+"All'inizio di ogni turno, ogni freccetta riceve un simbolo matematico:\n"
 "POSITIVO, NEGATIVO, MOLTIPLICATORE (*2,*3,*4) o DIVISORE (/2,/3,/4),\n"
 "che modifica il tuo punteggio.\n"
 "\n"
@@ -1597,7 +1597,7 @@ msgstr "Ottieni il punteggio più alto alla fine della partita.\n"
 "-----\n"
 "Ottieni il punteggio più alto alla fine della partita.\n"
 "\n"
-"All'inizio di ogni turno, ogni dart riceve un simbolo matematico:\n"
+"All'inizio di ogni turno, ogni freccetta riceve un simbolo matematico:\n"
 "POSITIVO, NEGATIVO, MOLTIPLICATORE (*2,*3,*4) o DIVISORE (/2,/3,/4),\n"
 "che modifica il tuo punteggio.\n"
 "\n"
@@ -1804,7 +1804,7 @@ msgstr "Un duello a eliminazione diretta 1v1.\n"
 "da inviare all'avversario.\n"
 "\n"
 "Il difensore tenta una risposta (parata o contrattacco)\n"
-"con 3 darts prima di subire i danni.\n"
+"con 3 freccette prima di subire i danni.\n"
 "-----\n"
 "Parata:\n"
 "Il difensore eguaglia il punteggio d'attacco, 0 danni.\n"
@@ -1974,7 +1974,7 @@ msgstr "Tira i dadi!\n"
 "-----\n"
 "Raggiungi per primo la fine del tabellone.\n"
 "\n"
-"- 2 darts per turno. Contano solo i segmenti da 1 a 6.\n"
+"- 2 freccette per turno. Contano solo i segmenti da 1 a 6.\n"
 "- Gli errori fanno perdere il turno.\n"
 "- 5+4 o 6+3 al 1° turno danno un boost (escluso Master).\n"
 "- Layout classico del gioco dell'oca.\n"
@@ -2008,10 +2008,10 @@ msgstr "Kids"
 ######## GOLF ######
 
 msgid "Description-Golf"
-msgstr "3 darts per turno.\n"
+msgstr "3 freccette per turno.\n"
 "\n"
 "Può fermarsi prima se soddisfatti;\n"
-"conta solo l'ultimo dart lanciato per il punteggio.\n"
+"conta solo l'ultima freccetta lanciata per il punteggio.\n"
 "\n"
 "Vince il punteggio totale più basso.\n"
 "\n"
@@ -2022,7 +2022,7 @@ msgstr "3 darts per turno.\n"
 "-----\n"
 "Obiettivo 1 al 1° turno, 2 al 2° e così via.\n"
 "\n"
-"Conta solo l'ultimo dart. Premi 'Giocatore successivo' per confermare.\n"
+"Conta solo l'ultima freccetta. Premi 'Giocatore successivo' per confermare.\n"
 "\n"
 "- Single = 4 colpi (BOGEY)\n"
 "- Triple = 2 colpi (BIRDIE)\n"
@@ -2054,13 +2054,13 @@ msgstr "Annotato ;)"
 ###### HIGH SCORE ######
 
 msgid "Description-High_Score"
-msgstr "Il gioco di darts più semplice.\n"
+msgstr "Il gioco di freccette più semplice.\n"
 "\n"
 "Un'unica regola: fare il massimo dei punti.\n"
 "\n"
 "Vince il punteggio più alto.\n"
 "-----\n"
-"Il gioco di darts più semplice.\n"
+"Il gioco di freccette più semplice.\n"
 "\n"
 "Vince il punteggio più alto.\n"
 "\n"
@@ -2152,7 +2152,7 @@ msgstr "'01"
 msgid "Description-Ho_One"
 msgstr "I classici 301, 501, 701, 1001...\n"
 "\n"
-"Il gioco di darts per eccellenza.\n"
+"Il gioco di freccette per eccellenza.\n"
 "\n"
 "Il primo giocatore ad arrivare esattamente a 0 vince.\n"
 "-----\n"
@@ -2288,11 +2288,11 @@ msgstr "Vinci il capitale più alto.\n"
 "-----\n"
 "Contratti:\n"
 "\n"
-"K: Punteggio massimo in 3 darts.\n"
+"K: Punteggio massimo in 3 freccette.\n"
 "TRIP: Colpisci almeno 1 triple.\n"
 "DOUB: Colpisci almeno 1 double.\n"
-"KOLR: Colpisci 3 colori di segmento differenti in 3 darts.\n"
-"57: Realizza 57 punti in 1-3 darts.\n"
+"KOLR: Colpisci 3 colori di segmento differenti in 3 freccette.\n"
+"57: Realizza 57 punti in 1-3 freccette.\n"
 "KKOT: Colpisci 3 numeri vicini (il Bull è un jolly).\n"
 "SUIT: Colpisci 3 numeri consecutivi (il Bull è un jolly).\n"
 "20, 19, 18, 17, 16, 15, 14: Colpisci il numero assegnato almeno una volta.\n"
@@ -2341,17 +2341,17 @@ msgstr "Colpire il bersaglio sbagliato sottrae punti"
 ######## KINITO ######
 
 msgid "Description-Kinito"
-msgstr "Raggiungi 221 punti facendo sì che ogni dart totalizzi\n"
+msgstr "Raggiungi 221 punti facendo sì che ogni freccetta totalizzi\n"
 "un punteggio uguale o superiore al precedente.\n"
 "-----\n"
 "Turno 1: Il giocatore 1 deve raggiungere o superare il punteggio del computer.\n"
-"I giocatori successivi devono raggiungere/superare la metà del 3° dart del precedente\n"
+"I giocatori successivi devono raggiungere/superare la metà della 3ª freccetta del precedente\n"
 "(es. 20 / 2 = 10).\n"
 "\n"
-"Colpisci tutti e 3 i darts per fare punti.\n"
+"Colpisci tutte e 3 le freccette per fare punti.\n"
 "Gli errori danno 0 punti.\n"
 "\n"
-"Un Kinito (punteggio Kinito in un solo dart) dimezza il punteggio dell'avversario\n"
+"Un Kinito (punteggio Kinito in una sola freccetta) dimezza il punteggio dell'avversario\n"
 "colpendo il suo bersaglio dedicato.\n"
 "\n"
 "Opzioni:\n"
@@ -2743,7 +2743,7 @@ msgstr "Fai bere gli avversari, ma attenzione alla vendetta!\n"
 "\n"
 "Vince il giocatore con meno drink.\n"
 "-----\n"
-"1 dart per giocatore.\n"
+"1 freccetta per giocatore.\n"
 "\n"
 "Vince il giocatore con meno drink.\n"
 "\n"
@@ -3055,7 +3055,7 @@ msgstr "Spoglia gli avversari, ma attenzione alla vendetta!\n"
 "\n"
 "Vince il giocatore che si toglie meno vestiti.\n"
 "-----\n"
-"Da 1 a 2 darts per giocatore.\n"
+"Da 1 a 2 freccette per giocatore.\n"
 "\n"
 "Vince il giocatore che fa togliere più vestiti agli avversari.\n"
 "\n"
@@ -3149,41 +3149,41 @@ msgid "Description-Routine"
 msgstr "Migliora le tue abilità nel tiro con l'esercizio quotidiano\n"
 "dei 35 drill.\n"
 "\n"
-"1: Check-out 32 in 1 dart - Colpisci D16.\n"
-"2: Check-out 40 in 3 darts - Termina con un double.\n"
-"3: Check-out 50 in 3 darts - Nessun bull consentito.\n"
-"4: Check-out 60 in 2 darts - Termina con un double.\n"
-"5: Check-out 80 in 2 darts - Termina con un double.\n"
-"6: Check-out 120 in 3 darts - Termina con un double.\n"
-"7: Check-out 110 in 6 darts - Termina con un double.\n"
-"8: Check-out 121 in 6 darts - Termina con un double.\n"
-"9: Check-out 180 in 9 darts - Termina con un double.\n"
-"10: Check-out 201 in 12 darts - Termina con un double.\n"
-"11: Check-out 301 in 12 darts - Termina con un double.\n"
-"12: Check-out 401 in 10 darts - Termina con un double.\n"
-"13: Check-out 501 in 15 darts - Termina con un double.\n"
-"14: Colpisci 1 single, 1 double, 1 bull in 3 darts.\n"
-"15: Colpisci 2 Double Bull (DB) in 6 darts.\n"
-"16: Colpisci 3 bull in 9 darts.\n"
+"1: Check-out 32 in 1 freccetta - Colpisci D16.\n"
+"2: Check-out 40 in 3 freccette - Termina con un double.\n"
+"3: Check-out 50 in 3 freccette - Nessun bull consentito.\n"
+"4: Check-out 60 in 2 freccette - Termina con un double.\n"
+"5: Check-out 80 in 2 freccette - Termina con un double.\n"
+"6: Check-out 120 in 3 freccette - Termina con un double.\n"
+"7: Check-out 110 in 6 freccette - Termina con un double.\n"
+"8: Check-out 121 in 6 freccette - Termina con un double.\n"
+"9: Check-out 180 in 9 freccette - Termina con un double.\n"
+"10: Check-out 201 in 12 freccette - Termina con un double.\n"
+"11: Check-out 301 in 12 freccette - Termina con un double.\n"
+"12: Check-out 401 in 10 freccette - Termina con un double.\n"
+"13: Check-out 501 in 15 freccette - Termina con un double.\n"
+"14: Colpisci 1 single, 1 double, 1 bull in 3 freccette.\n"
+"15: Colpisci 2 Double Bull (DB) in 6 freccette.\n"
+"16: Colpisci 3 bull in 9 freccette.\n"
 "-----\n"
-"17: 10 pt con il bull (SB=1, DB=2) in 10 darts.\n"
-"18: 15 pt con il bull (SB=1, DB=2) in 15 darts.\n"
-"19: Colpisci 3 numeri uguali in 3 darts.\n"
-"20: Colpisci 2 double differenti in 3 darts.\n"
-"21: Colpisci D20 e D1 in 6 darts.\n"
-"22: Colpisci in ordine D20, D19 e D18 in 9 darts.\n"
-"23: Colpisci 3 double differenti in 9 darts.\n"
-"24: Colpisci in ordine D16, D8, D4 e D2 in 12 darts.\n"
-"25: Colpisci D3, D5, D7, D9 e D11 in 15 darts.\n"
-"26: Colpisci 2 triple differenti in 3 darts.\n"
-"27: Colpisci S10, D10 e T10 in 3 darts.\n"
-"28: Colpisci S20, T20 e D20 in 3 darts.\n"
-"29: Colpisci 3 single, 2 double, 1 triple sullo stesso numero in 6 darts.\n"
-"30: Colpisci 3x 1 numero e 1 bull in 4 darts.\n"
-"31: Colpisci 3x 2 numeri e 1 bull in 7 darts.\n"
-"32: Colpisci 3 triple differenti in 9 darts.\n"
-"33: Colpisci Triple 20 3 volte in 9 darts.\n"
-"34: Colpisci 3x T20, 3x T19 e 3x T18 in 9 darts.\n"
+"17: 10 pt con il bull (SB=1, DB=2) in 10 freccette.\n"
+"18: 15 pt con il bull (SB=1, DB=2) in 15 freccette.\n"
+"19: Colpisci 3 numeri uguali in 3 freccette.\n"
+"20: Colpisci 2 double differenti in 3 freccette.\n"
+"21: Colpisci D20 e D1 in 6 freccette.\n"
+"22: Colpisci in ordine D20, D19 e D18 in 9 freccette.\n"
+"23: Colpisci 3 double differenti in 9 freccette.\n"
+"24: Colpisci in ordine D16, D8, D4 e D2 in 12 freccette.\n"
+"25: Colpisci D3, D5, D7, D9 e D11 in 15 freccette.\n"
+"26: Colpisci 2 triple differenti in 3 freccette.\n"
+"27: Colpisci S10, D10 e T10 in 3 freccette.\n"
+"28: Colpisci S20, T20 e D20 in 3 freccette.\n"
+"29: Colpisci 3 single, 2 double, 1 triple sullo stesso numero in 6 freccette.\n"
+"30: Colpisci 3x 1 numero e 1 bull in 4 freccette.\n"
+"31: Colpisci 3x 2 numeri e 1 bull in 7 freccette.\n"
+"32: Colpisci 3 triple differenti in 9 freccette.\n"
+"33: Colpisci Triple 20 3 volte in 9 freccette.\n"
+"34: Colpisci 3x T20, 3x T19 e 3x T18 in 9 freccette.\n"
 "35: Finisher progressivo (+5 per successo)\n"
 " "
 
@@ -3205,19 +3205,19 @@ msgid "Description-Sabotage"
 msgstr "Fai il massimo dei punti sabotando i punteggi\n"
 "degli avversari.\n"
 "\n"
-"Ottieni il massimo dei punti con il 3° dart (predefinito);\n"
+"Ottieni il massimo dei punti con la 3ª freccetta (predefinito);\n"
 "questo aumenta i tuoi punti e li sottrae agli avversari.\n"
 "\n"
 "Vince il punteggio più alto dopo 8 turni (predefinito).\n"
 "\n"
 "Opzioni:\n"
-"- Darts: La somma del turno diviso 3 viene sottratta agli avversari.\n"
+"- Freccette: La somma del turno diviso 3 viene sottratta agli avversari.\n"
 "- Casuale: Sottrae punti a un avversario casuale.\n"
 "-----\n"
 "Fai il massimo dei punti sabotando i punteggi\n"
 "degli avversari.\n"
 "\n"
-"Ottieni il massimo dei punti con il 3° dart (predefinito);\n"
+"Ottieni il massimo dei punti con la 3ª freccetta (predefinito);\n"
 "questo aumenta i tuoi punti e li sottrae agli avversari.\n"
 "\n"
 "In caso di errore, premi il pulsante 'Next Player' per saltare.\n"
@@ -3225,7 +3225,7 @@ msgstr "Fai il massimo dei punti sabotando i punteggi\n"
 "Vince il punteggio più alto dopo 8 turni (predefinito).\n"
 "\n"
 "Opzioni:\n"
-"- Darts: La somma del turno diviso 3 viene sottratta agli avversari.\n"
+"- Freccette: La somma del turno diviso 3 viene sottratta agli avversari.\n"
 "- Casuale: Sottrae punti a un avversario casuale.\n"
 " "
 
@@ -3375,17 +3375,17 @@ msgstr "Ripeti la sequenza nell'ordine.\n"
 "\n"
 "Vince il giocatore con la sequenza più lunga.\n"
 "\n"
-"Il numero di darts corrisponde alla lunghezza della sequenza.\n"
+"Il numero di freccette corrisponde alla lunghezza della sequenza.\n"
 "-----\n"
 "Vince il giocatore che riproduce la sequenza più lunga.\n"
 "\n"
 "Opzioni:\n"
 "- Turni: Turni massimi.\n"
-"- Darts bonus: Errori consentiti per turno.\n"
+"- Freccette bonus: Errori consentiti per turno.\n"
 " "
 
 msgid "Simon-nb_bonus_darts"
-msgstr "Numero di darts bonus"
+msgstr "Numero di freccette bonus"
 
 msgid "Simon-nb_segment"
 msgstr "Numero di segmenti (1-5)"
@@ -3397,7 +3397,7 @@ msgstr "Il primo giocatore a colpire il 20 (o il bull) vince.\n"
 "\n"
 "Inizia dal numero 10 (predefinito); colpendolo si avanza al numero successivo.\n"
 "\n"
-"Mancare il bersaglio con tutti e 3 i darts abbassa l'obiettivo di 1 numero.\n"
+"Mancare il bersaglio con tutte e 3 le freccette abbassa l'obiettivo di 1 numero.\n"
 "\n"
 "Vince il punteggio più alto.\n"
 "-----\n"
@@ -3435,7 +3435,7 @@ msgstr "Salta i numeri"
 ######## SNOOKER ######
 
 msgid "Description-Snooker"
-msgstr "Snooker adattato al bersaglio per darts.\n"
+msgstr "Snooker adattato al bersaglio per freccette.\n"
 "\n"
 "Colpisci una palla rossa seguita da una colorata.\n"
 "\n"
@@ -3533,26 +3533,26 @@ msgstr "Ordine numerico"
 ######## TARGET #########
 
 msgid "Description-Target"
-msgstr "Realizza il punteggio richiesto con il minor numero di darts.\n"
+msgstr "Realizza il punteggio richiesto con il minor numero di freccette.\n"
 "\n"
-"Tutti i punteggi (da 30 a 60) sono raggiungibili con 1 dart.\n"
+"Tutti i punteggi (da 30 a 60) sono raggiungibili con 1 freccetta.\n"
 "\n"
-"- Obiettivo in 1 dart = 3 punti.\n"
-"- Obiettivo in 2 darts = 2 punti.\n"
-"- Obiettivo in 3 darts = 1 punto.\n"
+"- Obiettivo in 1 freccetta = 3 punti.\n"
+"- Obiettivo in 2 freccette = 2 punti.\n"
+"- Obiettivo in 3 freccette = 1 punto.\n"
 "\n"
 "Il primo a raggiungere 10 punti (predefinito) vince.\n"
 "\n"
 "Opzioni:\n"
 "- Punteggio: Punti necessari per vincere.\n"
 "-----\n"
-"Realizza il punteggio richiesto con il minor numero di darts.\n"
+"Realizza il punteggio richiesto con il minor numero di freccette.\n"
 "\n"
-"Tutti i punteggi (da 30 a 60) sono raggiungibili con 1 dart.\n"
+"Tutti i punteggi (da 30 a 60) sono raggiungibili con 1 freccetta.\n"
 "\n"
-"- Obiettivo in 1 dart = 3 punti.\n"
-"- Obiettivo in 2 darts = 2 punti.\n"
-"- Obiettivo in 3 darts = 1 punto.\n"
+"- Obiettivo in 1 freccetta = 3 punti.\n"
+"- Obiettivo in 2 freccette = 2 punti.\n"
+"- Obiettivo in 3 freccette = 1 punto.\n"
 "\n"
 "Il primo a raggiungere 10 punti (predefinito) vince.\n"
 "\n"
@@ -3594,7 +3594,7 @@ msgstr "Ogni giocatore serve durante il proprio turno.\n"
 "Nel TIEBREAK il colpo vincente dà solo 1 punto,\n"
 "anche in caso di double o triple.\n"
 "\n"
-"Darts illimitati per chiudere il gioco.\n"
+"Freccette illimitate per chiudere il gioco.\n"
 "\n"
 "Vince il giocatore che si aggiudica più set.\n"
 " "
@@ -3931,7 +3931,7 @@ msgid "pnjtime"
 msgstr "Ritardo turno IA (ms - max 10000)"
 
 msgid "solo"
-msgstr "Ritardo tra i darts. 0 richiede la pressione di GIOCATORE SUCCESSIVO a fine turno"
+msgstr "Ritardo tra le freccette. 0 richiede la pressione di GIOCATORE SUCCESSIVO a fine turno"
 
 msgid "play_firstname"
 msgstr "Annuncia il giocatore a inizio turno"
@@ -4065,7 +4065,7 @@ msgstr "Yahtzee adattato per Yahtzydarts.\n"
 "Sezione inferiore: Completa combinazioni (Full, \n"
 "Scale, ecc.) per fare punti.\n"
 "-----\n"
-"Lancia da 2 a 5 darts per una combinazione basata sul segmento colpito:\n"
+"Lancia da 2 a 5 freccette per una combinazione basata sul segmento colpito:\n"
 "\n"
 "- Single = 1 dado del numero colpito.\n"
 "- Double = 2 dadi del numero colpito.\n"
@@ -5242,133 +5242,133 @@ msgid "PIN_DEMOLED"
 msgstr "Libre"
 
 msgid "Baseball-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Batard-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Big6-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Bob27-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Bowling-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Bowling-master"
 msgstr "Master"
 
 msgid "By_Fives-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Castle-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Color-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Conquer-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Cricket-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Fighters-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Football-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Football-master"
 msgstr "Master"
 
 msgid "GameOfGoose-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "GameOfGoose-master"
 msgstr "Master"
 
 msgid "High_Score-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Ho_One-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Killer-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Kinito-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Kinito-master"
 msgstr "Master"
 
 msgid "Low_Score-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Morpion-master"
 msgstr "Master"
 
 msgid "Practice-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Practice-master"
 msgstr "Master"
 
 msgid "Punch-Out-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Pursuit-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Pursuit-master"
 msgstr "Master"
 
 msgid "Risk-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Robin_Drink-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Robin_Strip-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Round_the_clock-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Sample_game-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Shanghai-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Shanghai-Master"
 msgstr "Master"
 
 msgid "Simon-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Slider-max_round"
-msgstr "Nombre de round"
+msgstr "Numero di turni"
 
 msgid "Snooker-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Treasure-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Up_Down_Count_Up-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "Voleur-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "321_Zlip-master"
 msgstr "Master"
 
 msgid "321_Zlip-max_round"
-msgstr "Nombre de tours"
+msgstr "Numero di turni"
 
 msgid "nl_NL"
 msgstr "Olandese"
@@ -7142,7 +7142,7 @@ msgid "Points Par Flèche (PPD)"
 msgstr "Punti per freccetta (PPD)"
 
 msgid "Mark Per Round (MPR)"
-msgstr "Segni per round (MPR)"
+msgstr "Segni per turno (MPR)"
 
 msgid "Nv"
 msgstr "Lv"
@@ -10312,13 +10312,13 @@ msgid "cat-favorites"
 msgstr "I miei preferiti"
 
 msgid "cat-classic-desc"
-msgstr "I giochi di darts conosciuti: 501, Cricket, Killer…"
+msgstr "I giochi di freccette conosciuti: 501, Cricket, Killer…"
 
 msgid "cat-fun-desc"
 msgstr "Giochi da tavolo e di festa, giocati sul bersaglio"
 
 msgid "cat-sport-desc"
-msgstr "Calcio, golf, bowling… giocati con i darts"
+msgstr "Calcio, golf, bowling… giocati con le freccette"
 
 msgid "cat-favorites-desc"
 msgstr "I tuoi giochi preferiti, con le loro impostazioni salvate"
@@ -10537,7 +10537,7 @@ msgid "journey-setting-column"
 msgstr "Colonna dei passi"
 
 msgid "journey-setting-decor"
-msgstr "Sfondo"
+msgstr "Decorazione"
 
 msgid "journey-decor-game"
 msgstr "Immagine del gioco"
@@ -10579,7 +10579,7 @@ msgid "journey-editor-veil"
 msgstr "Intensità del velo"
 
 msgid "journey-editor-decor-image"
-msgstr "Immagine dello sfondo"
+msgstr "Immagine della decorazione"
 
 msgid "journey-decor-image"
 msgstr "Immagine scelta"
@@ -10612,10 +10612,1108 @@ msgid "theme-plate-journey"
 msgstr "Scelta della partita (percorso)"
 
 msgid "journey-layout-journey-long"
-msgstr "Percorso (moderno, con la colonna dei passaggi)"
+msgstr "Percorso (moderno, con la colonna dei passi)"
 
 msgid "journey-layout-cards-long"
 msgstr "Schede (moderno e più sobrio)"
 
 msgid "journey-layout-tiles-long"
 msgstr "Loghi (come prima: tipo di gioco in loghi, scelta del gioco e opzioni in schede)"
+
+######## TEXTS WRITTEN IN THE CODE (the text of the code is the key) ########
+
+# Common texts of the games
+
+msgid "Round"
+msgstr "Turno"
+
+msgid "Rnd"
+msgstr "Trn"
+
+msgid "Set"
+msgstr "Set"
+
+msgid "local game"
+msgstr "Partita locale"
+
+msgid "online game"
+msgstr "Partita online"
+
+msgid "ROUND : {n} / {max}"
+msgstr "TURNO: {n} / {max}"
+
+msgid "Tour : {n}/{max}"
+msgstr "Turno: {n}/{max}"
+
+msgid "EQUIPE {n}"
+msgstr "SQUADRA {n}"
+
+msgid "PNJ"
+msgstr "BOT"
+
+msgid "{name} est éliminé"
+msgstr "{name} è fuori"
+
+# Headers of the columns
+
+msgid "PTS"
+msgstr "PTI"
+
+msgid "Pts"
+msgstr "Pti"
+
+msgid "SCORE"
+msgstr "PUNTI"
+
+msgid "SCORES"
+msgstr "PUNTI"
+
+msgid "Vies"
+msgstr "Vite"
+
+msgid "Cible"
+msgstr "Obiettivo"
+
+msgid "Manche"
+msgstr "Turno"
+
+msgid "Diable"
+msgstr "Diavolo"
+
+msgid "Jeu"
+msgstr "Gioco"
+
+msgid "Try"
+msgstr "Mira"
+
+msgid "Hour"
+msgstr "Ora"
+
+msgid "JOUE"
+msgstr "GIOCA"
+
+msgid "-ADVS"
+msgstr "-AVV"
+
+msgid "CASE"
+msgstr "CASELLA"
+
+msgid "PIST"
+msgstr "PISTA"
+
+msgid "Ball"
+msgstr "Palla"
+
+msgid "MRQ"
+msgstr "PTI"
+
+msgid "Moins"
+msgstr "Meno"
+
+msgid "Statut"
+msgstr "Stato"
+
+msgid "Etape"
+msgstr "Tappa"
+
+msgid "Réussites"
+msgstr "Riusciti"
+
+msgid "Échecs"
+msgstr "Falliti"
+
+msgid "Zone"
+msgstr "Zona"
+
+msgid "Suite"
+msgstr "Scala"
+
+msgid "Voisin"
+msgstr "Vicino"
+
+msgid "Seq 1"
+msgstr "Seq 1"
+
+msgid "Seq 2"
+msgstr "Seq 2"
+
+msgid "Seq 3"
+msgstr "Seq 3"
+
+msgid "Seq 4"
+msgstr "Seq 4"
+
+msgid "Seq 5"
+msgstr "Seq 5"
+
+msgid "Seq 6"
+msgstr "Seq 6"
+
+msgid "Seq 7"
+msgstr "Seq 7"
+
+# 321 Zlip
+
+msgid "Damn, you get too high !"
+msgstr "Accidenti, sei andato oltre!"
+
+msgid "Ho Dear ! You have to Zlip first !"
+msgstr "Oh no! Prima devi zlippare!"
+
+msgid "Gosh ! You picked up a free Zlip !"
+msgstr "Caspita! Hai vinto uno zlip gratis!"
+
+msgid "{name} won with {n} zap !"
+msgstr "{name} vince con {n} zlip!"
+
+msgid "zapped!"
+msgstr "Zlippato!"
+
+msgid "Zlips"
+msgstr "Zlip"
+
+# Bob's 27, By Fives, Kinito, Scram Cricket
+
+msgid "{n} hits"
+msgstr "{n} centri"
+
+msgid "1 hit"
+msgstr "1 centro"
+
+msgid "miss"
+msgstr "mancato"
+
+msgid "Score too high !!"
+msgstr "Punteggio troppo alto!"
+
+msgid "Too high !"
+msgstr "Troppo alto!"
+
+# 01 games
+
+msgid "{name} : Recommence !"
+msgstr "{name}: ricomincia!"
+
+msgid "You were frozen and reached zero!  You lose!"
+msgstr "Eri congelato e hai raggiunto lo zero! Hai perso!"
+
+# Practice
+
+msgid "{text} {n} fois"
+msgstr "{text} {n} volte"
+
+# Golf
+
+msgid "Golf-condor"
+msgstr "Condor!"
+
+msgid "Golf-albatros"
+msgstr "Albatros!"
+
+msgid "Golf-eagle"
+msgstr "Eagle!"
+
+msgid "Golf-birdie"
+msgstr "Birdie!"
+
+msgid "Golf-bogey"
+msgstr "Bogey"
+
+msgid "Golf-double_bogey"
+msgstr "Doppio bogey"
+
+msgid "Je garde ce tir : {hit}"
+msgstr "Tengo questo tiro: {hit}"
+
+msgid "Je tente de faire mieux !"
+msgstr "Provo a fare meglio!"
+
+msgid "Le PNJ prend un risque et tente le Bull !"
+msgstr "Il bot rischia e tenta il bull!"
+
+# Snooker
+
+msgid "PENALITE"
+msgstr "FALLO"
+
+msgid "BILLE DE COULEUR"
+msgstr "PALLA COLORATA"
+
+msgid "BILLE ROUGE"
+msgstr "PALLA ROSSA"
+
+msgid "BILLE JAUNE"
+msgstr "PALLA GIALLA"
+
+msgid "BILLE VERTE"
+msgstr "PALLA VERDE"
+
+msgid "BILLE BRUNE"
+msgstr "PALLA MARRONE"
+
+msgid "BILLE BLEUE"
+msgstr "PALLA BLU"
+
+msgid "BILLE ROSE"
+msgstr "PALLA ROSA"
+
+msgid "BILLE NOIRE"
+msgstr "PALLA NERA"
+
+# Tennis
+
+msgid "{name} au service"
+msgstr "{name} al servizio"
+
+msgid "Jeu {name}"
+msgstr "Game {name}"
+
+msgid "Manche {name}"
+msgstr "Set {name}"
+
+msgid "Jeu, Set et Match {name}"
+msgstr "Game, set e partita {name}"
+
+msgid "Avantage {name}"
+msgstr "Vantaggio {name}"
+
+msgid "TIEBREAK"
+msgstr "TIE-BREAK"
+
+msgid "Nouvelle Balle"
+msgstr "Nuova palla"
+
+msgid "Faute"
+msgstr "Fallo"
+
+msgid "Feaute"
+msgstr "Fallo"
+
+msgid "BALLE OUT"
+msgstr "FUORI"
+
+msgid "out"
+msgstr "fuori"
+
+# Football
+
+msgid "Défense"
+msgstr "Difesa"
+
+msgid "Goal"
+msgstr "Gol"
+
+msgid "Goooooooaaaallllll !!!"
+msgstr "Goooooooool!!!"
+
+msgid "Dribbles"
+msgstr "Dribbling"
+
+# Balltrap
+
+msgid "PAN !"
+msgstr "BANG!"
+
+msgid "VISE : {target}"
+msgstr "MIRA: {target}"
+
+# Target, Voleur, Sabotage, Robin, Yahtzydarts
+
+msgid "Fléchette suivante"
+msgstr "Prossima freccetta"
+
+msgid "VOLEZ LES SEGMENTS DE {name}"
+msgstr "RUBA I SEGMENTI DI {name}"
+
+msgid "Sabotage-penalite"
+msgstr "penalità!"
+
+msgid "rien a dire..."
+msgstr "niente da dire..."
+
+msgid "(Si {n})"
+msgstr "(Se {n})"
+
+# Jeu de l'Oie
+
+msgid "BOOST !"
+msgstr "BOOST!"
+
+msgid "A L'HOTEL !"
+msgstr "IN ALBERGO!"
+
+msgid "LE PUITS !"
+msgstr "IL POZZO!"
+
+msgid "EN PRISON !"
+msgstr "IN PRIGIONE!"
+
+msgid "MORT !"
+msgstr "MORTE!"
+
+msgid "Oie {n}"
+msgstr "Oca {n}"
+
+# Chasse au trésor
+
+msgid "Segment X{n}"
+msgstr "Segmento X{n}"
+
+msgid "Rubis Trouvé"
+msgstr "Rubino trovato"
+
+msgid "Coffre Trouvé"
+msgstr "Forziere trovato"
+
+msgid "Bombe Trouvée"
+msgstr "Bomba trovata"
+
+msgid "Pistolet Trouvé"
+msgstr "Pistola trovata"
+
+msgid "Diamant Trouvé"
+msgstr "Diamante trovato"
+
+msgid "Lingot Trouvé"
+msgstr "Lingotto trovato"
+
+msgid "Crane Jaune Trouvé"
+msgstr "Teschio giallo trovato"
+
+msgid "Crane Bleu Trouvé"
+msgstr "Teschio blu trovato"
+
+msgid "Crane Violet Trouvé"
+msgstr "Teschio viola trovato"
+
+msgid "Crane Rouge Trouvé"
+msgstr "Teschio rosso trovato"
+
+msgid "Grenade Trouvée"
+msgstr "Granata trovata"
+
+msgid "Couteau Trouvé"
+msgstr "Coltello trovato"
+
+msgid "Epée Trouvée"
+msgstr "Spada trovata"
+
+msgid "Bouclier Trouvé"
+msgstr "Scudo trovato"
+
+# Risk
+
+msgid "RENFORTS"
+msgstr "RINFORZI"
+
+msgid "TERRITOIRE"
+msgstr "TERRITORIO"
+
+msgid "Renfort des troupes + 1 Territoire"
+msgstr "Rinforzi + 1 territorio"
+
+msgid "1 Territoire + Renfort des troupes"
+msgstr "1 territorio + rinforzi"
+
+msgid "Tirs sur l ennemi"
+msgstr "Colpi sul nemico"
+
+msgid "Territoire ennemi anéanti"
+msgstr "Territorio nemico annientato"
+
+msgid "Territoire ennemi attaqué"
+msgstr "Territorio nemico attaccato"
+
+msgid "Tirs Alliés"
+msgstr "Fuoco amico"
+
+msgid "Tirs alliés"
+msgstr "Fuoco amico"
+
+msgid "Territoire allié anéanti"
+msgstr "Territorio alleato annientato"
+
+# Challenge
+
+msgid "Entre 2"
+msgstr "Tra 2"
+
+msgid "Fortune"
+msgstr "Fortuna"
+
+msgid "Animal"
+msgstr "Animale"
+
+msgid "Bombe"
+msgstr "Bomba"
+
+msgid "Trp"
+msgstr "Tri"
+
+msgid "Dbl"
+msgstr "Dop"
+
+msgid "Multiple de {n}"
+msgstr "Multiplo di {n}"
+
+msgid "flèche > {n}"
+msgstr "freccetta > {n}"
+
+msgid "flèche < {n}"
+msgstr "freccetta < {n}"
+
+msgid "Pair"
+msgstr "Pari"
+
+msgid "Impair"
+msgstr "Dispari"
+
+msgid "Bleu"
+msgstr "Blu"
+
+msgid "Blanc"
+msgstr "Bianco"
+
+# Dungeon
+
+msgid "POUVOIR"
+msgstr "POTERE"
+
+msgid "Simple - Double"
+msgstr "Singolo - Doppio"
+
+msgid "Attaque +1"
+msgstr "Attacco +1"
+
+msgid "Double +1 - Triple +2"
+msgstr "Doppio +1 - Triplo +2"
+
+msgid "Soin collectif"
+msgstr "Cura di gruppo"
+
+msgid "40% d'esquive"
+msgstr "40% di schivata"
+
+msgid "Score +2"
+msgstr "Punti +2"
+
+msgid "ETAGE {n} / {max}  -  PV BOSS: {lives}"
+msgstr "PIANO {n} / {max}  -  PV BOSS: {lives}"
+
+msgid "ESQUIVE !"
+msgstr "SCHIVATA!"
+
+# Incendie
+
+msgid "Dégâts massifs -- Simple = 3 hits"
+msgstr "Danni massicci -- Singolo = 3 colpi"
+
+msgid "Splash -- -1 sur foyer voisin"
+msgstr "Schizzo -- -1 su un fuoco vicino"
+
+msgid "Simple = Jaune /  Orange -- Triple = Splash -1"
+msgstr "Singolo = Giallo / Arancione -- Triplo = Schizzo -1"
+
+msgid "Débit Massif -- Simple = 2 hits"
+msgstr "Getto massiccio -- Singolo = 2 colpi"
+
+msgid "STATUT POMPIER"
+msgstr "STATO POMPIERE"
+
+msgid "Role : {role}"
+msgstr "Ruolo: {role}"
+
+msgid "SC: {n}"
+msgstr "PTI: {n}"
+
+msgid "STRUCTURE: {n}/{max}  -    FEU: {fire}%"
+msgstr "EDIFICIO: {n}/{max}  -    FUOCO: {fire}%"
+
+# Fiesta
+
+msgid "{time} : pénalité de 2 s"
+msgstr "{time}: penalità di 2 s"
+
+msgid "{n} pts"
+msgstr "{n} pt"
+
+msgid "PRÉDICTION 777 : BUST (>{max})"
+msgstr "PREVISIONE 777: BUST (>{max})"
+
+msgid "PRÉDICTION 777 : Total {n}/{max} — Max +{left} pts"
+msgstr "PREVISIONE 777: totale {n}/{max} — max +{left} pt"
+
+msgid "PRÉDICTION : Score {n} > {max} (hors zone)"
+msgstr "PREVISIONE: punteggio {n} > {max} (fuori zona)"
+
+msgid "PRÉDICTION : Score {n} dans [{min}..{max}] — Marge max +{left} pts"
+msgstr "PREVISIONE: punteggio {n} in [{min}..{max}] — margine max +{left} pt"
+
+msgid "PRÉDICTION : Score {n} — Viser +{low} à +{high} pts"
+msgstr "PREVISIONE: punteggio {n} — punta da +{low} a +{high} pt"
+
+msgid "PRÉDICTION : {n} > {max} (objectif atteint !)"
+msgstr "PREVISIONE: {n} > {max} (obiettivo raggiunto!)"
+
+msgid "PRÉDICTION : {n} / > {max} — Manque +{left} pts"
+msgstr "PREVISIONE: {n} / > {max} — mancano +{left} pt"
+
+msgid "PRÉDICTION : {n} >= {max} (limite dépassée)"
+msgstr "PREVISIONE: {n} >= {max} (limite superato)"
+
+msgid "PRÉDICTION : {n} / < {max} — Marge max +{left} pts"
+msgstr "PREVISIONE: {n} / < {max} — margine max +{left} pt"
+
+msgid "PRÉDICTION ESCALIER : 1re flèche libre, puis {sign} précédente"
+msgstr "PREVISIONE SCALA: 1ª freccetta libera, poi {sign} precedente"
+
+msgid "PRÉDICTION ESCALIER : dernière = {n} — Viser {sign} {n}"
+msgstr "PREVISIONE SCALA: ultima = {n} — mira {sign} {n}"
+
+msgid "PRÉDICTION SUITE : {n}/{max} — Prochain : {next}"
+msgstr "PREVISIONE SEQUENZA: {n}/{max} — prossimo: {next}"
+
+msgid "PRÉDICTION SUITE : suite complète !"
+msgstr "PREVISIONE SEQUENZA: sequenza completa!"
+
+msgid "PRÉDICTION SUITE : reste {list}"
+msgstr "PREVISIONE SEQUENZA: restano {list}"
+
+msgid "PRÉDICTION VOISINS : les 3 voisins touchés !"
+msgstr "PREVISIONE VICINI: colpiti tutti e 3!"
+
+msgid "PRÉDICTION VOISINS : reste {list}"
+msgstr "PREVISIONE VICINI: restano {list}"
+
+# Routine
+
+msgid "EN COURS"
+msgstr "IN CORSO"
+
+msgid "RATE"
+msgstr "FALLITO"
+
+msgid "VALIDE"
+msgstr "RIUSCITO"
+
+msgid "ABANDON"
+msgstr "ABBANDONO"
+
+msgid "VALIDE ! CIBLE : {n}"
+msgstr "RIUSCITO! OBIETTIVO: {n}"
+
+msgid "RATE - ESSAI RESTANT ({n})"
+msgstr "FALLITO - TENTATIVI RIMASTI ({n})"
+
+msgid "DÉFI : {text}"
+msgstr "SFIDA: {text}"
+
+msgid "DAILY ROUTINE"
+msgstr "ROUTINE QUOTIDIANA"
+
+msgid "Finisher Progressif ({n})"
+msgstr "Chiusura progressiva ({n})"
+
+msgid "Étape {step}: {name} | Cible: {target} | Reste: {left} | Flèches: {n}/{max}"
+msgstr "Tappa {step}: {name} | Obiettivo: {target} | Restano: {left} | Freccette: {n}/{max}"
+
+msgid "Cible: {text}"
+msgstr "Obiettivo: {text}"
+
+msgid "Nb Rep: {n}/{max}"
+msgstr "Rip.: {n}/{max}"
+
+msgid "Nb Essais: {n}"
+msgstr "Tentativi: {n}"
+
+msgid "Check-out de 40 en 3 flèches - finir par un double"
+msgstr "Chiudere 40 in 3 freccette - finire con un doppio"
+
+msgid "Check-out de 60 en 2 flèches - finir par un double"
+msgstr "Chiudere 60 in 2 freccette - finire con un doppio"
+
+msgid "Check-out de 80 en 2 flèches - finir par un double"
+msgstr "Chiudere 80 in 2 freccette - finire con un doppio"
+
+msgid "Check-out de 120 en 3 flèches - finir par un double"
+msgstr "Chiudere 120 in 3 freccette - finire con un doppio"
+
+msgid "Check-out de 110 en 6 flèches - finir par un double"
+msgstr "Chiudere 110 in 6 freccette - finire con un doppio"
+
+msgid "Check-out de 121 en 6 flèches - finir par un double"
+msgstr "Chiudere 121 in 6 freccette - finire con un doppio"
+
+msgid "Check-out de 180 en 9 flèches - finir par un double"
+msgstr "Chiudere 180 in 9 freccette - finire con un doppio"
+
+msgid "Check-out de 201 en 12 flèches - finir par un double"
+msgstr "Chiudere 201 in 12 freccette - finire con un doppio"
+
+msgid "Check-out de 301 en 12 flèches - finir par un double"
+msgstr "Chiudere 301 in 12 freccette - finire con un doppio"
+
+msgid "Check-out de 401 en 10 flèches - finir par un double"
+msgstr "Chiudere 401 in 10 freccette - finire con un doppio"
+
+msgid "Check-out de 501 en 15 flèches - finir par un double"
+msgstr "Chiudere 501 in 15 freccette - finire con un doppio"
+
+msgid "Check-out de 32 en 1 flèche - toucher D16"
+msgstr "Chiudere 32 in 1 freccetta - colpire D16"
+
+msgid "Check-out de 50 en 3 flèches - Bull interdit"
+msgstr "Chiudere 50 in 3 freccette - bull vietato"
+
+msgid "Toucher 1 Simple, 1 Double, 1 Bull"
+msgstr "Colpire 1 singolo, 1 doppio, 1 bull"
+
+msgid "Toucher 2 Double Bulls (DB)"
+msgstr "Colpire 2 doppi bull (DB)"
+
+msgid "Toucher 3 Bulls"
+msgstr "Colpire 3 bull"
+
+msgid "Gagner 10 pts en touchant le bull (SB=1, DB=2)"
+msgstr "Fare 10 pt sul bull (SB=1, DB=2)"
+
+msgid "Gagner 15 pts en touchant le bull (SB=1, DB=2)"
+msgstr "Fare 15 pt sul bull (SB=1, DB=2)"
+
+msgid "Toucher 3 chiffres identiques"
+msgstr "Colpire 3 volte lo stesso numero"
+
+msgid "Toucher 2 doubles différents"
+msgstr "Colpire 2 doppi diversi"
+
+msgid "Toucher le D20 et le D1"
+msgstr "Colpire D20 e D1"
+
+msgid "Toucher dans l'ordre D20, le D19 et le D18"
+msgstr "Colpire nell'ordine D20, D19 e D18"
+
+msgid "Toucher 3 doubles différents"
+msgstr "Colpire 3 doppi diversi"
+
+msgid "Toucher dans l'ordre le D16, le D8, le D4 et le D2"
+msgstr "Colpire nell'ordine D16, D8, D4 e D2"
+
+msgid "Toucher le D3, le D5, le D7, le D9 et le D11"
+msgstr "Colpire D3, D5, D7, D9 e D11"
+
+msgid "Toucher 2 triples différents"
+msgstr "Colpire 2 tripli diversi"
+
+msgid "Toucher le S10, le D10 et le T10"
+msgstr "Colpire S10, D10 e T10"
+
+msgid "Toucher le S20, le T20 et le D20"
+msgstr "Colpire S20, T20 e D20"
+
+msgid "Toucher 3 Simples, 2 Doubles et 1 Triple sur le 20"
+msgstr "Colpire 3 singoli, 2 doppi e 1 triplo sul 20"
+
+msgid "Toucher 3x 1 chiffre et 1 bull"
+msgstr "Colpire 3 volte un numero e 1 bull"
+
+msgid "Toucher 3x 2 chiffres et 1 bull"
+msgstr "Colpire 3 volte due numeri e 1 bull"
+
+msgid "Toucher 3 triples différents"
+msgstr "Colpire 3 tripli diversi"
+
+msgid "Toucher 3x le Triple 20"
+msgstr "Colpire 3 volte il triplo 20"
+
+msgid "Toucher 3x le T20, 3x le T19 et 3x le T18"
+msgstr "Colpire 3 volte T20, T19 e T18"
+
+msgid "Finisher progressif - finir par un double (+5 par réussite)"
+msgstr "Chiusura progressiva - finire con un doppio (+5 a ogni successo)"
+
+# Duel
+
+msgid "Sante (PV)"
+msgstr "Vita (PV)"
+
+msgid "Dégâts en attente"
+msgstr "Danni in attesa"
+
+msgid "AUCUN COMBO"
+msgstr "NESSUNA COMBO"
+
+msgid "AUCUN COMBO (MISS)"
+msgstr "NESSUNA COMBO (MISS)"
+
+msgid "Bonus: {list} | Total Bonus: +{n}"
+msgstr "Bonus: {list} | Bonus totale: +{n}"
+
+msgid "AUCUN COMBO | Total Bonus: +0"
+msgstr "NESSUNA COMBO | Bonus totale: +0"
+
+msgid "AUCUN COMBO (MISS) | Total Bonus: +0"
+msgstr "NESSUNA COMBO (MISS) | Bonus totale: +0"
+
+msgid "{n}x DOUBLE (+{bonus})"
+msgstr "{n}x DOPPIO (+{bonus})"
+
+msgid "{n}x TRIPLE (+{bonus})"
+msgstr "{n}x TRIPLO (+{bonus})"
+
+msgid "3x SECTEUR {n} (+30)"
+msgstr "3x SETTORE {n} (+30)"
+
+msgid "SUITE {list} (+20)"
+msgstr "SCALA {list} (+20)"
+
+msgid "VOISINS (+15)"
+msgstr "VICINI (+15)"
+
+msgid "> {n} PTS (+{bonus})"
+msgstr "> {n} PT (+{bonus})"
+
+msgid "CONTRE-ATTAQUE ! PARADE DE {blocked} PV + RIPOSTE DE {riposte} PV !"
+msgstr "CONTRATTACCO! {blocked} PV PARATI + {riposte} PV RIMANDATI!"
+
+msgid "CONTRE ATTAQUE! +{n} DMG"
+msgstr "CONTRATTACCO! +{n}"
+
+msgid "contre attaque de {n} points"
+msgstr "contrattacco di {n} punti"
+
+msgid "PARADE PARFAITE ! {n} PV ABSORBÉS !"
+msgstr "PARATA PERFETTA! {n} PV ASSORBITI!"
+
+msgid "PARADE PARFAITE!"
+msgstr "PARATA PERFETTA!"
+
+msgid "parade parfaite"
+msgstr "parata perfetta"
+
+msgid "Dégât en attente : {pending} - PARADE PARTIELLE ! {blocked} PV BLOQUÉS - subit {n} points de dégâts"
+msgstr "Danni in attesa: {pending} - PARATA PARZIALE! {blocked} PV BLOCCATI - subisce {n} danni"
+
+msgid "PARADE -{n} PV"
+msgstr "PARATA -{n} PV"
+
+msgid "subit {n} points de dommage"
+msgstr "subisce {n} punti di danno"
+
+msgid "K.O. SUR {name}!"
+msgstr "{name} È K.O.!"
+
+msgid "ATTAQUE ! +{n} PWR (DÉGÂTS EN ATTENTE : {pending} PV)"
+msgstr "ATTACCO! +{n} PWR (DANNI IN ATTESA: {pending} PV)"
+
+msgid "ATTAQUE! +{n} DMG"
+msgstr "ATTACCO! +{n}"
+
+msgid " | SUBIT -{n} PV !"
+msgstr " | SUBISCE -{n} PV!"
+
+msgid "PARADE MANQUÉE! -{n} PV"
+msgstr "PARATA MANCATA! -{n} PV"
+
+msgid "Fléchette {dart} lancée | Pts: {points} | Bonus: +{bonus} | Pwr: {power}"
+msgstr "Freccetta {dart} lanciata | Pt: {points} | Bonus: +{bonus} | Pwr: {power}"
+
+msgid "MISS ! -{n} PV DIRECTS !"
+msgstr "MANCATO! -{n} PV DIRETTI!"
+
+msgid "MISS! -{n} PV"
+msgstr "MANCATO! -{n} PV"
+
+msgid "MISS (3e) + PARADE TOTALE DE {blocked} PV + RIPOSTE DE {riposte} PV !"
+msgstr "MANCATO (3ª) + PARATA TOTALE DI {blocked} PV + {riposte} PV RIMANDATI!"
+
+msgid "PARADE + RIPOSTE +{n}"
+msgstr "PARATA + RISPOSTA +{n}"
+
+msgid "MISS (3e) + PARADE PARFAITE ! {n} PV ABSORBÉS !"
+msgstr "MANCATO (3ª) + PARATA PERFETTA! {n} PV ASSORBITI!"
+
+msgid "MISS (3e) + PARADE PARTIELLE : -{n} PV ENCAISSÉS !"
+msgstr "MANCATO (3ª) + PARATA PARZIALE: -{n} PV SUBITI!"
+
+msgid "MALUS -{n} PV"
+msgstr "MALUS -{n} PV"
+
+msgid "MISS (3e) + ATTAQUE : +{n} PWR ENVOYÉS !"
+msgstr "MANCATO (3ª) + ATTACCO: +{n} PWR INVIATI!"
+
+msgid " [MODE DÉFENSE / PARADE]"
+msgstr " [DIFESA / PARATA]"
+
+msgid " [MODE ATTAQUE]"
+msgstr " [ATTACCO]"
+
+msgid "DUEL  |  ROUND {n}/{max}"
+msgstr "DUELLO  |  TURNO {n}/{max}"
+
+msgid "TOUR DE : {name} ({n}/{max} PV){status}"
+msgstr "TOCCA A: {name} ({n}/{max} PV){status}"
+
+msgid "-{n} PV"
+msgstr "-{n} PV"
+
+msgid "AUCUNE"
+msgstr "NESSUNO"
+
+msgid "BILAN : {name}"
+msgstr "BILANCIO: {name}"
+
+msgid "Dégâts infligés : {n} PV ({mean}/tour)"
+msgstr "Danni inflitti: {n} PV ({mean}/turno)"
+
+msgid "Dégâts parés : {n} PV"
+msgstr "Danni parati: {n} PV"
+
+msgid "DERNIÈRE ACTION & BONUS COMBOS (EN DIRECT)"
+msgstr "ULTIMA AZIONE E BONUS COMBO (IN DIRETTA)"
+
+msgid "COMBOS : {list}"
+msgstr "COMBO: {list}"
+
+msgid "AUCUNE ACTION"
+msgstr "NESSUNA AZIONE"
+
+msgid "GUIDE DES BONUS"
+msgstr "GUIDA AI BONUS"
+
+msgid "INDIVIDUEL"
+msgstr "INDIVIDUALE"
+
+msgid "VOLÉE"
+msgstr "VOLÉE"
+
+msgid "POINTS"
+msgstr "PUNTI"
+
+msgid "MÊME CHIFFRE"
+msgstr "STESSO NUMERO"
+
+msgid "1x Double = +5"
+msgstr "1x doppio = +5"
+
+msgid "1x Triple = +5"
+msgstr "1x triplo = +5"
+
+msgid "Suite = +20"
+msgstr "Scala = +20"
+
+msgid "Voisins = +15"
+msgstr "Vicini = +15"
+
+msgid "> 30 pts = +2"
+msgstr "> 30 pt = +2"
+
+msgid "> 50 pts = +5"
+msgstr "> 50 pt = +5"
+
+msgid "> 100 pts = +10"
+msgstr "> 100 pt = +10"
+
+msgid "3x Identiques = +30"
+msgstr "3x uguali = +30"
+
+msgid "3x Double = +50"
+msgstr "3x doppio = +50"
+
+msgid "3x Triples = +50"
+msgstr "3x triplo = +50"
+
+# Screens of the borne
+
+msgid "Version {version} installée"
+msgstr "Versione {version} installata"
+
+msgid "ATTENTION"
+msgstr "ATTENZIONE"
+
+msgid "Une carte d'extension est déclarée mais n'a pas été détectée"
+msgstr "Una scheda di espansione è dichiarata ma non è stata rilevata"
+
+msgid "Le jeu va se lancer mais les boutons seront inutilisables."
+msgstr "Il gioco si avvierà ma i pulsanti non funzioneranno."
+
+msgid "La cible peut également ne pas fonctionner."
+msgstr "Anche il bersaglio potrebbe non funzionare."
+
+msgid "Utilisez la cible pour vous déplacer et arrêter le jeu proprement,"
+msgstr "Usate il bersaglio per spostarvi e chiudere il gioco correttamente,"
+
+msgid "puis corrigez le problème (vérifiez que la carte est bien enfichée)"
+msgstr "poi risolvete il problema (verificate che la scheda sia ben inserita)"
+
+msgid "Et enfin redémarrez le jeu"
+msgstr "E infine riavviate il gioco"
+
+msgid "L'erreur est la suivante :"
+msgstr "L'errore è il seguente:"
+
+msgid "Appuyez sur la cible pour continuer."
+msgstr "Premete il bersaglio per continuare."
+
+msgid "Camera non trouvée!"
+msgstr "Fotocamera non trovata!"
+
+msgid "Camera trouvée!"
+msgstr "Fotocamera trovata!"
+
+msgid "5 animations maxi par évènement"
+msgstr "Al massimo 5 animazioni per evento"
+
+msgid "Button {button} ({kind}) is banned."
+msgstr "Il pulsante {button} ({kind}) è bloccato."
+
+msgid "Mute"
+msgstr "Muto"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Simple"
+msgstr "Singolo"
+
+msgid "Double"
+msgstr "Doppio"
+
+msgid "Triple"
+msgstr "Triplo"
+
+msgid "Segment"
+msgstr "Segmento"
+
+msgid "Touches"
+msgstr "Centri"
+
+msgid "Pourcentage"
+msgstr "Percentuale"
+
+msgid "1 joueur"
+msgstr "1 giocatore"
+
+msgid "{n} joueurs"
+msgstr "{n} giocatori"
+
+# Examples of Personnaliser le thème
+
+msgid "Partie simple"
+msgstr "Partita singola"
+
+msgid "Partie en réseau"
+msgstr "Partita di rete"
+
+msgid "Divers"
+msgstr "Varie"
+
+msgid "Cricket (favori)"
+msgstr "Cricket (preferito)"
+
+msgid "Revenir sur le bureau"
+msgstr "Torna al desktop"
+
+msgid "Paramétrage"
+msgstr "Impostazioni"
+
+msgid "Joueur 1"
+msgstr "Giocatore 1"
+
+msgid "Joueur 2"
+msgstr "Giocatore 2"
+
+msgid "Joueur 3"
+msgstr "Giocatore 3"
+
+msgid "Joueur 3 (KO)"
+msgstr "Giocatore 3 (KO)"
+
+msgid "> Joueur 1"
+msgstr "> Giocatore 1"
+
+msgid "Nombre de tours"
+msgstr "Numero di turni"
+
+msgid "Joueurs"
+msgstr "Giocatori"
+
+msgid "Options"
+msgstr "Opzioni"
+
+msgid "Choix du jeu"
+msgstr "Scelta del gioco"
+
+msgid "Le Cricket classique"
+msgstr "Il Cricket classico"
+
+msgid "Pour : 1 à 8 joueurs"
+msgstr "Per: da 1 a 8 giocatori"
+
+msgid "Jouable"
+msgstr "Giocabile"
+
+msgid "Pas jouable"
+msgstr "Non giocabile"
+
+msgid "Choisir ce jeu"
+msgstr "Scegli questo gioco"
+
+msgid "Non"
+msgstr "No"
+
+msgid "Afficher le segment touché"
+msgstr "Mostra il segmento colpito"
+
+msgid "Mode compétition"
+msgstr "Modalità competizione"
+
+msgid "Nouveautés…"
+msgstr "Novità…"
+
+msgid "Enregistré"
+msgstr "Salvato"
+
+msgid "Attention"
+msgstr "Attenzione"
+
+msgid "Erreur"
+msgstr "Errore"
+
+msgid "Fermez les chiffres de 15 à 20…"
+msgstr "Chiudete i numeri da 15 a 20…"
+
+msgid "Retirez les fléchettes et appuyez sur « Joueur suivant »"
+msgstr "Togliete le freccette e premete «Giocatore successivo»"
+
+msgid "Joueur          Score"
+msgstr "Giocatore          Punti"
+
+msgid "Le gagnant est…"
+msgstr "Il vincitore è…"
+
+msgid "27 points"
+msgstr "27 punti"
+
+msgid "Touché / Raté"
+msgstr "Colpito / Mancato"
+
+msgid "+ Soin"
+msgstr "+ Cura"
+
+msgid "Round 3"
+msgstr "Turno 3"
+
+msgid "Sauvegarder"
+msgstr "Salva"
+
+msgid "Ajouter un joueur"
+msgstr "Aggiungi un giocatore"
+
+msgid "Darts"
+msgstr "Freccette"
+
+msgid "Paye ton coup : 200"
+msgstr "Paga il giro: 200"
+
+msgid "Lets switch it up!"
+msgstr "Si invertono i ruoli!"

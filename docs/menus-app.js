@@ -8,8 +8,10 @@ const DATA = MENUS_DATA;
 const L = MenusLayout, R = MenusRender;
 const LANGS = ['fr', 'en', 'de', 'es', 'it', 'nl'];
 const FILE_MENUS = ['main', 'miscellaneous', 'settings', 'categories'];
-const EDITED_SCREENS = ['main', 'miscellaneous', 'settings', 'players'];
-const GAME_SCREENS = ['games', 'options', 'players'];
+// Les ecrans du parcours d'une partie (menus-journey.js) : nom de l'ecran -> son menu dans menus.yaml
+const JOURNEY = { 'journey-players': 'players', 'journey-categories': 'categories', 'journey-games': 'games', 'journey-options': 'options' };
+const EDITED_SCREENS = ['main', 'miscellaneous', 'settings'].concat(Object.keys(JOURNEY), ['players']);
+const GAME_SCREENS = ['games', 'options', 'players'].concat(Object.keys(JOURNEY));
 const RESOLUTIONS = [[1024, 600], [1280, 720], [1366, 768], [1600, 900], [1920, 1080], [800, 480]];
 const FITS = ['stretch', 'cover', 'contain', 'center', 'tile', 'slice'];
 const POSITIONS = ['center', 'top', 'bottom', 'left', 'right', 'top_left', 'top_right', 'bottom_left', 'bottom_right'];
@@ -110,8 +112,27 @@ function cleanUser() {
   }
 }
 function screens() {
-  // Les ecrans que l'editeur du jeu modifie (include/cmenueditor.py SCREENS)
-  return EDITED_SCREENS.slice();
+  // Les ecrans que l'editeur du jeu modifie (include/cmenueditor.py SCREENS) ; Type de jeu en logos : un menu
+  // comme les autres, avec ses boutons (categories)
+  return EDITED_SCREENS.map(n => (n === 'journey-categories' && presentation() === 'tiles' ? 'categories' : n));
+}
+// Presentation de Type de jeu, Choix du jeu et Options, une pour les trois (include/cparcoursreglages.py) :
+// journey (Parcours, menus-journey.js), cards (Cartes, menus-cards.js), tiles (Type de jeu en logos, les deux autres en cartes)
+function presentation() {
+  const layout = (name) => String((((merged().menus || {})[name]) || {}).layout || 'journey');
+  const own = JOURNEY[screen] && screen !== 'journey-players' ? JOURNEY[screen] : 'categories';
+  return layout(own) === 'journey' ? 'journey' : layout('categories') === 'tiles' ? 'tiles' : 'cards';
+}
+function cardScreen() {
+  // Le menu de cet ecran s'il est montre en cartes
+  return JOURNEY[screen] && screen !== 'journey-players' && presentation() !== 'journey' ? JOURNEY[screen] : null;
+}
+function followPresentation() {
+  // Type de jeu : son ecran en logos (categories) ou celui du parcours et des cartes, selon la presentation
+  const wanted = screen === 'categories' || screen === 'journey-categories' ? (presentation() === 'tiles' ? 'categories' : 'journey-categories') : screen;
+  if (wanted === screen) return false;
+  screen = wanted; selected = GAME_SCREENS.includes(screen) ? 1 : 0; selection = { kind: 'screen' }; store('screen', screen);
+  return true;
 }
 function allMenus() {
   // Les menus qu'un bouton peut ouvrir (menu:...)
@@ -128,8 +149,11 @@ function isLook(text) {
 function reference() { return Array.isArray(user.resolution) ? user.resolution : null; }
 function previewSize() {
   const value = $('preview-res').value || '1920x1080';
-  return value.split('x').map(Number);
+  const size = value.split('x').map(Number);
+  return portrait() ? size.reverse() : size;
 }
+// Les ecrans du parcours se voient aussi sur un ecran debout (ils ont leurs places a lui)
+function portrait() { return !!JOURNEY[screen] && $('portrait').checked; }
 // Positions et tailles : en % de l'ecran (placement automatique) ou en pixels de la resolution choisie
 function toUnits(value, axis) {
   if (value === undefined || value === null || value === '') return '';
@@ -318,6 +342,7 @@ function draw() {
   const canvas = $('preview');
   const [width, height] = previewSize();
   canvas.width = width; canvas.height = height;
+  $('canvas-wrap').classList.toggle('portrait', portrait());
   const theme = themeSetup();
   const ctx = new MenusDraw.Context(canvas, {
     width: width, height: height, colors: theme.colors, font: theme.font, themeBackground: theme.background,
@@ -327,6 +352,8 @@ function draw() {
   try {
     if (screen === 'games') lastDraw = renderer.drawGames(selected);
     else if (screen === 'options') lastDraw = renderer.drawOptions(selected);
+    else if (cardScreen()) lastDraw = renderer.drawCards(cardScreen());
+    else if (JOURNEY[screen]) lastDraw = renderer.drawJourney(JOURNEY[screen], showSelected && selection.kind === 'pel' ? selection.id : null);
     else if (screen === 'players') lastDraw = renderer.drawPlayers(selection.kind === 'pel' ? selection.id : null);
     else lastDraw = renderer.draw(screen, selected);
     lastDraw.geometry = geometry();
@@ -342,10 +369,10 @@ function geometry() {
   // l'etat choisi), ses zones de boutons et la version
   const [W, H] = previewSize();
   const version = lastDraw.version || null;
-  if (screen === 'players') {
-    // Choix des joueurs : ses elements a leurs places (sans ceux retires)
+  if (screen === 'players' || JOURNEY[screen]) {
+    // Choix des joueurs, ecrans du parcours : leurs elements a leurs places (sans ceux retires)
     const rects = {};
-    for (const name of R.PLAYERS_PLACES) if (!lastDraw.hidden.includes(name)) rects[name] = lastDraw.places[name];
+    for (const name of JOURNEY[screen] ? Object.keys(lastDraw.places) : R.PLAYERS_PLACES) if (!lastDraw.hidden.includes(name)) rects[name] = lastDraw.places[name];
     return { ids: [], rects: rects, areas: {}, area: null, players: true };
   }
   if (GAME_SCREENS.includes(screen)) {
@@ -419,9 +446,10 @@ function drawOverlay() {
     g.strokeRect(rect[0], rect[1], rect[2], rect[3]);
     g.restore();
   };
-  const knobs = (rect) => {
+  const knobs = (rect, only) => {
     const side = 9 * s;
-    for (const [x, y] of Object.values(handles(rect))) {
+    for (const [name, [x, y]] of Object.entries(handles(rect))) {
+      if (only && name !== only) continue;
       g.fillStyle = '#ffffff'; g.fillRect(x - side / 2, y - side / 2, side, side);
       g.lineWidth = 2 * s; g.strokeStyle = '#0a84ff'; g.strokeRect(x - side / 2, y - side / 2, side, side);
     }
@@ -449,7 +477,7 @@ function drawOverlay() {
     if (selection.kind === 'title') { frame(geo.title, '#0a84ff', 3, false); knobs(geo.title); }
     else if (hover === '__title') frame(geo.title, 'rgba(255,255,255,0.7)', 1, false);
   }
-  if (geo.players && selection.kind === 'pel' && geo.rects[selection.id]) { frame(geo.rects[selection.id], '#0a84ff', 3, false); knobs(geo.rects[selection.id]); }
+  if (geo.players && selection.kind === 'pel' && geo.rects[selection.id]) { frame(geo.rects[selection.id], '#0a84ff', 3, false); knobs(geo.rects[selection.id], onlyHandle(selection.id)); }
   if (geo.players && selection.kind === 'screen') for (const r of Object.values(geo.rects)) frame(r, 'rgba(255,214,10,0.45)', 1, true);
   for (const [name, rect] of Object.entries(geo.infos || {})) {
     if (selection.kind === 'info' && selection.name === name) { frame(rect, '#0a84ff', 3, false); knobs(rect); }
@@ -672,7 +700,7 @@ const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 let op = null;   // ce que fait la souris : move, resize, area, version
 $('overlay').addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
-  $('overlay').focus();
+  $('overlay').focus({ preventScroll: true });   // (un apercu plus haut que la page ne saute pas sous la souris)
   const point = canvasPoint(event);
   const geo = lastDraw && lastDraw.geometry;
   if (!geo) return;
@@ -754,9 +782,9 @@ $('overlay').addEventListener('pointermove', (event) => {
     if (!geo) return;
     if (geo.players) {
       const chosen = selection.kind === 'pel' ? geo.rects[selection.id] : null;
-      const handle = chosen && handleAt(chosen, point);
-      const over = Object.keys(geo.rects).filter(n => inside(point, geo.rects[n])).sort((a, b) => (a === 'tiles') - (b === 'tiles'))[0] || null;
-      $('overlay').style.cursor = handle ? CURSORS[handle] : (over ? 'move' : 'default');
+      const over = pelAt(geo, point);
+      const handle = (chosen && pelHandleAt(selection.id, chosen, point)) || (over && onlyHandle(over) && pelHandleAt(over, geo.rects[over], point));
+      $('overlay').style.cursor = handle ? CURSORS[handle] : (over ? (onlyHandle(over) ? 'pointer' : 'move') : 'default');
       if (over !== hover) { hover = over; drawOverlay(); }
       return;
     }
@@ -785,7 +813,8 @@ $('overlay').addEventListener('pointermove', (event) => {
   if (op.type === 'pel') {
     if (!op.moved && Math.hypot(dx, dy) < 4 * overlayScale()) return;
     op.moved = true;
-    setPel(op.id, snap(op.handle === 'move' ? moved(op.rect) : resized(op.rect, op.handle, dx, dy), op.handle, [op.id], event.altKey));
+    if (onlyHandle(op.id)) setPel(op.id, resized(op.rect, op.handle, dx, dy));
+    else setPel(op.id, snap(op.handle === 'move' ? moved(op.rect) : resized(op.rect, op.handle, dx, dy), op.handle, [op.id], event.altKey));
     schedule();
     return;
   }
@@ -940,7 +969,9 @@ $('overlay').addEventListener('keydown', (event) => {
   const [dx, dy] = moves[event.key];
   if (selection.kind === 'pel' && geo && geo.players && geo.rects[selection.id]) {
     const r = geo.rects[selection.id];
-    setPel(selection.id, [r[0] + dx * step, r[1] + dy * step, r[2], r[3]]);
+    // (la colonne des etapes ne bouge pas : les fleches changent sa taille)
+    if (onlyHandle(selection.id)) setPel(selection.id, [r[0], r[1], r[2] + dx * step, r[3] + dy * step]);
+    else setPel(selection.id, [r[0] + dx * step, r[1] + dy * step, r[2], r[3]]);
     changed(true);
     return;
   }
@@ -1060,8 +1091,8 @@ function validateSelection() {
   if (selection.kind === 'zone' && (GAME_SCREENS.includes(screen) || !zoneNames(menuInfo(screen).menu).includes(selection.zone))) selection = { kind: 'screen' };
   if (selection.kind === 'version' && !((merged().menus || {})[screen] || {}).show_version) selection = { kind: 'screen' };
   if (selection.kind === 'info' && (GAME_SCREENS.includes(screen) || screen === 'players' || !infoEntries().some(e => e[0] === selection.name))) selection = { kind: 'screen' };
-  if (screen === 'players' && !['screen', 'pel'].includes(selection.kind)) selection = { kind: 'screen' };
-  if (selection.kind === 'pel' && (screen !== 'players' || makeRenderer().playersHidden().includes(selection.id))) selection = { kind: 'screen' };
+  if ((screen === 'players' || JOURNEY[screen]) && !['screen', 'pel'].includes(selection.kind)) selection = { kind: 'screen' };
+  if (selection.kind === 'pel' && (!pelNames().includes(selection.id) || pelHidden().includes(selection.id))) selection = { kind: 'screen' };
 }
 
 // ------------------------------------------------------------------ champs des formulaires
@@ -1322,30 +1353,102 @@ function backgroundFields(parent, get, set, legend, open) {
 // (hidden) ou remis, les images du bouton de retrait et des tuiles Ajouter (images), son fond
 const PEL_NAMES = { sets: 'sets', mode: 'mode', tiles: 'players-editor-tiles', back: 'back', shake: 'shake', final: 'continue' };
 const PEL_IMAGES = { remove: 'players-editor-image-remove', add_player: 'players-editor-image-add-player', add_robot: 'players-editor-image-add-robot' };
-function pelName(id) { return gameText(PEL_NAMES[id] || id); }
+// Les memes gestes pour les ecrans du parcours (include/cparcoursediteur.py) : menus > <ecran> > journey >
+// places (places_portrait debout), hidden, buttons ; la colonne des etapes, commune aux 4 : menus > journey
+// En cartes (include/cchoiceeditor.py) : menus > <ecran> > places, hidden, columns, details
+function journeyScreen() { return cardScreen() ? DATA.cards.screens[cardScreen()] : DATA.journey.screens[JOURNEY[screen]]; }
+function pelNames() { return JOURNEY[screen] ? Object.keys(journeyScreen().elements) : screen === 'players' ? R.PLAYERS_PLACES : []; }
+function pelHidden() { const r = makeRenderer(); return cardScreen() ? r.cardHidden(cardScreen(), portrait()) : JOURNEY[screen] ? r.journeyHidden(JOURNEY[screen]) : r.playersHidden(); }
+function pelName(id) { return gameText((JOURNEY[screen] ? journeyScreen().elements : PEL_NAMES)[id] || id); }
+// La colonne des etapes : seul son bord change (a droite, en bas sur un ecran debout)
+function onlyHandle(id) { return JOURNEY[screen] && !cardScreen() && id === 'column' ? (portrait() ? 's' : 'e') : null; }
+function pelHandleAt(id, rect, point) {
+  const handle = handleAt(rect, point), only = onlyHandle(id);
+  if (!only) return handle;
+  const edge = only === 'e' ? Math.abs(point[0] - rect[0] - rect[2]) : Math.abs(point[1] - rect[1] - rect[3]);
+  return edge <= 9 * overlayScale() ? only : null;
+}
+function pelAt(geo, point) {
+  // L'element sous ce point : le plus petit (un element peut etre pose sur un autre)
+  return Object.keys(geo.rects).filter(n => inside(point, geo.rects[n])).sort((a, b) => geo.rects[a][2] * geo.rects[a][3] - geo.rects[b][2] * geo.rects[b][3])[0] || null;
+}
 function selectPel(id) { selection = { kind: 'pel', id: id }; showTab('edit'); buildPanel(); schedule(); }
 function setPel(id, rect) {
   const [W, H] = previewSize();
+  if (onlyHandle(id)) { setColumnSize((portrait() ? rect[3] : rect[2]) / lastDraw.unit); return; }
   const def = ((lastDraw && lastDraw.defaults) || {})[id];
-  const scale = 1;
-  const menu = userMenu('players', true);
-  const places = L.isDict(menu.places) ? menu.places : {};
-  const r4 = (v) => Math.round(v * 10000) / 10000;
-  if (def && rect.every((v, i) => Math.abs(v - def[i]) < 1 * scale)) delete places[id];
-  else places[id] = { x: r4(rect[0] / W), y: r4(rect[1] / H), width: r4(rect[2] / W), height: r4(rect[3] / H) };
-  if (Object.keys(places).length) menu.places = places; else delete menu.places;
+  // Une part de l'ecran en 4 chiffres qui redonne ce pixel (le jeu garde la partie entiere)
+  const part = (v, total) => { const p = Math.round(v / total * 10000) / 10000; return Math.trunc(p * total) < v ? Math.round(p * 10000 + 1) / 10000 : p; };
+  const same = def && rect.every((v, i) => Math.abs(v - def[i]) < 1);
+  setPath(user, pelPath(portrait() ? 'places_portrait' : 'places').concat(id), same ? undefined :
+    { x: part(rect[0], W), y: part(rect[1], H), width: part(rect[2], W), height: part(rect[3], H) });
+}
+function pelPath(key) { return cardScreen() ? ['menus', cardScreen(), key] : JOURNEY[screen] ? ['menus', JOURNEY[screen], 'journey', key] : ['menus', 'players', key]; }
+function setColumnSize(size) {
+  const [usual, smallest, biggest] = DATA.journey.columnSizes[portrait() ? 'portrait' : 'landscape'];
+  const value = clamp(Math.round(size), smallest, biggest);
+  setPath(user, ['menus', 'journey', MenusJourney.columnKey(portrait())], value === usual ? undefined : value);
 }
 function playersPointerDown(point, event, geo) {
   if (selection.kind === 'pel' && geo.rects[selection.id]) {
-    const handle = handleAt(geo.rects[selection.id], point);
+    const handle = pelHandleAt(selection.id, geo.rects[selection.id], point);
     if (handle) { op = { type: 'pel', id: selection.id, handle: handle, start: point, rect: geo.rects[selection.id].slice() }; capture(event); return; }
   }
-  // (la zone des tuiles en dernier : les autres elements peuvent etre poses dessus)
-  const hit = Object.keys(geo.rects).filter(n => inside(point, geo.rects[n])).sort((a, b) => (a === 'tiles') - (b === 'tiles'))[0];
+  const hit = pelAt(geo, point);
   if (!hit) { if (selection.kind !== 'screen') selectScreen(); return; }
   if (!(selection.kind === 'pel' && selection.id === hit)) selectPel(hit);
+  if (onlyHandle(hit)) {
+    // La colonne des etapes : son bord se tire tout de suite, le reste la choisit seulement
+    const edge = pelHandleAt(hit, geo.rects[hit], point);
+    if (edge) { op = { type: 'pel', id: hit, handle: edge, start: point, rect: geo.rects[hit].slice() }; capture(event); }
+    return;
+  }
   op = { type: 'pel', id: hit, handle: 'move', start: point, rect: geo.rects[hit].slice() };
   capture(event);
+}
+function setPelHidden(id, hide) {
+  if (!JOURNEY[screen]) { setPlayersHidden(id, hide); return; }
+  if (cardScreen()) {
+    if (id === journeyScreen().details) { setCardSetting('details', !hide); return; }
+    const left = pelHidden().filter(n => n !== journeyScreen().details && n !== id).concat(hide ? [id] : []).sort();
+    setPath(user, pelPath('hidden'), left.length ? left : undefined);
+    return;
+  }
+  if (id === 'column') { setPath(user, ['menus', 'journey', 'column'], hide ? false : undefined); return; }
+  const list = pelHidden().filter(n => n !== 'column' && n !== id).concat(hide ? [id] : []).sort();
+  // (une liste vide s'ecrit quand l'ecran de toujours retire des elements : sans elle, ils le seraient ici aussi)
+  const always = JOURNEY[screen] === 'players' && ((merged().menus.players || {}).hidden || []).length > 0;
+  setPath(user, pelPath('hidden'), list.length || always ? list : undefined);
+}
+// Un reglage des cartes (jeux par ligne, colonnes d'options, fiche) pour cette orientation : ecrit seulement
+// s'il differe de ce que l'ecran prendrait sans lui
+function cardSetting(key) {
+  const r = makeRenderer();
+  return key === 'columns' ? r.cardColumns(cardScreen(), portrait()) : r.cardDetails(cardScreen(), portrait());
+}
+function setCardSetting(key, value) {
+  const path = pelPath(key + (portrait() ? '_portrait' : ''));
+  setPath(user, path, undefined);
+  if (key === 'details' && value && Array.isArray(userMenu(cardScreen()).hidden)) {
+    const left = userMenu(cardScreen()).hidden.filter(n => n !== 'details');
+    setPath(user, pelPath('hidden'), left.length ? left : undefined);
+  }
+  if (cardSetting(key) !== value) setPath(user, path, value);
+}
+function buildCardFields(panel, id) {
+  const spec = journeyScreen(), name = cardScreen();
+  const fs = el('div', { style: 'margin-top:10px' });
+  if (id === spec.list && DATA.cards.limits[name]) {
+    const [low, high] = DATA.cards.limits[name];
+    gameField(fs, `choice-editor-columns-${name}`, selectInput(Array.from({ length: high - low + 1 }, (_, i) => low + i), () => cardSetting('columns'),
+      v => setCardSetting('columns', Number(v))));
+  }
+  if (spec.details && (id === spec.list || id === spec.details)) {
+    fs.appendChild(checkInput(gameText(name === 'games' ? 'choice-editor-show-game-card' : 'choice-editor-show-option-card'),
+      () => cardSetting('details'), v => setCardSetting('details', v), true));
+  }
+  if (fs.childNodes.length) panel.appendChild(fs);
+  if (id === 'cards') buildTypePanelsFields(panel);
 }
 function setPlayersHidden(id, hide) {
   const menu = userMenu('players', true);
@@ -1354,38 +1457,64 @@ function setPlayersHidden(id, hide) {
   if (list.length) menu.hidden = list.sort(); else delete menu.hidden;
 }
 function buildPlayersPanel(panel) {
-  const renderer = makeRenderer();
-  const hidden = renderer.playersHidden();
+  const journey = JOURNEY[screen], hidden = pelHidden(), cards = cardScreen();
   if (selection.kind === 'pel') {
     const id = selection.id;
     panel.appendChild(el('a', { class: 'back', text: t('back-screen'), onclick: selectScreen }));
     panel.appendChild(el('h2', { text: pelName(id) }));
-    panel.appendChild(el('p', { class: 'hint', text: t('pel-hint') }));
+    panel.appendChild(el('p', { class: 'hint', text: t(onlyHandle(id) ? (portrait() ? 'jny-column-hint-portrait' : 'jny-column-hint') : 'pel-hint') }));
     const row = [el('button', { class: 'act', text: '↩ ' + gameText('players-editor-reset-one'), onclick: () => {
-      const menu = userMenu('players', true);
-      if (L.isDict(menu.places)) { delete menu.places[id]; if (!Object.keys(menu.places).length) delete menu.places; }
+      if (onlyHandle(id)) setPath(user, ['menus', 'journey', MenusJourney.columnKey(portrait())], undefined);
+      else setPath(user, pelPath(portrait() ? 'places_portrait' : 'places').concat(id), undefined);
       changed(true); } })];
-    if (R.PLAYERS_REMOVABLE.includes(id)) {
+    if ((journey ? journeyScreen().removable : R.PLAYERS_REMOVABLE).includes(id)) {
       row.push(el('button', { class: 'act danger', text: '✕ ' + t('info-hide'), onclick: async () => {
-        if (await ask(gameText('editor-delete-button').replace('{name}', pelName(id)), '', [['no', t('no')], ['yes', t('yes')]], null) !== 'yes') return;
-        setPlayersHidden(id, true); selection = { kind: 'screen' }; changed(true); } }));
+        if (await ask(gameText(journey ? 'editor-delete-shown' : 'editor-delete-button').replace('{name}', pelName(id)), '', [['no', t('no')], ['yes', t('yes')]], null) !== 'yes') return;
+        setPelHidden(id, true); selection = { kind: 'screen' }; changed(true); } }));
     }
     panel.appendChild(el('div', { class: 'row', style: 'margin-top:10px' }, row));
-    if (PLAYERS_FOOTER.includes(id)) buildPelButtonFields(panel, id);
+    if (cards) { buildCardFields(panel, id); return; }
+    if (pelButtons().includes(id)) buildPelButtonFields(panel, id);
+    if (journey && id === 'panels') buildTypePanelsFields(panel);
     return;
   }
-  panel.appendChild(el('h2', { text: t('sel-screen', { name: screenLabel('players') }) }));
-  panel.appendChild(el('p', { class: 'hint', text: t('players-screen-hint') }));
+  panel.appendChild(el('h2', { text: t('sel-screen', { name: screenLabel(screen) }) }));
+  panel.appendChild(el('p', { class: 'hint', text: t(cards ? 'cards-hint' : journey ? 'jny-hint' : 'players-screen-hint') }));
+  if (journey && journey !== 'players') buildPresentationField(panel);
   const fs = fieldset(panel, t('players-elements'), true);
   const list = el('ul', { class: 'buttons' });
-  for (const id of R.PLAYERS_PLACES) {
+  for (const id of pelNames()) {
     const off = hidden.includes(id);
     const item = el('li', { class: off ? 'hidden-item' : '' }, [el('span', { text: pelName(id) + (off ? ' (' + t('tag-hidden') + ')' : '') })]);
-    if (off) item.appendChild(el('button', { class: 'act', text: '＋ ' + t('players-put-back'), onclick: () => { setPlayersHidden(id, false); changed(true); } }));
+    if (off) item.appendChild(el('button', { class: 'act', text: '＋ ' + t('players-put-back'), onclick: () => { setPelHidden(id, false); changed(true); } }));
     else item.addEventListener('click', () => selectPel(id));
     list.appendChild(item);
   }
   fs.appendChild(list);
+  if (!journey || journey === 'players') {
+    buildTileImagesFields(panel);
+    screenBackgroundFields(panel, 'players');
+  }
+  if (journey && !cards) buildDecorFields(panel);
+  panel.appendChild(el('div', { class: 'row', style: 'margin-top:10px' }, [el('button', { class: 'act danger', text: '↺ ' + t('players-reset-all'), onclick: async () => {
+    if (await ask(t('players-reset-confirm'), '', [['no', t('no')], ['yes', t('yes')]], null) !== 'yes') return;
+    if (cards) {
+      // Comme Tout remettre comme avant du jeu, pour l'orientation montree
+      const suffix = portrait() ? '_portrait' : '';
+      for (const k of ['places' + suffix, 'columns' + suffix, 'details' + suffix, 'hidden']) setPath(user, pelPath(k), undefined);
+    } else if (journey) {
+      // Comme Tout remettre du jeu : les places de cet ecran (couche ou debout, celui montre), ses elements retires,
+      // l'aspect de ses boutons, et la colonne des etapes
+      for (const k of [portrait() ? 'places_portrait' : 'places', 'hidden', 'buttons']) setPath(user, pelPath(k), undefined);
+      for (const k of ['column', 'column_size', 'column_size_portrait']) setPath(user, ['menus', 'journey', k], undefined);
+    } else {
+      const menu = userMenu('players', true);
+      for (const k of ['places', 'images', 'hidden', 'buttons']) delete menu[k];
+    }
+    changed(true); } })]));
+}
+// Les images des tuiles des joueurs : les memes pour le Choix des joueurs et Qui joue ?
+function buildTileImagesFields(panel) {
   const fsImages = fieldset(panel, t('players-images'), true);
   for (const [name, key] of Object.entries(PEL_IMAGES)) {
     field(fsImages, null, imageInput(() => (userMenu('players').images || {})[name], (v) => {
@@ -1397,33 +1526,123 @@ function buildPlayersPanel(panel) {
     fsImages.lastChild.querySelector('label') ? fsImages.lastChild.querySelector('label').textContent = gameText(key) : fsImages.lastChild.prepend(el('label', { text: gameText(key) }));
   }
   fsImages.appendChild(el('p', { class: 'hint', text: t('players-images-hint') }));
-  screenBackgroundFields(panel, 'players');
-  panel.appendChild(el('div', { class: 'row', style: 'margin-top:10px' }, [el('button', { class: 'act danger', text: '↺ ' + t('players-reset-all'), onclick: async () => {
-    if (await ask(t('players-reset-confirm'), '', [['no', t('no')], ['yes', t('yes')]], null) !== 'yes') return;
-    const menu = userMenu('players', true);
-    for (const k of ['places', 'images', 'hidden', 'buttons']) delete menu[k];
-    changed(true); } })]));
+}
+function gameField(parent, key, input) {
+  // Un champ nomme comme dans l'editeur du jeu
+  const box = el('div', { class: 'field' }, [el('label', { text: gameText(key) }), input]);
+  parent.appendChild(box);
+  return box;
+}
+// Presentation de Type de jeu, Choix du jeu et Options : Parcours, Cartes ou Logos, un seul choix
+// pour les trois (include/cparcoursreglages.py write_presentation)
+function buildPresentationField(panel) {
+  const layouts = DATA.journey.layouts;
+  const fs = fieldset(panel, gameText('journey-setting-layout'), true);
+  fs.appendChild(selectInput(Object.keys(layouts).map(k => [k, gameText(`journey-layout-${k}-long`)]), presentation, (v) => {
+    for (const [name, layout] of Object.entries(layouts[v])) {
+      const usual = String(((DATA.defaults.menus || {})[name] || {}).layout || 'journey');
+      setPath(user, ['menus', name, 'layout'], layout === usual ? undefined : layout);
+    }
+    selection = { kind: 'screen' };
+    if (followPresentation()) buildScreens();
+  }, undefined, true));
+}
+// Le decor des 4 ecrans, son image et la force de son voile (menus > journey)
+function buildDecorFields(panel) {
+  const fs = fieldset(panel, gameText('journey-setting-decor'), true);
+  const settings = () => makeRenderer().journeySettings();
+  const put = (key, usual) => (v) => setPath(user, ['menus', 'journey', key], v === undefined || v === usual ? undefined : v);
+  fs.appendChild(selectInput(DATA.journey.decors.map(d => [d, gameText('journey-decor-' + d)]), () => settings().decor, put('decor', 'game'), undefined, true));
+  if (settings().decor === 'image') gameField(fs, 'journey-editor-decor-image', imageInput(() => settings().image, put('image')));
+  gameField(fs, 'journey-editor-veil', selectInput([...new Set(DATA.journey.veils.concat(settings().veil))].sort((a, b) => a - b).map(v => [v, v + ' %']),
+    () => settings().veil, (v) => put('veil', 100)(Number(v))));
+  fs.appendChild(el('p', { class: 'hint', text: t(JOURNEY[screen] === 'players' ? 'jny-decor-hint-players' : 'jny-decor-hint') }));
+}
+// Les volets de Type de jeu (menus > categories > buttons) : nom, description, image, logo, affiche, ordre
+function buildTypePanelsFields(panel) {
+  const originals = ((DATA.defaults.menus || {}).categories || {}).buttons || [];
+  const isPanel = (b) => L.isDict(b) && !R.FOOTERS[b.footer];
+  const panels = menuButtons('categories').filter(isPanel);
+  const edit = (change) => {
+    const buttons = ownButtons('categories');
+    change(buttons);
+    // Comme ceux du jeu : rien a garder dans le fichier
+    if (JSON.stringify(buttons) === JSON.stringify(originals)) setPath(user, ['menus', 'categories', 'buttons'], undefined);
+  };
+  panels.forEach((button, index) => {
+    const id = R.buttonId(button), original = originals.find(b => L.isDict(b) && R.buttonId(b) === id) || {};
+    const find = () => menuButtons('categories').find(b => R.buttonId(b) === id) || button;
+    const one = (change) => edit(buttons => { const b = buttons.find(x => R.buttonId(x) === id); if (b) change(b); });
+    const back = (b, key) => { if (original[key] !== undefined) b[key] = original[key]; else delete b[key]; };
+    const own = (key) => () => (JSON.stringify(find()[key]) === JSON.stringify(original[key]) ? undefined : find()[key]);
+    const shown = button.visible !== false;
+    const fs = fieldset(panel, `${index + 1}. ${buttonLabelText(button)}${shown ? '' : ' (' + gameText('journey-editor-panel-hidden') + ')'}`);
+    // (repere du groupe : sa place et son nom changent, il reste ouvert)
+    fs.open = openGroups.has('panel:' + id);
+    fs.addEventListener('toggle', () => { if (fs.open) openGroups.add('panel:' + id); else openGroups.delete('panel:' + id); });
+    const typed = (value) => (value === undefined ? undefined : L.isDict(value) ? value[lang] : gameText(String(value)));
+    const name = textInput(() => typed(own('text')()), v => one(b => { if (v === undefined) back(b, 'text'); else setLabel(b, v); }), gameText(String(original.text || id)));
+    name.addEventListener('change', buildPanel);
+    gameField(fs, 'editor-name', name);
+    gameField(fs, 'journey-editor-panel-description', textInput(() => typed(own('description')()), v => one(b => {
+      if (v === undefined) { back(b, 'description'); return; }
+      // Ecrite dans la langue de la page, les autres gardent la leur
+      const before = b.description;
+      const names = L.isDict(before) ? Object.assign({}, before)
+        : Object.fromEntries(LANGS.map(l => [l, ((DATA.texts[l] || {})[before] !== undefined ? DATA.texts[l][before] : String(before || ''))]));
+      names[lang] = v;
+      b.description = Object.values(names).every(x => x === v) ? v : names;
+    }), original.description ? gameText(original.description) : ''));
+    // (les cartes montrent le logo, pas l'image)
+    for (const [key, text] of [['image', 'journey-editor-panel-image'], ['logo', 'journey-editor-panel-logo']].slice(cardScreen() ? 1 : 0)) {
+      const box = gameField(fs, text, imageInput(own(key), v => one(b => { if (isEmpty(v)) back(b, key); else b[key] = v; })));
+      box.querySelector('input').placeholder = gameText('editor-image-default');
+    }
+    fs.appendChild(checkInput(gameText('journey-editor-panel-visible'), () => find().visible !== false, v => one(b => { if (v) delete b.visible; else b.visible = false; }), true));
+    const move = (delta) => () => {
+      edit(buttons => {
+        const at = (i) => buttons.findIndex(b => R.buttonId(b) === R.buttonId(panels[i]));
+        const a = at(index), b = at(index + delta);
+        if (a >= 0 && b >= 0) [buttons[a], buttons[b]] = [buttons[b], buttons[a]];
+      });
+      changed(true);
+    };
+    const row = el('div', { class: 'row', style: 'margin-top:8px' });
+    for (const [delta, key, sign] of [[-1, 'journey-editor-panel-earlier', '↑'], [1, 'journey-editor-panel-later', '↓']]) {
+      const button = el('button', { class: 'act', text: `${sign} ${gameText(key)}`, onclick: move(delta) });
+      button.disabled = index + delta < 0 || index + delta >= panels.length;
+      row.appendChild(button);
+    }
+    fs.appendChild(row);
+  });
+  const row = el('div', { class: 'row', style: 'margin-top:10px' }, [el('button', { class: 'act danger', text: '↺ ' + t(cardScreen() ? 'cards-types-reset' : 'jny-panels-reset'), onclick: async () => {
+    if (await ask(t(cardScreen() ? 'cards-types-reset-confirm' : 'jny-panels-reset-confirm'), '', [['no', t('no')], ['yes', t('yes')]], null) !== 'yes') return;
+    setPath(user, ['menus', 'categories', 'buttons'], undefined);
+    changed(true); } })]);
+  panel.appendChild(row);
 }
 // Retour, Melanger et Continuer : un nom et un aspect a eux, comme les boutons des menus
 // (PlayersEditor : menus > players > buttons > back / shake / final, seulement ce qui differe)
 const PLAYERS_FOOTER = ['back', 'shake', 'final'];
-function pelLook(id) {
-  const looks = userMenu('players').buttons;
-  return L.isDict(looks) && L.isDict(looks[id]) ? looks[id] : {};
+function pelButtons() { return JOURNEY[screen] ? journeyScreen().buttons : PLAYERS_FOOTER; }
+function pelLooks() {
+  // Les noms et aspects des boutons de cet ecran ; Qui joue ? prend ceux du Choix des joueurs tant qu'il n'a pas les siens
+  const looks = JOURNEY[screen] ? makeRenderer().journeyButtons(JOURNEY[screen]) : userMenu('players').buttons;
+  return L.isDict(looks) ? looks : {};
 }
+function pelLook(id) { const look = pelLooks()[id]; return L.isDict(look) ? look : {}; }
 function editPelButton(id, change) {
-  const menu = userMenu('players', true);
-  const looks = L.isDict(menu.buttons) ? menu.buttons : {};
+  const looks = clone(pelLooks());
   const look = L.isDict(looks[id]) ? looks[id] : {};
   change(look);
   if (Object.keys(look).length) looks[id] = look; else delete looks[id];
-  if (Object.keys(looks).length) menu.buttons = looks; else delete menu.buttons;
+  setPath(user, pelPath('buttons'), looks);
 }
 function buildPelButtonFields(panel, id) {
   const content = fieldset(panel, t('f-text'), true);
   field(content, 'f-text', textInput(() => (L.isDict(labelOf(pelLook(id))) ? undefined : labelOf(pelLook(id))),
     v => editPelButton(id, b => setLabel(b, v)), pelName(id)), 'f-button-text-hint');
-  if (id === 'final') content.appendChild(el('p', { class: 'hint', text: t('pel-final-hint') }));
+  if (id === 'final' && !JOURNEY[screen]) content.appendChild(el('p', { class: 'hint', text: t('pel-final-hint') }));
   field(content, 'f-icon', imageInput(() => R.buttonIcon(pelLook(id)) || undefined,
     v => editPelButton(id, b => { if (L.isDict(b.icon)) { if (v) b.icon.image = v; else delete b.icon.image; } else if (v) b.icon = v; else delete b.icon; })));
   const look = fieldset(panel, t('look-title'), true);
@@ -1433,13 +1652,14 @@ function buildPelButtonFields(panel, id) {
     seg.appendChild(el('button', { class: scope === value ? 'active' : '', text: t(key), onclick: () => { scope = value; store('scope', value); buildPanel(); } }));
   }
   look.appendChild(seg);
-  look.appendChild(el('p', { class: 'hint', text: t(scope === 'one' ? 'scope-hint-one' : 'pel-look-all-hint') }));
+  look.appendChild(el('p', { class: 'hint', text: t(scope === 'one' ? 'scope-hint-one' : JOURNEY[screen] ? 'jny-look-all-hint' : 'pel-look-all-hint') }));
   const renderer = () => makeRenderer();
   const own = (place) => Object.assign({}, pelLook(place), { id: place });
-  const effective = () => renderer().buttonStyle(renderer().playersPart(), own(id));
+  const menuPart = () => (JOURNEY[screen] ? renderer().menu(JOURNEY[screen]) : renderer().playersPart());
+  const effective = () => renderer().buttonStyle(menuPart(), own(id));
   const get = (path) => () => getPath(effective(), path);
   const set = (path) => (value) => {
-    for (const place of (scope === 'all' ? PLAYERS_FOOTER : [id])) editPelButton(place, b => inlineSet(b, path, value));
+    for (const place of (scope === 'all' ? pelButtons() : [id])) editPelButton(place, b => inlineSet(b, path, value));
   };
   const shape = el('div', { class: 'grid2' });
   cell(shape, t('f-shape'), selectInput(SHAPES.map(s => [s, t('shape-' + s)]), get(['shape']), set(['shape']), ''));
@@ -1450,10 +1670,10 @@ function buildPelButtonFields(panel, id) {
   look.appendChild(shape);
   // Ombre : ecrite seulement si elle differe de son style (shadow: false retire celle du style)
   look.appendChild(checkInput('f-shadow', get(['shadow']), v => {
-    for (const place of (scope === 'all' ? PLAYERS_FOOTER : [id])) {
+    for (const place of (scope === 'all' ? pelButtons() : [id])) {
       const mine = own(place);
       delete mine.shadow;
-      const styled = Boolean(renderer().buttonStyle(renderer().playersPart(), mine).shadow);
+      const styled = Boolean(renderer().buttonStyle(menuPart(), mine).shadow);
       editPelButton(place, b => inlineSet(b, ['shadow'], Boolean(v) === styled ? undefined : Boolean(v)));
     }
   }));
@@ -1473,6 +1693,8 @@ function buildPelButtonFields(panel, id) {
   for (const state of ['selected', 'pressed']) {
     const fs = adv(fieldset(look, t('state-' + state)));
     const gs = el('div', { class: 'grid2' });
+    // Parcours : le bouton montre choisi tant que ce groupe est ouvert
+    if (state === 'selected' && JOURNEY[screen]) { showSelected = fs.open; fs.addEventListener('toggle', () => { if (fs.isConnected) { showSelected = fs.open; schedule(); } }); }
     if (state === 'selected') {
       cell(gs, t('f-color'), colorInput(get([state, 'background', 'color']), set([state, 'background', 'color'])));
       cell(gs, t('f-text-color'), colorInput(get([state, 'text', 'color']), set([state, 'text', 'color'])));
@@ -1596,7 +1818,9 @@ async function applyBackgroundToAll(name) {
 
 // ------------------------------------------------------------------ panneau : l'ecran
 function screenLabel(name) {
-  if (name === 'players') return gameText('editor-screen-players');
+  if (JOURNEY[name]) return gameText(DATA.journey.screens[JOURNEY[name]].title);
+  if (name === 'categories') return gameText(DATA.journey.screens.categories.title);
+  if (name === 'players') return gameText('journey-editor-players-always');
   if (T.fr['screen-' + name]) return t('screen-' + name);
   return name;
 }
@@ -1627,8 +1851,9 @@ function buildPanel() {
         el('button', { class: 'act', text: t('resumed-keep'), onclick: () => { resumed = false; buildPanel(); } })])]));
   }
   // L'apercu « jeux favoris » : seulement pour un ecran qui a un bouton lie aux favoris (Categories)
-  $('fav-games-box').classList.toggle('hidden', !menuButtons(screen).some(b => b.requires === 'favorite_games'));
-  if (screen === 'players') buildPlayersPanel(panel);
+  $('fav-games-box').classList.toggle('hidden', !menuButtons(JOURNEY[screen] || screen).some(b => b.requires === 'favorite_games'));
+  $('portrait-box').classList.toggle('hidden', !JOURNEY[screen]);
+  if (screen === 'players' || JOURNEY[screen]) buildPlayersPanel(panel);
   else if (selection.kind === 'button') buildButtonPanel(panel);
   else if (selection.kind === 'zone') buildZonePanel(panel);
   else if (selection.kind === 'version') buildVersionPanel(panel);
@@ -1644,6 +1869,7 @@ function buildScreenPanel(panel) {
   panel.appendChild(el('h2', { text: t('sel-screen', { name: screenLabel(name) }) }));
   if (GAME_SCREENS.includes(name)) panel.appendChild(el('p', { class: 'hint', text: t('game-screen-hint') }));
   else panel.appendChild(el('p', { class: 'hint', text: t('sel-screen-hint') }));
+  if (name === 'categories') buildPresentationField(panel);
   if (fitNotice) panel.appendChild(el('div', { class: 'note warn', text: t('fit-notice') }));
   adv(field(panel, 'f-screen-style', selectInput(styleNames(), menuStyleName, set('style'), undefined, true),
         GAME_SCREENS.includes(name) ? 'f-style-hint-game' : null));
@@ -2915,6 +3141,7 @@ function showTab(name) {
   if (name === 'theme') MenusTheme.build();
 }
 function buildAll() {
+  followPresentation();
   writeYaml();
   buildScreens(); buildResolution(); buildStart(); buildImages(); buildPanel(); updateChoiceNote();
   schedule();
@@ -2976,6 +3203,7 @@ $('theme').addEventListener('change', () => {
 });
 $('theme-folder').addEventListener('change', (e) => loadTheme([...e.target.files]));
 $('preview-res').addEventListener('change', () => { store('preview', $('preview-res').value); schedule(); });
+$('portrait').addEventListener('change', () => { store('portrait', $('portrait').checked ? '1' : ''); buildPanel(); schedule(); });
 $('fav-games').addEventListener('change', () => { buildPanel(); schedule(); });
 $('images-load').addEventListener('change', (e) => { loadImages([...e.target.files]); e.target.value = ''; });
 
@@ -2994,6 +3222,7 @@ const browser = (navigator.language || 'fr').slice(0, 2);
 lang = stored('lang') || (LANGS.includes(browser) ? browser : 'en');
 $('lang').value = lang;
 scope = stored('scope') === 'all' ? 'all' : 'one';
+$('portrait').checked = stored('portrait') === '1';
 try { const saved = JSON.parse(stored('file') || '{}'); if (L.isDict(saved)) user = saved; } catch (e) { user = {}; }
 buildThemes();
 // Au depart (ou rien de change) : les menus du theme ; sinon le travail garde par ce navigateur,

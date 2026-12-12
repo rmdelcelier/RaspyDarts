@@ -363,7 +363,7 @@ class Game(cgame.Game):
             # Si c'est un DB, SB ou un Double (D), on le garde obligatoirement à 100% jusqu'à la fin du tour
             if best_shot and best_rank <= 2:
                 if hasattr(self, 'display') and self.display:
-                    self.display.message([f"Je garde ce tir : {best_shot}"], 1500, None, 'middle', 'big')
+                    self.display.message([self.phrase("Je garde ce tir : {hit}", hit=best_shot)], 1500, None, 'middle', 'big')
                 return best_shot
             
             # Si c'est un Triple (T), il peut choisir de le garder ou de tenter de faire mieux
@@ -374,7 +374,7 @@ class Game(cgame.Game):
                         self.display.message([f"Je tente de faire mieux !"], 1500, None, 'middle', 'big')
                 else:
                     if hasattr(self, 'display') and self.display:
-                        self.display.message([f"Je garde ce tir : {best_shot}"], 1500, None, 'middle', 'big')
+                        self.display.message([self.phrase("Je garde ce tir : {hit}", hit=best_shot)], 1500, None, 'middle', 'big')
                     return best_shot
 
         # ----------------------------------------------------

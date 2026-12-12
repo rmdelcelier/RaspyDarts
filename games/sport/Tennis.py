@@ -237,7 +237,7 @@ class Game(cgame.Game):
                 # Init score
                 player.points = 0
                 player.targets = ''
-            self.display.speech(f'{players[actual_player].name} au service', speed=self.speed)
+            self.display.speech(self.phrase('{name} au service', name=players[actual_player].name), speed=self.speed)
 
         # Each new player
         if player_launch == 1:
@@ -261,7 +261,7 @@ class Game(cgame.Game):
             self.early = False
 
             #DMD
-            self.dmd.send_text(f"{players[actual_player].name} au Service")
+            self.dmd.send_text(self.phrase('{name} au service', name=players[actual_player].name))
 
             # Init leds
             players[actual_player].targets = self.init_leds(players, actual_player, actual_round)
@@ -368,27 +368,27 @@ class Game(cgame.Game):
             # J1 gagne le set
             self.game_j1 += 1
             next_game = True
-            message = f'Jeu {self.mate_name(players, 0)}'
+            message = self.phrase('Jeu {name}', name=self.mate_name(players, 0))
 
         elif self.points_j2 >= 5 or (self.pointsTB_j2 > self.pointsTB_j1 + 1 and self.pointsTB_j2 >= 7):
             # J2 gagne le set
             self.game_j2 += 1
             next_game = True
-            message = f'Jeu {self.mate_name(players, 1)}'
+            message = self.phrase('Jeu {name}', name=self.mate_name(players, 1))
 
         if self.game_j1 == self.game_j2 == 6 and not self.tiebreak:
             self.tiebreak = True
-            self.dmd.send_text("TIEBREAK")
+            self.dmd.send_text(self.phrase("TIEBREAK"))
             for player in players:
                 player.columns[0] = ('', 'str')
-            announcement = f'{self.next_player(players, actual_player)} au service'
-            return 1, 'TIEBREAK', announcement
+            announcement = self.phrase('{name} au service', name=self.next_player(players, actual_player))
+            return 1, self.phrase('TIEBREAK'), announcement
 #            return 'TIEBREAK', announcement
 
         self.update_columns(players)
 
         if next_game:
-            announcement = f'{self.next_player(players, actual_player)} au service'
+            announcement = self.phrase('{name} au service', name=self.next_player(players, actual_player))
             self.nb_game += 1
             # Raz points
             self.points_j1 = 0
@@ -408,7 +408,7 @@ class Game(cgame.Game):
             '''
             if (self.game_j1 >= 6 and self.game_j1 > self.game_j2 + 1) or self.game_j1 == 7:
                 next_set = True
-                message = f'Manche {self.mate_name(players, 0)}'
+                message = self.phrase('Manche {name}', name=self.mate_name(players, 0))
                 players[0].score += 1
                 if len(players) == 4:
                     players[2].score += 1
@@ -417,20 +417,20 @@ class Game(cgame.Game):
             elif (self.game_j2 >= 6 and self.game_j2 > self.game_j1 + 1) or self.game_j2 == 7:
                 next_set = True
                 players[1].score += 1
-                message = f'Manche {self.mate_name(players, 1)}'
+                message = self.phrase('Manche {name}', name=self.mate_name(players, 1))
                 if len(players) == 4:
                     players[3].score += 1
                 self.sets_j2 += 1
 
             if players[0].score >= self.nb_set:
-                message = f'Jeu, Set et Match {players[0].name}'
+                message = self.phrase('Jeu, Set et Match {name}', name=players[0].name)
                 self.display.speech(message, speed=self.speed)
                 self.winner = 0
                 self.logs.debug(message)
                 return 3, None, None
             
             elif players[1].score >= self.nb_set:
-                message = f'Jeu, Set et Match {players[1].name}'
+                message = self.phrase('Jeu, Set et Match {name}', name=players[1].name)
                 self.display.speech(message, speed=self.speed)
                 self.winner = 1
                 self.logs.debug(message)
@@ -454,9 +454,9 @@ class Game(cgame.Game):
                 message = f'{self.pointsTB_j2} - {self.pointsTB_j1}'
         elif self.points_j1 != self.points_j2:
             if self.points_j1 == 4:
-                message = f'Avantage {self.mate_name(players, 0)}'
+                message = self.phrase('Avantage {name}', name=self.mate_name(players, 0))
             elif self.points_j2 == 4:
-                message = f'Avantage {self.mate_name(players, 1)}'
+                message = self.phrase('Avantage {name}', name=self.mate_name(players, 1))
             elif self.points_j1 in (0, 1, 2, 3) and self.points_j2 in (0, 1, 2, 3):
                 ### AJOUT condition pour dire le score suivant le joueur actif (15-0 ou 0-15)
                 if self.p_ident == 0 or self.p_ident == 2 :
@@ -618,7 +618,7 @@ class Game(cgame.Game):
 
         ###DMD
         if player_launch == 4 or player_launch == 7:
-            self.dmd.send_text("Nouvelle Balle")
+            self.dmd.send_text(self.phrase("Nouvelle Balle"))
             
         #### AJOUT - affiche HIT
         pointsTB = 1
@@ -655,12 +655,12 @@ class Game(cgame.Game):
 
         #### DMD - TOUCHE LE SEGMENT WHITE / RED
         if hit in self.hits_bull + self.hits_net:
-            self.dmd.send_text("Faute")
-            self.display.speech('Feaute', speed=self.speed)
+            self.dmd.send_text(self.phrase("Faute"))
+            self.display.speech(self.phrase('Feaute'), speed=self.speed)
 
         elif hit in self.hits_out:
-            self.dmd.send_text("BALLE OUT")
-            self.display.speech('out', speed=self.speed)
+            self.dmd.send_text(self.phrase("BALLE OUT"))
+            self.display.speech(self.phrase('out'), speed=self.speed)
 
         
         if f'{hit}#{color}' in players[actual_player].targets and player_launch == 1:

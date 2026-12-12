@@ -542,7 +542,7 @@ class Game(cgame.Game):
                 pourcent = bestscore 
             else : 
                 pourcent = int((bestscore / 3))
-            self.display.message([self.display.lang.translate('Practice-pourcent')+ str(pourcent) + ' fois '], 5000, None, 'middle', 'big')
+            self.display.message([self.phrase('{text} {n} fois', text=self.display.lang.translate('Practice-pourcent').strip(), n=pourcent)], 5000, None, 'middle', 'big')
         return self.winner
 
     def update_stats(self, players, actual_player, hit):

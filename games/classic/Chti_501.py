@@ -269,7 +269,7 @@ class Game(cgame.Game):
         """Texte du gagnant en mode Couples : EQUIPE n (NOM + NOM)."""
         nb = len(players)
         team = self.team_leader(ident, nb)
-        label = "EQUIPE {}".format(team + 1)
+        label = self.phrase("EQUIPE {n}", n=team + 1)
         if with_names:
             members = [p.name for p in players if self.team_leader(p.ident, nb) == team]
             label += " ({})".format(" + ".join(members))
@@ -278,7 +278,7 @@ class Game(cgame.Game):
     def dmd_name(self, player, players):
         """Nom affiche sur le DMD : EQUIPE n en mode Couples, sinon le nom du joueur."""
         if self.league:
-            return "EQUIPE {}".format(self.team_leader(player.ident, len(players)) + 1)
+            return self.phrase("EQUIPE {n}", n=self.team_leader(player.ident, len(players)) + 1)
         return player.name
 
     def send_team_dmd(self, players, actual_player):
@@ -323,11 +323,11 @@ class Game(cgame.Game):
                 if choices:
                     choices.sort(key=lambda choice: choice[0])
                     _, target_id, best_combo = choices[0]
-                    zap_label = "EQUIPE {}".format(self.team_leader(target_id, nb) + 1)
+                    zap_label = self.phrase("EQUIPE {n}", n=self.team_leader(target_id, nb) + 1)
                     zap_combo = " / ".join(best_combo)
 
-            self.dmd.send("team501|EQUIPE {}|{}|{}|{}|{}|{}|{}".format(
-                team + 1, players[actual_player].name, score, ",".join(darts),
+            self.dmd.send("team501|{}|{}|{}|{}|{}|{}|{}".format(
+                self.phrase("EQUIPE {n}", n=team + 1), players[actual_player].name, score, ",".join(darts),
                 others, zap_label, zap_combo))
         except Exception:
             pass
@@ -648,7 +648,7 @@ class Game(cgame.Game):
                             player.score = self.starting_at
                             self.zapped(player)
                             handler['sound'] = 'zapdamn'
-                            handler['message'] = f'{players[actual_player].name} : Recommence !'
+                            handler['message'] = self.phrase('{name} : Recommence !', name=players[actual_player].name)
                         index += 1
             else:
                 handler['sound'] = 'plouf'
@@ -1247,9 +1247,9 @@ class Game(cgame.Game):
                 player_x = area_x + team * player_width
                 team_color = self.colors[team]
                 team_score = players[team].score
-                title = "EQUIPE {}".format(team + 1)
+                title = self.phrase("EQUIPE {n}", n=team + 1)
                 if team == current_team:
-                    title = "EQUIPE {} - {}".format(team + 1, players[actual_player].name)
+                    title = "{} - {}".format(title, players[actual_player].name)
 
                 self.display.blit_rect(player_x, player_y, player_width,
                                        heading_height, heading_color)

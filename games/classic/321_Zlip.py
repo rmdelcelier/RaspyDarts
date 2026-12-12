@@ -141,7 +141,8 @@ class Game(cgame.Game):
                 players[actual_player].increment_hits(hit)
                 handler['sound'] = 'zapdamn'  # If its a valid hit, play sound
                 handler['return_code'] = 3
-                handler['message'] = f'{players[actual_player].name} won with {players[actual_player].get_zap()} zap !'
+                handler['message'] = self.phrase('{name} won with {n} zap !', name=players[actual_player].name,
+                                                 n=players[actual_player].get_zap())
 
         # Standard Case - score is incremented
         else:

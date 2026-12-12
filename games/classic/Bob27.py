@@ -447,7 +447,7 @@ class Game(cgame.Game):
         color = None
 
         if hit > 1:
-            text = f'{hit} hits'
+            text = self.phrase('{n} hits', n=hit)
         else:
             text = '1 hit'
 

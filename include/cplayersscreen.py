@@ -602,7 +602,7 @@ class PlayersScreen:
         while True:
             count = len(players)
             if shown_count != count:
-                screen.dmd.send_text(f"{count} joueur" + ('s' if count > 1 else ''))
+                screen.dmd.send_text(screen.lang.translate('1 joueur' if count == 1 else '{n} joueurs').format(n=count))
                 shown_count = count
             can_add = not online and (context in ('pref', 'bank') or count < MAX_PLAYERS)
             items = list(range(1, count + 1)) + ([ADD, ROBOT] if can_add else [])

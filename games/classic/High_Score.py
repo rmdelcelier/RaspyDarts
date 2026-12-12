@@ -379,7 +379,7 @@ class Game(cgame.Game):
                     
                     handler['return_code'] = winner
                 else:
-                    handler['announcement'] = f'{players[dead].name} est éliminé'
+                    handler['announcement'] = self.phrase('{name} est éliminé', name=players[dead].name)
         elif actual_round >= self.max_round and actual_player == len(players) - 1:
             winner_idx = self.check_winner(players)
             if winner_idx is not None:

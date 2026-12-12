@@ -98,7 +98,7 @@ class Game(cgame.Game):
 
     def penalite(self, players, actual_player):
         self.logs.warning('ajout points aux advs car penalite (couelur) - boucle FOR')
-        self.dmd.send_text("PENALITE", sens=None, iteration=None)
+        self.dmd.send_text(self.phrase("PENALITE"), sens=None, iteration=None)
         #handler['dmd'] = 'PENALITE'
         self.display.message([self.display.lang.translate('Snooker-penalite')], 1000, None, 'middle', 'big')
         for player in players:

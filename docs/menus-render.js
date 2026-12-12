@@ -423,7 +423,7 @@
       const state = index === selected ? 'selected' : (button.unavailable ? 'disabled' : 'normal');
       const style = this.buttonStyle(menu, button, true);
       // Sans icone, son logo (comme les tuiles classiques) ; avec un logo et sans texte, le logo seul
-      const text = button.text === null || (button.text === undefined && button.logo) ? '' : ctx.translate(this.buttonText(button));
+      const text = button.text === null || (button.logo && (button.text === undefined || menu.layout === 'tiles')) ? '' : ctx.translate(this.buttonText(button));
       const icon = buttonIcon(button) || (button.logo ? this.logoPath(button.logo) : null);
       zones[index] = ctx.styledButton(result.rects[index], style, text, icon, state, units,
                                       shortcuts.show ? this.buttonLabel(button, menu) : null, shortcuts);
@@ -837,6 +837,30 @@
     }
     return zones;
   };
+  // Les tuiles des joueurs dans leur zone (chosen : la premiere montree choisie) ; aussi dans le parcours (menus-journey.js)
+  Renderer.prototype.playersTiles = function (area, chosen) {
+    const ctx = this.ctx;
+    const players = this.players && this.players.length ? this.players : ['Rémi', 'Julie'];
+    const items = players.map((n, i) => ['player', n, i]).concat([['add', 'player'], ['add', 'robot']]);
+    const rects = tilesLayout(items.length + 1, area);
+    // (un robot de niveau 3 apres les joueurs, comme sur la borne)
+    const robot = [['robot', ctx.translate('robot-name') + ' 1', players.length]];
+    const shown = items.slice(0, players.length).concat(robot, items.slice(players.length));
+    shown.forEach((item, i) => {
+      const rect = rects[i];
+      if (item[0] === 'add') {
+        this.drawTile(rect, false, item[1] === 'robot' ? 'players-add-robot' : 'players-add-player',
+                      item[1] === 'robot' ? this.imageUrl(PLAYER_IMAGES.robot) : null, null, 1, null, item[1]);
+        return;
+      }
+      const position = i + 1;
+      const colour = colourOf(ctx.colors['player' + position]);
+      const avatar = item[0] === 'robot' ? PLAYER_IMAGES.robot : PLAYER_IMAGES.avatars[i % PLAYER_IMAGES.avatars.length];
+      this.drawTile(rect, chosen && i === 0, item[1], this.imageUrl(avatar), colour, position,
+                    item[0] === 'robot' ? 'robot-level-3' : null, null);
+      this.removeButton(rect, false);
+    });
+  };
   // selected : un element (sets, mode, tiles, back, shake, final) montre dans l'etat choisi ; la
   // tuile choisie : la premiere
   Renderer.prototype.drawPlayers = function (selected) {
@@ -844,26 +868,7 @@
     return this.withSkin('players', () => {
       this.screenFrame('players', 'players-names', 'players-tiles-subtitle');
       const places = this.playersPlaces(), hidden = this.playersHidden();
-      const players = this.players && this.players.length ? this.players : ['Rémi', 'Julie'];
-      const items = players.map((n, i) => ['player', n, i]).concat([['add', 'player'], ['add', 'robot']]);
-      const rects = tilesLayout(items.length + 1, places.tiles);
-      // (un robot de niveau 3 apres les joueurs, comme sur la borne)
-      const robot = [['robot', ctx.translate('robot-name') + ' 1', players.length]];
-      const shown = items.slice(0, players.length).concat(robot, items.slice(players.length));
-      shown.forEach((item, i) => {
-        const rect = rects[i];
-        if (item[0] === 'add') {
-          this.drawTile(rect, false, item[1] === 'robot' ? 'players-add-robot' : 'players-add-player',
-                        item[1] === 'robot' ? this.imageUrl(PLAYER_IMAGES.robot) : null, null, 1, null, item[1]);
-          return;
-        }
-        const position = i + 1;
-        const colour = colourOf(ctx.colors['player' + position]);
-        const avatar = item[0] === 'robot' ? PLAYER_IMAGES.robot : PLAYER_IMAGES.avatars[i % PLAYER_IMAGES.avatars.length];
-        this.drawTile(rect, selected === 'tiles' && i === 0, item[1], this.imageUrl(avatar), colour, position,
-                      item[0] === 'robot' ? 'robot-level-3' : null, null);
-        this.removeButton(rect, false);
-      });
+      this.playersTiles(places.tiles, selected === 'tiles');
       const zones = this.sideBoxes(places, hidden, selected);
       zones.tiles = places.tiles;
       zones.back = this.playersButton('back', 'back', 'escape', selected === 'back', places.back);
@@ -875,5 +880,7 @@
 
   root.MenusRender = { Renderer: Renderer, combine: combine, merge: merge, buttonId: buttonId, buttonIcon: buttonIcon, FOOTERS: FOOTERS, INFO_NAMES: INFO_NAMES,
                        PLAYERS_PLACES: PLAYERS_PLACES, PLAYERS_REMOVABLE: PLAYERS_REMOVABLE, PLAYERS_IMAGES: PLAYERS_IMAGES,
-                       LANGUAGES: LANGUAGES, STYLE_KEYS: STYLE_KEYS };
+                       LANGUAGES: LANGUAGES, STYLE_KEYS: STYLE_KEYS, tileLook: tileLook,
+                       // (les joueurs montres : deux joueurs et un robot)
+                       JOURNEY_AVATARS: PLAYER_IMAGES.avatars.concat([PLAYER_IMAGES.robot]) };
 })(typeof window !== 'undefined' ? window : globalThis);

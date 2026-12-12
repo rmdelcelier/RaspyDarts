@@ -462,13 +462,12 @@ class ChoiceEditor(cmenueditor.Editor):
                 menu[f'places{suffix}'] = moved
             else:
                 menu.pop(f'places{suffix}', None)
-            # A setting : not written when it is the one the screen would take without it (in portrait :
-            # the one of the landscape if there is one, else the one of always)
+            # A setting : not written when it is the one the screen would take without it (the columns : those of
+            # the game for this orientation ; the card in portrait : the choice of the landscape)
             if self.name in COLUMN_LIMITS:
                 always = (GAME_COLUMNS if self.name == 'games' else OPTION_COLUMNS)[self.kind]
-                under = menu.get('columns', always) if self.portrait else always
                 menu.pop(f'columns{suffix}', None)
-                if int(self.settings['columns']) != int(under):
+                if int(self.settings['columns']) != always:
                     menu[f'columns{suffix}'] = int(self.settings['columns'])
             if self.spec['details']:
                 under = menu.get('details', True) is not False if self.portrait else True

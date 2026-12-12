@@ -455,7 +455,7 @@ class Game(crobin.RobinModern, cgame.Game):
       if refreshbackground and not self.robin_veil():
           self.display.display_background('bg_robin_strip_back')
 
-      message = 'rien a dire...'
+      message = self.phrase('rien a dire...')
       numImg = random.randint(1, 6)
 
       if typeMessage == 'opponent' :

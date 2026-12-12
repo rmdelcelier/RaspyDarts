@@ -299,7 +299,7 @@ msgid "competition_mode"
 msgstr "Modo competición (sin animaciones, solo juego)"
 
 msgid "leisure"
-msgstr "Casual"
+msgstr "Ocio"
 
 msgid "competition"
 msgstr "Competición"
@@ -10476,7 +10476,7 @@ msgid "journey-setting-column"
 msgstr "Columna de pasos"
 
 msgid "journey-setting-decor"
-msgstr "Fondo"
+msgstr "Decorado"
 
 msgid "journey-decor-game"
 msgstr "Imagen del juego"
@@ -10558,3 +10558,1101 @@ msgstr "Tarjetas (moderno y más sobrio)"
 
 msgid "journey-layout-tiles-long"
 msgstr "Logotipos (como antes: tipo de juego en logotipos, elección del juego y opciones en tarjetas)"
+
+######## TEXTS WRITTEN IN THE CODE (the text of the code is the key) ########
+
+# Common texts of the games
+
+msgid "Round"
+msgstr "Ronda"
+
+msgid "Rnd"
+msgstr "Rda"
+
+msgid "Set"
+msgstr "Set"
+
+msgid "local game"
+msgstr "Partida local"
+
+msgid "online game"
+msgstr "Partida en línea"
+
+msgid "ROUND : {n} / {max}"
+msgstr "RONDA: {n} / {max}"
+
+msgid "Tour : {n}/{max}"
+msgstr "Ronda: {n}/{max}"
+
+msgid "EQUIPE {n}"
+msgstr "EQUIPO {n}"
+
+msgid "PNJ"
+msgstr "BOT"
+
+msgid "{name} est éliminé"
+msgstr "{name} queda fuera"
+
+# Headers of the columns
+
+msgid "PTS"
+msgstr "PTS"
+
+msgid "Pts"
+msgstr "Pts"
+
+msgid "SCORE"
+msgstr "PUNTOS"
+
+msgid "SCORES"
+msgstr "PUNTOS"
+
+msgid "Vies"
+msgstr "Vidas"
+
+msgid "Cible"
+msgstr "Objetivo"
+
+msgid "Manche"
+msgstr "Ronda"
+
+msgid "Diable"
+msgstr "Diablo"
+
+msgid "Jeu"
+msgstr "Juego"
+
+msgid "Try"
+msgstr "Meta"
+
+msgid "Hour"
+msgstr "Hora"
+
+msgid "JOUE"
+msgstr "JUEGA"
+
+msgid "-ADVS"
+msgstr "-RIVS"
+
+msgid "CASE"
+msgstr "CASILLA"
+
+msgid "PIST"
+msgstr "PISTA"
+
+msgid "Ball"
+msgstr "Balón"
+
+msgid "MRQ"
+msgstr "PTS"
+
+msgid "Moins"
+msgstr "Menos"
+
+msgid "Statut"
+msgstr "Estado"
+
+msgid "Etape"
+msgstr "Etapa"
+
+msgid "Réussites"
+msgstr "Aciertos"
+
+msgid "Échecs"
+msgstr "Fallos"
+
+msgid "Zone"
+msgstr "Zona"
+
+msgid "Suite"
+msgstr "Escalera"
+
+msgid "Voisin"
+msgstr "Vecino"
+
+msgid "Seq 1"
+msgstr "Sec 1"
+
+msgid "Seq 2"
+msgstr "Sec 2"
+
+msgid "Seq 3"
+msgstr "Sec 3"
+
+msgid "Seq 4"
+msgstr "Sec 4"
+
+msgid "Seq 5"
+msgstr "Sec 5"
+
+msgid "Seq 6"
+msgstr "Sec 6"
+
+msgid "Seq 7"
+msgstr "Sec 7"
+
+# 321 Zlip
+
+msgid "Damn, you get too high !"
+msgstr "¡Vaya, te has pasado!"
+
+msgid "Ho Dear ! You have to Zlip first !"
+msgstr "¡Ay! ¡Primero tienes que zlipear!"
+
+msgid "Gosh ! You picked up a free Zlip !"
+msgstr "¡Vaya! ¡Te llevas un zlip gratis!"
+
+msgid "{name} won with {n} zap !"
+msgstr "¡{name} gana con {n} zlip(s)!"
+
+msgid "zapped!"
+msgstr "¡Zlipeado!"
+
+msgid "Zlips"
+msgstr "Zlips"
+
+# Bob's 27, By Fives, Kinito, Scram Cricket
+
+msgid "{n} hits"
+msgstr "{n} aciertos"
+
+msgid "1 hit"
+msgstr "1 acierto"
+
+msgid "miss"
+msgstr "fallado"
+
+msgid "Score too high !!"
+msgstr "¡Puntuación demasiado alta!"
+
+msgid "Too high !"
+msgstr "¡Demasiado alto!"
+
+# 01 games
+
+msgid "{name} : Recommence !"
+msgstr "{name}: ¡vuelve a empezar!"
+
+msgid "You were frozen and reached zero!  You lose!"
+msgstr "¡Estabas congelado y llegaste a cero! ¡Pierdes!"
+
+# Practice
+
+msgid "{text} {n} fois"
+msgstr "{text} {n} veces"
+
+# Golf
+
+msgid "Golf-condor"
+msgstr "¡Cóndor!"
+
+msgid "Golf-albatros"
+msgstr "¡Albatros!"
+
+msgid "Golf-eagle"
+msgstr "¡Eagle!"
+
+msgid "Golf-birdie"
+msgstr "¡Birdie!"
+
+msgid "Golf-bogey"
+msgstr "Bogey"
+
+msgid "Golf-double_bogey"
+msgstr "Doble bogey"
+
+msgid "Je garde ce tir : {hit}"
+msgstr "Me quedo con este tiro: {hit}"
+
+msgid "Je tente de faire mieux !"
+msgstr "¡Intento hacerlo mejor!"
+
+msgid "Le PNJ prend un risque et tente le Bull !"
+msgstr "¡El bot se arriesga y va a por el bull!"
+
+# Snooker
+
+msgid "PENALITE"
+msgstr "FALTA"
+
+msgid "BILLE DE COULEUR"
+msgstr "BOLA DE COLOR"
+
+msgid "BILLE ROUGE"
+msgstr "BOLA ROJA"
+
+msgid "BILLE JAUNE"
+msgstr "BOLA AMARILLA"
+
+msgid "BILLE VERTE"
+msgstr "BOLA VERDE"
+
+msgid "BILLE BRUNE"
+msgstr "BOLA MARRÓN"
+
+msgid "BILLE BLEUE"
+msgstr "BOLA AZUL"
+
+msgid "BILLE ROSE"
+msgstr "BOLA ROSA"
+
+msgid "BILLE NOIRE"
+msgstr "BOLA NEGRA"
+
+# Tennis
+
+msgid "{name} au service"
+msgstr "{name} al saque"
+
+msgid "Jeu {name}"
+msgstr "Juego {name}"
+
+msgid "Manche {name}"
+msgstr "Set {name}"
+
+msgid "Jeu, Set et Match {name}"
+msgstr "Juego, set y partido {name}"
+
+msgid "Avantage {name}"
+msgstr "Ventaja {name}"
+
+msgid "TIEBREAK"
+msgstr "TIE-BREAK"
+
+msgid "Nouvelle Balle"
+msgstr "Nueva bola"
+
+msgid "Faute"
+msgstr "Falta"
+
+msgid "Feaute"
+msgstr "Falta"
+
+msgid "BALLE OUT"
+msgstr "FUERA"
+
+msgid "out"
+msgstr "fuera"
+
+# Football
+
+msgid "Défense"
+msgstr "Defensa"
+
+msgid "Goal"
+msgstr "Gol"
+
+msgid "Goooooooaaaallllll !!!"
+msgstr "¡¡¡Goooooooool!!!"
+
+msgid "Dribbles"
+msgstr "Regates"
+
+# Balltrap
+
+msgid "PAN !"
+msgstr "¡PUM!"
+
+msgid "VISE : {target}"
+msgstr "APUNTA: {target}"
+
+# Target, Voleur, Sabotage, Robin, Yahtzydarts
+
+msgid "Fléchette suivante"
+msgstr "Siguiente dardo"
+
+msgid "VOLEZ LES SEGMENTS DE {name}"
+msgstr "ROBA LOS SEGMENTOS DE {name}"
+
+msgid "Sabotage-penalite"
+msgstr "¡penalización!"
+
+msgid "rien a dire..."
+msgstr "nada que decir..."
+
+msgid "(Si {n})"
+msgstr "(Si {n})"
+
+# Jeu de l'Oie
+
+msgid "BOOST !"
+msgstr "¡IMPULSO!"
+
+msgid "A L'HOTEL !"
+msgstr "¡AL HOTEL!"
+
+msgid "LE PUITS !"
+msgstr "¡EL POZO!"
+
+msgid "EN PRISON !"
+msgstr "¡A LA CÁRCEL!"
+
+msgid "MORT !"
+msgstr "¡MUERTE!"
+
+msgid "Oie {n}"
+msgstr "Oca {n}"
+
+# Chasse au trésor
+
+msgid "Segment X{n}"
+msgstr "Segmento X{n}"
+
+msgid "Rubis Trouvé"
+msgstr "Rubí encontrado"
+
+msgid "Coffre Trouvé"
+msgstr "Cofre encontrado"
+
+msgid "Bombe Trouvée"
+msgstr "Bomba encontrada"
+
+msgid "Pistolet Trouvé"
+msgstr "Pistola encontrada"
+
+msgid "Diamant Trouvé"
+msgstr "Diamante encontrado"
+
+msgid "Lingot Trouvé"
+msgstr "Lingote encontrado"
+
+msgid "Crane Jaune Trouvé"
+msgstr "Calavera amarilla encontrada"
+
+msgid "Crane Bleu Trouvé"
+msgstr "Calavera azul encontrada"
+
+msgid "Crane Violet Trouvé"
+msgstr "Calavera violeta encontrada"
+
+msgid "Crane Rouge Trouvé"
+msgstr "Calavera roja encontrada"
+
+msgid "Grenade Trouvée"
+msgstr "Granada encontrada"
+
+msgid "Couteau Trouvé"
+msgstr "Cuchillo encontrado"
+
+msgid "Epée Trouvée"
+msgstr "Espada encontrada"
+
+msgid "Bouclier Trouvé"
+msgstr "Escudo encontrado"
+
+# Risk
+
+msgid "RENFORTS"
+msgstr "REFUERZOS"
+
+msgid "TERRITOIRE"
+msgstr "TERRITORIO"
+
+msgid "Renfort des troupes + 1 Territoire"
+msgstr "Refuerzos + 1 territorio"
+
+msgid "1 Territoire + Renfort des troupes"
+msgstr "1 territorio + refuerzos"
+
+msgid "Tirs sur l ennemi"
+msgstr "Disparos al enemigo"
+
+msgid "Territoire ennemi anéanti"
+msgstr "Territorio enemigo aniquilado"
+
+msgid "Territoire ennemi attaqué"
+msgstr "Territorio enemigo atacado"
+
+msgid "Tirs Alliés"
+msgstr "Fuego amigo"
+
+msgid "Tirs alliés"
+msgstr "Fuego amigo"
+
+msgid "Territoire allié anéanti"
+msgstr "Territorio propio aniquilado"
+
+# Challenge
+
+msgid "Entre 2"
+msgstr "Entre 2"
+
+msgid "Fortune"
+msgstr "Fortuna"
+
+msgid "Animal"
+msgstr "Animal"
+
+msgid "Bombe"
+msgstr "Bomba"
+
+msgid "Trp"
+msgstr "Tri"
+
+msgid "Dbl"
+msgstr "Dob"
+
+msgid "Multiple de {n}"
+msgstr "Múltiplo de {n}"
+
+msgid "flèche > {n}"
+msgstr "dardo > {n}"
+
+msgid "flèche < {n}"
+msgstr "dardo < {n}"
+
+msgid "Pair"
+msgstr "Par"
+
+msgid "Impair"
+msgstr "Impar"
+
+msgid "Bleu"
+msgstr "Azul"
+
+msgid "Blanc"
+msgstr "Blanco"
+
+# Dungeon
+
+msgid "POUVOIR"
+msgstr "PODER"
+
+msgid "Simple - Double"
+msgstr "Simple - Doble"
+
+msgid "Attaque +1"
+msgstr "Ataque +1"
+
+msgid "Double +1 - Triple +2"
+msgstr "Doble +1 - Triple +2"
+
+msgid "Soin collectif"
+msgstr "Cura de grupo"
+
+msgid "40% d'esquive"
+msgstr "40% de esquiva"
+
+msgid "Score +2"
+msgstr "Puntos +2"
+
+msgid "ETAGE {n} / {max}  -  PV BOSS: {lives}"
+msgstr "PISO {n} / {max}  -  PV DEL JEFE: {lives}"
+
+msgid "ESQUIVE !"
+msgstr "¡ESQUIVA!"
+
+# Incendie
+
+msgid "Dégâts massifs -- Simple = 3 hits"
+msgstr "Daño masivo -- Simple = 3 impactos"
+
+msgid "Splash -- -1 sur foyer voisin"
+msgstr "Salpicadura -- -1 en un fuego vecino"
+
+msgid "Simple = Jaune /  Orange -- Triple = Splash -1"
+msgstr "Simple = Amarillo / Naranja -- Triple = Salpicadura -1"
+
+msgid "Débit Massif -- Simple = 2 hits"
+msgstr "Caudal masivo -- Simple = 2 impactos"
+
+msgid "STATUT POMPIER"
+msgstr "ESTADO DEL BOMBERO"
+
+msgid "Role : {role}"
+msgstr "Rol: {role}"
+
+msgid "SC: {n}"
+msgstr "PTS: {n}"
+
+msgid "STRUCTURE: {n}/{max}  -    FEU: {fire}%"
+msgstr "EDIFICIO: {n}/{max}  -    FUEGO: {fire}%"
+
+# Fiesta
+
+msgid "{time} : pénalité de 2 s"
+msgstr "{time}: penalización de 2 s"
+
+msgid "{n} pts"
+msgstr "{n} pts"
+
+msgid "PRÉDICTION 777 : BUST (>{max})"
+msgstr "PREVISIÓN 777: BUST (>{max})"
+
+msgid "PRÉDICTION 777 : Total {n}/{max} — Max +{left} pts"
+msgstr "PREVISIÓN 777: total {n}/{max} — máx. +{left} pts"
+
+msgid "PRÉDICTION : Score {n} > {max} (hors zone)"
+msgstr "PREVISIÓN: {n} puntos > {max} (fuera de la zona)"
+
+msgid "PRÉDICTION : Score {n} dans [{min}..{max}] — Marge max +{left} pts"
+msgstr "PREVISIÓN: {n} puntos en [{min}..{max}] — margen máx. +{left} pts"
+
+msgid "PRÉDICTION : Score {n} — Viser +{low} à +{high} pts"
+msgstr "PREVISIÓN: {n} puntos — busca de +{low} a +{high} pts"
+
+msgid "PRÉDICTION : {n} > {max} (objectif atteint !)"
+msgstr "PREVISIÓN: {n} > {max} (¡objetivo logrado!)"
+
+msgid "PRÉDICTION : {n} / > {max} — Manque +{left} pts"
+msgstr "PREVISIÓN: {n} / > {max} — faltan +{left} pts"
+
+msgid "PRÉDICTION : {n} >= {max} (limite dépassée)"
+msgstr "PREVISIÓN: {n} >= {max} (límite superado)"
+
+msgid "PRÉDICTION : {n} / < {max} — Marge max +{left} pts"
+msgstr "PREVISIÓN: {n} / < {max} — margen máx. +{left} pts"
+
+msgid "PRÉDICTION ESCALIER : 1re flèche libre, puis {sign} précédente"
+msgstr "PREVISIÓN ESCALERA: 1.er dardo libre, luego {sign} anterior"
+
+msgid "PRÉDICTION ESCALIER : dernière = {n} — Viser {sign} {n}"
+msgstr "PREVISIÓN ESCALERA: último = {n} — apunta {sign} {n}"
+
+msgid "PRÉDICTION SUITE : {n}/{max} — Prochain : {next}"
+msgstr "PREVISIÓN SECUENCIA: {n}/{max} — siguiente: {next}"
+
+msgid "PRÉDICTION SUITE : suite complète !"
+msgstr "PREVISIÓN SECUENCIA: ¡secuencia completa!"
+
+msgid "PRÉDICTION SUITE : reste {list}"
+msgstr "PREVISIÓN SECUENCIA: quedan {list}"
+
+msgid "PRÉDICTION VOISINS : les 3 voisins touchés !"
+msgstr "PREVISIÓN VECINOS: ¡los 3 tocados!"
+
+msgid "PRÉDICTION VOISINS : reste {list}"
+msgstr "PREVISIÓN VECINOS: quedan {list}"
+
+# Routine
+
+msgid "EN COURS"
+msgstr "EN CURSO"
+
+msgid "RATE"
+msgstr "FALLADO"
+
+msgid "VALIDE"
+msgstr "LOGRADO"
+
+msgid "ABANDON"
+msgstr "ABANDONO"
+
+msgid "VALIDE ! CIBLE : {n}"
+msgstr "¡LOGRADO! OBJETIVO: {n}"
+
+msgid "RATE - ESSAI RESTANT ({n})"
+msgstr "FALLADO - INTENTOS RESTANTES ({n})"
+
+msgid "DÉFI : {text}"
+msgstr "RETO: {text}"
+
+msgid "DAILY ROUTINE"
+msgstr "RUTINA DIARIA"
+
+msgid "Finisher Progressif ({n})"
+msgstr "Cierre progresivo ({n})"
+
+msgid "Étape {step}: {name} | Cible: {target} | Reste: {left} | Flèches: {n}/{max}"
+msgstr "Etapa {step}: {name} | Objetivo: {target} | Quedan: {left} | Dardos: {n}/{max}"
+
+msgid "Cible: {text}"
+msgstr "Objetivo: {text}"
+
+msgid "Nb Rep: {n}/{max}"
+msgstr "Rep.: {n}/{max}"
+
+msgid "Nb Essais: {n}"
+msgstr "Intentos: {n}"
+
+msgid "Check-out de 40 en 3 flèches - finir par un double"
+msgstr "Cerrar 40 con 3 dardos - terminar con un doble"
+
+msgid "Check-out de 60 en 2 flèches - finir par un double"
+msgstr "Cerrar 60 con 2 dardos - terminar con un doble"
+
+msgid "Check-out de 80 en 2 flèches - finir par un double"
+msgstr "Cerrar 80 con 2 dardos - terminar con un doble"
+
+msgid "Check-out de 120 en 3 flèches - finir par un double"
+msgstr "Cerrar 120 con 3 dardos - terminar con un doble"
+
+msgid "Check-out de 110 en 6 flèches - finir par un double"
+msgstr "Cerrar 110 con 6 dardos - terminar con un doble"
+
+msgid "Check-out de 121 en 6 flèches - finir par un double"
+msgstr "Cerrar 121 con 6 dardos - terminar con un doble"
+
+msgid "Check-out de 180 en 9 flèches - finir par un double"
+msgstr "Cerrar 180 con 9 dardos - terminar con un doble"
+
+msgid "Check-out de 201 en 12 flèches - finir par un double"
+msgstr "Cerrar 201 con 12 dardos - terminar con un doble"
+
+msgid "Check-out de 301 en 12 flèches - finir par un double"
+msgstr "Cerrar 301 con 12 dardos - terminar con un doble"
+
+msgid "Check-out de 401 en 10 flèches - finir par un double"
+msgstr "Cerrar 401 con 10 dardos - terminar con un doble"
+
+msgid "Check-out de 501 en 15 flèches - finir par un double"
+msgstr "Cerrar 501 con 15 dardos - terminar con un doble"
+
+msgid "Check-out de 32 en 1 flèche - toucher D16"
+msgstr "Cerrar 32 con 1 dardo - acertar D16"
+
+msgid "Check-out de 50 en 3 flèches - Bull interdit"
+msgstr "Cerrar 50 con 3 dardos - bull prohibido"
+
+msgid "Toucher 1 Simple, 1 Double, 1 Bull"
+msgstr "Acertar 1 simple, 1 doble, 1 bull"
+
+msgid "Toucher 2 Double Bulls (DB)"
+msgstr "Acertar 2 bulls dobles (DB)"
+
+msgid "Toucher 3 Bulls"
+msgstr "Acertar 3 bulls"
+
+msgid "Gagner 10 pts en touchant le bull (SB=1, DB=2)"
+msgstr "Conseguir 10 pts en el bull (SB=1, DB=2)"
+
+msgid "Gagner 15 pts en touchant le bull (SB=1, DB=2)"
+msgstr "Conseguir 15 pts en el bull (SB=1, DB=2)"
+
+msgid "Toucher 3 chiffres identiques"
+msgstr "Acertar 3 veces el mismo número"
+
+msgid "Toucher 2 doubles différents"
+msgstr "Acertar 2 dobles distintos"
+
+msgid "Toucher le D20 et le D1"
+msgstr "Acertar D20 y D1"
+
+msgid "Toucher dans l'ordre D20, le D19 et le D18"
+msgstr "Acertar en orden D20, D19 y D18"
+
+msgid "Toucher 3 doubles différents"
+msgstr "Acertar 3 dobles distintos"
+
+msgid "Toucher dans l'ordre le D16, le D8, le D4 et le D2"
+msgstr "Acertar en orden D16, D8, D4 y D2"
+
+msgid "Toucher le D3, le D5, le D7, le D9 et le D11"
+msgstr "Acertar D3, D5, D7, D9 y D11"
+
+msgid "Toucher 2 triples différents"
+msgstr "Acertar 2 triples distintos"
+
+msgid "Toucher le S10, le D10 et le T10"
+msgstr "Acertar S10, D10 y T10"
+
+msgid "Toucher le S20, le T20 et le D20"
+msgstr "Acertar S20, T20 y D20"
+
+msgid "Toucher 3 Simples, 2 Doubles et 1 Triple sur le 20"
+msgstr "Acertar 3 simples, 2 dobles y 1 triple en el 20"
+
+msgid "Toucher 3x 1 chiffre et 1 bull"
+msgstr "Acertar 3 veces un número y 1 bull"
+
+msgid "Toucher 3x 2 chiffres et 1 bull"
+msgstr "Acertar 3 veces dos números y 1 bull"
+
+msgid "Toucher 3 triples différents"
+msgstr "Acertar 3 triples distintos"
+
+msgid "Toucher 3x le Triple 20"
+msgstr "Acertar 3 veces el triple 20"
+
+msgid "Toucher 3x le T20, 3x le T19 et 3x le T18"
+msgstr "Acertar 3 veces T20, T19 y T18"
+
+msgid "Finisher progressif - finir par un double (+5 par réussite)"
+msgstr "Cierre progresivo - terminar con un doble (+5 por acierto)"
+
+# Duel
+
+msgid "Sante (PV)"
+msgstr "Vida (PV)"
+
+msgid "Dégâts en attente"
+msgstr "Daño pendiente"
+
+msgid "AUCUN COMBO"
+msgstr "SIN COMBO"
+
+msgid "AUCUN COMBO (MISS)"
+msgstr "SIN COMBO (FALLO)"
+
+msgid "Bonus: {list} | Total Bonus: +{n}"
+msgstr "Bonus: {list} | Bonus total: +{n}"
+
+msgid "AUCUN COMBO | Total Bonus: +0"
+msgstr "SIN COMBO | Bonus total: +0"
+
+msgid "AUCUN COMBO (MISS) | Total Bonus: +0"
+msgstr "SIN COMBO (FALLO) | Bonus total: +0"
+
+msgid "{n}x DOUBLE (+{bonus})"
+msgstr "{n}x DOBLE (+{bonus})"
+
+msgid "{n}x TRIPLE (+{bonus})"
+msgstr "{n}x TRIPLE (+{bonus})"
+
+msgid "3x SECTEUR {n} (+30)"
+msgstr "3x SECTOR {n} (+30)"
+
+msgid "SUITE {list} (+20)"
+msgstr "ESCALERA {list} (+20)"
+
+msgid "VOISINS (+15)"
+msgstr "VECINOS (+15)"
+
+msgid "> {n} PTS (+{bonus})"
+msgstr "> {n} PTS (+{bonus})"
+
+msgid "CONTRE-ATTAQUE ! PARADE DE {blocked} PV + RIPOSTE DE {riposte} PV !"
+msgstr "¡CONTRAATAQUE! {blocked} PV PARADOS + {riposte} PV DEVUELTOS!"
+
+msgid "CONTRE ATTAQUE! +{n} DMG"
+msgstr "¡CONTRAATAQUE! +{n}"
+
+msgid "contre attaque de {n} points"
+msgstr "contraataque de {n} puntos"
+
+msgid "PARADE PARFAITE ! {n} PV ABSORBÉS !"
+msgstr "¡PARADA PERFECTA! ¡{n} PV ABSORBIDOS!"
+
+msgid "PARADE PARFAITE!"
+msgstr "¡PARADA PERFECTA!"
+
+msgid "parade parfaite"
+msgstr "parada perfecta"
+
+msgid "Dégât en attente : {pending} - PARADE PARTIELLE ! {blocked} PV BLOQUÉS - subit {n} points de dégâts"
+msgstr "Daño pendiente: {pending} - ¡PARADA PARCIAL! {blocked} PV BLOQUEADOS - recibe {n} de daño"
+
+msgid "PARADE -{n} PV"
+msgstr "PARADA -{n} PV"
+
+msgid "subit {n} points de dommage"
+msgstr "recibe {n} puntos de daño"
+
+msgid "K.O. SUR {name}!"
+msgstr "¡{name} K.O.!"
+
+msgid "ATTAQUE ! +{n} PWR (DÉGÂTS EN ATTENTE : {pending} PV)"
+msgstr "¡ATAQUE! +{n} PWR (DAÑO PENDIENTE: {pending} PV)"
+
+msgid "ATTAQUE! +{n} DMG"
+msgstr "¡ATAQUE! +{n}"
+
+msgid " | SUBIT -{n} PV !"
+msgstr " | ¡RECIBE -{n} PV!"
+
+msgid "PARADE MANQUÉE! -{n} PV"
+msgstr "¡PARADA FALLADA! -{n} PV"
+
+msgid "Fléchette {dart} lancée | Pts: {points} | Bonus: +{bonus} | Pwr: {power}"
+msgstr "Dardo {dart} lanzado | Pts: {points} | Bonus: +{bonus} | Pwr: {power}"
+
+msgid "MISS ! -{n} PV DIRECTS !"
+msgstr "¡FALLO! ¡-{n} PV DIRECTOS!"
+
+msgid "MISS! -{n} PV"
+msgstr "¡FALLO! -{n} PV"
+
+msgid "MISS (3e) + PARADE TOTALE DE {blocked} PV + RIPOSTE DE {riposte} PV !"
+msgstr "FALLO (3.º) + PARADA TOTAL DE {blocked} PV + {riposte} PV DEVUELTOS"
+
+msgid "PARADE + RIPOSTE +{n}"
+msgstr "PARADA + RÉPLICA +{n}"
+
+msgid "MISS (3e) + PARADE PARFAITE ! {n} PV ABSORBÉS !"
+msgstr "FALLO (3.º) + ¡PARADA PERFECTA! ¡{n} PV ABSORBIDOS!"
+
+msgid "MISS (3e) + PARADE PARTIELLE : -{n} PV ENCAISSÉS !"
+msgstr "FALLO (3.º) + PARADA PARCIAL: ¡-{n} PV!"
+
+msgid "MALUS -{n} PV"
+msgstr "CASTIGO -{n} PV"
+
+msgid "MISS (3e) + ATTAQUE : +{n} PWR ENVOYÉS !"
+msgstr "FALLO (3.º) + ATAQUE: ¡+{n} PWR!"
+
+msgid " [MODE DÉFENSE / PARADE]"
+msgstr " [DEFENSA / PARADA]"
+
+msgid " [MODE ATTAQUE]"
+msgstr " [ATAQUE]"
+
+msgid "DUEL  |  ROUND {n}/{max}"
+msgstr "DUELO  |  RONDA {n}/{max}"
+
+msgid "TOUR DE : {name} ({n}/{max} PV){status}"
+msgstr "TURNO DE: {name} ({n}/{max} PV){status}"
+
+msgid "-{n} PV"
+msgstr "-{n} PV"
+
+msgid "AUCUNE"
+msgstr "NINGUNO"
+
+msgid "BILAN : {name}"
+msgstr "BALANCE: {name}"
+
+msgid "Dégâts infligés : {n} PV ({mean}/tour)"
+msgstr "Daño causado: {n} PV ({mean}/ronda)"
+
+msgid "Dégâts parés : {n} PV"
+msgstr "Daño parado: {n} PV"
+
+msgid "DERNIÈRE ACTION & BONUS COMBOS (EN DIRECT)"
+msgstr "ÚLTIMA ACCIÓN Y BONUS DE COMBOS (EN DIRECTO)"
+
+msgid "COMBOS : {list}"
+msgstr "COMBOS: {list}"
+
+msgid "AUCUNE ACTION"
+msgstr "NINGUNA ACCIÓN"
+
+msgid "GUIDE DES BONUS"
+msgstr "GUÍA DE BONUS"
+
+msgid "INDIVIDUEL"
+msgstr "INDIVIDUAL"
+
+msgid "VOLÉE"
+msgstr "TANDA"
+
+msgid "POINTS"
+msgstr "PUNTOS"
+
+msgid "MÊME CHIFFRE"
+msgstr "MISMO NÚMERO"
+
+msgid "1x Double = +5"
+msgstr "1x doble = +5"
+
+msgid "1x Triple = +5"
+msgstr "1x triple = +5"
+
+msgid "Suite = +20"
+msgstr "Escalera = +20"
+
+msgid "Voisins = +15"
+msgstr "Vecinos = +15"
+
+msgid "> 30 pts = +2"
+msgstr "> 30 pts = +2"
+
+msgid "> 50 pts = +5"
+msgstr "> 50 pts = +5"
+
+msgid "> 100 pts = +10"
+msgstr "> 100 pts = +10"
+
+msgid "3x Identiques = +30"
+msgstr "3x iguales = +30"
+
+msgid "3x Double = +50"
+msgstr "3x doble = +50"
+
+msgid "3x Triples = +50"
+msgstr "3x triple = +50"
+
+# Screens of the borne
+
+msgid "Version {version} installée"
+msgstr "Versión {version} instalada"
+
+msgid "ATTENTION"
+msgstr "ATENCIÓN"
+
+msgid "Une carte d'extension est déclarée mais n'a pas été détectée"
+msgstr "Hay una placa de expansión declarada pero no se ha detectado"
+
+msgid "Le jeu va se lancer mais les boutons seront inutilisables."
+msgstr "El juego arrancará, pero los botones no funcionarán."
+
+msgid "La cible peut également ne pas fonctionner."
+msgstr "Es posible que la diana tampoco funcione."
+
+msgid "Utilisez la cible pour vous déplacer et arrêter le jeu proprement,"
+msgstr "Use la diana para desplazarse y cerrar el juego correctamente,"
+
+msgid "puis corrigez le problème (vérifiez que la carte est bien enfichée)"
+msgstr "después corrija el problema (compruebe que la placa está bien conectada)"
+
+msgid "Et enfin redémarrez le jeu"
+msgstr "Y por último reinicie el juego"
+
+msgid "L'erreur est la suivante :"
+msgstr "El error es el siguiente:"
+
+msgid "Appuyez sur la cible pour continuer."
+msgstr "Pulse la diana para continuar."
+
+msgid "Camera non trouvée!"
+msgstr "¡Cámara no encontrada!"
+
+msgid "Camera trouvée!"
+msgstr "¡Cámara encontrada!"
+
+msgid "5 animations maxi par évènement"
+msgstr "5 animaciones como máximo por evento"
+
+msgid "Button {button} ({kind}) is banned."
+msgstr "El botón {button} ({kind}) está bloqueado."
+
+msgid "Mute"
+msgstr "Silencio"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Simple"
+msgstr "Simple"
+
+msgid "Double"
+msgstr "Doble"
+
+msgid "Triple"
+msgstr "Triple"
+
+msgid "Segment"
+msgstr "Segmento"
+
+msgid "Touches"
+msgstr "Aciertos"
+
+msgid "Pourcentage"
+msgstr "Porcentaje"
+
+msgid "1 joueur"
+msgstr "1 jugador"
+
+msgid "{n} joueurs"
+msgstr "{n} jugadores"
+
+# Examples of Personnaliser le thème
+
+msgid "Partie simple"
+msgstr "Partida individual"
+
+msgid "Partie en réseau"
+msgstr "Partida en red"
+
+msgid "Divers"
+msgstr "Varios"
+
+msgid "Cricket (favori)"
+msgstr "Cricket (favorito)"
+
+msgid "Revenir sur le bureau"
+msgstr "Volver al escritorio"
+
+msgid "Paramétrage"
+msgstr "Configuración"
+
+msgid "Joueur 1"
+msgstr "Jugador 1"
+
+msgid "Joueur 2"
+msgstr "Jugador 2"
+
+msgid "Joueur 3"
+msgstr "Jugador 3"
+
+msgid "Joueur 3 (KO)"
+msgstr "Jugador 3 (KO)"
+
+msgid "> Joueur 1"
+msgstr "> Jugador 1"
+
+msgid "Nombre de tours"
+msgstr "Número de rondas"
+
+msgid "Joueurs"
+msgstr "Jugadores"
+
+msgid "Options"
+msgstr "Opciones"
+
+msgid "Choix du jeu"
+msgstr "Elección del juego"
+
+msgid "Le Cricket classique"
+msgstr "El Cricket clásico"
+
+msgid "Pour : 1 à 8 joueurs"
+msgstr "Para: de 1 a 8 jugadores"
+
+msgid "Jouable"
+msgstr "Jugable"
+
+msgid "Pas jouable"
+msgstr "No jugable"
+
+msgid "Choisir ce jeu"
+msgstr "Elegir este juego"
+
+msgid "Non"
+msgstr "No"
+
+msgid "Afficher le segment touché"
+msgstr "Mostrar el segmento acertado"
+
+msgid "Mode compétition"
+msgstr "Modo competición"
+
+msgid "Nouveautés…"
+msgstr "Novedades…"
+
+msgid "Enregistré"
+msgstr "Guardado"
+
+msgid "Attention"
+msgstr "Atención"
+
+msgid "Erreur"
+msgstr "Error"
+
+msgid "Fermez les chiffres de 15 à 20…"
+msgstr "Cierre los números del 15 al 20…"
+
+msgid "Retirez les fléchettes et appuyez sur « Joueur suivant »"
+msgstr "Retire los dardos y pulse «Jugador siguiente»"
+
+msgid "Joueur          Score"
+msgstr "Jugador          Puntos"
+
+msgid "Le gagnant est…"
+msgstr "El ganador es…"
+
+msgid "27 points"
+msgstr "27 puntos"
+
+msgid "Touché / Raté"
+msgstr "Acertado / Fallado"
+
+msgid "+ Soin"
+msgstr "+ Cura"
+
+msgid "Round 3"
+msgstr "Ronda 3"
+
+msgid "Sauvegarder"
+msgstr "Guardar"
+
+msgid "Ajouter un joueur"
+msgstr "Añadir un jugador"
+
+msgid "Darts"
+msgstr "Dardos"
+
+msgid "Paye ton coup : 200"
+msgstr "Paga tu ronda: 200"
+
+msgid "Lets switch it up!"
+msgstr "¡Cambio de papeles!"

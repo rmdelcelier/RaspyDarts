@@ -784,7 +784,7 @@ class Game(cgame.Game):
                 pygame.draw.rect(self.display.screen, (20, 20, 40), (box_x, box_y, box_w, box_h), border_radius=10)
                 pygame.draw.rect(self.display.screen, (200, 200, 200), (box_x, box_y, box_w, box_h), 2, border_radius=10)
 
-            self.display.blit_text(f"VISE : {current_target_text}", box_x + 10, box_y + 10, box_w - 20, box_h - 20, color=self.display.colorset.get('fighters-actual-player', (255, 255, 255)))
+            self.display.blit_text(self.phrase('VISE : {target}', target=current_target_text), box_x + 10, box_y + 10, box_w - 20, box_h - 20, color=self.display.colorset.get('fighters-actual-player', (255, 255, 255)))
             
         # 5. Affichage du Round en haut à droite - nom + score en bas a gauche
         if players:
@@ -797,7 +797,7 @@ class Game(cgame.Game):
                 pygame.draw.rect(self.display.screen, (20, 20, 40), (round_x, round_y, round_w, round_h), border_radius=10)
                 pygame.draw.rect(self.display.screen, (200, 200, 200), (round_x, round_y, round_w, round_h), 2, border_radius=10)
 
-            self.display.blit_text(f"ROUND : {actual_round} / {max_round}", round_x + 10, round_y + 10, round_w - 20, round_h - 20, color=(255, 255, 255))
+            self.display.blit_text(self.phrase('ROUND : {n} / {max}', n=actual_round, max=max_round), round_x + 10, round_y + 10, round_w - 20, round_h - 20, color=(255, 255, 255))
             
             # 5.2 : Affichage des Joueurs et des Scores EN BAS À GAUCHE
             box_score_w = 320 * res_x / 1920

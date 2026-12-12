@@ -464,28 +464,28 @@ class Game(cgame.Game):
                 
         elif self.jeuchoisi == ['multiple'] :
                 if self.multiple == 3 :
-                        text = 'Multiple de 3'
+                        text = self.phrase('Multiple de {n}', n=3)
                         ledsS = [f'S3#green','S6#green','S9#green','S12#green','S15#green','S18#green']  
                         ledsD = [f'D3#green','D6#green','D9#green','D12#green','D15#green']
                         ledsT = [f'T1#green','T7#green','T8#green','T9#green','T10#green','T11#green','T12#green','T13#green','T14#green','15#green','T16#green','T17#green','T18#green','T19#green','T20#green']
                         led = ledsS + ledsD + ledsT
  
                 elif self.multiple == 4 :
-                        text = 'Multiple de 4'
+                        text = self.phrase('Multiple de {n}', n=4)
                         ledsS = [f'S4#green','S8#green','S12#green','S16#green','S20#green']  
                         ledsD = [f'D2#green','D4#green','D6#green','D8#green','D10#green','D12#green','D14#green','D16#green','D18#green','D20#green']
                         ledsT = [f'T3#green','T4#green','T8#green','T12#green','T16#green','T20#green']
                         led = ledsS + ledsD + ledsT
 
                 elif self.multiple == 5 :
-                        text = 'Multiple de 5'
+                        text = self.phrase('Multiple de {n}', n=5)
                         ledsS = [f'S5#green','S10#green','S15#green','S20#green']  
                         ledsD = [f'D5#green','D10#green','D15#green','D20#green']
                         ledsT = [f'T5#green','T10#green','T15#green','T20#green']
                         led = ledsS + ledsD + ledsT
                         
                 elif self.multiple == 6 :
-                        text = 'Multiple de 6'
+                        text = self.phrase('Multiple de {n}', n=6)
                         ledsS = [f'S6#green','S12#green','S18#green']  
                         ledsD = [f'D3#green','D6#green','D9#green','D12#green','D15#green','D18#green']
                         ledsT = [f'T2#green','T4#green','T6#green','T8#green','T10#green','T12#green','T14#green','T16#green','T18#green','T20#green']
@@ -551,10 +551,10 @@ class Game(cgame.Game):
 
         elif self.jeuchoisi == ['superieur'] or self.jeuchoisi == ['inferieur'] :
                 if self.jeuchoisi == ['superieur'] :
-                        text = 'flèche > ' + str(self.fleche)
+                        text = self.phrase('flèche > {n}', n=self.fleche)
                         players[actual_player].min_score = self.fleche
                 else :
-                        text = 'flèche < ' + str(self.fleche)
+                        text = self.phrase('flèche < {n}', n=self.fleche)
                         players[actual_player].min_score = self.fleche 
                 
                 ### possibilite de tirs

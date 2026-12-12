@@ -79,6 +79,7 @@ button:disabled { opacity: .45; cursor: default; }
 #screens button { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 3px 11px; font-size: .88rem; }
 #screens button.active { border-color: var(--accent); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
 #canvas-wrap { background: #000; border-radius: 8px; overflow: hidden; line-height: 0; position: relative; }
+#canvas-wrap.portrait { max-width: 520px; margin: 0 auto; }
 canvas#overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; outline: none; touch-action: none; }
 canvas#preview { width: 100%; height: auto; display: block; cursor: default; }
 .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; font-size: .9rem; }
@@ -196,6 +197,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 10
       <button class="ghost" id="undo" disabled data-t="undo"></button>
       <span data-t="preview-size"></span> <select id="preview-res"></select>
       <label class="inline hidden" id="fav-games-box"><input type="checkbox" id="fav-games"> <span data-t="fav-games"></span></label>
+      <label class="inline hidden" id="portrait-box"><input type="checkbox" id="portrait"> <span data-t="preview-portrait"></span></label>
       <button class="main" id="download2" data-t="download"></button>
     </div>
     <p class="hint" data-t="preview-hint"></p>
@@ -213,6 +215,8 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 10
 <script src="menus-layout.js"></script>
 <script src="menus-draw.js"></script>
 <script src="menus-render.js"></script>
+<script src="menus-journey.js"></script>
+<script src="menus-cards.js"></script>
 <script src="menus-theme.js"></script>
 <script src="menus-app.js"></script>
 </body>

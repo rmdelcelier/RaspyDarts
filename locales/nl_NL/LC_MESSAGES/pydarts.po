@@ -10270,7 +10270,7 @@ msgid "step-players"
 msgstr "Spelers"
 
 msgid "step-type"
-msgstr "Soort spel"
+msgstr "Speltype"
 
 msgid "step-game"
 msgstr "Spel"
@@ -10471,7 +10471,7 @@ msgid "journey-who"
 msgstr "Wie speelt er?"
 
 msgid "journey-type"
-msgstr "Welk soort spel?"
+msgstr "Welk speltype?"
 
 msgid "journey-options"
 msgstr "Laatste instellingen"
@@ -10522,7 +10522,7 @@ msgid "journey-setting-column"
 msgstr "Kolom met stappen"
 
 msgid "journey-setting-decor"
-msgstr "Achtergrond"
+msgstr "Decor"
 
 msgid "journey-decor-game"
 msgstr "Afbeelding van het spel"
@@ -10537,7 +10537,7 @@ msgid "games-count-one"
 msgstr "{count} spel"
 
 msgid "journey-editor-screen-players"
-msgstr "Wie speelt er? (spelverloop)"
+msgstr "Wie speelt er? (parcours)"
 
 msgid "journey-editor-players-always"
 msgstr "Spelerskeuze (weergaven Kaarten en Logo's)"
@@ -10594,7 +10594,7 @@ msgid "journey-editor-panel-later"
 msgstr "Eén plaats naar achteren"
 
 msgid "theme-plate-journey"
-msgstr "Spelkeuze (traject)"
+msgstr "Spelkeuze (parcours)"
 
 msgid "journey-layout-journey-long"
 msgstr "Parcours (modern, met de kolom van de stappen)"
@@ -10604,3 +10604,1101 @@ msgstr "Kaarten (modern en soberder)"
 
 msgid "journey-layout-tiles-long"
 msgstr "Logo's (zoals vroeger: speltype als logo's, spelkeuze en opties als kaarten)"
+
+######## TEXTS WRITTEN IN THE CODE (the text of the code is the key) ########
+
+# Common texts of the games
+
+msgid "Round"
+msgstr "Ronde"
+
+msgid "Rnd"
+msgstr "Rnd"
+
+msgid "Set"
+msgstr "Set"
+
+msgid "local game"
+msgstr "Lokaal spel"
+
+msgid "online game"
+msgstr "Online spel"
+
+msgid "ROUND : {n} / {max}"
+msgstr "RONDE: {n} / {max}"
+
+msgid "Tour : {n}/{max}"
+msgstr "Ronde: {n}/{max}"
+
+msgid "EQUIPE {n}"
+msgstr "TEAM {n}"
+
+msgid "PNJ"
+msgstr "BOT"
+
+msgid "{name} est éliminé"
+msgstr "{name} ligt eruit"
+
+# Headers of the columns
+
+msgid "PTS"
+msgstr "PTN"
+
+msgid "Pts"
+msgstr "Ptn"
+
+msgid "SCORE"
+msgstr "SCORE"
+
+msgid "SCORES"
+msgstr "SCORES"
+
+msgid "Vies"
+msgstr "Levens"
+
+msgid "Cible"
+msgstr "Doel"
+
+msgid "Manche"
+msgstr "Ronde"
+
+msgid "Diable"
+msgstr "Duivel"
+
+msgid "Jeu"
+msgstr "Spel"
+
+msgid "Try"
+msgstr "Doel"
+
+msgid "Hour"
+msgstr "Uur"
+
+msgid "JOUE"
+msgstr "SPEEL"
+
+msgid "-ADVS"
+msgstr "-TEGN"
+
+msgid "CASE"
+msgstr "VAK"
+
+msgid "PIST"
+msgstr "BAAN"
+
+msgid "Ball"
+msgstr "Bal"
+
+msgid "MRQ"
+msgstr "SCR"
+
+msgid "Moins"
+msgstr "Min"
+
+msgid "Statut"
+msgstr "Status"
+
+msgid "Etape"
+msgstr "Stap"
+
+msgid "Réussites"
+msgstr "Gelukt"
+
+msgid "Échecs"
+msgstr "Mislukt"
+
+msgid "Zone"
+msgstr "Zone"
+
+msgid "Suite"
+msgstr "Reeks"
+
+msgid "Voisin"
+msgstr "Buur"
+
+msgid "Seq 1"
+msgstr "Reeks 1"
+
+msgid "Seq 2"
+msgstr "Reeks 2"
+
+msgid "Seq 3"
+msgstr "Reeks 3"
+
+msgid "Seq 4"
+msgstr "Reeks 4"
+
+msgid "Seq 5"
+msgstr "Reeks 5"
+
+msgid "Seq 6"
+msgstr "Reeks 6"
+
+msgid "Seq 7"
+msgstr "Reeks 7"
+
+# 321 Zlip
+
+msgid "Damn, you get too high !"
+msgstr "Verdorie, te hoog!"
+
+msgid "Ho Dear ! You have to Zlip first !"
+msgstr "O jee! Je moet eerst zlippen!"
+
+msgid "Gosh ! You picked up a free Zlip !"
+msgstr "Wauw! Je krijgt een gratis zlip!"
+
+msgid "{name} won with {n} zap !"
+msgstr "{name} wint met {n} zlip(s)!"
+
+msgid "zapped!"
+msgstr "Gezlipt!"
+
+msgid "Zlips"
+msgstr "Zlips"
+
+# Bob's 27, By Fives, Kinito, Scram Cricket
+
+msgid "{n} hits"
+msgstr "{n} treffers"
+
+msgid "1 hit"
+msgstr "1 treffer"
+
+msgid "miss"
+msgstr "gemist"
+
+msgid "Score too high !!"
+msgstr "Score te hoog!"
+
+msgid "Too high !"
+msgstr "Te hoog!"
+
+# 01 games
+
+msgid "{name} : Recommence !"
+msgstr "{name}: begin opnieuw!"
+
+msgid "You were frozen and reached zero!  You lose!"
+msgstr "Je was bevroren en kwam op nul! Je verliest!"
+
+# Practice
+
+msgid "{text} {n} fois"
+msgstr "{text} {n} keer"
+
+# Golf
+
+msgid "Golf-condor"
+msgstr "Condor!"
+
+msgid "Golf-albatros"
+msgstr "Albatros!"
+
+msgid "Golf-eagle"
+msgstr "Eagle!"
+
+msgid "Golf-birdie"
+msgstr "Birdie!"
+
+msgid "Golf-bogey"
+msgstr "Bogey"
+
+msgid "Golf-double_bogey"
+msgstr "Dubbele bogey"
+
+msgid "Je garde ce tir : {hit}"
+msgstr "Ik houd deze slag: {hit}"
+
+msgid "Je tente de faire mieux !"
+msgstr "Ik probeer het beter te doen!"
+
+msgid "Le PNJ prend un risque et tente le Bull !"
+msgstr "De bot neemt een risico en gaat voor de bull!"
+
+# Snooker
+
+msgid "PENALITE"
+msgstr "FOUT"
+
+msgid "BILLE DE COULEUR"
+msgstr "GEKLEURDE BAL"
+
+msgid "BILLE ROUGE"
+msgstr "RODE BAL"
+
+msgid "BILLE JAUNE"
+msgstr "GELE BAL"
+
+msgid "BILLE VERTE"
+msgstr "GROENE BAL"
+
+msgid "BILLE BRUNE"
+msgstr "BRUINE BAL"
+
+msgid "BILLE BLEUE"
+msgstr "BLAUWE BAL"
+
+msgid "BILLE ROSE"
+msgstr "ROZE BAL"
+
+msgid "BILLE NOIRE"
+msgstr "ZWARTE BAL"
+
+# Tennis
+
+msgid "{name} au service"
+msgstr "{name} serveert"
+
+msgid "Jeu {name}"
+msgstr "Game {name}"
+
+msgid "Manche {name}"
+msgstr "Set {name}"
+
+msgid "Jeu, Set et Match {name}"
+msgstr "Game, set en match {name}"
+
+msgid "Avantage {name}"
+msgstr "Voordeel {name}"
+
+msgid "TIEBREAK"
+msgstr "TIEBREAK"
+
+msgid "Nouvelle Balle"
+msgstr "Nieuwe bal"
+
+msgid "Faute"
+msgstr "Fout"
+
+msgid "Feaute"
+msgstr "Fout"
+
+msgid "BALLE OUT"
+msgstr "UIT"
+
+msgid "out"
+msgstr "uit"
+
+# Football
+
+msgid "Défense"
+msgstr "Verdediging"
+
+msgid "Goal"
+msgstr "Goal"
+
+msgid "Goooooooaaaallllll !!!"
+msgstr "Goooooooaaaallllll!!!"
+
+msgid "Dribbles"
+msgstr "Dribbels"
+
+# Balltrap
+
+msgid "PAN !"
+msgstr "PANG!"
+
+msgid "VISE : {target}"
+msgstr "RICHT: {target}"
+
+# Target, Voleur, Sabotage, Robin, Yahtzydarts
+
+msgid "Fléchette suivante"
+msgstr "Volgende pijl"
+
+msgid "VOLEZ LES SEGMENTS DE {name}"
+msgstr "STEEL DE SEGMENTEN VAN {name}"
+
+msgid "Sabotage-penalite"
+msgstr "straf!"
+
+msgid "rien a dire..."
+msgstr "niets te zeggen..."
+
+msgid "(Si {n})"
+msgstr "(Als {n})"
+
+# Jeu de l'Oie
+
+msgid "BOOST !"
+msgstr "BOOST!"
+
+msgid "A L'HOTEL !"
+msgstr "NAAR HET HOTEL!"
+
+msgid "LE PUITS !"
+msgstr "DE PUT!"
+
+msgid "EN PRISON !"
+msgstr "NAAR DE GEVANGENIS!"
+
+msgid "MORT !"
+msgstr "DOOD!"
+
+msgid "Oie {n}"
+msgstr "Gans {n}"
+
+# Chasse au trésor
+
+msgid "Segment X{n}"
+msgstr "Segment X{n}"
+
+msgid "Rubis Trouvé"
+msgstr "Robijn gevonden"
+
+msgid "Coffre Trouvé"
+msgstr "Kist gevonden"
+
+msgid "Bombe Trouvée"
+msgstr "Bom gevonden"
+
+msgid "Pistolet Trouvé"
+msgstr "Pistool gevonden"
+
+msgid "Diamant Trouvé"
+msgstr "Diamant gevonden"
+
+msgid "Lingot Trouvé"
+msgstr "Goudstaaf gevonden"
+
+msgid "Crane Jaune Trouvé"
+msgstr "Gele schedel gevonden"
+
+msgid "Crane Bleu Trouvé"
+msgstr "Blauwe schedel gevonden"
+
+msgid "Crane Violet Trouvé"
+msgstr "Paarse schedel gevonden"
+
+msgid "Crane Rouge Trouvé"
+msgstr "Rode schedel gevonden"
+
+msgid "Grenade Trouvée"
+msgstr "Granaat gevonden"
+
+msgid "Couteau Trouvé"
+msgstr "Mes gevonden"
+
+msgid "Epée Trouvée"
+msgstr "Zwaard gevonden"
+
+msgid "Bouclier Trouvé"
+msgstr "Schild gevonden"
+
+# Risk
+
+msgid "RENFORTS"
+msgstr "TROEPEN"
+
+msgid "TERRITOIRE"
+msgstr "GEBIED"
+
+msgid "Renfort des troupes + 1 Territoire"
+msgstr "Versterking + 1 gebied"
+
+msgid "1 Territoire + Renfort des troupes"
+msgstr "1 gebied + versterking"
+
+msgid "Tirs sur l ennemi"
+msgstr "Vuur op de vijand"
+
+msgid "Territoire ennemi anéanti"
+msgstr "Vijandelijk gebied vernietigd"
+
+msgid "Territoire ennemi attaqué"
+msgstr "Vijandelijk gebied aangevallen"
+
+msgid "Tirs Alliés"
+msgstr "Eigen vuur"
+
+msgid "Tirs alliés"
+msgstr "Eigen vuur"
+
+msgid "Territoire allié anéanti"
+msgstr "Eigen gebied vernietigd"
+
+# Challenge
+
+msgid "Entre 2"
+msgstr "Tussen"
+
+msgid "Fortune"
+msgstr "Fortuin"
+
+msgid "Animal"
+msgstr "Dier"
+
+msgid "Bombe"
+msgstr "Bom"
+
+msgid "Trp"
+msgstr "Tpl"
+
+msgid "Dbl"
+msgstr "Dbl"
+
+msgid "Multiple de {n}"
+msgstr "Veelvoud van {n}"
+
+msgid "flèche > {n}"
+msgstr "pijl > {n}"
+
+msgid "flèche < {n}"
+msgstr "pijl < {n}"
+
+msgid "Pair"
+msgstr "Even"
+
+msgid "Impair"
+msgstr "Oneven"
+
+msgid "Bleu"
+msgstr "Blauw"
+
+msgid "Blanc"
+msgstr "Wit"
+
+# Dungeon
+
+msgid "POUVOIR"
+msgstr "KRACHT"
+
+msgid "Simple - Double"
+msgstr "Single - Dubbel"
+
+msgid "Attaque +1"
+msgstr "Aanval +1"
+
+msgid "Double +1 - Triple +2"
+msgstr "Dubbel +1 - Triple +2"
+
+msgid "Soin collectif"
+msgstr "Groepsgenezing"
+
+msgid "40% d'esquive"
+msgstr "40% ontwijken"
+
+msgid "Score +2"
+msgstr "Score +2"
+
+msgid "ETAGE {n} / {max}  -  PV BOSS: {lives}"
+msgstr "VERDIEPING {n} / {max}  -  LP BAAS: {lives}"
+
+msgid "ESQUIVE !"
+msgstr "ONTWEKEN!"
+
+# Incendie
+
+msgid "Dégâts massifs -- Simple = 3 hits"
+msgstr "Enorme schade -- Single = 3 treffers"
+
+msgid "Splash -- -1 sur foyer voisin"
+msgstr "Spetter -- -1 op een naburig vuur"
+
+msgid "Simple = Jaune /  Orange -- Triple = Splash -1"
+msgstr "Single = Geel / Oranje -- Triple = Spetter -1"
+
+msgid "Débit Massif -- Simple = 2 hits"
+msgstr "Enorm debiet -- Single = 2 treffers"
+
+msgid "STATUT POMPIER"
+msgstr "STATUS BRANDWEER"
+
+msgid "Role : {role}"
+msgstr "Rol: {role}"
+
+msgid "SC: {n}"
+msgstr "SC: {n}"
+
+msgid "STRUCTURE: {n}/{max}  -    FEU: {fire}%"
+msgstr "GEBOUW: {n}/{max}  -    VUUR: {fire}%"
+
+# Fiesta
+
+msgid "{time} : pénalité de 2 s"
+msgstr "{time}: 2 s straf"
+
+msgid "{n} pts"
+msgstr "{n} ptn"
+
+msgid "PRÉDICTION 777 : BUST (>{max})"
+msgstr "777-VOORSPELLING: BUST (>{max})"
+
+msgid "PRÉDICTION 777 : Total {n}/{max} — Max +{left} pts"
+msgstr "777-VOORSPELLING: totaal {n}/{max} — max +{left} ptn"
+
+msgid "PRÉDICTION : Score {n} > {max} (hors zone)"
+msgstr "VOORSPELLING: score {n} > {max} (buiten de zone)"
+
+msgid "PRÉDICTION : Score {n} dans [{min}..{max}] — Marge max +{left} pts"
+msgstr "VOORSPELLING: score {n} binnen [{min}..{max}] — hoogstens +{left} ptn"
+
+msgid "PRÉDICTION : Score {n} — Viser +{low} à +{high} pts"
+msgstr "VOORSPELLING: score {n} — mik op +{low} tot +{high} ptn"
+
+msgid "PRÉDICTION : {n} > {max} (objectif atteint !)"
+msgstr "VOORSPELLING: {n} > {max} (doel bereikt!)"
+
+msgid "PRÉDICTION : {n} / > {max} — Manque +{left} pts"
+msgstr "VOORSPELLING: {n} / > {max} — nog +{left} ptn nodig"
+
+msgid "PRÉDICTION : {n} >= {max} (limite dépassée)"
+msgstr "VOORSPELLING: {n} >= {max} (limiet overschreden)"
+
+msgid "PRÉDICTION : {n} / < {max} — Marge max +{left} pts"
+msgstr "VOORSPELLING: {n} / < {max} — hoogstens +{left} ptn"
+
+msgid "PRÉDICTION ESCALIER : 1re flèche libre, puis {sign} précédente"
+msgstr "TRAP-VOORSPELLING: 1e pijl vrij, daarna {sign} vorige"
+
+msgid "PRÉDICTION ESCALIER : dernière = {n} — Viser {sign} {n}"
+msgstr "TRAP-VOORSPELLING: laatste = {n} — mik {sign} {n}"
+
+msgid "PRÉDICTION SUITE : {n}/{max} — Prochain : {next}"
+msgstr "REEKS-VOORSPELLING: {n}/{max} — volgende: {next}"
+
+msgid "PRÉDICTION SUITE : suite complète !"
+msgstr "REEKS-VOORSPELLING: reeks compleet!"
+
+msgid "PRÉDICTION SUITE : reste {list}"
+msgstr "REEKS-VOORSPELLING: nog {list}"
+
+msgid "PRÉDICTION VOISINS : les 3 voisins touchés !"
+msgstr "BUREN-VOORSPELLING: alle 3 geraakt!"
+
+msgid "PRÉDICTION VOISINS : reste {list}"
+msgstr "BUREN-VOORSPELLING: nog {list}"
+
+# Routine
+
+msgid "EN COURS"
+msgstr "BEZIG"
+
+msgid "RATE"
+msgstr "MISLUKT"
+
+msgid "VALIDE"
+msgstr "GELUKT"
+
+msgid "ABANDON"
+msgstr "OPGEGEVEN"
+
+msgid "VALIDE ! CIBLE : {n}"
+msgstr "GELUKT! DOEL: {n}"
+
+msgid "RATE - ESSAI RESTANT ({n})"
+msgstr "MISLUKT - POGINGEN OVER ({n})"
+
+msgid "DÉFI : {text}"
+msgstr "UITDAGING: {text}"
+
+msgid "DAILY ROUTINE"
+msgstr "DAGELIJKSE ROUTINE"
+
+msgid "Finisher Progressif ({n})"
+msgstr "Oplopende finish ({n})"
+
+msgid "Étape {step}: {name} | Cible: {target} | Reste: {left} | Flèches: {n}/{max}"
+msgstr "Stap {step}: {name} | Doel: {target} | Rest: {left} | Pijlen: {n}/{max}"
+
+msgid "Cible: {text}"
+msgstr "Doel: {text}"
+
+msgid "Nb Rep: {n}/{max}"
+msgstr "Herh.: {n}/{max}"
+
+msgid "Nb Essais: {n}"
+msgstr "Pogingen: {n}"
+
+msgid "Check-out de 40 en 3 flèches - finir par un double"
+msgstr "40 uitgooien in 3 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 60 en 2 flèches - finir par un double"
+msgstr "60 uitgooien in 2 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 80 en 2 flèches - finir par un double"
+msgstr "80 uitgooien in 2 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 120 en 3 flèches - finir par un double"
+msgstr "120 uitgooien in 3 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 110 en 6 flèches - finir par un double"
+msgstr "110 uitgooien in 6 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 121 en 6 flèches - finir par un double"
+msgstr "121 uitgooien in 6 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 180 en 9 flèches - finir par un double"
+msgstr "180 uitgooien in 9 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 201 en 12 flèches - finir par un double"
+msgstr "201 uitgooien in 12 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 301 en 12 flèches - finir par un double"
+msgstr "301 uitgooien in 12 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 401 en 10 flèches - finir par un double"
+msgstr "401 uitgooien in 10 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 501 en 15 flèches - finir par un double"
+msgstr "501 uitgooien in 15 pijlen - eindigen op een dubbel"
+
+msgid "Check-out de 32 en 1 flèche - toucher D16"
+msgstr "32 uitgooien in 1 pijl - raak D16"
+
+msgid "Check-out de 50 en 3 flèches - Bull interdit"
+msgstr "50 uitgooien in 3 pijlen - bull verboden"
+
+msgid "Toucher 1 Simple, 1 Double, 1 Bull"
+msgstr "Raak 1 single, 1 dubbel, 1 bull"
+
+msgid "Toucher 2 Double Bulls (DB)"
+msgstr "Raak 2 dubbele bulls (DB)"
+
+msgid "Toucher 3 Bulls"
+msgstr "Raak 3 bulls"
+
+msgid "Gagner 10 pts en touchant le bull (SB=1, DB=2)"
+msgstr "Scoor 10 ptn op de bull (SB=1, DB=2)"
+
+msgid "Gagner 15 pts en touchant le bull (SB=1, DB=2)"
+msgstr "Scoor 15 ptn op de bull (SB=1, DB=2)"
+
+msgid "Toucher 3 chiffres identiques"
+msgstr "Raak 3 keer hetzelfde getal"
+
+msgid "Toucher 2 doubles différents"
+msgstr "Raak 2 verschillende dubbels"
+
+msgid "Toucher le D20 et le D1"
+msgstr "Raak D20 en D1"
+
+msgid "Toucher dans l'ordre D20, le D19 et le D18"
+msgstr "Raak op volgorde D20, D19 en D18"
+
+msgid "Toucher 3 doubles différents"
+msgstr "Raak 3 verschillende dubbels"
+
+msgid "Toucher dans l'ordre le D16, le D8, le D4 et le D2"
+msgstr "Raak op volgorde D16, D8, D4 en D2"
+
+msgid "Toucher le D3, le D5, le D7, le D9 et le D11"
+msgstr "Raak D3, D5, D7, D9 en D11"
+
+msgid "Toucher 2 triples différents"
+msgstr "Raak 2 verschillende triples"
+
+msgid "Toucher le S10, le D10 et le T10"
+msgstr "Raak S10, D10 en T10"
+
+msgid "Toucher le S20, le T20 et le D20"
+msgstr "Raak S20, T20 en D20"
+
+msgid "Toucher 3 Simples, 2 Doubles et 1 Triple sur le 20"
+msgstr "Raak 3 singles, 2 dubbels en 1 triple op de 20"
+
+msgid "Toucher 3x 1 chiffre et 1 bull"
+msgstr "Raak 3 keer één getal en 1 bull"
+
+msgid "Toucher 3x 2 chiffres et 1 bull"
+msgstr "Raak 3 keer twee getallen en 1 bull"
+
+msgid "Toucher 3 triples différents"
+msgstr "Raak 3 verschillende triples"
+
+msgid "Toucher 3x le Triple 20"
+msgstr "Raak 3 keer triple 20"
+
+msgid "Toucher 3x le T20, 3x le T19 et 3x le T18"
+msgstr "Raak T20, T19 en T18 elk 3 keer"
+
+msgid "Finisher progressif - finir par un double (+5 par réussite)"
+msgstr "Oplopende finish - eindigen op een dubbel (+5 per succes)"
+
+# Duel
+
+msgid "Sante (PV)"
+msgstr "Leven (LP)"
+
+msgid "Dégâts en attente"
+msgstr "Wachtende schade"
+
+msgid "AUCUN COMBO"
+msgstr "GEEN COMBO"
+
+msgid "AUCUN COMBO (MISS)"
+msgstr "GEEN COMBO (MIS)"
+
+msgid "Bonus: {list} | Total Bonus: +{n}"
+msgstr "Bonus: {list} | Totale bonus: +{n}"
+
+msgid "AUCUN COMBO | Total Bonus: +0"
+msgstr "GEEN COMBO | Totale bonus: +0"
+
+msgid "AUCUN COMBO (MISS) | Total Bonus: +0"
+msgstr "GEEN COMBO (MIS) | Totale bonus: +0"
+
+msgid "{n}x DOUBLE (+{bonus})"
+msgstr "{n}x DUBBEL (+{bonus})"
+
+msgid "{n}x TRIPLE (+{bonus})"
+msgstr "{n}x TRIPLE (+{bonus})"
+
+msgid "3x SECTEUR {n} (+30)"
+msgstr "3x SEGMENT {n} (+30)"
+
+msgid "SUITE {list} (+20)"
+msgstr "REEKS {list} (+20)"
+
+msgid "VOISINS (+15)"
+msgstr "BUREN (+15)"
+
+msgid "> {n} PTS (+{bonus})"
+msgstr "> {n} PTN (+{bonus})"
+
+msgid "CONTRE-ATTAQUE ! PARADE DE {blocked} PV + RIPOSTE DE {riposte} PV !"
+msgstr "TEGENAANVAL! {blocked} LP GEPAREERD + {riposte} LP TERUG!"
+
+msgid "CONTRE ATTAQUE! +{n} DMG"
+msgstr "TEGENAANVAL! +{n}"
+
+msgid "contre attaque de {n} points"
+msgstr "tegenaanval van {n} punten"
+
+msgid "PARADE PARFAITE ! {n} PV ABSORBÉS !"
+msgstr "PERFECTE PARADE! {n} LP OPGEVANGEN!"
+
+msgid "PARADE PARFAITE!"
+msgstr "PERFECTE PARADE!"
+
+msgid "parade parfaite"
+msgstr "perfecte parade"
+
+msgid "Dégât en attente : {pending} - PARADE PARTIELLE ! {blocked} PV BLOQUÉS - subit {n} points de dégâts"
+msgstr "Wachtende schade: {pending} - GEDEELTELIJKE PARADE! {blocked} LP GEBLOKT - krijgt {n} schade"
+
+msgid "PARADE -{n} PV"
+msgstr "PARADE -{n} LP"
+
+msgid "subit {n} points de dommage"
+msgstr "krijgt {n} punten schade"
+
+msgid "K.O. SUR {name}!"
+msgstr "{name} IS K.O.!"
+
+msgid "ATTAQUE ! +{n} PWR (DÉGÂTS EN ATTENTE : {pending} PV)"
+msgstr "AANVAL! +{n} PWR (WACHTENDE SCHADE: {pending} LP)"
+
+msgid "ATTAQUE! +{n} DMG"
+msgstr "AANVAL! +{n}"
+
+msgid " | SUBIT -{n} PV !"
+msgstr " | KRIJGT -{n} LP!"
+
+msgid "PARADE MANQUÉE! -{n} PV"
+msgstr "PARADE GEMIST! -{n} LP"
+
+msgid "Fléchette {dart} lancée | Pts: {points} | Bonus: +{bonus} | Pwr: {power}"
+msgstr "Pijl {dart} gegooid | Ptn: {points} | Bonus: +{bonus} | Pwr: {power}"
+
+msgid "MISS ! -{n} PV DIRECTS !"
+msgstr "MIS! DIRECT -{n} LP!"
+
+msgid "MISS! -{n} PV"
+msgstr "MIS! -{n} LP"
+
+msgid "MISS (3e) + PARADE TOTALE DE {blocked} PV + RIPOSTE DE {riposte} PV !"
+msgstr "MIS (3e) + VOLLEDIGE PARADE VAN {blocked} LP + {riposte} LP TERUG!"
+
+msgid "PARADE + RIPOSTE +{n}"
+msgstr "PARADE + RIPOSTE +{n}"
+
+msgid "MISS (3e) + PARADE PARFAITE ! {n} PV ABSORBÉS !"
+msgstr "MIS (3e) + PERFECTE PARADE! {n} LP OPGEVANGEN!"
+
+msgid "MISS (3e) + PARADE PARTIELLE : -{n} PV ENCAISSÉS !"
+msgstr "MIS (3e) + GEDEELTELIJKE PARADE: -{n} LP!"
+
+msgid "MALUS -{n} PV"
+msgstr "STRAF -{n} LP"
+
+msgid "MISS (3e) + ATTAQUE : +{n} PWR ENVOYÉS !"
+msgstr "MIS (3e) + AANVAL: +{n} PWR!"
+
+msgid " [MODE DÉFENSE / PARADE]"
+msgstr " [VERDEDIGING / PARADE]"
+
+msgid " [MODE ATTAQUE]"
+msgstr " [AANVAL]"
+
+msgid "DUEL  |  ROUND {n}/{max}"
+msgstr "DUEL  |  RONDE {n}/{max}"
+
+msgid "TOUR DE : {name} ({n}/{max} PV){status}"
+msgstr "AAN DE BEURT: {name} ({n}/{max} LP){status}"
+
+msgid "-{n} PV"
+msgstr "-{n} LP"
+
+msgid "AUCUNE"
+msgstr "GEEN"
+
+msgid "BILAN : {name}"
+msgstr "BALANS: {name}"
+
+msgid "Dégâts infligés : {n} PV ({mean}/tour)"
+msgstr "Toegebrachte schade: {n} LP ({mean}/ronde)"
+
+msgid "Dégâts parés : {n} PV"
+msgstr "Gepareerde schade: {n} LP"
+
+msgid "DERNIÈRE ACTION & BONUS COMBOS (EN DIRECT)"
+msgstr "LAATSTE ACTIE & COMBOBONUSSEN (LIVE)"
+
+msgid "COMBOS : {list}"
+msgstr "COMBO'S: {list}"
+
+msgid "AUCUNE ACTION"
+msgstr "GEEN ACTIE"
+
+msgid "GUIDE DES BONUS"
+msgstr "BONUSGIDS"
+
+msgid "INDIVIDUEL"
+msgstr "PER PIJL"
+
+msgid "VOLÉE"
+msgstr "BEURT"
+
+msgid "POINTS"
+msgstr "PUNTEN"
+
+msgid "MÊME CHIFFRE"
+msgstr "ZELFDE GETAL"
+
+msgid "1x Double = +5"
+msgstr "1x dubbel = +5"
+
+msgid "1x Triple = +5"
+msgstr "1x triple = +5"
+
+msgid "Suite = +20"
+msgstr "Reeks = +20"
+
+msgid "Voisins = +15"
+msgstr "Buren = +15"
+
+msgid "> 30 pts = +2"
+msgstr "> 30 ptn = +2"
+
+msgid "> 50 pts = +5"
+msgstr "> 50 ptn = +5"
+
+msgid "> 100 pts = +10"
+msgstr "> 100 ptn = +10"
+
+msgid "3x Identiques = +30"
+msgstr "3x gelijk = +30"
+
+msgid "3x Double = +50"
+msgstr "3x dubbel = +50"
+
+msgid "3x Triples = +50"
+msgstr "3x triple = +50"
+
+# Screens of the borne
+
+msgid "Version {version} installée"
+msgstr "Versie {version} geïnstalleerd"
+
+msgid "ATTENTION"
+msgstr "LET OP"
+
+msgid "Une carte d'extension est déclarée mais n'a pas été détectée"
+msgstr "Er is een uitbreidingskaart opgegeven maar niet gevonden"
+
+msgid "Le jeu va se lancer mais les boutons seront inutilisables."
+msgstr "Het spel start, maar de knoppen werken niet."
+
+msgid "La cible peut également ne pas fonctionner."
+msgstr "Mogelijk werkt het dartbord ook niet."
+
+msgid "Utilisez la cible pour vous déplacer et arrêter le jeu proprement,"
+msgstr "Gebruik het dartbord om te navigeren en het spel netjes af te sluiten,"
+
+msgid "puis corrigez le problème (vérifiez que la carte est bien enfichée)"
+msgstr "los daarna het probleem op (controleer of de kaart goed vastzit)"
+
+msgid "Et enfin redémarrez le jeu"
+msgstr "En herstart ten slotte het spel"
+
+msgid "L'erreur est la suivante :"
+msgstr "De fout is:"
+
+msgid "Appuyez sur la cible pour continuer."
+msgstr "Druk op het dartbord om door te gaan."
+
+msgid "Camera non trouvée!"
+msgstr "Camera niet gevonden!"
+
+msgid "Camera trouvée!"
+msgstr "Camera gevonden!"
+
+msgid "5 animations maxi par évènement"
+msgstr "Maximaal 5 animaties per gebeurtenis"
+
+msgid "Button {button} ({kind}) is banned."
+msgstr "Knop {button} ({kind}) is geblokkeerd."
+
+msgid "Mute"
+msgstr "Gedempt"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Simple"
+msgstr "Single"
+
+msgid "Double"
+msgstr "Dubbel"
+
+msgid "Triple"
+msgstr "Triple"
+
+msgid "Segment"
+msgstr "Segment"
+
+msgid "Touches"
+msgstr "Treffers"
+
+msgid "Pourcentage"
+msgstr "Percentage"
+
+msgid "1 joueur"
+msgstr "1 speler"
+
+msgid "{n} joueurs"
+msgstr "{n} spelers"
+
+# Examples of Personnaliser le thème
+
+msgid "Partie simple"
+msgstr "Lokaal spel"
+
+msgid "Partie en réseau"
+msgstr "Netwerkspel"
+
+msgid "Divers"
+msgstr "Diversen"
+
+msgid "Cricket (favori)"
+msgstr "Cricket (favoriet)"
+
+msgid "Revenir sur le bureau"
+msgstr "Terug naar bureaublad"
+
+msgid "Paramétrage"
+msgstr "Instellingen"
+
+msgid "Joueur 1"
+msgstr "Speler 1"
+
+msgid "Joueur 2"
+msgstr "Speler 2"
+
+msgid "Joueur 3"
+msgstr "Speler 3"
+
+msgid "Joueur 3 (KO)"
+msgstr "Speler 3 (KO)"
+
+msgid "> Joueur 1"
+msgstr "> Speler 1"
+
+msgid "Nombre de tours"
+msgstr "Aantal rondes"
+
+msgid "Joueurs"
+msgstr "Spelers"
+
+msgid "Options"
+msgstr "Opties"
+
+msgid "Choix du jeu"
+msgstr "Spelkeuze"
+
+msgid "Le Cricket classique"
+msgstr "Het klassieke Cricket"
+
+msgid "Pour : 1 à 8 joueurs"
+msgstr "Voor: 1 tot 8 spelers"
+
+msgid "Jouable"
+msgstr "Speelbaar"
+
+msgid "Pas jouable"
+msgstr "Niet speelbaar"
+
+msgid "Choisir ce jeu"
+msgstr "Dit spel kiezen"
+
+msgid "Non"
+msgstr "Nee"
+
+msgid "Afficher le segment touché"
+msgstr "Geraakt segment tonen"
+
+msgid "Mode compétition"
+msgstr "Wedstrijdmodus"
+
+msgid "Nouveautés…"
+msgstr "Nieuws…"
+
+msgid "Enregistré"
+msgstr "Opgeslagen"
+
+msgid "Attention"
+msgstr "Let op"
+
+msgid "Erreur"
+msgstr "Fout"
+
+msgid "Fermez les chiffres de 15 à 20…"
+msgstr "Sluit de getallen van 15 tot 20…"
+
+msgid "Retirez les fléchettes et appuyez sur « Joueur suivant »"
+msgstr "Haal de pijlen eruit en druk op ‘Volgende speler’"
+
+msgid "Joueur          Score"
+msgstr "Speler          Score"
+
+msgid "Le gagnant est…"
+msgstr "De winnaar is…"
+
+msgid "27 points"
+msgstr "27 punten"
+
+msgid "Touché / Raté"
+msgstr "Raak / Mis"
+
+msgid "+ Soin"
+msgstr "+ Genezing"
+
+msgid "Round 3"
+msgstr "Ronde 3"
+
+msgid "Sauvegarder"
+msgstr "Opslaan"
+
+msgid "Ajouter un joueur"
+msgstr "Speler toevoegen"
+
+msgid "Darts"
+msgstr "Pijlen"
+
+msgid "Paye ton coup : 200"
+msgstr "Betaal je rondje: 200"
+
+msgid "Lets switch it up!"
+msgstr "We wisselen van rol!"

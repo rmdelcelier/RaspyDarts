@@ -863,7 +863,7 @@ class ThemeEditor:
         if color is None:
             return
         font = self.screen.font(self.screen.defaultfontpath, max(8, int((height or rect.height) * size)))
-        rendered = font.render(text, True, color)
+        rendered = font.render(self.screen.lang.translate(text), True, color)
         if rendered.get_width() > rect.width - 4:
             rendered = pygame.transform.smoothscale(rendered, (max(1, rect.width - 4), rendered.get_height()))
         place = rendered.get_rect(center=rect.center)

@@ -579,7 +579,7 @@ class Game(cgame.Game):
                 player.current_drill_hits = []
                 player.darts = []
                 player.routine_results[actual_round] = "REUSSI"
-                player.columns[0] = (f"VALIDE ! CIBLE : {player.prog_finisher_target}", 'str')
+                player.columns[0] = (self.phrase("VALIDE ! CIBLE : {n}", n=player.prog_finisher_target), 'str')
                 player.modern_status = ('next', player.prog_finisher_target)
                 handler['sound'] = 'dungeon_hit'
                 handler['dmd'] = f"0/{max_drill_darts}"
@@ -633,7 +633,7 @@ class Game(cgame.Game):
             if not drill_success and player.retries_left > 1:
                 # Il reste des essais : on redonne une chance sans changer de round
                 player.retries_left -= 1
-                player.columns[0] = (f"RATE - ESSAI RESTANT ({player.retries_left})", 'str')
+                player.columns[0] = (self.phrase("RATE - ESSAI RESTANT ({n})", n=player.retries_left), 'str')
                 player.modern_status = ('retry', player.retries_left)
                 handler['sound'] = 'miss'
                 handler['dmd'] = f"0/{max_drill_darts}"
@@ -814,7 +814,7 @@ class Game(cgame.Game):
         data['players'][actual_player]['darts'] = darts[:most]
         data.update({'layout': 'routine',
                      'routine': {'tries': tries, 'used': max(0, min(tries, tries - left)), 'step': drill_id, 'steps': steps,
-                                 'name': drill.get('name', ''), 'repetition': repetition, 'numbers': numbers, 'darts': darts[:most],
+                                 'name': self.phrase(drill.get('name', '')), 'repetition': repetition, 'numbers': numbers, 'darts': darts[:most],
                                  'max': most, 'finish': [(hit, (255, 200, 0)) for hit in suggestion][:3],
                                  'finish_title': lang.translate('modern-routine-tofinish' if suggestion else 'modern-routine-nofinish'),
                                  'status': lang.translate(key).replace('{n}', str(value)), 'status_color': color},
@@ -853,7 +853,7 @@ class Game(cgame.Game):
         self.display.blit_text("DAILY ROUTINE", title_x, title_y, title_w, title_h, color=(255, 255, 255), align='Center', valign='center', margin=False)
 
         drill = ROUTINES_CONFIG.get(real_drill_id, ROUTINES_CONFIG.get(1, {}))
-        drill_name = drill.get("name", "Défi")
+        drill_name = self.phrase(drill.get("name", ""))
         drill_type = drill.get("type", "score")
         
         if drill_type in ["finisher", "checkout"]:
@@ -861,7 +861,7 @@ class Game(cgame.Game):
             #drill_name = f"Finisher {target_score}"
         elif drill_type == "prog_finisher":
             target_score = players[actual_player].prog_finisher_target
-            drill_name = f"Finisher Progressif ({target_score})"
+            drill_name = self.phrase("Finisher Progressif ({n})", n=target_score)
         else:
             target_score = drill.get("target", 0)
 
@@ -878,7 +878,8 @@ class Game(cgame.Game):
         pygame.draw.rect(self.display.screen, grid_border_color, (info_x, info_y, info_w, info_h), 1)
         
         missing = max(0, target_score - current_score)
-        text_defi = f"Étape {real_drill_id}: {drill_name} | Cible: {target_score} | Reste: {missing} | Flèches: {darts_thrown_current}/{max_drill_darts}"
+        text_defi = self.phrase("Étape {step}: {name} | Cible: {target} | Reste: {left} | Flèches: {n}/{max}", step=real_drill_id, name=drill_name,
+                                target=target_score, left=missing, n=darts_thrown_current, max=max_drill_darts)
         self.display.blit_text(text_defi, info_x, info_y, info_w, info_h, color=(255, 255, 0), align='Center', valign='center', margin=False)
 
         nb_players = len(players)
@@ -974,13 +975,14 @@ class Game(cgame.Game):
         statut_msg = players[actual_player].columns[0][0]
         
         if statut_msg and statut_msg != "EN COURS":
-            display_text = f"DÉFI : {statut_msg}"
+            display_text = self.phrase("DÉFI : {text}", text=self.phrase(statut_msg))
             status_w = int(self.display.res['x'] * 0.9) 
             status_h = int(row_h * 3.5)    
             status_y = start_by + ((total_darts // max_per_line) + 1) * (small_box_h + 10) + 30
             status_x = int((self.display.res['x'] - status_w) / 2)
             
-            if not statut_msg.startswith("VALIDE"):
+            # (the text translated : its colour by the state of the drill)
+            if (getattr(players[actual_player], 'modern_status', None) or (None, None))[0] not in ('ok', 'next'):
                 couleur = (255, 0, 0)    
             else:
                 couleur = (0, 255, 0)    
@@ -1002,7 +1004,7 @@ class Game(cgame.Game):
 
             self.display.blit_rect(pred_x, pred_y, pred_w, pred_h, header_bg)
             pygame.draw.rect(self.display.screen, (0, 255, 0), (pred_x, pred_y, pred_w, pred_h), 2)
-            self.display.blit_text(f"Cible: {self.possible_hits}", pred_x, pred_y, pred_w, pred_h, color=(0, 255, 0), align='Center', valign='center', margin=False)
+            self.display.blit_text(self.phrase("Cible: {text}", text=self.possible_hits), pred_x, pred_y, pred_w, pred_h, color=(0, 255, 0), align='Center', valign='center', margin=False)
 
 
         if self.teste or self.max_retries > 0:
@@ -1010,9 +1012,9 @@ class Game(cgame.Game):
             text_parts = []
             
             if self.teste:
-                text_parts.append(f"Nb Rep: {player.current_repetition + 1}/{self.nb_repetition}")
+                text_parts.append(self.phrase("Nb Rep: {n}/{max}", n=player.current_repetition + 1, max=self.nb_repetition))
             if self.max_retries > 0:
-                text_parts.append(f"Nb Essais: {player.retries_left}")
+                text_parts.append(self.phrase("Nb Essais: {n}", n=player.retries_left))
             
             info_str = " | ".join(text_parts)
             text_surface = font.render(info_str, True, (255, 255, 255))

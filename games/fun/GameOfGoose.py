@@ -614,7 +614,7 @@ class Game(cgame.Game):
     def display_player_name(self, display, pos_x, pos_y, actual_player, player):
         playername = player.name
         if playername is None:
-            playername = f'Oie {player.ident}'
+            playername = self.phrase('Oie {n}', n=player.ident)
             
         playername += ' (' + str(self.positions[player.name]) +')'
 

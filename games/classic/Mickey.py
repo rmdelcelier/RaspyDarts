@@ -1855,7 +1855,7 @@ class Game(cgame.Game):
             
             round_h = int(self.display.res_y * 0.05)
             self.display.blit_rect(left_x, left_y, left_w, round_h, self.display.colorset['game-bg'])
-            self.display.blit_text(f"Tour : {actual_round}/{max_round}", left_x, left_y, left_w, round_h, color=self.display.colorset['game-round'], dafont='Impact', align='Left', valign='center', margin=False)
+            self.display.blit_text(self.phrase('Tour : {n}/{max}', n=actual_round, max=max_round), left_x, left_y, left_w, round_h, color=self.display.colorset['game-round'], dafont='Impact', align='Left', valign='center', margin=False)
 
             mpr_y = left_y + round_h + self.margin
             mpr_h = int(self.display.res_y * 0.05)

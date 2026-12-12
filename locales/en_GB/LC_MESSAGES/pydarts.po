@@ -5245,335 +5245,65 @@ msgstr "No players"
 msgid "PIN_DEMOLED"
 msgstr "Libre"
 
-msgid "Description-Balltrap!"
-msgstr "BALLTRAP\n\n\nIl s'agit d'un jeu où précision et rapidité vont de pairs.\n\nTouchez en 1 ou 2 flèchettes le segment allumé pour gagner\n1 ou 2 lancers Bonus sur le Bull.\n\nLe gagnant est le joueur qui a le plus de points en fin de partie.\n\n12 joueurs maximum.\n\n-----\nSi vous touchez le segment allumé avec votre 1ere flèche vous gagnez 2 points.\nSi vous touchez le segment allumé avec votre 2eme flèche, vous gagnez 1 point.\n* Si vous ne touchez pas le segment allumé avec vos 2 premieres flèches, vous\n  perdrez votre 3eme flèche.\n\nSi vous touchez le segment allumé avec votre 1ere flèche, vous pourrez viser le bull 2x.\nSi vous touchez le segment allumé avec votre 2eme flèche, vous pourrez viser le bull 1x.\n\n- un SB donne un bonus de 2 points supplémentaires.\n- un DB donne un bonus de 3 points supplémentaires.\n\nLors de tours 3-6-9-12, 2 plateaux seront lancés en même temps.\n\nles plateaux pourront se superposer, si vous les touchez en même temps avec\n- votre 1ere flèche vous obtiendrez 2*2 points ainsi qu'un bonus X2, soit 8 points.\n- votre 2eme flèche, vous obtiendrez 2*1 point ainsi qu'un bonus X2, soit 4 points.\n- sinon, vous obtiendrez 2 points par plateau si vous les touchez du 1er coup.\n\nOptions :\n- Répetition : Nombre de répetition avant que vous ne perdiez votre tour.\n- Time : Le temps de déplacement du plateau.\n "
-
-msgid "Balltrap!-Repetition"
-msgstr "Nombre de répetition"
-
-msgid "Balltrap!-Time"
-msgstr "Vitesse du plateau"
-
-msgid "Description-Baseball!"
-msgstr "BASEBALL\n\n\nLe but est de marquer un maximum de points dans chaque manche.\nMais avant de marquer des points, il vous faudra conquérir\n3 bases ou effectuer un Home Run.\n\nLe gagnant est le joueur qui a le plus de points en fin de partie.\n\n4 joueurs maximum.\n\n-----\nAvant de marquer des points, vous devrez conquérir les 3 premières bases en touchant\nvotre chiffre, (Simple = 1 base, Double = 2 bases, Triple = 3 bases).\n\nVous gardez les bases atteintes tout au long du jeu mais vos adversaires pourront\nvous en retirer une ou plusieurs en touchant votre chiffre.\n\nVous marquez des points en touchant votre chiffre après avoir obtenu vos 3 bases.\n\nVous pouvez marquer des points sans avoir obtenu les 3 bases requises en touchant \nle SB, vous obtiendrez un Home Run ou un Super Home Run (+1 point bonus) en touchant le DB.\n\nEn effectuant un Home Run ou un Super Home Run, vous perdez vos bases, et devrez \nles reconquérir.\n\nOptions :\n- 7eme manche : Divise votre score par 2 si vous ne touchez pas le segment proposé.\n- Pas d'égalité : En cas d'égalité, vous jouez une manche supplémentaire.\n- Team : jouez en équipe (NON CODE POUR L'INSTANT) "
-
-msgid "Baseball!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Baseball!-7eme_manche"
-msgstr "7ème manche"
-
-msgid "Baseball!-noequal"
-msgstr "Pas d'égalité"
-
-msgid "Baseball!-egalite"
-msgstr "EGALITE - MANCHE SUPPLEMENTAIRE"
-
-msgid "Baseball!-septieme"
-msgstr "Touchez votre chiffre sinon votre score sera / 2"
-
-msgid "Baseball!-team"
-msgstr "Jeu en équipe"
-
 msgid "Batard-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "Bob27-max_round"
-msgstr "Nombre de tours"
-
-msgid "Description-Bowling!"
-msgstr "BOWLING\n\n\nComme pour le vrai bowling, la partie se joue en 10 tours.\n\nA chaque tour, vous disposez de 3 fléchettes, la première sert à déterminer\nquelle sera votre piste (pour ce tour), les 2 autres flèches serviront \na marquer des points.\n\nOPTIONS : \n- Nb de tours : Nombre de frames.\n - Master : Pour réalser un Spare, vous devrez touchez un Simple et un Double\n\n12 joueurs maximum."
-
-msgid "Bowling!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Bowling!-choix"
-msgstr "Choisissez une piste"
-
-msgid "Bowling!-miss"
-msgstr "Piste ratée"
-
-msgid "Bowling!-rate"
-msgstr "Aucune quille touchée"
-
-msgid "Bowling!-master"
-msgstr "Master"
-
-msgid "Bowling!-double-strike"
-msgstr "Bonus 'Doublé' obtenu"
-
-msgid "Bowling!-triple-strike"
-msgstr "Bonus 'Triplé' obtenu"
+msgstr "Number of rounds"
 
 msgid "By_Fives-max_round"
-msgstr "Nombre de tours"
-
-msgid "Description-Castle!"
-msgstr "CASTLE\n\n\nConstruisez votre château avant vos adversaires.\n\nVous avez la possibilité de ralentir la progression d'un château\nadverse en tirant dans le chiffre correspondant à celui-ci.\n\n\n4 joueurs maximum.\n\n-----\nLe premier à 15 a gagné !\n\nUn simple compte pour 1.\nUn double compte pour 2.\nUn triple compte pour 3.\nSB compte pour +1 pour son château et -1 pour les châteaux adverses.\nDB compte pour +2 pour son château et -2 pour les châteaux adverses.\n\nOptions :\n- Nombre de tours : Nombre de tours maximum.\n- Nombre d'étages : 15.\n- Mode aléatoire : Vrai/Faux.\n "
-
-msgid "Castle!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Castle!-number_of_lives"
-msgstr "Nombre d'étages"
-
-msgid "Castle!-mode_random"
-msgstr "Mode aléatoire"
-
-msgid "Description-Conquer!"
-msgstr "CONQUER\n\n\nLe but du jeu est de conquérir le plus grand territoire.\n\n4 joueurs maximum.\n-----\nLe gagnant est le joueur qui a conquis un nombre suffisant\nde territoires adjacents ou qui a le plus de territoires\n(tous confondus) à la fin du dernier tour.\n\nPrise du territoire par une touche s'il est neutre.\nCibler son territoire le renforce (3 renforts maximum).\nCibler un territoire adverse l'affaiblit, ou le capture s'il n'a plus de renforts.\n\nOptions :\n- Nombre de territoires : Nombre de territoires à connecter pour gagner.\n- Nombre de tours : Nombre de tours maximum\n "
-
-msgid "Conquer!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Conquer!-max_territory"
-msgstr "Nombre de territoires"
+msgstr "Number of rounds"
 
 msgid "Cricket-max_round"
-msgstr "Nombre de tours"
-
-msgid "Description-Fighters!"
-msgstr "FIGHTERS\n\nMettez KO vos adversaires.\n\nVous commencez avec un nombre de vies déterminé et 0 points.\n\nLe gagnant est le joueur qui reste debout ou celui qui a le plus de\npoints à la fin du dernier round.\n\n\n5 joueurs maximum.\n\n-----\nChaque adversaire a 3 chiffres de Hit et le joueur courant à un hit de soin.\nCes chiffres sont choisis aléatoirement en début du tour du joueur.\nLes chiffres peuvent être communs à plusieurs joueurs.\n\n1 simple : l'adversaire perd 1 vie, le joueur gagne 1 point.\n1 double : l'adversaire perd 2 vies, le joueur gagne 2 points.\n1 triple : l'adversaire perd 3 vies, le joueur gagne 3 points.\n\n1 simple sur soin : le joueur regagne 1 vie, maximum la valeur départ.\n1 double sur soin : le joueur regagne 2 vies,maximum la valeur de départ.\n1 triple sur soin : le joueur regagne 3 vies, maximum la valeur de départ.\n\n1 SB : 1 dégat à tous les adversaires, le joueur gagne x points (x = nb joueurs).\n1 DB : 2 dégats à tous les adversaires, le joueur gagne x points (x = nb joueurs).\n\nMettre un joueur KO donne 5 points.\n\nOptions :\n- Nombre de vies : Nombre de vie de départ des joueurs\n- Nombre de tours : Nombre de tours maximum\n "
-
-msgid "Fighters!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Fighters!-number_of_lives"
-msgstr "Nombre de vies"
-
-msgid "Description-Football!"
-msgstr "FOOTBALL\n\n\nInterceptez le ballon et foncez vers le but adverse.\n\nLe premier joueur à marquer 3 buts gagne la partie.\n\n12 joueurs maximum.\n\n\n-----\nVous devez posséder le ballon pour marquer.\n\nSi vous n'êtes pas en possession du ballon, touchez\nune bull pour devenir le possesseur du ballon.\nSi vous êtes en possession du ballon, touchez un\ndouble ou un triple pour marquer.\n\nOptions :\n- Nombre de tours : Nombre de tours maximum.\n- Master : Faites un DB pour devenir le possesseur du ballon.\n- Nombre de buts : Score pour gagner.\n- Défense : Contrez le but adverse.\n "
-
-msgid "Football!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Football!-master"
-msgstr "Master"
-
-msgid "Football!-goals"
-msgstr "Nombre de buts"
-
-msgid "Football!-defense"
-msgstr "Défense"
-
-msgid "Football!-defend"
-msgstr "Défends-toi !"
-
-msgid "Football!-def2"
-msgstr "Vise le"
-
-msgid "Football!-def3"
-msgstr "pour arrêter l'attaque"
-
-msgid "Football!-stopped"
-msgstr "Attaque contrée. Bravo !"
-
-msgid "Description-Golf!"
-msgstr "GOLF\n\n\nChaque joueur dispose de trois fléchettes par tour.\n\nLe joueur peut décider d'arrêter quand il le souhaite s'il est satisfait\nde son coup, mais seule la dernière fléchette jouée comptera pour le score.\n\nLe joueur avec le moins de coups gagne la partie.\n\n12 joueurs maximum.\n\n-----\nAu 1er tour, il faut viser le 1, au 2ème tour, il faut viser le 2, et ainsi de suite.\n\nSeule la dernière fléchette compte pour le score. Appuyer sur Joueur Suivant pour valider.\n\n- Un simple vaut 4 coups, vous réalisez un BOGEY.\n- Un triple vaut 2 coups, vous réalisez un BIRDIE.\n- Un double vaut 1 coup, vous réalisez un EAGLE.\n- Un pneu (ou un raté) vaut 5 coups, vous réalisez un DOUBLE BOGEY.\n\nSi vous avez activé l'option BULL\n- un SB vaut 0 coup, vous réalisez un ALBATROS.\n- un DB vaut -1 coup, vous réalisez un CONDOR.\n\nSi vous avez activé les options BULL et MASTERS\n- Un SB vaut 5 coups, vous réalisez un DOUBLE BOGEY.\n- un DB vaut -1 coup, vous réalisez un CONDOR.\n\nSi vous n'avez pas activé l'option BULL\n- un SB ou un DB vaut 5 coups, vous réalisez un DOUBLE BOGEY.\n\nOptions :\n- BULL : active le BULL\n- MASTER : seul le Double Bull compte (l'option BULLS doit être activée)\n- 9 trous : 9 trous au lieu de 18\n "
-
-msgid "Golf!-nine_holes"
-msgstr "9 trous"
-
-msgid "Golf!-bulls"
-msgstr "Active le Bull"
-
-msgid "Golf!-master"
-msgstr "Active uniquement le DB"
-
-msgid "Golf!-save"
-msgstr "C'est noté ;)"
+msgstr "Number of rounds"
 
 msgid "High_Score-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "Ho_One-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "Killer-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "Kinito-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "Kinito-master"
 msgstr "Master"
 
 msgid "Low_Score-max_round"
-msgstr "Nombre de tours"
-
-msgid "Description-Morpion!"
-msgstr "MORPION\n\n\nLe but du jeu est d'aligner 3 numéros à sa couleur (horizontalement,\nverticalement ou en diagonale) pour marquer un point.\n\nLe gagnant est le joueur qui obtient 3 points.\n\n4 joueurs maximum.\n\n-----\nSimple sur une case inoccupée : vous obtenez cette case.\ndouble sur une case inoccupée : vous obtenez cette case avec un bouclier argent.\ntriple sur une case inoccupée : vous obtenez cette case avec un bouclier or.\n\nSB permet d'obtenir une case inoccupée, au hasard, avec un bouclier argent.\nDB fait perdre une case à chaque joueur adverse.\n\nParticularités :\nUn double ou un triple ne comptent que pour 1 sur une case occupée.\nUn bouclier argent oblige de toucher 2 fois cette case pour la libérer.\nUn bouclier or rend la case imprenable.\n\nOption :\n- Points pour la victoire : Nombre de grilles à valider pour la victoire.\n "
-
-msgid "Morpion!-win_points"
-msgstr "Points pour la victoire"
+msgstr "Number of rounds"
 
 msgid "Practice-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "Practice-master"
 msgstr "Master"
 
-msgid "Description-Punch-Out!"
-msgstr "PUNCH-OUT\n\nMettez KO vos adversaires.\n\nVous commencez avec un nombre de vies déterminé et 0 points.\n\nLe gagnant est le joueur qui reste debout ou celui qui a le plus de\npoints à la fin du dernier round.\n\n\n7 joueurs maximum.\n\n-----\nChaque adversaire a 3 chiffres de Hit et le joueur courant à un hit de soin.\nCes chiffres sont choisis aléatoirement en début du tour du joueur.\nLes chiffres peuvent être communs à plusieurs joueurs.\n\n1 simple : l'adversaire perd 1 vie, le joueur gagne 1 point.\n1 double : l'adversaire perd 2 vies, le joueur gagne 2 points.\n1 triple : l'adversaire perd 3 vies, le joueur gagne 3 points.\n\n1 simple sur soin : le joueur regagne 1 vie, maximum la valeur départ.\n1 double sur soin : le joueur regagne 2 vies,maximum la valeur de départ.\n1 triple sur soin : le joueur regagne 3 vies, maximum la valeur de départ.\n\n1 SB : 1 dégat à tous les adversaires, le joueur gagne x points (x = nb joueurs).\n1 DB : 2 dégats à tous les adversaires, le joueur gagne x points * 2(x = nb joueurs).\n\nMettre un joueur KO donne 5 points.\n\nOptions :\n- Nombre de vies : Nombre de vie de départ des joueurs\n- Nombre de tours : Nombre de tours maximum\n "
-
-msgid "Punch-Out!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Punch-Out!-number_of_lives"
-msgstr "Nombre de vies"
-
-msgid "Description-Pursuit!"
-msgstr "PURSUIT\n\n\n3, 2, 1, préparez vous à une course endiablée.\n\nLe but du jeu est de rattraper ou dépasser les joueurs adverses.\n\nLe gagnant est le dernier en piste.\n\n4 joueurs maximum.\n\n-----\nPour avancer, touchez le chiffre demandé à chaque tour.\n\nUn simple vous fera avancer d'1 case.\nUn double vous fera avancer de 2 cases.\nUn triple vous fera avancer de 3 cases.\n\nLe dernier en piste gagne la partie.\n\nOptions :\n- Master : Ne pas dépasser l'adversaire.\n- Reverse : Changement de sens.\n "
-
-msgid "Pursuit!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Pursuit!-master"
-msgstr "Master"
-
-msgid "Pursuit!-reverse"
-msgstr "Changement de sens"
-
-msgid "Description-Risk!"
-msgstr "RISK\n\n\nVous commencez le jeu avec 5 territoires et 3 troupes en renfort.\n\nLe but du jeu est de détruire tous les territoires ennemis,mais attention\naux tirs alliés.\n\n5 joueurs maximum.\n-----\nSi vous touchez un territoire ennemi ou un de vos territoires ayant des renforts avec\n- Un SIMPLE : vous supprimez 1 renfort.\n- Un DOUBLE : vous supprimez 2 renforts.\n- Un TRIPLE : vous supprimez 3 renforts.\n\nSi vous touchez un territoire ennemi ou un de vos territoires n'ayant plus de renfort,\nce territoire est anéanti et devient neutre.\n\nSi vous touchez un bull, vous obtiendrez avec\n- Un SB, 1 renfort sur tous vos territoires, ainsi qu'un nouveau territoire SANS renfort\n  seulement si il y a un territoire neutre de disponible.\n- Un DB, 1 renfort sur tous vos territoires, ainsi qu'un nouveau territoire AVEC 1 renfort\n  seulement si il y a un territoire neutre de disponible.\n\nLe gagnant est le joueur qui a détruit tous les territoires ennemis.\n\nOptions :\n- Nombre de renforts : Nombre de renforts (0 à 3).\n- Nombre de tours : Nombre de tours maximum.\n "
-
-msgid "Risk!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Risk!-bouclier"
-msgstr "Nb de renforts"
-
-msgid "Description-Robin_Drink!"
-msgstr "ROBIN DES BOISSONS\n\n\nFaites boire vos adversaires, mais gare à la vengeance !\n\nLe gagnant est le joueur qui a bu le moins de verres.\n\n10 joueurs maximum.\n\n\n-----\n1 seule fléchette par joueur.\n\nLe gagnant est le joueur qui a bu le moins de verres.\nUn simple = 1 verre, un double = 2 verres, un triple = 3 verres\nUn adversaire peut être, soit choisi aléatoirement par le jeu,\nsoit désigné par le joueur.\n\nUn tir sur un segment vert fait boire un adversaire, désigné par un deuxième lancer.\nUn tir sur un segment bleu fait boire un adversaire au hasard.\nUn tir sur un segment rouge ou un pneu fait boire le joueur.\nUn tir sur une simple bulle fait boire tous les adversaires.\n\nOptions :\n- Aléatoire : les segments pour désigner un joueur sont aléatoires.\n- Chaos : les segments changent aléatoirement toutes les 3 secondes.\n "
-
-msgid "Robin_Drink!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Robin_Drink!-mode_random"
-msgstr "Mode aléatoire"
-
-msgid "Robin_Drink!-chaos"
-msgstr "Mode chaos"
-
-msgid "Description-Robin_Strip!"
-msgstr "ROBIN STRIP-TEASE\n\nDéshabillez vos adversaires, mais gare à la vengeance !\n\nLe gagnant est le joueur qui a retiré le moins de vêtements.\n\n10 joueurs maximum.\n\n-----\n1 à 2 fléchettes par joueur.\n\nLe gagnant est le joueur qui a retiré le plus de vêtements à ses adversaires.\n\nUn simple, un double ou un triple fait retirer 1 vêtement à l'adversaire.\nUn adversaire peut être, soit choisi aléatoirement par le jeu,\nsoit désigné par le joueur.\n\nUn tir sur un segment vert fait retirer 1 vêtement à un adversaire, désigné par un deuxième lancer.\nUn tir sur un segment bleu fait retirer 1 vêtement à un adversaire au hasard.\nUn tir sur un segment rouge ou un pneu fait retirer un vêtement au joueur actif.\nUn tir sur un segment blanc fait remettre un vêtement aux adversaires.\nUn tir sur SB fait retirer un vêtement à tous les adversaires.\n\nOptions :\n- Aléatoire : les segments pour désigner un joueur sont aléatoires.\n- Chaos : les segments changent aléatoirement toutes les 3 secondes.\n "
-
-msgid "Robin_Strip!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Robin_Strip!-mode_random"
-msgstr "Mode aléatoire"
-
-msgid "Robin_Strip!-chaos"
-msgstr "Mode chaos"
-
 msgid "Round_the_clock-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "Sample_game-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "Shanghai-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "Shanghai-Master"
 msgstr "Master"
 
-msgid "Description-Simon!"
-msgstr "SIMON\n\nRejouez la séquence dans l'ordre.\n\nLe jeu vous présente une séquence de couleurs qu'il va falloir retenir\net reproduire\n\nA chaque tour, une couleur est ajoutée à la séquence.\n\nLe gagnant est celui qui reproduit la séquence la plus longue.\n\nLe nombre de fléchettes dépend de la séquence à reproduire.\n\n-----\nLe gagnant est celui qui fait la séquence la plus longue.\nOptions :\n- Nombre de tours: nombre maximum de tours.\n- Nombre de fléchettes bonus: nombre d'erreurs possibles à chaque tour.\n\n "
-
-msgid "Simon!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Simon!-nb_bonus_darts"
-msgstr "Nombre de fléchettes bonus"
-
 msgid "Slider-max_round"
-msgstr "Nombre de round"
-
-msgid "Description-Snooker!"
-msgstr "SNOOKER\n\n\nIl s'agit d'un portage du jeu snooker sur fléchettes\n\nTouchez une bille rouge puis une bille de couleur.\n\n\nSi vous ne touuchez pas la bonne bille, vous faites une faute,\nvos adversaires obtiennent 4 points de bonus\nLe gagnant est le joueur qui a le plus de points en fin de partie.\n\n4 joueurs maximum.\n\n-----\nTouchez une bille rouge puis une bille de couleur.\n\nSi vous ratez une bille (rouge ou de couleur) vous commettez une faute\net perdez la main. Chaque adversaire obtient un bonus de 4 points.\n\nUne fois toutes les billes rouges empochées, vous devez touchez la plus\npetite bille de couleur pour l'éliminer du jeu et ainsi de suite.\n\n- Jaune = 2 points, Vert = 3 points, Brune = 4 points, bleu = 5 points,\n- Rose = 6 points, noir = 7 points.\n\nOptions :\n- Nombre de tours : nombre maximum de tours.\n- Bille rouge : Nombre de bille rouge (15 max).\n- Rouge aléatoire : Les billes rouges sont placées aléatoirement\n- Table commune : joue avec une seule table\n "
-
-msgid "Snooker!-max_round"
-msgstr "Nombre de tours"
-
-msgid "Snooker!-rouge"
-msgstr "Nombre de billes rouges"
-
-msgid "Snooker!-penalite"
-msgstr "Faute - 4 points bonus pour l'(es) adversaire(s)"
-
-msgid "Snooker!-table1"
-msgstr "Table commune"
-
-msgid "Snooker!-break"
-msgstr "Vous avez 'SNOOKE' votre adversaire"
-
-msgid "Snooker!-alea"
-msgstr "Bille rouge placée aléatoirement"
-
-msgid "Snooker!-billerouge"
-msgstr "Touchez une bille rouge"
-
-msgid "Snooker!-couleur"
-msgstr "Touchez une bille de couleur"
-
-msgid "Snooker!-jaune"
-msgstr "Touchez la bille jaune"
-
-msgid "Snooker!-verte"
-msgstr "Touchez la bille verte"
-
-msgid "Snooker!-brun"
-msgstr "Touchez la bille brune"
-
-msgid "Snooker!-bleu"
-msgstr "Touchez la bille bleue"
-
-msgid "Snooker!-rose"
-msgstr "Touchez la bille rose"
-
-msgid "Snooker!-noir"
-msgstr "Touchez la bille noire"
-
-msgid "Description-Tennis!"
-msgstr "TENNIS\n\n\nJeu, Set et Match ...\n\nChaque joueur est au service lors de son tour.\n\nGagnez le jeu en réalisant des Simples, Doubles ou Triples en touchant votre segment, \nsinon c'est votre adversaire qui marquera les points.\n\nOptions :\n- Nb de sets : 1 à 3 sets gagnants.\n- Retour : Vous avez droit à une deuxième chance.\n- Coté : Filet en position Verticale.\n\n2 ou 4 joueurs (en équipe)-----\n\nLors de votre premier tir, choisissez votre segment préféré.\n- Si vous touchez le DOUBLE, vous gagnez le jeu directement. \n- Si vous touchez le TRIPLE, vous marquez 3 points.\n- Si vous touchez le SIMPLE, vous marquez 1 point.\n\nAprès votre premier tir, touchez votre segment pour marquer des points.\n- Un SIMPLE vaut 1 point. \n- Un DOUBLE vaut 2 points. \n- Un TRIPLE vaut 3 points.\n\nLors d'un TIEBREAK, vous n'obtiendrez que 1 seul point par coup gagnant\net ce même en cas de Double ou de Triple\n\nVous disposez d'un nombre illimité de flèches pour cloturer le jeu.\n\nSANS L'OPTION RETOUR\n- Si vous ratez votre segment, c'est votre adversaire qui obtient les points.\nAVEC L'OPTION RETOUR\n- Si vous ratez votre segment, vous avez droit à une deuxieme chance\n\nLe joueur gagnant est celui qui a gagné le plus de sets\n "
-
-msgid "Tennis!-service"
-msgstr "Au service"
-
-msgid "Tennis!-set"
-msgstr "Nb de set gagnants"
-
-msgid "Tennis!-cote"
-msgstr "Filet à la vertical"
-
-msgid "Tennis!-set1"
-msgstr "1 set gagnant"
-
-msgid "Tennis!-set3"
-msgstr "2 sets gagnants"
-
-msgid "Tennis!-set5"
-msgstr "3 sets gagnants"
-
-msgid "Tennis!-retour"
-msgstr "Retour"
-
-msgid "Description-Tower!"
-msgstr "TOWER\n\n\nSauvez votre princesse !\n\nLe but du jeu est de délivrer une princesse enfermée dans une tour protégée par un dragon.\nVous devrez prouver votre valeur en effectuant ces 3 quêtes lors de votre périple :\n- Terrasser un dragon.\n- Ramener le bouquet de fleurs.\n- Retrouver son diadème perdu à un étage déterminé.\n\nCes 3 quêtes peuvent être effectuées dans n'importe quel ordre et n'importe quand.\n\nLa victoire revient au chevalier qui a accompli ses 3 quêtes et se trouve en haut de la tour.\n\n6 joueurs maximum.\n\n-----\nLa victoire revient au chevalier qui a accompli ses 3 quêtes et se trouve en haut de la tour.\n\nPour escalader la tour, touchez le segment indiqué au pied de votre tour (simple=1, double=2, triple=3).\n\nPour combattre le dragon, touchez les 2 segments indiqués dans un même tour.\nPour recolter le bouquet de fleurs, touchez 2 fois le segment indiqué dans un même tour.\nPour retrouver le diadème, touchez n'importe quel double ou triple à l'étage indiqué.\nSi vous faites un SB, tous les adversaires descendent d'un étage.\nSi vous faites un DB, vous annulez une quête (fleurs puis dragon) à vos adversaires.\n\nSi vous faites un \"pneu\" : le joueur redescend d'un étage.\n\nOption :\n- Dragon hard : Il faut 3 touches au lieu de 2 pour terrasser le dragon.\n "
-
-msgid "Tower!-dragon_hard"
-msgstr "Dragon hard"
+msgstr "Number of rounds"
 
 msgid "Up_Down_Count_Up-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "321_Zlip-master"
 msgstr "Master"
 
 msgid "321_Zlip-max_round"
-msgstr "Nombre de tours"
+msgstr "Number of rounds"
 
 msgid "nl_NL"
 msgstr "Dutch"
@@ -10784,7 +10514,7 @@ msgid "journey-editor-veil"
 msgstr "Veil strength"
 
 msgid "journey-editor-decor-image"
-msgstr "Decor image"
+msgstr "Backdrop image"
 
 msgid "journey-decor-image"
 msgstr "Chosen image"
@@ -10824,3 +10554,1101 @@ msgstr "Cards (modern and plainer)"
 
 msgid "journey-layout-tiles-long"
 msgstr "Logos (as before: game type as logos, game choice and options as cards)"
+
+######## TEXTS WRITTEN IN THE CODE (the text of the code is the key) ########
+
+# Common texts of the games
+
+msgid "Round"
+msgstr "Round"
+
+msgid "Rnd"
+msgstr "Rnd"
+
+msgid "Set"
+msgstr "Set"
+
+msgid "local game"
+msgstr "Local game"
+
+msgid "online game"
+msgstr "Online game"
+
+msgid "ROUND : {n} / {max}"
+msgstr "ROUND: {n} / {max}"
+
+msgid "Tour : {n}/{max}"
+msgstr "Round: {n}/{max}"
+
+msgid "EQUIPE {n}"
+msgstr "TEAM {n}"
+
+msgid "PNJ"
+msgstr "BOT"
+
+msgid "{name} est éliminé"
+msgstr "{name} is out"
+
+# Headers of the columns
+
+msgid "PTS"
+msgstr "PTS"
+
+msgid "Pts"
+msgstr "Pts"
+
+msgid "SCORE"
+msgstr "SCORE"
+
+msgid "SCORES"
+msgstr "SCORES"
+
+msgid "Vies"
+msgstr "Lives"
+
+msgid "Cible"
+msgstr "Target"
+
+msgid "Manche"
+msgstr "Round"
+
+msgid "Diable"
+msgstr "Devil"
+
+msgid "Jeu"
+msgstr "Game"
+
+msgid "Try"
+msgstr "Try"
+
+msgid "Hour"
+msgstr "Hour"
+
+msgid "JOUE"
+msgstr "PLAY"
+
+msgid "-ADVS"
+msgstr "-OPPS"
+
+msgid "CASE"
+msgstr "BOX"
+
+msgid "PIST"
+msgstr "LANE"
+
+msgid "Ball"
+msgstr "Ball"
+
+msgid "MRQ"
+msgstr "SCR"
+
+msgid "Moins"
+msgstr "Minus"
+
+msgid "Statut"
+msgstr "Status"
+
+msgid "Etape"
+msgstr "Step"
+
+msgid "Réussites"
+msgstr "Successes"
+
+msgid "Échecs"
+msgstr "Failures"
+
+msgid "Zone"
+msgstr "Zone"
+
+msgid "Suite"
+msgstr "Sequence"
+
+msgid "Voisin"
+msgstr "Neighbour"
+
+msgid "Seq 1"
+msgstr "Seq 1"
+
+msgid "Seq 2"
+msgstr "Seq 2"
+
+msgid "Seq 3"
+msgstr "Seq 3"
+
+msgid "Seq 4"
+msgstr "Seq 4"
+
+msgid "Seq 5"
+msgstr "Seq 5"
+
+msgid "Seq 6"
+msgstr "Seq 6"
+
+msgid "Seq 7"
+msgstr "Seq 7"
+
+# 321 Zlip
+
+msgid "Damn, you get too high !"
+msgstr "Damn, you went too high!"
+
+msgid "Ho Dear ! You have to Zlip first !"
+msgstr "Oh dear! You have to zlip first!"
+
+msgid "Gosh ! You picked up a free Zlip !"
+msgstr "Gosh! You picked up a free zlip!"
+
+msgid "{name} won with {n} zap !"
+msgstr "{name} won with {n} zlip(s)!"
+
+msgid "zapped!"
+msgstr "Zlipped!"
+
+msgid "Zlips"
+msgstr "Zlips"
+
+# Bob's 27, By Fives, Kinito, Scram Cricket
+
+msgid "{n} hits"
+msgstr "{n} hits"
+
+msgid "1 hit"
+msgstr "1 hit"
+
+msgid "miss"
+msgstr "missed"
+
+msgid "Score too high !!"
+msgstr "Score too high!"
+
+msgid "Too high !"
+msgstr "Too high!"
+
+# 01 games
+
+msgid "{name} : Recommence !"
+msgstr "{name}: start again!"
+
+msgid "You were frozen and reached zero!  You lose!"
+msgstr "You were frozen and reached zero! You lose!"
+
+# Practice
+
+msgid "{text} {n} fois"
+msgstr "{text} {n} times"
+
+# Golf
+
+msgid "Golf-condor"
+msgstr "Condor!"
+
+msgid "Golf-albatros"
+msgstr "Albatross!"
+
+msgid "Golf-eagle"
+msgstr "Eagle!"
+
+msgid "Golf-birdie"
+msgstr "Birdie!"
+
+msgid "Golf-bogey"
+msgstr "Bogey"
+
+msgid "Golf-double_bogey"
+msgstr "Double bogey"
+
+msgid "Je garde ce tir : {hit}"
+msgstr "I keep this shot: {hit}"
+
+msgid "Je tente de faire mieux !"
+msgstr "I try to do better!"
+
+msgid "Le PNJ prend un risque et tente le Bull !"
+msgstr "The bot takes a risk and goes for the bull!"
+
+# Snooker
+
+msgid "PENALITE"
+msgstr "FOUL"
+
+msgid "BILLE DE COULEUR"
+msgstr "COLOUR BALL"
+
+msgid "BILLE ROUGE"
+msgstr "RED BALL"
+
+msgid "BILLE JAUNE"
+msgstr "YELLOW BALL"
+
+msgid "BILLE VERTE"
+msgstr "GREEN BALL"
+
+msgid "BILLE BRUNE"
+msgstr "BROWN BALL"
+
+msgid "BILLE BLEUE"
+msgstr "BLUE BALL"
+
+msgid "BILLE ROSE"
+msgstr "PINK BALL"
+
+msgid "BILLE NOIRE"
+msgstr "BLACK BALL"
+
+# Tennis
+
+msgid "{name} au service"
+msgstr "{name} to serve"
+
+msgid "Jeu {name}"
+msgstr "Game {name}"
+
+msgid "Manche {name}"
+msgstr "Set {name}"
+
+msgid "Jeu, Set et Match {name}"
+msgstr "Game, set and match {name}"
+
+msgid "Avantage {name}"
+msgstr "Advantage {name}"
+
+msgid "TIEBREAK"
+msgstr "TIEBREAK"
+
+msgid "Nouvelle Balle"
+msgstr "New ball"
+
+msgid "Faute"
+msgstr "Fault"
+
+msgid "Feaute"
+msgstr "Fault"
+
+msgid "BALLE OUT"
+msgstr "OUT"
+
+msgid "out"
+msgstr "out"
+
+# Football
+
+msgid "Défense"
+msgstr "Defense"
+
+msgid "Goal"
+msgstr "Goal"
+
+msgid "Goooooooaaaallllll !!!"
+msgstr "Goooooooaaaallllll!!!"
+
+msgid "Dribbles"
+msgstr "Dribbles"
+
+# Balltrap
+
+msgid "PAN !"
+msgstr "BANG!"
+
+msgid "VISE : {target}"
+msgstr "AIM: {target}"
+
+# Target, Voleur, Sabotage, Robin, Yahtzydarts
+
+msgid "Fléchette suivante"
+msgstr "Next dart"
+
+msgid "VOLEZ LES SEGMENTS DE {name}"
+msgstr "STEAL {name}'S SEGMENTS"
+
+msgid "Sabotage-penalite"
+msgstr "penalty!"
+
+msgid "rien a dire..."
+msgstr "nothing to say..."
+
+msgid "(Si {n})"
+msgstr "(If {n})"
+
+# Jeu de l'Oie
+
+msgid "BOOST !"
+msgstr "BOOST!"
+
+msgid "A L'HOTEL !"
+msgstr "TO THE HOTEL!"
+
+msgid "LE PUITS !"
+msgstr "THE WELL!"
+
+msgid "EN PRISON !"
+msgstr "TO PRISON!"
+
+msgid "MORT !"
+msgstr "DEATH!"
+
+msgid "Oie {n}"
+msgstr "Goose {n}"
+
+# Chasse au trésor
+
+msgid "Segment X{n}"
+msgstr "Segment X{n}"
+
+msgid "Rubis Trouvé"
+msgstr "Ruby found"
+
+msgid "Coffre Trouvé"
+msgstr "Chest found"
+
+msgid "Bombe Trouvée"
+msgstr "Bomb found"
+
+msgid "Pistolet Trouvé"
+msgstr "Pistol found"
+
+msgid "Diamant Trouvé"
+msgstr "Diamond found"
+
+msgid "Lingot Trouvé"
+msgstr "Gold bar found"
+
+msgid "Crane Jaune Trouvé"
+msgstr "Yellow skull found"
+
+msgid "Crane Bleu Trouvé"
+msgstr "Blue skull found"
+
+msgid "Crane Violet Trouvé"
+msgstr "Purple skull found"
+
+msgid "Crane Rouge Trouvé"
+msgstr "Red skull found"
+
+msgid "Grenade Trouvée"
+msgstr "Grenade found"
+
+msgid "Couteau Trouvé"
+msgstr "Knife found"
+
+msgid "Epée Trouvée"
+msgstr "Sword found"
+
+msgid "Bouclier Trouvé"
+msgstr "Shield found"
+
+# Risk
+
+msgid "RENFORTS"
+msgstr "TROOPS"
+
+msgid "TERRITOIRE"
+msgstr "TERRITORY"
+
+msgid "Renfort des troupes + 1 Territoire"
+msgstr "Reinforcements + 1 territory"
+
+msgid "1 Territoire + Renfort des troupes"
+msgstr "1 territory + reinforcements"
+
+msgid "Tirs sur l ennemi"
+msgstr "Fire on the enemy"
+
+msgid "Territoire ennemi anéanti"
+msgstr "Enemy territory wiped out"
+
+msgid "Territoire ennemi attaqué"
+msgstr "Enemy territory attacked"
+
+msgid "Tirs Alliés"
+msgstr "Friendly fire"
+
+msgid "Tirs alliés"
+msgstr "Friendly fire"
+
+msgid "Territoire allié anéanti"
+msgstr "Own territory wiped out"
+
+# Challenge
+
+msgid "Entre 2"
+msgstr "Between"
+
+msgid "Fortune"
+msgstr "Fortune"
+
+msgid "Animal"
+msgstr "Animal"
+
+msgid "Bombe"
+msgstr "Bomb"
+
+msgid "Trp"
+msgstr "Tpl"
+
+msgid "Dbl"
+msgstr "Dbl"
+
+msgid "Multiple de {n}"
+msgstr "Multiple of {n}"
+
+msgid "flèche > {n}"
+msgstr "dart > {n}"
+
+msgid "flèche < {n}"
+msgstr "dart < {n}"
+
+msgid "Pair"
+msgstr "Even"
+
+msgid "Impair"
+msgstr "Odd"
+
+msgid "Bleu"
+msgstr "Blue"
+
+msgid "Blanc"
+msgstr "White"
+
+# Dungeon
+
+msgid "POUVOIR"
+msgstr "POWER"
+
+msgid "Simple - Double"
+msgstr "Single - Double"
+
+msgid "Attaque +1"
+msgstr "Attack +1"
+
+msgid "Double +1 - Triple +2"
+msgstr "Double +1 - Triple +2"
+
+msgid "Soin collectif"
+msgstr "Group healing"
+
+msgid "40% d'esquive"
+msgstr "40% dodge"
+
+msgid "Score +2"
+msgstr "Score +2"
+
+msgid "ETAGE {n} / {max}  -  PV BOSS: {lives}"
+msgstr "FLOOR {n} / {max}  -  BOSS HP: {lives}"
+
+msgid "ESQUIVE !"
+msgstr "DODGE!"
+
+# Incendie
+
+msgid "Dégâts massifs -- Simple = 3 hits"
+msgstr "Massive damage -- Single = 3 hits"
+
+msgid "Splash -- -1 sur foyer voisin"
+msgstr "Splash -- -1 on a nearby fire"
+
+msgid "Simple = Jaune /  Orange -- Triple = Splash -1"
+msgstr "Single = Yellow / Orange -- Triple = Splash -1"
+
+msgid "Débit Massif -- Simple = 2 hits"
+msgstr "Massive flow -- Single = 2 hits"
+
+msgid "STATUT POMPIER"
+msgstr "FIREFIGHTER STATUS"
+
+msgid "Role : {role}"
+msgstr "Role: {role}"
+
+msgid "SC: {n}"
+msgstr "SC: {n}"
+
+msgid "STRUCTURE: {n}/{max}  -    FEU: {fire}%"
+msgstr "BUILDING: {n}/{max}  -    FIRE: {fire}%"
+
+# Fiesta
+
+msgid "{time} : pénalité de 2 s"
+msgstr "{time}: 2 s penalty"
+
+msgid "{n} pts"
+msgstr "{n} pts"
+
+msgid "PRÉDICTION 777 : BUST (>{max})"
+msgstr "777 FORECAST: BUST (>{max})"
+
+msgid "PRÉDICTION 777 : Total {n}/{max} — Max +{left} pts"
+msgstr "777 FORECAST: total {n}/{max} — max +{left} pts"
+
+msgid "PRÉDICTION : Score {n} > {max} (hors zone)"
+msgstr "FORECAST: score {n} > {max} (out of the zone)"
+
+msgid "PRÉDICTION : Score {n} dans [{min}..{max}] — Marge max +{left} pts"
+msgstr "FORECAST: score {n} within [{min}..{max}] — up to +{left} pts"
+
+msgid "PRÉDICTION : Score {n} — Viser +{low} à +{high} pts"
+msgstr "FORECAST: score {n} — aim for +{low} to +{high} pts"
+
+msgid "PRÉDICTION : {n} > {max} (objectif atteint !)"
+msgstr "FORECAST: {n} > {max} (goal reached!)"
+
+msgid "PRÉDICTION : {n} / > {max} — Manque +{left} pts"
+msgstr "FORECAST: {n} / > {max} — +{left} pts needed"
+
+msgid "PRÉDICTION : {n} >= {max} (limite dépassée)"
+msgstr "FORECAST: {n} >= {max} (over the limit)"
+
+msgid "PRÉDICTION : {n} / < {max} — Marge max +{left} pts"
+msgstr "FORECAST: {n} / < {max} — up to +{left} pts"
+
+msgid "PRÉDICTION ESCALIER : 1re flèche libre, puis {sign} précédente"
+msgstr "STAIRCASE FORECAST: 1st dart free, then {sign} the previous one"
+
+msgid "PRÉDICTION ESCALIER : dernière = {n} — Viser {sign} {n}"
+msgstr "STAIRCASE FORECAST: last = {n} — aim {sign} {n}"
+
+msgid "PRÉDICTION SUITE : {n}/{max} — Prochain : {next}"
+msgstr "SEQUENCE FORECAST: {n}/{max} — next: {next}"
+
+msgid "PRÉDICTION SUITE : suite complète !"
+msgstr "SEQUENCE FORECAST: complete!"
+
+msgid "PRÉDICTION SUITE : reste {list}"
+msgstr "SEQUENCE FORECAST: {list} left"
+
+msgid "PRÉDICTION VOISINS : les 3 voisins touchés !"
+msgstr "NEIGHBOURS FORECAST: all 3 hit!"
+
+msgid "PRÉDICTION VOISINS : reste {list}"
+msgstr "NEIGHBOURS FORECAST: {list} left"
+
+# Routine
+
+msgid "EN COURS"
+msgstr "IN PROGRESS"
+
+msgid "RATE"
+msgstr "FAILED"
+
+msgid "VALIDE"
+msgstr "DONE"
+
+msgid "ABANDON"
+msgstr "GIVEN UP"
+
+msgid "VALIDE ! CIBLE : {n}"
+msgstr "DONE! TARGET: {n}"
+
+msgid "RATE - ESSAI RESTANT ({n})"
+msgstr "FAILED - TRIES LEFT ({n})"
+
+msgid "DÉFI : {text}"
+msgstr "CHALLENGE: {text}"
+
+msgid "DAILY ROUTINE"
+msgstr "DAILY ROUTINE"
+
+msgid "Finisher Progressif ({n})"
+msgstr "Progressive finish ({n})"
+
+msgid "Étape {step}: {name} | Cible: {target} | Reste: {left} | Flèches: {n}/{max}"
+msgstr "Step {step}: {name} | Target: {target} | Left: {left} | Darts: {n}/{max}"
+
+msgid "Cible: {text}"
+msgstr "Target: {text}"
+
+msgid "Nb Rep: {n}/{max}"
+msgstr "Repeats: {n}/{max}"
+
+msgid "Nb Essais: {n}"
+msgstr "Tries: {n}"
+
+msgid "Check-out de 40 en 3 flèches - finir par un double"
+msgstr "Check-out of 40 in 3 darts - finish on a double"
+
+msgid "Check-out de 60 en 2 flèches - finir par un double"
+msgstr "Check-out of 60 in 2 darts - finish on a double"
+
+msgid "Check-out de 80 en 2 flèches - finir par un double"
+msgstr "Check-out of 80 in 2 darts - finish on a double"
+
+msgid "Check-out de 120 en 3 flèches - finir par un double"
+msgstr "Check-out of 120 in 3 darts - finish on a double"
+
+msgid "Check-out de 110 en 6 flèches - finir par un double"
+msgstr "Check-out of 110 in 6 darts - finish on a double"
+
+msgid "Check-out de 121 en 6 flèches - finir par un double"
+msgstr "Check-out of 121 in 6 darts - finish on a double"
+
+msgid "Check-out de 180 en 9 flèches - finir par un double"
+msgstr "Check-out of 180 in 9 darts - finish on a double"
+
+msgid "Check-out de 201 en 12 flèches - finir par un double"
+msgstr "Check-out of 201 in 12 darts - finish on a double"
+
+msgid "Check-out de 301 en 12 flèches - finir par un double"
+msgstr "Check-out of 301 in 12 darts - finish on a double"
+
+msgid "Check-out de 401 en 10 flèches - finir par un double"
+msgstr "Check-out of 401 in 10 darts - finish on a double"
+
+msgid "Check-out de 501 en 15 flèches - finir par un double"
+msgstr "Check-out of 501 in 15 darts - finish on a double"
+
+msgid "Check-out de 32 en 1 flèche - toucher D16"
+msgstr "Check-out of 32 in 1 dart - hit D16"
+
+msgid "Check-out de 50 en 3 flèches - Bull interdit"
+msgstr "Check-out of 50 in 3 darts - no bull"
+
+msgid "Toucher 1 Simple, 1 Double, 1 Bull"
+msgstr "Hit 1 single, 1 double, 1 bull"
+
+msgid "Toucher 2 Double Bulls (DB)"
+msgstr "Hit 2 double bulls (DB)"
+
+msgid "Toucher 3 Bulls"
+msgstr "Hit 3 bulls"
+
+msgid "Gagner 10 pts en touchant le bull (SB=1, DB=2)"
+msgstr "Score 10 pts on the bull (SB=1, DB=2)"
+
+msgid "Gagner 15 pts en touchant le bull (SB=1, DB=2)"
+msgstr "Score 15 pts on the bull (SB=1, DB=2)"
+
+msgid "Toucher 3 chiffres identiques"
+msgstr "Hit the same number 3 times"
+
+msgid "Toucher 2 doubles différents"
+msgstr "Hit 2 different doubles"
+
+msgid "Toucher le D20 et le D1"
+msgstr "Hit D20 and D1"
+
+msgid "Toucher dans l'ordre D20, le D19 et le D18"
+msgstr "Hit D20, D19 and D18 in order"
+
+msgid "Toucher 3 doubles différents"
+msgstr "Hit 3 different doubles"
+
+msgid "Toucher dans l'ordre le D16, le D8, le D4 et le D2"
+msgstr "Hit D16, D8, D4 and D2 in order"
+
+msgid "Toucher le D3, le D5, le D7, le D9 et le D11"
+msgstr "Hit D3, D5, D7, D9 and D11"
+
+msgid "Toucher 2 triples différents"
+msgstr "Hit 2 different triples"
+
+msgid "Toucher le S10, le D10 et le T10"
+msgstr "Hit S10, D10 and T10"
+
+msgid "Toucher le S20, le T20 et le D20"
+msgstr "Hit S20, T20 and D20"
+
+msgid "Toucher 3 Simples, 2 Doubles et 1 Triple sur le 20"
+msgstr "Hit 3 singles, 2 doubles and 1 triple on 20"
+
+msgid "Toucher 3x 1 chiffre et 1 bull"
+msgstr "Hit one number 3 times and 1 bull"
+
+msgid "Toucher 3x 2 chiffres et 1 bull"
+msgstr "Hit two numbers 3 times each and 1 bull"
+
+msgid "Toucher 3 triples différents"
+msgstr "Hit 3 different triples"
+
+msgid "Toucher 3x le Triple 20"
+msgstr "Hit triple 20 three times"
+
+msgid "Toucher 3x le T20, 3x le T19 et 3x le T18"
+msgstr "Hit T20, T19 and T18 three times each"
+
+msgid "Finisher progressif - finir par un double (+5 par réussite)"
+msgstr "Progressive finish - end on a double (+5 for each success)"
+
+# Duel
+
+msgid "Sante (PV)"
+msgstr "Health (HP)"
+
+msgid "Dégâts en attente"
+msgstr "Pending damage"
+
+msgid "AUCUN COMBO"
+msgstr "NO COMBO"
+
+msgid "AUCUN COMBO (MISS)"
+msgstr "NO COMBO (MISS)"
+
+msgid "Bonus: {list} | Total Bonus: +{n}"
+msgstr "Bonus: {list} | Total bonus: +{n}"
+
+msgid "AUCUN COMBO | Total Bonus: +0"
+msgstr "NO COMBO | Total bonus: +0"
+
+msgid "AUCUN COMBO (MISS) | Total Bonus: +0"
+msgstr "NO COMBO (MISS) | Total bonus: +0"
+
+msgid "{n}x DOUBLE (+{bonus})"
+msgstr "{n}x DOUBLE (+{bonus})"
+
+msgid "{n}x TRIPLE (+{bonus})"
+msgstr "{n}x TRIPLE (+{bonus})"
+
+msgid "3x SECTEUR {n} (+30)"
+msgstr "3x SEGMENT {n} (+30)"
+
+msgid "SUITE {list} (+20)"
+msgstr "SEQUENCE {list} (+20)"
+
+msgid "VOISINS (+15)"
+msgstr "NEIGHBOURS (+15)"
+
+msgid "> {n} PTS (+{bonus})"
+msgstr "> {n} PTS (+{bonus})"
+
+msgid "CONTRE-ATTAQUE ! PARADE DE {blocked} PV + RIPOSTE DE {riposte} PV !"
+msgstr "COUNTER-ATTACK! {blocked} HP PARRIED + {riposte} HP SENT BACK!"
+
+msgid "CONTRE ATTAQUE! +{n} DMG"
+msgstr "COUNTER-ATTACK! +{n}"
+
+msgid "contre attaque de {n} points"
+msgstr "counter-attack of {n} points"
+
+msgid "PARADE PARFAITE ! {n} PV ABSORBÉS !"
+msgstr "PERFECT PARRY! {n} HP ABSORBED!"
+
+msgid "PARADE PARFAITE!"
+msgstr "PERFECT PARRY!"
+
+msgid "parade parfaite"
+msgstr "perfect parry"
+
+msgid "Dégât en attente : {pending} - PARADE PARTIELLE ! {blocked} PV BLOQUÉS - subit {n} points de dégâts"
+msgstr "Pending damage: {pending} - PARTIAL PARRY! {blocked} HP BLOCKED - takes {n} damage"
+
+msgid "PARADE -{n} PV"
+msgstr "PARRY -{n} HP"
+
+msgid "subit {n} points de dommage"
+msgstr "takes {n} points of damage"
+
+msgid "K.O. SUR {name}!"
+msgstr "{name} IS K.O.!"
+
+msgid "ATTAQUE ! +{n} PWR (DÉGÂTS EN ATTENTE : {pending} PV)"
+msgstr "ATTACK! +{n} PWR (PENDING DAMAGE: {pending} HP)"
+
+msgid "ATTAQUE! +{n} DMG"
+msgstr "ATTACK! +{n}"
+
+msgid " | SUBIT -{n} PV !"
+msgstr " | TAKES -{n} HP!"
+
+msgid "PARADE MANQUÉE! -{n} PV"
+msgstr "PARRY MISSED! -{n} HP"
+
+msgid "Fléchette {dart} lancée | Pts: {points} | Bonus: +{bonus} | Pwr: {power}"
+msgstr "Dart {dart} thrown | Pts: {points} | Bonus: +{bonus} | Pwr: {power}"
+
+msgid "MISS ! -{n} PV DIRECTS !"
+msgstr "MISS! -{n} HP AT ONCE!"
+
+msgid "MISS! -{n} PV"
+msgstr "MISS! -{n} HP"
+
+msgid "MISS (3e) + PARADE TOTALE DE {blocked} PV + RIPOSTE DE {riposte} PV !"
+msgstr "MISS (3rd) + FULL PARRY OF {blocked} HP + {riposte} HP SENT BACK!"
+
+msgid "PARADE + RIPOSTE +{n}"
+msgstr "PARRY + RIPOSTE +{n}"
+
+msgid "MISS (3e) + PARADE PARFAITE ! {n} PV ABSORBÉS !"
+msgstr "MISS (3rd) + PERFECT PARRY! {n} HP ABSORBED!"
+
+msgid "MISS (3e) + PARADE PARTIELLE : -{n} PV ENCAISSÉS !"
+msgstr "MISS (3rd) + PARTIAL PARRY: -{n} HP TAKEN!"
+
+msgid "MALUS -{n} PV"
+msgstr "PENALTY -{n} HP"
+
+msgid "MISS (3e) + ATTAQUE : +{n} PWR ENVOYÉS !"
+msgstr "MISS (3rd) + ATTACK: +{n} PWR SENT!"
+
+msgid " [MODE DÉFENSE / PARADE]"
+msgstr " [DEFENCE / PARRY]"
+
+msgid " [MODE ATTAQUE]"
+msgstr " [ATTACK]"
+
+msgid "DUEL  |  ROUND {n}/{max}"
+msgstr "DUEL  |  ROUND {n}/{max}"
+
+msgid "TOUR DE : {name} ({n}/{max} PV){status}"
+msgstr "TURN OF: {name} ({n}/{max} HP){status}"
+
+msgid "-{n} PV"
+msgstr "-{n} HP"
+
+msgid "AUCUNE"
+msgstr "NONE"
+
+msgid "BILAN : {name}"
+msgstr "SUMMARY: {name}"
+
+msgid "Dégâts infligés : {n} PV ({mean}/tour)"
+msgstr "Damage dealt: {n} HP ({mean}/round)"
+
+msgid "Dégâts parés : {n} PV"
+msgstr "Damage parried: {n} HP"
+
+msgid "DERNIÈRE ACTION & BONUS COMBOS (EN DIRECT)"
+msgstr "LAST ACTION & COMBO BONUSES (LIVE)"
+
+msgid "COMBOS : {list}"
+msgstr "COMBOS: {list}"
+
+msgid "AUCUNE ACTION"
+msgstr "NO ACTION"
+
+msgid "GUIDE DES BONUS"
+msgstr "BONUS GUIDE"
+
+msgid "INDIVIDUEL"
+msgstr "SINGLE DART"
+
+msgid "VOLÉE"
+msgstr "VOLLEY"
+
+msgid "POINTS"
+msgstr "POINTS"
+
+msgid "MÊME CHIFFRE"
+msgstr "SAME NUMBER"
+
+msgid "1x Double = +5"
+msgstr "1x double = +5"
+
+msgid "1x Triple = +5"
+msgstr "1x triple = +5"
+
+msgid "Suite = +20"
+msgstr "Sequence = +20"
+
+msgid "Voisins = +15"
+msgstr "Neighbours = +15"
+
+msgid "> 30 pts = +2"
+msgstr "> 30 pts = +2"
+
+msgid "> 50 pts = +5"
+msgstr "> 50 pts = +5"
+
+msgid "> 100 pts = +10"
+msgstr "> 100 pts = +10"
+
+msgid "3x Identiques = +30"
+msgstr "3x the same = +30"
+
+msgid "3x Double = +50"
+msgstr "3x double = +50"
+
+msgid "3x Triples = +50"
+msgstr "3x triple = +50"
+
+# Screens of the borne
+
+msgid "Version {version} installée"
+msgstr "Version {version} installed"
+
+msgid "ATTENTION"
+msgstr "WARNING"
+
+msgid "Une carte d'extension est déclarée mais n'a pas été détectée"
+msgstr "An expansion board is declared but was not detected"
+
+msgid "Le jeu va se lancer mais les boutons seront inutilisables."
+msgstr "The game will start but the buttons will not work."
+
+msgid "La cible peut également ne pas fonctionner."
+msgstr "The dartboard may not work either."
+
+msgid "Utilisez la cible pour vous déplacer et arrêter le jeu proprement,"
+msgstr "Use the dartboard to move around and stop the game properly,"
+
+msgid "puis corrigez le problème (vérifiez que la carte est bien enfichée)"
+msgstr "then fix the problem (check that the board is properly plugged in)"
+
+msgid "Et enfin redémarrez le jeu"
+msgstr "And finally restart the game"
+
+msgid "L'erreur est la suivante :"
+msgstr "The error is:"
+
+msgid "Appuyez sur la cible pour continuer."
+msgstr "Press the dartboard to continue."
+
+msgid "Camera non trouvée!"
+msgstr "Camera not found!"
+
+msgid "Camera trouvée!"
+msgstr "Camera found!"
+
+msgid "5 animations maxi par évènement"
+msgstr "5 animations at most for each event"
+
+msgid "Button {button} ({kind}) is banned."
+msgstr "Button {button} ({kind}) is banned."
+
+msgid "Mute"
+msgstr "Muted"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Simple"
+msgstr "Single"
+
+msgid "Double"
+msgstr "Double"
+
+msgid "Triple"
+msgstr "Triple"
+
+msgid "Segment"
+msgstr "Segment"
+
+msgid "Touches"
+msgstr "Hits"
+
+msgid "Pourcentage"
+msgstr "Percentage"
+
+msgid "1 joueur"
+msgstr "1 player"
+
+msgid "{n} joueurs"
+msgstr "{n} players"
+
+# Examples of Personnaliser le thème
+
+msgid "Partie simple"
+msgstr "Single game"
+
+msgid "Partie en réseau"
+msgstr "Network match"
+
+msgid "Divers"
+msgstr "Miscellaneous"
+
+msgid "Cricket (favori)"
+msgstr "Cricket (favourite)"
+
+msgid "Revenir sur le bureau"
+msgstr "Back to desktop"
+
+msgid "Paramétrage"
+msgstr "Setup"
+
+msgid "Joueur 1"
+msgstr "Player 1"
+
+msgid "Joueur 2"
+msgstr "Player 2"
+
+msgid "Joueur 3"
+msgstr "Player 3"
+
+msgid "Joueur 3 (KO)"
+msgstr "Player 3 (KO)"
+
+msgid "> Joueur 1"
+msgstr "> Player 1"
+
+msgid "Nombre de tours"
+msgstr "Number of rounds"
+
+msgid "Joueurs"
+msgstr "Players"
+
+msgid "Options"
+msgstr "Options"
+
+msgid "Choix du jeu"
+msgstr "Game choice"
+
+msgid "Le Cricket classique"
+msgstr "The classic Cricket"
+
+msgid "Pour : 1 à 8 joueurs"
+msgstr "For: 1 to 8 players"
+
+msgid "Jouable"
+msgstr "Playable"
+
+msgid "Pas jouable"
+msgstr "Not playable"
+
+msgid "Choisir ce jeu"
+msgstr "Choose this game"
+
+msgid "Non"
+msgstr "No"
+
+msgid "Afficher le segment touché"
+msgstr "Show the segment hit"
+
+msgid "Mode compétition"
+msgstr "Competition mode"
+
+msgid "Nouveautés…"
+msgstr "What's new…"
+
+msgid "Enregistré"
+msgstr "Saved"
+
+msgid "Attention"
+msgstr "Warning"
+
+msgid "Erreur"
+msgstr "Error"
+
+msgid "Fermez les chiffres de 15 à 20…"
+msgstr "Close the numbers from 15 to 20…"
+
+msgid "Retirez les fléchettes et appuyez sur « Joueur suivant »"
+msgstr "Take out the darts and press “Next player”"
+
+msgid "Joueur          Score"
+msgstr "Player          Score"
+
+msgid "Le gagnant est…"
+msgstr "The winner is…"
+
+msgid "27 points"
+msgstr "27 points"
+
+msgid "Touché / Raté"
+msgstr "Hit / Missed"
+
+msgid "+ Soin"
+msgstr "+ Healing"
+
+msgid "Round 3"
+msgstr "Round 3"
+
+msgid "Sauvegarder"
+msgstr "Save"
+
+msgid "Ajouter un joueur"
+msgstr "Add a player"
+
+msgid "Darts"
+msgstr "Darts"
+
+msgid "Paye ton coup : 200"
+msgstr "Pay your round: 200"
+
+msgid "Lets switch it up!"
+msgstr "Let's switch it up!"

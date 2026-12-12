@@ -864,8 +864,8 @@ class Game(cgame.Game):
                 decalage_score = int(52 * screen_h / 1080)   
 
             self.display.blit_text(p.name, p_x, ligne_y, bloc_w, font_h, color=couleur_nom)
-            self.display.blit_text(f"({p.classe_nom})", p_x, ligne_y + decalage_role, bloc_w, font_role, color=couleur_nom)
-            self.display.blit_text(f"SC: {p.score}", p_x, ligne_y + decalage_score, bloc_w, font_score, color=(255, 255, 255))
+            self.display.blit_text(f"({self.role_name(p)})", p_x, ligne_y + decalage_role, bloc_w, font_role, color=couleur_nom)
+            self.display.blit_text(self.phrase("SC: {n}", n=p.score), p_x, ligne_y + decalage_score, bloc_w, font_score, color=(255, 255, 255))
             
         box_w, box_h = 300 * screen_w / 1920, 180 * screen_h / 1080  
         box_x = screen_w - box_w - int(10 * screen_w / 1920)
@@ -874,9 +874,9 @@ class Game(cgame.Game):
         if active_p.alive:
             self.display.blit_rect(box_x, box_y, box_w, box_h, (20, 20, 20), Alpha=200)
             self.display.blit_text("STATUT POMPIER", box_x + int(10 * screen_w / 1920), box_y + int(10 * screen_h / 1080), box_w - int(20 * screen_w / 1920), int(40 * screen_h / 1080), color=(0, 255, 255))
-            self.display.blit_text(f"Role : {active_p.classe_nom}", box_x + int(10 * screen_w / 1920), box_y + int(35 * screen_h / 1080), box_w - int(20 * screen_w / 1920), int(40 * screen_h / 1080), color=(255, 255, 0))
+            self.display.blit_text(self.phrase("Role : {role}", role=self.role_name(active_p)), box_x + int(10 * screen_w / 1920), box_y + int(35 * screen_h / 1080), box_w - int(20 * screen_w / 1920), int(40 * screen_h / 1080), color=(255, 255, 0))
             
-            desc = active_p.pouvoir_desc
+            desc = self.phrase(active_p.pouvoir_desc)
             p1, p2 = desc, "" 
 
             if " -- " in desc:
@@ -891,7 +891,8 @@ class Game(cgame.Game):
         header_y = 10 * screen_h / 1080
         
         self.display.blit_rect(header_x, header_y, header_w, 60 * screen_h / 1080, (0, 0, 0), Alpha=180)
-        self.display.blit_text(f"STRUCTURE: {self.structure_pv}/{self.max_structure_pv}  -    FEU: {int(self.feu_intensite)}%", 
+        self.display.blit_text(self.phrase("STRUCTURE: {n}/{max}  -    FEU: {fire}%", n=self.structure_pv, max=self.max_structure_pv,
+                                           fire=int(self.feu_intensite)), 
                                header_x, header_y, header_w, int(55 * screen_h / 1080), color=(255,255,255))
 
         seg_w = 300 * screen_w / 1920
@@ -977,6 +978,11 @@ class Game(cgame.Game):
 
    # ------------------------------------------------------------------ display « Moderne »
    ROLES = {'specialiste': 'specialist', 'voltigeur': 'acrobat', 'logisticien': 'logistician', 'pompier': 'firefighter'}
+
+   def role_name(self, player):
+      ''' The role of a player in the language of the borne '''
+      key = self.ROLES.get(str(player.classe_nom).lower(), 'specialist')
+      return self.display.lang.translate(f'modern-incendie-{key}')
 
    def incendie_file(self, name):
       return self.display.file_class.get_full_filename(name, 'images')

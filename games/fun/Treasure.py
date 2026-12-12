@@ -232,7 +232,7 @@ class Game(cgame.Game):
         if self.items == 'boite_x25' :
                 print('boite x25 trouvee')
                 #self.dmd.send_text("Segment X25")
-                handler['dmd'] = 'Segment X25'
+                handler['dmd'] = self.phrase('Segment X{n}', n=25)
                 #self.display.play_sound('treasure_boite_x25')
                 handler['sound'] = 'treasure_boite_x25'
                 #self.video_player.play_video(self.display.file_class.get_full_filename(f'treasure/boite_x25', 'videos'))
@@ -370,7 +370,7 @@ class Game(cgame.Game):
         elif self.items == 'boite_x10' :
                 print('boite x20 trouvee')
                 #self.dmd.send_text("Segment X20")
-                handler['dmd'] = 'Segment X20'
+                handler['dmd'] = self.phrase('Segment X{n}', n=20)
                 #self.display.play_sound('treasure_boite_x10')
                 handler['sound'] = 'treasure_boite_x10'
                 #self.video_player.play_video(self.display.file_class.get_full_filename(f'treasure/boite_x10', 'videos'))
@@ -397,7 +397,7 @@ class Game(cgame.Game):
                 elif player_launch == 3 :
                         players[actual_player].columns[6] = [f'treasure/boite_x2', 'image']        
                 #self.dmd.send_text("Segment X12")
-                handler['dmd'] = 'Segment X12'
+                handler['dmd'] = self.phrase('Segment X{n}', n=12)
                 score = self.score_map[hit] * 12
                 self.items = ''
                 
@@ -414,7 +414,7 @@ class Game(cgame.Game):
                 elif player_launch == 3 :
                         players[actual_player].columns[6] = [f'treasure/boite_x3', 'image']        
                 #self.dmd.send_text("Segment X14")
-                handler['dmd'] = 'Segment X14'
+                handler['dmd'] = self.phrase('Segment X{n}', n=14)
                 score = self.score_map[hit] * 14
                 self.items = ''
                 
@@ -423,7 +423,7 @@ class Game(cgame.Game):
                 #self.display.play_sound('treasure_boite_x4')
                 handler['sound'] = 'treasure_boite_x4'
                 #self.dmd.send_text("Segment X16")
-                handler['dmd'] = 'Segment X16'
+                handler['dmd'] = self.phrase('Segment X{n}', n=16)
                 #self.video_player.play_video(self.display.file_class.get_full_filename(f'treasure/boite_x4', 'videos')) 
                 handler['video'] = 'treasure/boite_x4'
                 if player_launch == 1 :
@@ -440,7 +440,7 @@ class Game(cgame.Game):
                 #self.display.play_sound('treasure_boite_x5')
                 handler['sound'] = 'treasure_boite_x5'
                 #self.dmd.send_text("Segment X18")
-                handler['dmd'] = 'Segment X18'
+                handler['dmd'] = self.phrase('Segment X{n}', n=18)
                 #self.video_player.play_video(self.display.file_class.get_full_filename(f'treasure/boite_x5', 'videos'))
                 handler['video'] = 'treasure/boite_x5'
                 if player_launch == 1 :

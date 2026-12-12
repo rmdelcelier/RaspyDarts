@@ -2401,6 +2401,10 @@ const MENUS_DATA = {
    "images/logos_menu/menu_sport/sport_2.png": "assets/img/official/images/logos_menu/menu_sport/sport_2.webp",
    "images/logos_menu/menu_sport/sports.png": "assets/img/official/images/logos_menu/menu_sport/sports.webp",
    "images/logos_menu/menu_sport/sports_2.png": "assets/img/official/images/logos_menu/menu_sport/sports_2.webp",
+   "images/type_classic.jpg": "assets/img/official/images/type_classic.jpg",
+   "images/type_favoris.jpg": "assets/img/official/images/type_favoris.jpg",
+   "images/type_fun.jpg": "assets/img/official/images/type_fun.jpg",
+   "images/type_sport.jpg": "assets/img/official/images/type_sport.jpg",
    "images/background.png": "assets/img/official/images/background.jpg",
    "images/background_clear.png": "assets/img/official/images/background_clear.jpg"
   },
@@ -2510,6 +2514,14 @@ const MENUS_DATA = {
  },
  "texts": {
   "fr": {
+   "Batard-name": "Bâtard",
+   "Bermuda_Triangle-name": "Triangle des Bermudes",
+   "Big6-name": "Big 6",
+   "Bob27-name": "Bob '27",
+   "By_Fives-name": "By 5",
+   "Chti_501-name": "Ch'ti 501",
+   "Ho_One-name": "'01",
+   "add-favorite": "Ajouter aux favoris",
    "animated-background": "Fond animé",
    "animated-background-auto": "Automatique ({rate} images/s sur ce Pi)",
    "animated-background-auto-short": "Auto ({rate}/s)",
@@ -2604,6 +2616,21 @@ const MENUS_DATA = {
    "cat-fun-desc": "Jeux de société et d'ambiance, joués avec la cible",
    "cat-sport": "Sports",
    "cat-sport-desc": "Le foot, le golf, le bowling… joués aux fléchettes",
+   "choice-editor-cards": "Zone des cartes",
+   "choice-editor-columns-games": "Jeux par ligne",
+   "choice-editor-columns-options": "Colonnes d'options",
+   "choice-editor-game-card": "Fiche du jeu",
+   "choice-editor-game-title": "Titre du jeu",
+   "choice-editor-games": "Zone des jeux",
+   "choice-editor-note": "Jeux pâles",
+   "choice-editor-option-card": "Descriptif de l'option",
+   "choice-editor-options": "Zone des options",
+   "choice-editor-portrait": "réglages du mode portrait",
+   "choice-editor-reset-all": "Tout remettre comme avant",
+   "choice-editor-reset-one": "Remettre comme avant",
+   "choice-editor-show-game-card": "Fiche du jeu",
+   "choice-editor-show-option-card": "Descriptif de l'option",
+   "choose-game": "Choisir ce jeu",
    "coins": "Monnayeur",
    "competition": "Compétition",
    "continue": "Continuer",
@@ -2681,6 +2708,11 @@ const MENUS_DATA = {
    "editor-background-this": "Pour cet écran seulement",
    "editor-delete-button": "Supprimer le bouton « {name} » ?",
    "editor-delete-shown": "Ne plus afficher « {name} » sur cet écran ?",
+   "editor-image-default": "Par défaut",
+   "editor-name": "Nom",
+   "editor-screen-categories": "Type de jeu",
+   "editor-screen-games": "Choix du jeu",
+   "editor-screen-options": "Options du jeu",
    "editor-screen-players": "Choix des joueurs",
    "exhibition": "Mode exposition",
    "exit": "Quitter",
@@ -2733,17 +2765,78 @@ const MENUS_DATA = {
    "game-cat-help": "Touchez une carte, ou visez 20, 3, 11, 6 pour vous déplacer et le centre pour valider",
    "game-list": "Choix du jeu",
    "game-list-help": "Touchez un jeu pour lire sa règle, ou visez 20, 3, 11, 6 pour vous déplacer et le centre pour valider",
+   "game-not-playable": "Ne se joue pas à {count} joueurs",
    "game-options": "Options du jeu",
    "game-options-help": "Touchez une option pour la changer, ou visez 20, 3, 11, 6 pour vous déplacer et le centre pour valider",
+   "game-playable": "Jouable à {count} joueurs",
+   "game-players-only": "{count} joueurs seulement",
+   "game-players-pairs": "(par paires)",
+   "game-players-range": "Pour : {low} à {high} joueurs",
+   "game-players-short": "{low} à {high} joueurs",
+   "game-rule": "La règle",
+   "game-rule-full": "La règle du jeu",
    "game-type": "Jeu",
    "game-type-local": "Partie simple",
    "game-type-manual": "Créer une partie en réseau",
    "game-type-master": "Rejoindre une partie en réseau",
    "game-type-menu": "Raspydarts",
+   "games-count": "{count} jeux",
+   "games-count-one": "{count} jeu",
+   "journey-decor-game": "Image du jeu",
+   "journey-decor-image": "Image choisie",
+   "journey-decor-none": "Aucun",
+   "journey-decor-theme": "Fond du thème",
+   "journey-editor-decor-image": "Image du décor",
+   "journey-editor-game": "Le jeu choisi",
+   "journey-editor-panel-description": "Description",
+   "journey-editor-panel-earlier": "Avancer d'une place",
+   "journey-editor-panel-hidden": "caché",
+   "journey-editor-panel-image": "Image du volet",
+   "journey-editor-panel-later": "Reculer d'une place",
+   "journey-editor-panel-logo": "Logo",
+   "journey-editor-panel-shown": "affiché",
+   "journey-editor-panel-visible": "Affiché",
+   "journey-editor-panels": "Volets des types de jeu",
+   "journey-editor-panels-edit": "Modifier les volets",
+   "journey-editor-players-always": "Choix des joueurs (présentations Cartes et Logos)",
+   "journey-editor-row": "Rangée des jeux",
+   "journey-editor-rule": "Règle du jeu",
+   "journey-editor-screen-players": "Qui joue ? (parcours d'une partie)",
+   "journey-editor-title": "Titre de l'écran",
+   "journey-editor-veil": "Force du voile",
+   "journey-favorite": "Mettre en favori",
+   "journey-favorite-direct": "La partie part tout de suite : pas d'écran des options",
+   "journey-from-favorite": "Du favori",
+   "journey-layout-cards": "Cartes",
+   "journey-layout-cards-long": "Cartes (moderne et plus sobre)",
+   "journey-layout-journey": "Parcours",
+   "journey-layout-journey-long": "Parcours (moderne, avec la colonne des étapes)",
+   "journey-layout-tiles": "Logos",
+   "journey-layout-tiles-long": "Logos (comme avant : Type de jeu en logos, Choix du jeu et Options en cartes)",
+   "journey-more-options": "{count} options de plus",
+   "journey-more-options-one": "1 option de plus",
+   "journey-more-rule": "+ {count} lignes de règle",
+   "journey-more-rule-one": "+ 1 ligne de règle",
+   "journey-options": "Derniers réglages",
+   "journey-player-one": "1 joueur",
+   "journey-players": "{count} joueurs",
+   "journey-setting-column": "Colonne des étapes",
+   "journey-setting-decor": "Décor",
+   "journey-setting-layout": "Présentation",
+   "journey-step": "Étape {number}",
+   "journey-type": "Quel type de jeu ?",
+   "journey-values": "Valeurs",
+   "journey-who": "Qui joue ?",
+   "keep-settings": "Enregistrer ces réglages",
+   "launch-game": "Lancer la partie",
    "left": "Reste",
    "leisure": "Loisir",
    "miscellaneous": "Divers (Favoris, paramétrage,...)",
    "mode": "Mode",
+   "more-games-below": "encore {count} jeux plus bas",
+   "more-games-below-one": "encore 1 jeu plus bas",
+   "more-options-below": "encore {count} options plus bas",
+   "more-options-below-one": "encore 1 option plus bas",
    "music-player": "Lecteur MP3",
    "music-source": "Source des morceaux",
    "my-players": "Mes joueurs",
@@ -2760,9 +2853,16 @@ const MENUS_DATA = {
    "online-refuse": "Refuser",
    "online-title": "Partie en réseau",
    "online-write": "Écrire",
+   "option-advice": "Conseillé : {advice}",
+   "option-heading": "Option",
+   "option-no-help": "Pas encore d'explication pour cette option : la règle complète la décrit.",
+   "option-values": "Valeurs : {values}",
+   "options-count": "{count} options",
+   "pale-games": "Les jeux pâles ne se jouent pas à {count} ({game} : {players})",
    "parameters": "Paramètres",
    "players-add-player": "Ajouter un joueur",
    "players-add-robot": "Ajouter un robot",
+   "players-chip": "{count} joueurs",
    "players-editor-image-add-player": "Image de « Ajouter un joueur »",
    "players-editor-image-add-robot": "Image de « Ajouter un robot »",
    "players-editor-image-remove": "Image du bouton de retrait",
@@ -2778,6 +2878,7 @@ const MENUS_DATA = {
    "right": "Droite",
    "robot-level-3": "Robot Intermédiaire",
    "robot-name": "Robot",
+   "rule-on-phone": "La règle complète sur le téléphone :",
    "save": "Sauvegarder",
    "screens-background": "Fond des écrans",
    "screens-background-replace": "Ces écrans ont un fond à eux : {screens}. Ils prendront ce fond. Continuer ?",
@@ -2789,6 +2890,11 @@ const MENUS_DATA = {
    "setup-leds": "Affectation des leds",
    "setup-pinsleds": "Paramétrage des leds",
    "shake": "Mélanger",
+   "step-game": "Jeu",
+   "step-options": "Options",
+   "step-play": "Partie",
+   "step-players": "Joueurs",
+   "step-type": "Type de jeu",
    "test-buttons": "Test des boutons",
    "test-target": "Test de la cible",
    "test-toys": "Test des toys",
@@ -2891,6 +2997,14 @@ const MENUS_DATA = {
    "yes": "Oui"
   },
   "en": {
+   "Batard-name": "Bastard",
+   "Bermuda_Triangle-name": "Bermuda Triangle",
+   "Big6-name": "Big 6",
+   "Bob27-name": "Bob '27",
+   "By_Fives-name": "By 5",
+   "Chti_501-name": "Ch'ti 501",
+   "Ho_One-name": "'01",
+   "add-favorite": "Add to favourites",
    "animated-background": "Animated background",
    "animated-background-auto": "Automatic ({rate} frames/s on this Pi)",
    "animated-background-auto-short": "Auto ({rate}/s)",
@@ -2985,6 +3099,21 @@ const MENUS_DATA = {
    "cat-fun-desc": "Board and party games, played on the dartboard",
    "cat-sport": "Sports",
    "cat-sport-desc": "Football, golf, bowling… played with darts",
+   "choice-editor-cards": "Cards area",
+   "choice-editor-columns-games": "Games per row",
+   "choice-editor-columns-options": "Option columns",
+   "choice-editor-game-card": "Game card",
+   "choice-editor-game-title": "Game title",
+   "choice-editor-games": "Games area",
+   "choice-editor-note": "Greyed-out games",
+   "choice-editor-option-card": "Option description",
+   "choice-editor-options": "Options area",
+   "choice-editor-portrait": "portrait mode settings",
+   "choice-editor-reset-all": "Put everything back as before",
+   "choice-editor-reset-one": "Put back as before",
+   "choice-editor-show-game-card": "Game card",
+   "choice-editor-show-option-card": "Option description",
+   "choose-game": "Choose this game",
    "coins": "Coin mechanism",
    "competition": "Competition",
    "continue": "Continue",
@@ -3062,6 +3191,11 @@ const MENUS_DATA = {
    "editor-background-this": "For this screen only",
    "editor-delete-button": "Delete the button “{name}”?",
    "editor-delete-shown": "Stop showing “{name}” on this screen?",
+   "editor-image-default": "Default",
+   "editor-name": "Name",
+   "editor-screen-categories": "Game type",
+   "editor-screen-games": "Game choice",
+   "editor-screen-options": "Game options",
    "editor-screen-players": "Choice of players",
    "exhibition": "Exhibition Mode",
    "exit": "Exit",
@@ -3114,17 +3248,78 @@ const MENUS_DATA = {
    "game-cat-help": "Touch a card, or aim at 20, 3, 11, 6 to move and at the bull to confirm",
    "game-list": "Game choice",
    "game-list-help": "Touch a game to read its rules, or aim at 20, 3, 11, 6 to move and at the bull to confirm",
+   "game-not-playable": "Not playable with {count} players",
    "game-options": "Game options",
    "game-options-help": "Touch an option to change it, or aim at 20, 3, 11, 6 to move and at the bull to confirm",
+   "game-playable": "Playable with {count} players",
+   "game-players-only": "{count} players only",
+   "game-players-pairs": "(in pairs)",
+   "game-players-range": "For: {low} to {high} players",
+   "game-players-short": "{low} to {high} players",
+   "game-rule": "The rules",
+   "game-rule-full": "The rules of the game",
    "game-type": "Game",
    "game-type-local": "Single game",
    "game-type-manual": "Create network game",
    "game-type-master": "Join network game",
    "game-type-menu": "Raspydarts",
+   "games-count": "{count} games",
+   "games-count-one": "{count} game",
+   "journey-decor-game": "Game picture",
+   "journey-decor-image": "Chosen image",
+   "journey-decor-none": "None",
+   "journey-decor-theme": "Theme background",
+   "journey-editor-decor-image": "Backdrop image",
+   "journey-editor-game": "The chosen game",
+   "journey-editor-panel-description": "Description",
+   "journey-editor-panel-earlier": "Move one place earlier",
+   "journey-editor-panel-hidden": "hidden",
+   "journey-editor-panel-image": "Panel image",
+   "journey-editor-panel-later": "Move one place later",
+   "journey-editor-panel-logo": "Logo",
+   "journey-editor-panel-shown": "shown",
+   "journey-editor-panel-visible": "Shown",
+   "journey-editor-panels": "Game type panels",
+   "journey-editor-panels-edit": "Edit the panels",
+   "journey-editor-players-always": "Player selection (Cards and Logos layouts)",
+   "journey-editor-row": "Row of games",
+   "journey-editor-rule": "Game rules",
+   "journey-editor-screen-players": "Who's playing? (game journey)",
+   "journey-editor-title": "Screen title",
+   "journey-editor-veil": "Veil strength",
+   "journey-favorite": "Add to favourites",
+   "journey-favorite-direct": "The game starts straight away: no options screen",
+   "journey-from-favorite": "From the favourite",
+   "journey-layout-cards": "Cards",
+   "journey-layout-cards-long": "Cards (modern and plainer)",
+   "journey-layout-journey": "Journey",
+   "journey-layout-journey-long": "Journey (modern, with the column of steps)",
+   "journey-layout-tiles": "Logos",
+   "journey-layout-tiles-long": "Logos (as before: game type as logos, game choice and options as cards)",
+   "journey-more-options": "{count} more options",
+   "journey-more-options-one": "1 more option",
+   "journey-more-rule": "+ {count} more lines of rules",
+   "journey-more-rule-one": "+ 1 more line of rules",
+   "journey-options": "Final settings",
+   "journey-player-one": "1 player",
+   "journey-players": "{count} players",
+   "journey-setting-column": "Steps column",
+   "journey-setting-decor": "Backdrop",
+   "journey-setting-layout": "Layout",
+   "journey-step": "Step {number}",
+   "journey-type": "What kind of game?",
+   "journey-values": "Values",
+   "journey-who": "Who's playing?",
+   "keep-settings": "Save these settings",
+   "launch-game": "Start the game",
    "left": "Left",
    "leisure": "Casual",
    "miscellaneous": "Miscellaneous (Favorites, settings...)",
    "mode": "Mode",
+   "more-games-below": "{count} more games below",
+   "more-games-below-one": "1 more game below",
+   "more-options-below": "{count} more options below",
+   "more-options-below-one": "1 more option below",
    "music-player": "MP3 player",
    "music-source": "Source of the tracks",
    "my-players": "My players",
@@ -3141,9 +3336,16 @@ const MENUS_DATA = {
    "online-refuse": "Decline",
    "online-title": "Network match",
    "online-write": "Write",
+   "option-advice": "Advice: {advice}",
+   "option-heading": "Option",
+   "option-no-help": "No explanation for this option yet: the full rules describe it.",
+   "option-values": "Values: {values}",
+   "options-count": "{count} options",
+   "pale-games": "The pale games cannot be played with {count} ({game}: {players})",
    "parameters": "Settings",
    "players-add-player": "Add a player",
    "players-add-robot": "Add a robot",
+   "players-chip": "{count} players",
    "players-editor-image-add-player": "Picture of « Add a player »",
    "players-editor-image-add-robot": "Picture of « Add a robot »",
    "players-editor-image-remove": "Picture of the take-out button",
@@ -3159,6 +3361,7 @@ const MENUS_DATA = {
    "right": "Right",
    "robot-level-3": "Intermediate robot",
    "robot-name": "Robot",
+   "rule-on-phone": "The full rules on your phone:",
    "save": "Save",
    "screens-background": "Background of the screens",
    "screens-background-replace": "These screens have a background of their own: {screens}. They will take this one. Go on?",
@@ -3170,6 +3373,11 @@ const MENUS_DATA = {
    "setup-leds": "LED assignment",
    "setup-pinsleds": "LEDs setup",
    "shake": "Shuffle",
+   "step-game": "Game",
+   "step-options": "Options",
+   "step-play": "Play",
+   "step-players": "Players",
+   "step-type": "Game type",
    "test-buttons": "Buttons test",
    "test-target": "Target test",
    "test-toys": "Toys test",
@@ -3272,6 +3480,14 @@ const MENUS_DATA = {
    "yes": "Yes"
   },
   "de": {
+   "Batard-name": "Bastard",
+   "Bermuda_Triangle-name": "Bermudadreieck",
+   "Big6-name": "Big 6",
+   "Bob27-name": "Bob '27",
+   "By_Fives-name": "By 5",
+   "Chti_501-name": "Ch'ti 501",
+   "Ho_One-name": "'01",
+   "add-favorite": "Zu Favoriten hinzufügen",
    "animated-background": "Animierter Hintergrund",
    "animated-background-auto": "Automatisch ({rate} Bilder/s auf diesem Pi)",
    "animated-background-auto-short": "Auto ({rate}/s)",
@@ -3366,6 +3582,21 @@ const MENUS_DATA = {
    "cat-fun-desc": "Gesellschafts- und Partyspiele, auf der Dartscheibe gespielt",
    "cat-sport": "Sport",
    "cat-sport-desc": "Fußball, Golf, Bowling… mit Pfeilen gespielt",
+   "choice-editor-cards": "Kartenbereich",
+   "choice-editor-columns-games": "Spiele pro Zeile",
+   "choice-editor-columns-options": "Optionsspalten",
+   "choice-editor-game-card": "Spielbeschreibung",
+   "choice-editor-game-title": "Spieltitel",
+   "choice-editor-games": "Spielebereich",
+   "choice-editor-note": "Blasse Spiele",
+   "choice-editor-option-card": "Optionsbeschreibung",
+   "choice-editor-options": "Optionsbereich",
+   "choice-editor-portrait": "Einstellungen für Hochformat",
+   "choice-editor-reset-all": "Alles zurücksetzen",
+   "choice-editor-reset-one": "Zurücksetzen",
+   "choice-editor-show-game-card": "Spielbeschreibung",
+   "choice-editor-show-option-card": "Optionsbeschreibung",
+   "choose-game": "Dieses Spiel wählen",
    "coins": "Münzprüfer",
    "competition": "Wettkampf",
    "continue": "Weiter",
@@ -3443,6 +3674,11 @@ const MENUS_DATA = {
    "editor-background-this": "Nur für diesen Bildschirm",
    "editor-delete-button": "Die Taste „{name}“ löschen?",
    "editor-delete-shown": "„{name}“ auf diesem Bildschirm nicht mehr anzeigen?",
+   "editor-image-default": "Standard",
+   "editor-name": "Name",
+   "editor-screen-categories": "Spieltyp",
+   "editor-screen-games": "Spielauswahl",
+   "editor-screen-options": "Spieloptionen",
    "editor-screen-players": "Spielerauswahl",
    "exhibition": "Ausstellungsmodus",
    "exit": "Beenden",
@@ -3495,17 +3731,78 @@ const MENUS_DATA = {
    "game-cat-help": "Tippen Sie auf eine Karte oder zielen Sie auf 20, 3, 11, 6 zum Bewegen und auf das Bull zum Bestätigen",
    "game-list": "Spieleauswahl",
    "game-list-help": "Tippen Sie auf ein Spiel, um seine Regeln zu lesen, oder zielen Sie auf 20, 3, 11, 6 zum Bewegen und auf das Bull zum Bestätigen",
+   "game-not-playable": "Nicht spielbar mit {count} Spielern",
    "game-options": "Spieloptionen",
    "game-options-help": "Tippen Sie auf eine Option, um sie zu ändern, oder zielen Sie auf 20, 3, 11, 6 zum Bewegen und auf das Bull zum Bestätigen",
+   "game-playable": "Spielbar mit {count} Spielern",
+   "game-players-only": "nur {count} Spieler",
+   "game-players-pairs": "(paarweise)",
+   "game-players-range": "Für: {low} bis {high} Spieler",
+   "game-players-short": "{low} bis {high} Spieler",
+   "game-rule": "Die Regeln",
+   "game-rule-full": "Die Spielregeln",
    "game-type": "Spiel",
    "game-type-local": "Einzelspiel",
    "game-type-manual": "Netzwerkspiel erstellen",
    "game-type-master": "Netzwerkspiel beitreten",
    "game-type-menu": "Raspydarts",
+   "games-count": "{count} Spiele",
+   "games-count-one": "{count} Spiel",
+   "journey-decor-game": "Bild des Spiels",
+   "journey-decor-image": "Gewähltes Bild",
+   "journey-decor-none": "Keiner",
+   "journey-decor-theme": "Hintergrund des Themas",
+   "journey-editor-decor-image": "Dekorbild",
+   "journey-editor-game": "Das gewählte Spiel",
+   "journey-editor-panel-description": "Beschreibung",
+   "journey-editor-panel-earlier": "Eine Stelle nach vorn",
+   "journey-editor-panel-hidden": "ausgeblendet",
+   "journey-editor-panel-image": "Bild des Feldes",
+   "journey-editor-panel-later": "Eine Stelle nach hinten",
+   "journey-editor-panel-logo": "Logo",
+   "journey-editor-panel-shown": "angezeigt",
+   "journey-editor-panel-visible": "Angezeigt",
+   "journey-editor-panels": "Felder der Spieltypen",
+   "journey-editor-panels-edit": "Felder bearbeiten",
+   "journey-editor-players-always": "Spielerauswahl (Darstellungen Karten und Logos)",
+   "journey-editor-row": "Spielereihe",
+   "journey-editor-rule": "Spielregel",
+   "journey-editor-screen-players": "Wer spielt? (Ablauf)",
+   "journey-editor-title": "Bildschirmtitel",
+   "journey-editor-veil": "Stärke des Schleiers",
+   "journey-favorite": "Zu Favoriten",
+   "journey-favorite-direct": "Das Spiel startet sofort: kein Optionsbildschirm",
+   "journey-from-favorite": "Vom Favoriten",
+   "journey-layout-cards": "Karten",
+   "journey-layout-cards-long": "Karten (modern und schlichter)",
+   "journey-layout-journey": "Ablauf",
+   "journey-layout-journey-long": "Ablauf (modern, mit der Spalte der Schritte)",
+   "journey-layout-tiles": "Logos",
+   "journey-layout-tiles-long": "Logos (wie früher: Spieltyp als Logos, Spielauswahl und Optionen als Karten)",
+   "journey-more-options": "{count} weitere Optionen",
+   "journey-more-options-one": "1 weitere Option",
+   "journey-more-rule": "+ {count} weitere Regelzeilen",
+   "journey-more-rule-one": "+ 1 weitere Regelzeile",
+   "journey-options": "Letzte Einstellungen",
+   "journey-player-one": "1 Spieler",
+   "journey-players": "{count} Spieler",
+   "journey-setting-column": "Spalte der Schritte",
+   "journey-setting-decor": "Dekor",
+   "journey-setting-layout": "Darstellung",
+   "journey-step": "Schritt {number}",
+   "journey-type": "Welcher Spieltyp?",
+   "journey-values": "Werte",
+   "journey-who": "Wer spielt?",
+   "keep-settings": "Diese Einstellungen speichern",
+   "launch-game": "Spiel starten",
    "left": "Verbleibend",
    "leisure": "Freizeit",
    "miscellaneous": "Verschiedenes (Favoriten, Einstellungen...)",
    "mode": "Modus",
+   "more-games-below": "noch {count} Spiele weiter unten",
+   "more-games-below-one": "noch 1 Spiel weiter unten",
+   "more-options-below": "noch {count} Optionen weiter unten",
+   "more-options-below-one": "noch 1 Option weiter unten",
    "music-player": "MP3-Player",
    "music-source": "Quelle der Titel",
    "my-players": "Meine Spieler",
@@ -3522,9 +3819,16 @@ const MENUS_DATA = {
    "online-refuse": "Ablehnen",
    "online-title": "Netzwerkspiel",
    "online-write": "Schreiben",
+   "option-advice": "Empfohlen: {advice}",
+   "option-heading": "Option",
+   "option-no-help": "Noch keine Erklärung für diese Option: die vollständigen Regeln beschreiben sie.",
+   "option-values": "Werte: {values}",
+   "options-count": "{count} Optionen",
+   "pale-games": "Die blassen Spiele sind nicht mit {count} spielbar ({game}: {players})",
    "parameters": "Parameter",
    "players-add-player": "Spieler hinzufügen",
    "players-add-robot": "Roboter hinzufügen",
+   "players-chip": "{count} Spieler",
    "players-editor-image-add-player": "Bild von « Spieler hinzufügen »",
    "players-editor-image-add-robot": "Bild von « Roboter hinzufügen »",
    "players-editor-image-remove": "Bild der Entfernen-Taste",
@@ -3540,6 +3844,7 @@ const MENUS_DATA = {
    "right": "Rechts",
    "robot-level-3": "Roboter Fortgeschritten",
    "robot-name": "Roboter",
+   "rule-on-phone": "Die vollständigen Regeln auf dem Handy:",
    "save": "Speichern",
    "screens-background": "Hintergrund der Bildschirme",
    "screens-background-replace": "Diese Bildschirme haben einen eigenen Hintergrund: {screens}. Sie übernehmen diesen. Weiter?",
@@ -3551,6 +3856,11 @@ const MENUS_DATA = {
    "setup-leds": "LED-Zuweisung",
    "setup-pinsleds": "LED-Konfiguration",
    "shake": "Mischen",
+   "step-game": "Spiel",
+   "step-options": "Optionen",
+   "step-play": "Partie",
+   "step-players": "Spieler",
+   "step-type": "Spieltyp",
    "test-buttons": "Tastentest",
    "test-target": "Board-Test",
    "test-toys": "Toy-Test",
@@ -3653,6 +3963,14 @@ const MENUS_DATA = {
    "yes": "Ja"
   },
   "es": {
+   "Batard-name": "Bastardo",
+   "Bermuda_Triangle-name": "Triángulo de las Bermudas",
+   "Big6-name": "Big 6",
+   "Bob27-name": "Bob '27",
+   "By_Fives-name": "By 5",
+   "Chti_501-name": "Ch'ti 501",
+   "Ho_One-name": "'01",
+   "add-favorite": "Añadir a favoritos",
    "animated-background": "Fondo animado",
    "animated-background-auto": "Automático ({rate} imágenes/s en este Pi)",
    "animated-background-auto-short": "Auto ({rate}/s)",
@@ -3747,6 +4065,21 @@ const MENUS_DATA = {
    "cat-fun-desc": "Juegos de mesa y de ambiente, jugados en la diana",
    "cat-sport": "Deportes",
    "cat-sport-desc": "Fútbol, golf, bolos… jugados con dardos",
+   "choice-editor-cards": "Zona de las tarjetas",
+   "choice-editor-columns-games": "Juegos por fila",
+   "choice-editor-columns-options": "Columnas de opciones",
+   "choice-editor-game-card": "Ficha del juego",
+   "choice-editor-game-title": "Título del juego",
+   "choice-editor-games": "Zona de los juegos",
+   "choice-editor-note": "Juegos atenuados",
+   "choice-editor-option-card": "Descripción de la opción",
+   "choice-editor-options": "Zona de las opciones",
+   "choice-editor-portrait": "ajustes del modo vertical",
+   "choice-editor-reset-all": "Dejarlo todo como antes",
+   "choice-editor-reset-one": "Dejar como antes",
+   "choice-editor-show-game-card": "Ficha del juego",
+   "choice-editor-show-option-card": "Descripción de la opción",
+   "choose-game": "Elegir este juego",
    "coins": "Monedero",
    "competition": "Competición",
    "continue": "Continuar",
@@ -3824,6 +4157,11 @@ const MENUS_DATA = {
    "editor-background-this": "Solo para esta pantalla",
    "editor-delete-button": "¿Eliminar el botón «{name}»?",
    "editor-delete-shown": "¿Dejar de mostrar «{name}» en esta pantalla?",
+   "editor-image-default": "Por defecto",
+   "editor-name": "Nombre",
+   "editor-screen-categories": "Tipo de juego",
+   "editor-screen-games": "Elección del juego",
+   "editor-screen-options": "Opciones del juego",
    "editor-screen-players": "Elección de jugadores",
    "exhibition": "Modo exposición",
    "exit": "Salir",
@@ -3876,17 +4214,78 @@ const MENUS_DATA = {
    "game-cat-help": "Toque una tarjeta, o apunte al 20, 3, 11, 6 para moverse y al centro para validar",
    "game-list": "Selección de juego",
    "game-list-help": "Toque un juego para leer sus reglas, o apunte al 20, 3, 11, 6 para moverse y al centro para validar",
+   "game-not-playable": "No se juega con {count} jugadores",
    "game-options": "Opciones de juego",
    "game-options-help": "Toque una opción para cambiarla, o apunte al 20, 3, 11, 6 para moverse y al centro para validar",
+   "game-playable": "Jugable con {count} jugadores",
+   "game-players-only": "solo {count} jugadores",
+   "game-players-pairs": "(por parejas)",
+   "game-players-range": "Para: {low} a {high} jugadores",
+   "game-players-short": "{low} a {high} jugadores",
+   "game-rule": "Las reglas",
+   "game-rule-full": "Las reglas del juego",
    "game-type": "Juego",
    "game-type-local": "Partida individual",
    "game-type-manual": "Crear partida en red",
    "game-type-master": "Unirse a partida en red",
    "game-type-menu": "Raspydarts",
+   "games-count": "{count} juegos",
+   "games-count-one": "{count} juego",
+   "journey-decor-game": "Imagen del juego",
+   "journey-decor-image": "Imagen elegida",
+   "journey-decor-none": "Ninguno",
+   "journey-decor-theme": "Fondo del tema",
+   "journey-editor-decor-image": "Imagen del decorado",
+   "journey-editor-game": "El juego elegido",
+   "journey-editor-panel-description": "Descripción",
+   "journey-editor-panel-earlier": "Adelantar un puesto",
+   "journey-editor-panel-hidden": "oculto",
+   "journey-editor-panel-image": "Imagen del panel",
+   "journey-editor-panel-later": "Retrasar un puesto",
+   "journey-editor-panel-logo": "Logotipo",
+   "journey-editor-panel-shown": "visible",
+   "journey-editor-panel-visible": "Visible",
+   "journey-editor-panels": "Paneles de tipos de juego",
+   "journey-editor-panels-edit": "Modificar los paneles",
+   "journey-editor-players-always": "Elección de jugadores (presentaciones Tarjetas y Logotipos)",
+   "journey-editor-row": "Fila de juegos",
+   "journey-editor-rule": "Reglas del juego",
+   "journey-editor-screen-players": "¿Quién juega? (recorrido de la partida)",
+   "journey-editor-title": "Título de la pantalla",
+   "journey-editor-veil": "Intensidad del velo",
+   "journey-favorite": "Añadir a favoritos",
+   "journey-favorite-direct": "La partida empieza enseguida: sin pantalla de opciones",
+   "journey-from-favorite": "Del favorito",
+   "journey-layout-cards": "Tarjetas",
+   "journey-layout-cards-long": "Tarjetas (moderno y más sobrio)",
+   "journey-layout-journey": "Recorrido",
+   "journey-layout-journey-long": "Recorrido (moderno, con la columna de pasos)",
+   "journey-layout-tiles": "Logotipos",
+   "journey-layout-tiles-long": "Logotipos (como antes: tipo de juego en logotipos, elección del juego y opciones en tarjetas)",
+   "journey-more-options": "{count} opciones más",
+   "journey-more-options-one": "1 opción más",
+   "journey-more-rule": "+ {count} líneas más de reglas",
+   "journey-more-rule-one": "+ 1 línea más de reglas",
+   "journey-options": "Últimos ajustes",
+   "journey-player-one": "1 jugador",
+   "journey-players": "{count} jugadores",
+   "journey-setting-column": "Columna de pasos",
+   "journey-setting-decor": "Decorado",
+   "journey-setting-layout": "Presentación",
+   "journey-step": "Paso {number}",
+   "journey-type": "¿Qué tipo de juego?",
+   "journey-values": "Valores",
+   "journey-who": "¿Quién juega?",
+   "keep-settings": "Guardar estos ajustes",
+   "launch-game": "Empezar la partida",
    "left": "Quedan",
-   "leisure": "Casual",
+   "leisure": "Ocio",
    "miscellaneous": "Varios (Favoritos, ajustes...)",
    "mode": "Modo",
+   "more-games-below": "{count} juegos más abajo",
+   "more-games-below-one": "1 juego más abajo",
+   "more-options-below": "{count} opciones más abajo",
+   "more-options-below-one": "1 opción más abajo",
    "music-player": "Reproductor MP3",
    "music-source": "Fuente de las canciones",
    "my-players": "Mis jugadores",
@@ -3903,9 +4302,16 @@ const MENUS_DATA = {
    "online-refuse": "Rechazar",
    "online-title": "Partida en red",
    "online-write": "Escribir",
+   "option-advice": "Consejo: {advice}",
+   "option-heading": "Opción",
+   "option-no-help": "Todavía no hay explicación para esta opción: las reglas completas la describen.",
+   "option-values": "Valores: {values}",
+   "options-count": "{count} opciones",
+   "pale-games": "Los juegos pálidos no se juegan con {count} ({game}: {players})",
    "parameters": "Parámetros",
    "players-add-player": "Añadir un jugador",
    "players-add-robot": "Añadir un robot",
+   "players-chip": "{count} jugadores",
    "players-editor-image-add-player": "Imagen de « Añadir un jugador »",
    "players-editor-image-add-robot": "Imagen de « Añadir un robot »",
    "players-editor-image-remove": "Imagen del botón de quitar",
@@ -3921,6 +4327,7 @@ const MENUS_DATA = {
    "right": "Derecha",
    "robot-level-3": "Robot Intermedio",
    "robot-name": "Robot",
+   "rule-on-phone": "Las reglas completas en el móvil:",
    "save": "Guardar",
    "screens-background": "Fondo de las pantallas",
    "screens-background-replace": "Estas pantallas tienen un fondo propio: {screens}. Tomarán este. ¿Continuar?",
@@ -3932,6 +4339,11 @@ const MENUS_DATA = {
    "setup-leds": "Asignación de LEDs",
    "setup-pinsleds": "Configuración de LEDs",
    "shake": "Mezclar",
+   "step-game": "Juego",
+   "step-options": "Opciones",
+   "step-play": "Partida",
+   "step-players": "Jugadores",
+   "step-type": "Tipo de juego",
    "test-buttons": "Prueba de botones",
    "test-target": "Prueba de diana",
    "test-toys": "Prueba de toys",
@@ -4034,6 +4446,14 @@ const MENUS_DATA = {
    "yes": "Sí"
   },
   "it": {
+   "Batard-name": "Bastardo",
+   "Bermuda_Triangle-name": "Triangolo delle Bermude",
+   "Big6-name": "Big 6",
+   "Bob27-name": "Bob '27",
+   "By_Fives-name": "By 5",
+   "Chti_501-name": "Ch'ti 501",
+   "Ho_One-name": "'01",
+   "add-favorite": "Aggiungi ai preferiti",
    "animated-background": "Sfondo animato",
    "animated-background-auto": "Automatico ({rate} immagini/s su questo Pi)",
    "animated-background-auto-short": "Auto ({rate}/s)",
@@ -4121,13 +4541,28 @@ const MENUS_DATA = {
    "btn_update": "Cerca aggiornamenti",
    "button-leds": "LED dei pulsanti",
    "cat-classic": "Classici",
-   "cat-classic-desc": "I giochi di darts conosciuti: 501, Cricket, Killer…",
+   "cat-classic-desc": "I giochi di freccette conosciuti: 501, Cricket, Killer…",
    "cat-favorites": "I miei preferiti",
    "cat-favorites-desc": "I tuoi giochi preferiti, con le loro impostazioni salvate",
    "cat-fun": "Divertimento",
    "cat-fun-desc": "Giochi da tavolo e di festa, giocati sul bersaglio",
    "cat-sport": "Sport",
-   "cat-sport-desc": "Calcio, golf, bowling… giocati con i darts",
+   "cat-sport-desc": "Calcio, golf, bowling… giocati con le freccette",
+   "choice-editor-cards": "Zona delle schede",
+   "choice-editor-columns-games": "Giochi per riga",
+   "choice-editor-columns-options": "Colonne di opzioni",
+   "choice-editor-game-card": "Scheda del gioco",
+   "choice-editor-game-title": "Titolo del gioco",
+   "choice-editor-games": "Zona dei giochi",
+   "choice-editor-note": "Giochi sbiaditi",
+   "choice-editor-option-card": "Descrizione dell'opzione",
+   "choice-editor-options": "Zona delle opzioni",
+   "choice-editor-portrait": "impostazioni della modalità verticale",
+   "choice-editor-reset-all": "Rimetti tutto come prima",
+   "choice-editor-reset-one": "Rimetti come prima",
+   "choice-editor-show-game-card": "Scheda del gioco",
+   "choice-editor-show-option-card": "Descrizione dell'opzione",
+   "choose-game": "Scegli questo gioco",
    "coins": "Gettoniera",
    "competition": "Competizione",
    "continue": "Continua",
@@ -4205,6 +4640,11 @@ const MENUS_DATA = {
    "editor-background-this": "Solo per questa schermata",
    "editor-delete-button": "Eliminare il pulsante «{name}»?",
    "editor-delete-shown": "Non mostrare più «{name}» in questa schermata?",
+   "editor-image-default": "Predefinita",
+   "editor-name": "Nome",
+   "editor-screen-categories": "Tipo di gioco",
+   "editor-screen-games": "Scelta del gioco",
+   "editor-screen-options": "Opzioni del gioco",
    "editor-screen-players": "Scelta dei giocatori",
    "exhibition": "Modalità esposizione",
    "exit": "Esci",
@@ -4257,17 +4697,78 @@ const MENUS_DATA = {
    "game-cat-help": "Tocca una carta, oppure mira al 20, 3, 11, 6 per spostarti e al centro per confermare",
    "game-list": "Elenco giochi",
    "game-list-help": "Tocca un gioco per leggerne le regole, oppure mira al 20, 3, 11, 6 per spostarti e al centro per confermare",
+   "game-not-playable": "Non si gioca in {count} giocatori",
    "game-options": "Opzioni di gioco",
    "game-options-help": "Tocca un'opzione per cambiarla, oppure mira al 20, 3, 11, 6 per spostarti e al centro per confermare",
+   "game-playable": "Giocabile in {count} giocatori",
+   "game-players-only": "solo {count} giocatori",
+   "game-players-pairs": "(a coppie)",
+   "game-players-range": "Per: da {low} a {high} giocatori",
+   "game-players-short": "da {low} a {high} giocatori",
+   "game-rule": "Le regole",
+   "game-rule-full": "Le regole del gioco",
    "game-type": "Gioco",
    "game-type-local": "Partita singola",
    "game-type-manual": "Crea una partita di rete",
    "game-type-master": "Unisciti a una partita di rete",
    "game-type-menu": "Raspydarts",
+   "games-count": "{count} giochi",
+   "games-count-one": "{count} gioco",
+   "journey-decor-game": "Immagine del gioco",
+   "journey-decor-image": "Immagine scelta",
+   "journey-decor-none": "Nessuno",
+   "journey-decor-theme": "Sfondo del tema",
+   "journey-editor-decor-image": "Immagine della decorazione",
+   "journey-editor-game": "Il gioco scelto",
+   "journey-editor-panel-description": "Descrizione",
+   "journey-editor-panel-earlier": "Sposta di un posto avanti",
+   "journey-editor-panel-hidden": "nascosto",
+   "journey-editor-panel-image": "Immagine del pannello",
+   "journey-editor-panel-later": "Sposta di un posto indietro",
+   "journey-editor-panel-logo": "Logo",
+   "journey-editor-panel-shown": "visibile",
+   "journey-editor-panel-visible": "Visibile",
+   "journey-editor-panels": "Pannelli dei tipi di gioco",
+   "journey-editor-panels-edit": "Modifica i pannelli",
+   "journey-editor-players-always": "Scelta dei giocatori (presentazioni Schede e Loghi)",
+   "journey-editor-row": "Fila dei giochi",
+   "journey-editor-rule": "Regole del gioco",
+   "journey-editor-screen-players": "Chi gioca? (percorso della partita)",
+   "journey-editor-title": "Titolo della schermata",
+   "journey-editor-veil": "Intensità del velo",
+   "journey-favorite": "Aggiungi ai preferiti",
+   "journey-favorite-direct": "La partita parte subito: niente schermata delle opzioni",
+   "journey-from-favorite": "Dal preferito",
+   "journey-layout-cards": "Schede",
+   "journey-layout-cards-long": "Schede (moderno e più sobrio)",
+   "journey-layout-journey": "Percorso",
+   "journey-layout-journey-long": "Percorso (moderno, con la colonna dei passi)",
+   "journey-layout-tiles": "Loghi",
+   "journey-layout-tiles-long": "Loghi (come prima: tipo di gioco in loghi, scelta del gioco e opzioni in schede)",
+   "journey-more-options": "{count} opzioni in più",
+   "journey-more-options-one": "1 opzione in più",
+   "journey-more-rule": "+ {count} righe di regole in più",
+   "journey-more-rule-one": "+ 1 riga di regole in più",
+   "journey-options": "Ultime impostazioni",
+   "journey-player-one": "1 giocatore",
+   "journey-players": "{count} giocatori",
+   "journey-setting-column": "Colonna dei passi",
+   "journey-setting-decor": "Decorazione",
+   "journey-setting-layout": "Presentazione",
+   "journey-step": "Passo {number}",
+   "journey-type": "Che tipo di gioco?",
+   "journey-values": "Valori",
+   "journey-who": "Chi gioca?",
+   "keep-settings": "Salva queste impostazioni",
+   "launch-game": "Inizia la partita",
    "left": "Rimasti",
    "leisure": "Svago",
    "miscellaneous": "Varie (Preferiti, impostazioni...)",
    "mode": "Modalità",
+   "more-games-below": "altri {count} giochi più in basso",
+   "more-games-below-one": "ancora 1 gioco più in basso",
+   "more-options-below": "altre {count} opzioni più in basso",
+   "more-options-below-one": "ancora 1 opzione più in basso",
    "music-player": "Lettore MP3",
    "music-source": "Sorgente dei brani",
    "my-players": "I miei giocatori",
@@ -4284,9 +4785,16 @@ const MENUS_DATA = {
    "online-refuse": "Rifiuta",
    "online-title": "Partita di rete",
    "online-write": "Scrivi",
+   "option-advice": "Consigliato: {advice}",
+   "option-heading": "Opzione",
+   "option-no-help": "Ancora nessuna spiegazione per questa opzione: le regole complete la descrivono.",
+   "option-values": "Valori: {values}",
+   "options-count": "{count} opzioni",
+   "pale-games": "I giochi sbiaditi non si giocano in {count} ({game}: {players})",
    "parameters": "Parametri",
    "players-add-player": "Aggiungi un giocatore",
    "players-add-robot": "Aggiungi un robot",
+   "players-chip": "{count} giocatori",
    "players-editor-image-add-player": "Immagine di « Aggiungi un giocatore »",
    "players-editor-image-add-robot": "Immagine di « Aggiungi un robot »",
    "players-editor-image-remove": "Immagine del pulsante per togliere",
@@ -4302,6 +4810,7 @@ const MENUS_DATA = {
    "right": "Destra",
    "robot-level-3": "Robot Intermedio",
    "robot-name": "Robot",
+   "rule-on-phone": "Le regole complete sul telefono:",
    "save": "Salva",
    "screens-background": "Sfondo delle schermate",
    "screens-background-replace": "Queste schermate hanno uno sfondo proprio: {screens}. Prenderanno questo. Continuare?",
@@ -4313,6 +4822,11 @@ const MENUS_DATA = {
    "setup-leds": "Assegnazione LED",
    "setup-pinsleds": "Configurazione LED",
    "shake": "Mescola",
+   "step-game": "Gioco",
+   "step-options": "Opzioni",
+   "step-play": "Partita",
+   "step-players": "Giocatori",
+   "step-type": "Tipo di gioco",
    "test-buttons": "Test dei pulsanti",
    "test-target": "Test del bersaglio",
    "test-toys": "Test dei toys",
@@ -4415,6 +4929,14 @@ const MENUS_DATA = {
    "yes": "Sì"
   },
   "nl": {
+   "Batard-name": "Bastaard",
+   "Bermuda_Triangle-name": "Bermudadriehoek",
+   "Big6-name": "Big 6",
+   "Bob27-name": "Bob '27",
+   "By_Fives-name": "By 5",
+   "Chti_501-name": "Ch'ti 501",
+   "Ho_One-name": "'01",
+   "add-favorite": "Aan favorieten toevoegen",
    "animated-background": "Geanimeerde achtergrond",
    "animated-background-auto": "Automatisch ({rate} beelden/s op deze Pi)",
    "animated-background-auto-short": "Auto ({rate}/s)",
@@ -4509,6 +5031,21 @@ const MENUS_DATA = {
    "cat-fun-desc": "Gezelschaps- en feestspellen, gespeeld op het dartbord",
    "cat-sport": "Sport",
    "cat-sport-desc": "Voetbal, golf, bowling… gespeeld met pijlen",
+   "choice-editor-cards": "Kaartenzone",
+   "choice-editor-columns-games": "Spellen per rij",
+   "choice-editor-columns-options": "Optiekolommen",
+   "choice-editor-game-card": "Spelkaart",
+   "choice-editor-game-title": "Speltitel",
+   "choice-editor-games": "Spellenzone",
+   "choice-editor-note": "Vervaagde spellen",
+   "choice-editor-option-card": "Optiebeschrijving",
+   "choice-editor-options": "Optiezone",
+   "choice-editor-portrait": "instellingen voor staande stand",
+   "choice-editor-reset-all": "Alles terugzetten",
+   "choice-editor-reset-one": "Terugzetten",
+   "choice-editor-show-game-card": "Spelkaart",
+   "choice-editor-show-option-card": "Optiebeschrijving",
+   "choose-game": "Dit spel kiezen",
    "coins": "Muntinworp",
    "competition": "Competitie",
    "continue": "Doorgaan",
@@ -4586,6 +5123,11 @@ const MENUS_DATA = {
    "editor-background-this": "Alleen voor dit scherm",
    "editor-delete-button": "De knop ‘{name}’ verwijderen?",
    "editor-delete-shown": "‘{name}’ niet meer op dit scherm tonen?",
+   "editor-image-default": "Standaard",
+   "editor-name": "Naam",
+   "editor-screen-categories": "Speltype",
+   "editor-screen-games": "Spelkeuze",
+   "editor-screen-options": "Spelopties",
    "editor-screen-players": "Spelerskeuze",
    "exhibition": "Tentoonstellingsmodus",
    "exit": "Afsluiten",
@@ -4638,17 +5180,78 @@ const MENUS_DATA = {
    "game-cat-help": "Tik op een kaart, of mik op 20, 3, 11, 6 om te bewegen en op de bull om te bevestigen",
    "game-list": "Spelkeuze",
    "game-list-help": "Tik op een spel om de regels te lezen, of mik op 20, 3, 11, 6 om te bewegen en op de bull om te bevestigen",
+   "game-not-playable": "Niet speelbaar met {count} spelers",
    "game-options": "Spelopties",
    "game-options-help": "Tik op een optie om ze te wijzigen, of mik op 20, 3, 11, 6 om te bewegen en op de bull om te bevestigen",
+   "game-playable": "Speelbaar met {count} spelers",
+   "game-players-only": "alleen {count} spelers",
+   "game-players-pairs": "(in paren)",
+   "game-players-range": "Voor: {low} tot {high} spelers",
+   "game-players-short": "{low} tot {high} spelers",
+   "game-rule": "De regels",
+   "game-rule-full": "De spelregels",
    "game-type": "Spel",
    "game-type-local": "Lokaal spel",
    "game-type-manual": "Netwerkspel aanmaken",
    "game-type-master": "Deelnemen aan netwerkspel",
    "game-type-menu": "Raspydarts",
+   "games-count": "{count} spellen",
+   "games-count-one": "{count} spel",
+   "journey-decor-game": "Afbeelding van het spel",
+   "journey-decor-image": "Gekozen afbeelding",
+   "journey-decor-none": "Geen",
+   "journey-decor-theme": "Achtergrond van het thema",
+   "journey-editor-decor-image": "Decorafbeelding",
+   "journey-editor-game": "Het gekozen spel",
+   "journey-editor-panel-description": "Beschrijving",
+   "journey-editor-panel-earlier": "Eén plaats naar voren",
+   "journey-editor-panel-hidden": "verborgen",
+   "journey-editor-panel-image": "Afbeelding van het paneel",
+   "journey-editor-panel-later": "Eén plaats naar achteren",
+   "journey-editor-panel-logo": "Logo",
+   "journey-editor-panel-shown": "getoond",
+   "journey-editor-panel-visible": "Getoond",
+   "journey-editor-panels": "Panelen van de speltypes",
+   "journey-editor-panels-edit": "Panelen wijzigen",
+   "journey-editor-players-always": "Spelerskeuze (weergaven Kaarten en Logo's)",
+   "journey-editor-row": "Rij met spellen",
+   "journey-editor-rule": "Spelregels",
+   "journey-editor-screen-players": "Wie speelt er? (parcours)",
+   "journey-editor-title": "Schermtitel",
+   "journey-editor-veil": "Sterkte van de sluier",
+   "journey-favorite": "Als favoriet",
+   "journey-favorite-direct": "Het spel start meteen: geen optiescherm",
+   "journey-from-favorite": "Van de favoriet",
+   "journey-layout-cards": "Kaarten",
+   "journey-layout-cards-long": "Kaarten (modern en soberder)",
+   "journey-layout-journey": "Parcours",
+   "journey-layout-journey-long": "Parcours (modern, met de kolom van de stappen)",
+   "journey-layout-tiles": "Logo's",
+   "journey-layout-tiles-long": "Logo's (zoals vroeger: speltype als logo's, spelkeuze en opties als kaarten)",
+   "journey-more-options": "{count} opties meer",
+   "journey-more-options-one": "1 optie meer",
+   "journey-more-rule": "+ {count} regels meer",
+   "journey-more-rule-one": "+ 1 regel meer",
+   "journey-options": "Laatste instellingen",
+   "journey-player-one": "1 speler",
+   "journey-players": "{count} spelers",
+   "journey-setting-column": "Kolom met stappen",
+   "journey-setting-decor": "Decor",
+   "journey-setting-layout": "Weergave",
+   "journey-step": "Stap {number}",
+   "journey-type": "Welk speltype?",
+   "journey-values": "Waarden",
+   "journey-who": "Wie speelt er?",
+   "keep-settings": "Deze instellingen opslaan",
+   "launch-game": "Spel starten",
    "left": "Resterend",
    "leisure": "Recreatie",
    "miscellaneous": "Diversen (Favorieten, instellingen,...)",
    "mode": "Modus",
+   "more-games-below": "nog {count} spellen lager",
+   "more-games-below-one": "nog 1 spel verderop",
+   "more-options-below": "nog {count} opties lager",
+   "more-options-below-one": "nog 1 optie verderop",
    "music-player": "MP3-speler",
    "music-source": "Bron van de nummers",
    "my-players": "Mijn spelers",
@@ -4665,9 +5268,16 @@ const MENUS_DATA = {
    "online-refuse": "Weigeren",
    "online-title": "Netwerkspel",
    "online-write": "Schrijven",
+   "option-advice": "Aanbevolen: {advice}",
+   "option-heading": "Optie",
+   "option-no-help": "Nog geen uitleg voor deze optie: de volledige regels beschrijven haar.",
+   "option-values": "Waarden: {values}",
+   "options-count": "{count} opties",
+   "pale-games": "De vervaagde spellen zijn niet speelbaar met {count} ({game}: {players})",
    "parameters": "Parameters",
    "players-add-player": "Speler toevoegen",
    "players-add-robot": "Robot toevoegen",
+   "players-chip": "{count} spelers",
    "players-editor-image-add-player": "Afbeelding van « Speler toevoegen »",
    "players-editor-image-add-robot": "Afbeelding van « Robot toevoegen »",
    "players-editor-image-remove": "Afbeelding van de verwijderknop",
@@ -4683,6 +5293,7 @@ const MENUS_DATA = {
    "right": "Rechts",
    "robot-level-3": "Robot Gevorderd",
    "robot-name": "Robot",
+   "rule-on-phone": "De volledige regels op je telefoon:",
    "save": "Opslaan",
    "screens-background": "Achtergrond van de schermen",
    "screens-background-replace": "Deze schermen hebben een eigen achtergrond: {screens}. Ze krijgen deze. Doorgaan?",
@@ -4694,6 +5305,11 @@ const MENUS_DATA = {
    "setup-leds": "Led-toewijzing",
    "setup-pinsleds": "Led-instellingen",
    "shake": "Schudden",
+   "step-game": "Spel",
+   "step-options": "Opties",
+   "step-play": "Spelen",
+   "step-players": "Spelers",
+   "step-type": "Speltype",
    "test-buttons": "Knoppentest",
    "test-target": "Bordtest",
    "test-toys": "Toystest",
@@ -4757,7 +5373,7 @@ const MENUS_DATA = {
    "theme-plate-fighters": "Fighters / Punch-Out",
    "theme-plate-game": "Spelscherm",
    "theme-plate-games": "Kleuren die sommige spellen gebruiken",
-   "theme-plate-journey": "Spelkeuze (traject)",
+   "theme-plate-journey": "Spelkeuze (parcours)",
    "theme-plate-menus": "Hoofdscherm",
    "theme-plate-messages": "Berichten",
    "theme-plate-players": "Kleuren van de spelers",
@@ -8641,6 +9257,1438 @@ const MENUS_DATA = {
    "scene-shapes": "assets/animated/scene-shapes.jpg",
    "scene-soft-lights": "assets/animated/scene-soft-lights.jpg",
    "scene-starfield": "assets/animated/scene-starfield.jpg"
+  }
+ },
+ "journey": {
+  "game": "Cricket",
+  "players": {
+   "Routine": [
+    1,
+    4,
+    false
+   ],
+   "Duel": [
+    1,
+    2,
+    false
+   ],
+   "Shoot-out": [
+    1,
+    12,
+    false
+   ],
+   "321_Zlip": [
+    2,
+    12,
+    false
+   ],
+   "Batard": [
+    1,
+    12,
+    false
+   ],
+   "Bermuda_Triangle": [
+    1,
+    12,
+    false
+   ],
+   "Big6": [
+    2,
+    12,
+    false
+   ],
+   "Bob27": [
+    1,
+    12,
+    false
+   ],
+   "By_Fives": [
+    1,
+    12,
+    false
+   ],
+   "Color": [
+    1,
+    12,
+    false
+   ],
+   "Cricket": [
+    1,
+    8,
+    false
+   ],
+   "High_Score": [
+    1,
+    12,
+    false
+   ],
+   "Ho_One": [
+    1,
+    8,
+    false
+   ],
+   "Chti_501": [
+    1,
+    8,
+    false
+   ],
+   "Kapital": [
+    1,
+    12,
+    false
+   ],
+   "Killer": [
+    2,
+    12,
+    false
+   ],
+   "Kinito": [
+    1,
+    12,
+    false
+   ],
+   "Low_Score": [
+    1,
+    12,
+    false
+   ],
+   "Mickey": [
+    1,
+    8,
+    false
+   ],
+   "Practice": [
+    1,
+    12,
+    false
+   ],
+   "Round_the_clock": [
+    1,
+    12,
+    false
+   ],
+   "Scram_Cricket": [
+    2,
+    4,
+    true
+   ],
+   "Shanghai": [
+    1,
+    12,
+    false
+   ],
+   "Slider": [
+    1,
+    12,
+    false
+   ],
+   "Up_Down_Count_Up": [
+    1,
+    12,
+    false
+   ],
+   "Bingo": [
+    1,
+    4,
+    false
+   ],
+   "Bulls": [
+    1,
+    12,
+    false
+   ],
+   "Castle": [
+    2,
+    4,
+    false
+   ],
+   "Challenge": [
+    2,
+    12,
+    false
+   ],
+   "Chaos": [
+    1,
+    12,
+    false
+   ],
+   "Conquer": [
+    2,
+    4,
+    false
+   ],
+   "Dragon": [
+    1,
+    12,
+    false
+   ],
+   "GameOfGoose": [
+    1,
+    4,
+    false
+   ],
+   "Dungeon": [
+    2,
+    4,
+    false
+   ],
+   "Hangman": [
+    1,
+    1,
+    false
+   ],
+   "Incendie": [
+    2,
+    4,
+    false
+   ],
+   "Morpion": [
+    2,
+    4,
+    false
+   ],
+   "Othello": [
+    2,
+    4,
+    true
+   ],
+   "Puissance4": [
+    2,
+    4,
+    true
+   ],
+   "Pursuit": [
+    2,
+    4,
+    false
+   ],
+   "Risk": [
+    2,
+    5,
+    false
+   ],
+   "Robin_Drink": [
+    2,
+    10,
+    false
+   ],
+   "Robin_Strip": [
+    2,
+    10,
+    false
+   ],
+   "Sabotage": [
+    2,
+    12,
+    false
+   ],
+   "Simon": [
+    2,
+    12,
+    false
+   ],
+   "Switch": [
+    1,
+    12,
+    false
+   ],
+   "Target": [
+    1,
+    12,
+    false
+   ],
+   "Tower": [
+    1,
+    6,
+    false
+   ],
+   "Treasure": [
+    2,
+    12,
+    false
+   ],
+   "Voleur": [
+    1,
+    12,
+    false
+   ],
+   "Yahtzydarts": [
+    1,
+    4,
+    false
+   ],
+   "Fiesta": [
+    1,
+    8,
+    false
+   ],
+   "Balltrap": [
+    1,
+    12,
+    false
+   ],
+   "Baseball": [
+    2,
+    4,
+    false
+   ],
+   "Bowling": [
+    1,
+    12,
+    false
+   ],
+   "Fighters": [
+    2,
+    5,
+    false
+   ],
+   "Football": [
+    2,
+    2,
+    false
+   ],
+   "Golf": [
+    1,
+    12,
+    false
+   ],
+   "Horse": [
+    1,
+    4,
+    false
+   ],
+   "Pingpong": [
+    2,
+    12,
+    false
+   ],
+   "Punch-Out": [
+    2,
+    7,
+    false
+   ],
+   "Snooker": [
+    1,
+    6,
+    false
+   ],
+   "Tennis": [
+    2,
+    4,
+    true
+   ]
+  },
+  "texts": {
+   "fr": {
+    "description": "Le Cricket classique.\n\nFermez les chiffres demandés avant votre adversaire et réalisez\nle meilleur score.\n-----\nVisez chaque chiffre ainsi que la bulle au moins 3 fois pour ouvrir puis fermer\nceux-ci. Puis marquez des points tant que tous les joueurs ne les ont pas\nfermés également.\n\nOptions :\n- Affichage : Classique ou Moderne (par défaut).\n- Sens (Moderne) : Vertical (une colonne par joueur) ou Horizontal (une ligne par joueur).\n- Crazy : Les chiffres changent quand ils sont ouverts.\n- Points aux adversaires : Augmente les points des adversaires.\n- Score \"Paye ton coup\" : Si le score du joueur >= 200 en Cut Throat, il paye sa tournée.\n- L'Enculette : Ordre imposé : Les cibles (20, 19, 18, 17, 16, 15 et le Bull) \n  doivent obligatoirement être fermées dans cet ordre, sinon les points du\n  mauvais segment seront décompté. \n- No Score : Jouer sans les points, le premier qui ferme tous les segments gagne.\n- Jeu en équipe (nombre pair de joueurs) : équipes de 2 (à 4 : 1 et 3 contre\n  2 et 4 ; à 6 : 1-4, 2-5, 3-6). Sans Mutualisation, un joueur ne marque des\n  points que sur un chiffre que son coéquipier a fermé aussi.\n- Mutualisation : Les joueurs d'une même équipe partagent la même grille de scores.\n- Handicap : Les équipes sont comparées sur le MPR moyen de leurs joueurs au\n  Cricket ; les moins fortes commencent avec 1 ou 2 marques déjà posées sur\n  des chiffres, selon leur écart avec la meilleure.\n- MPR : Affiche le MPR à côté du nom du joueur\n ",
+    "options": [
+     {
+      "label": "Thème",
+      "kind": "list",
+      "on": false,
+      "value": "default",
+      "help": "Le thème (couleurs, fonds, sons) utilisé pendant cette partie. default : celui choisi pour la borne.",
+      "values": "default, clear ou sombre",
+      "advice": null
+     },
+     {
+      "label": "Affichage",
+      "kind": "list",
+      "on": false,
+      "value": "Moderne",
+      "help": "Classique ou Moderne (par défaut).",
+      "values": "Classique ou Moderne",
+      "advice": null
+     },
+     {
+      "label": "Sens",
+      "kind": "list",
+      "on": false,
+      "value": "Vertical",
+      "help": "Vertical (une colonne par joueur) ou Horizontal (une ligne par joueur).",
+      "values": "Vertical ou Horizontal",
+      "advice": null
+     },
+     {
+      "label": "Nombre de tours",
+      "kind": "number",
+      "on": false,
+      "value": "20",
+      "help": null,
+      "values": "de 1 à 99",
+      "advice": null
+     },
+     {
+      "label": "Crazy !",
+      "kind": "switch",
+      "on": false,
+      "value": "Non",
+      "help": "Les chiffres changent quand ils sont ouverts.",
+      "values": "Oui ou Non",
+      "advice": null
+     },
+     {
+      "label": "Points aux adversaires",
+      "kind": "switch",
+      "on": false,
+      "value": "Non",
+      "help": "Augmente les points des adversaires.",
+      "values": "Oui ou Non",
+      "advice": null
+     },
+     {
+      "label": "L'enculette",
+      "kind": "switch",
+      "on": false,
+      "value": "Non",
+      "help": "Ordre imposé : Les cibles (20, 19, 18, 17, 16, 15 et le Bull) doivent obligatoirement être fermées dans cet ordre, sinon les points du mauvais segment seront décompté.",
+      "values": "Oui ou Non",
+      "advice": null
+     },
+     {
+      "label": "No Score",
+      "kind": "switch",
+      "on": false,
+      "value": "Non",
+      "help": "Jouer sans les points, le premier qui ferme tous les segments gagne.",
+      "values": "Oui ou Non",
+      "advice": null
+     },
+     {
+      "label": "Score « Paye ton coup »",
+      "kind": "number",
+      "on": false,
+      "value": "200",
+      "help": "Si le score du joueur >= 200 en Cut Throat, il paye sa tournée.",
+      "values": "de 0 à 500",
+      "advice": null
+     },
+     {
+      "label": "MPR",
+      "kind": "switch",
+      "on": false,
+      "value": "Non",
+      "help": "Affiche le MPR à côté du nom du joueur",
+      "values": "Oui ou Non",
+      "advice": null
+     },
+     {
+      "label": "Cible colorisée",
+      "kind": "switch",
+      "on": false,
+      "value": "Non",
+      "help": null,
+      "values": "Oui ou Non",
+      "advice": null
+     },
+     {
+      "label": "Afficher le segment touché",
+      "kind": "switch",
+      "on": false,
+      "value": "Non",
+      "help": null,
+      "values": "Oui ou Non",
+      "advice": null
+     }
+    ]
+   },
+   "en": {
+    "description": "Classic Cricket.\n\nClose target numbers before your opponents and build\nthe highest score.\n-----\nHit numbers 15-20 and Bull 3 times to open/close them.\nScore points on opened numbers until closed by all players.\n\nOptions:\n- Display: Classic or Modern (default).\n- Direction (Modern): Vertical (one column per player) or Horizontal (one line per player).\n- Crazy: Target numbers change once opened.\n- Cut-Throat: Points added to opponents' scores.\n- Drink score: Score >= 200 in Cut-Throat buys a round.\n- Strict Order: Must close targets in order (20 down to Bull);\n  wrong targets deduct points.\n- No Score: Play without points, the first to close all targets wins.\n- Team play (even number of players): teams of 2 (with 4: 1 and 3 against\n  2 and 4; with 6: 1-4, 2-5, 3-6). Without Shared scores, a player only scores\n  points on a number his teammate has closed too.\n- Shared scores: Teammates share the same score grid.\n- Handicap: Teams are compared on the average Cricket MPR of their players;\n  the weaker ones start with 1 or 2 marks already on some numbers, according\n  to their gap with the best team.\n- MPR: Displays MPR next to player names.\n ",
+    "options": [
+     {
+      "label": "Theme",
+      "kind": "list",
+      "on": false,
+      "value": "default",
+      "help": "The theme (colours, backgrounds, sounds) used during this game. default: the one chosen for the machine.",
+      "values": "default, clear or sombre",
+      "advice": null
+     },
+     {
+      "label": "Display",
+      "kind": "list",
+      "on": false,
+      "value": "Modern",
+      "help": "Classic or Modern (default).",
+      "values": "Classic or Modern",
+      "advice": null
+     },
+     {
+      "label": "Layout",
+      "kind": "list",
+      "on": false,
+      "value": "Vertical",
+      "help": null,
+      "values": "Vertical or Horizontal",
+      "advice": null
+     },
+     {
+      "label": "Number of rounds",
+      "kind": "number",
+      "on": false,
+      "value": "20",
+      "help": null,
+      "values": "from 1 to 99",
+      "advice": null
+     },
+     {
+      "label": "Crazy!",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Target numbers change once opened.",
+      "values": "Yes or No",
+      "advice": null
+     },
+     {
+      "label": "Cut-Throat",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Points added to opponents' scores.",
+      "values": "Yes or No",
+      "advice": null
+     },
+     {
+      "label": "Strict Order",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Must close targets in order (20 down to Bull); wrong targets deduct points.",
+      "values": "Yes or No",
+      "advice": null
+     },
+     {
+      "label": "No Score",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Play without points, the first to close all targets wins.",
+      "values": "Yes or No",
+      "advice": null
+     },
+     {
+      "label": "\"Buy a drink\" score",
+      "kind": "number",
+      "on": false,
+      "value": "200",
+      "help": "Score >= 200 in Cut-Throat buys a round.",
+      "values": "from 0 to 500",
+      "advice": null
+     },
+     {
+      "label": "MPR",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Displays MPR next to player names.",
+      "values": "Yes or No",
+      "advice": null
+     },
+     {
+      "label": "Colorized target",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": null,
+      "values": "Yes or No",
+      "advice": null
+     },
+     {
+      "label": "Show the segment hit",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": null,
+      "values": "Yes or No",
+      "advice": null
+     }
+    ]
+   },
+   "de": {
+    "description": "Klassisches Cricket.\n\nSchließen Sie Zielzahlen vor Gegnern und erzielen\nSie den höchsten Score.\n-----\nZahlen 15-20 und das Bull je 3x treffen zum Öffnen und Schließen.\nPunkte auf offenen Zahlen sammeln, bis alle Spieler sie schließen.\n\nOptionen:\n- Anzeige: Klassisch oder Modern (Standard).\n- Richtung (Modern): Vertikal (eine Spalte pro Spieler) oder Horizontal (eine Zeile pro Spieler).\n- Crazy: Ziele wechseln nach dem Öffnen.\n- Cut-Throat (Punkte an Gegner): Punkte werden Gegnern addiert.\n- Drink Score: Score >= 200 in Cut-Throat lädt zu Runde ein.\n- Strenge Reihenfolge: Ziele in Reihenfolge schließen (20 bis Bull);\n  falsche Segmente ziehen Punkte ab.\n- No Score: Ohne Punkte spielen, wer zuerst alle Ziele schließt, gewinnt.\n- Teamspiel (gerade Spielerzahl): Teams zu 2 (bei 4: 1 und 3 gegen 2 und 4;\n  bei 6: 1-4, 2-5, 3-6). Ohne Geteilte Scores punktet ein Spieler nur auf einer\n  Zahl, die auch sein Teampartner geschlossen hat.\n- Geteilte Scores: Teammitglieder teilen sich die Punktetabelle.\n- Handicap: Die Teams werden über den durchschnittlichen Cricket-MPR ihrer\n  Spieler verglichen; die schwächeren beginnen mit 1 oder 2 bereits gesetzten\n  Treffern auf einigen Zahlen, je nach Abstand zum besten Team.\n- MPR: Zeigt MPR neben Spielernamen an.\n ",
+    "options": [
+     {
+      "label": "Thema",
+      "kind": "list",
+      "on": false,
+      "value": "default",
+      "help": "Das Thema (Farben, Hintergründe, Töne) für dieses Spiel. default: das für den Automaten gewählte.",
+      "values": "default, clear oder sombre",
+      "advice": null
+     },
+     {
+      "label": "Anzeige",
+      "kind": "list",
+      "on": false,
+      "value": "Modern",
+      "help": "Klassisch oder Modern (Standard).",
+      "values": "Klassisch oder Modern",
+      "advice": null
+     },
+     {
+      "label": "Ausrichtung",
+      "kind": "list",
+      "on": false,
+      "value": "Vertikal",
+      "help": "Vertikal (eine Spalte pro Spieler) oder Horizontal (eine Zeile pro Spieler).",
+      "values": "Vertikal oder Horizontal",
+      "advice": null
+     },
+     {
+      "label": "Gesamtrunden",
+      "kind": "number",
+      "on": false,
+      "value": "20",
+      "help": null,
+      "values": "von 1 bis 99",
+      "advice": null
+     },
+     {
+      "label": "Crazy!",
+      "kind": "switch",
+      "on": false,
+      "value": "Nein",
+      "help": "Ziele wechseln nach dem Öffnen.",
+      "values": "Ja oder Nein",
+      "advice": null
+     },
+     {
+      "label": "Punkte an Gegner",
+      "kind": "switch",
+      "on": false,
+      "value": "Nein",
+      "help": null,
+      "values": "Ja oder Nein",
+      "advice": null
+     },
+     {
+      "label": "Strenge Reihenfolge",
+      "kind": "switch",
+      "on": false,
+      "value": "Nein",
+      "help": "Ziele in Reihenfolge schließen (20 bis Bull); falsche Segmente ziehen Punkte ab.",
+      "values": "Ja oder Nein",
+      "advice": null
+     },
+     {
+      "label": "No Score",
+      "kind": "switch",
+      "on": false,
+      "value": "Nein",
+      "help": "Ohne Punkte spielen, wer zuerst alle Ziele schließt, gewinnt.",
+      "values": "Ja oder Nein",
+      "advice": null
+     },
+     {
+      "label": "\"Drink Score\"-Schwelle",
+      "kind": "number",
+      "on": false,
+      "value": "200",
+      "help": "Score >= 200 in Cut-Throat lädt zu Runde ein.",
+      "values": "von 0 bis 500",
+      "advice": null
+     },
+     {
+      "label": "MPR",
+      "kind": "switch",
+      "on": false,
+      "value": "Nein",
+      "help": "Zeigt MPR neben Spielernamen an.",
+      "values": "Ja oder Nein",
+      "advice": null
+     },
+     {
+      "label": "Farbiges Board",
+      "kind": "switch",
+      "on": false,
+      "value": "Nein",
+      "help": null,
+      "values": "Ja oder Nein",
+      "advice": null
+     },
+     {
+      "label": "Getroffenes Segment anzeigen",
+      "kind": "switch",
+      "on": false,
+      "value": "Nein",
+      "help": "Klassisch oder Modern (Standard).",
+      "values": "Ja oder Nein",
+      "advice": null
+     }
+    ]
+   },
+   "es": {
+    "description": "Cricket clásico.\n\nCierre los números objetivo antes que sus oponentes y logre\nla puntuación más alta.\n-----\nAcierta los números 15-20 y el Bull 3 veces para abrirlos/cerrarlos.\nPuntúa en números abiertos hasta que todos los jugadores los cierren.\n\nOpciones:\n- Visualización: Clásica o Moderna (por defecto).\n- Sentido (Moderna): Vertical (una columna por jugador) u Horizontal (una línea por jugador).\n- Loco: Los números objetivo cambian una vez abiertos.\n- Degollina (Cut-Throat): Puntos sumados a las puntuaciones de los oponentes.\n- Pagar ronda (Drink score): Puntuación >= 200 en Degollina invita a una ronda.\n- Orden estricto: Debe cerrar objetivos en orden (del 20 al Bull);\n  los objetivos incorrectos deducen puntos.\n- No Score: Jugar sin puntos, gana el primero que cierra todos los objetivos.\n- Juego en equipo (número par de jugadores): equipos de 2 (con 4: 1 y 3 contra\n  2 y 4; con 6: 1-4, 2-5, 3-6). Sin Puntuaciones compartidas, un jugador solo\n  suma puntos en un número que su compañero también ha cerrado.\n- Puntuaciones compartidas: Los compañeros comparten la tabla de puntuación.\n- Hándicap: Los equipos se comparan según el MPR medio de sus jugadores en el\n  Cricket; los más débiles empiezan con 1 o 2 marcas ya puestas en algunos\n  números, según su diferencia con el mejor equipo.\n- MPR: Muestra el MPR junto a los nombres de los jugadores.\n ",
+    "options": [
+     {
+      "label": "Tema",
+      "kind": "list",
+      "on": false,
+      "value": "default",
+      "help": "El tema (colores, fondos, sonidos) usado durante esta partida. default: el elegido para la máquina.",
+      "values": "default, clear o sombre",
+      "advice": null
+     },
+     {
+      "label": "Visualización",
+      "kind": "list",
+      "on": false,
+      "value": "Moderna",
+      "help": "Clásica o Moderna (por defecto).",
+      "values": "Clásica o Moderna",
+      "advice": null
+     },
+     {
+      "label": "Orientación",
+      "kind": "list",
+      "on": false,
+      "value": "Vertical",
+      "help": null,
+      "values": "Vertical o Horizontal",
+      "advice": null
+     },
+     {
+      "label": "Numero de rondas",
+      "kind": "number",
+      "on": false,
+      "value": "20",
+      "help": null,
+      "values": "de 1 a 99",
+      "advice": null
+     },
+     {
+      "label": "¡Loco!",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Los números objetivo cambian una vez abiertos.",
+      "values": "Sí o No",
+      "advice": null
+     },
+     {
+      "label": "Degollina (Cut-Throat)",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Puntos sumados a las puntuaciones de los oponentes.",
+      "values": "Sí o No",
+      "advice": null
+     },
+     {
+      "label": "Orden estricto",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Debe cerrar objetivos en orden (del 20 al Bull); los objetivos incorrectos deducen puntos.",
+      "values": "Sí o No",
+      "advice": null
+     },
+     {
+      "label": "No Score",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Jugar sin puntos, gana el primero que cierra todos los objetivos.",
+      "values": "Sí o No",
+      "advice": null
+     },
+     {
+      "label": "Puntuación para \"pagar ronda\"",
+      "kind": "number",
+      "on": false,
+      "value": "200",
+      "help": "Puntuación >= 200 en Degollina invita a una ronda.",
+      "values": "de 0 a 500",
+      "advice": null
+     },
+     {
+      "label": "MPR",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Muestra el MPR junto a los nombres de los jugadores.",
+      "values": "Sí o No",
+      "advice": null
+     },
+     {
+      "label": "Diana colorizada",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": null,
+      "values": "Sí o No",
+      "advice": null
+     },
+     {
+      "label": "Mostrar el segmento acertado",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": null,
+      "values": "Sí o No",
+      "advice": null
+     }
+    ]
+   },
+   "it": {
+    "description": "Cricket classico.\n\nChiudi i numeri prima degli avversari e ottieni\nil punteggio più alto.\n-----\nColpisci i numeri 15-20 e il Bull 3 volte per aprirli e chiuderli.\nFai punti sui numeri aperti finché tutti i giocatori non li chiudono.\n\nOpzioni:\n- Visualizzazione: Classica o Moderna (predefinita).\n- Senso (Moderna): Verticale (una colonna per giocatore) o Orizzontale (una riga per giocatore).\n- Crazy: Gli obiettivi cambiano dopo l'apertura.\n- Cut-Throat (Punti agli avversari): I punti vengono aggiunti agli avversari.\n- Drink Score: Punteggio >= 200 in Cut-Throat offre un giro da bere.\n- Ordine rigido: Chiudi i bersagli in ordine (da 20 a Bull);\n  i segmenti sbagliati sottraggono punti.\n- No Score: Si gioca senza punti, vince il primo che chiude tutti i bersagli.\n- Gioco a squadre (numero pari di giocatori): squadre da 2 (con 4: 1 e 3 contro\n  2 e 4; con 6: 1-4, 2-5, 3-6). Senza Punteggi condivisi, un giocatore segna\n  punti solo su un numero chiuso anche dal suo compagno.\n- Punteggi condivisi: I membri della squadra condividono la tabella punti.\n- Handicap: Le squadre sono confrontate sull'MPR medio dei loro giocatori al\n  Cricket; le più deboli iniziano con 1 o 2 segni già messi su alcuni numeri,\n  secondo il distacco dalla squadra migliore.\n- MPR: Mostra il valore MPR accanto al nome del giocatore.\n ",
+    "options": [
+     {
+      "label": "Tema",
+      "kind": "list",
+      "on": false,
+      "value": "default",
+      "help": "Il tema (colori, sfondi, suoni) usato durante questa partita. default: quello scelto per la macchina.",
+      "values": "default, clear o sombre",
+      "advice": null
+     },
+     {
+      "label": "Visualizzazione",
+      "kind": "list",
+      "on": false,
+      "value": "Moderna",
+      "help": "Classica o Moderna (predefinita).",
+      "values": "Classica o Moderna",
+      "advice": null
+     },
+     {
+      "label": "Orientamento",
+      "kind": "list",
+      "on": false,
+      "value": "Verticale",
+      "help": null,
+      "values": "Verticale o Orizzontale",
+      "advice": null
+     },
+     {
+      "label": "Numero di turni",
+      "kind": "number",
+      "on": false,
+      "value": "20",
+      "help": null,
+      "values": "da 1 a 99",
+      "advice": null
+     },
+     {
+      "label": "Crazy!",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Gli obiettivi cambiano dopo l'apertura.",
+      "values": "Sì o No",
+      "advice": null
+     },
+     {
+      "label": "Punti agli avversari",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": null,
+      "values": "Sì o No",
+      "advice": null
+     },
+     {
+      "label": "Ordine rigido",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Chiudi i bersagli in ordine (da 20 a Bull); i segmenti sbagliati sottraggono punti.",
+      "values": "Sì o No",
+      "advice": null
+     },
+     {
+      "label": "No Score",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Si gioca senza punti, vince il primo che chiude tutti i bersagli.",
+      "values": "Sì o No",
+      "advice": null
+     },
+     {
+      "label": "Soglia \"Drink Score\"",
+      "kind": "number",
+      "on": false,
+      "value": "200",
+      "help": "Punteggio >= 200 in Cut-Throat offre un giro da bere.",
+      "values": "da 0 a 500",
+      "advice": null
+     },
+     {
+      "label": "MPR",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": "Mostra il valore MPR accanto al nome del giocatore.",
+      "values": "Sì o No",
+      "advice": null
+     },
+     {
+      "label": "Bersaglio colorato",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": null,
+      "values": "Sì o No",
+      "advice": null
+     },
+     {
+      "label": "Mostra il segmento colpito",
+      "kind": "switch",
+      "on": false,
+      "value": "No",
+      "help": null,
+      "values": "Sì o No",
+      "advice": null
+     }
+    ]
+   },
+   "nl": {
+    "description": "Klassiek Cricket.\n\nSluit de vereiste getallen voor uw tegenstander en behaal de\nhoogste score.\n-----\nRicht minstens 3 keer op elk getal en de bull om ze te openen en te sluiten.\nScoor daarna punten zolang niet alle spelers ze ook gesloten hebben.\n\nOpties:\n- Weergave: Klassiek of Modern (standaard).\n- Richting (Modern): Verticaal (één kolom per speler) of Horizontaal (één regel per speler).\n- Crazy: De getallen veranderen zodra ze geopend zijn.\n- Cut Throat (Punten naar tegenstanders): Verhoogt de punten van tegenstanders.\n- Drink score (\"Trakteer\"): Als de score >= 200 is in Cut Throat, trakteert de speler.\n- Volgorde (Enculette): Verplichte volgorde: De doelen (20, 19, 18, 17, 16, 15 en Bull)\n  moeten strikt in deze volgorde worden gesloten, anders worden strafpunten afgetrokken.\n- No Score: Spelen zonder punten, wie als eerste alle doelen sluit, wint.\n- Teamspel (even aantal spelers): teams van 2 (met 4: 1 en 3 tegen 2 en 4;\n  met 6: 1-4, 2-5, 3-6). Zonder Scores delen scoort een speler alleen punten\n  op een getal dat zijn teamgenoot ook heeft gesloten.\n- Scores delen: Spelers van hetzelfde team delen hetzelfde scoreraster.\n- Handicap: De teams worden vergeleken op het gemiddelde Cricket-MPR van hun\n  spelers; de zwakkere beginnen met 1 of 2 marks al gezet op sommige getallen,\n  volgens hun verschil met het beste team.\n- MPR: Toont de MPR naast de naam van de speler.\n ",
+    "options": [
+     {
+      "label": "Thema",
+      "kind": "list",
+      "on": false,
+      "value": "default",
+      "help": "Het thema (kleuren, achtergronden, geluiden) voor dit spel. default: het thema dat voor de kast is gekozen.",
+      "values": "default, clear of sombre",
+      "advice": null
+     },
+     {
+      "label": "Weergave",
+      "kind": "list",
+      "on": false,
+      "value": "Modern",
+      "help": "Klassiek of Modern (standaard).",
+      "values": "Klassiek of Modern",
+      "advice": null
+     },
+     {
+      "label": "Richting",
+      "kind": "list",
+      "on": false,
+      "value": "Verticaal",
+      "help": "Verticaal (één kolom per speler) of Horizontaal (één regel per speler).",
+      "values": "Verticaal of Horizontaal",
+      "advice": null
+     },
+     {
+      "label": "Aantal rondes",
+      "kind": "number",
+      "on": false,
+      "value": "20",
+      "help": null,
+      "values": "van 1 tot 99",
+      "advice": null
+     },
+     {
+      "label": "Crazy!",
+      "kind": "switch",
+      "on": false,
+      "value": "Nee",
+      "help": "De getallen veranderen zodra ze geopend zijn.",
+      "values": "Ja of Nee",
+      "advice": null
+     },
+     {
+      "label": "Punten naar tegenstanders",
+      "kind": "switch",
+      "on": false,
+      "value": "Nee",
+      "help": null,
+      "values": "Ja of Nee",
+      "advice": null
+     },
+     {
+      "label": "Vaste volgorde",
+      "kind": "switch",
+      "on": false,
+      "value": "Nee",
+      "help": "Verplichte volgorde: De doelen (20, 19, 18, 17, 16, 15 en Bull) moeten strikt in deze volgorde worden gesloten, anders worden strafpunten afgetrokken.",
+      "values": "Ja of Nee",
+      "advice": null
+     },
+     {
+      "label": "No Score",
+      "kind": "switch",
+      "on": false,
+      "value": "Nee",
+      "help": "Spelen zonder punten, wie als eerste alle doelen sluit, wint.",
+      "values": "Ja of Nee",
+      "advice": null
+     },
+     {
+      "label": "Score \"Trakteer op een drankje\"",
+      "kind": "number",
+      "on": false,
+      "value": "200",
+      "help": null,
+      "values": "van 0 tot 500",
+      "advice": null
+     },
+     {
+      "label": "MPR",
+      "kind": "switch",
+      "on": false,
+      "value": "Nee",
+      "help": "Toont de MPR naast de naam van de speler.",
+      "values": "Ja of Nee",
+      "advice": null
+     },
+     {
+      "label": "Gekleurd bord",
+      "kind": "switch",
+      "on": false,
+      "value": "Nee",
+      "help": null,
+      "values": "Ja of Nee",
+      "advice": null
+     },
+     {
+      "label": "Geraakt segment tonen",
+      "kind": "switch",
+      "on": false,
+      "value": "Nee",
+      "help": null,
+      "values": "Ja of Nee",
+      "advice": null
+     }
+    ]
+   }
+  },
+  "screens": {
+   "players": {
+    "title": "journey-editor-screen-players",
+    "elements": {
+     "title": "journey-editor-title",
+     "tiles": "players-editor-tiles",
+     "sets": "sets",
+     "mode": "mode",
+     "back": "back",
+     "shake": "shake",
+     "final": "continue",
+     "column": "journey-setting-column"
+    },
+    "removable": [
+     "title",
+     "sets",
+     "mode",
+     "shake",
+     "column"
+    ],
+    "buttons": [
+     "back",
+     "shake",
+     "final"
+    ],
+    "first": "tiles"
+   },
+   "categories": {
+    "title": "editor-screen-categories",
+    "elements": {
+     "title": "journey-editor-title",
+     "panels": "journey-editor-panels",
+     "back": "back",
+     "column": "journey-setting-column"
+    },
+    "removable": [
+     "title",
+     "column"
+    ],
+    "buttons": [
+     "back"
+    ],
+    "first": "panels"
+   },
+   "games": {
+    "title": "editor-screen-games",
+    "elements": {
+     "head": "journey-editor-game",
+     "rule": "journey-editor-rule",
+     "row": "journey-editor-row",
+     "back": "back",
+     "choose": "choose-game",
+     "column": "journey-setting-column"
+    },
+    "removable": [
+     "rule",
+     "column"
+    ],
+    "buttons": [
+     "back",
+     "choose"
+    ],
+    "first": "row"
+   },
+   "options": {
+    "title": "editor-screen-options",
+    "elements": {
+     "title": "journey-editor-title",
+     "panel": "choice-editor-options",
+     "card": "choice-editor-option-card",
+     "back": "back",
+     "keep": "keep-settings",
+     "favorite": "journey-favorite",
+     "launch": "launch-game",
+     "column": "journey-setting-column"
+    },
+    "removable": [
+     "title",
+     "card",
+     "keep",
+     "favorite",
+     "column"
+    ],
+    "buttons": [
+     "back",
+     "keep",
+     "favorite",
+     "launch"
+    ],
+    "first": "panel"
+   }
+  },
+  "veils": [
+   0,
+   25,
+   50,
+   75,
+   100,
+   125,
+   150,
+   200
+  ],
+  "decors": [
+   "game",
+   "theme",
+   "image",
+   "none"
+  ],
+  "columnSizes": {
+   "landscape": [
+    300,
+    200,
+    600
+   ],
+   "portrait": [
+    190,
+    170,
+    400
+   ]
+  },
+  "layouts": {
+   "journey": {
+    "categories": "journey",
+    "games": "journey",
+    "options": "journey"
+   },
+   "cards": {
+    "categories": "cards",
+    "games": "cards",
+    "options": "cards"
+   },
+   "tiles": {
+    "categories": "tiles",
+    "games": "cards",
+    "options": "cards"
+   }
+  }
+ },
+ "cards": {
+  "screens": {
+   "categories": {
+    "title": "editor-screen-categories",
+    "elements": {
+     "cards": "choice-editor-cards"
+    },
+    "removable": [],
+    "list": "cards",
+    "details": null
+   },
+   "games": {
+    "title": "editor-screen-games",
+    "elements": {
+     "list": "choice-editor-games",
+     "details": "choice-editor-game-card",
+     "note": "choice-editor-note",
+     "back": "back",
+     "choose": "choose-game"
+    },
+    "removable": [
+     "note"
+    ],
+    "list": "list",
+    "details": "details"
+   },
+   "options": {
+    "title": "editor-screen-options",
+    "elements": {
+     "title": "choice-editor-game-title",
+     "list": "choice-editor-options",
+     "details": "choice-editor-option-card",
+     "back": "back",
+     "keep": "keep-settings",
+     "favorite": "add-favorite",
+     "launch": "launch-game"
+    },
+    "removable": [
+     "title"
+    ],
+    "list": "list",
+    "details": "details"
+   }
+  },
+  "limits": {
+   "games": [
+    1,
+    10
+   ],
+   "options": [
+    1,
+    4
+   ]
+  },
+  "columns": {
+   "games": {
+    "landscape": 5,
+    "portrait": 3
+   },
+   "options": {
+    "landscape": 2,
+    "portrait": 1
+   }
+  },
+  "places": {
+   "categories": {
+    "usual": {
+     "landscape": {
+      "cards": [
+       0.05,
+       0.21,
+       0.9,
+       0.59
+      ]
+     },
+     "portrait": {
+      "cards": [
+       0.04,
+       0.115,
+       0.92,
+       0.77
+      ]
+     }
+    }
+   },
+   "games": {
+    "usual": {
+     "landscape": {
+      "list": [
+       0.036,
+       0.191,
+       0.563,
+       0.69
+      ],
+      "details": [
+       0.615,
+       0.191,
+       0.349,
+       0.69
+      ],
+      "note": [
+       0.036,
+       0.903,
+       0.563,
+       0.065
+      ],
+      "back": [
+       0.615,
+       0.903,
+       0.104,
+       0.065
+      ],
+      "choose": [
+       0.734,
+       0.903,
+       0.229,
+       0.065
+      ]
+     },
+     "portrait": {
+      "list": [
+       0.037,
+       0.107,
+       0.926,
+       0.481
+      ],
+      "details": [
+       0.037,
+       0.599,
+       0.926,
+       0.302
+      ],
+      "note": [
+       0.037,
+       0.911,
+       0.926,
+       0.036
+      ],
+      "back": [
+       0.037,
+       0.958,
+       0.315,
+       0.031
+      ],
+      "choose": [
+       0.389,
+       0.958,
+       0.574,
+       0.031
+      ]
+     }
+    },
+    "wide": {
+     "landscape": {
+      "list": [
+       0.036,
+       0.191,
+       0.927,
+       0.69
+      ]
+     },
+     "portrait": {
+      "list": [
+       0.037,
+       0.107,
+       0.926,
+       0.794
+      ]
+     }
+    }
+   },
+   "options": {
+    "usual": {
+     "landscape": {
+      "title": [
+       0.036,
+       0.191,
+       0.61,
+       0.087
+      ],
+      "list": [
+       0.036,
+       0.294,
+       0.61,
+       0.577
+      ],
+      "details": [
+       0.661,
+       0.191,
+       0.303,
+       0.69
+      ],
+      "back": [
+       0.036,
+       0.903,
+       0.12,
+       0.065
+      ],
+      "keep": [
+       0.177,
+       0.903,
+       0.24,
+       0.065
+      ],
+      "favorite": [
+       0.438,
+       0.903,
+       0.24,
+       0.065
+      ],
+      "launch": [
+       0.724,
+       0.903,
+       0.24,
+       0.065
+      ]
+     },
+     "portrait": {
+      "title": [
+       0.037,
+       0.107,
+       0.926,
+       0.05
+      ],
+      "list": [
+       0.037,
+       0.165,
+       0.926,
+       0.368
+      ],
+      "details": [
+       0.037,
+       0.542,
+       0.926,
+       0.338
+      ],
+      "keep": [
+       0.037,
+       0.896,
+       0.454,
+       0.036
+      ],
+      "favorite": [
+       0.509,
+       0.896,
+       0.454,
+       0.036
+      ],
+      "back": [
+       0.037,
+       0.948,
+       0.315,
+       0.036
+      ],
+      "launch": [
+       0.389,
+       0.948,
+       0.574,
+       0.036
+      ]
+     }
+    },
+    "wide": {
+     "landscape": {
+      "title": [
+       0.036,
+       0.191,
+       0.927,
+       0.087
+      ],
+      "list": [
+       0.036,
+       0.294,
+       0.927,
+       0.577
+      ]
+     },
+     "portrait": {
+      "title": [
+       0.037,
+       0.107,
+       0.926,
+       0.05
+      ],
+      "list": [
+       0.037,
+       0.165,
+       0.926,
+       0.715
+      ]
+     }
+    }
+   }
   }
  }
 };

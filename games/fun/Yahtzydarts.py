@@ -1160,7 +1160,7 @@ class Game(cgame.Game):
         self.display.blit_text(f"{self.target[5]}", 1015 * self.ratioX, 20 * self.ratioY, 60 * self.ratioX, 60 * self.ratioY, color=(255, 255, 255), align='Left', valign='top', margin=False)
         
         ### affichage des infos sur les points BONUS, FULL, YAHTZEE, SUITE
-        self.display.blit_text("(Si "+f"{self.points_bonus}"+")", 1260 * self.ratioX, 44 * self.ratioY, 50 * self.ratioX, 50 * self.ratioX, color=(255, 255, 255), align='Left', valign='top', margin=False)
+        self.display.blit_text(self.phrase('(Si {n})', n=self.points_bonus), 1260 * self.ratioX, 44 * self.ratioY, 50 * self.ratioX, 50 * self.ratioX, color=(255, 255, 255), align='Left', valign='top', margin=False)
         self.display.blit_text("("+f"{self.points_full}"+")", 768 * self.ratioX, 559 * self.ratioY, 40 * self.ratioX, 40 * self.ratioX, color=(255, 255, 0), align='Left', valign='top', margin=False)
         self.display.blit_text("(30-40-50)", 1110 * self.ratioX, 559 * self.ratioY, 100 * self.ratioX, 100 * self.ratioX, color=(255, 255, 0), align='Left', valign='top', margin=False)
         self.display.blit_text("("+f"{self.points_yahtzydarts}"+")", 1265 * self.ratioX, 559 * self.ratioY, 40 * self.ratioX, 40 * self.ratioX, color=(255, 255, 0), align='Left', valign='top', margin=False)

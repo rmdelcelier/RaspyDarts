@@ -446,7 +446,7 @@ if pending_update is not None:
         display.message(['update-failed'], 1500, None, 'middle')
         logs.error("Update waiting : failed")
     else:
-        display.message([f'Version {new_version} installée', 'restarting'], 1000, 'middle', bg_color='menu-ok')
+        display.message([Lang.translate('Version {version} installée').format(version=new_version), 'restarting'], 1000, 'middle', bg_color='menu-ok')
         version = new_version
         game_type = 'restart'
         logs.info("Update waiting : done")
@@ -2697,7 +2697,7 @@ try:
                         if game.display_dmd():
                             if handler['dmd'] is not None:
                                 logs.debug(f"Send dmd : {handler['dmd']}")
-                                dmd.send_text(handler['dmd'])
+                                dmd.send_text(Lang.translate(str(handler['dmd'])))
                             else:
                                 logs.debug(f"Send dmd : {player_launch},{dart_stroke}")
                                 dmd.send_score(player_launch, dart_stroke)

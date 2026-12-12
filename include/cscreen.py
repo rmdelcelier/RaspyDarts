@@ -510,7 +510,7 @@ class Screen(pygame.Surface):
             self.message(['update-failed'], 1500, None, 'middle')
             self.logs.error("Update failed")
             return True
-        self.message([f'Version {new_version} installée', 'restarting'], 1000, 'middle', bg_color='menu-ok')
+        self.message([self.lang.translate('Version {version} installée').format(version=new_version), 'restarting'], 1000, 'middle', bg_color='menu-ok')
         self.logs.info("Update done")
         return {'id': 'restart', 'action': 'restart'}
 
@@ -3024,7 +3024,7 @@ class Screen(pygame.Surface):
 
             if nb_players != len(players):
                 # Show message on Raspydarts DMD
-                self.dmd.send_text(f"{len(players)} joueur" + ('', 's')[bool(len(players) > 1)])
+                self.dmd.send_text(self.lang.translate('1 joueur' if len(players) == 1 else '{n} joueurs').format(n=len(players)))
                 nb_players = len(players)
 
             # go back and next
@@ -7586,7 +7586,7 @@ class Screen(pygame.Surface):
                         if new_version is None:
                             self.update_screen(self.message(['update-failed'], 1500, None, 'middle'))
                         else:
-                            self.update_screen(self.message([f'Version {new_version} installée'], \
+                            self.update_screen(self.message([self.lang.translate('Version {version} installée').format(version=new_version)], \
                                     1000,  'middle', bg_color='menu-ok'))
                             version = new_version
 
@@ -10786,10 +10786,10 @@ class Screen(pygame.Surface):
                 first[0] = False
             shown = False
             if self.rpi.banned_gpio is not None:
-                self.message([f'Button {self.rpi.banned_gpio} (GPIO) is banned.'], color=(189, 108, 109), size='big')
+                self.message([self.lang.translate('Button {button} ({kind}) is banned.').format(button=self.rpi.banned_gpio, kind='GPIO')], color=(189, 108, 109), size='big')
                 shown = True
             if self.rpi.gpio is not None and self.rpi.gpio.banned_button is not None:
-                self.message([f'Button {self.rpi.gpio.banned_button} (MCP) is banned.'], color=(189, 108, 109), size='big')
+                self.message([self.lang.translate('Button {button} ({kind}) is banned.').format(button=self.rpi.gpio.banned_button, kind='MCP')], color=(189, 108, 109), size='big')
                 shown = True
             return shown
 
@@ -13909,7 +13909,7 @@ class Screen(pygame.Surface):
             rect = pygame.Rect(self.margin + self.pn_size + self.box_width * index, y, self.box_width - self.margin, self.line_height)
 
             self.new_blit_rect2(rect, self.colorset['game-table'], alpha=self.alpha + 10)
-            self.blit_text2(str(headers[index][:5]), rect, self.colorset['game-headers'])
+            self.blit_text2(self.lang.translate(str(headers[index]))[:5], rect, self.colorset['game-headers'])
 
     ##############
     # Modern score table (a game asking it : modern_table)
@@ -13944,7 +13944,7 @@ class Screen(pygame.Surface):
         muted = tuple(int(c * 0.78) for c in self.colorset['game-headers'])
         for index in range(0, columns):
             rect = pygame.Rect(self.margin + self.pn_size + self.box_width * index, label_y, self.box_width - self.margin, label_height)
-            self.blit_text(str(headers[index][:8]).upper(), rect.x, rect.y, rect.width, rect.height, color=muted, divider=1.4)
+            self.blit_text(self.lang.translate(str(headers[index]))[:8].upper(), rect.x, rect.y, rect.width, rect.height, color=muted, divider=1.4)
         # Thin line under the headers
         line_y = label_y + label_height + int(self.margin / 2)
         self.modern_rect(pygame.Rect(self.margin + self.pn_size, line_y, self.box_width * columns - self.margin, 2), (255, 255, 255, 70), 0)
@@ -14044,7 +14044,7 @@ class Screen(pygame.Surface):
 
         for index in range(0, int(self.config.get_value('SectionGlobals', 'nbcol')) + 1):
             # Limit header to 3 char
-            txt = str(headers[index][:3])
+            txt = self.lang.translate(str(headers[index]))[:3]
             scaled_text = self.scale_text(txt, self.box_width, self.line_height)
             font = self.font(self.defaultfontpath, scaled_text[0])
             # Render text
@@ -15733,8 +15733,11 @@ class Screen(pygame.Surface):
             else:
                 speed = 150
 
+            # The French voice for the French only (mbrola) : the one of espeak for the others, whose
+            # texts were read with a French accent
+            voice = 'mb-fr1' if self.lang.lang == 'fr' else self.lang.lang
             # Non-blocking : if the audio output stalls, aplay may hang for ~30s and freeze the game loop
-            subprocess.Popen(f'espeak -a {volume} -s {speed} -v mb-fr1 "{text}" --stdout |aplay 2> /dev/null', shell=True)
+            subprocess.Popen(f'espeak -a {volume} -s {speed} -v {voice} "{text}" --stdout |aplay 2> /dev/null', shell=True)
             return True
         except Exception as e:
             self.logs.warning(f"Problem trying to use espeak : {e}")
@@ -16243,7 +16246,8 @@ class Screen(pygame.Surface):
         self.display_row(4, 5, 1, [(self.lang.translate("Triple"), 1 / 3), (str(stats[4][0]), 1 / 3), (str(stats[4][1]), 1/3)], center=False, align='right')
         self.display_row(5, 5, 0, [(self.lang.translate("Missed"), 1 / 3), (str(stats[5][0]), 1 / 3), (str(stats[5][1]), 1/3)], center=False, align='right')
 
-        self.display_row(1, max_darts + 1, 1, [("Segment", 1 / 3), ('Touches', 1 / 3), ('Pourcentage', 1/3)], 1/2, center=False)
+        self.display_row(1, max_darts + 1, 1, [(self.lang.translate('Segment'), 1 / 3), (self.lang.translate('Touches'), 1 / 3),
+                (self.lang.translate('Pourcentage'), 1/3)], 1/2, center=False)
 
         # Print 10 first more occurences
         for stat in stats[0]:

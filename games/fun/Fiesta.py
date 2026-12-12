@@ -1447,11 +1447,11 @@ class Game(cgame.Game):
         if mini_game == 'CHALLENGE_777':
             target_777 = params.get('target_777', 777)
             if player.fi_failed:
-                return (f"PRÉDICTION 777 : BUST (>{target_777})", LED_RED)
+                return (self.phrase("PRÉDICTION 777 : BUST (>{max})", max=target_777), LED_RED)
             base = player.fi_777_base or params.get('start_777', 710)
             current_total = base + player.fi_score
             remaining = max(0, target_777 - current_total)
-            return (f"PRÉDICTION 777 : Total {current_total}/{target_777} — Max +{remaining} pts",
+            return (self.phrase("PRÉDICTION 777 : Total {n}/{max} — Max +{left} pts", n=current_total, max=target_777, left=remaining),
                     LED_RED if remaining == 0 else LED_CYAN)
 
         if mini_game == 'CHALLENGE_CIBLE_SCORE':
@@ -1459,13 +1459,13 @@ class Game(cgame.Game):
             max_s = params['devil_max'] if devil else params['max_s']
             cur = player.fi_score
             if cur > max_s:
-                return (f"PRÉDICTION : Score {cur} > {max_s} (hors zone)", LED_RED)
+                return (self.phrase("PRÉDICTION : Score {n} > {max} (hors zone)", n=cur, max=max_s), LED_RED)
             need_min = max(0, min_s - cur)
             need_max = max(0, max_s - cur)
             if cur >= min_s:
-                return (f"PRÉDICTION : Score {cur} dans [{min_s}..{max_s}] — Marge max +{need_max} pts",
+                return (self.phrase("PRÉDICTION : Score {n} dans [{min}..{max}] — Marge max +{left} pts", n=cur, min=min_s, max=max_s, left=need_max),
                         LED_LIME)
-            return (f"PRÉDICTION : Score {cur} — Viser +{need_min} à +{need_max} pts", LED_AMBER)
+            return (self.phrase("PRÉDICTION : Score {n} — Viser +{low} à +{high} pts", n=cur, low=need_min, high=need_max), LED_AMBER)
 
         if mini_game == 'CHALLENGE_LIMITE':
             limit_val = params['limit_devil'] if devil else params['limit_val']
@@ -1473,12 +1473,12 @@ class Game(cgame.Game):
             if params['limit_mode'] == 'UNDER':
                 diff = (limit_val + 1) - cur
                 if diff <= 0:
-                    return (f"PRÉDICTION : {cur} > {limit_val} (objectif atteint !)", LED_LIME)
-                return (f"PRÉDICTION : {cur} / > {limit_val} — Manque +{diff} pts", LED_AMBER)
+                    return (self.phrase("PRÉDICTION : {n} > {max} (objectif atteint !)", n=cur, max=limit_val), LED_LIME)
+                return (self.phrase("PRÉDICTION : {n} / > {max} — Manque +{left} pts", n=cur, max=limit_val, left=diff), LED_AMBER)
             margin = limit_val - cur
             if margin <= 0:
-                return (f"PRÉDICTION : {cur} >= {limit_val} (limite dépassée)", LED_RED)
-            return (f"PRÉDICTION : {cur} / < {limit_val} — Marge max +{margin - 1} pts", LED_CYAN)
+                return (self.phrase("PRÉDICTION : {n} >= {max} (limite dépassée)", n=cur, max=limit_val), LED_RED)
+            return (self.phrase("PRÉDICTION : {n} / < {max} — Marge max +{left} pts", n=cur, max=limit_val, left=margin - 1), LED_CYAN)
 
         if mini_game == 'PLUS_OU_MOINS':
             target_val = params['devil_target'] if devil else params['target']
@@ -1486,37 +1486,37 @@ class Game(cgame.Game):
             if params.get('condition') == 'HIGH':
                 diff = (target_val + 1) - cur
                 if diff <= 0:
-                    return (f"PRÉDICTION : {cur} > {target_val} (objectif atteint !)", LED_LIME)
-                return (f"PRÉDICTION : {cur} / > {target_val} — Manque +{diff} pts", LED_AMBER)
+                    return (self.phrase("PRÉDICTION : {n} > {max} (objectif atteint !)", n=cur, max=target_val), LED_LIME)
+                return (self.phrase("PRÉDICTION : {n} / > {max} — Manque +{left} pts", n=cur, max=target_val, left=diff), LED_AMBER)
             margin = target_val - cur
             if margin <= 0 or player.fi_failed:
-                return (f"PRÉDICTION : {cur} >= {target_val} (limite dépassée)", LED_RED)
-            return (f"PRÉDICTION : {cur} / < {target_val} — Marge max +{margin - 1} pts", LED_CYAN)
+                return (self.phrase("PRÉDICTION : {n} >= {max} (limite dépassée)", n=cur, max=target_val), LED_RED)
+            return (self.phrase("PRÉDICTION : {n} / < {max} — Marge max +{left} pts", n=cur, max=target_val, left=margin - 1), LED_CYAN)
 
         if mini_game == 'CHALLENGE_SUP_INF':
             direction = params.get('direction', 'SUP')
             sign = '>' if direction == 'SUP' else '<'
             if player.fi_last_dart_pts is None:
-                return (f"PRÉDICTION ESCALIER : 1re flèche libre, puis {sign} précédente", LED_CYAN)
-            return (f"PRÉDICTION ESCALIER : dernière = {player.fi_last_dart_pts} — Viser {sign} {player.fi_last_dart_pts}",
+                return (self.phrase("PRÉDICTION ESCALIER : 1re flèche libre, puis {sign} précédente", sign=sign), LED_CYAN)
+            return (self.phrase("PRÉDICTION ESCALIER : dernière = {n} — Viser {sign} {n}", n=player.fi_last_dart_pts, sign=sign),
                     LED_AMBER)
 
         if mini_game == 'CHALLENGE_SUITE':
             suite = params.get('suite', [])
             if devil:
                 nxt = suite[min(player.fi_seq_idx, len(suite) - 1)] if suite else '-'
-                return (f"PRÉDICTION SUITE : {player.fi_seq_idx}/{len(suite)} — Prochain : {nxt}", LED_AMBER)
+                return (self.phrase("PRÉDICTION SUITE : {n}/{max} — Prochain : {next}", n=player.fi_seq_idx, max=len(suite), next=nxt), LED_AMBER)
             rem = [str(n) for n in suite if n not in player.fi_seq_done]
             if not rem:
-                return ("PRÉDICTION SUITE : suite complète !", LED_LIME)
-            return (f"PRÉDICTION SUITE : reste {' - '.join(rem)}", LED_CYAN)
+                return (self.phrase("PRÉDICTION SUITE : suite complète !"), LED_LIME)
+            return (self.phrase("PRÉDICTION SUITE : reste {list}", list=' - '.join(rem)), LED_CYAN)
 
         if mini_game == 'CHALLENGE_VOISINS':
             voisin = params.get('voisin', [])
             rem = [str(n) for n in voisin if n not in player.fi_seq_done]
             if not rem:
-                return ("PRÉDICTION VOISINS : les 3 voisins touchés !", LED_LIME)
-            return (f"PRÉDICTION VOISINS : reste {' - '.join(rem)}", LED_CYAN)
+                return (self.phrase("PRÉDICTION VOISINS : les 3 voisins touchés !"), LED_LIME)
+            return (self.phrase("PRÉDICTION VOISINS : reste {list}", list=' - '.join(rem)), LED_CYAN)
 
         return None
 
@@ -2900,7 +2900,7 @@ class Game(cgame.Game):
                 self.display.message([f"{value} s"], 1500, 'game-green', 'middle', 'big')
             else:
                 overtime = CHRONO_ZERO_DURATION - (self.dart_time - player.fi_chrono)
-                self.display.message([f"{overtime:.3f} penalite 2 secs"], 1500, 'game-red', 'middle', 'big')
+                self.display.message([self.phrase('{time} : pénalité de 2 s', time=f'{overtime:.3f}')], 1500, 'game-red', 'middle', 'big')
         elif mini_game in ('CHRONO_ZERO', 'CHALLENGE_1_CHRONO') \
                 and player.fi_chrono is not None:
             if good:
@@ -2908,7 +2908,7 @@ class Game(cgame.Game):
             else:
                 overtime = CHRONO_ZERO_DURATION - (self.dart_time - player.fi_chrono)
                 self.display.message([self.tr('Fiesta-too-late', 'TROP TARD !'),
-                                      f"{overtime:.3f} penalite 2 secs"],
+                                      self.phrase('{time} : pénalité de 2 s', time=f'{overtime:.3f}')],
                                      2000, 'game-red', 'middle', 'big')
 
         if isinstance(value, int):
@@ -3062,7 +3062,7 @@ class Game(cgame.Game):
             options.append((self.tr('Fiesta-1dart-tag', '1 FLÈCHE'), LED_AMBER))
         if self.choose_game:
             options.append((self.tr('Fiesta-choice-tag', 'CHOIX DES MINI-JEUX'), LED_MUTED))
-        game_type = f"{display.game_type} game" if display.colorset.get('game-type') is not None else ''
+        game_type = self.phrase(f"{display.game_type} game") if display.colorset.get('game-type') is not None else ''
         screen = ArcadeScreen(display)
         screen.top(f"{self.tr('Fiesta-round', 'Manche').upper()} {actual_round} / {self.max_round}", title, devil,
                    options, game_type, rule, prediction=prediction)

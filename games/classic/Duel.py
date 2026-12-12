@@ -111,7 +111,7 @@ class Game(cgame.Game):
         self.winner = None
         self.ended = False
         self.last_action_msg = ""
-        self.last_combos_str = "AUCUN COMBO"
+        self.last_combos_str = self.phrase("AUCUN COMBO")
         # (its own screen in the display « Moderne » : layout_duel, the last actions newest first)
         self.modern_own = True
         self.modern_actions = []
@@ -183,12 +183,12 @@ class Game(cgame.Game):
         if doubles_count > 0:
             bonus_d = doubles_count * 5
             combo_bonus += bonus_d
-            combo_list.append(f"{doubles_count}x DOUBLE (+{bonus_d})")
+            combo_list.append(self.phrase("{n}x DOUBLE (+{bonus})", n=doubles_count, bonus=bonus_d))
 
         if triples_count > 0:
             bonus_t = triples_count * 5
             combo_bonus += bonus_t
-            combo_list.append(f"{triples_count}x TRIPLE (+{bonus_t})")
+            combo_list.append(self.phrase("{n}x TRIPLE (+{bonus})", n=triples_count, bonus=bonus_t))
 
         if sb_count > 0:
             bonus_sb = sb_count * 2
@@ -231,7 +231,7 @@ class Game(cgame.Game):
                 sec_ints = [int(s) for s in sectors]
                 if sec_ints[0] == sec_ints[1] == sec_ints[2] and sec_ints[0] != 0:
                     combo_bonus += 30
-                    combo_list.append(f"3x SECTEUR {sec_ints[0]} (+30)")
+                    combo_list.append(self.phrase("3x SECTEUR {n} (+30)", n=sec_ints[0]))
             except ValueError:
                 pass
 
@@ -239,7 +239,7 @@ class Game(cgame.Game):
                 sec_nums = sorted([int(s) for s in sectors])
                 if sec_nums[0] + 1 == sec_nums[1] and sec_nums[1] + 1 == sec_nums[2]:
                     combo_bonus += 20
-                    combo_list.append(f"SUITE {sec_nums[0]}-{sec_nums[1]}-{sec_nums[2]} (+20)")
+                    combo_list.append(self.phrase("SUITE {list} (+20)", list=f"{sec_nums[0]}-{sec_nums[1]}-{sec_nums[2]}"))
             except ValueError:
                 pass
 
@@ -268,7 +268,7 @@ class Game(cgame.Game):
 
                     if is_neighbor:
                         combo_bonus += 15
-                        combo_list.append("VOISINS (+15)")
+                        combo_list.append(self.phrase("VOISINS (+15)"))
             except ValueError:
                 pass
 
@@ -279,13 +279,13 @@ class Game(cgame.Game):
             
             if raw_points_turn > 100:
                 points_bonus = 10
-                points_label = "> 100 PTS (+10)"
+                points_label = self.phrase("> {n} PTS (+{bonus})", n=100, bonus=10)
             elif raw_points_turn > 50:
                 points_bonus = 5
-                points_label = "> 50 PTS (+5)"
+                points_label = self.phrase("> {n} PTS (+{bonus})", n=50, bonus=5)
             elif raw_points_turn > 30:
                 points_bonus = 2
-                points_label = "> 30 PTS (+2)"
+                points_label = self.phrase("> {n} PTS (+{bonus})", n=30, bonus=2)
                 
             if points_bonus > 0:
                 combo_bonus += points_bonus
@@ -396,9 +396,9 @@ class Game(cgame.Game):
         
         if combo_list:
             details_str = " | ".join(combo_list)
-            self.last_combos_str = f"Bonus: {details_str} | Total Bonus: +{combo_bonus}"
+            self.last_combos_str = self.phrase("Bonus: {list} | Total Bonus: +{n}", list=details_str, n=combo_bonus)
         else:
-            self.last_combos_str = "AUCUN COMBO | Total Bonus: +0"
+            self.last_combos_str = self.phrase("AUCUN COMBO | Total Bonus: +0")
 
         # 2. APPLICATION DU COMBAT (UNIQUEMENT À LA DERNIÈRE FLÉCHETTE DE LA VOLÉE)
         if player_launch == self.nb_darts:
@@ -418,13 +418,13 @@ class Game(cgame.Game):
                     if riposte > 0:
                         opponent.pending_damage += riposte
                         curr_player.total_damage_dealt += riposte
-                        self.last_action_msg = f"CONTRE-ATTAQUE ! PARADE DE {blocked} PV + RIPOSTE DE {riposte} PV !"
-                        dmd_msg = f"CONTRE ATTAQUE! +{riposte} DMG"
-                        self.display.speech(f"contre attaque de {riposte} points", speed=self.speed)
+                        self.last_action_msg = self.phrase("CONTRE-ATTAQUE ! PARADE DE {blocked} PV + RIPOSTE DE {riposte} PV !", blocked=blocked, riposte=riposte)
+                        dmd_msg = self.phrase("CONTRE ATTAQUE! +{n} DMG", n=riposte)
+                        self.display.speech(self.phrase("contre attaque de {n} points", n=riposte), speed=self.speed)
                     else:
-                        self.last_action_msg = f"PARADE PARFAITE ! {blocked} PV ABSORBÉS !"
-                        dmd_msg = "PARADE PARFAITE!"
-                        self.display.speech(f"parade parfaite", speed=self.speed)
+                        self.last_action_msg = self.phrase("PARADE PARFAITE ! {n} PV ABSORBÉS !", n=blocked)
+                        dmd_msg = self.phrase("PARADE PARFAITE!")
+                        self.display.speech(self.phrase("parade parfaite"), speed=self.speed)
 
                     # Son d'origine supprimé pour la défense réussie/contre-attaque
                     handler["sound"] = None
@@ -437,40 +437,43 @@ class Game(cgame.Game):
                     curr_player.hp -= unblocked_damage
                     curr_player.pending_damage = 0
 
-                    self.last_action_msg = f"Dégât en attente : {initial_pending} - PARADE PARTIELLE ! {total_power} PV BLOQUÉS - subit {unblocked_damage} points de dégâts"
-                    dmd_msg = f"PARADE -{unblocked_damage} PV"
+                    self.last_action_msg = self.phrase("Dégât en attente : {pending} - PARADE PARTIELLE ! {blocked} PV BLOQUÉS - subit {n} points de dégâts",
+                                                       pending=initial_pending, blocked=total_power, n=unblocked_damage)
+                    dmd_msg = self.phrase("PARADE -{n} PV", n=unblocked_damage)
                     
                     # Remplacement du son par la synthèse vocale
                     handler["sound"] = None
-                    self.display.speech(f"subit {unblocked_damage} points de dommage", speed=self.speed)
+                    self.display.speech(self.phrase("subit {n} points de dommage", n=unblocked_damage), speed=self.speed)
 
                     if curr_player.hp <= 0:
                         curr_player.hp = 0
                         curr_player.alive = False
-                        dmd_msg = f"K.O. SUR {curr_player.name}!"
+                        dmd_msg = self.phrase("K.O. SUR {name}!", name=curr_player.name)
                         self.display.play_sound("explosion")
             else:
                 opponent.pending_damage += total_power
                 curr_player.total_damage_dealt += total_power
-                self.last_action_msg = f"ATTAQUE ! +{total_power} PWR (DÉGÂTS EN ATTENTE : {opponent.pending_damage} PV)"
-                dmd_msg = f"ATTAQUE! +{total_power} DMG"
+                self.last_action_msg = self.phrase("ATTAQUE ! +{n} PWR (DÉGÂTS EN ATTENTE : {pending} PV)", n=total_power,
+                                                   pending=opponent.pending_damage)
+                dmd_msg = self.phrase("ATTAQUE! +{n} DMG", n=total_power)
 
             if curr_player.pending_damage > 0:
                 unblocked_damage = curr_player.pending_damage
                 curr_player.hp -= unblocked_damage
                 curr_player.pending_damage = 0
 
-                self.last_action_msg += f" | SUBIT -{unblocked_damage} PV !"
-                dmd_msg = f"PARADE MANQUÉE! -{unblocked_damage} PV"
-                self.display.speech(f"subit {unblocked_damage} points de dommage", speed=self.speed)
+                self.last_action_msg += self.phrase(" | SUBIT -{n} PV !", n=unblocked_damage)
+                dmd_msg = self.phrase("PARADE MANQUÉE! -{n} PV", n=unblocked_damage)
+                self.display.speech(self.phrase("subit {n} points de dommage", n=unblocked_damage), speed=self.speed)
 
                 if curr_player.hp <= 0:
                     curr_player.hp = 0
                     curr_player.alive = False
-                    dmd_msg = f"K.O. SUR {curr_player.name}!"
+                    dmd_msg = self.phrase("K.O. SUR {name}!", name=curr_player.name)
                     self.display.play_sound("explosion")
         else:
-            self.last_action_msg = f"Fléchette {player_launch} lancée | Pts: {raw_points} | Bonus: +{combo_bonus} | Pwr: {total_power}"
+            self.last_action_msg = self.phrase("Fléchette {dart} lancée | Pts: {points} | Bonus: +{bonus} | Pwr: {power}", dart=player_launch,
+                                               points=raw_points, bonus=combo_bonus, power=total_power)
 
         if self.dmd and dmd_msg:
             if hasattr(self.dmd, "clear_and_print_text"):
@@ -542,8 +545,8 @@ class Game(cgame.Game):
             curr_player.hp = 0
             curr_player.alive = False
 
-        self.last_action_msg = f"MISS ! -{self.penality} PV DIRECTS !"
-        dmd_msg = f"MISS! -{self.penality} PV"
+        self.last_action_msg = self.phrase("MISS ! -{n} PV DIRECTS !", n=self.penality)
+        dmd_msg = self.phrase("MISS! -{n} PV", n=self.penality)
 
         # 3. Si c'est la 3ème fléchette (fin de volée)
         if player_launch == self.nb_darts:
@@ -556,9 +559,9 @@ class Game(cgame.Game):
             
             if combo_list:
                 details_str = " | ".join(combo_list)
-                self.last_combos_str = f"Bonus: {details_str} | Total Bonus: +{combo_bonus}"
+                self.last_combos_str = self.phrase("Bonus: {list} | Total Bonus: +{n}", list=details_str, n=combo_bonus)
             else:
-                self.last_combos_str = "AUCUN COMBO | Total Bonus: +0"
+                self.last_combos_str = self.phrase("AUCUN COMBO | Total Bonus: +0")
 
             is_defending = curr_player.pending_damage > 0
 
@@ -573,13 +576,13 @@ class Game(cgame.Game):
                     if riposte > 0:
                         opponent.pending_damage += riposte
                         curr_player.total_damage_dealt += riposte
-                        self.last_action_msg = f"MISS (3e) + PARADE TOTALE DE {blocked} PV + RIPOSTE DE {riposte} PV !"
-                        dmd_msg = f"PARADE + RIPOSTE +{riposte}"
-                        self.display.speech(f"contre attaque de {riposte} points", speed=self.speed)
+                        self.last_action_msg = self.phrase("MISS (3e) + PARADE TOTALE DE {blocked} PV + RIPOSTE DE {riposte} PV !", blocked=blocked, riposte=riposte)
+                        dmd_msg = self.phrase("PARADE + RIPOSTE +{n}", n=riposte)
+                        self.display.speech(self.phrase("contre attaque de {n} points", n=riposte), speed=self.speed)
                     else:
-                        self.last_action_msg = f"MISS (3e) + PARADE PARFAITE ! {blocked} PV ABSORBÉS !"
-                        dmd_msg = "PARADE PARFAITE!"
-                        self.display.speech(f"parade parfaite", speed=self.speed)
+                        self.last_action_msg = self.phrase("MISS (3e) + PARADE PARFAITE ! {n} PV ABSORBÉS !", n=blocked)
+                        dmd_msg = self.phrase("PARADE PARFAITE!")
+                        self.display.speech(self.phrase("parade parfaite"), speed=self.speed)
 
                     handler["sound"] = None
                 else:
@@ -590,25 +593,25 @@ class Game(cgame.Game):
                     curr_player.hp -= unblocked_damage
                     curr_player.pending_damage = 0
 
-                    self.last_action_msg = f"MISS (3e) + PARADE PARTIELLE : -{unblocked_damage} PV ENCAISSÉS !"
-                    dmd_msg = f"MALUS -{unblocked_damage} PV"
+                    self.last_action_msg = self.phrase("MISS (3e) + PARADE PARTIELLE : -{n} PV ENCAISSÉS !", n=unblocked_damage)
+                    dmd_msg = self.phrase("MALUS -{n} PV", n=unblocked_damage)
                     handler["sound"] = None
-                    self.display.speech(f"subit {unblocked_damage} points de dommage", speed=self.speed)
+                    self.display.speech(self.phrase("subit {n} points de dommage", n=unblocked_damage), speed=self.speed)
             else:
                 opponent.pending_damage += total_power
                 curr_player.total_damage_dealt += total_power
-                self.last_action_msg = f"MISS (3e) + ATTAQUE : +{total_power} PWR ENVOYÉS !"
-                dmd_msg = f"ATTAQUE! +{total_power} DMG"
+                self.last_action_msg = self.phrase("MISS (3e) + ATTAQUE : +{n} PWR ENVOYÉS !", n=total_power)
+                dmd_msg = self.phrase("ATTAQUE! +{n} DMG", n=total_power)
 
             if curr_player.hp <= 0:
                 curr_player.hp = 0
                 curr_player.alive = False
-                dmd_msg = f"K.O. SUR {curr_player.name}!"
+                dmd_msg = self.phrase("K.O. SUR {name}!", name=curr_player.name)
                 self.display.play_sound("duel_winner")
         else:
             curr_player.round_bonus = 0
             curr_player.round_power = 0
-            self.last_combos_str = "AUCUN COMBO (MISS) | Total Bonus: +0"
+            self.last_combos_str = self.phrase("AUCUN COMBO (MISS) | Total Bonus: +0")
 
         if self.dmd:
             if hasattr(self.dmd, "clear_and_print_text"):
@@ -829,20 +832,20 @@ class Game(cgame.Game):
 
         curr_p = players[actual_player]
         is_defending = curr_p.pending_damage > 0
-        status_label = " [MODE DÉFENSE / PARADE]" if is_defending else " [MODE ATTAQUE]"
+        status_label = self.phrase(" [MODE DÉFENSE / PARADE]" if is_defending else " [MODE ATTAQUE]")
 
         self.display.blit_rect(box_x, red_y, box_w, red_h, (35, 12, 16))
         pygame.draw.rect(self.display.screen, (255, 40, 40), (box_x, red_y, box_w, red_h), max(1, int(3 * scale_factor)))
 
         self.display.blit_text(
-            f"DUEL  |  ROUND {actual_round}/{max_round}",
+            self.phrase("DUEL  |  ROUND {n}/{max}", n=actual_round, max=max_round),
             box_x + int(15 * scale_factor), red_y + int(5 * scale_factor), box_w - int(40 * scale_factor), int(45 * scale_factor),
             color=(255, 215, 0), align='Center'
         )
 
         txt_color = (255, 120, 120) if is_defending else (120, 255, 120)
         self.display.blit_text(
-            f"TOUR DE : {curr_p.name.upper()} ({curr_p.hp}/{self.start_hp} PV){status_label}",
+            self.phrase("TOUR DE : {name} ({n}/{max} PV){status}", name=curr_p.name.upper(), n=curr_p.hp, max=self.start_hp, status=status_label),
             box_x + int(15 * scale_factor), red_y + int(48 * scale_factor), box_w - int(40 * scale_factor), int(45 * scale_factor),
             color=txt_color, align='Center'
         )
@@ -902,7 +905,7 @@ class Game(cgame.Game):
                 elif c_idx == 8:
                     dmg = getattr(p, "pending_damage", 0)
                     txt_col = (255, 60, 60) if dmg > 0 else (120, 120, 120)
-                    self.display.blit_text(f"-{dmg} PV" if dmg > 0 else "AUCUNE", curr_x, ry, w, row_h, color=txt_col, align="Center")
+                    self.display.blit_text(self.phrase("-{n} PV", n=dmg) if dmg > 0 else "AUCUNE", curr_x, ry, w, row_h, color=txt_col, align="Center")
 
                 curr_x += w
 
@@ -943,17 +946,17 @@ class Game(cgame.Game):
         p2_avg = round(p2_dealt / float(actual_round), 1) if actual_round > 0 else 0
 
         x_p1 = box_x + int(20 * scale_factor)
-        self.display.blit_text(f"BILAN : {p1.name.upper()}", x_p1, cyan_y + int(6 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(0, 220, 255), align="Left")
-        self.display.blit_text(f"Dégâts infligés : {p1_dealt} PV ({p1_avg}/tour)", x_p1, cyan_y + int(55 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(240, 240, 240), align="Left")
-        self.display.blit_text(f"Dégâts parés : {p1_blocked} PV", x_p1, cyan_y + int(100 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(100, 255, 120), align="Left")
+        self.display.blit_text(self.phrase("BILAN : {name}", name=p1.name.upper()), x_p1, cyan_y + int(6 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(0, 220, 255), align="Left")
+        self.display.blit_text(self.phrase("Dégâts infligés : {n} PV ({mean}/tour)", n=p1_dealt, mean=p1_avg), x_p1, cyan_y + int(55 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(240, 240, 240), align="Left")
+        self.display.blit_text(self.phrase("Dégâts parés : {n} PV", n=p1_blocked), x_p1, cyan_y + int(100 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(100, 255, 120), align="Left")
 
         sep_x = box_x + (box_w // 2)
         pygame.draw.line(self.display.screen, (0, 150, 180), (sep_x, cyan_y + int(8 * scale_factor)), (sep_x, cyan_y + cyan_h - int(8 * scale_factor)), max(1, int(2 * scale_factor)))
 
         x_p2 = sep_x + int(20 * scale_factor)
-        self.display.blit_text(f"BILAN : {p2.name.upper()}", x_p2, cyan_y + int(8 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(0, 220, 255), align="Left")
-        self.display.blit_text(f"Dégâts infligés : {p2_dealt} PV ({p2_avg}/tour)", x_p2, cyan_y + int(55 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(240, 240, 240), align="Left")
-        self.display.blit_text(f"Dégâts parés : {p2_blocked} PV", x_p2, cyan_y + int(100 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(100, 255, 120), align="Left")
+        self.display.blit_text(self.phrase("BILAN : {name}", name=p2.name.upper()), x_p2, cyan_y + int(8 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(0, 220, 255), align="Left")
+        self.display.blit_text(self.phrase("Dégâts infligés : {n} PV ({mean}/tour)", n=p2_dealt, mean=p2_avg), x_p2, cyan_y + int(55 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(240, 240, 240), align="Left")
+        self.display.blit_text(self.phrase("Dégâts parés : {n} PV", n=p2_blocked), x_p2, cyan_y + int(100 * scale_factor), col_w_bilan, int(40 * scale_factor), color=(100, 255, 120), align="Left")
 
         # --- B. DERNIÈRE ACTION & BONUS COMBOS (ROSE) ---
         self.display.blit_rect(box_x, pink_y, box_w, pink_h, (35, 12, 30))
@@ -961,8 +964,8 @@ class Game(cgame.Game):
 
         self.display.blit_text("DERNIÈRE ACTION & BONUS COMBOS (EN DIRECT)", box_x + int(10 * scale_factor), pink_y + int(8 * scale_factor), box_w - int(40 * scale_factor), int(40 * scale_factor), color=(255, 215, 0), align="Center")
 
-        combos_txt = getattr(self, "last_combos_str", "AUCUN COMBO")
-        self.display.blit_text(f"COMBOS : {combos_txt}", box_x + int(10 * scale_factor), pink_y + int(55 * scale_factor), box_w - int(40 * scale_factor), int(40 * scale_factor), color=(120, 255, 120), align="Center")
+        combos_txt = getattr(self, "last_combos_str", self.phrase("AUCUN COMBO"))
+        self.display.blit_text(self.phrase("COMBOS : {list}", list=combos_txt), box_x + int(10 * scale_factor), pink_y + int(55 * scale_factor), box_w - int(40 * scale_factor), int(40 * scale_factor), color=(120, 255, 120), align="Center")
 
         action_txt = getattr(self, "last_action_msg", "AUCUNE ACTION")
         self.display.blit_text(action_txt, box_x + int(10 * scale_factor), pink_y + int(105 * scale_factor), box_w - int(40 * scale_factor), int(40 * scale_factor), color=(255, 255, 255), align="Center")

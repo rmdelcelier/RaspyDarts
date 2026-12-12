@@ -96,6 +96,14 @@ class Game:
         self.lf = '\n'
         self.intro_done = False
 
+    def phrase(self, text, **values):
+        '''
+        A text of the game in the language of the borne (the text of the code is the key of the
+        translations, shown as it is without one), its values put in their places : {name}, {n}...
+        '''
+        translated = self.display.lang.translate(text)
+        return translated.format(**values) if values else translated
+
     def init_handler(self, return_code=0):
 
         # Examples

@@ -15,7 +15,7 @@ OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
 GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'BIG 6.png'
-HEADERS = ['D1', 'D2', 'D3', '', 'Rnd', '', 'Target'] # Columns headers - Must be a string
+HEADERS = ['D1', 'D2', 'D3', '', 'Rnd', '', 'Cible'] # Columns headers - Must be a string
 VERSION = '1.00'
 
 def check_players_allowed(nb_players):

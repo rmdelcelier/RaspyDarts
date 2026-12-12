@@ -407,7 +407,7 @@ class Game(cgame.Game):
                             player.has_been_zapped = True
                             player.modern_zapped = getattr(player, 'modern_zapped', 0) + 1
                             handler['sound'] = 'zapdamn'
-                            handler['message'] = f'{players[actual_player].name} : Recommence !'
+                            handler['message'] = self.phrase('{name} : Recommence !', name=players[actual_player].name)
                         index += 1
             else:
                 handler['sound'] = 'plouf'
@@ -1254,7 +1254,7 @@ class Game(cgame.Game):
         left_width = int(self.display.res['x'] * 3 / 16)
         right_height = int(self.display.res['y'] / 16)
 
-        self.display.blit_text(f"Round : {actual_round} / {max_round}", left_x, left_y, left_width, right_height, color=self.display.colorset['game-round'], dafont='Impact', align='Left', valign='top', margin=False)
+        self.display.blit_text(self.phrase('ROUND : {n} / {max}', n=actual_round, max=max_round).capitalize(), left_x, left_y, left_width, right_height, color=self.display.colorset['game-round'], dafont='Impact', align='Left', valign='top', margin=False)
         ppd_val = players[actual_player].show_ppd()
         ppr_val = players[actual_player].show_ppr()
         stats_text = f"PPD: {ppd_val} | PPR: {ppr_val}"

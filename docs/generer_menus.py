@@ -14,6 +14,8 @@ import os
 import re
 import shutil
 import sys
+import unicodedata
+from types import SimpleNamespace
 
 import yaml
 from PIL import Image
@@ -36,9 +38,13 @@ THEME_EDITOR = ('PLATES', 'GROUPS', 'NONE_ALLOWED', 'TRANSPARENT_ALLOWED', 'SHOR
 # Choix des joueurs (include/cplayersscreen.py) : les images de l'apercu
 PLAYERS_PREVIEW = ('images/icons/player_remove.png', 'images/avatars/robots_espace/robot_steampunk.png',
                    'images/avatars/humains/femme_01.png', 'images/avatars/animaux/aigle.png')
+# Parcours d'une partie (include/cparcours*.py) : les images des volets de Type de jeu, la partie montree
+JOURNEY_PREVIEW = ('images/type_classic.jpg', 'images/type_fun.jpg', 'images/type_sport.jpg', 'images/type_favoris.jpg')
+JOURNEY_GAME = 'Cricket'
 # Taille des vignettes (le plus grand cote) : fonds, logos
 BACKGROUND_SIZE = 1280
 LOGO_SIZE = 256
+JOURNEY_SIZE = 1000
 
 
 def colorset_clear():
@@ -387,7 +393,7 @@ def images_of(folder, prefix):
                     found[os.path.relpath(full, folder).replace('\\', '/')] = full
     if prefix == 'official':
         # Choix des joueurs : le bouton de retrait et quelques avatars pour l'apercu
-        for relative in PLAYERS_PREVIEW:
+        for relative in PLAYERS_PREVIEW + JOURNEY_PREVIEW:
             found[relative] = os.path.join(folder, relative)
     return found
 
@@ -411,6 +417,100 @@ def po_texts(lang_dir):
     if msgid is not None and msgstr is not None:
         texts[msgid] = msgstr
     return texts
+
+
+def functions(module, names):
+    ''' Des fonctions d'un module du jeu qui ne demandent rien d'autre, lues sans l'importer (sans pygame) '''
+    tree = ast.parse(open(os.path.join(ROOT, 'include', module), encoding='utf-8').read())
+    found = {'re': re, 'unicodedata': unicodedata}
+    body = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
+    exec(compile(ast.Module(body=body, type_ignores=[]), module, 'exec'), found)  # noqa: S102
+    return found
+
+
+def journey():
+    '''
+    Le parcours d'une partie (include/cparcours.py et les 4 ecrans) : les places et tailles de la colonne, et
+    la partie montree (les joueurs de chaque jeu ; la regle et les options du Cricket dans chaque langue, comme
+    include/coptionschoice.py les dit)
+    '''
+    path = os.path.join(ROOT, 'games', 'classic', f'{JOURNEY_GAME}.py')
+    shared = constants('cgame.py', ('DISPLAY_CHOICES', 'SENS_CHOICES'))
+    game = {}
+    for node in ast.parse(open(path, encoding='utf-8').read()).body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', '') in ('OPTIONS', 'OPTION_CHOICES', 'OPTION_WHEN'):
+            game[node.targets[0].id] = eval(compile(ast.Expression(node.value), path, 'eval'),  # noqa: S307
+                                            {'cgame': SimpleNamespace(**shared)})
+    limits = constants('coptionschoice.py', ('NUMBER_LIMITS',))['NUMBER_LIMITS']
+    helpers = functions('coptionschoice.py', ('plain', 'described_options'))
+    plain = helpers['plain']
+    shown = [name for name in game['OPTIONS'] if not name.endswith(('Teaming', 'optionteamscore', 'optionhandicap'))
+             and not any(str(game['OPTIONS'].get(other)) != str(value)
+                         for other, value in (game.get('OPTION_WHEN', {}).get(name) or {}).items())]
+    result = {}
+    for lang, lang_dir in LANGUAGES.items():
+        texts = po_texts(lang_dir)
+
+        def translate(key, texts=texts):
+            return texts.get(key) or key
+        description = translate(f'Description-{JOURNEY_GAME}')
+        helps = helpers['described_options'](description)
+        options = []
+        for name in shown:
+            value = game['OPTIONS'][name]
+            label = translate('colorset') if name == 'theme' else translate(f'{JOURNEY_GAME}-{name}')
+            if label == f'{JOURNEY_GAME}-{name}':
+                label = translate(f'AllGame-{name}')
+            choices = game.get('OPTION_CHOICES', {}).get(name)
+            if isinstance(value, bool):
+                text, values = translate('yes' if value else 'no'), translate('option-values-yesno')
+            elif choices or name == 'theme':
+                names = ['default', 'clear', 'sombre'] if name == 'theme' else [translate(item) for _, item in choices]
+                text = str(value) if name == 'theme' else translate(dict(choices).get(value, value))
+                values = ', '.join(names[:-1]) + translate('option-values-or') + names[-1]
+            else:
+                low, high = limits.get(name, (0, 500))
+                text = str(value)
+                values = translate('option-values-range').replace('{low}', str(low)).replace('{high}', str(high))
+            explained = next((translate(key) for key in (f'Help-{JOURNEY_GAME}-{name}', f'Help-{name}') if key in texts), None)
+            if explained is None:
+                wanted = plain(label)
+                for described, line in helps:
+                    own = plain(re.sub(r'\(.*?\)', '', described))
+                    if own and wanted and (own in wanted or wanted in own):
+                        explained = line
+                        break
+            kind = 'switch' if isinstance(value, bool) else 'list' if choices or name == 'theme' else \
+                'number' if re.fullmatch(r'-?\d+', str(value)) else 'text'
+            options.append({'label': label, 'kind': kind, 'on': value is True, 'value': text, 'help': explained, 'values': values,
+                            'advice': next((translate(key) for key in (f'Advice-{JOURNEY_GAME}-{name}', f'Advice-{name}')
+                                            if key in texts), None)})
+        result[lang] = {'description': description, 'options': options}
+    players = {}
+    tree = ast.parse(open(os.path.join(ROOT, 'include', 'cconfig.py'), encoding='utf-8').read())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and ast.unparse(node.targets[0]) == "DefaultConfig['NbOfPlayersPerGame']":
+            players = ast.literal_eval(node.value)
+    return {'game': JOURNEY_GAME, 'players': players, 'texts': result,
+            **{key.lower(): value for key, value in constants('cparcoursediteur.py', ('VEILS', 'SCREENS')).items()},
+            'decors': constants('cparcours.py', ('DECORS',))['DECORS'],
+            'columnSizes': {'portrait' if portrait else 'landscape': list(sizes) for portrait, sizes in
+                            constants('cparcours.py', ('COLUMN_SIZES',))['COLUMN_SIZES'].items()},
+            'layouts': constants('cparcoursreglages.py', ('LAYOUTS',))['LAYOUTS']}
+
+
+def cards():
+    ''' Type de jeu, Choix du jeu et Options en cartes (include/cchoiceeditor.py et les ecrans) : elements, places, limites '''
+    editor = constants('cchoiceeditor.py', ('SCREENS', 'COLUMN_LIMITS'))
+    games = constants('cgamechoice.py', ('GAME_PLACES', 'WIDE_LIST', 'COLUMNS'))
+    options = constants('coptionschoice.py', ('OPTION_PLACES', 'WIDE', 'COLUMNS'))
+    zone = constants('cchoice.py', ('CARDS_ZONE',))['CARDS_ZONE']
+    return {'screens': editor['SCREENS'], 'limits': editor['COLUMN_LIMITS'],
+            'columns': {'games': games['COLUMNS'], 'options': options['COLUMNS']},
+            # wide : la liste (et le titre) sans la fiche du jeu ou le descriptif de l'option
+            'places': {'categories': {'usual': {kind: {'cards': place} for kind, place in zone.items()}},
+                       'games': {'usual': games['GAME_PLACES'], 'wide': {kind: {'list': place} for kind, place in games['WIDE_LIST'].items()}},
+                       'options': {'usual': options['OPTION_PLACES'], 'wide': options['WIDE']}}}
 
 
 def main():
@@ -438,10 +538,12 @@ def main():
     for owner, (folder, found) in sources.items():
         images[owner] = {}
         for relative, full in sorted(found.items()):
-            opaque = 'background' in relative and not relative.lower().endswith('.png') or relative.endswith('background.png')
+            opaque = 'background' in relative and not relative.lower().endswith('.png') or relative.endswith('background.png') \
+                or relative in JOURNEY_PREVIEW
             extension = '.jpg' if opaque else '.webp'
             target = os.path.join(ASSETS, 'img', owner, os.path.splitext(relative)[0] + extension)
-            thumbnail(full, target, BACKGROUND_SIZE if 'background' in relative else LOGO_SIZE, opaque)
+            size = BACKGROUND_SIZE if 'background' in relative else JOURNEY_SIZE if relative in JOURNEY_PREVIEW else LOGO_SIZE
+            thumbnail(full, target, size, opaque)
             images[owner][relative] = os.path.relpath(target, DOCS).replace('\\', '/')
     # Fonds officiels d'un theme (background.png, background_<theme>) : images/ a la racine
     for name in ('background.png', 'background_clear.png'):
@@ -511,10 +613,21 @@ def main():
                  'players-editor-reset-one', 'editor-delete-shown', 'editor-delete-button', 'players-editor-reset'])
     keys.update(['back', 'save', 'continue', 'yes', 'no', 'game-list', 'players-names', 'players-names-subtitle',
                  'game-options', 'game-type-menu', 'categories', 'exit', 'realy-stop'])
+    # Le parcours d'une partie et son editeur (include/cparcours*.py)
+    keys.update(['step-players', 'step-type', 'step-game', 'step-options', 'games-count', 'games-count-one', 'game-rule',
+                 'game-playable', 'game-not-playable', 'game-players-range', 'game-players-pairs', 'choose-game', 'launch-game',
+                 'keep-settings', 'option-values', 'option-advice', 'option-no-help', 'choice-editor-options',
+                 'choice-editor-option-card', 'choice-editor-reset-one', 'choice-editor-reset-all', 'editor-screen-categories',
+                 'editor-screen-games', 'editor-screen-options', 'editor-name', 'editor-image-default'])
+    # Les memes ecrans en cartes (include/cchoice.py, cgamechoice.py, coptionschoice.py)
+    keys.update(['step-play', 'more-games-below', 'more-games-below-one', 'more-options-below', 'more-options-below-one',
+                 'game-rule-full', 'game-players-short', 'game-players-only', 'pale-games', 'players-chip', 'options-count',
+                 'option-heading', 'rule-on-phone', 'add-favorite'])
+    keys.update(f'{game}-name' for game in games['classic'])
     texts = {}
     for lang, lang_dir in LANGUAGES.items():
         all_texts = po_texts(lang_dir)
-        prefixed = {key for key in all_texts if key.startswith(('game-type', 'favorite', 'dmd-', 'theme-', 'animated-', 'editor-background', 'screens-background'))}
+        prefixed = {key for key in all_texts if key.startswith(('choice-editor-', 'game-type', 'favorite', 'dmd-', 'theme-', 'animated-', 'editor-background', 'screens-background', 'journey-'))}
         texts[lang] = {key: all_texts[key] for key in sorted(keys | prefixed) if key in all_texts and all_texts[key]}
 
     data = {
@@ -531,6 +644,8 @@ def main():
         'gapDefault': cmenustyle.GAP_DEFAULT,
         'themeEditor': theme_editor(),
         'animated': animated_backgrounds(),
+        'journey': journey(),
+        'cards': cards(),
     }
     with open(os.path.join(DOCS, 'menus-data.js'), 'w', encoding='utf-8', newline='\n') as file:
         file.write('// Genere par docs/generer_menus.py : ne pas modifier a la main\n')

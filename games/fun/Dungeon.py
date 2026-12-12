@@ -806,7 +806,7 @@ class Game(cgame.Game):
          fs_desc = int(45 * screen_w / 1920)
 
          self.display.blit_text("POUVOIR", box_x, box_y + (10 * screen_h / 1080), box_w, fs_titre, color=(0, 255, 255))
-         self.display.blit_text(f"{active_p.classe_nom}", box_x, box_y + (50 * screen_h / 1080), box_w, fs_classe, color=(255, 255, 0))
+         self.display.blit_text(self.display.lang.translate(f"modern-dungeon-{self.CLASSES.get(active_p.classe_nom, 'warrior')}"), box_x, box_y + (50 * screen_h / 1080), box_w, fs_classe, color=(255, 255, 0))
          
          if active_p.classe_nom == 'Guerrier':
              self.display.blit_text("Simple - Double", box_x + (10 * screen_w / 1920), box_y + (100 * screen_h / 1080), box_w - (20 * screen_w / 1920), fs_desc, color=(200, 200, 200))
@@ -948,7 +948,7 @@ class Game(cgame.Game):
      
      self.display.blit_rect(header_x, header_y, header_w, 60 * screen_h / 1080, (0, 0, 0), Alpha=180)
      current_stage_display = min(len(self.bosses_tues) + 1, self.max_round)
-     self.display.blit_text(f"ETAGE {current_stage_display} / {max_round}  -  PV BOSS: {self.boss_lives}", 
+     self.display.blit_text(self.phrase("ETAGE {n} / {max}  -  PV BOSS: {lives}", n=current_stage_display, max=max_round, lives=self.boss_lives), 
                             header_x, header_y, header_w, 55, color=(255,255,255))
 
      seg_w = 300 * screen_w / 1920
