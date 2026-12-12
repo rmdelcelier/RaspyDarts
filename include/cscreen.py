@@ -1800,6 +1800,8 @@ class Screen(pygame.Surface):
         self.hit_banner_on = bool(getattr(game, 'hit_banner', False))
         self.ribbon_messages = bool(getattr(game, 'ribbon_messages', False))
         self.modern_table = bool(getattr(game, 'modern_table', False))
+        # (the buttons on the screen of a game with its own : see touch_bar)
+        self.touch_band = None
 
     def is_clicked(self, zones=None, click=False):
         '''
@@ -8879,13 +8881,17 @@ class Screen(pygame.Surface):
         Leave the game ? A dart on the key Escape left it at once : the same band as to shut down
         the borne, over the game. Escape again (or the buttons which leave) : True ; validated,
         or nothing in QUIT_GAME_TIME : None, back to the game ; anything else (the next dart) :
-        back to the game too, with it to play
+        back to the game too, with it to play. With the buttons on the screen (no key needed) : the
+        band touched leaves, elsewhere gives up
         '''
-        self.validation_band(self.lang.translate('quit-game-question'), 'quit-game-keys')
+        touch = self.is_true(self.config.get_value('SectionGlobals', 'onscreenbuttons'))
+        band = self.validation_band(self.lang.translate('quit-game-question'), 'quit-game-touch' if touch else 'quit-game-keys')
         key = self.rpi.listen_inputs([], ['PLAYERBUTTON', 'GAMEBUTTON', 'BACKUPBUTTON', 'MISS', 'CHEAT', 'enter', 'space',
                                           'single-click', 'escape'], context='game', timeout=QUIT_GAME_TIME,
                                      pads_context='menus')
         if key in ESCAPE_KEYS + ['GAMEBUTTON', 'BTN_GAMEBUTTON', 'BACKUPBUTTON']:
+            return True
+        if touch and isinstance(key, tuple) and band.collidepoint(key[0], key[1]):
             return True
         # (a bull validates in the menus : here it is a dart)
         if key is False or isinstance(key, tuple) or (key in ENTER_KEYS and key not in ('SB', 'DB')):
@@ -15604,6 +15610,22 @@ class Screen(pygame.Surface):
         return [click_zones]
 
 
+    def touch_bar(self):
+        '''
+        The buttons on the screen at the top, as on the display « Moderne », for a game with its own
+        screen (Fiesta) : what is left of the top (left, right) ; their zones kept in touch_band, where
+        press_player adds its band
+        '''
+        from include import cmodern    # pylint: disable=import-outside-toplevel
+        board = getattr(self, 'touch_board', None)
+        if board is None:
+            board = self.touch_board = cmodern.ModernBoard(self)
+        board.setup_scale()
+        board.data = {'touch': True}
+        left, right = board.touch_buttons(self.screen, board.size(40), self.screen.get_width() - board.size(40))
+        self.touch_band = board.touch_zones
+        return left, right
+
     def press_player(self, txt='Press Player button', color='menu-ko'):
         '''
         Show the player icon on the top right of the screen
@@ -15612,6 +15634,10 @@ class Screen(pygame.Surface):
         hook = getattr(self, 'modern_press', None)
         if hook is not None and hook(txt):
             return
+        # The buttons on the screen of touch_bar : the band itself is Joueur suivant
+        band = getattr(self, 'touch_band', None)
+        if band is not None and txt == self.lang.translate('release-darts-and-press-player'):
+            txt = self.lang.translate('release-darts-and-touch')
         # A message as the others : Animation des messages (its strip 3 times as high), Fond des
         # messages
         effect = None if getattr(self, 'competition', False) else             cmessageanim.choose(self.config.get_value('SectionGlobals', 'message_animation', False))
@@ -15622,6 +15648,8 @@ class Screen(pygame.Surface):
         pos_x = 0
         pos_y = int((self.res['y'] / 2) - (height / 2))
         rect = pygame.Rect(pos_x, pos_y, width, height)
+        if band is not None:
+            band['BTN_NEXTPLAYER'] = rect
         style = self.message_style()
         text_color = self.colorset['menu-text-white']
         if effect is not None:

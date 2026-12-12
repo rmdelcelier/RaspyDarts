@@ -2958,6 +2958,8 @@ try:
                                 ClickZones = game.refresh_game_screen(players, actual_round, game.max_round, 0, game.nb_darts,
                                                 game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
                                                 Set=Set, MaxSet=nb_sets)
+                                # (with its band : what is waited for, and Joueur suivant when it is touched)
+                                display.press_player(Lang.translate('release-darts-and-press-player'))
                         rpi.autodarts_waiting = False
 
                         if back_wanted:

@@ -957,6 +957,9 @@ msgstr "Darts herausziehen"
 msgid "release-darts-and-press-player"
 msgstr "Darts herausziehen und Nächster Spieler drücken"
 
+msgid "release-darts-and-touch"
+msgstr "Darts herausziehen und hier tippen"
+
 msgid "version-mismatch"
 msgstr "Achtung! Ihre Raspydarts-Version stimmt nicht mit der des Servers überein."
 
@@ -4518,6 +4521,9 @@ msgstr "Möchten Sie das Spiel wirklich verlassen?"
 msgid "quit-game-keys"
 msgstr "Esc: verlassen · Bestätigen/Warten: Spiel fortsetzen"
 
+msgid "quit-game-touch"
+msgstr "Hier tippen: verlassen · Woanders oder warten: Spiel fortsetzen"
+
 msgid "editor-import"
 msgstr "Hintergrundbild importieren"
 
@@ -8003,6 +8009,9 @@ msgstr "Foto vom Handy"
 
 msgid "player-phone-scan"
 msgstr "Mit einem Handy im selben WLAN scannen: Foto, Zeichnung oder Avatar"
+
+msgid "player-phone-help"
+msgstr "Seite nicht erreichbar? Telefon im selben WLAN (kein 4G/5G, kein Gast-WLAN), dann neu laden"
 
 msgid "player-phone-done"
 msgstr "Fertig"

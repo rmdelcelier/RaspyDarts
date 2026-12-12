@@ -535,6 +535,11 @@ class GameBoard(cmodern.ModernBoard):
             panel = screen['screen_panel']
             band = pygame.Rect(panel.x, 0, panel.width, min(panel.height, self.size(250)))
             band.centery = panel.centery
+            # (a narrow panel, Dungeon : its text did not hold, the band across the page)
+            width = self.screen.get_width()
+            if band.width < 0.6 * width:
+                band.width = width - self.size(40)
+                band.centerx = width // 2
             return self.clear_of_darts(band)
         if self.spot is not None and self.spot.get('press'):
             return self.clear_of_darts(self.box_rect(self.spot['press']))

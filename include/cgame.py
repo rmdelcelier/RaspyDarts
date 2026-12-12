@@ -624,31 +624,18 @@ class Game:
 
     def modern_draw(self, players, actual_round, max_round, actual_player, logo, on_screen_buttons, end_of_game, set_number, max_set):
         '''
-        The screen « Moderne » drawn from modern_data ; the buttons on the screen (if asked) kept in its
-        still part (the animations draw over it). Gives their zones
+        The screen « Moderne » drawn from modern_data, with the buttons on the screen if asked
+        (ModernBoard.touch_buttons). Gives their zones {key : rect}, None without them
         '''
         board = self.modern_board()
         started = time.perf_counter()
         data = self.modern_data(players, actual_round, max_round, actual_player, logo, end_of_game, set_number, max_set)
         self.logs.debug(f"Moderne : data in {int((time.perf_counter() - started) * 1000)} ms")
-        board.draw(data)
-        click = None
+        # The buttons on the screen : in the bar at the top, the band « Retirez les fléchettes » one of them
         wanted = on_screen_buttons is True or self.display.is_true(self.config.get_value('SectionGlobals', 'onscreenbuttons'))
-        if wanted and not end_of_game:
-            import pygame    # pylint: disable=import-outside-toplevel
-            # (the 01 has its own)
-            click = (getattr(self, "onscreen_buttons", None) or self.display.onscreen_buttons)()
-            # ([{name: (x, y, w, h)}] : Screen.onscreen_buttons ; {name: (x, y, w, h, colour)} : the 01)
-            for zones in ([click] if isinstance(click, dict) else click or []):
-                for zone in (zones.values() if isinstance(zones, dict) else [zones]):
-                    try:
-                        area = pygame.Rect(zone[0], zone[1], zone[2], zone[3])
-                        board.base.blit(self.display.screen, area, area)
-                    except (TypeError, IndexError, ValueError, KeyError):
-                        pass
-            self.display.update_screen()
-            board.take_samples()
-        return click
+        data['touch'] = bool(wanted and not end_of_game)
+        board.draw(data)
+        return board.touch_zones if data['touch'] else None
 
     def refresh_game_screen_modern(self, players, actual_round, max_round, actual_player, logo, on_screen_buttons, end_of_game, set_number, max_set, wait=False):
         '''
@@ -661,7 +648,7 @@ class Game:
         if wait:
             import pygame    # pylint: disable=import-outside-toplevel
             pygame.time.wait(wait)
-        return click
+        return [click] if click else None
 
     def modern_prepare(self, players):
         '''

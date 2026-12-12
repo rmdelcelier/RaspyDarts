@@ -957,6 +957,9 @@ msgstr "Retire los dardos"
 msgid "release-darts-and-press-player"
 msgstr "Retire los dardos y pulse Siguiente jugador"
 
+msgid "release-darts-and-touch"
+msgstr "Retire los dardos y toque aquí"
+
 msgid "version-mismatch"
 msgstr "¡Atención! Su versión de Raspydarts no coincide con la del servidor."
 
@@ -4523,6 +4526,9 @@ msgstr "¿Seguro que desea salir de la partida?"
 msgid "quit-game-keys"
 msgstr "Esc: salir · Confirmar/Esperar: reanudar partida"
 
+msgid "quit-game-touch"
+msgstr "Toque aquí: salir · En otro lugar o esperar: reanudar partida"
+
 msgid "editor-import"
 msgstr "Importar imagen de fondo"
 
@@ -8008,6 +8014,9 @@ msgstr "Foto desde un teléfono"
 
 msgid "player-phone-scan"
 msgstr "Escanea con un teléfono en la misma Wi-Fi: foto, dibujo o avatar"
+
+msgid "player-phone-help"
+msgstr "¿Página inaccesible? Teléfono en el mismo Wi-Fi (ni 4G/5G ni Wi-Fi de invitados) y volver a cargar"
 
 msgid "player-phone-done"
 msgstr "Terminado"

@@ -957,6 +957,9 @@ msgstr "Raccogli le freccette"
 msgid "release-darts-and-press-player"
 msgstr "Raccogli le freccette e premi Giocatore successivo"
 
+msgid "release-darts-and-touch"
+msgstr "Raccogli le freccette e tocca qui"
+
 msgid "version-mismatch"
 msgstr "Attenzione! La tua versione di Raspydarts non corrisponde a quella del server."
 
@@ -4518,6 +4521,9 @@ msgstr "Vuoi davvero uscire dalla partita?"
 msgid "quit-game-keys"
 msgstr "Esc: esci · Conferma/Attendi: riprendi la partita"
 
+msgid "quit-game-touch"
+msgstr "Tocca qui: esci · Altrove o attendi: riprendi la partita"
+
 msgid "editor-import"
 msgstr "Importa immagine di sfondo"
 
@@ -8069,6 +8075,9 @@ msgstr "Foto da un telefono"
 
 msgid "player-phone-scan"
 msgstr "Scansiona con un telefono sulla stessa Wi-Fi: foto, disegno o avatar"
+
+msgid "player-phone-help"
+msgstr "Pagina non raggiungibile? Telefono sullo stesso Wi-Fi (né 4G/5G né Wi-Fi ospiti), poi ricarica"
 
 msgid "player-phone-done"
 msgstr "Fatto"

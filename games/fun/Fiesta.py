@@ -979,17 +979,20 @@ class ArcadeScreen:
         self.display.blit(surface, (pos_x, pos_y))
         return surface.get_width()
 
-    def top(self, round_text, mini_game, devil, options, game_type, rule, prediction=None):
+    def top(self, round_text, mini_game, devil, options, game_type, rule, prediction=None, room=None):
         """
         Top strip : round and mini-game on the left, options on the right, rule and optional prediction below
         """
         display = self.display
         height, pos_y, margin = self.size(54), self.size(20), self.size(28)
-        pos_x = margin
+        # (the buttons on the screen at both ends of the strip : what they leave)
+        left, right = room or (margin, display.res_x - margin)
+        pos_x = left
         pos_x += self.blit_tag(tag_surface(round_text, LED_AMBER, height, self.font), pos_x, pos_y) + self.size(14)
         self.blit_tag(tag_surface(mini_game, LED_RED if devil else ARCADE_MINI_GAME, height, self.font,
-                                  int(display.res_x / 2) - pos_x), pos_x, pos_y)
-        right = display.res_x - margin
+                                  (right if self.portrait and room else int(display.res_x / 2)) - pos_x), pos_x, pos_y)
+        if self.portrait:
+            right = display.res_x - margin
         # A portrait screen : the options on a line of their own, under the round (no room beside it)
         options_y, shift = (pos_y + self.size(4), 0) if not self.portrait else (pos_y + height + self.size(14), self.size(64))
         for words, color in options:
@@ -1764,9 +1767,12 @@ class Game(cgame.Game):
             self.display.play_sound('next_player')
             if by_dart:
                 self.display.press_player(self.tr('Fiesta-remove-dart', 'Retirez la fléchette et appuyez sur Joueur suivant'))
-                while self.rpi.listen_inputs([], ['enter', 'PLAYERBUTTON'], context='game') \
-                        not in ('enter', 'PLAYERBUTTON', 'BTN_VALIDATE', 'BTN_NEXTPLAYER'):
-                    pass
+                # (the screen touched too, with the buttons on the screen)
+                touch = self.display.is_true(self.display.config.get_value('SectionGlobals', 'onscreenbuttons'))
+                while True:
+                    key = self.rpi.listen_inputs([], ['enter', 'PLAYERBUTTON'] + (['single-click'] if touch else []), context='game')
+                    if key in ('enter', 'PLAYERBUTTON', 'BTN_VALIDATE', 'BTN_NEXTPLAYER') or isinstance(key, tuple):
+                        break
             self.logs.log("DEBUG", f"Fiesta : round {actual_round} chosen mini-game {choice}")
             return choice
 
@@ -3064,8 +3070,10 @@ class Game(cgame.Game):
             options.append((self.tr('Fiesta-choice-tag', 'CHOIX DES MINI-JEUX'), LED_MUTED))
         game_type = self.phrase(f"{display.game_type} game") if display.colorset.get('game-type') is not None else ''
         screen = ArcadeScreen(display)
+        touch = onscreen_buttons is True or display.is_true(display.config.get_value('SectionGlobals', 'onscreenbuttons'))
+        room = display.touch_bar() if touch else None
         screen.top(f"{self.tr('Fiesta-round', 'Manche').upper()} {actual_round} / {self.max_round}", title, devil,
-                   options, game_type, rule, prediction=prediction)
+                   options, game_type, rule, prediction=prediction, room=room)
 
         nb_darts = MINI_GAMES[mini_game]['darts']
         cards = []
@@ -3093,9 +3101,7 @@ class Game(cgame.Game):
                           'footer_color': footer_color})
         screen.cards(cards, self.tr('Fiesta-your-turn', 'À TOI'))
 
-        click = None
-        if onscreen_buttons is True or display.is_true(display.config.get_value('SectionGlobals', 'onscreenbuttons')):
-            click = display.onscreen_buttons()
+        click = [display.touch_band] if touch else None
         display.save_background()
         display.update_screen()
         return click

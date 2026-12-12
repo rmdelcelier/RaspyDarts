@@ -604,8 +604,10 @@ class PlayersScreen:
             if shown_count != count:
                 screen.dmd.send_text(screen.lang.translate('1 joueur' if count == 1 else '{n} joueurs').format(n=count))
                 shown_count = count
-            can_add = not online and (context in ('pref', 'bank') or count < MAX_PLAYERS)
-            items = list(range(1, count + 1)) + ([ADD, ROBOT] if can_add else [])
+            can_add = context in ('pref', 'bank') or count < MAX_PLAYERS
+            # (online : the account of the borne first, then those who play with it on this borne ; no
+            # robot, its darts are thrown on one borne only)
+            items = list(range(1, count + 1)) + ([ADD] + ([] if online else [ROBOT]) if can_add else [])
             zones = self.draw_screen(players, players_color, items, selected, sets, competition_mode, context, online)
             if selected not in zones:
                 selected = FINAL
@@ -633,7 +635,7 @@ class PlayersScreen:
             if clicked:
                 selected = clicked
                 key = 'enter'
-            order = [box for ident in items for box in ((ident, REMOVE + ident) if ident < ADD and count > 1 else (ident,))]
+            order = [box for ident in items for box in ((ident, REMOVE + ident) if ident < ADD and REMOVE + ident in zones else (ident,))]
             # Right and left : everything as it is drawn (the tiles each followed by its button to take
             # the player out, what is under them), round : a knob goes through it all
             order = self.reading_order(order, zones)
@@ -675,18 +677,21 @@ class PlayersScreen:
                 return sets, chosen, competition_mode, players_color
 
             if key in TAB_KEYS or (key in ENTER_KEYS and selected == SHAKE):
-                if count > 1:
+                if count > 1 and not online:
                     screen.play_sound('shakeitbaby')
                     shake(players, shaken)
             elif key in PLUS_KEYS or (key in ENTER_KEYS and selected == ADD):
-                if can_add and self.add_player(players, bank):
+                # (online, « Joueur 2 » would be refused when another borne has one : the name of the account)
+                if can_add and self.add_player(players, bank, players[0] if online else None):
                     selected = len(players)
             elif key in ENTER_KEYS and selected == ROBOT:
-                if can_add and self.add_robot(players):
+                if can_add and not online and self.add_robot(players):
                     selected = len(players)
             # (the button « - » on the button of a tile to take its player out : that player too)
             elif (key in MINUS_KEYS and (player is not None or selected > REMOVE) or key in ENTER_KEYS and selected > REMOVE) and count > 1:
                 index = player if player is not None else selected - REMOVE
+                if online and index == 1:
+                    continue
                 self.remove(players, index, players_color)
                 selected = max(1, min(index, len(players)))
             elif key in EXTRA_KEYS and player is not None and cavatars.robot_level(players[player - 1]) is not None:
@@ -709,7 +714,8 @@ class PlayersScreen:
                 if players_color is not None:
                     self.colour_list(players, player, players_color)
             elif key in ENTER_KEYS and player is not None:
-                if self.edit(players, player, players_color, count > 1) == 'removed':
+                account = online and player == 1
+                if self.edit(players, player, players_color, count > 1 and not account, fixed_name=account) == 'removed':
                     selected = max(1, min(player, len(players)))
 
     @staticmethod
@@ -829,7 +835,7 @@ class PlayersScreen:
         for ident, rect in rects.items():
             if ident < ADD:
                 self.player_tile(rect, selected == ident, players, ident, players_color)
-                if count > 1:
+                if count > 1 and not (online and ident == 1):
                     zones[REMOVE + ident] = self.remove_button(rect, selected == REMOVE + ident)
             else:
                 adding = 'player' if ident == ADD else 'robot'
@@ -849,14 +855,15 @@ class PlayersScreen:
         return zones
 
     # ------------------------------------------------------------------ actions
-    def add_player(self, players, bank):
+    def add_player(self, players, bank, base=None):
         '''
-        A player added : one of the bank of names (a list), else « Joueur n ». True : added
+        A player added : one of the bank of names (a list), else « Joueur n » (base : « base n »). True : added
         '''
+        base = base or self.translate('Player')
         number = len(players) + 1
-        while f"{self.translate('Player')} {number}" in players:
+        while f"{base} {number}" in players:
             number += 1
-        new_player = f"{self.translate('Player')} {number}"
+        new_player = f"{base} {number}"
         if bank and len(bank[0]) > 0:
             taken = [cavatars.shown_name(player).casefold() for player in players]
             missing = [(name, name) for name in bank if name.casefold() not in taken] + [(new_player, new_player)]
@@ -1235,6 +1242,8 @@ class PlayersScreen:
             text = pygame.Rect(screen.res_x_16, top + side + screen.res_y_16 // 3, 14 * screen.res_x_16, line)
             screen.blit_text2(translate('player-phone-scan'), text, color=screen.colorset['menu-text-white'])
             screen.blit_text2(url.split('?')[0], text.move(0, line), color=screen.colorset['menu-text-white'])
+            # (the page not reached : nothing wrong on the borne, the phone did not find it on its network)
+            screen.blit_text2(translate('player-phone-help'), text.move(0, 2 * line), color=screen.colorset['menu-text-white'])
             zones = {OK: pygame.Rect(screen.display_button(True, 'player-phone-done', special='return'))}
             screen.update_screen()
             key = self.wait_key(['arrows'], ['escape', 'enter', 'space', 'single-click', 'PLAYERBUTTON', 'BACKUPBUTTON',
@@ -1384,12 +1393,12 @@ class PlayersScreen:
         return colour
 
     # ------------------------------------------------------------------ the editor of a tile
-    def edit(self, players, index, players_color, removable):
+    def edit(self, players, index, players_color, removable, fixed_name=False):
         '''
         Everything of a player changed at once : name, colour, level of a robot (a player stays a
         player, a robot a robot), avatar (the list by folder) ; the tile shown as it will be.
         Valider : kept, Annuler : nothing.
-        'removed' : taken out of the game
+        'removed' : taken out of the game. fixed_name : the name not changed (the account online)
         '''
         screen = self.screen
         translate = self.translate
@@ -1612,6 +1621,8 @@ class PlayersScreen:
             if key in ENTER_KEYS and selected == OK:
                 self.apply(players, index, players_color, old, name, level, colour, avatar)
                 return None
+            if key in ENTER_KEYS and selected == NAME and fixed_name:
+                continue
             if key in ENTER_KEYS and selected == NAME:
                 typed = self.typed_name(players, index, name)
                 if typed:

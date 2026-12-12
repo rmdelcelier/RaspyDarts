@@ -957,6 +957,9 @@ msgstr "Remove darts"
 msgid "release-darts-and-press-player"
 msgstr "Remove darts and press Next player"
 
+msgid "release-darts-and-touch"
+msgstr "Remove darts and touch here"
+
 msgid "version-mismatch"
 msgstr "Warning! Your Raspydarts version does not match the server version."
 
@@ -4522,6 +4525,9 @@ msgstr "Are you sure you want to quit the game?"
 msgid "quit-game-keys"
 msgstr "Esc: quit · Confirm/Wait: resume game"
 
+msgid "quit-game-touch"
+msgstr "Touch here: quit · Elsewhere or wait: resume game"
+
 msgid "editor-import"
 msgstr "Import background image"
 
@@ -8004,6 +8010,9 @@ msgstr "Photo from a phone"
 
 msgid "player-phone-scan"
 msgstr "Scan with a phone on the same Wi-Fi: photo, drawing or avatar"
+
+msgid "player-phone-help"
+msgstr "Page not reached? Put the phone on the same Wi-Fi (no 4G/5G, no guest Wi-Fi), then reload"
 
 msgid "player-phone-done"
 msgstr "Done"

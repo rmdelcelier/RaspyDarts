@@ -957,6 +957,9 @@ msgstr "Retirez les fléchettes"
 msgid "release-darts-and-press-player"
 msgstr "Retirez les fléchettes et appuyez sur Joueur suivant"
 
+msgid "release-darts-and-touch"
+msgstr "Retirez les fléchettes et touchez ici"
+
 msgid "version-mismatch"
 msgstr "Attention ! Votre version de Raspydarts n'est pas la même que celle du serveur."
 
@@ -4659,6 +4662,9 @@ msgstr "Voulez-vous vraiment quitter la partie ?"
 msgid "quit-game-keys"
 msgstr "Échap : quitter · Valider ou attendre : reprendre la partie"
 
+msgid "quit-game-touch"
+msgstr "Touchez ici : quitter · Ailleurs ou attendre : reprendre la partie"
+
 msgid "editor-import"
 msgstr "Importer un fond d'écran"
 
@@ -7730,6 +7736,9 @@ msgstr "Photo depuis un téléphone"
 
 msgid "player-phone-scan"
 msgstr "Scannez avec un téléphone sur le même Wi-Fi : photo, dessin ou avatar"
+
+msgid "player-phone-help"
+msgstr "Page inaccessible ? Téléphone sur le même Wi-Fi (ni 4G/5G, ni Wi-Fi invité), puis Actualiser"
 
 msgid "player-phone-done"
 msgstr "Terminé"

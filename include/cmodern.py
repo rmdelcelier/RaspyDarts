@@ -85,6 +85,14 @@ OPTION_FADE = 0.4
 # The animation of « Appuyez... » : a finger pressing the button (images/modern_press.png, its frames side by side)
 PRESS_SHEET = 'modern_press.png'
 PRESS_FRAMES = 9
+# (the buttons on the screen asked : the band itself is touched, a finger on a screen)
+TOUCH_SHEET = 'modern_press_touch.png'
+# The buttons on the screen (onscreenbuttons), in the bar at the top, free on every screen of game :
+# Retour (a dart taken back) and Joueur suivant on the left, Quitter on the right
+TOUCH_BACK = 'modern_back.png'
+TOUCH_SIDE = 84
+TOUCH_NEXT = (34, 140, 70)
+TOUCH_QUIT = (180, 30, 30)
 PRESS_FRAME_TIME = 0.16
 # The cards of the others at the bottom : under the race (its dots which turn stay over them)
 BOTTOM_TOP = 822
@@ -132,6 +140,8 @@ class ModernBoard:
         # The photos of the memories come one after the other (two darts in a row : both seen)
         self.memory_queue = []
         self.press = None
+        # The places to touch : {key read by the game : rect} (touch_buttons, show_press)
+        self.touch_zones = {}
         self.corner_fading = False
         self.race_moving = False
         self.press_cache = None
@@ -591,8 +601,7 @@ class ModernBoard:
         '''
         width = self.display.screen.get_width()
         gap, pad, height = self.size(14), self.size(36), self.size(56)
-        left = self.size(40)
-        right = width - self.size(40)
+        left, right = self.touch_buttons(surface, self.size(40), width - self.size(40))
         round_text = '' if self.hidden(self.data, 'round') else str(self.data.get('round', '') or '')
         if round_text:
             self.text(surface, round_text, 46, GREY, midright=(right, self.size(54)))
@@ -644,6 +653,78 @@ class ModernBoard:
         self.option_page %= max(1, len(pictures))
         if len(pictures) == 1:
             surface.blit(pictures[0], zone.topleft)
+
+    def touch_buttons(self, surface, left, right):
+        '''
+        The buttons on the screen (data['touch']) in the bar at the top : Retour then Joueur suivant at
+        its left end, Quitter at its right end ; gives what is left of the bar. The band « Retirez les
+        fléchettes » is Joueur suivant too (show_press)
+        '''
+        # (a new one each time : what the game was given for the screen before is not changed)
+        self.touch_zones = {}
+        if not self.data.get('touch'):
+            return left, right
+        side, gap, middle = self.size(TOUCH_SIDE), self.size(16), self.size(54)
+        # (the credits of the coin acceptor, shown over every screen : the buttons beside them)
+        badge = self.display.coins_badge()
+        if badge is not None and badge.top < self.size(100):
+            if badge.centerx > surface.get_width() * 2 // 3:
+                right = min(right, badge.left - self.size(20))
+            elif badge.centerx < surface.get_width() // 3:
+                left = max(left, badge.right + self.size(20))
+        # (each place larger than its picture : the whole height of the bar)
+        high = middle + side // 2 + self.size(6)
+        back = pygame.Rect(left - self.size(10), middle - side // 2, side, side)
+        picture = self.touch_picture(side)
+        if picture is not None:
+            surface.blit(picture, picture.get_rect(center=back.center))
+        else:
+            self.panel(surface, back, (60, 60, 70), 240, side // 2)
+            self.arrow(surface, back, -1)
+        following = back.move(side + gap, 0)
+        disc = following.inflate(-self.size(12), -self.size(12))
+        self.panel(surface, disc, TOUCH_NEXT, 240, disc.height // 2, WHITE, self.size(3))
+        self.arrow(surface, disc, 1)
+        # Quitter : its name, only a cross on a portrait page (narrower)
+        label = self.display.lang.translate('exit')
+        height = self.size(68)
+        wide = height if getattr(self, 'portrait', False) else \
+            min(self.size(260), self.display.get_font(self.size(36)).size(label)[0] + self.size(48))
+        leave = pygame.Rect(right - wide + self.size(10), middle - height // 2, wide, height)
+        self.panel(surface, leave, TOUCH_QUIT, 240, height // 2, WHITE, self.size(3))
+        if getattr(self, 'portrait', False):
+            half = self.size(14)
+            for way in (-1, 1):
+                pygame.draw.line(surface, WHITE, (leave.centerx - half, leave.centery - way * half),
+                                 (leave.centerx + half, leave.centery + way * half), self.size(6))
+        else:
+            self.fit_text(surface, label, 36, WHITE, wide - self.size(30), center=leave.center)
+        self.touch_zones['BACKUPBUTTON'] = pygame.Rect(back.x - gap, 0, side + gap + gap // 2, high)
+        self.touch_zones['PLAYERBUTTON'] = pygame.Rect(back.right + gap // 2, 0, side + gap, high)
+        self.touch_zones['GAMEBUTTON'] = pygame.Rect(leave.x - gap, 0, wide + 2 * gap, high)
+        return following.right + self.size(20), leave.x - self.size(24)
+
+    def arrow(self, surface, rect, way):
+        ''' Two arrows : to the right (way 1), to the left (-1) '''
+        half = rect.height // 5
+        for shift in (-half // 2 - self.size(3), half // 2 + self.size(3)):
+            middle = rect.centerx + shift
+            pygame.draw.lines(surface, WHITE, False, [(middle - way * half // 2, rect.centery - half),
+                                                      (middle + way * half // 2, rect.centery),
+                                                      (middle - way * half // 2, rect.centery + half)], self.size(7))
+
+    def touch_picture(self, side):
+        ''' The picture of Retour at this size (None : no image), kept '''
+        kept = getattr(self, 'touch_kept', None)
+        if kept is None or kept[0] != side:
+            try:
+                from include import cpaths    # pylint: disable=import-outside-toplevel
+                picture = pygame.image.load(os.path.join(cpaths.ROOT_DIR, 'images', TOUCH_BACK)).convert_alpha()
+                kept = (side, pygame.transform.smoothscale(picture, (side, side)))
+            except (pygame.error, OSError, ValueError, ImportError):
+                kept = (side, None)
+            self.touch_kept = kept
+        return kept[1]
 
     def draw_pages(self, now, force=False):
         '''
@@ -2211,8 +2292,13 @@ class ModernBoard:
         '''
         if not self.active():
             return False
+        if self.data.get('touch') and not seconds:
+            text = self.display.lang.translate('release-darts-and-touch')
         self.press = {'text': text, 'start': time.monotonic(), 'seconds': seconds}
         rect = self.draw_press(time.monotonic())
+        if self.data.get('touch'):
+            # The band itself is Joueur suivant (the zones the game was given : this same dictionary)
+            self.touch_zones['BTN_NEXTPLAYER'] = pygame.Rect(rect)
         self.display.update_screen(rect_array=[rect])
         self.take_samples()
         return True
@@ -2342,19 +2428,20 @@ class ModernBoard:
 
     def press_frames(self, height):
         ''' The frames of the finger pressing the button, at this height (None : no image) '''
-        if self.press_cache is not None and self.press_cache[0] == height:
+        name = TOUCH_SHEET if self.data.get('touch') else PRESS_SHEET
+        if self.press_cache is not None and self.press_cache[0] == (height, name):
             return self.press_cache[1]
         frames = None
         try:
             from include import cpaths    # pylint: disable=import-outside-toplevel
-            sheet = pygame.image.load(os.path.join(cpaths.ROOT_DIR, 'images', PRESS_SHEET)).convert_alpha()
+            sheet = pygame.image.load(os.path.join(cpaths.ROOT_DIR, 'images', name)).convert_alpha()
             width = sheet.get_width() // PRESS_FRAMES
             size = (max(1, int(width * height / sheet.get_height())), height)
             frames = [pygame.transform.smoothscale(sheet.subsurface(pygame.Rect(index * width, 0, width, sheet.get_height())), size)
                       for index in range(PRESS_FRAMES)]
         except (pygame.error, OSError, ValueError, ImportError):
             frames = None
-        self.press_cache = (height, frames)
+        self.press_cache = ((height, name), frames)
         return frames
 
     def press_height(self, zone):

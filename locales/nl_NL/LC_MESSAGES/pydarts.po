@@ -957,6 +957,9 @@ msgstr "Verwijder de pijlen"
 msgid "release-darts-and-press-player"
 msgstr "Verwijder de pijlen en druk op Volgende speler"
 
+msgid "release-darts-and-touch"
+msgstr "Verwijder de pijlen en tik hier"
+
 msgid "version-mismatch"
 msgstr "Let op! Uw Raspydarts-versie komt niet overeen met die van de server."
 
@@ -4636,6 +4639,9 @@ msgstr "Weet u zeker dat u het spel wilt verlassen?"
 msgid "quit-game-keys"
 msgstr "Esc: verlassen · Bevestigen of wachten: spel hervatten"
 
+msgid "quit-game-touch"
+msgstr "Tik hier: verlassen · Ergens anders of wachten: spel hervatten"
+
 msgid "editor-import"
 msgstr "Achtergrond importeren"
 
@@ -8054,6 +8060,9 @@ msgstr "Foto vanaf een telefoon"
 
 msgid "player-phone-scan"
 msgstr "Scan met een telefoon op dezelfde wifi: foto, tekening of avatar"
+
+msgid "player-phone-help"
+msgstr "Pagina niet bereikbaar? Telefoon op hetzelfde wifi (geen 4G/5G, geen gastwifi), dan vernieuwen"
 
 msgid "player-phone-done"
 msgstr "Klaar"
