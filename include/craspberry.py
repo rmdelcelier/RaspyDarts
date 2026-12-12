@@ -1132,7 +1132,10 @@ class Craspberry():
                     if isinstance(inputs, str):
                         self.button_led_press(inputs)
                     self.reset_timers()
-                    self.sleep = True
+                    # (the test of the buttons reads their state, held ones included : a pause between two
+                    # readings. Elsewhere the bounces are ignored by read_entries : the pause stopped the
+                    # screen 0,1 s after each button, and lost a quick press, unlike the pads of USB)
+                    self.sleep = context == 'test'
                     wake_up(video_process, sound_process)
                     if inputs == 'PIN_MISSDART':
                         miss = 1
