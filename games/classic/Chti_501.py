@@ -518,7 +518,7 @@ class Game(cgame.Game):
         random.shuffle(possibilities)
 
         # possible Win ?
-        possible_hits = self.search_possibilities(players[actual_player].score, player_launch)
+        possible_hits = [hit for hit in self.search_possibilities(players[actual_player].score, player_launch) if hit != 'MISS']
         target_value = ''
         number = ''
         self.logs.log("DEBUG", f"possible_hits={possible_hits}")
@@ -541,15 +541,15 @@ class Game(cgame.Game):
             score = target_value
         else:
             if number in ('B', 'SB', 'DB'):
-                number = random.randint(1, 21)
+                number = random.randint(1, 20)
             elif stroke_range <= neighbor1_rate:
                 score = self.neighbors[str(number)][random.randint(0, 1)]
             elif stroke_range <= neighbor2_rate:
                 score = self.neighbors[str(number)][2 + random.randint(0, 1)]
             else :
-                rnd_number = random.randint(1, 21)
+                rnd_number = random.randint(1, 20)
                 while rnd_number in self.neighbors[str(number)] :
-                    rnd_number = random.randint(1, 21)
+                    rnd_number = random.randint(1, 20)
                 number = rnd_number
 
             if triple_range <= triple_rate :

@@ -379,6 +379,11 @@ class Game(cgame.Game):
                 self.winner = winner
                 self.logs.debug(f"winner is {winner}")
                 return winner
+            # The last lives lost in the same round : nobody left to play, the game never ended. And the
+            # last round ended by a missed dart : the game went on to a round more and stopped on it
+            if actual_round >= self.max_round or not any(player.alive for player in players):
+                self.winner = self.check_winner(players)
+                return -1 if self.winner is None else self.winner
         elif actual_round >= self.max_round and actual_player == len(players) - 1:
             return self.best_score(players)
         return -2

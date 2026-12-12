@@ -96,7 +96,7 @@ class Game:
         self.lf = '\n'
         self.intro_done = False
 
-    def phrase(self, text, **values):
+    def phrase(self, text, /, **values):
         '''
         A text of the game in the language of the borne (the text of the code is the key of the
         translations, shown as it is without one), its values put in their places : {name}, {n}...

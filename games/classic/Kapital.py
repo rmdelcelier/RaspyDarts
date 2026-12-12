@@ -162,6 +162,8 @@ class Game(cgame.Game):
                 possible_launch = self.search_possible_launch(rem, player_launch)
                 if possible_launch:
                     chosen = random.choice(list(possible_launch))
+                    if chosen in ('SB', 'DB'):
+                        return chosen
                     if isinstance(chosen, str) and chosen.startswith(('S', 'D', 'T')):
                         mult = chosen[0]
                         target_num = int(chosen[1:])
@@ -216,6 +218,9 @@ class Game(cgame.Game):
         self.rpi.set_target_leds('')
         text = ''
         
+        # The colors of the darts of this volley (None : missed), those thrown again after « Retour » forgotten
+        del self.contract_colors[player_launch - 1:]
+
         # Init
         if player_launch == 1:
             self.possibilities = None
@@ -260,8 +265,7 @@ class Game(cgame.Game):
 
             if player_launch > 1:
                 for segment, color in COLORS.items():
-                    if (player_launch == 2 and color != self.contract_colors[0] ) or \
-                        (player_launch == 3 and color not in (self.contract_colors[0], self.contract_colors[1])):
+                    if color not in self.contract_colors:
                         segments.append(segment)
                 leds = '|'.join([f'{segment}#{self.colors[0]}' for segment in segments])
 
@@ -412,14 +416,12 @@ class Game(cgame.Game):
         elif actual_round == 7:
             players[actual_player].score_contrat += self.score_map.get(hit)
             play_sound = False
-            if player_launch == 1:
-                self.contract_colors = []
             self.contract_colors.append(COLORS[hit])
             if len(self.contract_colors) == 2 and player_launch == 2:
                 if self.contract_colors[0] != self.contract_colors[1]:
                     handler['sound'] = 'kapitalpressure'
             elif len(self.contract_colors) == 3:
-                if self.contract_colors[0] not in \
+                if None not in self.contract_colors and self.contract_colors[0] not in \
                         (0, self.contract_colors[1], self.contract_colors[2]) \
                     and self.contract_colors[2] != self.contract_colors[1]:
                     self.infos += "Hehe ! Good Job !\n"
@@ -592,6 +594,17 @@ class Game(cgame.Game):
         self.logs.debug(self.infos)
         return 1
 
+    def post_round_check(self, players, actual_round, actual_player):
+        '''
+        After the last player's turn : the end of the game at the last round. Also here and not only
+        after a dart : a last dart missed (MISS button, the piezo, a robot) ended no game, the game went
+        on to a round more and stopped on it (IndexError)
+        '''
+        if actual_round < self.max_round:
+            return -2
+        self.winner = self.check_winner(players)
+        return -1 if self.winner is None else self.winner
+
     def search_possible_launch(self, score, player_launch):
         '''
         Is there a combination to win ?
@@ -653,7 +666,8 @@ class Game(cgame.Game):
         '''
         Miss button
         '''
-        print('miss')
+        if actual_round == 7:
+            self.contract_colors.append(None)
         players[actual_player].columns[player_launch] = ('MISS', 'str')
         self.display.play_sound('miss')
         players[actual_player].darts_thrown += 1

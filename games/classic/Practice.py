@@ -426,7 +426,7 @@ class Game(cgame.Game):
         
 #### GESTION SUITE OU VOISIN
             if self.suite or self.voisin :
-                if int(hit[1:]) in self.target :
+                if hit[1:].isdigit() and int(hit[1:]) in self.target :    # (the Bull has no number)
                         # Keep it for Stats
                         players[actual_player].increment_hits(hit)
                         # Play sound if touch is valid

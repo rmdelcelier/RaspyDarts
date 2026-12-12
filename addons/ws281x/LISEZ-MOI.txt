@@ -1,0 +1,6 @@
+Bibliotheque des LED rpi_ws281x 5.0.0 (https://github.com/rpi-ws281x/rpi-ws281x-python), licence dans
+lib/LICENSE, avec la liste des Raspberry Pi (lib/rpihw.c) des sources de l'auteur
+(https://github.com/jgarff/rpi_ws281x) : la version publiee, de 2023, ne connait pas les Pi recents
+(Pi 3 A+ Rev 1.1, Pi 4 B 3 Go...) et refuse d'y allumer les LED (« Hardware revision is not supported »).
+
+Compilee et installee par scripts/update_ws281x.sh (installation, et une fois a la mise a jour).

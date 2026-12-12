@@ -238,7 +238,7 @@ class Game(cgame.Game):
         elif random.randint(0, 100) < levels[computer_level - 1][4]:
             segment = self.neighbors[str(players[actual_player].actual_hit)][random.randint(0, 1)]
         else:
-            segment = random.randint(1, 21)
+            segment = random.randint(1, 20)
 
         mult = random.randrange(100)
         if segment != 'B':

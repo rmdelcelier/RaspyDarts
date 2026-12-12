@@ -498,6 +498,10 @@ class Game(cgame.Game):
               if self.is_valid_move(i,j,check_after_dart):
                   valid_moves.append((i,j))
 
+      ### un numero par emplacement : 19 au plus (2 a 20), tires au sort s'il y en a davantage
+      if len(valid_moves) > 19 :
+          valid_moves = sorted(random.sample(valid_moves, 19))
+
       ### modifie la grille pour ajouter les emplacements des chiffres
       test = 10
       for line, column in valid_moves:

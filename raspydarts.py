@@ -42,6 +42,7 @@ from subprocess import Popen
 ### ajout trophee
 from include import ctrophies
 from include import cerrors
+from include import cpower
 
 from threading import Event
 
@@ -116,6 +117,9 @@ try:
 
     # Update logs system with loglevel set in config
     logs.set_level(Config.get_value('SectionGlobals', 'debuglevel', 0))
+
+    # The drops of voltage of the Raspberry, in the log
+    cpower.start(logs)
 
     #################################
     # Install additional librairies #
@@ -2294,6 +2298,11 @@ try:
                                     else:
                                         PnJ = game.pnj_score(players, actual_player, players[actual_player].level, player_launch)
                                     if PnJ == 'PNE' or PnJ == 'TB' :    # Simplier to treate TB here than on each game, considered as MISS
+                                        dart_stroke = 'MISS'
+                                    elif PnJ not in ConfigKeys and PnJ not in PLAYED_KEYS:
+                                        # Not on the target (« SNone », « S21 ») : ignored further on, the robot
+                                        # waited and drew again, as long as it took (the game seemed stuck)
+                                        logs.error(f"{game.game} : the robot threw {PnJ!r}, which is not on the target : missed")
                                         dart_stroke = 'MISS'
                                     else:
                                         dart_stroke = PnJ

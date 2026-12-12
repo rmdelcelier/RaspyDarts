@@ -56,6 +56,8 @@ class Game(cgame.Game):
 
         self.max_round = int(options['max_round'])
         self.bull = options['Bull']
+        # (one target by round : 20 numbers, and the Bull if played. A round more had no target : the game stopped)
+        self.max_round = min(self.max_round, 21 if self.bull else 20)
         self.order = not(options['Numbers'])
 
         self.m_list = []

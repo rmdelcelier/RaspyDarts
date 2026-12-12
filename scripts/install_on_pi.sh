@@ -832,6 +832,13 @@ chmod 777 "$PYDARTS/logs" "$PYDARTS/backup"
 VERSION="$(cat "$PYDARTS/VERSION")"
 ok "RaspyDarts $VERSION installe"
 
+# Bibliotheque des LED : la version publiee ne connait pas les Raspberry Pi recents (Pi 3 A+ Rev 1.1...)
+if sh "$PYDARTS/scripts/update_ws281x.sh"; then
+    ok 'Bibliotheque des LED : tous les modeles de Raspberry Pi'
+else
+    warn 'Bibliotheque des LED non completee : les LED peuvent rester eteintes sur un Raspberry Pi recent'
+fi
+
 # ============================================================
 # ETAPE 5 : Configuration utilisateur (.pydarts)
 # ============================================================

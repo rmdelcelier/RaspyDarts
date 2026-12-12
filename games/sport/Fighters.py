@@ -163,12 +163,11 @@ class Game(cgame.Game):
             if ko_target and random.randrange(100) < ko_chance:
                 target_chosen = ko_target
 
-        if not target_chosen and is_in_danger and medic_target:
-            if self.points:
-                if medic_target >= 10:
-                    target_chosen = medic_target
-            else:
-                target_chosen = medic_target
+        # (avec l'option points, un numéro de soin sous 10 ne suffit pas : il attaque. Sans cible choisie,
+        # il lançait « SNone » et la partie attendait)
+        if not target_chosen and is_in_danger and medic_target \
+                and (not self.points or medic_target >= 10):
+            target_chosen = medic_target
 
         elif not target_chosen and len(alive_opponents) >= 2 and random.randrange(100) < bull_chance:
             is_bull = True

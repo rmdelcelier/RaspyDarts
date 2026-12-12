@@ -178,12 +178,11 @@ class Game(cgame.Game):
         # ----------------------------------------------------
         # PRIORITÉ 2 : Soin (Conditionnel selon l'option points)
         # ----------------------------------------------------
-        if not target_chosen and is_in_danger and medic_target:
-            if self.points:
-                if medic_target >= 10:  # 12 avant
-                    target_chosen = medic_target
-            else:
-                target_chosen = medic_target
+        # (avec l'option points, un numéro de soin sous 10 ne suffit pas : il attaque. Sans cible choisie,
+        # il lançait « SNone » et la partie attendait)
+        if not target_chosen and is_in_danger and medic_target \
+                and (not self.points or medic_target >= 10):  # 12 avant
+            target_chosen = medic_target
 
         # ----------------------------------------------------
         # PRIORITÉ 3 : Le Bull

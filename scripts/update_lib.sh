@@ -13,6 +13,7 @@
 # python3-websocket : le jeu en ligne (salon des joueurs, include/cchat.py)
 # python3-usb et la regle udev des paves USB (Parametres > Paves USB) : le jeu les programme
 # sans etre root ; la regle vaut des le prochain branchement du pave (ou le redemarrage)
+# rpi_ws281x (LED) : liste des Raspberry Pi recents (Pi 3 A+ Rev 1.1...), voir update_ws281x.sh
 set -e
 
 PAQUETS="fonts-noto-color-emoji python3-usb python3-websocket"
@@ -43,3 +44,5 @@ if [ ! -f "$RULE" ]; then
     sudo udevadm control --reload-rules
     sudo udevadm trigger --subsystem-match=usb --attr-match=idVendor=1189
 fi
+
+sh "$(dirname "$0")/update_ws281x.sh"

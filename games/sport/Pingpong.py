@@ -227,7 +227,7 @@ class Game(cgame.Game):
 
         else:
             # Raté complet (MISS)
-            return ''
+            return 'MISS'
 
     def best_score(self, players):
         """
