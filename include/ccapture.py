@@ -62,7 +62,7 @@ def save(surface, path):
 # ---------------------------------------------------------------------- pages of the menus
 # The pages captured by the game : (name, how it is drawn) ; the first three are asked by RaspyHub
 PAGES = (('main', 'menu'), ('miscellaneous', 'menu'), ('games-classic', 'games'),
-         ('settings', 'menu'), ('categories', 'menu'), ('games-fun', 'games'), ('games-sport', 'games'))
+         ('settings', 'menu'), ('categories', 'categories'), ('games-fun', 'games'), ('games-sport', 'games'))
 MANDATORY = ('main', 'miscellaneous', 'games-classic')
 
 
@@ -74,8 +74,6 @@ def page_items(screen, name):
     if name == 'main':
         return screen.main_menu_items(), [screen.favorite_button(button) for button in menus.buttons('main')]
     everything = menus.buttons(name)
-    if name == 'categories':
-        everything = [button for button in everything if button.get('requires') != 'favorite_games']
     return [button for button in everything if button.get('visible', True) is not False], everything
 
 
@@ -88,6 +86,9 @@ def generate(screen, folder, logs, progress=None):
     written = []
     # Not the addresses of the borne on the pages (Screen.menu_of_files)
     screen.capturing = True
+    # The steps of the choice of a game : two players without name (the avatar by default), not those of the borne
+    journey = getattr(screen, 'journey', None)
+    screen.journey = {'players': ['', ''], 'category': None, 'game': None, 'shown': set()}
     # The DMD : « Préparation », not the menus and games gone through
     dmd = getattr(screen, 'dmd', None)
     if dmd is not None:
@@ -99,6 +100,7 @@ def generate(screen, folder, logs, progress=None):
             written += page(screen, rpi, name, kind, folder, logs)
     finally:
         screen.capturing = False
+        screen.journey = journey
         if dmd is not None:
             dmd.release()
     logs.info(f"Captures of the pages : {', '.join(written) or 'none'}")
@@ -127,6 +129,10 @@ def page(screen, rpi, name, kind, folder, logs):
             # Drawn, captured, then left (Retour)
             rpi.scripted = [take, 'escape']
             screen.game_menu(category, screen.get_games_list(category), [], 2)
+        elif kind == 'categories':
+            # Type de jeu as the game shows it (Parcours, Cartes or Logos), without the favorites
+            rpi.scripted = [take, 'escape']
+            screen.game_category_menu([])
         else:
             items, everything = page_items(screen, name)
             menus = screen.menus()
