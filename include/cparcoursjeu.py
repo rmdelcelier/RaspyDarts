@@ -414,14 +414,14 @@ class JourneyGameChoice(GameChoice):
                     return
         # The tiles of the row of the neighbours
         for index in range(max(0, self.first - 2), min(len(self.entries), self.first + 14)):
-            if cparcours.pressed():
+            if cparcours.pressed(self.screen):
                 return
             self.tile(index, self.size, 'normal')
             self.tile(index, self.size, 'ghost')
             self.tile(index, self.big, 'chosen')
         # Then the screen of the options of the game chosen (not a favorite with its settings : no options)
         game = self.screen.favorite_entry(self.entries[selected])[0]
-        if self.playable(game) and self.preset(selected) is None and not cparcours.pressed():
+        if self.playable(game) and self.preset(selected) is None and not cparcours.pressed(self.screen):
             from include import cparcoursoptions    # pylint: disable=import-outside-toplevel
             cparcoursoptions.warm(self.screen, game.replace(' ', '_'), self.players)
 
@@ -490,7 +490,7 @@ class JourneyGameChoice(GameChoice):
             waiting = RAPID_WAIT if unnamed else 0
             # Keys coming faster than they are drawn (a key held) : only the last one drawn ; keys coming fast
             # (held : 14 a second) : the row moves over the game shown, the game chosen shown when they stop
-            if not cparcours.pressed():
+            if not cparcours.pressed(self.screen):
                 if self.rapid and self.entries and self.screen_key(selected) not in cparcours.DRAWN \
                         and getattr(self, 'shown', None) is not None:
                     self.draw_fast(selected)
@@ -576,7 +576,7 @@ def warm(screen, category):
     the main loop gave (journey_context), as game_menu will show it
     '''
     given = cparcours.context(screen)
-    if 'favorites' not in given or cparcours.pressed():
+    if 'favorites' not in given or cparcours.pressed(screen):
         return
     favorites = given['favorites']
     games_list = screen.favorite_entries(favorites) if category == 'favoris' else screen.get_games_list(category)

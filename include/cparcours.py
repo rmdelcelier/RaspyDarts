@@ -77,9 +77,13 @@ def took(screen, what, started):
     screen.logs.debug(f"Journey : {what} drawn in {int((time.perf_counter() - started) * 1000)} ms")
 
 
-def pressed():
-    ''' Something is waiting (a key, a click...) : the drawings made in advance stop '''
-    return bool(pygame.event.peek(PRESSED))
+def pressed(screen):
+    '''
+    Something is waiting (a key, a click, a button of the cabinet or of a pad) : the drawings made in
+    advance stop. Only the keyboard was looked at : a button waited up to 1.4 s on a Pi 3, the screen
+    showing what was chosen before it (Continuer validated after a press on right : it opened Manches)
+    '''
+    return bool(pygame.event.peek(PRESSED)) or screen.rpi.button_waiting()
 
 
 # ----------------------------------------------------------------------------------------- settings
@@ -140,8 +144,19 @@ def part(screen, name):
     '''
     if isinstance(EDITING.get(name), dict):
         return EDITING[name]
-    given = menu_of(screen, name).get('journey')
-    return given if isinstance(given, dict) else {}
+    return saved_part(menu_of(screen, name), name)
+
+
+def saved_part(menu, name):
+    '''
+    The part of a screen in its menu. Qui joue ? : what was taken off the screen of always (Mélanger, Mode...)
+    stays off as long as nothing else was chosen for the journey
+    '''
+    given = menu.get('journey')
+    given = given if isinstance(given, dict) else {}
+    if name == 'players' and 'hidden' not in given and isinstance(menu.get('hidden'), (list, tuple)):
+        given = {**given, 'hidden': list(menu['hidden'])}
+    return given
 
 
 def part_key(screen, name):
@@ -754,7 +769,7 @@ def advance(screen, key, start):
     '''
     if key in DRAWN:
         return True
-    if pressed():
+    if pressed(screen):
         return False
     job = PENDING.pop(key, None)
     if job is None:
@@ -773,7 +788,7 @@ def advance(screen, key, start):
                 spent = time.perf_counter() - started
                 if spent > LONG_PIECE:
                     screen.logs.debug(f"Journey : a piece of {key[:2]} took {int(spent * 1000)} ms")
-                if pressed():
+                if pressed(screen):
                     return False
         except StopIteration as done:
             result = done.value
@@ -790,7 +805,7 @@ def warm_start(screen):
     '''
     if not used(screen, 'games'):
         return True
-    if pressed():
+    if pressed(screen):
         return False
     source = source_of(screen, None, {'none': 'none', 'image': 'image'}.get(settings(screen)['decor'], 'theme'))
     kind, value = source
@@ -1092,16 +1107,21 @@ def pill(screen, rect, colour, text, text_colour, size):
 
 
 def button(screen, colours, places, rect, text, primary=False, focus=False, icon=None):
-    ''' A button of the bottom : a pill, the main one in the colour of what is chosen '''
+    '''
+    A button of the bottom : a pill, in the colour of what is chosen when it is. The main one (Continuer...) :
+    its border in that colour the rest of the time (filled all the time, it looked chosen when it was not)
+    '''
     rect = pygame.Rect(rect)
     radius = rect.height // 2
     target = screen.screen
-    if primary:
+    if focus:
         glow(screen, rect, colours['accent'], colours['dark'], spread=places.px(24), strength=100, radius=radius)
         background, colour = colours['accent'], colours['accent-text']
     else:
         background, colour = colours['button'], colours['button-text']
     pygame.draw.rect(target, background, rect, border_radius=radius)
+    if primary and not focus:
+        pygame.draw.rect(target, colours['accent'], rect, max(2, places.px(4)), border_radius=radius)
     if focus:
         ring = places.px(5)
         pygame.draw.rect(target, colours['text'], rect.inflate(2 * ring, 2 * ring), max(2, places.px(3)), border_radius=radius + ring)

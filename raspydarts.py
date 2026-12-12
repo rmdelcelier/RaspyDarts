@@ -673,6 +673,9 @@ NEXT_MUSIC_FADE = 800
 NEXT_VOICE_LONGEST = 4
 # Then this pause (s) before the name
 NEXT_VOICE_PAUSE = 0.3
+# What a dart of a game waits for, besides the keys of the configuration (SectionKeys) : the others are ignored
+PLAYED_KEYS = ('MISS', 'PLAYERBUTTONFIRST', 'PLAYERBUTTON', 'BTN_NEXTPLAYER', 'JOKER', 'DEBUG',
+               'BTN_BACK', 'BACKUPBUTTON')
 # « Joueur suivant » while it is said (a channel), see NEXT_VOICE_LONGEST
 next_voice = None
 # The sound of the last dart of a turn (a missed volley mocked) still playing when the turn ends :
@@ -2397,6 +2400,18 @@ try:
                             elif magickey and magickey != 'MAGIC!' and str(dart_stroke) in ['b', 'B', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']:
                                 magickey += str(dart_stroke)
                             else:
+                                # A key which plays nothing (Num Lock, Enter alone, a value typed which is not
+                                # on the target) : ignored here. It went back to the start of the dart, and
+                                # pre_dart_check drew again what it draws at random (Morpion : new numbers,
+                                # the first dart then missed)
+                                typed = len(magickey) > 0 and dart_stroke == 'enter'
+                                played = magickey.upper() if typed else dart_stroke
+                                if not (typed and played[:1] == 'R' and played[1:].isdigit()) \
+                                        and played not in ConfigKeys and played not in PLAYED_KEYS:
+                                    logs.warning(f"Key {played} ignored : nothing to play with it")
+                                    if typed:
+                                        magickey = ''
+                                    continue
                                 # S18, D20... BTN_*
                                 break
 

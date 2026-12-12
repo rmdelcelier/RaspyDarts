@@ -321,6 +321,8 @@ class Craspberry():
         # Inputs given by the game itself (the pages of the menus drawn for their captures) : a
         # key returned, or a function called (a capture of the screen shown)
         self.scripted = []
+        # Button pressed while a screen was drawing, kept for the next reading (see button_waiting)
+        self.ahead = []
         self.send_insult = None
         self.t_event = t_event
         self.sleep = False
@@ -956,6 +958,28 @@ class Craspberry():
         for index in (5, 6, 7):
             pygame.time.set_timer(USEREVENT + index, 0)
 
+    def button_waiting(self):
+        """
+        A button of the cabinet (GPIO, MCP, pad of USB) pressed while a screen draws : kept for the next
+        reading (read_inputs). For the drawings made in advance, stopped by it (cparcours.pressed)
+        """
+        if self.ahead or not self.usb_pads.inputs.empty():
+            return True
+        button = self.read_buttons()
+        if button:
+            self.ahead.append(('gpio', button))
+        elif self.gpio is not None and self.gpio.mcp1 is not None:
+            button = self.gpio.read_entries()
+            if button:
+                self.ahead.append(('mcp', button))
+        return bool(self.ahead)
+
+    def take_ahead(self, kind):
+        """
+        The button kept by button_waiting if it comes from there ('gpio', 'mcp'), else None
+        """
+        return self.ahead.pop(0)[1] if self.ahead and self.ahead[0][0] == kind else None
+
     def poll_menu_buttons(self):
         """
         A button of the menus pressed now (GPIO, MCP, pad of USB : the wheel of a knob gives
@@ -1079,7 +1103,7 @@ class Craspberry():
                     pygame.mouse.set_visible(False)
 
             # Read buttons connected to GPIO
-            inputs = self.read_buttons()
+            inputs = self.take_ahead('gpio') or self.read_buttons()
             if inputs and miss == 0:
                 self.logs.debug(f"Input debug (GPIO) : {inputs}")
                 self.reset_timers()
@@ -1098,7 +1122,7 @@ class Craspberry():
                     if shock is not None and shock[0] in inputs:
                         inputs = 'PIN_MISSDART'
                 else:
-                    inputs = self.gpio.read_entries()
+                    inputs = self.take_ahead('mcp') or self.gpio.read_entries()
 
                 if inputs:
                     self.logs.debug(f"Input debug (ext GPIO) : {(inputs.replace('PIN_', 'BTN_') if not isinstance(inputs, list) else inputs[0].replace('PIN_', 'BTN_'))}")

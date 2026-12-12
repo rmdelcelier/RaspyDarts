@@ -634,9 +634,9 @@ class PlayersScreen:
                 selected = clicked
                 key = 'enter'
             order = [box for ident in items for box in ((ident, REMOVE + ident) if ident < ADD and count > 1 else (ident,))]
-            # Right and left : everything in reading order (Manches, Mode, the tiles each followed by
-            # its button to take the player out, the buttons), round : a knob goes through it all
-            order = [ident for ident in [SETS, MODE] + order + [BACK, SHAKE, FINAL] if ident in zones]
+            # Right and left : everything as it is drawn (the tiles each followed by its button to take
+            # the player out, what is under them), round : a knob goes through it all
+            order = self.reading_order(order, zones)
             # (a knob or a wheel : the same way)
             if key in ('wheel-up', 'wheel-down'):
                 key = LEFT_KEYS[0] if key == 'wheel-up' else RIGHT_KEYS[0]
@@ -711,6 +711,26 @@ class PlayersScreen:
             elif key in ENTER_KEYS and player is not None:
                 if self.edit(players, player, players_color, count > 1) == 'removed':
                     selected = max(1, min(player, len(players)))
+
+    @staticmethod
+    def reading_order(tiles, zones):
+        '''
+        The order of right and left : Manches and Mode when they are beside the tiles, the tiles (with their
+        buttons), then what is under them, line by line from the left : the places are those of the theme
+        '''
+        tiles = [ident for ident in tiles if ident in zones]
+        bottom = max((zones[ident].bottom for ident in tiles), default=0)
+        sides = [ident for ident in (SETS, MODE) if ident in zones and zones[ident].centery <= bottom]
+        under = sorted((ident for ident in (SETS, MODE, BACK, SHAKE, FINAL) if ident in zones and ident not in sides),
+                       key=lambda ident: zones[ident].centery)
+        lines = []
+        for ident in under:
+            first = zones[lines[-1][0]] if lines else None
+            if first is not None and zones[ident].top < first.bottom and first.top < zones[ident].bottom:
+                lines[-1].append(ident)
+            else:
+                lines.append([ident])
+        return sides + tiles + [ident for line in lines for ident in sorted(line, key=lambda ident: zones[ident].x)]
 
     def hidden(self, hidden=None):
         '''

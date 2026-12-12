@@ -344,7 +344,7 @@ class TypeChoice:
         for key, start in self.wanted():
             if not cparcours.advance(self.screen, key, start):
                 return
-        if self.buttons and self.focus == 'list' and not cparcours.pressed():
+        if self.buttons and self.focus == 'list' and not cparcours.pressed(self.screen):
             category = self.result_of(self.buttons[self.selected])
             if category in ('classic', 'fun', 'sport', 'favoris'):
                 from include import cparcoursjeu    # pylint: disable=import-outside-toplevel
@@ -380,7 +380,7 @@ class TypeChoice:
                     screen.dmd.send_text(screen.lang.translate(str(dmd)))
                     sent = dmd
             # Keys held or coming fast : only the last one drawn
-            if not cparcours.pressed():
+            if not cparcours.pressed(self.screen):
                 self.draw()
                 self.prepare()
             key = screen.rpi.listen_inputs(['arrows', 'fx', 'alpha', 'math'],
@@ -468,7 +468,7 @@ class TypeChoice:
 def warm(screen):
     ''' Type de jeu made while Qui joue ? waits, with what the main loop gave (journey_context) '''
     given = cparcours.context(screen)
-    if 'favorites' not in given or cparcours.pressed():
+    if 'favorites' not in given or cparcours.pressed(screen):
         return
     buttons, everything = screen.category_buttons(screen.favorite_entries(given['favorites']))
     menus = screen.menus()

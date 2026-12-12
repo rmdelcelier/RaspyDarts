@@ -129,8 +129,7 @@ class JourneyEditor(cmenueditor.Editor):
         # What is being edited : the settings of the 4 screens, the part of this screen
         self.shared = copy.deepcopy(dict(self.menus.menu('journey') or {}))
         self.shared_before = copy.deepcopy(self.shared)
-        given = self.menu.get('journey')
-        self.part = copy.deepcopy(given) if isinstance(given, dict) else {}
+        self.part = copy.deepcopy(cparcours.saved_part(self.menu, name))
         self.hidden = {place for place in (self.part.get('hidden') or []) if place in self.spec['removable'] and place != COLUMN}
         if self.shared.get('column', True) is False:
             self.hidden.add(COLUMN)
@@ -267,12 +266,16 @@ class JourneyEditor(cmenueditor.Editor):
         if rects:
             given['places' if not self.portrait else 'places_portrait'] = self.place_parts()
         hidden = sorted(self.hidden - {COLUMN})
-        if hidden:
+        if hidden or self.hidden_always():
             given['hidden'] = hidden
         looks = self.buttons()
         if looks:
             given['buttons'] = looks
         return given
+
+    def hidden_always(self):
+        ''' Elements taken off the screen of always (Qui joue ?) : « nothing hidden » is then written (cparcours.saved_part) '''
+        return self.name == 'players' and bool(self.menu.get('hidden'))
 
     def place_parts(self):
         ''' The places which differ from those of always, in parts of the screen '''
@@ -927,7 +930,7 @@ class JourneyEditor(cmenueditor.Editor):
             menu = menus.get(self.name) if isinstance(menus.get(self.name), dict) else {}
             part = menu.get('journey') if isinstance(menu.get('journey'), dict) else {}
             for key, value in ((f'places{suffix}', moved), ('hidden', sorted(self.hidden - {COLUMN})), ('buttons', self.buttons())):
-                if value:
+                if value or (key == 'hidden' and self.hidden_always()):
                     part[key] = value
                 else:
                     part.pop(key, None)
