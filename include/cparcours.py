@@ -252,6 +252,9 @@ def chosen_colours(screen):
     '''
     colorset = getattr(screen, 'colorset', None) or {}
     colours = {key: colour_value(colorset.get(tag_of(key))) for key in COLOURS}
+    if clear_tiles(screen):
+        # (no colour of its own : the one of always where a tile needs one)
+        colours['tile'] = None
     alphas = {}
     for key in ALPHAS:
         try:
@@ -259,6 +262,15 @@ def chosen_colours(screen):
         except (KeyError, TypeError, ValueError):
             continue
     return {key: value for key, value in colours.items() if value is not None}, alphas
+
+
+def clear_tiles(screen):
+    '''
+    The games of the row without a tile under them (journey-tile Transparente : logos with a frame of
+    their own), larger
+    '''
+    tile = (getattr(screen, 'colorset', None) or {}).get(tag_of('tile'))
+    return isinstance(tile, (list, tuple)) and len(tile) == 4 and tile[3] == 0
 
 
 def accent_of(screen):
@@ -318,7 +330,8 @@ def palette(screen):
     own.update(alphas)
     own.setdefault('title', own['text'])
     own.update({'accent-text': cchoice.readable(WHITE, accent), 'step-sub': mix(accent, (255, 255, 255), 0.72)})
-    own['key'] = (dark, accent, favorite, repr(sorted(given.items())), repr(sorted(alphas.items())), strength)
+    own['tile-clear'] = clear_tiles(screen)
+    own['key'] = (own['tile-clear'], dark, accent, favorite, repr(sorted(given.items())), repr(sorted(alphas.items())), strength)
     return own
 
 
@@ -552,9 +565,10 @@ def glow(screen, rect, colour, dark, spread=26, strength=110, radius=24):
 SMALL = {}
 
 
-def source_of(screen, game=None, decor=None):
+def source_of(screen, game=None, decor=None, on=None):
     '''
-    What the decor shows : ('image', file), ('logo', file), ('theme', file or colour), ('none', None).
+    What the decor shows : ('image', file), ('logo', file), ('theme', file or colour), ('none', None),
+    ('video', colour left where it is seen) : the animated background of the screen on (its menu) going on.
     The image of the game (Modifier les écrans > Fond des jeux, else its own), else its logo enlarged
     '''
     chosen = settings(screen)
@@ -577,6 +591,10 @@ def source_of(screen, game=None, decor=None):
         logo = image_file(screen, f'logos_menu/{name}')
         if logo:
             return ('logo', logo)
+    animated = getattr(screen, 'bganim', None)
+    seen = animated.video_under(on) if on and animated is not None else None
+    if seen is not None:
+        return ('video', seen)
     if screen.colorset.get('bg-global'):
         return ('theme', tuple(screen.colorset['bg-global'])[:3])
     return ('theme', screen.background)
@@ -659,6 +677,19 @@ def decor_work(screen, source, colours, places, panels=()):
     them, see advance) ; its result : the surface. Not kept : the screens keep what they draw over it
     '''
     width, height = places.width, places.height
+    if source[0] == 'video':
+        # Its colour where the video is seen (darkened by itself), the column and the panels plain
+        surface = pygame.Surface((width, height), 0, screen.screen)
+        surface.fill(source[1])
+        if places.column:
+            pygame.draw.rect(surface, mix(source[1], colours['column'], colours['column-alpha'] / 255),
+                             (0, 0, places.column.width, places.column.height))
+        for rect in panels:
+            radius = places.px(30)
+            pygame.draw.rect(surface, mix(source[1], colours['glass'], colours['glass-alpha'] / 255), rect, border_radius=radius)
+            pygame.draw.rect(surface, colours['glass-line'], rect, max(1, places.px(2)), border_radius=radius)
+        yield
+        return surface
     size = (max(16, width // 4), max(16, height // 4))
     if source[0] == 'none':
         small = pygame.Surface(size, 0, 32)
@@ -762,6 +793,13 @@ def made(screen, key, start):
     return keep(key, result if result is not None else job[0])
 
 
+def animate(screen):
+    ''' The animated background goes on while screens are prepared (4 s of work : it stood still) '''
+    animated = getattr(screen, 'bganim', None)
+    if animated is not None:
+        animated.tick()
+
+
 def advance(screen, key, start):
     '''
     A drawing made while waiting, piece by piece on a surface of its own, kept when ended. False : stopped
@@ -786,6 +824,7 @@ def advance(screen, key, start):
                 started = time.perf_counter()
                 next(job[1])
                 spent = time.perf_counter() - started
+                animate(screen)
                 if spent > LONG_PIECE:
                     screen.logs.debug(f"Journey : a piece of {key[:2]} took {int(spent * 1000)} ms")
                 if pressed(screen):

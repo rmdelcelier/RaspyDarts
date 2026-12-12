@@ -120,7 +120,7 @@ class TypeChoice:
         places, colours = self.places, self.colours
         entries = cparcours.steps(screen, 1)
         question = screen.lang.translate('journey-type')
-        source = cparcours.source_of(screen, None, {'none': 'none', 'image': 'image'}.get(self.settings['decor'], 'theme'))
+        source = cparcours.source_of(screen, None, {'none': 'none', 'image': 'image'}.get(self.settings['decor'], 'theme'), on='categories')
         return ('journey', 'type', places.key, colours['key'], repr(entries), question, screen.defaultfontpath, source,
                 repr(self.part)), entries, source
 
@@ -252,9 +252,9 @@ class TypeChoice:
             y = rect.y + (rect.height - block) // 2
         else:
             # (under the banner of the image ; higher when it would go under Retour : a description on two
-            # lines in a narrower panel, the column of the steps wider)
+            # lines in a narrower panel, the column of the steps wider ; or out of a panel made smaller)
             y = rect.y + int(rect.height * 0.42)
-            y = max(rect.y + px(16), min(y, places.buttons_y - px(16) - block))
+            y = max(rect.y + px(16), min(y, min(places.buttons_y, rect.bottom) - px(16) - block))
         logo = cparcours.fitted_image(self.logo_of(button), side) if self.logo_of(button) else None
         if logo is not None:
             target.blit(logo, logo.get_rect(midtop=(rect.centerx, y + (side - logo.get_height()) // 2)))

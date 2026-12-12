@@ -8,8 +8,10 @@ The layout is computed without pygame (rectangles of integers) : the configurato
 GitHub page does the same computations, a test compares both
 """
 
+import itertools
 import math
 import os
+import re
 
 from include import cpaths
 
@@ -456,6 +458,9 @@ class Painter:
         image_w, image_h = picture.get_size()
         anchor = ANCHORS.get(str(block.get('position') or 'center'), (0.5, 0.5))
         offset = block.get('offset') or [0, 0]
+        if size == (image_w, image_h) and fit in ('stretch', 'cover', 'contain'):
+            # Its own size : as it is (scaled to the same size, 30 ms more on a Pi 3)
+            return picture
         if fit == 'stretch':
             return pygame.transform.smoothscale(picture, size)
         if fit in ('cover', 'contain', 'center'):
@@ -529,7 +534,7 @@ class Painter:
                     mask = pygame.Surface(size, pygame.SRCALPHA)
                     pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=radius)
                     filled.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
-                if color is None:
+                if color is None or (len(color) > 3 and color[3] == 0):
                     # No colour under it : the image is the background
                     surface = filled if radius > 0 else filled.copy()
                 elif len(color) == 3 or color[3] == 255:
@@ -552,6 +557,9 @@ class Painter:
         a button, in the margins of the theme whatever its alignment (not a shortcut, a title)
         '''
         if not text:
+            return
+        if settings.get('box'):
+            self.boxed_text(surface, str(text), rect, settings)
             return
         if str(settings.get('size')).strip().lower() == 'auto':
             size = max(1, int(rect.height * 0.84 / 1.5 * zoom))
@@ -607,6 +615,83 @@ class Painter:
             shade.set_alpha(150)
             self.blend(surface, shade, (int(pos_x) + max(1, size // 20), int(pos_y) + max(1, size // 20)))
         self.blend(surface, rendered, (int(pos_x), int(pos_y)))
+
+    def image_rect(self, block, rect):
+        '''
+        Where the image of a background is really drawn in rect (fit: contain : its proportions kept,
+        in the middle or as position says) ; the whole rect otherwise
+        '''
+        import pygame
+        rect = pygame.Rect(rect)
+        picture = self.image(block.get('image')) if isinstance(block, dict) and block.get('image') else None
+        if picture is None or str(block.get('fit') or 'stretch') != 'contain':
+            return rect
+        ratio = min(rect.width / picture.get_width(), rect.height / picture.get_height())
+        anchor = ANCHORS.get(str(block.get('position') or 'center'), (0.5, 0.5))
+        width, height = max(1, int(picture.get_width() * ratio)), max(1, int(picture.get_height() * ratio))
+        return pygame.Rect(rect.x + int((rect.width - width) * anchor[0]), rect.y + int((rect.height - height) * anchor[1]),
+                           width, height)
+
+    @staticmethod
+    def cut_lines(font, text, count):
+        '''
+        A text cut in count lines, the widest as narrow as can be (between its words, or after the
+        hyphen of a long word) : its lines
+        '''
+        pieces = [piece for piece in re.split(r'( )|(?<=\w-)(?=\w)', text) if piece]
+        best = None
+        places = [index for index in range(1, len(pieces)) if pieces[index - 1] != ' ']
+        for cuts in itertools.combinations(places, count - 1):
+            ends = (0,) + cuts + (len(pieces),)
+            lines = [''.join(pieces[start:end]).strip() for start, end in zip(ends, ends[1:])]
+            if not all(lines):
+                continue
+            width = max(font.size(line)[0] for line in lines)
+            if best is None or width < best[0]:
+                best = (width, lines)
+        return best[1] if best else None
+
+    def boxed_text(self, surface, text, rect, settings):
+        '''
+        A text in a part of its button or of its band (box: [x, y, width, height], in parts of its
+        image) : beside the icon drawn in the image. size : its height, in part of the one of the
+        image ; smaller, or on several lines (lines : at most), until it fits. upper: true : capitals
+        '''
+        import pygame
+        area = self.image_rect(settings.get('background'), rect)
+        left, top, width, height = (float(part) for part in settings['box'])
+        box = pygame.Rect(area.x + int(left * area.width), area.y + int(top * area.height),
+                          max(8, int(width * area.width)), max(8, int(height * area.height)))
+        color = self.color(settings.get('color'), (0, 0, 0))
+        if color is None or (len(color) > 3 and color[3] == 0):
+            return
+        if settings.get('upper'):
+            text = text.upper()
+        path = self.font_path(settings.get('font'))
+        size = max(8, int(float(settings.get('size') or 0.4) * area.height))
+        most = max(1, int(settings.get('lines') or 1))
+        while True:
+            font = self.screen.font(path, size)
+            capital, step = size * 0.72, size * 1.1
+            found = None
+            for count in range(1, most + 1):
+                if (count - 1) * step + capital * 1.3 > box.height and count > 1:
+                    break
+                lines = [text] if count == 1 else self.cut_lines(font, text, count)
+                if lines and max(font.size(line)[0] for line in lines) <= box.width:
+                    found = lines
+                    break
+            if found or size <= 8:
+                break
+            size = max(8, min(size - 1, int(size * 0.96)))
+        lines = found or [text]
+        # The capitals of its lines in the middle of the box (the fonts leave more room above than under)
+        base = box.centery - ((len(lines) - 1) * step + capital) / 2 + capital
+        share = {'left': 0.0, 'right': 1.0}.get(str(settings.get('align') or 'center'), 0.5)
+        for index, line in enumerate(lines):
+            rendered = font.render(line, True, color[:3])
+            self.blend(surface, rendered, (box.x + int((box.width - rendered.get_width()) * share),
+                                           int(base + index * step - font.get_ascent())))
 
     def shape_of(self, values, height, units):
         '''
@@ -738,7 +823,11 @@ class Painter:
                 text_rect = pygame.Rect(box.right, 0, text_rect.right - box.right, height)
             picture = self.filled_image(icon, box.size, {'fit': settings.get('fit') or 'contain'})
             self.blend(dest, picture, box.move(rect.topleft).topleft)
-        self.text(dest, text, text_rect.move(rect.topleft), values.get('text') or {}, units, zoom, margins=True)
+        look = values.get('text') or {}
+        if look.get('box'):
+            # Its place is a part of the image of the button
+            text_rect, look = pygame.Rect(0, 0, width, height), {**look, 'background': values.get('background')}
+        self.text(dest, text, text_rect.move(rect.topleft), look, units, zoom, margins=True)
 
     @staticmethod
     def scale_of(style, state):

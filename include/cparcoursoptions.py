@@ -120,7 +120,7 @@ class JourneyOptionsChoice(OptionsChoice):
     def background_key(self):
         screen = self.screen
         return ('journey', 'options', self.places.key, self.colours['key'], self.game, self.favorite, screen.defaultfontpath,
-                self.settings['decor'], tuple(self.panel), tuple(self.card), repr(self.steps_of()),
+                cparcours.source_of(screen, self.game, self.settings['decor'], on='options'), tuple(self.panel), tuple(self.card), repr(self.steps_of()),
                 screen.lang.translate('journey-options'), self.players, repr(self.part))
 
     def steps_of(self):
@@ -130,7 +130,7 @@ class JourneyOptionsChoice(OptionsChoice):
         ''' The decor with its panels, the steps, the question : a generator (see cparcours.made) '''
         screen = self.screen
         places, colours = self.places, self.colours
-        source = cparcours.source_of(screen, self.game, self.settings['decor'])
+        source = cparcours.source_of(screen, self.game, self.settings['decor'], on='options')
         panels = (self.panel,) if self.card_hidden() else (self.panel, self.card)
         decor = yield from cparcours.decor_work(screen, source, colours, places, panels=panels)
         screen.screen.blit(decor, (0, 0))

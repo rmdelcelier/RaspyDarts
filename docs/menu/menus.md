@@ -286,6 +286,12 @@ background:
   `null` d'un fichier efface la valeur, celle par défaut revient). Pour un bouton fait d'un PNG
   détouré : `background: {color: transparent, image: ...}` dans chaque état, et `shape:
   rectangle` (des coins arrondis couperaient l'image).
+- **Texte à côté du dessin d'une image** : quand l'image du bouton contient déjà son icône,
+  `text: {box: [0.37, 0.12, 0.45, 0.76], size: 0.36, lines: 2, upper: true}` écrit le texte, dans la
+  langue du jeu, dans une partie de l'image (`box` : gauche, haut, largeur, hauteur, en parts de
+  l'image). `size` est alors une part de la **hauteur de l'image** ; le texte passe sur plusieurs
+  lignes (`lines` au plus) puis diminue jusqu'à tenir. `upper: true` l'écrit en capitales. Marche
+  aussi pour un titre dont le bandeau est une image.
 - **Bouton fait d'images** : une image par état, et `text: {show: false}` pour ne pas écrire son
   nom (il reste son nom pour l'écran DMD et l'éditeur ; une icône éventuelle se met au milieu).
   `show` se règle aussi par état (`selected: {text: {show: true}}` : le nom seulement quand le
@@ -300,6 +306,10 @@ background:
 ```
 - Un fond de menu se règle pareil ; `fit: cover` est conseillé (aucune déformation, quelle
   que soit la résolution).
+- **Fond animé** : `background: {animated: {type: video, video: images/background/fond.mp4, rate: '15'}}`.
+  La vidéo peut être dans le dossier du thème (chemin qui commence par `images/`) : elle part avec
+  lui. `rate` : `auto`, `30`, `20`, `15`, `10` ou `still` (image fixe). Une vidéo trop longue pour la
+  mémoire du Raspberry Pi n'est gardée qu'en partie (son début), montré dans un sens puis dans l'autre.
 
 ### 7.3 Menus et boutons
 

@@ -252,13 +252,13 @@ def still_of(screen, animated, size):
     background drawn at a moment ; None : nothing of its own (an effect alone : over the theme)
     '''
     work = load(animated)
-    key = (repr(sorted(settings_of_work(work).items())), tuple(size))
+    key = (repr(sorted(settings_of_work(work).items())), cbganim.video_file(screen, work['video']), tuple(size))
     if key in STILLS:
         return STILLS[key]
     picture = None
     try:
-        if work['type'] == 'video' and work['video'] and os.path.isfile(work['video']):
-            path = cbganim.make_still(work['video'], size)
+        if work['type'] == 'video' and os.path.isfile(cbganim.video_file(screen, work['video'])):
+            path = cbganim.make_still(cbganim.video_file(screen, work['video']), size)
             if path:
                 picture = pygame.transform.smoothscale(pygame.image.load(path).convert(), size)
         elif work['type'] in ('scene', 'scene-effect'):
@@ -284,8 +284,9 @@ def preview_of(screen, box, work):
     kind = work['type']
     effect = tuple(work[name] for name, *_rest in EFFECT_KEYS)
     if kind == 'video':
-        if work['video'] and os.path.isfile(work['video']):
-            return cexplorer.VideoPreview(screen, work['video'], box)
+        video = cbganim.video_file(screen, work['video'])
+        if os.path.isfile(video):
+            return cexplorer.VideoPreview(screen, video, box)
         return ScenePreview(screen, box, 'none')
     if kind == 'none':
         return EffectPreview(screen, box, ('none',) + effect[1:], 'none')
@@ -358,7 +359,8 @@ def choose(screen, keys, animated=None):
                     state['key'] = None
                     continue
                 if name == 'video':
-                    chosen = cexplorer.explore(screen, translate('animated-background-choose-video'), work['video'] or None,
+                    chosen = cexplorer.explore(screen, translate('animated-background-choose-video'),
+                                               cbganim.video_file(screen, work['video']) or None,
                                                kinds=cexplorer.VIDEOS)
                     if chosen and os.path.isfile(chosen):
                         screen.message([translate('animated-background-copying')], 0, None, 'middle', 'big')
@@ -426,7 +428,7 @@ def row_choices(screen, name):
     if name == 'scene-color':
         return tuple(ceffects.COLORS), lambda value: translate(f'animated-effect-color-{value}')
     if name == 'rate':
-        choices = ('auto',) + (('30', '20', '10') if screen.bganim.machine['memory'] else ()) + ('still',)
+        choices = ('auto',) + (('30', '20', '15', '10') if screen.bganim.machine['memory'] else ()) + ('still',)
         return choices, lambda value: cmenueditor.rate_text(screen, value)
     _name, _key, choices, prefix, _default = next(row for row in EFFECT_KEYS if row[0] == name)
     if name == 'effect':

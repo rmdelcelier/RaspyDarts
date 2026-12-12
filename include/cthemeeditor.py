@@ -1680,7 +1680,7 @@ class ThemeEditor:
         '''
         # (the journey : its transparencies apart, journey-column-alpha and journey-glass-alpha)
         buttons = ['fine', 'origin'] + (['none'] if tag in NONE_ALLOWED else []) + \
-            ([] if tag in JOURNEY_COLOUR_TAGS else ['transparent'])
+            ([] if tag in JOURNEY_COLOUR_TAGS and tag != 'journey-tile' else ['transparent'])
         current = 'transparent' if self.transparent(tag) else self.color(tag)
         auto = TILE_COLOUR_TAGS + JOURNEY_COLOUR_TAGS
         chosen = pick_color(self.screen, self.keys, tag, current, buttons,

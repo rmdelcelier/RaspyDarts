@@ -44,7 +44,7 @@ from include import cpaths
 # palette after each frame (rawvideo pal8 of ffmpeg)
 WIDTH, HEIGHT = 960, 540
 FRAME_BYTES = WIDTH * HEIGHT + 1024
-RATES = ('auto', '30', '20', '10', 'still')
+RATES = ('auto', '30', '20', '15', '10', 'still')
 # Longest video kept (seconds) : a background loops
 LONGEST = 30
 
@@ -218,6 +218,19 @@ def clean_cache(path=None, rate=0):
                 os.remove(os.path.join(cache_dir(), name))
             except OSError:
                 pass
+
+
+def video_file(screen, path):
+    '''
+    The file of the video of a background : its path, or one in the folder of the theme (a theme
+    given with its video : images/background/arena.mp4), then in ~/.raspydarts ; not found : as given
+    '''
+    path = str(path or '').strip()
+    if path and not os.path.isabs(path):
+        for folder in (getattr(getattr(screen, 'file_class', None), 'theme_dir', None), cpaths.user_dir()):
+            if folder and os.path.isfile(os.path.join(str(folder), path)):
+                return os.path.join(str(folder), path)
+    return path
 
 
 def still_path(path):
@@ -407,6 +420,87 @@ def average_color(frames_file, frames):
     return [red | 1, green & 254, blue | 1]
 
 
+class Sheet:
+    '''
+    The layer of a menu kept in small pieces, its key colour transparent, blitted over each frame of
+    the video. Compressed (RLEACCEL) a piece is blitted 6 times faster, but changing it decodes it and
+    encodes it again : in one piece of the size of the screen, 200 ms at each move from a button to
+    another (the video jumped). Here only the pieces changed are made again : used at once as they
+    are, compressed a few at a time between the next frames ; those empty are not blitted at all
+    '''
+    SIZE = (240, 120)
+
+    def __init__(self, size, like):
+        self.size, self.like = size, like
+        self.key = None
+        width, height = self.SIZE
+        self.places = {(x, y): pygame.Rect(x * width, y * height, width, height).clip((0, 0) + tuple(size))
+                       for y in range((size[1] + height - 1) // height) for x in range((size[0] + width - 1) // width)}
+        # {place : [surface, the part of it which is not transparent]}, none : empty
+        self.pieces = {}
+        self.fresh = []
+
+    def get_size(self):
+        return self.size
+
+    def clear(self, key):
+        self.key = tuple(key)
+        self.pieces.clear()
+        self.fresh.clear()
+
+    def around(self, rect):
+        ''' The places of the pieces under rect (None : all) '''
+        if rect is None:
+            return list(self.places)
+        rect = pygame.Rect(rect).clip((0, 0) + tuple(self.size))
+        if not rect.width or not rect.height:
+            return []
+        width, height = self.SIZE
+        return [(x, y) for y in range(rect.top // height, (rect.bottom - 1) // height + 1)
+                for x in range(rect.left // width, (rect.right - 1) // width + 1)]
+
+    def take(self, layer, rects=None):
+        ''' What the menu drew in rects (None : everything), the pieces it touches taken again '''
+        touched = {place for rect in (rects if rects is not None else [None]) for place in self.around(rect)}
+        for place in sorted(touched):
+            area = self.places[place]
+            surface = pygame.Surface(area.size, 0, self.like)
+            surface.blit(layer, (0, 0), area)
+            surface.set_colorkey(self.key)
+            self.pieces[place] = [surface, surface.get_rect()]
+            if place not in self.fresh:
+                self.fresh.append(place)
+
+    def lighten(self, count):
+        ''' A few of the pieces changed made lighter for the next frames : compressed, the empty ones left out '''
+        while self.fresh and count:
+            place = self.fresh.pop(0)
+            count -= 1
+            piece = self.pieces.get(place)
+            if piece is None:
+                continue
+            drawn = piece[0].get_bounding_rect()
+            if not drawn.width or not drawn.height:
+                del self.pieces[place]
+                continue
+            piece[0].set_colorkey(self.key, pygame.RLEACCEL)
+            piece[1] = drawn
+
+    def draw(self, target, rect=None):
+        ''' Over the frame (rect : this part only) '''
+        for place in self.around(rect) if rect is not None else list(self.pieces):
+            piece = self.pieces.get(place)
+            if piece is None:
+                continue
+            surface, part = piece
+            area = self.places[place]
+            if rect is not None:
+                part = part.clip(pygame.Rect(rect).move(-area.x, -area.y))
+                if not part.width or not part.height:
+                    continue
+            target.blit(surface, (area.x + part.x, area.y + part.y), part)
+
+
 class AnimatedBackground:
     '''
     The animated background of a Screen (cscreen) : the frames in memory, the layer the menus
@@ -421,8 +515,12 @@ class AnimatedBackground:
         self.source = None
         self.rate = 0
         self.frames = []
+        # The length of the video (s) : its frames may be its beginning only
+        self.length = None
         self.palette = None
         self.key = (17, 2, 29)
+        # The light left to the video on this screen (see shade_of)
+        self.shade = 1.0
         self.still = None
         self.still_picture = None
         self.loading = None
@@ -485,7 +583,7 @@ class AnimatedBackground:
 
     def settings(self):
         work = self.work or {}
-        path = str(work.get('video') or '').strip() if work.get('type') == 'video' else ''
+        path = video_file(self.owner, work.get('video')) if work.get('type') == 'video' else ''
         rate = str(work.get('rate') or 'auto').strip()
         return path, rate
 
@@ -647,6 +745,41 @@ class AnimatedBackground:
     def scope(self, name):
         return _Scope(self, name)
 
+    # The screens of the choice of a game : their texts are written on the video itself
+    SHADED = ('categories', 'games', 'options')
+
+    def shade_of(self, name):
+        '''
+        The light left to the video on a screen (1 : as it is) : darker under the texts of the choice of
+        a game, as their veil says (its palette changed : it costs nothing, a veil over it 460 ms a frame)
+        '''
+        if name not in self.SHADED:
+            return 1.0
+        from include import cparcours    # pylint: disable=import-outside-toplevel
+        try:
+            if not cparcours.used(self.owner, name):
+                return 1.0
+            return max(0.1, 1 - 0.35 * cparcours.settings(self.owner)['veil'] / 100)
+        except Exception:    # pylint: disable=broad-except
+            return 1.0
+
+    def shown_key(self, shade=None):
+        ''' The key colour under this light : the average of the video as it is seen '''
+        red, green, blue = (int(part * (self.shade if shade is None else shade)) for part in self.key)
+        return (red | 1, green & 254, blue | 1)
+
+    def video_under(self, name):
+        '''
+        The video is (or will be, the screen name being drawn in advance from another one) under this
+        screen : the key colour to leave where it is seen, None : not it
+        '''
+        if self.mode != 'layer' or not self.use_frames or not self.frames:
+            return None
+        work = self.work_for(name)
+        if work.get('type') != 'video' or video_file(self.owner, work.get('video')) != self.source:
+            return None
+        return self.shown_key(self.shade_of(name))
+
     def enter(self, name):
         self.depth += 1
         if self.depth > 1:
@@ -656,6 +789,7 @@ class AnimatedBackground:
         if work != self.work:
             self.work = work
             self.apply_settings()
+        self.shade = self.shade_of(name)
         self.scope_ok = self.wanted(name)
         # A still background of its own (an image) : no animated background drawn under the effect
         block = self.block_of(name)
@@ -744,12 +878,10 @@ class AnimatedBackground:
         size = self.real.get_size()
         if self.layer is None or self.layer.get_size() != size:
             self.layer = pygame.Surface(size, 0, self.real)
-            self.keyed = pygame.Surface(size, 0, self.real)
-        self.layer.fill(self.key)
-        self.keyed.fill(self.key)
-        # Blitted whole (the video) : compressed (2 ms instead of 12) ; in small pieces (an effect
-        # alone : 80 places a frame), not : each piece of a compressed surface reads it from its top
-        self.keyed.set_colorkey(self.key, pygame.RLEACCEL if self.use_frames else 0)
+            self.keyed = Sheet(size, self.real)
+        key = self.shown_key()
+        self.layer.fill(key)
+        self.keyed.clear(key)
         if self.scene_name != 'none' and (self.scene is None or (self.scene.width, self.scene.height) != size):
             self.scene = ceffects.make_scene(self.scene_name, size, os.path.join(cpaths.ROOT_DIR, 'images', 'boot_logo.png'),
                                              theme_color=self.owner.colorset.get('menu-selected'),
@@ -764,7 +896,7 @@ class AnimatedBackground:
         if self.use_frames:
             if self.scaled is None or self.scaled.get_size() != size:
                 self.scaled = pygame.Surface(size, 0, 8)
-            self.scaled.set_palette(self.palette)
+            self.scaled.set_palette([tuple(int(part * self.shade) for part in colour[:3]) for colour in self.palette])
             self.draw_frame(force=True)
 
     def display_changed(self):
@@ -788,7 +920,7 @@ class AnimatedBackground:
         if self.mode == 'layer':
             if not self.use_frames and self.base is None:
                 self.base = self.make_base()
-            self.owner.screen.fill(self.key, rect)
+            self.owner.screen.fill(self.shown_key(), rect)
             return True
         if self.mode == 'still':
             picture = self.still_surface()
@@ -864,23 +996,22 @@ class AnimatedBackground:
         if self.effect is not None:
             self.effect.draw(self.real, rect)
         if rect is None:
-            self.real.blit(self.keyed, (0, 0))
+            self.keyed.draw(self.real)
         else:
-            self.real.blit(self.keyed, rect, rect)
+            self.keyed.draw(self.real, rect)
 
     def present(self, rects=None):
         '''
         What the menu drew (rects, None : everything) sent to the screen over the video
         '''
         if rects is None:
-            self.keyed.blit(self.layer, (0, 0))
+            self.keyed.take(self.layer)
             self.compose()
             self.activity_over()
             pygame.display.update()
             return
         rects = [pygame.Rect(rect) for rect in rects if rect is not None]
-        for rect in rects:
-            self.keyed.blit(self.layer, rect, rect)
+        self.keyed.take(self.layer, rects)
         for rect in rects:
             self.compose(rect)
         drawn = self.activity_over()
@@ -919,7 +1050,14 @@ class AnimatedBackground:
         '''
         if not self.frames:
             return False
-        index = int((time.time() - self.started) * self.rate) % len(self.frames)
+        step, count = int((time.time() - self.started) * self.rate), len(self.frames)
+        if count > 2 and self.length and self.length > count / max(1, self.rate) + 0.5:
+            # A video too long for the memory, its beginning only kept : shown forwards then
+            # backwards (going on from its first frame after the last one, it jumped)
+            step %= 2 * count - 2
+            index = step if step < count else 2 * count - 2 - step
+        else:
+            index = step % count
         if index == self.shown and not force:
             return False
         self.shown = index
@@ -962,6 +1100,7 @@ class AnimatedBackground:
         elapsed, self.last_step = now - self.last_step, now
         if self.use_frames:
             new_frame = self.draw_frame()
+            self.keyed.lighten(4)
             if not new_frame and self.effect is None:
                 return False
             if self.effect is not None:
@@ -980,7 +1119,7 @@ class AnimatedBackground:
             if self.effect is not None:
                 self.effect.draw(self.real)
             for rect in rects:
-                self.real.blit(self.keyed, rect, rect)
+                self.keyed.draw(self.real, rect)
             drawn = self.activity_over()
             sent = bands(rects, self.real.get_height()) if remote_viewer() else rects
             pygame.display.update(sent + ([drawn] if drawn is not None else []))

@@ -11,6 +11,7 @@ import random
 # Run external commands (shell)
 import subprocess
 # Make hard calculation
+import contextlib
 import math
 # For file list
 import glob
@@ -31,7 +32,7 @@ from netifaces import ifaddresses
 from netifaces import AF_INET
 #from PIL import Image
 from threading import Thread
-from functools import lru_cache
+from functools import lru_cache, partial
 from collections import OrderedDict
 from itertools import chain
 
@@ -378,8 +379,12 @@ class Screen(pygame.Surface):
             if spent > 0.5:
                 self.logs.warning(f"Screen : a turn of {getattr(hook, '__qualname__', hook)} took {spent:.1f} s")
         self.activities.tick()
+        # The buttons of the menu in their other look, one at each turn (see run_styled_menu)
+        if getattr(self, 'menu_jobs', None):
+            if not cparcours.pressed(self):
+                self.menu_jobs.pop(0)()
         # The logos of the games made while a menu waits, one at each turn (see plan_logos)
-        if getattr(self, 'logo_jobs', None) and getattr(self, 'menu_shown', None):
+        elif getattr(self, 'logo_jobs', None) and getattr(self, 'menu_shown', None):
             self.warm_logo(self.logo_jobs.pop(0))
         # Then the decor of the journey (Qui joue ?, Type de jeu), a step at each turn
         elif getattr(self, 'menu_shown', None) and not getattr(self, 'journey_warmed', False):
@@ -9558,6 +9563,7 @@ class Screen(pygame.Surface):
                     initial = 'activity'
         finally:
             self.menu_shown = shown
+            self.menu_jobs = []
 
     def menu_exit(self, name, everything):
         '''
@@ -10232,6 +10238,11 @@ class Screen(pygame.Surface):
                         for look in ('selected', 'normal'):
                             if not listed[index - 1].get('unavailable') and index not in widgets:
                                 composed(index, look)
+                else:
+                    # Else while it waits, one at a time (the first move to a button took 100 ms more)
+                    self.menu_jobs = [partial(composed, index, look) for look in ('selected', 'normal') for index in rects
+                                      if index <= nb_listed and look != state(index)
+                                      and not listed[index - 1].get('unavailable') and index not in widgets]
             else:
                 changed = [index for index in drawn if looks.get(index) != (state(index) if index <= nb_listed else index == selected)]
                 if changed:
@@ -12703,7 +12714,10 @@ class Screen(pygame.Surface):
             # The journey : the panels of the kinds of games (include/cparcourstype.py)
             try:
                 from include.cparcourstype import TypeChoice    # pylint: disable=import-outside-toplevel
-                chosen = TypeChoice(self, buttons, everything, initial).run()
+                # (the video of the background going on under it ; an effect drawn would be hidden by its decor)
+                moving = self.bganim.work_for('categories').get('type') == 'video'
+                with self.bganim.scope('categories') if moving else contextlib.nullcontext():
+                    chosen = TypeChoice(self, buttons, everything, initial).run()
             except Exception as error:    # pylint: disable=broad-except
                 self.logs.error(f"Type de jeu of the journey unavailable : {error}")
                 import traceback    # pylint: disable=import-outside-toplevel

@@ -142,7 +142,8 @@ class JourneyGameChoice(GameChoice):
         entry = self.entries[index]
         game, _ = self.screen.favorite_entry(entry)
         return ('journey', 'game', self.places.key, self.colours['key'], self.category, entry, self.players,
-                self.screen.defaultfontpath, self.settings['decor'], repr(self.preset(index)), repr(self.steps_of(index)),
+                self.screen.defaultfontpath,
+                cparcours.source_of(self.screen, game, self.settings['decor'], on='games'), repr(self.preset(index)), repr(self.steps_of(index)),
                 self.playable(game), self.screen.lang.translate('game-rule'), repr(self.part), tuple(self.elements['head']),
                 tuple(self.elements['rule']))
 
@@ -166,7 +167,7 @@ class JourneyGameChoice(GameChoice):
         entry = self.entries[index]
         game, slot = screen.favorite_entry(entry)
         preset = self.preset(index)
-        decor = yield from cparcours.decor_work(screen, cparcours.source_of(screen, game, self.settings['decor']), colours, places)
+        decor = yield from cparcours.decor_work(screen, cparcours.source_of(screen, game, self.settings['decor'], on='games'), colours, places)
         target.blit(decor, (0, 0))
         yield
         cparcours.draw_steps(screen, colours, places, self.steps_of(index))
@@ -187,14 +188,19 @@ class JourneyGameChoice(GameChoice):
         name_x = x0 + hp(190)
         name = fitted(screen, self.name_of(game), hp(130) if places.portrait else hp(150), max(8, right - name_x - hp(80)),
                       colours['title'])
-        target.blit(name, (name_x, head.y))
+        # (a font with long letters under the line, the g of High Score : raised, else under the chip)
+        chip_y = head.y + hp(180)
+        # (the same place for all the names)
+        letters = font(screen, hp(130) if places.portrait else hp(150)).render('g', True, (255, 255, 255))
+        low_part = letters.get_bounding_rect().bottom * name.get_height() / max(1, letters.get_height())
+        raised = max(0, int(head.y + low_part + hp(8) - chip_y))
+        target.blit(name, (name_x, head.y - raised))
         if slot and slot.startswith('fav'):
             centre = (name_x + name.get_width() + hp(44), head.y + name.get_height() // 2)
             pygame.draw.circle(target, colours['favorite'], centre, hp(30))
             number = font(screen, hp(40)).render(slot[3:], True, cparcours.INK)
             target.blit(number, number.get_rect(center=centre))
         # Playable with these players, how many play it
-        chip_y = head.y + hp(180)
         text = translate('game-playable' if ok else 'game-not-playable').replace('{count}', str(self.players))
         label = font(screen, hp(30)).render(text, True, (255, 255, 255))
         chip = pygame.Rect(name_x + hp(6), chip_y, label.get_width() + hp(44), hp(48))
@@ -290,14 +296,18 @@ class JourneyGameChoice(GameChoice):
 
         def make():
             surface = pygame.Surface((side, side), 0, 32)
-            surface.fill(KEY)
+            clear = colours['tile-clear'] and kind != 'chosen'
+            # (no tile : the soft edges of the logo blend with the colour of the decor, not a bright one)
+            empty = tuple(part ^ 1 for part in colours['veil']) if clear else KEY
+            surface.fill(empty)
             background = colours['tile-selected'] if kind == 'chosen' else colours['tile']
-            pygame.draw.rect(surface, background, surface.get_rect(), border_radius=int(side * (0.15 if kind == 'chosen' else 0.147)))
+            if not clear:
+                pygame.draw.rect(surface, background, surface.get_rect(), border_radius=int(side * (0.15 if kind == 'chosen' else 0.147)))
             path = cparcours.image_file(screen, f"logos_menu/{game.replace(' ', '_')}")
-            logo_side = int(side * 0.76)
+            logo_side = int(side * (0.96 if clear else 0.86 if colours['tile-clear'] else 0.76))
             logo = (cparcours.fitted_image(path, logo_side) if playable else cparcours.greyed(path, logo_side)) if path else None
             if logo is not None:
-                surface.blit(logo, logo.get_rect(center=(side // 2, int(side * 0.08) + logo_side // 2)))
+                surface.blit(logo, logo.get_rect(center=(side // 2, side // 2 if colours['tile-clear'] else int(side * 0.08) + logo_side // 2)))
             with cparcours.drawing_on(screen, surface):
                 corner = (int(side * 0.17), int(side * 0.17))
                 if slot and slot.startswith('fav'):
@@ -307,7 +317,7 @@ class JourneyGameChoice(GameChoice):
                 elif self.category == 'favoris' or game in self.favorites:
                     cparcours.star(screen, corner, int(side * 0.1), colours['favorite'])
             surface = surface.convert()
-            surface.set_colorkey(KEY, pygame.RLEACCEL)
+            surface.set_colorkey(empty, pygame.RLEACCEL)
             return surface
         return cparcours.remembered(TILES, key, make, 160)
 
@@ -412,12 +422,13 @@ class JourneyGameChoice(GameChoice):
             if 0 <= index < len(self.entries):
                 if not cparcours.advance(self.screen, self.screen_key(index), lambda index=index: self.draw_game(index)):
                     return
-        # The tiles of the row of the neighbours
+        # The tiles of the row of the neighbours (the animated background goes on meanwhile)
         for index in range(max(0, self.first - 2), min(len(self.entries), self.first + 14)):
             if cparcours.pressed(self.screen):
                 return
-            self.tile(index, self.size, 'normal')
-            self.tile(index, self.big, 'chosen')
+            for side, state in ((self.size, 'normal'), (self.big, 'chosen')):
+                self.tile(index, side, state)
+                cparcours.animate(self.screen)
         # Then the screen of the options of the game chosen (not a favorite with its settings : no options)
         game = self.screen.favorite_entry(self.entries[selected])[0]
         if self.playable(game) and self.preset(selected) is None and not cparcours.pressed(self.screen):
