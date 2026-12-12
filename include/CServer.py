@@ -365,6 +365,16 @@ class CServer():
 #  Increment the number of ready players and tell everybody that everybody's ready
 #
 
+    @staticmethod
+    def ByBorne(groups):
+        '''
+        The order of the players of a room : the first of each borne, then the second of each... Two
+        bornes of two players play 2 against 2 (the teams : players 1 and 3 against 2 and 4), each
+        borne one team. « Mélanger » still changes it
+        '''
+        most = max((len(group) for group in groups), default=0)
+        return [group[rank] for rank in range(most) for group in groups if rank < len(group)]
+
     def SetReady2(self,conn,gamename,addr,Players,capacity=None):
         userid = "{}-{}".format(*addr[:2])
         # CODE : the refusal for the bornes (said in their language), MESSAGE : for the older ones
@@ -405,6 +415,7 @@ class CServer():
                     game.PlayersNames.extend(new)
                     admitted[userid] = new
                     game.RoomGroups = admitted
+                    game.PlayersNames = self.ByBorne(list(admitted.values()))
                     d.update(REQUEST='PLAYERSNAMES', PLAYERSNAMES=list(game.PlayersNames), MAXPLAYERS=limit)
                 break
         self.SendMessage2(conn,gamename,addr,d)
