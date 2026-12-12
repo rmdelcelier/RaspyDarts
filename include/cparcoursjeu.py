@@ -280,7 +280,7 @@ class JourneyGameChoice(GameChoice):
 
     # ----------------------------------------------------------------------------- the row
     def tile(self, index, side, kind):
-        ''' A tile made apart (kind : 'normal', 'chosen', 'ghost') : kept '''
+        ''' A tile made apart (kind : 'normal', 'chosen') : kept '''
         screen = self.screen
         entry = self.entries[index]
         game, slot = screen.favorite_entry(entry)
@@ -291,11 +291,11 @@ class JourneyGameChoice(GameChoice):
         def make():
             surface = pygame.Surface((side, side), 0, 32)
             surface.fill(KEY)
-            background = colours['tile-selected'] if kind in ('chosen', 'ghost') else colours['tile']
+            background = colours['tile-selected'] if kind == 'chosen' else colours['tile']
             pygame.draw.rect(surface, background, surface.get_rect(), border_radius=int(side * (0.15 if kind == 'chosen' else 0.147)))
             path = cparcours.image_file(screen, f"logos_menu/{game.replace(' ', '_')}")
             logo_side = int(side * 0.76)
-            logo = (cparcours.fitted_image(path, logo_side) if playable or kind == 'ghost' else cparcours.greyed(path, logo_side)) if path else None
+            logo = (cparcours.fitted_image(path, logo_side) if playable else cparcours.greyed(path, logo_side)) if path else None
             if logo is not None:
                 surface.blit(logo, logo.get_rect(center=(side // 2, int(side * 0.08) + logo_side // 2)))
             with cparcours.drawing_on(screen, surface):
@@ -323,7 +323,7 @@ class JourneyGameChoice(GameChoice):
         self.ghosts = []
 
         def ghost(number, x, alpha):
-            tile = self.tile(number, self.size, 'ghost')
+            tile = self.tile(number, self.size, 'normal')
             tile.set_alpha(alpha)
             screen.screen.blit(tile, (x, y))
             tile.set_alpha(None)
@@ -417,7 +417,6 @@ class JourneyGameChoice(GameChoice):
             if cparcours.pressed(self.screen):
                 return
             self.tile(index, self.size, 'normal')
-            self.tile(index, self.size, 'ghost')
             self.tile(index, self.big, 'chosen')
         # Then the screen of the options of the game chosen (not a favorite with its settings : no options)
         game = self.screen.favorite_entry(self.entries[selected])[0]
