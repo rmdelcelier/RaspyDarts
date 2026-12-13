@@ -57,6 +57,8 @@ ACTIONS = {
     'raspy2dmd': 'raspy2dmd',
     # Autodarts : its cameras read the darts (include/cautodartsmenu.py)
     'autodarts': 'autodarts',
+    # GranBoard : an electronic board by Bluetooth (include/cgranboardmenu.py, raspydarts_granboard.py)
+    'granboard': 'granboard',
     'edit_screens': 'edit-screens',
     'usb_pads': 'usb-pads',
     'button_leds': 'button-leds',

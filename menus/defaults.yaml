@@ -140,6 +140,11 @@ menus:
         text: autodarts
         shortcut: F12
         place_free: true
+      # GranBoard : an electronic board by Bluetooth (include/cgranboardmenu.py)
+      - id: granboard
+        action: granboard
+        text: granboard
+        place_free: true
       # Editor of the screens of menus on the borne (include/cmenueditor.py)
       - id: edit-screens
         action: edit_screens

@@ -32,6 +32,8 @@ class Activities:
         self.owner = screen
         self.items = {}
         self.selects = {}
+        # Shown during the games too
+        self.game_keys = set()
         # Selected as a button of a menu
         self.focused = False
         self.states = {}
@@ -43,12 +45,16 @@ class Activities:
         self.font_size = None
 
     # ------------------------------------------------------------------ tasks
-    def add(self, key, state, select=None):
+    def add(self, key, state, select=None, in_game=False):
         '''
         A task shown while state() gives something (see the module) ; select : done when the
-        indicator is chosen
+        indicator is chosen ; in_game : shown during the games too
         '''
         self.items[key] = state
+        if in_game:
+            self.game_keys.add(key)
+        else:
+            self.game_keys.discard(key)
         if select is not None:
             self.selects[key] = select
         self.finals.pop(key, None)
@@ -56,8 +62,18 @@ class Activities:
     def remove(self, key):
         self.items.pop(key, None)
         self.selects.pop(key, None)
+        self.game_keys.discard(key)
         self.states.pop(key, None)
         self.finals.pop(key, None)
+
+    def listed(self):
+        '''
+        The tasks to show now : all of them in the menus, those of the games only in a game
+        '''
+        animated = getattr(self.owner, 'bganim', None)
+        if animated is None:
+            return []
+        return [key for key in self.items if not animated.in_game or key in self.game_keys]
 
     def current(self):
         '''
@@ -66,7 +82,8 @@ class Activities:
         '''
         now = time.time()
         shown = []
-        for key, state in list(self.items.items()):
+        for key in self.listed():
+            state = self.items[key]
             try:
                 value = state()
             except Exception as error:    # pylint: disable=broad-except
@@ -84,10 +101,10 @@ class Activities:
 
     def visible(self):
         '''
-        Shown on every screen out of the games (the menus, Modifier les écrans, the settings...)
+        Shown on every screen out of the games (the menus, Modifier les écrans, the settings...),
+        in the games for the tasks added with in_game
         '''
-        animated = getattr(self.owner, 'bganim', None)
-        return bool(self.items) and animated is not None and not animated.in_game
+        return bool(self.listed())
 
     def selectable(self):
         '''
@@ -109,7 +126,7 @@ class Activities:
         As a button of a menu : selected or not, its place (to click, to move to)
         '''
         self.focused = bool(selected)
-        return tuple(self.place(max(1, len(self.items)))[0])
+        return tuple(self.place(max(1, len(self.listed())))[0])
 
     # ------------------------------------------------------------------ drawing
     def corner(self):
@@ -224,7 +241,7 @@ class Activities:
         if not self.visible():
             self.focused = False
             return self.erase_rect()
-        states_rect, _line = self.place(max(1, len(self.items)))
+        states_rect, _line = self.place(max(1, len(self.listed())))
         area = states_rect.clip(surface.get_rect())
         self.under = (area, surface.subsurface(area).copy())
         drawn = self.draw(surface)

@@ -42,7 +42,7 @@ python3-requests python3-yaml python3-evdev python3-usb python3-rpi-lgpio python
 python3-googleapi python3-google-auth-oauthlib python3-google-auth-httplib2
 i2c-tools vlc ffmpeg v4l-utils espeak mpg123 alsa-utils pipewire-alsa pulseaudio-utils
 xdotool x11-xserver-utils xinput scrot feh picom gettext git curl swig
-bluez libbluetooth-dev mosquitto mosquitto-clients"
+bluez libbluetooth-dev python3-dbus python3-gi mosquitto mosquitto-clients"
 
 # Paquets systeme facultatifs (un echec n'arrete pas l'installation)
 #   afficheur DMD MAX7219, telecommande Bluetooth, camera, curseur masque

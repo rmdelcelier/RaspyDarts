@@ -16,7 +16,7 @@
 # rpi_ws281x (LED) : liste des Raspberry Pi recents (Pi 3 A+ Rev 1.1...), voir update_ws281x.sh
 set -e
 
-PAQUETS="fonts-noto-color-emoji python3-usb python3-websocket"
+PAQUETS="fonts-noto-color-emoji python3-usb python3-websocket bluez python3-dbus python3-gi"
 
 for paquet in $PAQUETS; do
     if dpkg -s "$paquet" >/dev/null 2>&1; then

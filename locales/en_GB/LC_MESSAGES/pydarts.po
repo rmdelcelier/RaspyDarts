@@ -11679,3 +11679,111 @@ msgstr "Remove from favourites"
 
 msgid "options-favorite-removed"
 msgstr "Removed from your favourites"
+
+msgid "granboard"
+msgstr "GranBoard"
+
+msgid "granboard-sub"
+msgstr "Bluetooth settings"
+
+msgid "granboard-mode"
+msgstr "GranBoard mode"
+
+msgid "granboard-mode-on"
+msgstr "On"
+
+msgid "granboard-mode-off"
+msgstr "Off"
+
+msgid "granboard-bluetooth"
+msgstr "Raspberry Bluetooth"
+
+msgid "granboard-bluetooth-on"
+msgstr "Active"
+
+msgid "granboard-bluetooth-off"
+msgstr "Inactive"
+
+msgid "granboard-unknown"
+msgstr "Unknown"
+
+msgid "granboard-state"
+msgstr "State of the board"
+
+msgid "granboard-connected"
+msgstr "Connected"
+
+msgid "granboard-connecting"
+msgstr "Connecting..."
+
+msgid "granboard-disconnected"
+msgstr "Disconnected"
+
+msgid "granboard-address"
+msgstr "Bluetooth address"
+
+msgid "granboard-no-address"
+msgstr "Not set"
+
+msgid "granboard-search"
+msgstr "Search for a GranBoard"
+
+msgid "granboard-test-hits"
+msgstr "Try the hits"
+
+msgid "granboard-test-leds"
+msgstr "Try the LEDs"
+
+msgid "granboard-saved"
+msgstr "GranBoard saved"
+
+msgid "granboard-search-first"
+msgstr "Search for a GranBoard first"
+
+msgid "granboard-confirm-on"
+msgstr "Confirm again to turn on: the game restarts"
+
+msgid "granboard-confirm-off"
+msgstr "Confirm again to turn off: the game restarts"
+
+msgid "granboard-led-sent"
+msgstr "Animation sent to the board"
+
+msgid "granboard-searching"
+msgstr "Searching... (10 seconds)"
+
+msgid "granboard-choose"
+msgstr "Choose your board"
+
+msgid "granboard-error"
+msgstr "Bluetooth error"
+
+msgid "granboard-none"
+msgstr "No GranBoard found: turn it on and bring it closer"
+
+msgid "granboard-next-page"
+msgstr "Next page"
+
+msgid "granboard-again"
+msgstr "Search again"
+
+msgid "granboard-last-hit"
+msgstr "Last hit"
+
+msgid "granboard-points"
+msgstr "{n} points"
+
+msgid "granboard-button"
+msgstr "Red button"
+
+msgid "granboard-button-waiting"
+msgstr "Waiting"
+
+msgid "granboard-hits"
+msgstr "Hits received"
+
+msgid "granboard-history"
+msgstr "History"
+
+msgid "granboard-reset"
+msgstr "Reset"

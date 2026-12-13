@@ -11678,3 +11678,111 @@ msgstr "Aus Favoriten entfernen"
 
 msgid "options-favorite-removed"
 msgstr "Aus Ihren Favoriten entfernt"
+
+msgid "granboard"
+msgstr "GranBoard"
+
+msgid "granboard-sub"
+msgstr "Bluetooth-Einstellungen"
+
+msgid "granboard-mode"
+msgstr "GranBoard-Modus"
+
+msgid "granboard-mode-on"
+msgstr "An"
+
+msgid "granboard-mode-off"
+msgstr "Aus"
+
+msgid "granboard-bluetooth"
+msgstr "Bluetooth des Raspberry"
+
+msgid "granboard-bluetooth-on"
+msgstr "Aktiv"
+
+msgid "granboard-bluetooth-off"
+msgstr "Inaktiv"
+
+msgid "granboard-unknown"
+msgstr "Unbekannt"
+
+msgid "granboard-state"
+msgstr "Zustand der Scheibe"
+
+msgid "granboard-connected"
+msgstr "Verbunden"
+
+msgid "granboard-connecting"
+msgstr "Verbindung..."
+
+msgid "granboard-disconnected"
+msgstr "Getrennt"
+
+msgid "granboard-address"
+msgstr "Bluetooth-Adresse"
+
+msgid "granboard-no-address"
+msgstr "Nicht eingestellt"
+
+msgid "granboard-search"
+msgstr "GranBoard suchen"
+
+msgid "granboard-test-hits"
+msgstr "Treffer testen"
+
+msgid "granboard-test-leds"
+msgstr "LEDs testen"
+
+msgid "granboard-saved"
+msgstr "GranBoard gespeichert"
+
+msgid "granboard-search-first"
+msgstr "Suchen Sie zuerst eine GranBoard"
+
+msgid "granboard-confirm-on"
+msgstr "Zum Einschalten erneut bestätigen: das Spiel startet neu"
+
+msgid "granboard-confirm-off"
+msgstr "Zum Ausschalten erneut bestätigen: das Spiel startet neu"
+
+msgid "granboard-led-sent"
+msgstr "Animation an die Scheibe gesendet"
+
+msgid "granboard-searching"
+msgstr "Suche läuft... (10 Sekunden)"
+
+msgid "granboard-choose"
+msgstr "Wählen Sie Ihre Scheibe"
+
+msgid "granboard-error"
+msgstr "Bluetooth-Fehler"
+
+msgid "granboard-none"
+msgstr "Keine GranBoard gefunden: einschalten und näher stellen"
+
+msgid "granboard-next-page"
+msgstr "Nächste Seite"
+
+msgid "granboard-again"
+msgstr "Erneut suchen"
+
+msgid "granboard-last-hit"
+msgstr "Letzter Treffer"
+
+msgid "granboard-points"
+msgstr "{n} Punkte"
+
+msgid "granboard-button"
+msgstr "Roter Knopf"
+
+msgid "granboard-button-waiting"
+msgstr "Wartet"
+
+msgid "granboard-hits"
+msgstr "Empfangene Treffer"
+
+msgid "granboard-history"
+msgstr "Verlauf"
+
+msgid "granboard-reset"
+msgstr "Zurücksetzen"

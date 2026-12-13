@@ -76,6 +76,7 @@ fi
 step "Jeu arrete"
 run pkill -f "RaspyDarts.sh"
 run pkill -f "python3 raspydarts.py"
+run pkill -f "python3 raspydarts_granboard.py"
 run pkill -f "Leds_Server"
 run pkill -f "ctarget_reader"
 

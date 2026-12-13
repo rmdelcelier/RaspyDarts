@@ -11683,3 +11683,111 @@ msgstr "Quitar de favoritos"
 
 msgid "options-favorite-removed"
 msgstr "Quitado de tus favoritos"
+
+msgid "granboard"
+msgstr "GranBoard"
+
+msgid "granboard-sub"
+msgstr "Configuración Bluetooth"
+
+msgid "granboard-mode"
+msgstr "Modo GranBoard"
+
+msgid "granboard-mode-on"
+msgstr "Activado"
+
+msgid "granboard-mode-off"
+msgstr "Desactivado"
+
+msgid "granboard-bluetooth"
+msgstr "Bluetooth del Raspberry"
+
+msgid "granboard-bluetooth-on"
+msgstr "Activo"
+
+msgid "granboard-bluetooth-off"
+msgstr "Inactivo"
+
+msgid "granboard-unknown"
+msgstr "Desconocido"
+
+msgid "granboard-state"
+msgstr "Estado de la diana"
+
+msgid "granboard-connected"
+msgstr "Conectada"
+
+msgid "granboard-connecting"
+msgstr "Conectando..."
+
+msgid "granboard-disconnected"
+msgstr "Desconectada"
+
+msgid "granboard-address"
+msgstr "Dirección Bluetooth"
+
+msgid "granboard-no-address"
+msgstr "Sin configurar"
+
+msgid "granboard-search"
+msgstr "Buscar una GranBoard"
+
+msgid "granboard-test-hits"
+msgstr "Probar los impactos"
+
+msgid "granboard-test-leds"
+msgstr "Probar los LED"
+
+msgid "granboard-saved"
+msgstr "GranBoard guardada"
+
+msgid "granboard-search-first"
+msgstr "Busque primero una GranBoard"
+
+msgid "granboard-confirm-on"
+msgstr "Confirme otra vez para activar: el juego se reinicia"
+
+msgid "granboard-confirm-off"
+msgstr "Confirme otra vez para desactivar: el juego se reinicia"
+
+msgid "granboard-led-sent"
+msgstr "Animación enviada a la diana"
+
+msgid "granboard-searching"
+msgstr "Buscando... (10 segundos)"
+
+msgid "granboard-choose"
+msgstr "Elija su diana"
+
+msgid "granboard-error"
+msgstr "Error de Bluetooth"
+
+msgid "granboard-none"
+msgstr "Ninguna GranBoard encontrada: enciéndala y acérquela"
+
+msgid "granboard-next-page"
+msgstr "Página siguiente"
+
+msgid "granboard-again"
+msgstr "Buscar de nuevo"
+
+msgid "granboard-last-hit"
+msgstr "Último impacto"
+
+msgid "granboard-points"
+msgstr "{n} puntos"
+
+msgid "granboard-button"
+msgstr "Botón rojo"
+
+msgid "granboard-button-waiting"
+msgstr "En espera"
+
+msgid "granboard-hits"
+msgstr "Impactos recibidos"
+
+msgid "granboard-history"
+msgstr "Historial"
+
+msgid "granboard-reset"
+msgstr "Poner a cero"

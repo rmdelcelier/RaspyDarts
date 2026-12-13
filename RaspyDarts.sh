@@ -47,7 +47,13 @@ do
 	sudo kill -9 `ps -lef | grep 'Server.py' | sed -e 's/  */ /g' | cut -f4 -d' '` 2> /dev/null
 
 	started=$(date +%s)
-	python3 raspydarts.py "$@" > logs/raspydarts.log 2>&1
+	# GranBoard Bluetooth mode (optional)
+	if python3 -c 'from include.cgranboardconfig import enabled; raise SystemExit(0 if enabled() else 1)'
+	then
+	    python3 raspydarts_granboard.py --run "$@" > logs/raspydarts.log 2>&1
+	else
+	    python3 raspydarts.py "$@" > logs/raspydarts.log 2>&1
+	fi
 	status=$?
 	# Its arguments (a game launched at once : include/cdirectplay.py) for the first start only
 	set --

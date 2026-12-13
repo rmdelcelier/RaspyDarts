@@ -11729,3 +11729,111 @@ msgstr "Uit favorieten verwijderen"
 
 msgid "options-favorite-removed"
 msgstr "Uit je favorieten verwijderd"
+
+msgid "granboard"
+msgstr "GranBoard"
+
+msgid "granboard-sub"
+msgstr "Bluetooth-instellingen"
+
+msgid "granboard-mode"
+msgstr "GranBoard-modus"
+
+msgid "granboard-mode-on"
+msgstr "Aan"
+
+msgid "granboard-mode-off"
+msgstr "Uit"
+
+msgid "granboard-bluetooth"
+msgstr "Bluetooth van de Raspberry"
+
+msgid "granboard-bluetooth-on"
+msgstr "Actief"
+
+msgid "granboard-bluetooth-off"
+msgstr "Niet actief"
+
+msgid "granboard-unknown"
+msgstr "Onbekend"
+
+msgid "granboard-state"
+msgstr "Toestand van het bord"
+
+msgid "granboard-connected"
+msgstr "Verbonden"
+
+msgid "granboard-connecting"
+msgstr "Verbinden..."
+
+msgid "granboard-disconnected"
+msgstr "Niet verbonden"
+
+msgid "granboard-address"
+msgstr "Bluetooth-adres"
+
+msgid "granboard-no-address"
+msgstr "Niet ingesteld"
+
+msgid "granboard-search"
+msgstr "Een GranBoard zoeken"
+
+msgid "granboard-test-hits"
+msgstr "Treffers testen"
+
+msgid "granboard-test-leds"
+msgstr "Leds testen"
+
+msgid "granboard-saved"
+msgstr "GranBoard opgeslagen"
+
+msgid "granboard-search-first"
+msgstr "Zoek eerst een GranBoard"
+
+msgid "granboard-confirm-on"
+msgstr "Bevestig nogmaals om aan te zetten: het spel herstart"
+
+msgid "granboard-confirm-off"
+msgstr "Bevestig nogmaals om uit te zetten: het spel herstart"
+
+msgid "granboard-led-sent"
+msgstr "Animatie naar het bord gestuurd"
+
+msgid "granboard-searching"
+msgstr "Bezig met zoeken... (10 seconden)"
+
+msgid "granboard-choose"
+msgstr "Kies uw bord"
+
+msgid "granboard-error"
+msgstr "Bluetooth-fout"
+
+msgid "granboard-none"
+msgstr "Geen GranBoard gevonden: zet het aan en dichterbij"
+
+msgid "granboard-next-page"
+msgstr "Volgende pagina"
+
+msgid "granboard-again"
+msgstr "Opnieuw zoeken"
+
+msgid "granboard-last-hit"
+msgstr "Laatste treffer"
+
+msgid "granboard-points"
+msgstr "{n} punten"
+
+msgid "granboard-button"
+msgstr "Rode knop"
+
+msgid "granboard-button-waiting"
+msgstr "Wachten"
+
+msgid "granboard-hits"
+msgstr "Ontvangen treffers"
+
+msgid "granboard-history"
+msgstr "Geschiedenis"
+
+msgid "granboard-reset"
+msgstr "Op nul zetten"

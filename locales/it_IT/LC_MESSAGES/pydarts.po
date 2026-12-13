@@ -11744,3 +11744,111 @@ msgstr "Rimuovi dai preferiti"
 
 msgid "options-favorite-removed"
 msgstr "Rimosso dai preferiti"
+
+msgid "granboard"
+msgstr "GranBoard"
+
+msgid "granboard-sub"
+msgstr "Configurazione Bluetooth"
+
+msgid "granboard-mode"
+msgstr "Modalità GranBoard"
+
+msgid "granboard-mode-on"
+msgstr "Attivata"
+
+msgid "granboard-mode-off"
+msgstr "Disattivata"
+
+msgid "granboard-bluetooth"
+msgstr "Bluetooth del Raspberry"
+
+msgid "granboard-bluetooth-on"
+msgstr "Attivo"
+
+msgid "granboard-bluetooth-off"
+msgstr "Inattivo"
+
+msgid "granboard-unknown"
+msgstr "Sconosciuto"
+
+msgid "granboard-state"
+msgstr "Stato del bersaglio"
+
+msgid "granboard-connected"
+msgstr "Connesso"
+
+msgid "granboard-connecting"
+msgstr "Connessione..."
+
+msgid "granboard-disconnected"
+msgstr "Disconnesso"
+
+msgid "granboard-address"
+msgstr "Indirizzo Bluetooth"
+
+msgid "granboard-no-address"
+msgstr "Non configurato"
+
+msgid "granboard-search"
+msgstr "Cerca una GranBoard"
+
+msgid "granboard-test-hits"
+msgstr "Prova i colpi"
+
+msgid "granboard-test-leds"
+msgstr "Prova i LED"
+
+msgid "granboard-saved"
+msgstr "GranBoard memorizzata"
+
+msgid "granboard-search-first"
+msgstr "Cerca prima una GranBoard"
+
+msgid "granboard-confirm-on"
+msgstr "Conferma di nuovo per attivare: il gioco si riavvia"
+
+msgid "granboard-confirm-off"
+msgstr "Conferma di nuovo per disattivare: il gioco si riavvia"
+
+msgid "granboard-led-sent"
+msgstr "Animazione inviata al bersaglio"
+
+msgid "granboard-searching"
+msgstr "Ricerca in corso... (10 secondi)"
+
+msgid "granboard-choose"
+msgstr "Scegli il tuo bersaglio"
+
+msgid "granboard-error"
+msgstr "Errore Bluetooth"
+
+msgid "granboard-none"
+msgstr "Nessuna GranBoard trovata: accendila e avvicinala"
+
+msgid "granboard-next-page"
+msgstr "Pagina successiva"
+
+msgid "granboard-again"
+msgstr "Cerca di nuovo"
+
+msgid "granboard-last-hit"
+msgstr "Ultimo colpo"
+
+msgid "granboard-points"
+msgstr "{n} punti"
+
+msgid "granboard-button"
+msgstr "Pulsante rosso"
+
+msgid "granboard-button-waiting"
+msgstr "In attesa"
+
+msgid "granboard-hits"
+msgstr "Colpi ricevuti"
+
+msgid "granboard-history"
+msgstr "Cronologia"
+
+msgid "granboard-reset"
+msgstr "Azzera"
