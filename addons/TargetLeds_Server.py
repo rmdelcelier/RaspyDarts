@@ -19,7 +19,7 @@ SON = None
 
 def usage(msg):
     print("")
-    print(f"TargetLeds_Server.py [-host={MQTT_HOST}] [-type='grb'] [-leds=raspyleds] [-bgcolors='blue,red,white'] [-bgbrightness=10] <DMA_CHANNEL> <TOPIC> <CONFIG> <PIN> <BRIGHTNESS>")
+    print(f"TargetLeds_Server.py [-off] [-host={MQTT_HOST}] [-type='grb'] [-leds=raspyleds] [-bgcolors='blue,red,white'] [-bgbrightness=10] <DMA_CHANNEL> <TOPIC> <CONFIG> <PIN> <BRIGHTNESS>")
     print("")
     print(f" ERROR : {msg}")
     print("")
@@ -326,6 +326,11 @@ else :
     Colors = CColors.CColors()
 
     i = 1
+    # All the LED off, then the end (the target not used : a GranBoard plays)
+    ONLY_OFF = sys.argv[i] == '-off'
+    if ONLY_OFF:
+        i += 1
+
     if sys.argv[i][0:6] == '-host=' :
         MQTT_HOST = sys.argv[i].split('=')[1]
         i += 1
@@ -407,6 +412,11 @@ else :
 
     if CStrip.target_leds_count == 0:
         print("[WARNING] No leds configured")
+        sys.exit(0)
+
+    if ONLY_OFF:
+        CStrip.AllLeds(Colors.GetColor('black'))
+        print("[INFO] TargetLeds_Server : leds off, the target is not used", flush=True)
         sys.exit(0)
 
     print(f"[DEBUG] TargetLeds_Server : Starting server with following parameters")
