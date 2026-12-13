@@ -243,7 +243,8 @@
       const effect = image(stills['effect-' + animated.effect]);
       if (effect && effect.complete && !effect.failed) ctx.drawImage(effect, 0, 0, this.width, this.height);
     }
-    if (kind === 'video') {
+    // La video d'un theme (images/background/...) : le fond du theme est son image fixe, rien a nommer
+    if (kind === 'video' && !String(animated.video || '').startsWith('images/background/')) {
       const name = String(animated.video || '').split(/[\\/]/).pop();
       const h = Math.trunc(this.height / 22);
       ctx.fillStyle = 'rgba(0,0,0,0.55)';
@@ -568,9 +569,75 @@
     return [rect[0] + Math.floor(rect[2] * left / 100), rect[1] + Math.floor(rect[3] * top / 100),
             Math.max(1, Math.floor(rect[2] * (100 - left - right) / 100)), Math.max(1, Math.floor(rect[3] * (100 - top - bottom) / 100))];
   }
+  // Painter.image_rect : la place ou l'image d'un fond est vraiment dessinee (fit: contain), sinon toute la case
+  Context.prototype.imageRect = function (block, rect) {
+    const img = L.isDict(block) && block.image ? image(this.imageUrl(block.image)) : null;
+    if (!img || !img.naturalWidth || String(block.fit || 'stretch') !== 'contain') return rect;
+    const ratio = Math.min(rect[2] / img.naturalWidth, rect[3] / img.naturalHeight);
+    const anchor = L.ANCHORS[String(block.position || 'center')] || [0.5, 0.5];
+    const w = Math.max(1, Math.trunc(img.naturalWidth * ratio)), h = Math.max(1, Math.trunc(img.naturalHeight * ratio));
+    return [rect[0] + Math.trunc((rect[2] - w) * anchor[0]), rect[1] + Math.trunc((rect[3] - h) * anchor[1]), w, h];
+  };
+  // Painter.cut_lines : un texte coupe en count lignes (entre ses mots, ou apres le tiret d'un mot compose), la plus
+  // large la plus etroite possible ; null : pas assez de mots
+  Context.prototype.cutLines = function (text, count) {
+    const pieces = text.split(/( )|(?<=[\p{L}\p{N}_]-)(?=[\p{L}\p{N}_])/u).filter(Boolean);
+    let best = null;
+    const cut = (start, left, lines) => {
+      if (left === 1) {
+        lines = lines.concat(pieces.slice(start).join('').trim());
+        if (!lines.every(Boolean)) return;
+        const width = Math.max(...lines.map(line => this.measure(line).w));
+        if (!best || width < best[0]) best = [width, lines];
+        return;
+      }
+      for (let end = start + 1; end < pieces.length; end++) {
+        if (pieces[end - 1] !== ' ') cut(end, left - 1, lines.concat(pieces.slice(start, end).join('').trim()));
+      }
+    };
+    cut(0, count, []);
+    return best ? best[1] : null;
+  };
+  // Painter.boxed_text : un texte dans une partie de son image (box : [x, y, largeur, hauteur]), a cote de l'icone
+  // dessinee dedans ; plus petit, ou sur plusieurs lignes (lines, au plus), jusqu'a ce qu'il tienne ; upper : capitales
+  Context.prototype.boxedText = function (text, rect, settings) {
+    const area = this.imageRect(settings.background, rect);
+    const part = settings.box.map(Number);
+    const box = [area[0] + Math.trunc(part[0] * area[2]), area[1] + Math.trunc(part[1] * area[3]),
+                 Math.max(8, Math.trunc(part[2] * area[2])), Math.max(8, Math.trunc(part[3] * area[3]))];
+    const color = this.color(settings.color, [0, 0, 0]);
+    if (!color || (color.length > 3 && color[3] === 0)) return;
+    if (settings.upper) text = text.toUpperCase();
+    const font = settings.font || this.font;
+    const most = Math.max(1, parseInt(settings.lines || 1, 10) || 1);
+    // Les petits apercus : sans la taille minimale de la borne (8 pixels)
+    let size = Math.max(1, Math.trunc((parseFloat(settings.size) || 0.4) * area[3]));
+    let found = null, capital, step;
+    for (;;) {
+      this.setFont(font, size);
+      capital = size * 0.72; step = size * 1.1;
+      for (let count = 1; count <= most && !found; count++) {
+        if ((count - 1) * step + capital * 1.3 > box[3] && count > 1) break;
+        const lines = count === 1 ? [text] : this.cutLines(text, count);
+        if (lines && Math.max(...lines.map(line => this.measure(line).w)) <= box[2]) found = lines;
+      }
+      if (found || size <= 1) break;
+      size = Math.max(1, Math.min(size - 1, Math.trunc(size * 0.96)));
+    }
+    const lines = found || [text];
+    const base = box[1] + box[3] / 2 - ((lines.length - 1) * step + capital) / 2 + capital;
+    const align = String(settings.align || 'center');
+    const share = align === 'left' ? 0 : align === 'right' ? 1 : 0.5;
+    this.ctx.textBaseline = 'alphabetic';
+    this.ctx.fillStyle = rgba(color.slice(0, 3));
+    lines.forEach((line, index) => {
+      this.ctx.fillText(line, box[0] + Math.trunc((box[2] - this.measure(line).w) * share), Math.trunc(base + index * step));
+    });
+  };
   // Painter.text : margins, le texte d'un bouton, dans les marges du theme quel que soit son alignement
   Context.prototype.styledText = function (text, rect, settings, units, zoom, margins) {
     if (!text) return;
+    if (Array.isArray(settings.box) && settings.box.length === 4) { this.boxedText(String(text), rect, settings); return; }
     if (zoom === undefined) zoom = 1;
     // size: auto : comme les boutons classiques, le texte suit la hauteur de sa place
     const auto = String(settings.size).trim().toLowerCase() === 'auto';
@@ -685,7 +752,10 @@
       else { bx = tx + Math.trunc(h * 0.1); by = Math.trunc(h / 2) - Math.trunc(side / 2); textRect = [rect[0] + bx + side, rect[1], textRect[0] + textRect[2] - (rect[0] + bx + side), h]; }
       if (img) this.fillImage(img, [rect[0] + bx, rect[1] + by, side, side], { fit: settings.fit || 'contain' });
     }
-    this.styledText(text, textRect, values.text || {}, units, zoom, true);
+    let look = values.text || {};
+    // text: box : une partie de l'image du bouton
+    if (look.box) { textRect = rect; look = Object.assign({}, look, { background: values.background }); }
+    this.styledText(text, textRect, look, units, zoom, true);
     return rect;
   };
 

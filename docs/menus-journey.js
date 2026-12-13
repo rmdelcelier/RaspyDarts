@@ -671,7 +671,7 @@
     // (l'ombre de chaque texte compte dans sa hauteur)
     const offset = (size) => Math.max(2, Math.floor(size / 22));
     const block = logoSide + gap + name.h + offset(nameSize) + lines.reduce((sum, line) => sum + line.h + offset(px(34)), 0) + px(14) + (countText ? pillH : 0);
-    let at = p.portrait || !picture ? y + int((h - block) / 2) : Math.max(y + px(16), Math.min(y + int(h * 0.42), p.buttonsY - px(16) - block));
+    let at = p.portrait || !picture ? y + int((h - block) / 2) : Math.max(y + px(16), Math.min(y + int(h * 0.42), Math.min(p.buttonsY, y + h) - px(16) - block));
     this.jLogo(logo, logoSide, [centre, at + int(logoSide / 2)]);
     at += logoSide + gap;
     const put = (label, size, colour) => {

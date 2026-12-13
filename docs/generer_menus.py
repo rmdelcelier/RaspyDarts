@@ -44,6 +44,7 @@ JOURNEY_GAME = 'Cricket'
 # Taille des vignettes (le plus grand cote) : fonds, logos
 BACKGROUND_SIZE = 1280
 LOGO_SIZE = 256
+BUTTON_SIZE = 720
 JOURNEY_SIZE = 1000
 
 
@@ -382,9 +383,9 @@ def thumbnail(source, target, size, opaque):
 
 
 def images_of(folder, prefix):
-    ''' Images d'un dossier (fonds et logos de menu) : {chemin relatif : fichier} '''
+    ''' Images d'un dossier (fonds, logos de menu, boutons faits d'images) : {chemin relatif : fichier} '''
     found = {}
-    for sub in ('background', 'logos_menu'):
+    for sub in ('background', 'logos_menu', 'menus'):
         base = os.path.join(folder, 'images')
         for root, _, files in os.walk(os.path.join(base, sub)):
             for name in files:
@@ -395,6 +396,11 @@ def images_of(folder, prefix):
         # Choix des joueurs : le bouton de retrait et quelques avatars pour l'apercu
         for relative in PLAYERS_PREVIEW + JOURNEY_PREVIEW:
             found[relative] = os.path.join(folder, relative)
+    else:
+        # Les images des volets de Type de jeu d'un theme, quand il a les siennes
+        for relative in JOURNEY_PREVIEW:
+            if os.path.isfile(os.path.join(folder, relative)):
+                found[relative] = os.path.join(folder, relative)
     return found
 
 
@@ -542,7 +548,8 @@ def main():
                 or relative in JOURNEY_PREVIEW
             extension = '.jpg' if opaque else '.webp'
             target = os.path.join(ASSETS, 'img', owner, os.path.splitext(relative)[0] + extension)
-            size = BACKGROUND_SIZE if 'background' in relative else JOURNEY_SIZE if relative in JOURNEY_PREVIEW else LOGO_SIZE
+            size = BACKGROUND_SIZE if 'background' in relative else JOURNEY_SIZE if relative in JOURNEY_PREVIEW \
+                else BUTTON_SIZE if relative.startswith('images/menus/') else LOGO_SIZE
             thumbnail(full, target, size, opaque)
             images[owner][relative] = os.path.relpath(target, DOCS).replace('\\', '/')
     # Fonds officiels d'un theme (background.png, background_<theme>) : images/ a la racine
@@ -582,6 +589,11 @@ def main():
                     shutil.copyfile(source, os.path.join(fonts_dir, font_file))
                     fonts[font_file] = f'assets/fonts/{font_file}'
                     font = font_file
+            # Les autres polices de son dossier (celle d'avant, gardee pour ceux qui l'avaient choisie)
+            for name in sorted(os.listdir(os.path.join(EXAMPLE_THEMES, theme, 'font'))):
+                if name.lower().endswith(('.ttf', '.otf')) and name not in fonts:
+                    shutil.copyfile(os.path.join(EXAMPLE_THEMES, theme, 'font', name), os.path.join(fonts_dir, name))
+                    fonts[name] = f'assets/fonts/{name}'
         colors.pop('font', None)
         background = 'images/background/background.png' if 'images/background/background.png' in images.get(theme, {}) \
             else 'images/background.png'
