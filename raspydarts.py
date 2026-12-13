@@ -221,6 +221,7 @@ from include import cdmd
 from include import cvideos
 from include import cimages
 from include import cupdate
+from include import cvoice
 #from include import cplayer
 from include import cscreen
 from include import cparcours
@@ -934,6 +935,8 @@ try:
         ### the start (command line, Lancement direct) ; through the block FAVORITE below
         elif game_type == 'local' and start_request is not None:
             request, start_request = start_request, None
+            # (its listening starts with the main menu, not shown here)
+            cvoice.refresh(display)
             outcome = cdirectplay.resolve(request, display.favorites(), lambda name: Config.read_file(f"game-{name}") or {})
             logs.info(f"Direct launch {request} : {outcome[:2]}")
             if outcome[0] == 'favorite':
