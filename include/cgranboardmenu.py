@@ -1,395 +1,260 @@
-import pygame
+"""
+Paramètres > GranBoard : an electronic board by Bluetooth, read by raspydarts_granboard.py
+(after the work of Pascal62110).
+
+- Its state at the top, then its mode (the game started again with the GranBoard, or with the
+  target of always).
+- Its commands : the search of a GranBoard, a try of its hits, a try of its LEDs (greyed while
+  they cannot be done).
+
+Drawn as the other screens (Autodarts, Afficheur...) : the colours of the theme, their lines and
+their buttons, everything in the middle.
+"""
+
 import subprocess
 import threading
 import time
 
-from include.cautodartsmenu import button
-from include import cgranboardconfig
+import pygame
 
+from include import cgranboardconfig
+from include.cautodartsmenu import button
+
+# The GranBoard of the mode (raspydarts_granboard.Inputs), None : the target of always
 granboard_inputs = None
 
+VALIDATE = ['escape', 'enter', 'space', 'PLAYERBUTTON', 'BACKUPBUTTON', 'single-click']
+# GranBoards shown on a page of the search
+PAGE = 4
+
+
 def bluetooth_status():
+    '''
+    The Bluetooth of the Raspberry : True (on), False (off), None (unknown)
+    '''
     try:
-        result = subprocess.run(
-            ["bluetoothctl", "show"],
-            capture_output=True,
-            text=True,
-            timeout=2
-        )
+        result = subprocess.run(["bluetoothctl", "show"], capture_output=True, text=True, timeout=2, check=False)
         if result.returncode != 0:
             return None
         return "Powered: yes" in result.stdout
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         return None
 
 
+class Column:
+    '''
+    The lines of a screen in a column in the middle, between the title and the buttons of the
+    bottom, whatever the shape of the screen : heights in lines
+    '''
+
+    def __init__(self, screen, lines):
+        res_x, res_y = screen.res['x'], screen.res['y']
+        self.screen = screen
+        top, bottom = int(res_y * 0.185), int(res_y * 0.875)
+        self.line = int(min(res_x / 16, res_y / 16, (bottom - top) / lines))
+        self.width = int(res_x * (0.56 if res_x > res_y else 0.86))
+        self.left = (res_x - self.width) // 2
+        self.next = top + (bottom - top - int(lines * self.line)) // 2
+
+    def rect(self, height=1.0, gap=0.25):
+        '''
+        The rectangle of the next line
+        '''
+        rect = pygame.Rect(self.left, self.next, self.width, int(height * self.line))
+        self.next += int((height + gap) * self.line)
+        return rect
+
+    def text(self, text, color, height=0.9, gap=0.2):
+        rect = self.rect(height, gap)
+        self.screen.blit_text(str(text), rect.x, rect.y, rect.width, rect.height, color)
+
+    def skip(self, height):
+        self.next += int(height * self.line)
+
+
+def from_board(key):
+    '''
+    An input of the GranBoard : a hit or its red button
+    '''
+    key = str(key)
+    return key in ('SB', 'DB', 'BTN_NEXTPLAYER') or (key[:1] in ('S', 'D', 'T') and key[1:].isdigit())
+
+
+def ask(screen, zones, selected, timeout, tried=False):
+    '''
+    The next input on these zones : (the selection, 'escape', 'enter' or None). tried : the
+    GranBoard is being tried, its hits do not move nor validate as in the menus
+    '''
+    from include.cscreen import DOWN_KEYS, ENTER_KEYS, ESCAPE_KEYS, LEFT_KEYS, RIGHT_KEYS, UP_KEYS    # pylint: disable=import-outside-toplevel
+    key = screen.rpi.listen_inputs(['arrows', 'fx'], VALIDATE, timeout=timeout)
+    if key is False or (tried and from_board(key)):
+        return selected, None
+    clicked = screen.is_clicked(zones, key)
+    if clicked is not False and clicked is not None:
+        return clicked, 'enter'
+    if key in ESCAPE_KEYS or key == 'escape':
+        return selected, 'escape'
+    if key in UP_KEYS + DOWN_KEYS + LEFT_KEYS + RIGHT_KEYS:
+        return screen.spatial_step(list(zones.items()), selected, key), None
+    if key in ENTER_KEYS + ['space']:
+        return selected, 'enter'
+    return selected, None
+
+
+def connection(screen):
+    '''
+    The state of the GranBoard : its text, its colour
+    '''
+    state = getattr(granboard_inputs, '_gb_connection', 'disconnected')
+    text = screen.lang.translate('granboard-state') + ' : ' + screen.lang.translate('granboard-' + state)
+    tag = {'connected': 'menu-ok', 'connecting': 'menu-warning'}.get(state, 'menu-ko')
+    return text, screen.colorset.get(tag) or screen.colorset['menu-ko']
+
+
 def granboard_menu(screen):
-    from include.cscreen import (
-        ESCAPE_KEYS, ENTER_KEYS,
-        UP_KEYS, DOWN_KEYS
-    )
-
-    ux = screen.res['x'] / 16
-    uy = screen.res['y'] / 16
-
-    green = (50, 230, 130)
-    red = (255, 80, 80)
-    orange = (255, 180, 40)
-    white = (255, 255, 255)
-
+    '''
+    The screen of the GranBoard. 'restart' : its mode changed, the game must start again
+    '''
+    from include import cmenueditor    # pylint: disable=import-outside-toplevel
     tr = screen.lang.translate
-    selected = 4
-    last_check = 0
-    bt = None
-    feedback = ""
-    feedback_until = 0
-    confirm_until = 0
-
+    selected = 'mode'
+    checked = None
+    bluetooth = None
     while True:
-
-        if time.monotonic() - last_check > 2:
-            bt = bluetooth_status()
-            last_check = time.monotonic()
-
+        if checked is None or time.monotonic() - checked > 5:
+            bluetooth = bluetooth_status()
+            checked = time.monotonic()
         active = granboard_inputs is not None
-
-        state = getattr(
-            granboard_inputs,
-            "_gb_connection",
-            "disconnected"
-        )
-
-        states = {
-            "connected": (tr("granboard-connected"), green),
-            "connecting": (tr("granboard-connecting"), orange),
-            "disconnected": (tr("granboard-disconnected"), red)
-        }
-
-        status, color = states.get(
-            state, (tr("granboard-unknown"), orange)
-        )
+        connected = active and granboard_inputs._gb_connection == 'connected'
+        address = cgranboardconfig.load().get('address')
+        white = screen.colorset['menu-text-white']
+        warning = screen.colorset.get('menu-warning') or screen.colorset['menu-ko']
 
         screen.display_background()
-        screen.menu_header(
-            "GranBoard",
-            tr("granboard-sub")
-        )
-
-        panel = pygame.Rect(
-            int(2 * ux), int(2.5 * uy),
-            int(12 * ux), int(5 * uy)
-        )
-
-        surface = pygame.Surface(
-            panel.size, pygame.SRCALPHA
-        )
-        surface.fill((0, 0, 0, 210))
-        screen.screen.blit(surface, panel.topleft)
-
-        rows = [
-            (tr("granboard-mode"),
-             tr("granboard-mode-on") if active else tr("granboard-mode-off"),
-             green if active else red),
-
-            (tr("granboard-bluetooth"),
-             tr("granboard-bluetooth-on") if bt else
-             tr("granboard-bluetooth-off") if bt is False else tr("granboard-unknown"),
-             green if bt else
-             red if bt is False else orange),
-
-            (tr("granboard-state"), status, color),
-
-            (tr("granboard-address"),
-             cgranboardconfig.load().get("address") or tr("granboard-no-address"),
-             white)
-        ]
-
-        for i, (label, value, col) in enumerate(rows):
-            y = int((2.9 + i * 1.1) * uy)
-
-            screen.blit_text(
-                label, int(2.3 * ux), y,
-                int(6 * ux), int(uy),
-                white, align="Left"
-            )
-
-            screen.blit_text(
-                value, int(8.5 * ux), y,
-                int(5 * ux), int(uy), col
-            )
-
-        entries = [
-            tr("granboard-search"),
-            tr("granboard-test-hits"),
-            tr("granboard-test-leds")
-        ]
-
+        screen.menu_header(tr('granboard'), tr('granboard-sub'))
+        column = Column(screen, 9.6 if active else 8.5)
+        if active:
+            column.text(*connection(screen))
+        column.text(tr('granboard-address') + ' : ' + (address or tr('granboard-no-address')), white if address else warning)
+        state = 'granboard-bluetooth-on' if bluetooth else 'granboard-unknown' if bluetooth is None else 'granboard-bluetooth-off'
+        column.text(tr('granboard-bluetooth') + ' : ' + tr(state), white if bluetooth else warning)
+        column.skip(0.5)
         zones = {}
-
-        mode_rect = pygame.Rect(
-            int(2.2 * ux), int(2.9 * uy),
-            int(11.6 * ux), int(uy)
-        )
-
-        zones[4] = tuple(mode_rect)
-
-        pygame.draw.rect(
-            screen.screen,
-            orange if selected == 4 else (100, 100, 100),
-            mode_rect, 2
-        )
-
-        for i, label in enumerate(entries):
-            rect = pygame.Rect(
-                int(3 * ux),
-                int((8 + i * 1.3) * uy),
-                int(10 * ux),
-                int(uy)
-            )
-
-            button(
-                screen, rect, label,
-                selected == i,
-                greyed=not (
-                    (i == 0 and not active)
-                    or (i in (1, 2) and active
-                        and state == "connected")
-                )
-            )
-
-            if ((i == 0 and not active)
-                    or (i in (1, 2) and active
-                        and state == "connected")):
-                zones[i] = tuple(rect)
-
-        if time.monotonic() < feedback_until:
-            screen.blit_text(
-                feedback,
-                int(2 * ux), int(12.5 * uy),
-                int(12 * ux), int(uy), orange
-            )
-
-        zones[3] = screen.display_button(
-            selected == 3,
-            'back', special='escape'
-        )
-
+        rect = column.rect(1.05)
+        cmenueditor.value_item(screen, rect, tr('granboard-mode'), tr('granboard-mode-on' if active else 'granboard-mode-off'),
+                               selected == 'mode')
+        zones['mode'] = tuple(rect)
+        column.skip(0.5)
+        # A greyed command cannot be chosen : never selected, its click ignored
+        for name, text, usable in (('search', 'granboard-search', not active), ('hits', 'granboard-test-hits', connected),
+                                   ('leds', 'granboard-test-leds', connected)):
+            rect = column.rect(1.05)
+            button(screen, rect, tr(text), selected == name and usable, greyed=not usable)
+            if usable:
+                zones[name] = tuple(rect)
+        zones['back'] = screen.display_button(selected == 'back', 'back', special='escape')
         screen.update_screen()
+        if selected not in zones:
+            # (the GranBoard lost while one of its tries was selected)
+            selected = 'mode'
+            continue
 
-        key = screen.rpi.listen_inputs(
-            ['arrows', 'fx'],
-            ['escape', 'enter', 'single-click', 'space'],
-            timeout=500
-        )
-
-        clicked = screen.is_clicked(zones, key)
-
-        if clicked is not False and clicked is not None:
-            selected = clicked
-            key = "enter"
-
-        if key in ESCAPE_KEYS:
-            return
-
-        if key in UP_KEYS:
-            selected = (selected - 1) % 5
-
-        elif key in DOWN_KEYS:
-            selected = (selected + 1) % 5
-
-        elif key in ENTER_KEYS or key == "space":
-
-            if selected == 3:
-                return
-
-            if selected == 0 and not active:
-                address = select_granboard(screen)
-
-                if address:
-                    settings = cgranboardconfig.load()
-                    settings["address"] = address
-                    cgranboardconfig.save(settings)
-                    feedback = tr("granboard-saved")
-                    feedback_until = time.monotonic() + 4
-
-                confirm_until = 0
-                continue
-
-            if selected == 4:
-                if not active and not cgranboardconfig.load().get("address"):
-                    feedback = tr("granboard-search-first")
-                    feedback_until = time.monotonic() + 5
-                    continue
-
-                now = time.monotonic()
-
-                if now > confirm_until:
-                    feedback = (
-                        tr("granboard-confirm-off")
-                        if active else
-                        tr("granboard-confirm-on")
-                    )
-                    feedback_until = now + 5
-                    confirm_until = now + 5
-                    continue
-
+        selected, done = ask(screen, zones, selected, 1000)
+        if done == 'escape' or (done and selected == 'back'):
+            return None
+        if not done:
+            continue
+        if selected == 'search':
+            found = select_granboard(screen)
+            checked = None
+            if found:
                 settings = cgranboardconfig.load()
-                settings["enabled"] = not active
+                settings['address'] = found
                 cgranboardconfig.save(settings)
-                return "restart"
-
-            if (selected == 1 and active
-                    and state == "connected"):
-                test_impacts(screen)
-                continue
-
-            if (selected == 2 and active
-                    and state == "connected"):
-
-                threading.Thread(
-                    target=granboard_inputs.send_round_led,
-                    daemon=True
-                ).start()
-
-                feedback = tr("granboard-led-sent")
-                feedback_until = time.monotonic() + 3
+                selected = 'mode'
+                screen.message([tr('granboard-saved')], 2500, screen.colorset['menu-ok'], 'middle', 'big')
+        elif selected == 'mode':
+            if not active and not address:
+                screen.message([tr('granboard-search-first')], 2500, screen.colorset['menu-ko'], 'middle', 'big')
+                selected = 'search'
+            elif screen.wait_validation('granboard-confirm-off' if active else 'granboard-confirm-on'):
+                settings = cgranboardconfig.load()
+                settings['enabled'] = not active
+                cgranboardconfig.save(settings)
+                return 'restart'
+        elif selected == 'hits':
+            test_impacts(screen)
+        elif selected == 'leds':
+            threading.Thread(target=granboard_inputs.send_round_led, daemon=True).start()
+            screen.message([tr('granboard-led-sent')], 2000, None, 'middle', 'big')
 
 
 def select_granboard(screen):
-    from include.cgranboardscan import scan
-    from include.cscreen import (
-        ESCAPE_KEYS, ENTER_KEYS,
-        UP_KEYS, DOWN_KEYS
-    )
-
+    '''
+    The search of the GranBoards around : the address of the one chosen, None : given up
+    '''
+    from include.cgranboardscan import scan    # pylint: disable=import-outside-toplevel
     tr = screen.lang.translate
-    ux = screen.res['x'] / 16
-    uy = screen.res['y'] / 16
-    orange = (255, 180, 40)
-
     while True:
         screen.display_background()
-        screen.menu_header(
-            "GranBoard", tr("granboard-search")
-        )
-
-        screen.blit_text(
-            tr("granboard-searching"),
-            int(2 * ux), int(6 * uy),
-            int(12 * ux), int(2 * uy),
-            orange
-        )
-
+        screen.menu_header(tr('granboard'), tr('granboard-search'))
+        Column(screen, 1).text(tr('granboard-searching'), screen.colorset['menu-text-white'], height=1.0)
         screen.update_screen()
-
         error = False
-
         try:
             devices = scan(10)
-        except Exception:
+        except Exception as problem:    # pylint: disable=broad-except
+            screen.logs.error(f"GranBoard : search failed ({problem})")
             devices = []
             error = True
+        # What was touched during the search : not for the answers
+        pygame.event.clear()
 
-        selected = 0
         page = 0
-
+        selected = 0 if devices else 'again'
         while True:
             screen.display_background()
-            screen.menu_header(
-                "GranBoard", tr("granboard-choose")
-            )
-
-            visible = devices[page * 4:page * 4 + 4]
-            entries = [
-                d["name"] + " - " + d["address"]
-                for d in visible
-            ]
-
+            screen.menu_header(tr('granboard'), tr('granboard-choose' if devices else 'granboard-search'))
+            shown = devices[page * PAGE:(page + 1) * PAGE]
+            entries = [(index, f"{device['name']} - {device['address']}") for index, device in enumerate(shown)]
+            if len(devices) > PAGE:
+                entries.append(('next', tr('granboard-next-page')))
+            entries.append(('again', tr('granboard-again')))
+            column = Column(screen, 1.3 * len(entries) + (0 if devices else 1.5))
             if not devices:
-                screen.blit_text(
-                    tr("granboard-error") if error
-                    else tr("granboard-none"),
-                    int(2 * ux), int(4 * uy),
-                    int(12 * ux), int(uy),
-                    orange
-                )
-
-            if len(devices) > 4:
-                entries.append(tr("granboard-next-page"))
-
-            entries.append(tr("granboard-again"))
-            entries.append(tr("back"))
-
+                column.text(tr('granboard-error' if error else 'granboard-none'),
+                            screen.colorset['menu-ko' if error else 'menu-text-white'], height=1.0, gap=0.5)
             zones = {}
-
-            for i, label in enumerate(entries):
-                rect = pygame.Rect(
-                    int(2 * ux),
-                    int((5.5 + i * 1.15) * uy),
-                    int(12 * ux),
-                    int(uy)
-                )
-
-                button(screen, rect, label, selected == i)
-                zones[i] = tuple(rect)
-
+            for name, label in entries:
+                rect = column.rect(1.05)
+                button(screen, rect, label, selected == name)
+                zones[name] = tuple(rect)
+            zones['back'] = screen.display_button(selected == 'back', 'back', special='escape')
             screen.update_screen()
 
-            key = screen.rpi.listen_inputs(
-                ['arrows', 'fx'],
-                ['escape', 'enter', 'single-click', 'space'],
-                timeout=500
-            )
-
-            clicked = screen.is_clicked(zones, key)
-
-            if clicked is not False and clicked is not None:
-                selected = clicked
-                key = "enter"
-
-            if key in ESCAPE_KEYS:
+            selected, done = ask(screen, zones, selected, 5000)
+            if done == 'escape' or (done and selected == 'back'):
                 return None
-
-            if key in UP_KEYS:
-                selected = (selected - 1) % len(entries)
-
-            elif key in DOWN_KEYS:
-                selected = (selected + 1) % len(entries)
-
-            elif key in ENTER_KEYS or key == "space":
-
-                if selected < len(visible):
-                    return visible[selected]["address"]
-
-                if entries[selected] == tr("back"):
-                    return None
-
-                if entries[selected] == tr("granboard-next-page"):
-                    page = (page + 1) % ((len(devices) + 3) // 4)
-                    selected = 0
-                    continue
-
-                if entries[selected] == tr("granboard-again"):
-                    break
+            if not done:
+                continue
+            if selected == 'again':
+                break
+            if selected == 'next':
+                page = (page + 1) % ((len(devices) + PAGE - 1) // PAGE)
+                continue
+            return shown[selected]['address']
 
 
 def test_impacts(screen):
+    '''
+    Tester les impacts : the last hit read in big, its points, the red button, those before,
+    until Retour
+    '''
     inputs = granboard_inputs
-
     if inputs is None:
         return
-
     tr = screen.lang.translate
-
-    ux = screen.res['x'] / 16
-    uy = screen.res['y'] / 16
-
-    green = (50, 230, 130)
-    red = (255, 80, 80)
-    orange = (255, 180, 40)
-    white = (255, 255, 255)
-
-    selected = 1
+    selected = 'back'
 
     def reset():
         with inputs.lock:
@@ -398,128 +263,40 @@ def test_impacts(screen):
             inputs.test_button_count = 0
 
     reset()
-
     while True:
         with inputs.lock:
             history = list(inputs.test_history)
             count = inputs.test_count
             button_count = inputs.test_button_count
-
-        connected = inputs._gb_connection == "connected"
-
-        hit = history[-1] if history else "---"
-        points = 0
-        label = hit
-
-        if hit == "SB":
-            points = 25
-        elif hit == "DB":
-            points = 50
-        elif hit == "BTN_NEXTPLAYER":
-            label = tr("granboard-button")
+        hit = history[-1] if history else '---'
+        label, points = hit, {'SB': 25, 'DB': 50}.get(hit, 0)
+        if hit == 'BTN_NEXTPLAYER':
+            label = tr('granboard-button')
         elif hit[1:].isdigit():
-            points = int(hit[1:]) * {
-                "S": 1, "D": 2, "T": 3
-            }.get(hit[0], 0)
+            points = int(hit[1:]) * {'S': 1, 'D': 2, 'T': 3}.get(hit[0], 0)
 
+        white = screen.colorset['menu-text-white']
+        accent = screen.colorset.get('menu-favorite') or white
         screen.display_background()
-        screen.menu_header(
-            "GranBoard", tr("granboard-test-hits")
-        )
-
-        panel = pygame.Rect(
-            int(2 * ux), int(2.5 * uy),
-            int(12 * ux), int(10 * uy)
-        )
-
-        surface = pygame.Surface(
-            panel.size, pygame.SRCALPHA
-        )
-        surface.fill((0, 0, 0, 220))
-        screen.screen.blit(surface, panel.topleft)
-
-        def text(value, y, height, color):
-            screen.blit_text(
-                str(value),
-                int(2.3 * ux), int(y * uy),
-                int(11.4 * ux), int(height * uy),
-                color
-            )
-
-        text(
-            tr("granboard-connected") if connected
-            else tr("granboard-disconnected"),
-            2.8, 0.8, green if connected else red
-        )
-
-        text(tr("granboard-last-hit"), 4, 0.8, white)
-        text(label, 4.9, 2, green)
-
-        text(
-            tr("granboard-points").replace("{n}", str(points))
-            if hit != "BTN_NEXTPLAYER"
-            else "OK",
-            7, 1, orange
-        )
-
-        text(tr("granboard-hits") + " : " + str(count),
-             8.3, 0.8, white)
-
-        text(
-            tr("granboard-button") + " : " +
-            ("OK (" + str(button_count) + ")"
-             if button_count else tr("granboard-button-waiting")),
-            9.3, 0.8,
-            green if button_count else orange
-        )
-
-        text(tr("granboard-history"), 10.4, 0.7, white)
-
-        short_history = [
-            "BTN" if h == "BTN_NEXTPLAYER" else h
-            for h in history
-        ]
-
-        text("  ".join(short_history) or "---",
-             11.2, 0.8, green)
-
-        rect = pygame.Rect(
-            int(4 * ux), int(13 * uy),
-            int(8 * ux), int(uy)
-        )
-
-        button(screen, rect, tr("granboard-reset"),
-               selected == 0)
-
-        zones = {
-            0: tuple(rect),
-            1: screen.display_button(
-                selected == 1,
-                'back', special='escape'
-            )
-        }
-
+        screen.menu_header(tr('granboard'), tr('granboard-test-hits'))
+        column = Column(screen, 12.4)
+        column.text(*connection(screen))
+        column.skip(0.3)
+        column.text(tr('granboard-last-hit'), accent)
+        column.text(label, white, height=2.2)
+        column.text(tr('granboard-points').replace('{n}', str(points)) if hit != 'BTN_NEXTPLAYER' else 'OK', white, height=0.9, gap=0.5)
+        column.text(f"{tr('granboard-hits')} : {count}", white)
+        column.text(f"{tr('granboard-button')} : " + (f"OK ({button_count})" if button_count else tr('granboard-button-waiting')),
+                    (screen.colorset.get('menu-ok') or white) if button_count else white, gap=0.5)
+        column.text(tr('granboard-history'), accent)
+        column.text('  '.join('BTN' if item == 'BTN_NEXTPLAYER' else item for item in history) or '---', white, gap=0.5)
+        rect = column.rect(1.05)
+        button(screen, rect, tr('granboard-reset'), selected == 'reset')
+        zones = {'reset': tuple(rect), 'back': screen.display_button(selected == 'back', 'back', special='escape')}
         screen.update_screen()
 
-        key = screen.rpi.listen_inputs(
-            ['arrows', 'fx'],
-            ['escape', 'enter', 'single-click'],
-            timeout=200
-        )
-
-        clicked = screen.is_clicked(zones, key)
-
-        if clicked is not False and clicked is not None:
-            selected = clicked
-            key = "enter"
-
-        if key == "escape":
+        selected, done = ask(screen, zones, selected, 200, tried=True)
+        if done == 'escape' or (done and selected == 'back'):
             return
-
-        if key in ("up", "down"):
-            selected = 1 - selected
-
-        elif key == "enter":
-            if selected == 1:
-                return
+        if done:
             reset()

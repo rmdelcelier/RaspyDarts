@@ -11740,10 +11740,10 @@ msgid "granboard-search-first"
 msgstr "Suchen Sie zuerst eine GranBoard"
 
 msgid "granboard-confirm-on"
-msgstr "Zum Einschalten erneut bestätigen: das Spiel startet neu"
+msgstr "GranBoard einschalten? Das Spiel startet neu"
 
 msgid "granboard-confirm-off"
-msgstr "Zum Ausschalten erneut bestätigen: das Spiel startet neu"
+msgstr "GranBoard ausschalten? Das Spiel startet neu"
 
 msgid "granboard-led-sent"
 msgstr "Animation an die Scheibe gesendet"

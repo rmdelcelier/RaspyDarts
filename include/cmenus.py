@@ -4,6 +4,7 @@ the theme chosen (themes/<theme>/menu/menus.yaml). What a menu shows, in which o
 which shortcuts, and the action of each button
 """
 
+import copy
 import os
 import shutil
 import time
@@ -264,6 +265,10 @@ def migrate_miscellaneous_page(logs, themes_dir):
                 logs.warning(f"Menus : Paramètres of the theme {theme} not changed for Mes joueurs ({error})")
 
 
+# What a button gives to another one drawn as it (see Menus.take_look)
+LOOK_KEYS = ('background', 'border', 'shape', 'selected', 'pressed', 'disabled')
+
+
 def free_place(shown, gap, beside=None):
     '''
     A free place for a new button among buttons placed by hand (parts of the screen) : of the
@@ -479,6 +484,7 @@ class Menus:
                                    f"{', '.join(self.button_id(button) for button in kept)} : the page arranged by itself")
                 extra = kept
             for button in extra:
+                self.take_look(button, menu['buttons'])
                 ids = [self.button_id(other) if isinstance(other, dict) else None for other in menu['buttons']]
                 # Its shortcut already taken by a button of the file (the files moved them) : none
                 # (one without shortcut : nothing to compare, other buttons may have none either)
@@ -495,6 +501,24 @@ class Menus:
                 menu['buttons'].insert(at, button)
         self.logs.debug(f"Menus : {path} read in {(time.perf_counter() - started) * 1000:.0f} ms")
         return merge(data, content)
+
+    def take_look(self, button, buttons):
+        '''
+        A new button drawn as another one of the list (look_of in the files of the game : its id) :
+        its image, its colours, its text. Not when the name is drawn in the image (text not shown)
+        '''
+        model_id = button.pop('look_of', None)
+        model = next((other for other in buttons if isinstance(other, dict) and self.button_id(other) == model_id), None)
+        if model is None:
+            return
+        text = model.get('text')
+        if isinstance(text, dict) and text.get('show') is False:
+            return
+        for key in LOOK_KEYS:
+            if key in model and key not in button:
+                button[key] = copy.deepcopy(model[key])
+        if isinstance(text, dict) and not isinstance(button.get('text'), dict):
+            button['text'] = dict(copy.deepcopy(text), text=button.get('text'))
 
     def inherit_shortcuts(self, buttons, before):
         '''

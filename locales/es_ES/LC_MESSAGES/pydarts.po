@@ -11745,10 +11745,10 @@ msgid "granboard-search-first"
 msgstr "Busque primero una GranBoard"
 
 msgid "granboard-confirm-on"
-msgstr "Confirme otra vez para activar: el juego se reinicia"
+msgstr "¿Activar la GranBoard? El juego se reiniciará"
 
 msgid "granboard-confirm-off"
-msgstr "Confirme otra vez para desactivar: el juego se reinicia"
+msgstr "¿Desactivar la GranBoard? El juego se reiniciará"
 
 msgid "granboard-led-sent"
 msgstr "Animación enviada a la diana"

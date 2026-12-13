@@ -11741,10 +11741,10 @@ msgid "granboard-search-first"
 msgstr "Search for a GranBoard first"
 
 msgid "granboard-confirm-on"
-msgstr "Confirm again to turn on: the game restarts"
+msgstr "Turn the GranBoard on? The game will restart"
 
 msgid "granboard-confirm-off"
-msgstr "Confirm again to turn off: the game restarts"
+msgstr "Turn the GranBoard off? The game will restart"
 
 msgid "granboard-led-sent"
 msgstr "Animation sent to the board"

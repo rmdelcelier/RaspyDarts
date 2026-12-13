@@ -11353,10 +11353,10 @@ msgid "granboard-search-first"
 msgstr "Recherchez d'abord une GranBoard"
 
 msgid "granboard-confirm-on"
-msgstr "Validez encore pour activer : le jeu redémarre"
+msgstr "Activer la GranBoard ? Le jeu va redémarrer"
 
 msgid "granboard-confirm-off"
-msgstr "Validez encore pour désactiver : le jeu redémarre"
+msgstr "Désactiver la GranBoard ? Le jeu va redémarrer"
 
 msgid "granboard-led-sent"
 msgstr "Animation envoyée à la cible"

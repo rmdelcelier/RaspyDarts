@@ -11791,10 +11791,10 @@ msgid "granboard-search-first"
 msgstr "Zoek eerst een GranBoard"
 
 msgid "granboard-confirm-on"
-msgstr "Bevestig nogmaals om aan te zetten: het spel herstart"
+msgstr "GranBoard inschakelen? Het spel start opnieuw"
 
 msgid "granboard-confirm-off"
-msgstr "Bevestig nogmaals om uit te zetten: het spel herstart"
+msgstr "GranBoard uitschakelen? Het spel start opnieuw"
 
 msgid "granboard-led-sent"
 msgstr "Animatie naar het bord gestuurd"

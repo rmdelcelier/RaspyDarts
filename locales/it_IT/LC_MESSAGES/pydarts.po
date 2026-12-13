@@ -11806,10 +11806,10 @@ msgid "granboard-search-first"
 msgstr "Cerca prima una GranBoard"
 
 msgid "granboard-confirm-on"
-msgstr "Conferma di nuovo per attivare: il gioco si riavvia"
+msgstr "Attivare la GranBoard? Il gioco si riavvierà"
 
 msgid "granboard-confirm-off"
-msgstr "Conferma di nuovo per disattivare: il gioco si riavvia"
+msgstr "Disattivare la GranBoard? Il gioco si riavvierà"
 
 msgid "granboard-led-sent"
 msgstr "Animazione inviata al bersaglio"
