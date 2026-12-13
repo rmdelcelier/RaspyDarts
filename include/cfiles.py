@@ -7,6 +7,10 @@ import sys
 from os import listdir
 from os.path import isdir, isfile, getsize
 
+# Not images
+VIDEOS = ('.mp4', '.mkv', '.webm', '.mov', '.avi')
+
+
 class Cfile():
     """
     File class
@@ -80,6 +84,17 @@ class Cfile():
             remembered[key] = found
         return found
 
+    @staticmethod
+    def usable_files(folder, file_type):
+        '''
+        The files of a folder among which one is chosen at random. Images : not the videos put with
+        them (the animated background of a theme, next to its still image)
+        '''
+        if not isdir(folder):
+            return []
+        return [f'{folder}/{name}' for name in listdir(folder)
+                if file_type != 'images' or not name.lower().endswith(VIDEOS)]
+
     def search_full_filename(self, file_name=None, file_type=None):
         """
         Return full file name (absolute directory / file_name . extension if found
@@ -127,18 +142,13 @@ class Cfile():
 
         if stack is None or len(stack) == 0:
 
-            found_dir = None
-            if isdir(theme_dir) and len(listdir(theme_dir)) > 0:
-                found_dir = theme_dir
-            elif isdir(personnal_dir) and len(listdir(personnal_dir)) > 0:
-                found_dir = personnal_dir
-            elif isdir(official_dir) and len(listdir(official_dir)) > 0 and official:
-                found_dir = official_dir
-
-            if found_dir is not None:
-                stack = listdir(found_dir)
-                self.files[f'{file_name}-{file_type}'] = [f'{found_dir}/{s}' for s in stack]
-                stack = self.files[f'{file_name}-{file_type}']
+            for found_dir in (theme_dir, personnal_dir) + ((official_dir,) if official else ()):
+                stack = self.usable_files(found_dir, file_type)
+                if stack:
+                    self.files[f'{file_name}-{file_type}'] = stack
+                    break
+            else:
+                stack = None
 
         if isinstance(stack, str):
             return stack
