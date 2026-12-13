@@ -64,11 +64,22 @@
     const parts = Object.assign({}, data.usual[kind], this.cardDetails(name, portrait) || name === 'categories' ? {} : data.wide[kind]);
     const defaults = {};
     for (const id of Object.keys(DATA().screens[name].elements)) {
+      if (!parts[id]) continue;
       const [x, y, w, h] = parts[id];
       defaults[id] = [int(x * width), int(y * height), int(w * width), int(h * height)];
     }
-    return { portrait: portrait, defaults: defaults, places: J.placed(this.menu(name), defaults, { width: width, height: height, portrait: portrait }) };
+    const places = J.placed(this.menu(name), defaults, { width: width, height: height, portrait: portrait });
+    // Retour de Type de jeu : le bouton du bas du menu, sa place est dans ses boutons
+    const back = name === 'categories' ? this.cardFooter() : null;
+    if (back) {
+      const units = new root.MenusLayout.Units([width, height], this.menus.resolution);
+      defaults.back = this.ctx.footerRect(R.FOOTERS[back.footer]).map(int);
+      places.back = root.MenusLayout.isDict(back.place) ? root.MenusLayout.placeRect(back.place, units).map(int) : defaults.back.slice();
+    }
+    return { portrait: portrait, defaults: defaults, places: places };
   };
+  // cchoiceeditor.ChoiceEditor.footer : le bouton Retour de Type de jeu (null : le menu n'en a pas)
+  Renderer.prototype.cardFooter = function () { return this.items('categories').find(b => R.FOOTERS[b.footer]) || null; };
   Renderer.prototype.cardColumns = function (name, portrait) {
     const [low, high] = DATA().limits[name], usual = DATA().columns[name][portrait ? 'portrait' : 'landscape'];
     const value = parseInt(this.cardSetting(name, 'columns', portrait, usual), 10);
@@ -104,20 +115,25 @@
   };
   // cgamechoice.look_button : le nom et l'aspect choisis (looks du menu : {back: {shape...}}), sinon une pastille
   // (la principale n'est plus coloree en permanence : elle paraissait choisie)
-  Renderer.prototype.cButton = function (name, place, rect, text, look, star) {
-    const own = (this.menu(name).looks || {})[place], background = look.card;
+  Renderer.prototype.cButton = function (name, place, rect, text, look, star, selected) {
+    const own = (this.menu(name).looks || {})[place], background = selected ? look.selected : look.card;
     if (own && typeof own === 'object') {
       const button = Object.assign({ text: text }, own, { id: place }), ctx = this.ctx;
       text = this.buttonText(button);
       if (Object.keys(own).some(k => k !== 'id' && k !== 'text')) {
         if (R.STYLE_KEYS.some(k => k in button) || button.icon || button.style) {
           const units = new root.MenusLayout.Units([ctx.width, ctx.height], this.menus.resolution);
-          ctx.styledButton(rect, this.footerStyle(this.menu(name), button), ctx.translate(text), R.buttonIcon(button), 'normal', units, null, {});
-        } else ctx.footerButton(false, text, 'return', rect);
+          ctx.styledButton(rect, this.footerStyle(this.menu(name), button), ctx.translate(text), R.buttonIcon(button), selected ? 'selected' : 'normal', units, null, {});
+        } else ctx.footerButton(Boolean(selected), text, 'return', rect);
         return;
       }
     }
     this.cBox(rect, background, Math.floor(rect[3] / 2));
+    if (selected) {
+      // Le cadre autour (comme les tuiles choisies)
+      const ring = Math.max(3, Math.floor(rect[3] / 14)), frame = [rect[0] - ring, rect[1] - ring, rect[2] + 2 * ring, rect[3] + 2 * ring];
+      this.cBox(frame, readable(look.accent, background), Math.floor(frame[3] / 2), 255, ring);
+    }
     const label = this.jText(this.ctx.translate(text), rect[3] * 0.6, rect[2] - rect[3] - (star ? int(rect[3] * 0.36) * 2 : 0));
     let x = rect[0] + int(rect[2] / 2) - Math.floor(label.w / 2);
     const middle = rect[1] + int(rect[3] / 2);
@@ -126,7 +142,7 @@
       x += size;
       this.jStar([x - int(size * 1.4), middle], size, this.ctx.colors['menu-favorite'] || [245, 170, 20]);
     }
-    this.jPut(label, x, middle - Math.floor(label.h / 2), readable(look.text, background));
+    this.jPut(label, x, middle - Math.floor(label.h / 2), readable(selected ? look.textSelected : look.text, background));
   };
   Renderer.prototype.cMore = function (area, key, count, look) {
     // « ▼ encore … plus bas »
@@ -404,8 +420,8 @@
   };
 
   // ------------------------------------------------------------------ un ecran en cartes
-  // name : categories, games ou options
-  Renderer.prototype.drawCards = function (name) {
+  // name : categories, games ou options ; focus : le bouton du bas montre choisi (null : aucun)
+  Renderer.prototype.drawCards = function (name, focus) {
     const draw = () => {
       const ctx = this.ctx, menu = this.menu(name), look = this.cardColours(), { portrait, places, defaults } = this.cardPlaces(name), hidden = this.cardHidden(name, portrait);
       const shown = (id) => id in places && !hidden.includes(id);
@@ -415,21 +431,21 @@
         const buttons = this.typeButtons(), rects = cardsRects(buttons.length, places.cards, portrait, ctx.width);
         buttons.forEach((button, i) => this.typeCard(button, rects[i], i === 0, look));
         const units = new root.MenusLayout.Units([ctx.width, ctx.height], this.menus.resolution);
-        this.items(name).filter(b => R.FOOTERS[b.footer]).forEach(b => this.footer(menu, b, false, units));
+        this.items(name).filter(b => R.FOOTERS[b.footer]).forEach(b => this.footer(menu, b, focus === 'back', units));
       } else if (name === 'games') {
         this.cBox(places.list, look.card, this.cardRadius(places.list[2] * 0.03), 235);
         if (shown('details')) this.cBox(places.details, look.card, this.cardRadius(places.details[2] * 0.05), 245);
         this.cGameTiles(places.list, this.cardColumns(name, portrait), look);
         if (shown('details')) this.cGameCard(places.details, look);
         if (shown('note')) this.cNote(places.note, look);
-        this.cButton(name, 'back', places.back, 'back', look);
-        this.cButton(name, 'choose', places.choose, 'choose-game', look);
+        this.cButton(name, 'back', places.back, 'back', look, false, focus === 'back');
+        this.cButton(name, 'choose', places.choose, 'choose-game', look, false, focus === 'choose');
       } else {
         if (shown('title')) this.cOptionTitle(places.title, look);
         if (shown('details')) this.cBox(places.details, look.card, this.cardRadius(places.details[2] * 0.05), 245);
         this.cOptionRows(places.list, this.cardColumns(name, portrait), look);
         if (shown('details')) this.cExplanation(places.details, look);
-        for (const [id, text] of [['back', 'back'], ['keep', 'keep-settings'], ['favorite', 'add-favorite'], ['launch', 'launch-game']]) this.cButton(name, id, places[id], text, look, id === 'favorite');
+        for (const [id, text] of [['back', 'back'], ['keep', 'keep-settings'], ['favorite', 'add-favorite'], ['launch', 'launch-game']]) this.cButton(name, id, places[id], text, look, id === 'favorite', focus === id);
       }
       return { zones: places, count: Object.keys(places).length, players: true, places: places, hidden: hidden, defaults: defaults, portrait: portrait };
     };

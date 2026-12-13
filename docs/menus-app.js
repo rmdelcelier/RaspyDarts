@@ -93,7 +93,7 @@ function ownButtons(name) {
   const menu = userMenu(name, true);
   if (!Array.isArray(menu.buttons)) {
     // place_free : une consigne du jeu pour ses nouveaux boutons, jamais ecrite dans le fichier
-    menu.buttons = clone(menuButtons(name)).map(b => { if (L.isDict(b)) delete b.place_free; return b; });
+    menu.buttons = clone(menuButtons(name)).map(b => { if (L.isDict(b)) { delete b.place_free; delete b.look_of; } return b; });
     delete menu.button_changes;
   }
   return menu.buttons;
@@ -352,7 +352,7 @@ function draw() {
   try {
     if (screen === 'games') lastDraw = renderer.drawGames(selected);
     else if (screen === 'options') lastDraw = renderer.drawOptions(selected);
-    else if (cardScreen()) lastDraw = renderer.drawCards(cardScreen());
+    else if (cardScreen()) lastDraw = renderer.drawCards(cardScreen(), showSelected && selection.kind === 'pel' ? selection.id : null);
     else if (JOURNEY[screen]) lastDraw = renderer.drawJourney(JOURNEY[screen], showSelected && selection.kind === 'pel' ? selection.id : null);
     else if (screen === 'players') lastDraw = renderer.drawPlayers(selection.kind === 'pel' ? selection.id : null);
     else lastDraw = renderer.draw(screen, selected);
@@ -1357,7 +1357,7 @@ const PEL_IMAGES = { remove: 'players-editor-image-remove', add_player: 'players
 // places (places_portrait debout), hidden, buttons ; la colonne des etapes, commune aux 4 : menus > journey
 // En cartes (include/cchoiceeditor.py) : menus > <ecran> > places, hidden, columns, details
 function journeyScreen() { return cardScreen() ? DATA.cards.screens[cardScreen()] : DATA.journey.screens[JOURNEY[screen]]; }
-function pelNames() { return JOURNEY[screen] ? Object.keys(journeyScreen().elements) : screen === 'players' ? R.PLAYERS_PLACES : []; }
+function pelNames() { return cardScreen() === 'categories' && !typeFooter('back') ? ['cards'] : JOURNEY[screen] ? Object.keys(journeyScreen().elements) : screen === 'players' ? R.PLAYERS_PLACES : []; }
 function pelHidden() { const r = makeRenderer(); return cardScreen() ? r.cardHidden(cardScreen(), portrait()) : JOURNEY[screen] ? r.journeyHidden(JOURNEY[screen]) : r.playersHidden(); }
 function pelName(id) { return gameText((JOURNEY[screen] ? journeyScreen().elements : PEL_NAMES)[id] || id); }
 // La colonne des etapes : seul son bord change (a droite, en bas sur un ecran debout)
@@ -1380,8 +1380,26 @@ function setPel(id, rect) {
   // Une part de l'ecran en 4 chiffres qui redonne ce pixel (le jeu garde la partie entiere)
   const part = (v, total) => { const p = Math.round(v / total * 10000) / 10000; return Math.trunc(p * total) < v ? Math.round(p * 10000 + 1) / 10000 : p; };
   const same = def && rect.every((v, i) => Math.abs(v - def[i]) < 1);
-  setPath(user, pelPath(portrait() ? 'places_portrait' : 'places').concat(id), same ? undefined :
-    { x: part(rect[0], W), y: part(rect[1], H), width: part(rect[2], W), height: part(rect[3], H) });
+  setPelPlace(id, same ? undefined : { x: part(rect[0], W), y: part(rect[1], H), width: part(rect[2], W), height: part(rect[3], H) });
+}
+function setPelPlace(id, place) {
+  if (typeFooter(id)) { editTypeFooter(b => { if (place) b.place = place; else delete b.place; }); return; }
+  setPath(user, pelPath(portrait() ? 'places_portrait' : 'places').concat(id), place);
+}
+// Type de jeu en cartes : Retour est le bouton du bas de son menu (menus > categories > buttons), avec son nom, son
+// aspect et sa place, la meme couche et debout (include/cchoiceeditor.py save_footer)
+function typeFooter(id) { return cardScreen() === 'categories' && id === 'back' ? makeRenderer().cardFooter() : null; }
+// (l'ordre des cles d'un bouton change quand on le modifie)
+function sameValue(a, b) {
+  const sorted = (key, v) => (L.isDict(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => (x < y ? -1 : 1))) : v);
+  return JSON.stringify(a, sorted) === JSON.stringify(b, sorted);
+}
+function editTypeFooter(change) {
+  const id = R.buttonId(makeRenderer().cardFooter());
+  const button = ownButtons('categories').find(b => L.isDict(b) && R.buttonId(b) === id);
+  if (button) change(button);
+  // Comme ceux du jeu : rien a garder dans le fichier
+  if (sameValue(userMenu('categories').buttons, ((DATA.defaults.menus || {}).categories || {}).buttons)) setPath(user, ['menus', 'categories', 'buttons'], undefined);
 }
 function pelPath(key) { return cardScreen() ? ['menus', cardScreen(), key] : JOURNEY[screen] ? ['menus', JOURNEY[screen], 'journey', key] : ['menus', 'players', key]; }
 function setColumnSize(size) {
@@ -1465,7 +1483,7 @@ function buildPlayersPanel(panel) {
     panel.appendChild(el('p', { class: 'hint', text: t(onlyHandle(id) ? (portrait() ? 'jny-column-hint-portrait' : 'jny-column-hint') : 'pel-hint') }));
     const row = [el('button', { class: 'act', text: '↩ ' + gameText('players-editor-reset-one'), onclick: () => {
       if (onlyHandle(id)) setPath(user, ['menus', 'journey', MenusJourney.columnKey(portrait())], undefined);
-      else setPath(user, pelPath(portrait() ? 'places_portrait' : 'places').concat(id), undefined);
+      else setPelPlace(id, undefined);
       changed(true); } })];
     if ((journey ? journeyScreen().removable : R.PLAYERS_REMOVABLE).includes(id)) {
       row.push(el('button', { class: 'act danger', text: '✕ ' + t('info-hide'), onclick: async () => {
@@ -1473,9 +1491,9 @@ function buildPlayersPanel(panel) {
         setPelHidden(id, true); selection = { kind: 'screen' }; changed(true); } }));
     }
     panel.appendChild(el('div', { class: 'row', style: 'margin-top:10px' }, row));
-    if (cards) { buildCardFields(panel, id); return; }
+    if (cards) buildCardFields(panel, id);
     if (pelButtons().includes(id)) buildPelButtonFields(panel, id);
-    if (journey && id === 'panels') buildTypePanelsFields(panel);
+    if (journey && !cards && id === 'panels') buildTypePanelsFields(panel);
     return;
   }
   panel.appendChild(el('h2', { text: t('sel-screen', { name: screenLabel(screen) }) }));
@@ -1501,7 +1519,8 @@ function buildPlayersPanel(panel) {
     if (cards) {
       // Comme Tout remettre comme avant du jeu, pour l'orientation montree
       const suffix = portrait() ? '_portrait' : '';
-      for (const k of ['places' + suffix, 'columns' + suffix, 'details' + suffix, 'hidden']) setPath(user, pelPath(k), undefined);
+      for (const k of ['places' + suffix, 'columns' + suffix, 'details' + suffix, 'hidden', 'looks']) setPath(user, pelPath(k), undefined);
+      if (typeFooter('back')) editTypeFooter(b => { for (const k of PEL_LOOK_KEYS.concat('place')) delete b[k]; b.text = 'back'; });
     } else if (journey) {
       // Comme Tout remettre du jeu : les places de cet ecran (couche ou debout, celui montre), ses elements retires,
       // l'aspect de ses boutons, et la colonne des etapes
@@ -1625,8 +1644,16 @@ function buildTypePanelsFields(panel) {
 // (PlayersEditor : menus > players > buttons > back / shake / final, seulement ce qui differe)
 const PLAYERS_FOOTER = ['back', 'shake', 'final'];
 function pelButtons() { return JOURNEY[screen] ? journeyScreen().buttons : PLAYERS_FOOTER; }
+// Le nom et l'aspect d'un bouton (cchoiceeditor.ChoiceEditor.LOOK_KEYS)
+const PEL_LOOK_KEYS = ['text', 'shape', 'radius', 'background', 'border', 'shadow', 'selected', 'disabled', 'pressed', 'icon', 'style', 'color'];
 function pelLooks() {
   // Les noms et aspects des boutons de cet ecran ; Qui joue ? prend ceux du Choix des joueurs tant qu'il n'a pas les siens
+  if (cardScreen()) {
+    const back = typeFooter('back');
+    if (back) return { back: Object.fromEntries(PEL_LOOK_KEYS.filter(k => k in back && !(k === 'text' && back.text === 'back')).map(k => [k, back[k]])) };
+    const own = makeRenderer().menu(cardScreen()).looks;
+    return L.isDict(own) ? own : {};
+  }
   const looks = JOURNEY[screen] ? makeRenderer().journeyButtons(JOURNEY[screen]) : userMenu('players').buttons;
   return L.isDict(looks) ? looks : {};
 }
@@ -1635,12 +1662,18 @@ function editPelButton(id, change) {
   const looks = clone(pelLooks());
   const look = L.isDict(looks[id]) ? looks[id] : {};
   change(look);
+  if (typeFooter(id)) {
+    if (isLook(look.text)) { if (look.text.text === undefined) look.text.text = 'back'; } else if (look.text === undefined) look.text = 'back';
+    editTypeFooter(b => { for (const k of PEL_LOOK_KEYS) if (k in look) b[k] = look[k]; else delete b[k]; });
+    return;
+  }
   if (Object.keys(look).length) looks[id] = look; else delete looks[id];
-  setPath(user, pelPath('buttons'), looks);
+  if (cardScreen()) setPath(user, pelPath('looks'), Object.keys(looks).length ? looks : undefined);
+  else setPath(user, pelPath('buttons'), looks);
 }
 function buildPelButtonFields(panel, id) {
   const content = fieldset(panel, t('f-text'), true);
-  field(content, 'f-text', textInput(() => (L.isDict(labelOf(pelLook(id))) ? undefined : labelOf(pelLook(id))),
+  field(content, 'f-text', textInput(() => (L.isDict(labelOf(pelLook(id))) || (cardScreen() && labelOf(pelLook(id)) === journeyScreen().elements[id]) ? undefined : labelOf(pelLook(id))),
     v => editPelButton(id, b => setLabel(b, v)), pelName(id)), 'f-button-text-hint');
   if (id === 'final' && !JOURNEY[screen]) content.appendChild(el('p', { class: 'hint', text: t('pel-final-hint') }));
   field(content, 'f-icon', imageInput(() => R.buttonIcon(pelLook(id)) || undefined,
@@ -2254,7 +2287,7 @@ function editButton(id, change) {
     const found = shown.find(b => L.isDict(b) && R.buttonId(b) === id);
     if (!found) return;
     button = clone(found);
-    delete button.place_free;
+    delete button.place_free; delete button.look_of;
     const ids = shown.map(b => (L.isDict(b) ? R.buttonId(b) : null));
     let at = -1;
     for (const previous of ids.slice(0, ids.indexOf(id)).reverse()) {
@@ -2853,7 +2886,7 @@ async function addButton() {
   if (choice.startsWith('copy:')) {
     const source = (((DATA.defaults.menus || {})[screen] || {}).buttons || []).find(b => L.isDict(b) && R.buttonId(b) === choice.slice(5));
     button = clone(source);
-    delete button.place_free;
+    delete button.place_free; delete button.look_of;
   } else if (choice === 'online') button = { id: 'online-players', action: 'online_players', text: 'online-players-panel' };
   else if (choice.startsWith('favorite:')) button = { id: choice.slice(9), action: choice };
   else if (choice.startsWith('category:')) {

@@ -221,6 +221,13 @@ const MENUS_DATA = {
       "place_free": true
      },
      {
+      "id": "granboard",
+      "action": "granboard",
+      "text": "granboard",
+      "place_free": true,
+      "look_of": "autodarts"
+     },
+     {
       "id": "edit-screens",
       "action": "edit_screens",
       "text": "edit-screens",
@@ -504,6 +511,7 @@ const MENUS_DATA = {
   "favorite_players",
   "favorite_servers",
   "gallery",
+  "granboard",
   "infos",
   "local_game",
   "mp3",
@@ -2782,6 +2790,7 @@ const MENUS_DATA = {
    "game-type-menu": "Raspydarts",
    "games-count": "{count} jeux",
    "games-count-one": "{count} jeu",
+   "granboard": "GranBoard",
    "journey-decor-game": "Image du jeu",
    "journey-decor-image": "Image choisie",
    "journey-decor-none": "Aucun",
@@ -3266,6 +3275,7 @@ const MENUS_DATA = {
    "game-type-menu": "Raspydarts",
    "games-count": "{count} games",
    "games-count-one": "{count} game",
+   "granboard": "GranBoard",
    "journey-decor-game": "Game picture",
    "journey-decor-image": "Chosen image",
    "journey-decor-none": "None",
@@ -3750,6 +3760,7 @@ const MENUS_DATA = {
    "game-type-menu": "Raspydarts",
    "games-count": "{count} Spiele",
    "games-count-one": "{count} Spiel",
+   "granboard": "GranBoard",
    "journey-decor-game": "Bild des Spiels",
    "journey-decor-image": "Gewähltes Bild",
    "journey-decor-none": "Keiner",
@@ -4234,6 +4245,7 @@ const MENUS_DATA = {
    "game-type-menu": "Raspydarts",
    "games-count": "{count} juegos",
    "games-count-one": "{count} juego",
+   "granboard": "GranBoard",
    "journey-decor-game": "Imagen del juego",
    "journey-decor-image": "Imagen elegida",
    "journey-decor-none": "Ninguno",
@@ -4718,6 +4730,7 @@ const MENUS_DATA = {
    "game-type-menu": "Raspydarts",
    "games-count": "{count} giochi",
    "games-count-one": "{count} gioco",
+   "granboard": "GranBoard",
    "journey-decor-game": "Immagine del gioco",
    "journey-decor-image": "Immagine scelta",
    "journey-decor-none": "Nessuno",
@@ -5202,6 +5215,7 @@ const MENUS_DATA = {
    "game-type-menu": "Raspydarts",
    "games-count": "{count} spellen",
    "games-count-one": "{count} spel",
+   "granboard": "GranBoard",
    "journey-decor-game": "Afbeelding van het spel",
    "journey-decor-image": "Gekozen afbeelding",
    "journey-decor-none": "Geen",
@@ -10407,9 +10421,13 @@ const MENUS_DATA = {
    "categories": {
     "title": "editor-screen-categories",
     "elements": {
-     "cards": "choice-editor-cards"
+     "cards": "choice-editor-cards",
+     "back": "back"
     },
     "removable": [],
+    "buttons": [
+     "back"
+    ],
     "list": "cards",
     "details": null
    },
@@ -10424,6 +10442,10 @@ const MENUS_DATA = {
     },
     "removable": [
      "note"
+    ],
+    "buttons": [
+     "back",
+     "choose"
     ],
     "list": "list",
     "details": "details"
@@ -10441,6 +10463,12 @@ const MENUS_DATA = {
     },
     "removable": [
      "title"
+    ],
+    "buttons": [
+     "back",
+     "keep",
+     "favorite",
+     "launch"
     ],
     "list": "list",
     "details": "details"

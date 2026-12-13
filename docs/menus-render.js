@@ -75,6 +75,7 @@
       }
       for (const button of extra) {
         delete button.place_free;
+        takeLook(button, menu.buttons);
         const ids = menu.buttons.map(b => (L.isDict(b) ? buttonId(b) : null));
         // Son raccourci deja pris par un bouton du fichier : aucun
         if (button.shortcut && menu.buttons.some(b => L.isDict(b) && b.shortcut === button.shortcut)) delete button.shortcut;
@@ -89,6 +90,18 @@
       }
     }
     return merge(defaults, content);
+  }
+  // cmenus.take_look : un nouveau bouton dessine comme un autre de la liste (look_of : son id) : son image, ses
+  // couleurs, son texte. Pas quand le nom est dessine dans l'image (texte non montre)
+  const LOOK_KEYS = ['background', 'border', 'shape', 'selected', 'pressed', 'disabled'];
+  function takeLook(button, buttons) {
+    const id = button.look_of;
+    delete button.look_of;
+    const model = id ? buttons.find(b => L.isDict(b) && buttonId(b) === id) : null;
+    if (!model || (L.isDict(model.text) && model.text.show === false)) return;
+    const copy = (value) => JSON.parse(JSON.stringify(value));
+    for (const key of LOOK_KEYS) if (key in model && !(key in button)) button[key] = copy(model[key]);
+    if (L.isDict(model.text) && !L.isDict(button.text)) button.text = Object.assign(copy(model.text), { text: button.text });
   }
   // cmenus.REPLACES : un bouton du jeu que d'autres remplacent dans un fichier
   const REPLACES = { network: ['netjoin', 'netcreate'] };
