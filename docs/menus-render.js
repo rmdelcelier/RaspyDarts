@@ -55,22 +55,33 @@
       const shown = menu.buttons.filter(b => L.isDict(b) && !b.footer && b.visible !== false);
       if (extra.length && shown.length && shown.every(b => L.isDict(b.place))) {
         const kept = [];
-        for (const button of extra) {
+        // Parametres et Parametrage (cmenus.IMPORTANT_MENUS) : tous les nouveaux boutons montres, dans une place
+        // libre, sinon les rangees se resserrent, sinon la page se range toute seule
+        const important = IMPORTANT_MENUS.includes(name);
+        let crowded = false;
+        for (const [position, button] of extra.entries()) {
+          if (shown.includes(button) || (important && (button.footer || button.visible === false))) { kept.push(button); continue; }
           const wanted = button.place_free;
           delete button.place_free;
-          if (!wanted) continue;
+          if (!wanted && !important) continue;
           const previous = order.slice(0, order.indexOf(buttonId(button)));
           let beside = null;
           for (const otherId of previous.slice().reverse()) {
             beside = shown.find(other => buttonId(other) === otherId) || null;
             if (beside) break;
           }
-          const place = freePlace(shown, menu.gap, beside);
+          const place = crowded ? null : freePlace(shown, menu.gap, beside);
+          if (!place && important && !crowded) {
+            const rest = extra.slice(position).filter(b => !b.footer && b.visible !== false);
+            if (tighten(shown, rest)) { shown.push(...rest); kept.push(button); continue; }
+          }
+          if (!place && important) { crowded = true; kept.push(button); continue; }
           if (!place) continue;
           button.place = place;
           shown.push(button);
           kept.push(button);
         }
+        if (crowded) for (const button of menu.buttons.concat(kept)) if (L.isDict(button) && !button.footer) delete button.place;
         extra = kept;
       }
       for (const button of extra) {
@@ -90,6 +101,46 @@
       }
     }
     return merge(defaults, content);
+  }
+  const IMPORTANT_MENUS = ['miscellaneous', 'settings'];
+  // cmenus.tighten : une page placee a la main et pleine, ses rangees se resserrent pour les nouveaux boutons, mis
+  // apres les autres. false : pas une grille de boutons de la meme taille, ou trop de rangees
+  function tighten(shown, added) {
+    const boxes = shown.map(b => ['x', 'y', 'width', 'height'].map(k => parseFloat((b.place || {})[k])));
+    if (boxes.some(box => box.some(Number.isNaN))) return false;
+    const [width, height] = [boxes[0][2], boxes[0][3]];
+    if (boxes.some(box => Math.abs(box[2] - width) > 1e-3 || Math.abs(box[3] - height) > 1e-3)) return false;
+    const round = (value, digits) => Number(value.toFixed(digits));
+    const rows = new Map();
+    shown.forEach((button, index) => {
+      const top = round(boxes[index][1], 3);
+      if (!rows.has(top)) rows.set(top, []);
+      rows.get(top).push([boxes[index][0], button]);
+    });
+    const tops = [...rows.keys()].sort((a, b) => a - b);
+    const byX = (a, b) => a[0] - b[0];
+    let longest = [];
+    for (const row of rows.values()) if (row.length > longest.length) longest = row;
+    const columns = longest.map(item => item[0]).sort((a, b) => a - b);
+    if (tops.length < 2 || columns.length < 2) return false;
+    const buttons = tops.flatMap(top => rows.get(top).slice().sort(byX).map(item => item[1])).concat(added);
+    const count = Math.ceil(buttons.length / columns.length);
+    // La meme part d'une rangee pour le bouton et pour l'espace dessous
+    const part = height / (tops[1] - tops[0]);
+    const pitch = (tops[tops.length - 1] + height - tops[0]) / (count - 1 + part);
+    if (part > 1 || pitch * part < 0.06) return false;
+    buttons.forEach((button, index) => {
+      const row = Math.floor(index / columns.length), column = index % columns.length;
+      const missing = (row + 1) * columns.length - buttons.length;
+      const x = columns[column] + Math.max(0, missing) * (columns[1] - columns[0]) / 2;
+      button.place = Object.assign({}, button.place, { x: round(x, 5), y: round(tops[0] + row * pitch, 5), width: width, height: round(pitch * part, 5) });
+      // Son image, faite pour la hauteur qu'il avait : aussi large qu'avant
+      for (const look of [button, button.selected, button.pressed, button.disabled]) {
+        const block = L.isDict(look) ? look.background : null;
+        if (L.isDict(block) && block.fit === 'contain') block.fit = 'stretch';
+      }
+    });
+    return true;
   }
   // cmenus.take_look : un nouveau bouton dessine comme un autre de la liste (look_of : son id) : son image, ses
   // couleurs, son texte. Pas quand le nom est dessine dans l'image (texte non montre)

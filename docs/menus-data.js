@@ -228,6 +228,13 @@ const MENUS_DATA = {
       "look_of": "autodarts"
      },
      {
+      "id": "voice",
+      "action": "voice",
+      "text": "voice",
+      "place_free": true,
+      "look_of": "autodarts"
+     },
+     {
       "id": "edit-screens",
       "action": "edit_screens",
       "text": "edit-screens",
@@ -535,7 +542,8 @@ const MENUS_DATA = {
   "test_toys",
   "trophies",
   "update",
-  "usb_pads"
+  "usb_pads",
+  "voice"
  ],
  "prefixes": [
   "menu:",
@@ -3004,6 +3012,7 @@ const MENUS_DATA = {
    "trophees": "Trophées et progression",
    "up": "Haut",
    "usb-pads": "Paramétrage boutons, molettes et manettes USB",
+   "voice": "Commande vocale",
    "yes": "Oui"
   },
   "en": {
@@ -3489,6 +3498,7 @@ const MENUS_DATA = {
    "trophees": "Trophies and progress",
    "up": "Up",
    "usb-pads": "USB buttons, knobs and gamepads setup",
+   "voice": "Voice control",
    "yes": "Yes"
   },
   "de": {
@@ -3974,6 +3984,7 @@ const MENUS_DATA = {
    "trophees": "Trophäen und Fortschritt",
    "up": "Oben",
    "usb-pads": "USB-Tasten-, Drehregler- und Gamepad-Konfiguration",
+   "voice": "Sprachsteuerung",
    "yes": "Ja"
   },
   "es": {
@@ -4459,6 +4470,7 @@ const MENUS_DATA = {
    "trophees": "Trofeos y progreso",
    "up": "Arriba",
    "usb-pads": "Configuración de botones, mandos y gamepads USB",
+   "voice": "Control por voz",
    "yes": "Sí"
   },
   "it": {
@@ -4944,6 +4956,7 @@ const MENUS_DATA = {
    "trophees": "Trofei e progressi",
    "up": "Su",
    "usb-pads": "Configurazione pulsanti, manopole e gamepad USB",
+   "voice": "Comandi vocali",
    "yes": "Sì"
   },
   "nl": {
@@ -5429,6 +5442,7 @@ const MENUS_DATA = {
    "trophees": "Trofeeën en voortgang",
    "up": "Omhoog",
    "usb-pads": "Instellingen USB-knoppen, draaiknoppen en gamepads",
+   "voice": "Spraakbesturing",
    "yes": "Ja"
   }
  },
