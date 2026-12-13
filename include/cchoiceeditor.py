@@ -15,6 +15,8 @@ orientation of the screen (a borne in portrait : the keys *_portrait) :
         columns: 5                 (games per row ; options : columns of options)
         details: false             (the card of the game, or the explanation of the option, hidden)
         hidden: [note]             (elements taken off the screen)
+        looks: {choose: {shape: pill, ...}}   (the buttons : their name, shape, shadow, icon, images, colours)
+Type de jeu : its button Retour is the one of the menu (in its buttons, its place once moved).
 Only what differs from the game is written ; the colours : Personnaliser le thème > Tuiles.
 """
 
@@ -35,19 +37,20 @@ except ImportError:
     yaml = None
 
 # For each screen : its elements (name : text), those which can be taken off, the element which holds
-# the settings of the list, the one which is the card (hidden by the setting details)
+# the settings of the list, the one which is the card (hidden by the setting details), its buttons (a name
+# and a look of their own)
 SCREENS = {
-    'categories': {'title': 'editor-screen-categories', 'elements': {'cards': 'choice-editor-cards'},
-                   'removable': (), 'list': 'cards', 'details': None},
+    'categories': {'title': 'editor-screen-categories', 'elements': {'cards': 'choice-editor-cards', 'back': 'back'},
+                   'removable': (), 'buttons': ('back',), 'list': 'cards', 'details': None},
     'games': {'title': 'editor-screen-games',
               'elements': {'list': 'choice-editor-games', 'details': 'choice-editor-game-card', 'note': 'choice-editor-note',
                            'back': 'back', 'choose': 'choose-game'},
-              'removable': ('note',), 'list': 'list', 'details': 'details'},
+              'removable': ('note',), 'buttons': ('back', 'choose'), 'list': 'list', 'details': 'details'},
     'options': {'title': 'editor-screen-options',
                 'elements': {'title': 'choice-editor-game-title', 'list': 'choice-editor-options',
                              'details': 'choice-editor-option-card', 'back': 'back', 'keep': 'keep-settings',
                              'favorite': 'add-favorite', 'launch': 'launch-game'},
-                'removable': ('title',), 'list': 'list', 'details': 'details'},
+                'removable': ('title',), 'buttons': ('back', 'keep', 'favorite', 'launch'), 'list': 'list', 'details': 'details'},
 }
 COLUMN_LIMITS = {'games': (1, 10), 'options': (1, 4)}
 
@@ -98,17 +101,38 @@ class ChoiceEditor(cmenueditor.Editor):
         self.before = copy.deepcopy(self.settings)
         self.hidden = set(self.menu.get('hidden') or [])
         self.hidden_before = set(self.hidden)
+        self.forced_state = None
+        # The names and looks of the buttons {place : look} ; Type de jeu : Retour as the menu gives it
+        self.footer = None
+        if name == 'categories':
+            self.footer = next((self.clean(button) for button in self.menus.buttons(name)
+                                if button.get('visible', True) is not False and button.get('footer') in screen.FOOTERS), None)
+            self.looks = {'back': self.look_given(self.footer)} if self.footer else {}
+        else:
+            self.looks = {place: copy.deepcopy(look) for place, look in (self.menu.get('looks') or {}).items()
+                          if isinstance(look, dict)}
         self.items = []
         self.build(self.current_places())
+        self.start = {item['button']['id']: pygame.Rect(item['rect']) for item in self.items}
         self.selected = next((index for index, item in enumerate(self.items, 1) if item['button']['id'] == self.spec['list']), 1)
         self.view = self.make_view()
 
     # ------------------------------------------------------------------ the elements
+    LOOK_KEYS = ('text', 'shape', 'radius', 'background', 'border', 'shadow', 'selected', 'disabled', 'pressed', 'icon', 'style',
+                 'color')
+
+    def look_given(self, button):
+        ''' The name and the look of a button of the menu (Retour of Type de jeu) '''
+        return {key: copy.deepcopy(button[key]) for key in self.LOOK_KEYS if key in button}
+
     def default_places(self):
         ''' The places of always for the settings being edited (the card hidden : the list wider) '''
         screen = self.screen
         if self.name == 'categories':
-            return {'cards': cchoice.cards_area(screen, {})}
+            places_ = {'cards': cchoice.cards_area(screen, {})}
+            if self.footer:
+                places_['back'] = screen.menu_footer_rect({'footer': self.footer['footer']})
+            return places_
         if self.name == 'games':
             return places(screen, {}, GAME_PLACES, WIDE_LIST, self.settings['details'])
         defaults = {self.kind: dict(OPTION_PLACES[self.kind])}
@@ -120,7 +144,10 @@ class ChoiceEditor(cmenueditor.Editor):
         ''' The places as the files give them (those of always under them) '''
         screen = self.screen
         if self.name == 'categories':
-            return {'cards': cchoice.cards_area(screen, self.menu)}
+            places_ = {'cards': cchoice.cards_area(screen, self.menu)}
+            if self.footer:
+                places_['back'] = screen.menu_footer_rect(self.footer)
+            return places_
         if self.name == 'games':
             return places(screen, self.menu, GAME_PLACES, WIDE_LIST, self.settings['details'])
         defaults = {self.kind: dict(OPTION_PLACES[self.kind])}
@@ -134,18 +161,43 @@ class ChoiceEditor(cmenueditor.Editor):
                 and not (name == details and not self.settings['details'])]
 
     def build(self, rects):
-        self.items = [{'button': {'id': name, 'text': self.spec['elements'][name]}, 'rect': pygame.Rect(rects[name])}
+        self.items = [{'button': self.element_button(name), 'rect': pygame.Rect(rects[name])}
                       for name in self.shown_elements() if name in rects]
+
+    def element_button(self, place):
+        ''' An element as a button of the editor : a button of the screen with its name and its look '''
+        button = {'id': place, 'text': self.spec['elements'][place]}
+        if place in self.spec['buttons']:
+            button.update(copy.deepcopy(self.looks.get(place) or {}))
+            button['id'] = place
+        return button
+
+    def keep_looks(self):
+        ''' The names and looks of the buttons shown, as they are being edited, in looks (those of always left out) '''
+        for item in self.items:
+            place = item['button']['id']
+            if place in self.spec['buttons']:
+                look = {key: copy.deepcopy(value) for key, value in item['button'].items()
+                        if key != 'id' and not (key == 'text' and value == self.spec['elements'][place])}
+                self.looks[place] = look
+        self.looks = {place: look for place, look in self.looks.items() if look}
+        return self.looks
 
     def places(self):
         return {item['button']['id']: item['rect'] for item in self.items}
 
     def button_name(self, button):
+        if button.get('id') in self.spec['buttons']:
+            return self.screen.lang.translate(self.screen.button_text(button))
         return self.translate(self.spec['elements'].get(button.get('id'), ''))
 
-    @staticmethod
-    def editable(item):
-        return False
+    def editable(self, item):
+        # Only the buttons get the look of another
+        return item['button'].get('id') in self.spec['buttons']
+
+    def default_icon(self, button):
+        # (the buttons of these screens have no icon of their own)
+        return None
 
     def help_text(self):
         key = {'move': 'editor-help-move', 'resize': 'editor-help-resize'}.get(self.mode, 'editor-help-select')
@@ -164,6 +216,7 @@ class ChoiceEditor(cmenueditor.Editor):
         menu.pop('places', None)
         menu.pop('places_portrait', None)
         menu['hidden'] = sorted(self.hidden)
+        menu['looks'] = self.keep_looks()
         menu['layout'] = 'cards'
         return menu
 
@@ -187,6 +240,7 @@ class ChoiceEditor(cmenueditor.Editor):
             except Exception:    # pylint: disable=broad-except
                 pass
             view = OptionsChoice(screen, options, 'Cricket', players)
+            view.example = True
             view.selected = 1 if len(options) > 1 else 0
             return view
         return None
@@ -209,6 +263,15 @@ class ChoiceEditor(cmenueditor.Editor):
             if result in ('classic', 'fun', 'sport'):
                 button['count'] = len(screen.get_games_list(result))
             screen.menu_card(rect, button, index == 0)
+        back = next((item for item in self.items if item['button']['id'] == 'back'), None)
+        if back is not None:
+            screen.draw_menu_footer(self.menu, dict(back['button'], footer=self.footer['footer']), self.focused() == 'back',
+                                    rect=back['rect'], state=self.forced_state if self.focused() == 'back' else None)
+
+    def focused(self):
+        ''' The button drawn as chosen : the one whose colour once chosen is being picked '''
+        chosen = self.items[self.selected - 1]['button']['id'] if 1 <= self.selected <= len(self.items) else None
+        return chosen if self.forced_state == 'selected' and chosen in self.spec['buttons'] else None
 
     def draw(self, update=True):
         screen = self.screen
@@ -219,12 +282,12 @@ class ChoiceEditor(cmenueditor.Editor):
             view = self.view
             view.menu = self.working_menu()
             view.forced = self.places()
+            view.focus = self.focused() or 'list'
             if self.name == 'games':
                 view.layout()
                 view.draw(view.selected_index, update=False)
             else:
                 view.layout()
-                view.focus = 'list'
                 view.draw(update=False)
         if 1 <= self.selected <= len(self.items):
             rect = self.items[self.selected - 1]['rect']
@@ -283,6 +346,7 @@ class ChoiceEditor(cmenueditor.Editor):
         self.settings = {'columns': (GAME_COLUMNS if self.name == 'games' else OPTION_COLUMNS).get(self.kind)
                          if self.name != 'categories' else None, 'details': True}
         self.hidden = set()
+        self.looks = {}
         self.defaults_before = self.default_places()
         self.build(self.defaults_before)
         self.selected = next((index for index, item in enumerate(self.items, 1) if item['button']['id'] == self.spec['list']), 1)
@@ -315,13 +379,18 @@ class ChoiceEditor(cmenueditor.Editor):
                       {'id': 'reset', 'action': 'reset', 'text': 'choice-editor-reset-one'}]
             if place in self.spec['removable']:
                 items.append({'id': 'delete', 'action': 'delete', 'text': 'editor-delete'})
+            if place in self.spec['buttons']:
+                items += self.look_items(item['button'])
             items += [{'id': 'save', 'action': 'save', 'text': 'editor-save-quit'},
                       {'id': 'quit', 'action': 'quit', 'text': 'editor-quit'}]
-            for number, entry in enumerate(items, 1):
+            for number, entry in enumerate(items[:12], 1):
                 entry['shortcut'] = f'F{number}'
             back = {'id': 'back', 'action': 'back', 'text': 'back', 'footer': 'left', 'shortcut': 'escape'}
             choice = self.screen.run_menu('editor_button', items + [back], items + [back],
-                                          title=self.button_name(item['button']), initial=choice).get('id')
+                                          title=self.button_name(item['button']), initial=choice,
+                                          columns=2 if len(items) > 6 else None).get('id')
+            if place in self.spec['buttons'] and self.change_look(item, choice):
+                continue
             if choice == 'columns':
                 self.choose_columns()
                 continue
@@ -360,6 +429,7 @@ class ChoiceEditor(cmenueditor.Editor):
         for this layout (those moved elsewhere kept)
         '''
         moved = {item['button']['id']: item['rect'] for item in self.items}
+        self.keep_looks()
         before = self.defaults_before if hasattr(self, 'defaults_before') else None
         defaults = self.default_places()
         rects = dict(defaults)
@@ -433,6 +503,28 @@ class ChoiceEditor(cmenueditor.Editor):
                     return self.done
 
     # ------------------------------------------------------------------ saving
+    def save_footer(self, menu, look):
+        '''
+        Type de jeu : Retour with its name, its look and its place, in the buttons of the menu (all of them written,
+        as the editor of the menus does), only when something changed
+        '''
+        back = next((item for item in self.items if item['button']['id'] == 'back'), None)
+        if back is None:
+            return
+        button = {key: value for key, value in self.footer.items() if key not in self.LOOK_KEYS}
+        button.update(look)
+        button.setdefault('text', self.spec['elements']['back'])
+        if back['rect'] != self.start.get('back'):
+            if back['rect'] == self.default_places()['back']:
+                button.pop('place', None)
+            else:
+                button['place'] = self.place_of(back['rect'])
+        if button == self.footer:
+            return
+        ident = self.menus.button_id(self.footer)
+        menu['buttons'] = [button if self.menus.button_id(one) == ident else self.clean(one)
+                           for one in self.menu.get('buttons') or [] if isinstance(one, dict)]
+        menu.pop('button_changes', None)
     def save(self):
         '''
         The places which differ from the game and the settings written in the menus of the theme, for
@@ -445,6 +537,9 @@ class ChoiceEditor(cmenueditor.Editor):
         moved = {}
         for item in self.items:
             place, rect = item['button']['id'], item['rect']
+            if self.name == 'categories' and place == 'back':
+                # (Retour of the menu : in its buttons, see below)
+                continue
             if place not in defaults or rect != defaults[place]:
                 moved[place] = {'x': round(rect.x / width, 4), 'y': round(rect.y / height, 4),
                                 'width': round(rect.width / width, 4), 'height': round(rect.height / height, 4)}
@@ -478,6 +573,13 @@ class ChoiceEditor(cmenueditor.Editor):
                 menu['hidden'] = sorted(self.hidden)
             else:
                 menu.pop('hidden', None)
+            looks = self.keep_looks()
+            if self.name == 'categories':
+                self.save_footer(menu, looks.get('back') or {})
+            elif looks:
+                menu['looks'] = looks
+            else:
+                menu.pop('looks', None)
             if menu:
                 menus[self.name] = menu
             else:

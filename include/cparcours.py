@@ -1202,13 +1202,8 @@ def look_button(screen, colours, places, rect, text, given, place, menu, primary
     A button of the bottom with the name and the look chosen for it in Modifier les écrans (buttons of
     the part given : its shape, colours, images, icon, drawn as the buttons of the menus), else a pill
     '''
-    look = (given.get('buttons') or {}).get(place) if isinstance(given, dict) else None
-    if isinstance(look, dict):
-        if look.get('text') is not None:
-            text = screen.lang.translate(screen.button_text({'text': look['text']}))
-        style = [key for key in look if key not in ('id', 'text')]
-        if style:
-            shown = {key: value for key, value in look.items() if key != 'id'}
-            shown.update({'id': place, 'text': text})
-            return pygame.Rect(screen.draw_menu_footer(menu_of(screen, menu), shown, focus, rect=rect))
+    looks = given.get('buttons') if isinstance(given, dict) else None
+    drawn, text = cchoice.own_look(screen, looks, place, menu_of(screen, menu), rect, text, focus)
+    if drawn is not None:
+        return drawn
     return button(screen, colours, places, rect, text, primary=primary, focus=focus, icon=icon)

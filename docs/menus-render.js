@@ -448,12 +448,17 @@
   // Screen.draw_menu_footer : un bouton du bas a sa place (la sienne une fois deplace dans
   // l'editeur du jeu, sinon celle de toujours) ; avec un aspect a lui (forme, ombre, couleurs,
   // images, icone), dessine comme les autres boutons, sinon comme toujours
+  // (son texte au milieu comme sans aspect : l'alignement du theme est pour les lignes de ses menus)
+  Renderer.prototype.footerStyle = function (menu, button) {
+    const style = this.buttonStyle(menu, button, true);
+    return L.isDict(style.text) && style.text.align === 'theme' ? L.merge(style, { text: { align: 'center' } }) : style;
+  };
   Renderer.prototype.footer = function (menu, button, selected, units) {
     const ctx = this.ctx;
     const special = FOOTERS[button.footer];
     const rect = L.isDict(button.place) ? L.placeRect(button.place, units) : ctx.footerRect(special);
     if (STYLE_KEYS.some(k => k in button) || button.icon || button.style) {
-      return ctx.styledButton(rect, this.buttonStyle(menu, button, true), ctx.translate(this.buttonText(button)), buttonIcon(button),
+      return ctx.styledButton(rect, this.footerStyle(menu, button), ctx.translate(this.buttonText(button)), buttonIcon(button),
                               selected ? 'selected' : 'normal', units, null, {});
     }
     return ctx.footerButton(selected, this.buttonText(button), special, rect);
@@ -742,7 +747,7 @@
     if (!('text' in button)) button.text = text;
     if (STYLE_KEYS.some(k => k in button) || button.icon || button.style) {
       const units = new L.Units([ctx.width, ctx.height], this.menus.resolution);
-      return ctx.styledButton(rect, this.buttonStyle(this.playersPart(), button, true), ctx.translate(this.buttonText(button)), buttonIcon(button),
+      return ctx.styledButton(rect, this.footerStyle(this.playersPart(), button), ctx.translate(this.buttonText(button)), buttonIcon(button),
                               selected ? 'selected' : 'normal', units, null, {});
     }
     return ctx.footerButton(selected, this.buttonText(button), special, rect);

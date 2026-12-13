@@ -622,7 +622,7 @@ def main():
     # Les memes ecrans en cartes (include/cchoice.py, cgamechoice.py, coptionschoice.py)
     keys.update(['step-play', 'more-games-below', 'more-games-below-one', 'more-options-below', 'more-options-below-one',
                  'game-rule-full', 'game-players-short', 'game-players-only', 'pale-games', 'players-chip', 'options-count',
-                 'option-heading', 'rule-on-phone', 'add-favorite'])
+                 'option-heading', 'rule-on-phone', 'add-favorite', 'remove-favorite'])
     keys.update(f'{game}-name' for game in games['classic'])
     texts = {}
     for lang, lang_dir in LANGUAGES.items():

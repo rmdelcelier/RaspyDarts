@@ -175,44 +175,10 @@ except Exception as exception:
 # Start Leds servers
 #################
 
-if Config.file_exists and config_leds['PIN_STRIPLED'] in ('10', '12', '18', '21'):
-    logs.debug("Starting Strip Leds Server")
-    strip_log = open('logs/StripLeds.log', "w", 1)
-    cmd = ['sudo', 'python3', 'addons/StripLeds_Server.py'
-            , f'-host={mqtt_broker}'
-            , '9'
-            , f"{dispatcher.strip_topic}"
-            , f"{config_leds['PIN_STRIPLED']}"
-            , f"{config_leds['NBR_STRIPLED']}"
-            , f"{config_leds['BRI_STRIPLED']}"]
-    p_strip = Popen(cmd, stdout=strip_log)
-    dispatcher.strip_leds = True
-    logs.debug(f"Launched {' '.join(cmd)}")
-    sleep(0.5)
-else:
-    dispatcher.strip_leds = False
-    p_strip = None
+from include import cledservers
 
-if Config.file_exists and config_leds['PIN_TARGETLED'] in ('10' , '12', '18', '21'):
-    logs.debug("Starting Target Leds Server")
-    logs.debug(f"Using this configuration : {config_target_leds}")
-    target_log = open('logs/TargetLeds.log', "w", 1)
-    cmd = ['sudo', 'python3', f'{cpaths.ROOT_DIR}/addons/TargetLeds_Server.py'
-            , f'-host={mqtt_broker}'
-            , f'-bgcolors={bg_colors_sending}'
-            , f"-bgbrightness={Config.get_value('SectionAdvanced', 'target-bgbrightness')}"
-            , '10'
-            , f'{dispatcher.target_topic}'
-            , f'{config_target_leds}'
-            , f"{config_leds['PIN_TARGETLED']}"
-            , f"{config_leds['BRI_TARGETLED']}"]
-    p_target = Popen(cmd, stdout=target_log)
-    dispatcher.target_leds = True
-    logs.debug(f"Launched {' '.join(cmd)}")
-    sleep(0.5)
-else:
-    dispatcher.target_leds = False
-    p_target = None
+led_servers = cledservers.LedServers(logs, Config, dispatcher, mqtt_broker, bg_colors_sending)
+led_servers.start(config_leds, config_target_leds)
 
 if Config.file_exists and Config.get_value('SectionAdvanced', 'use-hue'):
     logs.debug("Starting Hue Server")
@@ -556,8 +522,6 @@ if not Config.file_exists:
         # Display first use wizard
         config_done = display.get_rpi_config()
 
-    p_target = False
-    p_strip = False
     game_type = 'restart'
 
 elif (deposit := Config.deposit_changes()) is not None:
@@ -1448,23 +1412,8 @@ try:
                                 setupleds = display.setup_leds_menu(work, selY, selX, Nmoy)
 
                         elif setup == 'setup-pinleds':
-                            used_pins = []
-                            for key in config_input:
-                                try:
-                                    used_pins.append(int(config_input[key]))
-                                except:
-                                    pass
-                            for key in config_output:
-                                try:
-                                    used_pins.append(int(config_output[key]))
-                                except:
-                                    pass
-
-                            tmp = display.setup_pinsleds_menu(config_leds, used_pins)
-                            if tmp != 'escape':
-                                config_leds = tmp
-                                rpi.config.set_config('Raspberry_Leds', config_leds)
-                                Config.write_file()
+                            # (each one saved when it is validated ; the LED servers stopped while they are tried)
+                            config_leds = display.setup_pinsleds_menu(config_leds, led_servers, config_target_leds)
 
                         elif setup == 'setup-couleurs-segments':
                             tmp = display.setup_couleurs_segments_menu(dispatcher.get_colors(), dispatcher)
@@ -1474,6 +1423,7 @@ try:
                                 for (key, value) in tmp:
                                     color_values.append(str(value).replace('(','').replace(')','').replace(' ',''))
                                 dispatcher.publish('reload', "|".join(color_values), limit=['TARGET','STRIP','OTHER'])
+                                led_servers.colours = '_'.join(color_values)
 
                         elif setup == 'setup-cam':
                             # Read again : camera_id I may have been set up by the camera at the start
@@ -1650,7 +1600,8 @@ try:
                     # screen the game chosen : its options are translated with its name)
                     Game = target[1]
                     display.selectedgame = Game.split('.', 1)[1]
-                elif category == 'favoris' and len(games) == 0 and only_favorites_games_mode:
+                elif category == 'favoris' and len(games) == 0:
+                    # (the last favorite taken off in the screen of the options too)
                     display.update_screen(display.message(["no-favs-games"], wait=3000, size='big', refresh=True))
                     Game = 'escape'
                 else:
@@ -2663,6 +2614,7 @@ try:
                             cghost.record(players[actual_player].name, rpi.target_leds, dart_stroke.upper(), logs)
                         # The only count of the darts for the averages (PPD, PPR) : before the game uses them
                         players[actual_player].count_dart()
+                        ctrophies.dart_thrown()
                         # The darts of the volley seen by the main loop : shown by « Moderne » for the games
                         # which do not record them (Incendie, Morpion, Risk, Tower... : player.darts stays empty)
                         players[actual_player].see_dart(actual_round, player_launch, dart_stroke.upper())
@@ -2747,6 +2699,8 @@ try:
                             if handler['sound'] is not None:
                                 logs.log("DEBUG", f"display.play_sound({handler['sound']})")
                                 played_sound = display.play_sound(handler['sound']) 
+                        # (the dart counted in the statistics when the game did not : Color, Tower, Switch...)
+                        ctrophies.record_dart_if_missing(players[actual_player], dart_stroke.upper())
                         ### FIN TROPHEES
                         
                         
@@ -2823,7 +2777,9 @@ try:
 
                         try:
                             players[actual_player].count_dart()
+                            ctrophies.dart_thrown()
                             missed_dart = game.miss_button(players, actual_player, actual_round, player_launch)
+                            ctrophies.record_dart_if_missing(players[actual_player], 'MISS')
                             # (shown in its place by the display « Moderne » : most games do not record it)
                             if hasattr(game, 'modern_record_miss'):
                                 game.modern_record_miss(players[actual_player], actual_round, player_launch)
@@ -2838,7 +2794,9 @@ try:
                                 try:
                                     for i in range(1, game.nb_darts - player_launch + 1):
                                         players[actual_player].count_dart()
+                                        ctrophies.dart_thrown()
                                         game.miss_button(players, actual_player, actual_round, player_launch + i)
+                                        ctrophies.record_dart_if_missing(players[actual_player], 'MISS')
                                         if hasattr(game, 'modern_record_miss'):
                                             game.modern_record_miss(players[actual_player], actual_round, player_launch + i)
                                         publish_match()
@@ -3393,11 +3351,7 @@ finally:
         cerrors.record('crash', version, game=globals().get('Game') or globals().get('selected_game'))
     rpi.gpio_flush()
     # Quit or restart
-    if dispatcher.target_leds and p_target.poll() is not None:
-        dispatcher.target_leds = False
-
-    if dispatcher.strip_leds and p_strip.poll() is not None:
-        dispatcher.strip_leds = False
+    led_servers.ended()
 
     # Leaving : off, whatever the settings of the LED of the buttons
     rpi.light_toys(['LIGHT_NEXTPLAYER', 'LIGHT_BACK', 'LIGHT_CELEBRATION', 'LIGHT_NAVIGATE', 'LIGHT_VALIDATE', 'LIGHT_PLAYERS'], \

@@ -126,6 +126,24 @@ def rounded(screen, rect, colour, radius, alpha=255, width=0):
     screen.screen.blit(layer, rect.topleft)
 
 
+def own_look(screen, looks, place, menu, rect, text, focus, state=None):
+    '''
+    A button of the bottom with the name and the look chosen for it in Modifier les écrans (looks :
+    {place : its shape, shadow, icon, images, colours, text}) drawn as the buttons of the menus.
+    (its rect, None : no look of its own, to be drawn by the screen ; its text)
+    '''
+    look = looks.get(place) if isinstance(looks, dict) else None
+    if not isinstance(look, dict):
+        return None, text
+    if look.get('text') is not None:
+        text = screen.lang.translate(screen.button_text({'text': look['text']}))
+    if not any(key not in ('id', 'text') for key in look):
+        return None, text
+    shown = {key: value for key, value in look.items() if key != 'id'}
+    shown.update({'id': place, 'text': text})
+    return pygame.Rect(screen.draw_menu_footer(menu, shown, focus, rect=rect, state=state)), text
+
+
 def tick(screen, centre, size, colour):
     ''' A tick (✓) drawn : the fonts of the themes rarely have it '''
     x, y = centre

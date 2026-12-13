@@ -3988,7 +3988,11 @@ class Screen(pygame.Surface):
         text = self.button_text(button)
         if any(key in button for key in self.STYLE_KEYS) or button.get('icon') or button.get('style'):
             units = cmenustyle.Units(self.screen.get_size(), self.menus().data.get('resolution'))
-            self.menu_painter().draw_button(self.screen, rect, self.button_style(menu, button), self.lang.translate(text),
+            style = self.button_style(menu, button)
+            if str((style.get('text') or {}).get('align') or '') == 'theme':
+                # In the middle as without a look : the alignment of the theme is for the lines of its menus
+                style = cmenustyle.merge(style, {'text': {'align': 'center'}})
+            self.menu_painter().draw_button(self.screen, rect, style, self.lang.translate(text),
                                             self.button_icon(button), state or ('selected' if selected else 'normal'), units)
             return (rect.x, rect.y, rect.width, rect.height)
         return self.draw_footer_button(rect, selected, text)
@@ -6302,103 +6306,49 @@ class Screen(pygame.Surface):
                         return False
         return True
 
-    def setup_pinsleds_menu(self, config, used_pins):
+    def setup_pinsleds_menu(self, config, servers, target_leds):
         '''
-        Setup pins and brightness of leds
+        Paramétrage > Paramétrage des leds : the LED of the target and those of the strip, each one set in the
+        screen of the wizard (cwizard.setup_leds : the GPIO touched, the colours, the brightness and the number of
+        LED seen at once ; they were typed). Validated : saved, the LED servers (include/cledservers.py, stopped
+        meanwhile) started again with it. The configuration
         '''
-        selected = 1
-        nb_elements = 7
-        new = {}
+        from include import cwizard    # pylint: disable=import-outside-toplevel
+        translate = self.lang.translate
+        keys = {'target': {'pin': 'PIN_TARGETLED', 'bri': 'BRI_TARGETLED', 'typ': 'TYP_TARGETLED'},
+                'strip': {'pin': 'PIN_STRIPLED', 'bri': 'BRI_STRIPLED', 'typ': 'TYP_STRIPLED', 'nbr': 'NBR_STRIPLED'}}
 
-        links = {}
-        for key in config:
-            new[key] = config[key]
+        def summary(kind):
+            values = {name: str(config.get(key) or '').strip() for name, key in keys[kind].items()}
+            if values['pin'] not in cwizard.LED_PINS:
+                return translate('ledwiz-none')
+            parts = [f"GPIO {values['pin']}", values['typ'].upper(), f"{values['bri']} %"]
+            if kind == 'strip':
+                parts.append(f"{values['nbr']} LED")
+            return ' · '.join(part for part in parts if part)
 
+        back = {'id': 'back', 'action': 'back', 'text': 'back', 'footer': 'left', 'shortcut': 'escape'}
+        chosen = None
         while True:
-            click_zones = {}
-            shortcuts = {}
-
-            # Draw bg
-            self.display_background()
-
-            # Titles
-            self.menu_header('setup-pinsleds')
-
-            index = 1
-            for key in new:
-                shortcut = f'F{index}'
-                if key not in ('TYP_STRIPLED', 'TYP_TARGETLED'):
-                    click_zones[shortcut] = self.menu_item((index, nb_elements, selected), (shortcut, self.lang.translate(f"menu-{key}"), BTN_VALUE, new[key]), exit=False)
-                else:
-                    click_zones[shortcut] = self.menu_item((index, nb_elements, selected), (shortcut, self.lang.translate(f"menu-{key}"), BTN_DROPDOWN, new[key]), exit=False)
-                links[shortcut] = key
-                shortcuts[shortcut] = index
-
-                index += 1
-
-            click_zones['escape'] = self.display_button(nb_elements + 1 == selected, 'back', special='escape')
-            click_zones['save'] = self.display_button(nb_elements + 2 == selected, 'save', special='return')
-
-            self.update_screen()
-
-            key = self.rpi.listen_inputs(['arrows'], 
-                                         ['escape', 'PLAYERBUTTON', 'BACKUPBUTTON', 'TOGGLEFULLSCREEN', 'GAMEBUTTON', 'single-click', 'enter', 'space'],
-                                         events=[(self.wait_event_time, 'EVENT', 'wait')])
-
-            # Click cases
-            clicked = self.is_clicked(click_zones, key)
-            if clicked:
-                key = clicked
-
-            # Navigation
-            selected = self.navigate(selected, key, nb_elements, 2, 2, left_right=True)
-
-            # Shortcuts
-            if key in shortcuts:
-                selected = shortcuts[key]
-                key = 'enter'
-
-            if key in ESCAPE_KEYS or (key in ENTER_KEYS and selected == nb_elements + 1):
-                return 'escape'
-
-            #if key in EXTRA_KEYS or (key in ENTER_KEYS and selected == nb_elements + 2):
-            #    return Defaults
-
-            if key in SAVE_KEYS or (key in ENTER_KEYS and selected == nb_elements + 2):
-                if int(new['PIN_STRIPLED']) != int(new['PIN_TARGETLED']) \
-                        or new['PIN_STRIPLED'] == '' or new['PIN_TARGETLED'] == '':
-                    return new
-                else:
-                    self.message(['menu-leds-conflict'], 1000, self.colorset['menu-text-black'], 'middle', 'big')
-
-            if key in ('F1', 'F4') or (selected in (1, 4) and key in ENTER_KEYS):
-                key = f'F{selected}'
-                tmp = self.input_value_item('pins', new[links[key]], 10, 21)
-                if tmp == 'escape' :
-                    pass
-                elif int(tmp) in used_pins:
-                    self.message(['menu-config-already'], 1000, self.colorset['menu-text-black'], 'middle', 'big', bg_color='menu-ko')
-                elif tmp != 'escape':
-                    new[links[key]] = tmp
-
-            if key in ('F2', 'F6') or (selected in (2, 6) and key in ENTER_KEYS):
-                key = f'F{selected}'
-                tmp = self.input_value_item('number', new[links[key]], 1, 100)
-                if tmp != 'escape':
-                    new[links[key]] = tmp
-
-            if key == 'F5' or (selected == 5 and key in ENTER_KEYS):
-                key = f'F{selected}'
-                tmp = self.input_value_item('number', new[links[key]], 1, 1000)
-                if tmp != 'escape':
-                    new[links[key]] = tmp
-
-            if key in ('F3', 'F7') or (selected in (3,7) and key in ENTER_KEYS):
-                key = f'F{selected}'
-                tmp = self.dropdown(self.res['x'] * 6 / 16, 3 * self.res_y_16, [['grb', 'GRB (ws2812b)'], ['rgb','RGB (ws2815b)']])
-                if tmp != 'escape':
-                    new[links[key]] = tmp
-
+            items = [{'id': kind, 'action': kind, 'text': f'ledwiz-{kind}', 'value': summary(kind), 'shortcut': shortcut}
+                     for kind, shortcut in (('target', 'F1'), ('strip', 'F2'))]
+            chosen = self.run_menu('setup_leds_pins', items + [back], items + [back], title=translate('setup-pinsleds'),
+                                   initial=chosen).get('id')
+            if chosen not in keys:
+                return config
+            # The GPIO used elsewhere : the target, the buttons, the coins, the other LED
+            own = str(config.get(keys[chosen]['pin']) or '').strip()
+            taken = [str(pin) for pin in self.rpi.busy_gpio() if str(pin) != own]
+            servers.stop()
+            try:
+                values = cwizard.setup_leds(self, chosen, taken, {name: config.get(key) for name, key in keys[chosen].items()})
+                if values is not None:
+                    config = dict(config, **{key: values[name] for name, key in keys[chosen].items()})
+                    self.config.set_config('Raspberry_Leds', config)
+                    self.config.write_file()
+                    self.message(['options-saved'], 1000, self.colorset['menu-text-black'], 'middle', 'big')
+            finally:
+                servers.start(config, target_leds)
 
     def setup_couleurs_segments_menu(self, color_available, dispatcher):
         '''

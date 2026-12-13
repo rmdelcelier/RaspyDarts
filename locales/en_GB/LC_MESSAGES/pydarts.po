@@ -11673,3 +11673,9 @@ msgstr "Yes: the old theme is kept aside, your changes (menus, colours) are not 
 
 msgid "theme-offer-done"
 msgstr "{theme} theme updated"
+
+msgid "remove-favorite"
+msgstr "Remove from favourites"
+
+msgid "options-favorite-removed"
+msgstr "Removed from your favourites"

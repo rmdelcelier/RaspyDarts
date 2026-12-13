@@ -520,7 +520,7 @@
       if (Object.keys(look).some(k => k !== 'id' && k !== 'text')) {
         if (R.STYLE_KEYS.some(k => k in button) || button.icon || button.style) {
           const units = new L.Units([ctx.width, ctx.height], this.menus.resolution);
-          ctx.styledButton(rect, this.buttonStyle(this.menu(name), button, true), ctx.translate(text), R.buttonIcon(button), focus ? 'selected' : 'normal', units, null, {});
+          ctx.styledButton(rect, this.footerStyle(this.menu(name), button), ctx.translate(text), R.buttonIcon(button), focus ? 'selected' : 'normal', units, null, {});
         } else ctx.footerButton(focus, text, 'return', rect);
         return;
       }

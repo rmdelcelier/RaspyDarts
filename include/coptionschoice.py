@@ -14,7 +14,7 @@ import pygame
 from include import cchoice
 from include.cchoice import font, fitted, wrapped, rounded, mix, colours
 from include.cgamechoice import (ENTER_KEYS, ESCAPE_KEYS, UP_KEYS, DOWN_KEYS, LEFT_KEYS, RIGHT_KEYS, INPUTS, orientation,
-                                 menu_look, setting, places, button, more_below, scrollbar, clamp, game_texts, keep, recall)
+                                 menu_look, setting, places, look_button, more_below, scrollbar, clamp, game_texts, keep, recall)
 
 MINUS_KEYS = ['-', 'BTN_MINUS', 'minus', 'S13']
 PLUS_KEYS = ['+', 'BTN_PLUS', 'add', 'plus', 'S10']
@@ -76,6 +76,8 @@ class OptionsChoice:
     '''
     # The wheel of a mouse : the list scrolled (the journey : the choice moved, see cparcoursoptions)
     WHEEL_MOVES = False
+    # The text of the button which adds the game to the favorites
+    ADD_FAVORITE = 'add-favorite'
 
     def __init__(self, screen, game_options, game, players, favorite=False):
         self.screen = screen
@@ -93,6 +95,9 @@ class OptionsChoice:
         self.helps = None
         # The editor (include/cchoiceeditor.py) : the places it is moving, over those of the files
         self.forced = None
+        # Its example (the button of the favorites : the one which adds) ; the favorites saved, once read
+        self.example = False
+        self.saved_favorites = None
         try:
             themes = [os.path.basename(entry.path) for entry in os.scandir(screen.config.themes_dir) if entry.is_dir()]
         except Exception:    # pylint: disable=broad-except
@@ -241,7 +246,8 @@ class OptionsChoice:
         ''' The buttons of the bottom, from the left : (name, text) '''
         if self.favorite:
             return [('back', 'back'), ('launch', 'favorite-save')]
-        return [('back', 'back'), ('keep', 'keep-settings'), ('favorite', 'add-favorite'), ('launch', 'launch-game')]
+        return [('back', 'back'), ('keep', 'keep-settings'),
+                ('favorite', 'remove-favorite' if self.is_favorite() else self.ADD_FAVORITE), ('launch', 'launch-game')]
 
     def layout(self):
         screen = self.screen
@@ -531,8 +537,8 @@ class OptionsChoice:
         self.draw_details()
         for name, text in self.buttons():
             if name in self.rects:
-                button(screen, self.rects[name], translate(text), self.focus == name, primary=(name == 'launch'),
-                       icon='star' if name == 'favorite' else None)
+                look_button(screen, self.rects[name], translate(text), self.button_looks(self.menu, 'looks'), name,
+                            self.focus == name, icon='star' if name == 'favorite' else None)
         if update:
             screen.update_screen()
 
@@ -580,17 +586,54 @@ class OptionsChoice:
         screen.message(['options-saved'], 1500, screen.colorset['menu-text-black'], 'middle', 'big')
         self.pristine = None
 
-    def add_favorite(self):
+    def same_favorite(self, entry):
+        '''
+        A favorite which is this game with these settings ; one without settings (chosen at its launch) : too
+        '''
+        if entry.get('game') != self.game.replace(' ', '_'):
+            return False
+        return all(str(self.options.get(key)) == str(value) for key, value in (entry.get('options') or {}).items())
+
+    def favorites_saved(self):
+        ''' The favorites without number (the file read once, then after each change) '''
+        if self.saved_favorites is None:
+            try:
+                # (none saved yet : the favorite games of raspydarts.cfg)
+                games = self.screen.config.get_value('Favorites', 'games', False) or ''
+                self.saved_favorites = list(self.screen.favorites().unnumbered(games) or [])
+            except Exception as error:    # pylint: disable=broad-except
+                self.screen.logs.warning(f"Options : favorites not read ({error})")
+                self.saved_favorites = []
+        return self.saved_favorites
+
+    def is_favorite(self):
+        ''' The game with the settings shown is in the favorites : the button takes it off (else adds it) '''
+        return not self.example and any(self.same_favorite(entry) for entry in self.favorites_saved())
+
+    def button_looks(self, given, key):
+        '''
+        The settings given (the menu, the part of the journey) with the looks of the buttons (key) : a name chosen for
+        the button of the favorites is the one which adds, not the one which takes off
+        '''
+        look = (given.get(key) or {}).get('favorite') if isinstance(given.get(key), dict) else None
+        if not isinstance(look, dict) or 'text' not in look or not self.is_favorite():
+            return given
+        looks = dict(given[key], favorite={name: value for name, value in look.items() if name != 'text'})
+        return dict(given, **{key: looks})
+
+    def toggle_favorite(self):
+        ''' The game with these settings added to the favorites, or taken off them if it is there '''
         screen = self.screen
-        name = self.game.replace(' ', '_')
-        options = dict(self.options)
-        unnumbered = screen.favorites().unnumbered()
-        if any(entry.get('game') == name and entry.get('options') == options for entry in unnumbered):
-            screen.message([screen.lang.translate('favorite-already')], 1800, screen.colorset['menu-text-black'], 'middle', 'big')
+        self.saved_favorites = None
+        before = self.favorites_saved()
+        if self.is_favorite():
+            wanted, text = [entry for entry in before if not self.same_favorite(entry)], 'options-favorite-removed'
         else:
-            saved = screen.save_unnumbered(unnumbered + [{'game': name, 'options': options}])
-            if any(entry.get('game') == name and entry.get('options') == options for entry in saved):
-                screen.message([screen.lang.translate('favorite-added')], 1500, screen.colorset['menu-text-black'], 'middle', 'big')
+            wanted, text = before + [{'game': self.game.replace(' ', '_'), 'options': dict(self.options)}], 'favorite-added'
+        # (not written : the ones before given back, the message said)
+        self.saved_favorites = screen.save_unnumbered(wanted)
+        if self.saved_favorites is wanted:
+            screen.message([screen.lang.translate(text)], 1500, screen.colorset['menu-text-black'], 'middle', 'big')
         self.pristine = None
 
     def finish(self, result):
@@ -606,7 +649,7 @@ class OptionsChoice:
         if name == 'keep':
             self.keep()
         elif name == 'favorite':
-            self.add_favorite()
+            self.toggle_favorite()
         elif name == 'launch':
             return self.options
         return None

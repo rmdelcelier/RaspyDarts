@@ -11672,3 +11672,9 @@ msgstr "Ja: Das alte Thema wird aufbewahrt, Ihre Änderungen (Menüs, Farben) we
 
 msgid "theme-offer-done"
 msgstr "Thema {theme} aktualisiert"
+
+msgid "remove-favorite"
+msgstr "Aus Favoriten entfernen"
+
+msgid "options-favorite-removed"
+msgstr "Aus Ihren Favoriten entfernt"

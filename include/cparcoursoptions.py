@@ -26,6 +26,7 @@ class JourneyOptionsChoice(OptionsChoice):
     '''
 
     WHEEL_MOVES = True
+    ADD_FAVORITE = 'journey-favorite'
 
     # The elements which can be taken off the screen (Modifier les écrans)
     REMOVABLE = ('title', 'card', 'keep', 'favorite')
@@ -114,7 +115,7 @@ class JourneyOptionsChoice(OptionsChoice):
     def buttons(self):
         if self.favorite:
             return [('back', 'back'), ('launch', 'favorite-save')]
-        return [('back', 'back'), ('keep', 'keep-settings'), ('favorite', 'journey-favorite'), ('launch', 'launch-game')]
+        return super().buttons()
 
     # ----------------------------------------------------------------------------- drawing
     def background_key(self):
@@ -304,9 +305,10 @@ class JourneyOptionsChoice(OptionsChoice):
         self.draw_list()
         self.draw_details()
         icons = {'keep': 'save', 'favorite': 'star'}
+        part = self.button_looks(self.part or {}, 'buttons')
         for name, text in self.buttons():
             if name in self.rects:
-                self.rects[name] = cparcours.look_button(screen, colours, places, self.rects[name], translate(text), self.part,
+                self.rects[name] = cparcours.look_button(screen, colours, places, self.rects[name], translate(text), part,
                                                          name, 'options', primary=(name == 'launch'), focus=self.focus == name,
                                                          icon=icons.get(name))
         if update:

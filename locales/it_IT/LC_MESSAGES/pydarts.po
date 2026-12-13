@@ -11738,3 +11738,9 @@ msgstr "Sì: il vecchio tema viene conservato, le vostre modifiche (menu, colori
 
 msgid "theme-offer-done"
 msgstr "Tema {theme} aggiornato"
+
+msgid "remove-favorite"
+msgstr "Rimuovi dai preferiti"
+
+msgid "options-favorite-removed"
+msgstr "Rimosso dai preferiti"

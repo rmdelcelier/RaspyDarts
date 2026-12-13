@@ -10066,7 +10066,7 @@ msgid "journey-values"
 msgstr "Valeurs"
 
 msgid "journey-favorite"
-msgstr "Mettre en favori"
+msgstr "Ajouter aux favoris"
 
 msgid "journey-setting-layout"
 msgstr "Présentation"
@@ -11285,3 +11285,9 @@ msgstr "Oui : l'ancien thème est gardé à côté, vos modifications (menus, co
 
 msgid "theme-offer-done"
 msgstr "Thème {theme} mis à jour"
+
+msgid "remove-favorite"
+msgstr "Supprimer des favoris"
+
+msgid "options-favorite-removed"
+msgstr "Retiré de vos favoris"

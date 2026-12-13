@@ -809,6 +809,46 @@ class Editor:
             return ('color', str(choice)[len('color-'):])
         return None
 
+    def look_items(self, button):
+        '''
+        The lines of the menu of a button which change its name and its look (the editors of the screens of the
+        choice of a game) ; chosen : change_look
+        '''
+        items = [{'id': 'name', 'action': 'name', 'text': 'editor-name', 'value': self.button_name(button)},
+                 {'id': 'shape', 'action': 'shape', 'text': 'editor-shape', 'value': self.shape_text(button)},
+                 {'id': 'shadow', 'action': 'shadow', 'text': 'editor-shadow', 'value': self.shadow_text(button)},
+                 {'id': 'icon', 'action': 'icon', 'text': 'editor-icon', 'value': self.icon_text(button)}]
+        items += [{'id': state, 'action': state, 'text': f'editor-image-{state}',
+                   'value': self.state_image_text(button, state)} for state in STATES if state != 'disabled']
+        items += [{'id': f'color-{state}', 'action': f'color-{state}', 'text': f'editor-color-{state}',
+                   'value': self.color_text(button, state)} for state in COLOR_STATES]
+        return items
+
+    def change_look(self, item, choice):
+        ''' A line of look_items chosen : done (True), False : not one of them '''
+        button = item['button']
+        look = self.look_of(choice)
+        if look is None and choice != 'name':
+            return False
+        before = copy.deepcopy(button)
+        if choice == 'name':
+            self.rename(button)
+        elif choice == 'shape':
+            self.shape(item)
+        elif choice == 'shadow':
+            self.shadow(item)
+        elif choice == 'icon':
+            self.choose_icon(button)
+        elif choice in STATES:
+            self.choose_state_image(button, choice)
+        else:
+            self.choose_color(button, str(choice)[len('color-'):])
+        if button != before:
+            self.changed = True
+            if look is not None:
+                self.offer_to_all(item, look)
+        return True
+
     @staticmethod
     def editable(item):
         '''

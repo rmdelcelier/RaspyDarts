@@ -82,23 +82,24 @@ def places(screen, menu, defaults, wide=None, with_details=True):
             for name, (x, y, w, h) in chosen.items()}
 
 
-def button(screen, rect, text, selected=False, primary=False, icon=None):
-    ''' A button of the bottom : a pill, the main one (Choisir ce jeu, Lancer la partie) coloured '''
+def button(screen, rect, text, selected=False, icon=None):
+    '''
+    A button of the bottom : a pill, in the colour of what is chosen when it is (the main one, Choisir ce
+    jeu, Lancer la partie, was coloured all the time : it looked chosen when it was not)
+    '''
     look = colours(screen)
     rect = pygame.Rect(rect)
-    if primary:
-        background = look['accent'] if not cchoice.light(look['accent']) or cchoice.light(look['card']) else look['selected']
-        background = tuple(screen.colorset.get('menu-selected') or background)[:3]
-    else:
-        background = look['selected'] if selected else look['card']
+    background = look['selected'] if selected else look['card']
     rounded(screen, rect, background, rect.height // 2)
     if selected:
         # The frame around it (as the tiles chosen), seen over the button as over the background
         ring = max(3, rect.height // 14)
         frame = rect.inflate(2 * ring, 2 * ring)
         rounded(screen, frame, cchoice.readable(look['accent'], background), frame.height // 2, width=ring)
-    colour = cchoice.readable(look['text-selected'] if (selected or primary) else look['text'], background)
-    label = fitted(screen, text, rect.height * 0.6, rect.width - rect.height, colour)
+    colour = cchoice.readable(look['text-selected'] if selected else look['text'], background)
+    # (the star : its room beside the text)
+    room = rect.width - rect.height - (int(rect.height * 0.36) * 2 if icon == 'star' else 0)
+    label = fitted(screen, text, rect.height * 0.6, room, colour)
     x = rect.centerx - label.get_width() // 2
     if icon == 'star':
         size = int(rect.height * 0.36)
@@ -106,6 +107,15 @@ def button(screen, rect, text, selected=False, primary=False, icon=None):
         star(screen, (x - int(size * 1.4), rect.centery), size, screen.colorset.get('menu-favorite') or (245, 170, 20))
     screen.screen.blit(label, (x, rect.centery - label.get_height() // 2))
     return rect
+
+
+def look_button(screen, rect, text, menu, place, selected=False, icon=None):
+    '''
+    A button of the bottom : with the look chosen for it in Modifier les écrans (looks of the menu :
+    {place : shape, shadow, icon, images, colours, text}), else the pill
+    '''
+    drawn, text = cchoice.own_look(screen, menu.get('looks'), place, menu, rect, text, selected)
+    return drawn if drawn is not None else button(screen, rect, text, selected, icon=icon)
 
 
 def star(screen, centre, radius, colour):
@@ -497,8 +507,8 @@ class GameChoice:
         self.draw_details(selected)
         self.draw_note()
         translate = screen.lang.translate
-        button(screen, self.rects['back'], translate('back'), self.focus == 'back')
-        button(screen, self.rects['choose'], translate('choose-game'), self.focus == 'choose', primary=True)
+        for place, text in (('back', 'back'), ('choose', 'choose-game')):
+            look_button(screen, self.rects[place], translate(text), self.menu, place, self.focus == place)
         if update:
             screen.update_screen()
 

@@ -11723,3 +11723,9 @@ msgstr "Ja: het oude thema wordt bewaard, uw wijzigingen (menu's, kleuren) worde
 
 msgid "theme-offer-done"
 msgstr "Thema {theme} bijgewerkt"
+
+msgid "remove-favorite"
+msgstr "Uit favorieten verwijderen"
+
+msgid "options-favorite-removed"
+msgstr "Uit je favorieten verwijderd"

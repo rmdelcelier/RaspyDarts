@@ -835,7 +835,8 @@ class EndScreen:
             if only is not None and index != only:
                 continue
             chosen = index == self.selected
-            fill = BUTTON_GO if name == 'restart' else BUTTON
+            # (Rejouer green all the time looked chosen when it was not)
+            fill = BUTTON_GO if chosen else BUTTON
             if chosen:
                 pulse = 0.03 * math.sin(t * 4)
                 rect = rect.inflate(int(rect.width * pulse), int(rect.height * pulse))

@@ -196,6 +196,7 @@ class JourneyEditor(cmenueditor.Editor):
         except Exception:    # pylint: disable=broad-except
             pass
         view = JourneyOptionsChoice(screen, options, 'Cricket', len(self.players))
+        view.example = True
         view.selected = 1 if len(options) > 1 else 0
         view.touch = {}
         view.layout()
@@ -619,15 +620,8 @@ class JourneyEditor(cmenueditor.Editor):
                 items += [{'id': f'image:{image}', 'action': f'image:{image}', 'text': text,
                            'value': self.players_image_text(image)} for image, text in PLAYERS_IMAGES.items()]
             if is_button:
-                items += [{'id': 'name', 'action': 'name', 'text': 'editor-name', 'value': self.button_name(button)},
-                          {'id': 'shape', 'action': 'shape', 'text': 'editor-shape', 'value': self.shape_text(button)},
-                          {'id': 'shadow', 'action': 'shadow', 'text': 'editor-shadow', 'value': self.shadow_text(button)},
-                          {'id': 'icon', 'action': 'icon', 'text': 'editor-icon', 'value': self.icon_text(button)}]
-                items += [{'id': state, 'action': state, 'text': f'editor-image-{state}',
-                           'value': self.state_image_text(button, state)} for state in cmenueditor.STATES if state != 'disabled']
-                items += [{'id': f'color-{state}', 'action': f'color-{state}', 'text': f'editor-color-{state}',
-                           'value': self.color_text(button, state)} for state in cmenueditor.COLOR_STATES]
-            for number, entry in enumerate(items, 1):
+                items += self.look_items(button)
+            for number, entry in enumerate(items[:12], 1):
                 entry['shortcut'] = f'F{number}'
             back = {'id': 'back', 'action': 'back', 'text': 'back', 'footer': 'left', 'shortcut': 'escape'}
             choice = self.screen.run_menu('editor_button', items + [back], items + [back], title=self.button_name(button),
@@ -638,28 +632,7 @@ class JourneyEditor(cmenueditor.Editor):
             if choice == 'panels':
                 self.panels_menu()
                 continue
-            look = self.look_of(choice) if is_button else None
-            if look is not None:
-                before = copy.deepcopy(button)
-                if choice == 'shape':
-                    self.shape(item)
-                elif choice == 'shadow':
-                    self.shadow(item)
-                elif choice == 'icon':
-                    self.choose_icon(button)
-                elif choice in cmenueditor.STATES:
-                    self.choose_state_image(button, choice)
-                else:
-                    self.choose_color(button, str(choice)[len('color-'):])
-                if button != before:
-                    self.changed = True
-                    self.offer_to_all(item, look)
-                continue
-            if is_button and choice == 'name':
-                before = copy.deepcopy(button)
-                self.rename(button)
-                if button != before:
-                    self.changed = True
+            if is_button and self.change_look(item, choice):
                 continue
             if choice in ('move', 'resize'):
                 self.mode = choice

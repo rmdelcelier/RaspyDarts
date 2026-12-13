@@ -62,6 +62,27 @@ def player_average_mpr(name, game):
     return 0.0
 
 
+def player_entry(data, player_name):
+    """
+    La fiche d'un joueur dans data (players_data.json), créée au besoin : la même quelles que soient les majuscules
+    et les espaces autour de son nom, comme les statistiques du jour et l'écran des statistiques. (Avant, « DIMITRI »
+    et « Dimitri » avaient deux fiches : la journée les réunissait, l'écran des statistiques générales ne montrait
+    que la première, les parties comptées dans l'autre y manquaient.) Plusieurs fiches au même nom : réunies dans la première.
+    """
+    from include import cplayersdata    # pylint: disable=import-outside-toplevel
+    clean = str(player_name).strip()
+    keys = [key for key in data if not key.startswith('_') and cplayersdata.same(key, clean) and isinstance(data[key], dict)]
+    if not keys:
+        keys = [clean]
+        data[clean] = {}
+    for other in keys[1:]:
+        data[keys[0]] = cplayersdata.merged_entry(data[keys[0]], data.pop(other))
+    entry = data[keys[0]]
+    entry.setdefault("trophies", [])
+    entry.setdefault("stats", {})
+    return entry
+
+
 # --- AJOUT SESSION SOIRÉE (session_stats.json) ---
 # Une session par jour : elle repart à zéro au premier lancer d'un nouveau jour, qui commence à 6 h
 # (une soirée qui passe minuit reste la même session)
@@ -370,15 +391,10 @@ def save_unlocked_trophy(player_name, trophy_id):
         except Exception:
             data = {}
 
-    if player_name not in data:
-        data[player_name] = {"trophies": [], "stats": {}}
-    if "stats" not in data[player_name]:
-        data[player_name]["stats"] = {}
-    if "trophies" not in data[player_name]:
-        data[player_name]["trophies"] = []
+    entry = player_entry(data, player_name)
 
-    if trophy_id not in data[player_name]["trophies"]:
-        data[player_name]["trophies"].append(trophy_id)
+    if trophy_id not in entry["trophies"]:
+        entry["trophies"].append(trophy_id)
         try:
             with open(DATA_FILE, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=4, ensure_ascii=False)
@@ -400,16 +416,11 @@ def update_player_stat_and_check(player_name, stat_name, increment=1, thresholds
         except Exception:
             data = {}
 
-    if player_name not in data:
-        data[player_name] = {"trophies": [], "stats": {}}
-    if "stats" not in data[player_name]:
-        data[player_name]["stats"] = {}
-    if "trophies" not in data[player_name]:
-        data[player_name]["trophies"] = []
+    entry = player_entry(data, player_name)
 
-    old_val = data[player_name]["stats"].get(stat_name, 0)
+    old_val = entry["stats"].get(stat_name, 0)
     current_val = old_val + increment
-    data[player_name]["stats"][stat_name] = current_val
+    entry["stats"][stat_name] = current_val
 
     try:
         with open(DATA_FILE, "w", encoding="utf-8") as f:
@@ -423,7 +434,7 @@ def update_player_stat_and_check(player_name, stat_name, increment=1, thresholds
         triggered_thresholds = []
         for limit, trophy_id in thresholds.items():
             if old_val < limit <= current_val:
-                if trophy_id not in data[player_name]["trophies"]:
+                if trophy_id not in entry["trophies"]:
                     triggered_thresholds.append((limit, trophy_id))
         
         if triggered_thresholds:
@@ -514,15 +525,12 @@ def check_cricket_mickey_mark(player, darts, game):
             except Exception:
                 data = {}
 
-        if p_name not in data:
-            data[p_name] = {"trophies": [], "stats": {}}
-        if "trophies" not in data[p_name]:
-            data[p_name]["trophies"] = []
+        entry = player_entry(data, p_name)
 
         new_added = False
         for trophy_id in trophies_to_unlock:
-            if trophy_id not in data[p_name]["trophies"]:
-                data[p_name]["trophies"].append(trophy_id)
+            if trophy_id not in entry["trophies"]:
+                entry["trophies"].append(trophy_id)
                 new_added = True
 
         if new_added:
@@ -630,15 +638,12 @@ def check_cricket_mickey_mark(player, darts, game):
             except Exception:
                 data = {}
 
-        if p_name not in data:
-            data[p_name] = {"trophies": [], "stats": {}}
-        if "trophies" not in data[p_name]:
-            data[p_name]["trophies"] = []
+        entry = player_entry(data, p_name)
 
         new_added = False
         for trophy_id in trophies_to_unlock:
-            if trophy_id not in data[p_name]["trophies"]:
-                data[p_name]["trophies"].append(trophy_id)
+            if trophy_id not in entry["trophies"]:
+                entry["trophies"].append(trophy_id)
                 new_added = True
 
         if new_added:
@@ -793,8 +798,8 @@ def check_and_unlock_trophies(player, darts):
         save_unlocked_trophy(p_name, "HIGH_TON")
 
 # La fin de la partie en cours enregistrée par le jeu (check_game_end_stats / check_team_game_end_stats) ;
-# sinon la boucle principale l'enregistre (record_game_end_if_missing) : 38 jeux ne l'appelaient pas, leurs
-# fléchettes comptaient dans la journée mais pas leurs parties (« 0 partie » avec des simples et des doubles)
+# sinon la boucle principale l'enregistre (record_game_end_if_missing) : 38 jeux ne l'appelaient pas, leurs parties
+# n'étaient pas comptées
 GAME_END_RECORDED = False
 
 
@@ -842,14 +847,9 @@ def check_game_end_stats(players, winner, game_name):
     for player in players:
         p_name = getattr(player, "name", player)
 
-        if p_name not in data:
-            data[p_name] = {"trophies": [], "stats": {}}
-        if "stats" not in data[p_name]:
-            data[p_name]["stats"] = {}
-        if "trophies" not in data[p_name]:
-            data[p_name]["trophies"] = []
+        entry = player_entry(data, p_name)
 
-        p_stats = data[p_name]["stats"]
+        p_stats = entry["stats"]
 
         p_stats["total_parties_jouees"] = p_stats.get("total_parties_jouees", 0) + 1
         parties_ce_jeu_key = f"parties_jouees_{game_key}"
@@ -885,8 +885,8 @@ def check_game_end_stats(players, winner, game_name):
 
             for limit, trophy_id in victory_thresholds.items():
                 if new_wins >= limit:
-                    if trophy_id not in data[p_name]["trophies"]:
-                        data[p_name]["trophies"].append(trophy_id)
+                    if trophy_id not in entry["trophies"]:
+                        entry["trophies"].append(trophy_id)
                         play_trophy_sound()
                         show_trophy_popup(trophy_id)
                         print(f"[TROPHÉE] Nouveau trophée débloqué pour {p_name} : {trophy_id}")
@@ -935,14 +935,9 @@ def check_team_game_end_stats(players, winning_players, game_name):
     for player in players:
         p_name = getattr(player, "name", player)
 
-        if p_name not in data:
-            data[p_name] = {"trophies": [], "stats": {}}
-        if "stats" not in data[p_name]:
-            data[p_name]["stats"] = {}
-        if "trophies" not in data[p_name]:
-            data[p_name]["trophies"] = []
+        entry = player_entry(data, p_name)
 
-        p_stats = data[p_name]["stats"]
+        p_stats = entry["stats"]
 
         p_stats["total_parties_jouees"] = p_stats.get("total_parties_jouees", 0) + 1
         parties_ce_jeu_key = f"parties_jouees_{game_key}"
@@ -978,8 +973,8 @@ def check_team_game_end_stats(players, winning_players, game_name):
 
             for limit, trophy_id in victory_thresholds.items():
                 if new_wins >= limit:
-                    if trophy_id not in data[p_name]["trophies"]:
-                        data[p_name]["trophies"].append(trophy_id)
+                    if trophy_id not in entry["trophies"]:
+                        entry["trophies"].append(trophy_id)
                         play_trophy_sound()
                         show_trophy_popup(trophy_id)
                         print(f"[TROPHÉE] Nouveau trophée débloqué pour {p_name} : {trophy_id}")
@@ -996,10 +991,30 @@ def check_team_game_end_stats(players, winning_players, game_name):
     except Exception as e:
         print(f"[ERREUR] Sauvegarde globale fin de partie équipe : {e}")
 
+# La fléchette en cours comptée par le jeu (process_single_dart) ; sinon la boucle principale la compte
+# (record_dart_if_missing) : 37 jeux ne le faisaient pas (Color, Tower, Switch, Castle, Ping-pong...), leurs parties
+# étaient dans les statistiques mais pas leurs fléchettes, leurs simples, doubles, triples, bulls et ratées
+DART_RECORDED = False
+
+
+def dart_thrown():
+    """Une fléchette (touchée ou ratée) va être traitée par le jeu : elle n'est pas encore comptée"""
+    global DART_RECORDED
+    DART_RECORDED = False
+
+
+def record_dart_if_missing(player, dart):
+    """La fléchette comptée par la boucle principale si le jeu ne l'a pas fait lui-même"""
+    if not DART_RECORDED:
+        process_single_dart(player, dart)
+
+
 def process_single_dart(player, dart):
     """Traite une fléchette unique dès son impact."""
+    global DART_RECORDED
     if dart is None:
         return
+    DART_RECORDED = True
     
     clean_dart = str(dart).upper()
     
