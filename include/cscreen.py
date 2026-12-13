@@ -10799,6 +10799,8 @@ class Screen(pygame.Surface):
                 cvoice.next_theme(self)
                 menus = self.menus()
                 continue
+            if button.get('id') == 'voice-restart' and not cvoice.confirm_restart(self):
+                continue
             # A network game waiting in the background : the menus, the trophies, the gallery...
             # are free ; another game, leaving : the wait given up first
             if self.net_wait is None or action == 'netresume' or action.startswith('menu:') \

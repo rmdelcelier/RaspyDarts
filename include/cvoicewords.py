@@ -22,7 +22,9 @@ PLACES = {'next': (GAME,), 'undo': (GAME,), 'miss': (GAME,), 'leave': (GAME,),
           'louder': (GAME, MAIN, MENU), 'softer': (GAME, MAIN, MENU), 'mute': (GAME, MAIN, MENU),
           'theme': (MAIN,), 'restart': (MAIN,), 'favorite': (MAIN,)}
 # The order of the list shown
-COMMANDS = ('next', 'undo', 'miss', 'leave', 'louder', 'softer', 'mute', 'theme', 'restart')
+COMMANDS = ('next', 'undo', 'miss', 'leave', 'louder', 'softer', 'mute', 'theme', 'restart', 'cancel')
+# Understood too, not in the list shown : the answer to a question (the other one : cancel)
+ANSWERS = ('confirm',)
 
 WAKE = {
     'fr': ('fléchettes', 'fléchette'),
@@ -37,6 +39,8 @@ WAKE = {
 # {game} : its game
 PHRASES = {
     'fr': {
+        'cancel': ('annule', 'annuler', 'stop'),
+        'confirm': ('confirme', 'confirmer'),
         'next': ('joueur suivant',),
         'undo': ('annule le dernier tir', 'annuler le dernier tir', 'annule la dernière fléchette'),
         'miss': ('tir manqué', 'tir raté'),
@@ -50,6 +54,8 @@ PHRASES = {
         'game': ('lance {game}', 'lance un {game}', 'lance le {game}'),
     },
     'en': {
+        'cancel': ('cancel', 'stop'),
+        'confirm': ('confirm',),
         'next': ('next player',),
         'undo': ('undo last throw', 'undo the last throw', 'cancel last throw', 'cancel the last throw'),
         'miss': ('missed throw', 'missed dart'),
@@ -63,6 +69,8 @@ PHRASES = {
         'game': ('start {game}', 'play {game}'),
     },
     'de': {
+        'cancel': ('abbrechen', 'stopp'),
+        'confirm': ('bestätigen',),
         'next': ('nächster spieler', 'nächste spielerin'),
         'undo': ('letzten wurf zurücknehmen', 'letzten wurf löschen'),
         'miss': ('wurf daneben', 'wurf verfehlt'),
@@ -76,6 +84,8 @@ PHRASES = {
         'game': ('starte {game}', 'spiele {game}'),
     },
     'es': {
+        'cancel': ('cancela', 'cancelar'),
+        'confirm': ('confirma', 'confirmar'),
         'next': ('siguiente jugador', 'jugador siguiente'),
         'undo': ('anula el último tiro', 'anular el último tiro', 'anula el último dardo'),
         'miss': ('tiro fallado',),
@@ -89,6 +99,8 @@ PHRASES = {
         'game': ('lanza {game}', 'lanza el {game}'),
     },
     'it': {
+        'cancel': ('annulla', 'stop'),
+        'confirm': ('conferma',),
         'next': ('prossimo giocatore', 'giocatore successivo'),
         'undo': ('annulla ultimo tiro', "annulla l'ultimo tiro", "annulla l' ultimo tiro"),
         'miss': ('tiro mancato', 'tiro sbagliato'),
@@ -102,6 +114,8 @@ PHRASES = {
         'game': ('avvia {game}', 'avvia il {game}'),
     },
     'nl': {
+        'cancel': ('annuleren', 'stop'),
+        'confirm': ('bevestigen',),
         'next': ('volgende speler',),
         'undo': ('laatste worp annuleren', 'laatste worp ongedaan maken'),
         'miss': ('worp gemist', 'pijl gemist'),
@@ -172,7 +186,7 @@ def orders(language, favorites=()):
             taken.add(phrase)
             found.append((phrase, command))
 
-    for command in COMMANDS:
+    for command in COMMANDS + ANSWERS:
         for phrase in said[command]:
             add(phrase, command)
     for slot, favorite in favorites:
@@ -241,13 +255,17 @@ def spellings(word):
     return found
 
 
-def find(text, listed):
+def find(text, listed, language):
     '''
-    The command said in a phrase heard (the longest one found), None : no command
+    The command said in a phrase heard (the longest one found), None : no command. The word which
+    cancels said after it : cancel
     '''
     text = f' {" ".join(str(text).split())} '
     best = max((item for item in listed if f' {item[0]} ' in text), key=lambda item: len(item[0]), default=None)
-    return best[1] if best else None
+    if best is None:
+        return None
+    after = text[text.rindex(f' {best[0]} ') + len(best[0]) + 1:]
+    return 'cancel' if any(f' {word} ' in after for word in PHRASES[language]['cancel']) else best[1]
 
 
 def place_of(command):

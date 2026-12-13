@@ -11946,3 +11946,15 @@ msgstr "The game does not know this word: try another one"
 
 msgid "voice-wake-saved"
 msgstr "New wake word: {wake}"
+
+msgid "voice-do-cancel"
+msgstr "Cancel the command"
+
+msgid "voice-cancelled"
+msgstr "Command cancelled"
+
+msgid "voice-restart-question"
+msgstr "Restart RaspyDarts?"
+
+msgid "voice-answer"
+msgstr "Say “{yes}” or “{no}”. Without an answer, nothing is done."

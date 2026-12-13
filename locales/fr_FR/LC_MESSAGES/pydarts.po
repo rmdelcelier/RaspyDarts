@@ -11558,3 +11558,15 @@ msgstr "Mot que le jeu ne connaît pas : essayez-en un autre"
 
 msgid "voice-wake-saved"
 msgstr "Nouveau mot d'appel : {wake}"
+
+msgid "voice-do-cancel"
+msgstr "Annuler la commande"
+
+msgid "voice-cancelled"
+msgstr "Commande annulée"
+
+msgid "voice-restart-question"
+msgstr "Relancer RaspyDarts ?"
+
+msgid "voice-answer"
+msgstr "Dites « {yes} » ou « {no} ». Sans réponse, rien n'est fait."

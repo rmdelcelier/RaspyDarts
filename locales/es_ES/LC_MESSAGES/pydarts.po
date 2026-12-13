@@ -11950,3 +11950,15 @@ msgstr "El juego no conoce esta palabra: prueba con otra"
 
 msgid "voice-wake-saved"
 msgstr "Nueva palabra de activación: {wake}"
+
+msgid "voice-do-cancel"
+msgstr "Anular la orden"
+
+msgid "voice-cancelled"
+msgstr "Orden anulada"
+
+msgid "voice-restart-question"
+msgstr "¿Reiniciar RaspyDarts?"
+
+msgid "voice-answer"
+msgstr "Di «{yes}» o «{no}». Sin respuesta, no se hace nada."

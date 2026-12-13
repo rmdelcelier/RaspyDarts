@@ -73,6 +73,8 @@ WAIT = 3
 REPEAT = 1
 # The name called alone : the command can be said without it during this time (s)
 WINDOW = 6
+# A question asked to who spoke (relaunch the game ?) : without an answer in this time (s), no
+ANSWER_TIME = 15
 # Pieces of sound whose level is told (raspydarts_voice.py) : by second, by block
 PIECES, BLOCK_PIECES = 20, 5
 
@@ -292,6 +294,10 @@ class Voice:
         # what is being said, it can still change
         self.window = 0
         self.opening = False
+        # A question asked to who spoke : [until when, the answer : 'yes', 'no' or None]
+        self.question = None
+        # Cancelled while the game asks whether to leave it : the answer to give (a key)
+        self.reply = None
         # What is understood, shown while it is said : (text, until when)
         self.live = None
         # The levels of the sound, the oldest first ; when the last ones came
@@ -499,7 +505,7 @@ class Voice:
             self.opening, self.window, self.live = False, 0, None
         if text and now < self.window:
             self.window = max(self.window, now + WINDOW / 2)
-            self.live = (self.shown(text), self.window)
+            self.live = (self.shown(text), min(self.window, now + WINDOW))
 
     def levels(self, count):
         '''
@@ -516,17 +522,17 @@ class Voice:
         '''
         A phrase heard : its command kept for the game
         '''
-        command = cvoicewords.find(text, self.listed)
+        command = cvoicewords.find(text, self.listed, self.language)
         now = time.monotonic()
         called = cvoicewords.says(text, self.wakes())
         if command is None and now < self.window and not called and not self.opening:
-            command = cvoicewords.find(text, self.orders)
+            command = cvoicewords.find(text, self.orders, self.language)
         if command is not None:
             self.window = 0
             self.live = (self.shown(text), now + WAIT)
         elif called:
-            self.window = now + WINDOW
-            self.live = (self.shown(text), self.window)
+            self.window = max(self.window, now + WINDOW)
+            self.live = (self.shown(text), now + WINDOW)
         elif self.opening:
             self.window, self.live = 0, None
         self.opening = False
@@ -540,11 +546,32 @@ class Voice:
         repeated = self.last[0] == command and now - self.last[1] < REPEAT
         self.last = (command, now)
         self.heard = (shown, command, now)
+        if command in ('cancel', 'confirm'):
+            self.answered(command, now)
+            return
+        if self.question is not None:
+            # (another command : the question is still asked)
+            self.window, self.live = self.question[0], None
+            return
         if self.trying:
             # (its name shown, nothing done)
             self.notice = (command, None)
         elif not repeated:
             self.pending = (command, now)
+
+    def answered(self, command, now):
+        '''
+        Cancelled, or confirmed : the question asked answered ; nothing asked, the command being
+        said given up
+        '''
+        self.reply = (command, now)
+        if self.question is not None:
+            self.question[1] = 'yes' if command == 'confirm' else 'no'
+        if command == 'cancel':
+            self.pending = None
+            self.notice = (command, None)
+        else:
+            self.live = None
 
     # ------------------------------------------------------------------ what to say
     def phrase_of(self, command):
@@ -572,6 +599,13 @@ class Voice:
         In a game : the key of the command waiting, None : none. question : the one to leave is
         asked, where the key of the last dart cancelled leaves too : not for who says it
         '''
+        if question:
+            # (answered without the name called first)
+            now = time.monotonic()
+            self.window = max(self.window, now + 1)
+            reply, self.reply = self.reply, None
+            if reply is not None and now - reply[1] < REPEAT:
+                return KEYS['leave'] if reply[0] == 'confirm' else 'enter'
         command = self.waiting()
         if command is None or cvoicewords.GAME not in cvoicewords.place_of(command):
             return None
@@ -626,7 +660,7 @@ def tell(screen, voice):
     (command, refused), voice.notice = voice.notice, None
     voice.live = None
     screen.activities.remove('voice-live')
-    text = label(screen, command, voice.favorites)
+    text = screen.lang.translate('voice-cancelled') if command == 'cancel' else label(screen, command, voice.favorites)
     if refused:
         text += f" ({screen.lang.translate(refused)})"
     screen.activities.add('voice', lambda: {'text': text, 'final': True, 'final_time': 4 if refused else 2,
@@ -662,6 +696,10 @@ def turn(screen, can_redraw):
     live = voice.live
     if live is not None and time.monotonic() < live[1] and 'voice-live' not in screen.activities.items:
         tell_live(screen, voice)
+    if voice.question is not None:
+        if voice.question[1] is None and time.monotonic() > voice.question[0]:
+            voice.question[1] = 'no'
+        return can_redraw and voice.question[1] is not None
     command = voice.waiting()
     if command is None:
         return False
@@ -691,6 +729,9 @@ def menu_command(screen, name):
     dict : the button it stands for
     '''
     voice = SHARED[0] if SHARED else None
+    if voice is not None and voice.question is not None:
+        answer = voice.question[1] if name == 'question' else None
+        return {'id': answer, 'action': answer} if answer else None
     command = voice.waiting() if voice is not None else None
     if command is None or (cvoicewords.MAIN if name == 'main' else cvoicewords.MENU) not in cvoicewords.place_of(command):
         return None
@@ -705,6 +746,22 @@ def menu_command(screen, name):
     if command.startswith('favorite:'):
         return {'id': command.split(':')[1], 'action': command}
     return {'id': f'voice-{command}', 'action': 'restart' if command == 'restart' else 'voice-theme'}
+
+
+def confirm_restart(screen):
+    '''
+    Relancer RaspyDarts said : asked first, answered by the voice too. Without an answer : no
+    '''
+    voice = SHARED[0]
+    phrases = cvoicewords.PHRASES[voice.language]
+    explanation = screen.lang.translate('voice-answer').replace('{yes}', phrases['confirm'][0]).replace('{no}', phrases['cancel'][0])
+    voice.question = [time.monotonic() + ANSWER_TIME, None]
+    voice.window = voice.question[0]
+    try:
+        return screen.ask_yes_no(screen.lang.translate('voice-restart-question'), explanation, default_no=True) is True
+    finally:
+        voice.question = None
+        voice.window = 0
 
 
 def next_theme(screen):

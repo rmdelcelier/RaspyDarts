@@ -11996,3 +11996,15 @@ msgstr "Het spel kent dit woord niet: probeer een ander"
 
 msgid "voice-wake-saved"
 msgstr "Nieuw activeringswoord: {wake}"
+
+msgid "voice-do-cancel"
+msgstr "Opdracht annuleren"
+
+msgid "voice-cancelled"
+msgstr "Opdracht geannuleerd"
+
+msgid "voice-restart-question"
+msgstr "RaspyDarts opnieuw starten?"
+
+msgid "voice-answer"
+msgstr "Zeg ‘{yes}’ of ‘{no}’. Zonder antwoord gebeurt er niets."
