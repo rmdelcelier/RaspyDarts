@@ -60,6 +60,8 @@ ACTIONS = {
     'autodarts': 'autodarts',
     # GranBoard : an electronic board by Bluetooth (include/cgranboardmenu.py, raspydarts_granboard.py)
     'granboard': 'granboard',
+    # Commande vocale : the game listens to a microphone (include/cvoicemenu.py)
+    'voice': 'voice',
     'edit_screens': 'edit-screens',
     'usb_pads': 'usb-pads',
     'button_leds': 'button-leds',
@@ -327,6 +329,50 @@ def free_place(shown, gap, beside=None):
     return None
 
 
+def tighten(shown, new):
+    '''
+    The grid of a page placed by hand, full : its rows brought closer to hold those of the new
+    buttons, put after the others (their places changed, not their file). Its columns, the top
+    and the bottom it had, are kept ; a last row not full is in the middle. False : not a grid of
+    buttons of the same size, or too many rows
+    '''
+    boxes = []
+    for button in shown:
+        try:
+            boxes.append(tuple(float(button['place'][key]) for key in ('x', 'y', 'width', 'height')))
+        except (TypeError, KeyError, ValueError):
+            return False
+    width, height = boxes[0][2], boxes[0][3]
+    if any(abs(box[2] - width) > 1e-3 or abs(box[3] - height) > 1e-3 for box in boxes):
+        return False
+    rows = {}
+    for button, box in zip(shown, boxes):
+        rows.setdefault(round(box[1], 3), []).append((box[0], button))
+    tops = sorted(rows)
+    columns = sorted(box for box, _ in max(rows.values(), key=len))
+    if len(tops) < 2 or len(columns) < 2:
+        return False
+    buttons = [button for top in tops for _, button in sorted(rows[top], key=lambda item: item[0])] + list(new)
+    count = -(-len(buttons) // len(columns))
+    # The same part of a row for the button and for the gap under it
+    part = height / (tops[1] - tops[0])
+    pitch = (tops[-1] + height - tops[0]) / (count - 1 + part)
+    if part > 1 or pitch * part < 0.06:
+        return False
+    for index, button in enumerate(buttons):
+        row, column = divmod(index, len(columns))
+        missing = (row + 1) * len(columns) - len(buttons)
+        x = columns[column] + (max(0, missing) * (columns[1] - columns[0]) / 2)
+        button['place'] = dict(button.get('place') or {}, x=round(x, 5), y=round(tops[0] + row * pitch, 5),
+                               width=width, height=round(pitch * part, 5))
+        # Its image, made for the height it had : as wide as before
+        for look in [button] + [button.get(state) for state in ('selected', 'pressed', 'disabled')]:
+            block = look.get('background') if isinstance(look, dict) else None
+            if isinstance(block, dict) and block.get('fit') == 'contain':
+                block['fit'] = 'stretch'
+    return True
+
+
 def merge(base, top):
     '''
     The values of top over the ones of base : dictionaries key by key, lists replaced,
@@ -454,7 +500,11 @@ class Menus:
                 # the page arranged by itself (the places of the theme left aside for this time)
                 important = name in IMPORTANT_MENUS
                 crowded = False
-                for button in extra:
+                for position, button in enumerate(extra):
+                    if any(button is other for other in shown):
+                        # (put in the grid with the one before it)
+                        kept.append(button)
+                        continue
                     if important and (button.get('footer') or button.get('visible', True) is False):
                         # (at the bottom of the screen, or hidden on purpose : no place needed)
                         kept.append(button)
@@ -465,6 +515,15 @@ class Menus:
                     previous = order[:order.index(self.button_id(button))]
                     place = None if crowded else free_place(shown, menu.get('gap'), next(
                         (other for other_id in reversed(previous) for other in shown if self.button_id(other) == other_id), None))
+                    if place is None and important and not crowded:
+                        rest = [other for other in extra[position:] if not other.get('footer')
+                                and other.get('visible', True) is not False]
+                        if tighten(shown, rest):
+                            shown += rest
+                            kept.append(button)
+                            self.logs.info(f"Menus : {name} placed by hand, its rows closer for "
+                                           f"{', '.join(self.button_id(other) for other in rest)}")
+                            continue
                     if place is None and important:
                         crowded = True
                         kept.append(button)

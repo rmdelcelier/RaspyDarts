@@ -2002,10 +2002,11 @@ def draw_screens_panels(screen, panels, selected, values, texts, width, height):
     return zones
 
 
-def value_item(screen, rect, label, value, chosen):
+def value_item(screen, rect, label, value, chosen, ratio=0.3):
     '''
     A line with a value drawn as those of always (Screen.menu_item) : the value in its box of
-    the colour of the lists, the name beside it ; the colours of the selection when chosen
+    the colour of the lists, the name beside it ; the colours of the selection when chosen.
+    ratio : the part of the line for the value
     '''
     colorset = screen.colorset
     if chosen:
@@ -2019,7 +2020,7 @@ def value_item(screen, rect, label, value, chosen):
         shown = (colorset['menu-shortcut'], value, colorset['menu-text-black'])
         text = (screen.menu_color(colorset['menu-buttons']), label, colorset['menu-text-black'])
         border_color, border_size, padding = None, 0, 0
-    screen.svt_item(box, shown, text, rect, padding, border_size, border_color, ratio=0.3)
+    screen.svt_item(box, shown, text, rect, padding, border_size, border_color, ratio=ratio)
 
 
 def screens_choice(screen, keys, name):

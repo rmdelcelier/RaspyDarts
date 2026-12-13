@@ -11852,3 +11852,111 @@ msgstr "Cronologia"
 
 msgid "granboard-reset"
 msgstr "Azzera"
+
+msgid "voice"
+msgstr "Comandi vocali"
+
+msgid "voice-sub"
+msgstr "Parlare al gioco con un microfono"
+
+msgid "voice-enabled"
+msgstr "Ascoltare il microfono"
+
+msgid "voice-microphone"
+msgstr "Microfono"
+
+msgid "voice-microphone-auto"
+msgstr "Automatico"
+
+msgid "voice-microphone-none"
+msgstr "Nessun microfono collegato"
+
+msgid "voice-microphone-lost"
+msgstr "Scollegato"
+
+msgid "voice-state-off"
+msgstr "Il gioco non ascolta"
+
+msgid "voice-state-missing"
+msgstr "Non ancora installati per questa lingua"
+
+msgid "voice-state-unsupported"
+msgstr "Non possibile su questo dispositivo"
+
+msgid "voice-state-loading"
+msgstr "Preparazione dell'ascolto…"
+
+msgid "voice-state-ready"
+msgstr "Il gioco ascolta"
+
+msgid "voice-state-microphone"
+msgstr "Il microfono non risponde"
+
+msgid "voice-state-error"
+msgstr "L'ascolto si è fermato per un errore"
+
+msgid "voice-state-installing"
+msgstr "Installazione dei comandi vocali"
+
+msgid "voice-install"
+msgstr "Installare ({size} MB da scaricare)"
+
+msgid "voice-install-question"
+msgstr "Installare i comandi vocali?"
+
+msgid "voice-install-done"
+msgstr "Comandi vocali installati"
+
+msgid "voice-install-error"
+msgstr "Comandi vocali non installati"
+
+msgid "voice-install-error-network"
+msgstr "Download non riuscito: controllare Internet"
+
+msgid "voice-install-error-space"
+msgstr "Spazio insufficiente sulla scheda"
+
+msgid "voice-install-error-other"
+msgstr "Riprovare più tardi"
+
+msgid "voice-heard"
+msgstr "Sentito"
+
+msgid "voice-say"
+msgstr "Cosa potete dire"
+
+msgid "voice-help"
+msgstr "Iniziate sempre con «{wake}». Nulla viene inviato su Internet. Qui potete provare: ciò che viene sentito si illumina, senza fare nulla."
+
+msgid "voice-do-next"
+msgstr "Giocatore successivo"
+
+msgid "voice-do-undo"
+msgstr "Annullare l'ultimo tiro"
+
+msgid "voice-do-miss"
+msgstr "Tiro mancato"
+
+msgid "voice-do-leave"
+msgstr "Lasciare la partita"
+
+msgid "voice-do-louder"
+msgstr "Più forte"
+
+msgid "voice-do-softer"
+msgstr "Più piano"
+
+msgid "voice-do-mute"
+msgstr "Togliere o rimettere il suono"
+
+msgid "voice-do-theme"
+msgstr "Tema successivo"
+
+msgid "voice-do-restart"
+msgstr "Riavviare RaspyDarts"
+
+msgid "voice-only-game"
+msgstr "solo in una partita"
+
+msgid "voice-only-main"
+msgstr "solo nel menu principale"

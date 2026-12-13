@@ -147,6 +147,12 @@ menus:
         text: granboard
         place_free: true
         look_of: autodarts
+      # Commande vocale : the game listens to a microphone (include/cvoicemenu.py)
+      - id: voice
+        action: voice
+        text: voice
+        place_free: true
+        look_of: autodarts
       # Editor of the screens of menus on the borne (include/cmenueditor.py)
       - id: edit-screens
         action: edit_screens

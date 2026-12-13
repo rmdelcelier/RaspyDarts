@@ -11787,3 +11787,111 @@ msgstr "History"
 
 msgid "granboard-reset"
 msgstr "Reset"
+
+msgid "voice"
+msgstr "Voice control"
+
+msgid "voice-sub"
+msgstr "Talk to the game with a microphone"
+
+msgid "voice-enabled"
+msgstr "Listen to the microphone"
+
+msgid "voice-microphone"
+msgstr "Microphone"
+
+msgid "voice-microphone-auto"
+msgstr "Automatic"
+
+msgid "voice-microphone-none"
+msgstr "No microphone plugged in"
+
+msgid "voice-microphone-lost"
+msgstr "Unplugged"
+
+msgid "voice-state-off"
+msgstr "The game is not listening"
+
+msgid "voice-state-missing"
+msgstr "Not installed yet for this language"
+
+msgid "voice-state-unsupported"
+msgstr "Not possible on this machine"
+
+msgid "voice-state-loading"
+msgstr "Getting ready to listen…"
+
+msgid "voice-state-ready"
+msgstr "The game is listening"
+
+msgid "voice-state-microphone"
+msgstr "The microphone does not answer"
+
+msgid "voice-state-error"
+msgstr "Listening stopped because of an error"
+
+msgid "voice-state-installing"
+msgstr "Installing voice control"
+
+msgid "voice-install"
+msgstr "Install ({size} MB to download)"
+
+msgid "voice-install-question"
+msgstr "Install voice control?"
+
+msgid "voice-install-done"
+msgstr "Voice control installed"
+
+msgid "voice-install-error"
+msgstr "Voice control not installed"
+
+msgid "voice-install-error-network"
+msgstr "Download failed: check the Internet connection"
+
+msgid "voice-install-error-space"
+msgstr "Not enough space on the card"
+
+msgid "voice-install-error-other"
+msgstr "Try again later"
+
+msgid "voice-heard"
+msgstr "Heard"
+
+msgid "voice-say"
+msgstr "What you can say"
+
+msgid "voice-help"
+msgstr "Always start with “{wake}”. Nothing is sent over the Internet. You can try here: what is heard lights up and nothing is done."
+
+msgid "voice-do-next"
+msgstr "Next player"
+
+msgid "voice-do-undo"
+msgstr "Cancel the last throw"
+
+msgid "voice-do-miss"
+msgstr "Missed throw"
+
+msgid "voice-do-leave"
+msgstr "Leave the game"
+
+msgid "voice-do-louder"
+msgstr "Louder"
+
+msgid "voice-do-softer"
+msgstr "Quieter"
+
+msgid "voice-do-mute"
+msgstr "Sound off or on"
+
+msgid "voice-do-theme"
+msgstr "Next theme"
+
+msgid "voice-do-restart"
+msgstr "Restart RaspyDarts"
+
+msgid "voice-only-game"
+msgstr "only in a game"
+
+msgid "voice-only-main"
+msgstr "only in the main menu"

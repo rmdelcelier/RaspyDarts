@@ -11786,3 +11786,111 @@ msgstr "Verlauf"
 
 msgid "granboard-reset"
 msgstr "Zurücksetzen"
+
+msgid "voice"
+msgstr "Sprachsteuerung"
+
+msgid "voice-sub"
+msgstr "Mit einem Mikrofon mit dem Spiel sprechen"
+
+msgid "voice-enabled"
+msgstr "Mikrofon abhören"
+
+msgid "voice-microphone"
+msgstr "Mikrofon"
+
+msgid "voice-microphone-auto"
+msgstr "Automatisch"
+
+msgid "voice-microphone-none"
+msgstr "Kein Mikrofon angeschlossen"
+
+msgid "voice-microphone-lost"
+msgstr "Nicht angeschlossen"
+
+msgid "voice-state-off"
+msgstr "Das Spiel hört nicht zu"
+
+msgid "voice-state-missing"
+msgstr "Für diese Sprache noch nicht installiert"
+
+msgid "voice-state-unsupported"
+msgstr "Auf diesem Gerät nicht möglich"
+
+msgid "voice-state-loading"
+msgstr "Zuhören wird vorbereitet…"
+
+msgid "voice-state-ready"
+msgstr "Das Spiel hört zu"
+
+msgid "voice-state-microphone"
+msgstr "Das Mikrofon antwortet nicht"
+
+msgid "voice-state-error"
+msgstr "Das Zuhören wurde durch einen Fehler beendet"
+
+msgid "voice-state-installing"
+msgstr "Sprachsteuerung wird installiert"
+
+msgid "voice-install"
+msgstr "Installieren ({size} MB herunterladen)"
+
+msgid "voice-install-question"
+msgstr "Sprachsteuerung installieren?"
+
+msgid "voice-install-done"
+msgstr "Sprachsteuerung installiert"
+
+msgid "voice-install-error"
+msgstr "Sprachsteuerung nicht installiert"
+
+msgid "voice-install-error-network"
+msgstr "Download fehlgeschlagen: Internet prüfen"
+
+msgid "voice-install-error-space"
+msgstr "Nicht genug Platz auf der Karte"
+
+msgid "voice-install-error-other"
+msgstr "Später erneut versuchen"
+
+msgid "voice-heard"
+msgstr "Gehört"
+
+msgid "voice-say"
+msgstr "Was Sie sagen können"
+
+msgid "voice-help"
+msgstr "Beginnen Sie immer mit „{wake}“. Nichts wird ins Internet gesendet. Hier können Sie üben: Gehörtes leuchtet auf, ohne etwas auszulösen."
+
+msgid "voice-do-next"
+msgstr "Nächster Spieler"
+
+msgid "voice-do-undo"
+msgstr "Letzten Wurf zurücknehmen"
+
+msgid "voice-do-miss"
+msgstr "Wurf daneben"
+
+msgid "voice-do-leave"
+msgstr "Spiel verlassen"
+
+msgid "voice-do-louder"
+msgstr "Lauter"
+
+msgid "voice-do-softer"
+msgstr "Leiser"
+
+msgid "voice-do-mute"
+msgstr "Ton aus oder an"
+
+msgid "voice-do-theme"
+msgstr "Nächstes Thema"
+
+msgid "voice-do-restart"
+msgstr "RaspyDarts neu starten"
+
+msgid "voice-only-game"
+msgstr "nur im Spiel"
+
+msgid "voice-only-main"
+msgstr "nur im Hauptmenü"

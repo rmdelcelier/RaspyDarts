@@ -53,7 +53,7 @@ from include import cbganim
 from include import cactivity
 from include import cchoice
 from include import cparcours
-from include import craspyvoice
+from include import cvoice
 
 try:
     from include import cqrcode
@@ -98,6 +98,8 @@ TARGET_VOLUME_KEYS = ('S14', 'S8', 'S7')
 
 # Leaving a game : without an answer in this time (ms), back to the game
 QUIT_GAME_TIME = 5000
+# Answered by the voice : a phrase is longer to say, then to recognize
+QUIT_GAME_TIME_VOICE = 10000
 BTN_CHECK = 1
 BTN_CHOICE = 2
 # Menus whose background and title are kept (a screen : 4 to 8 MB)
@@ -436,7 +438,8 @@ class Screen(pygame.Surface):
                 and not getattr(self, 'theme_offer_woken', False):
             self.theme_offer_woken = True
             return True
-        if can_redraw and getattr(self, 'menu_shown', None) == 'main' and craspyvoice.request_pending():
+        # (a command said to the microphone, done by the menu shown)
+        if cvoice.turn(self, can_redraw):
             return True
         return self.bganim.tick(can_redraw)
 
@@ -7513,11 +7516,7 @@ class Screen(pygame.Surface):
             # Banque de prénoms (a theme of before) : in Mes joueurs now, its button not shown twice
             if any(button.get('action') == 'favorite_players' for button in buttons):
                 buttons = [button for button in buttons if button.get('action') != 'players_bank']
-            extra = [craspyvoice.menu_button(buttons)] if craspyvoice.installed() else []
-            button = self.run_menu('miscellaneous', buttons + extra, menus.buttons('miscellaneous') + extra)
-            if button.get('action') == 'raspyvoice':
-                craspyvoice.settings_menu(self)
-                continue
+            button = self.run_menu('miscellaneous', buttons, menus.buttons('miscellaneous'))
             if button.get('action') != 'update':
                 return menus.result(button)
 
@@ -8854,7 +8853,8 @@ class Screen(pygame.Surface):
         touch = self.is_true(self.config.get_value('SectionGlobals', 'onscreenbuttons'))
         band = self.validation_band(self.lang.translate('quit-game-question'), 'quit-game-touch' if touch else 'quit-game-keys')
         key = self.rpi.listen_inputs([], ['PLAYERBUTTON', 'GAMEBUTTON', 'BACKUPBUTTON', 'MISS', 'CHEAT', 'enter', 'space',
-                                          'single-click', 'escape'], context='game', timeout=QUIT_GAME_TIME,
+                                          'single-click', 'escape'], context='game',
+                                     timeout=QUIT_GAME_TIME_VOICE if self.rpi.voice.state == 'ready' else QUIT_GAME_TIME,
                                      pads_context='menus')
         if key in ESCAPE_KEYS + ['GAMEBUTTON', 'BTN_GAMEBUTTON', 'BACKUPBUTTON']:
             return True
@@ -9479,8 +9479,6 @@ class Screen(pygame.Surface):
         if any(key in (menu.get('shortcuts') or {}) for key in ('color', 'position', 'size', 'font', 'background')):
             return True
         for button in items:
-            if name == 'miscellaneous' and button.get('id') == 'raspyvoice':
-                return True
             if button.get('footer') in self.FOOTERS:
                 continue
             if button.get('place') or str(button.get('style') or 'classic') != 'classic' or \
@@ -9701,7 +9699,7 @@ class Screen(pygame.Surface):
             drawn[index] = look(index)
 
         while True:
-            hooked = hook() if hook is not None else None
+            hooked = cvoice.menu_command(self, name) or (hook() if hook is not None else None)
             if isinstance(hooked, dict):
                 return hooked
             if hooked:
@@ -10117,29 +10115,6 @@ class Screen(pygame.Surface):
             # The button of this index in this state on the piece target of the background
             button = listed[index - 1]
             patch = pristine.subsurface(target).copy()
-            if name == 'miscellaneous' and button.get('id') == 'raspyvoice':
-                try:
-                    area = rect.move(-target.x, -target.y).clip(patch.get_rect())
-                    if area.width >= 24 and area.height >= 24:
-                        color = (100, 210, 255) if look == 'selected' else (36, 157, 255)
-                        size = min(int(area.height * .57), int(area.width * .55))
-                        x = area.centerx - size // 2
-                        y = area.y + max(1, int(area.height * .04))
-                        def pt(a, b):
-                            return (x + round(a * size), y + round(b * size))
-                        pygame.draw.polygon(patch, color, [pt(.08,.35), pt(.27,.35), pt(.51,.10), pt(.51,.90), pt(.27,.65), pt(.08,.65)])
-                        for a, b in ((.49,.19), (.34,.34)):
-                            r = pygame.Rect(x + int((.51-a)*size), y + int(b*size), max(1,int(2*a*size)), max(1,int((1-2*b)*size)))
-                            pygame.draw.arc(patch, color, r, -0.85, 0.85, max(1,size//12))
-                        font = pygame.font.Font(None, max(10, int(area.height * .32)))
-                        label = font.render('RaspyVoice', True, color)
-                        if label.get_width() > area.width:
-                            label = pygame.transform.smoothscale(label, (area.width, max(1, int(label.get_height()*area.width/label.get_width()))))
-                        patch.blit(label, (area.centerx-label.get_width()//2, area.bottom-label.get_height()-1))
-                        return patch
-                except Exception as error:
-                    self.logs.warning(f'RaspyVoice icon: {error}')
-                    patch = pristine.subsurface(target).copy()
             painter.draw_button(patch, rect.move(-target.x, -target.y), styles[index - 1],
                                 '' if self.logo_alone(menu, button) else self.styled_text(button),
                                 self.button_icon(button), look, units,
@@ -10147,7 +10122,7 @@ class Screen(pygame.Surface):
             return patch
 
         while True:
-            hooked = hook() if hook is not None else None
+            hooked = cvoice.menu_command(self, name) or (hook() if hook is not None else None)
             if isinstance(hooked, dict):
                 return hooked
             if hooked:
@@ -10798,13 +10773,6 @@ class Screen(pygame.Surface):
             return shown
 
         def hook():
-            voice = craspyvoice.take_request()
-            if voice == 'restart_software_v32':
-                return {'id': 'restart', 'action': 'restart'}
-            if voice == 'theme_next':
-                return {'id': 'voice_theme', 'action': 'voice_theme'}
-            if voice and self.favorites().get(voice) is not None:
-                return {'id': voice, 'action': 'favorite:' + voice}
             if self.update_check_due():
                 return self.update_check_question()
             if self.update_question_due():
@@ -10822,17 +10790,13 @@ class Screen(pygame.Surface):
                 return True
             return banned()
 
+        cvoice.refresh(self)
         while True:
             button = self.run_menu('main', self.main_menu_items(), [self.favorite_button(button) for button in menus.buttons('main')],
                                    hook=hook)
             action = str(button.get('action'))
-            if action == 'voice_theme':
-                choices = [name for name, _ in self.theme_choices()]
-                if not choices:
-                    continue
-                current = self.config.get_value('SectionGlobals', 'colorset')
-                index = choices.index(current) if current in choices else -1
-                self.apply_look(theme=choices[(index + 1) % len(choices)])
+            if action == 'voice-theme':
+                cvoice.next_theme(self)
                 menus = self.menus()
                 continue
             # A network game waiting in the background : the menus, the trophies, the gallery...

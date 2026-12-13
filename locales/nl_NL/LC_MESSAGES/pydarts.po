@@ -11837,3 +11837,111 @@ msgstr "Geschiedenis"
 
 msgid "granboard-reset"
 msgstr "Op nul zetten"
+
+msgid "voice"
+msgstr "Spraakbesturing"
+
+msgid "voice-sub"
+msgstr "Tegen het spel praten met een microfoon"
+
+msgid "voice-enabled"
+msgstr "Naar de microfoon luisteren"
+
+msgid "voice-microphone"
+msgstr "Microfoon"
+
+msgid "voice-microphone-auto"
+msgstr "Automatisch"
+
+msgid "voice-microphone-none"
+msgstr "Geen microfoon aangesloten"
+
+msgid "voice-microphone-lost"
+msgstr "Losgekoppeld"
+
+msgid "voice-state-off"
+msgstr "Het spel luistert niet"
+
+msgid "voice-state-missing"
+msgstr "Nog niet geïnstalleerd voor deze taal"
+
+msgid "voice-state-unsupported"
+msgstr "Niet mogelijk op dit apparaat"
+
+msgid "voice-state-loading"
+msgstr "Luisteren wordt voorbereid…"
+
+msgid "voice-state-ready"
+msgstr "Het spel luistert"
+
+msgid "voice-state-microphone"
+msgstr "De microfoon reageert niet"
+
+msgid "voice-state-error"
+msgstr "Het luisteren is door een fout gestopt"
+
+msgid "voice-state-installing"
+msgstr "Spraakbesturing wordt geïnstalleerd"
+
+msgid "voice-install"
+msgstr "Installeren ({size} MB downloaden)"
+
+msgid "voice-install-question"
+msgstr "Spraakbesturing installeren?"
+
+msgid "voice-install-done"
+msgstr "Spraakbesturing geïnstalleerd"
+
+msgid "voice-install-error"
+msgstr "Spraakbesturing niet geïnstalleerd"
+
+msgid "voice-install-error-network"
+msgstr "Downloaden mislukt: controleer internet"
+
+msgid "voice-install-error-space"
+msgstr "Niet genoeg ruimte op de kaart"
+
+msgid "voice-install-error-other"
+msgstr "Probeer het later opnieuw"
+
+msgid "voice-heard"
+msgstr "Gehoord"
+
+msgid "voice-say"
+msgstr "Wat u kunt zeggen"
+
+msgid "voice-help"
+msgstr "Begin altijd met “{wake}”. Er wordt niets naar internet gestuurd. Hier kunt u proberen: wat gehoord wordt licht op, zonder iets te doen."
+
+msgid "voice-do-next"
+msgstr "Volgende speler"
+
+msgid "voice-do-undo"
+msgstr "Laatste worp annuleren"
+
+msgid "voice-do-miss"
+msgstr "Worp gemist"
+
+msgid "voice-do-leave"
+msgstr "Spel verlaten"
+
+msgid "voice-do-louder"
+msgstr "Harder"
+
+msgid "voice-do-softer"
+msgstr "Zachter"
+
+msgid "voice-do-mute"
+msgstr "Geluid uit of aan"
+
+msgid "voice-do-theme"
+msgstr "Volgend thema"
+
+msgid "voice-do-restart"
+msgstr "RaspyDarts opnieuw starten"
+
+msgid "voice-only-game"
+msgstr "alleen in een spel"
+
+msgid "voice-only-main"
+msgstr "alleen in het hoofdmenu"

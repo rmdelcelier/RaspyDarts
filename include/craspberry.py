@@ -13,6 +13,7 @@ from include import cvideos
 from include import cband
 from include import cbuttonleds
 from include import cautodarts
+from include import cvoice
 from include import cpaths
 from include import cplatform
 # The pins of the Raspberry ; on another computer (a PC with Linux, see cplatform) a stand-in
@@ -287,6 +288,8 @@ class Craspberry():
         self.autodarts = cautodarts.shared(self.logs)
         self.autodarts_waiting = False
         self.darts_per_turn = 3
+        # The voice (Paramètres > Commande vocale) : its commands read as keys in a game
+        self.voice = cvoice.shared(self.logs)
         if self.autodarts.settings.get('enabled') and self.autodarts.thread is None:
             interior = config.get_value('SectionAdvanced', 'interior', False)
             self.autodarts.configure(interior=interior is True or str(interior) == 'True')
@@ -1171,6 +1174,17 @@ class Craspberry():
                 inputs = self.autodarts.take(self.autodarts_waiting, self.darts_per_turn)
                 if inputs:
                     self.logs.debug(f"Input debug (Autodarts) : {inputs}")
+                    if timeout > 0:
+                        pygame.time.set_timer(USEREVENT, 0)
+                    self.reset_timers()
+                    wake_up(video_process, sound_process)
+                    return inputs
+
+            # A command said to the microphone, in a game (in the menus : Screen.idle_turn)
+            if context == 'game' and miss == 0:
+                inputs = self.voice.take_key(pads_context == 'menus')
+                if inputs:
+                    self.logs.debug(f"Input debug (voice) : {inputs}")
                     if timeout > 0:
                         pygame.time.set_timer(USEREVENT, 0)
                     self.reset_timers()

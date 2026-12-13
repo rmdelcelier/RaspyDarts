@@ -1323,6 +1323,13 @@ try:
                         game_type = 'restart'
                     menu = ''
 
+                elif menu == 'voice':
+                    # COMMANDE VOCALE : THE GAME LISTENS TO A MICROPHONE (include/cvoicemenu.py)
+                    dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
+                    from include import cvoicemenu
+                    cvoicemenu.voice_menu(display)
+                    menu = ''
+
                 elif menu == 'servers':
                     # SERVERS MENU
                     dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
@@ -2932,6 +2939,10 @@ try:
                             if dart_stroke == 'TIMEOUT' or (dart_stroke in ('BTN_GAMEBUTTON', 'GAMEBUTTON', 'BTN_CANCEL')
                                                             and display.ask_quit_game() is True):
                                 break
+                            # The volume, as during the darts
+                            if dart_stroke in ('VOLUME-UP', 'VOLUME-DOWN', 'VOLUME-MUTE', 'BTN_VOLUME_UP', 'BTN_VOLUME_DOWN',
+                                               'BTN_VOLUME_MUTE'):
+                                display.adjust_volume(dart_stroke)
                             if dart_stroke in ('BTN_GAMEBUTTON', 'GAMEBUTTON', 'BTN_CANCEL'):
                                 # Not left : the game shown again, the same wait
                                 ClickZones = game.refresh_game_screen(players, actual_round, game.max_round, 0, game.nb_darts,
