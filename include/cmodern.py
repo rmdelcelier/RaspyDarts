@@ -2395,7 +2395,11 @@ class ModernBoard:
             lines = [str(self.press['text'])]
         else:
             size = 60
-            lines = self.wrap(self.press['text'], size, width)[:2]
+            lines = self.wrap(self.press['text'], size, width)
+            # Smaller until it fits : the last word was lost (portrait, with a wide font)
+            while size > 24 and (len(lines) > 2 or max(self.display.get_font(self.size(size)).size(line)[0] for line in lines) > width):
+                size -= 2
+                lines = self.wrap(self.press['text'], size, width)
         breath = round(0.75 + 0.25 * math.sin((now - self.press['start']) * 3), 1)
         color = tuple(int(255 * breath + c * (1 - breath)) for c in (180, 180, 180))
         step = self.size(size * 1.12)

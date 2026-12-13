@@ -7418,7 +7418,7 @@ class Screen(pygame.Surface):
                 old = buttons[selected_buttons[selected-1]]
                 # The GPIO of the Raspberry : for the buttons only (read as inputs), not the LED
                 choices = selected_buttons_list if selected_buttons[selected - 1].startswith('PIN_') else                     [choice for choice in selected_buttons_list if not choice[0].startswith('GPIO')]
-                t = self.dropdown(self.res['x'] / 8*3, self.res['y'] / 4, choices, navigate = selected_buttons[selected-1])
+                t = self.dropdown(self.res['x'] / 8*3, self.res['y'] / 4, choices, navigate=old)
                 if t != 'escape':
                     for button in buttons:
                         if buttons[button] == t and t != '':
@@ -10007,11 +10007,13 @@ class Screen(pygame.Surface):
     def logo_alone(menu, button):
         '''
         A button drawn without its name : none wanted (text: null), a logo without a name, or a logo in the
-        tiles of always (Type de jeu as logos : its name is for the cards and the journey)
+        tiles of always (Type de jeu as logos : its name is for the cards and the journey ; the favorites and
+        the games of a main menu in tiles keep theirs)
         '''
         if button.get('text', True) is None or not button.get('logo'):
             return button.get('text', True) is None
-        return 'text' not in button or str((menu or {}).get('layout') or '') == 'tiles'
+        return 'text' not in button or (str((menu or {}).get('layout') or '') == 'tiles'
+                                        and str(button.get('action') or '').startswith('category:'))
 
     def menu_painter(self):
         '''
@@ -12512,7 +12514,8 @@ class Screen(pygame.Surface):
         '''
         version = re.search(r'^.*V([0-9._]*)\..*$', file_name)
 
-        return version.group(1)
+        # (numbers, not text : 4.6.10 comes after 4.6.9)
+        return [int(number) for number in re.findall(r'\d+', version.group(1))]
 
     def get_backups_list(self):
         '''
@@ -16267,9 +16270,10 @@ class Screen(pygame.Surface):
 
         # Print 10 first more occurences
         for stat in stats[0]:
-            if item_id > max_darts or stats[0][stat][0] == 0:
+            # (the first line is the header : the last segment was lost)
+            if item_id > max_darts + 1 or stats[0][stat][0] == 0:
                 break
-            self.display_row(item_id, max_darts, item_id % 2 == 0, [(stat, 1/3), (str(stats[0][stat][0]), 1/3), (str(stats[0][stat][1]), 1/3)], 1/2, 0, False)
+            self.display_row(item_id, max_darts + 1, item_id % 2 == 0, [(stat, 1/3), (str(stats[0][stat][0]), 1/3), (str(stats[0][stat][1]), 1/3)], 1/2, 0, False)
             item_id += 1
 
         ref = 30

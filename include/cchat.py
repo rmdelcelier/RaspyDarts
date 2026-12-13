@@ -177,11 +177,16 @@ class ChatClient:
 
 def draw_line(display, value, rect, color, size=None, align='Left'):
     """
-    A line of text in the font of the theme, cut to the width of its box (the fonts are kept
-    once loaded : display.get_font)
+    A line of text in the font of the theme : too wide for its box, it gets smaller (60 % at
+    least), then it is cut (the fonts are kept once loaded : display.get_font)
     """
-    font = display.get_font(int(size or rect.height * .7))
+    size = int(size or rect.height * .7)
+    font = display.get_font(size)
     value = ' '.join(str(value).split())
+    width = font.size(value)[0]
+    if width > rect.width > 0:
+        # (Changer de serveur was cut with a wide font)
+        font = display.get_font(max(int(size * .6), int(size * rect.width / width) - 1))
     if font.size(value)[0] > rect.width:
         while value and font.size(value + '...')[0] > rect.width:
             value = value[:-1]

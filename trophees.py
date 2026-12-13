@@ -133,6 +133,14 @@ def draw_button(surface, rect, text, font, chosen=False):
     radius = max(4, rect.height // 4)
     pygame.draw.rect(surface, (55, 70, 105) if chosen else (40, 48, 66), rect, border_radius=radius)
     pygame.draw.rect(surface, (100, 150, 255) if chosen else (90, 105, 135), rect, 2, border_radius=radius)
+    if text in ('▲', '▼'):
+        # Dessinées : la police d'un thème n'a pas toujours ces signes (un carré vide à la place)
+        half = max(4, rect.height // 5)
+        tip = half if text == '▼' else -half
+        pygame.draw.polygon(surface, (255, 255, 255), [(rect.centerx - half, rect.centery - tip // 2),
+                                                       (rect.centerx + half, rect.centery - tip // 2),
+                                                       (rect.centerx, rect.centery + tip - tip // 2)])
+        return rect
     label = font.render(text, True, (255, 255, 255))
     if label.get_width() > rect.width - 8:
         label = pygame.transform.smoothscale(label, (max(1, rect.width - 8), label.get_height()))

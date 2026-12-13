@@ -162,7 +162,8 @@ class MyPlayersScreen(PlayersScreen):
                 top -= 1
             if focus <= scroll:
                 scroll = top
-            while sum(heights[scroll:focus + 1]) > area.height + gap and scroll < focus:
+            # (the space under the last row is empty : not counted)
+            while sum(heights[scroll:focus + 1]) - gap > area.height + gap and scroll < focus:
                 scroll += 1
         scroll = max(0, min(scroll, len(rows) - 1))
         shown = self.shown()
@@ -174,7 +175,8 @@ class MyPlayersScreen(PlayersScreen):
         screen.screen.set_clip(area.inflate(gap * 2, gap))
         for number in range(scroll, len(rows)):
             kind, value = rows[number]
-            if y + heights[number] > area.bottom + gap:
+            # (its tiles only, not the space under them : two pixels over, the row Disponibles was hidden)
+            if y + heights[number] - (gap if kind == 'tiles' else 0) > area.bottom + gap:
                 break
             last = number
             if kind in ('header', 'hint'):
