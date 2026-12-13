@@ -2,8 +2,9 @@
 Commande vocale : what can be said, in the 6 languages of the game, and the command found in a
 phrase heard.
 
-- A command is always said after the name called first (WAKE) : « fléchettes, joueur suivant ».
-  It is looked for inside the phrase heard (a crowd adds words before and after it).
+- A command is said after the name called first (WAKE, or the one chosen by the user) :
+  « fléchettes, joueur suivant ». It is looked for inside the phrase heard (a crowd adds words
+  before and after it). The name alone : the game listens, the command can come just after.
 - Each language has its own phrases, made of words known by its model (include/cvoice.py) : a
   word the model does not know is never heard. The reader leaves such a phrase out and says it
   (the name of a game, above all : its favorite is then called by its number).
@@ -11,7 +12,9 @@ phrase heard.
   words : a single word was found once in the noise of a crowd.
 """
 
+import itertools
 import re
+import unicodedata
 
 # Where a command does something : in a game, in the main menu, in the other menus
 GAME, MAIN, MENU = 'game', 'main', 'menu'
@@ -155,9 +158,9 @@ def game_names(game, options, language):
     return (re.sub(r'[_\-\s]+', ' ', name).strip().lower(),)
 
 
-def commands(language, favorites=()):
+def orders(language, favorites=()):
     '''
-    All that can be said : [(phrase, command)] with the name called first. favorites : those
+    The commands, without the name called first : [(phrase, command)]. favorites : those
     numbered, [(fav1, {game, options})] ; two of the same name : the first one has it
     '''
     said = PHRASES[language]
@@ -167,7 +170,7 @@ def commands(language, favorites=()):
     def add(phrase, command):
         if phrase not in taken:
             taken.add(phrase)
-            found.extend((f'{wake} {phrase}', command) for wake in WAKE[language])
+            found.append((phrase, command))
 
     for command in COMMANDS:
         for phrase in said[command]:
@@ -179,6 +182,62 @@ def commands(language, favorites=()):
                 add(phrase.format(game=name), command)
         for phrase in said['favorite']:
             add(phrase.format(n=NUMBERS[language][int(slot[3:]) - 1]), command)
+    return found
+
+
+def called(listed, wakes):
+    '''
+    The commands with the names called first
+    '''
+    return [(f'{wake} {phrase}', command) for phrase, command in listed for wake in wakes]
+
+
+def says(text, wakes):
+    '''
+    One of the names called first is in this text
+    '''
+    text = f' {" ".join(str(text).split())} '
+    return any(f' {wake} ' in text for wake in wakes)
+
+
+# Letters of a name typed without its accents
+ACCENTS = {'a': 'àâäá', 'e': 'éèêë', 'i': 'îïíì', 'o': 'ôöóò', 'u': 'ùûüú', 'c': 'ç', 'n': 'ñ'}
+# Spellings tried for a word
+SPELLINGS = 3000
+
+
+def wake_words(text, language):
+    '''
+    A name to call the game by, said or typed : (its words, None), or (its words, why it cannot be :
+    short, long, command)
+    '''
+    text = unicodedata.normalize('NFC', str(text)).lower().replace('’', "'")
+    words = re.sub(r"[^\w' ]|[\d_]", ' ', text).split()
+    wake = ' '.join(words)
+    if len(words) > 3:
+        return words, 'long'
+    if sum(character.isalpha() for character in wake) < 4:
+        return words, 'short'
+    if any(f' {wake} ' in f' {phrase} ' for phrase, _ in orders(language)):
+        return words, 'command'
+    return words, None
+
+
+def spellings(word):
+    '''
+    The word as it is, then with one accent, two... : « flechettes » is not a word, « fléchettes » is
+    '''
+    places = [position for position, letter in enumerate(word) if letter in ACCENTS]
+    found = [word]
+    for count in range(1, len(places) + 1):
+        for chosen in itertools.combinations(places, count):
+            for letters in itertools.product(*(ACCENTS[word[position]] for position in chosen)):
+                spelled = list(word)
+                for position, letter in zip(chosen, letters):
+                    spelled[position] = letter
+                found.append(''.join(spelled))
+                if len(found) >= SPELLINGS:
+                    return found
     return found
 
 

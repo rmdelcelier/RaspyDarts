@@ -11899,3 +11899,54 @@ msgstr "solo en una partida"
 
 msgid "voice-only-main"
 msgstr "solo en el menú principal"
+
+msgid "voice-listening"
+msgstr "Te escucho…"
+
+msgid "voice-wake"
+msgstr "Palabra de activación"
+
+msgid "voice-wake-sub"
+msgstr "La palabra que se dice antes de una orden"
+
+msgid "voice-wake-help"
+msgstr "Elige una palabra fácil de entender y que no digas a menudo mientras juegas."
+
+msgid "voice-wake-say"
+msgstr "Decirla al micrófono"
+
+msgid "voice-wake-type"
+msgstr "Escribirla con el teclado"
+
+msgid "voice-wake-standard"
+msgstr "Volver a «{wake}»"
+
+msgid "voice-wake-speak"
+msgstr "Di la palabra que quieras"
+
+msgid "voice-wake-found"
+msgstr "¿Es la palabra correcta?"
+
+msgid "voice-wake-valid"
+msgstr "Confirmar"
+
+msgid "voice-wake-again"
+msgstr "Repetir"
+
+msgid "voice-wake-checking"
+msgstr "Comprobando la palabra…"
+
+msgid "voice-wake-short"
+msgstr "Demasiado corta: al menos 4 letras"
+
+msgid "voice-wake-long"
+msgstr "Demasiado larga: 3 palabras como máximo"
+
+msgid "voice-wake-command"
+msgstr "Ya se usa en una orden"
+
+msgid "voice-wake-unknown"
+msgstr "El juego no conoce esta palabra: prueba con otra"
+
+msgid "voice-wake-saved"
+msgstr "Nueva palabra de activación: {wake}"

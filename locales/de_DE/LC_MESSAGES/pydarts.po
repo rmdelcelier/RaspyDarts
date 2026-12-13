@@ -11894,3 +11894,54 @@ msgstr "nur im Spiel"
 
 msgid "voice-only-main"
 msgstr "nur im Hauptmenü"
+
+msgid "voice-listening"
+msgstr "Ich höre zu …"
+
+msgid "voice-wake"
+msgstr "Aktivierungswort"
+
+msgid "voice-wake-sub"
+msgstr "Das Wort vor jedem Befehl"
+
+msgid "voice-wake-help"
+msgstr "Wählen Sie ein leicht verständliches Wort, das Sie beim Spielen selten sagen."
+
+msgid "voice-wake-say"
+msgstr "Ins Mikrofon sprechen"
+
+msgid "voice-wake-type"
+msgstr "Mit der Tastatur eingeben"
+
+msgid "voice-wake-standard"
+msgstr "Zurück zu „{wake}“"
+
+msgid "voice-wake-speak"
+msgstr "Sagen Sie das gewünschte Wort"
+
+msgid "voice-wake-found"
+msgstr "Ist das das richtige Wort?"
+
+msgid "voice-wake-valid"
+msgstr "Bestätigen"
+
+msgid "voice-wake-again"
+msgstr "Noch einmal"
+
+msgid "voice-wake-checking"
+msgstr "Wort wird geprüft …"
+
+msgid "voice-wake-short"
+msgstr "Zu kurz: mindestens 4 Buchstaben"
+
+msgid "voice-wake-long"
+msgstr "Zu lang: höchstens 3 Wörter"
+
+msgid "voice-wake-command"
+msgstr "Wird schon in einem Befehl verwendet"
+
+msgid "voice-wake-unknown"
+msgstr "Das Spiel kennt dieses Wort nicht: Versuchen Sie ein anderes"
+
+msgid "voice-wake-saved"
+msgstr "Neues Aktivierungswort: {wake}"

@@ -1036,7 +1036,13 @@ class AnimatedBackground:
         activities = getattr(self.owner, 'activities', None)
         if activities is None:
             return None
+        previous = activities.drawn_rect
         drawn = activities.draw(self.real)
+        if drawn is not None and previous is not None and not drawn.contains(previous):
+            # Smaller than before : the place left made again
+            self.compose(previous)
+            drawn = activities.draw(self.real)
+            return drawn.union(previous) if drawn is not None else previous
         if drawn is not None:
             return drawn
         gone = activities.erase_rect()

@@ -11895,3 +11895,54 @@ msgstr "only in a game"
 
 msgid "voice-only-main"
 msgstr "only in the main menu"
+
+msgid "voice-listening"
+msgstr "I'm listening…"
+
+msgid "voice-wake"
+msgstr "Wake word"
+
+msgid "voice-wake-sub"
+msgstr "The word to say before a command"
+
+msgid "voice-wake-help"
+msgstr "Choose a word that is easy to understand and that you do not often say while playing."
+
+msgid "voice-wake-say"
+msgstr "Say it"
+
+msgid "voice-wake-type"
+msgstr "Type it"
+
+msgid "voice-wake-standard"
+msgstr "Back to “{wake}”"
+
+msgid "voice-wake-speak"
+msgstr "Say the word you want"
+
+msgid "voice-wake-found"
+msgstr "Is this the right word?"
+
+msgid "voice-wake-valid"
+msgstr "Confirm"
+
+msgid "voice-wake-again"
+msgstr "Say it again"
+
+msgid "voice-wake-checking"
+msgstr "Checking the word…"
+
+msgid "voice-wake-short"
+msgstr "Too short: at least 4 letters are needed"
+
+msgid "voice-wake-long"
+msgstr "Too long: 3 words at most"
+
+msgid "voice-wake-command"
+msgstr "Already used in a command"
+
+msgid "voice-wake-unknown"
+msgstr "The game does not know this word: try another one"
+
+msgid "voice-wake-saved"
+msgstr "New wake word: {wake}"

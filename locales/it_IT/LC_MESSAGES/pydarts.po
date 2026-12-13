@@ -11960,3 +11960,54 @@ msgstr "solo in una partita"
 
 msgid "voice-only-main"
 msgstr "solo nel menu principale"
+
+msgid "voice-listening"
+msgstr "Ti ascolto…"
+
+msgid "voice-wake"
+msgstr "Parola di attivazione"
+
+msgid "voice-wake-sub"
+msgstr "La parola da dire prima di un comando"
+
+msgid "voice-wake-help"
+msgstr "Scegli una parola facile da capire, che non dici spesso mentre giochi."
+
+msgid "voice-wake-say"
+msgstr "Dirla al microfono"
+
+msgid "voice-wake-type"
+msgstr "Scriverla con la tastiera"
+
+msgid "voice-wake-standard"
+msgstr "Rimettere «{wake}»"
+
+msgid "voice-wake-speak"
+msgstr "Di' la parola che vuoi"
+
+msgid "voice-wake-found"
+msgstr "È la parola giusta?"
+
+msgid "voice-wake-valid"
+msgstr "Confermare"
+
+msgid "voice-wake-again"
+msgstr "Ripetere"
+
+msgid "voice-wake-checking"
+msgstr "Verifica della parola…"
+
+msgid "voice-wake-short"
+msgstr "Troppo corta: almeno 4 lettere"
+
+msgid "voice-wake-long"
+msgstr "Troppo lunga: al massimo 3 parole"
+
+msgid "voice-wake-command"
+msgstr "Già usata in un comando"
+
+msgid "voice-wake-unknown"
+msgstr "Il gioco non conosce questa parola: provane un'altra"
+
+msgid "voice-wake-saved"
+msgstr "Nuova parola di attivazione: {wake}"

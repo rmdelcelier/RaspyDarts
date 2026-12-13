@@ -8,10 +8,13 @@ microphone and does what it is told (include/cvoicewords.py : what can be said).
 - Its installation : the library Vosk (the one file of it which is used) and the model of the
   language of the game, downloaded from their sites, checked (sha256), put in
   ~/.local/share/raspydarts-voice. No password, nothing else changed on the system.
+- Called by its name (cvoicewords.WAKE, or the word chosen by the user), the game shows at once
+  that it listens, the voice and what it understands (the activity indicator).
 - What is heard becomes a key of the game (Craspberry.read_inputs) in a game, an action of the
   menus out of it. Said where it does nothing : told in the activity indicator.
 """
 
+import collections
 import hashlib
 import json
 import os
@@ -31,7 +34,8 @@ from include import cplatform
 from include import cvoicewords
 
 SETTINGS_FILE = os.path.join(cpaths.user_dir(), 'voice.json')
-DEFAULTS = {'enabled': False, 'microphone': 'auto'}
+# (wakes : the name called first chosen by the user, {language : name})
+DEFAULTS = {'enabled': False, 'microphone': 'auto', 'wakes': {}}
 FOLDER = os.path.expanduser('~/.local/share/raspydarts-voice')
 LIBRARY = os.path.join(FOLDER, 'libvosk.so')
 LISTENER = os.path.join(cpaths.ROOT_DIR, 'raspydarts_voice.py')
@@ -67,6 +71,10 @@ KEYS = {'next': 'PLAYERBUTTON', 'undo': 'BACKUPBUTTON', 'miss': 'MISS', 'leave':
 WAIT = 3
 # The same command twice in a shorter time : heard once
 REPEAT = 1
+# The name called alone : the command can be said without it during this time (s)
+WINDOW = 6
+# Pieces of sound whose level is told (raspydarts_voice.py) : by second, by block
+PIECES, BLOCK_PIECES = 20, 5
 
 
 def load():
@@ -83,6 +91,8 @@ def load():
         pass
     settings['enabled'] = settings['enabled'] is True
     settings['microphone'] = str(settings['microphone'] or 'auto')
+    wakes = settings['wakes'] if isinstance(settings['wakes'], dict) else {}
+    settings['wakes'] = {language: wake for language, wake in wakes.items() if isinstance(wake, str) and wake.strip()}
     return settings
 
 
@@ -94,7 +104,7 @@ def save(settings, logs=None):
     try:
         os.makedirs(os.path.dirname(SETTINGS_FILE), exist_ok=True)
         with open(temporary, 'w', encoding='utf-8') as file:
-            json.dump({key: settings.get(key, DEFAULTS[key]) for key in DEFAULTS}, file, indent=2)
+            json.dump({key: settings.get(key, DEFAULTS[key]) for key in DEFAULTS}, file, indent=2, ensure_ascii=False)
         os.replace(temporary, SETTINGS_FILE)
         return True
     except OSError as error:
@@ -276,6 +286,23 @@ class Voice:
         # The phrases listened to, [(phrase, command)] ; those with a word unknown to the model are
         # left out as soon as the listening says them
         self.listed = []
+        # The same without the name called first, done a short time after the name alone
+        self.orders = []
+        # Until when the game listens to a command without its name ; opening : the name is only in
+        # what is being said, it can still change
+        self.window = 0
+        self.opening = False
+        # What is understood, shown while it is said : (text, until when)
+        self.live = None
+        # The levels of the sound, the oldest first ; when the last ones came
+        self.wave = collections.deque([0] * 60, maxlen=60)
+        self.wave_time = 0
+        # The name called first being chosen (its screen) : the words heard are not commands.
+        # free : any word is heard ; dictated : (what is said, its end reached) ; checked : see check
+        self.learning = False
+        self.free = False
+        self.dictated = None
+        self.checked = None
         # The last phrase heard : (text, command or None, time)
         self.heard = None
         # The command waiting for the game : (command, time)
@@ -305,7 +332,7 @@ class Voice:
             self.language = language if language in cvoicewords.LANGUAGES else 'en'
         if favorites is not None:
             self.favorites = favorites
-        if not self.settings['enabled']:
+        if not self.settings['enabled'] and not self.learning:
             self.stop('off')
             return
         if machine() is None:
@@ -314,13 +341,14 @@ class Voice:
         if not installed(self.language):
             self.stop('missing')
             return
-        listed = cvoicewords.commands(self.language, self.favorites)
+        orders = cvoicewords.orders(self.language, self.favorites)
+        listed = cvoicewords.called(orders, self.wakes())
         signature = (self.language, self.settings['microphone'], tuple(listed))
         if signature == self.signature and self.process is not None and self.process.poll() is None:
             return
         self.stop('loading')
         request = {'library': LIBRARY, 'model': model_dir(self.language), 'microphone': self.settings['microphone'],
-                   'phrases': [phrase for phrase, _ in listed]}
+                   'phrases': [phrase for phrase, _ in listed + orders] + list(self.wakes())}
         try:
             process = subprocess.Popen([sys.executable, LISTENER], stdin=subprocess.PIPE,    # pylint: disable=consider-using-with
                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=cpaths.ROOT_DIR)
@@ -331,9 +359,59 @@ class Voice:
             self.logs.error(f"Voice : not started ({error})")
             self.state = 'error'
             return
-        self.listed, self.signature, self.process = listed, signature, process
+        self.listed, self.orders = listed, orders
+        self.signature, self.process = signature, process
         threading.Thread(target=self.follow, args=(process,), name='voice', daemon=True).start()
         self.logs.info(f"Voice : listening started ({self.language}, {len(listed)} phrases)")
+
+    def wakes(self):
+        '''
+        The names called first : the one chosen by the user, else those of the language
+        '''
+        chosen = self.settings['wakes'].get(self.language)
+        return (chosen,) if chosen else cvoicewords.WAKE[self.language]
+
+    def order(self, **asked):
+        '''
+        An order to the program of the listening (raspydarts_voice.py)
+        '''
+        if self.process is not None:
+            try:
+                self.process.stdin.write(json.dumps(asked).encode() + b'\n')
+                self.process.stdin.flush()
+            except (OSError, ValueError) as error:
+                self.logs.error(f"Voice : order not given ({error})")
+
+    def learn(self, on):
+        '''
+        The name called first being chosen, or not any more : the program of the listening runs,
+        even if the game does not listen
+        '''
+        self.learning = on
+        self.dictated = None
+        self.pending = None
+        self.live = None
+        self.window = 0
+        self.configure()
+        # (some seconds the first time : asked at once, while the user reads)
+        self.free = False
+        self.order(free=on)
+
+    def dictate(self):
+        '''
+        A word to be said from now on : dictated, once free
+        '''
+        self.dictated = None
+        self.free = False
+        self.order(free=True)
+
+    def check(self, words):
+        '''
+        These words looked for in those of the model, with the accents forgotten too : checked,
+        then, is the list of those found (None : unknown)
+        '''
+        self.checked = None
+        self.order(check=[cvoicewords.spellings(word) for word in words])
 
     def stop(self, state='off'):
         '''
@@ -344,7 +422,10 @@ class Voice:
         self.state = state
         self.level = 0
         self.pending = None
+        self.live = None
+        self.window = 0
         self.listed = []
+        self.orders = []
         if process is not None:
             try:
                 process.stdin.close()
@@ -366,11 +447,23 @@ class Voice:
                 return
             if 'level' in said:
                 self.level = said['level']
-            elif 'text' in said:
-                self.hear(said['text'])
+                self.wave.extend(said['wave'])
+                self.wave_time = time.monotonic()
+            elif 'text' in said or 'partial' in said:
+                text, over = said.get('text') or said.get('partial', ''), 'text' in said
+                if self.learning:
+                    if said['free'] and self.free:
+                        self.dictated = (text, over)
+                elif not said['free']:
+                    (self.hear if over else self.hearing)(text)
+            elif 'mode' in said:
+                self.free = said['mode'] == 'free'
+            elif 'checked' in said:
+                self.checked = said['checked']
             elif 'unknown' in said:
                 unknown = set(said['unknown'])
                 self.listed = [item for item in self.listed if item[0] not in unknown]
+                self.orders = [item for item in self.orders if item[0] not in unknown]
             elif 'state' in said:
                 if said['state'] != self.state:
                     self.logs.info(f"Voice : {said['state']} {said.get('detail', '')}".strip())
@@ -384,12 +477,59 @@ class Voice:
             # (0 : ended as asked, with the game)
             (self.logs.error if code else self.logs.info)(f"Voice : the listening stopped (code {code})")
 
+    def shown(self, text):
+        '''
+        What is understood, to show : from the name called first
+        '''
+        text = f" {' '.join(text.split())} "
+        starts = [text.find(f' {wake} ') for wake in self.wakes()]
+        text = text[min((start for start in starts if start >= 0), default=0):]
+        return re.sub(r'(…\s*)+', '… ', text.replace('[unk]', '…')).strip()
+
+    def hearing(self, text):
+        '''
+        What is being said : shown as soon as the name called first is in it
+        '''
+        now = time.monotonic()
+        if cvoicewords.says(text, self.wakes()):
+            self.opening = self.opening or now >= self.window
+            self.window = now + WINDOW
+        elif self.opening and text:
+            # Another word finally
+            self.opening, self.window, self.live = False, 0, None
+        if text and now < self.window:
+            self.window = max(self.window, now + WINDOW / 2)
+            self.live = (self.shown(text), self.window)
+
+    def levels(self, count):
+        '''
+        The last levels of the sound, 0 to 1, the newest first. Those of a block come together :
+        shown one after the other
+        '''
+        late = min(BLOCK_PIECES, int((time.monotonic() - self.wave_time) * PIECES))
+        values = list(self.wave)
+        values = values[:len(values) - BLOCK_PIECES + late][-count:]
+        # (the noise of a room : about 20)
+        return [min(1.0, max(0.0, (value - 20) / 55)) for value in reversed(values)]
+
     def hear(self, text):
         '''
         A phrase heard : its command kept for the game
         '''
         command = cvoicewords.find(text, self.listed)
         now = time.monotonic()
+        called = cvoicewords.says(text, self.wakes())
+        if command is None and now < self.window and not called and not self.opening:
+            command = cvoicewords.find(text, self.orders)
+        if command is not None:
+            self.window = 0
+            self.live = (self.shown(text), now + WAIT)
+        elif called:
+            self.window = now + WINDOW
+            self.live = (self.shown(text), self.window)
+        elif self.opening:
+            self.window, self.live = 0, None
+        self.opening = False
         shown = text.replace('[unk]', '…')
         if command is None:
             # (« [unk] » only : a noise, words which are not those of the phrases)
@@ -400,7 +540,10 @@ class Voice:
         repeated = self.last[0] == command and now - self.last[1] < REPEAT
         self.last = (command, now)
         self.heard = (shown, command, now)
-        if not self.trying and not repeated:
+        if self.trying:
+            # (its name shown, nothing done)
+            self.notice = (command, None)
+        elif not repeated:
             self.pending = (command, now)
 
     # ------------------------------------------------------------------ what to say
@@ -408,7 +551,7 @@ class Voice:
         '''
         How to say a command : its first phrase (known by the model, once it is loaded)
         '''
-        said = self.listed or cvoicewords.commands(self.language, self.favorites)
+        said = self.listed or cvoicewords.called(cvoicewords.orders(self.language, self.favorites), self.wakes())
         return next((phrase for phrase, found in said if found == command), None)
 
     # ------------------------------------------------------------------ the game
@@ -433,6 +576,7 @@ class Voice:
         if command is None or cvoicewords.GAME not in cvoicewords.place_of(command):
             return None
         self.pending = None
+        self.live = None
         if question and command == 'undo':
             return None
         self.notice = (command, None)
@@ -480,11 +624,29 @@ def tell(screen, voice):
     The command done, or why it was not, in the activity indicator
     '''
     (command, refused), voice.notice = voice.notice, None
+    voice.live = None
+    screen.activities.remove('voice-live')
     text = label(screen, command, voice.favorites)
     if refused:
         text += f" ({screen.lang.translate(refused)})"
     screen.activities.add('voice', lambda: {'text': text, 'final': True, 'final_time': 4 if refused else 2,
                                             'failed': bool(refused)}, in_game=True)
+
+
+def tell_live(screen, voice):
+    '''
+    The game called by its name : the voice and what is understood, in the activity indicator
+    '''
+    def state():
+        live = voice.live
+        if live is None or time.monotonic() > live[1]:
+            return None
+        # The name alone : the game says that it listens
+        text = screen.lang.translate('voice-listening') if live[0].strip('… ') in voice.wakes() else live[0]
+        return {'text': text, 'wave': voice.levels(16)}
+
+    screen.activities.remove('voice')
+    screen.activities.add('voice-live', state, in_game=True, lively=True)
 
 
 def turn(screen, can_redraw):
@@ -497,6 +659,9 @@ def turn(screen, can_redraw):
     voice = SHARED[0]
     if voice.notice is not None:
         tell(screen, voice)
+    live = voice.live
+    if live is not None and time.monotonic() < live[1] and 'voice-live' not in screen.activities.items:
+        tell_live(screen, voice)
     command = voice.waiting()
     if command is None:
         return False

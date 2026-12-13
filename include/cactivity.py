@@ -7,7 +7,8 @@ top right by default), over the animated background or the background of the the
 Each task gives a function returning its state : None (finished, the line goes away), or a
 dict : text, fraction (0 to 1 ; None : waiting, an animation instead of a bar), final (its
 end said : shown a few seconds then gone ; final_time : how many, FINAL_TIME by default ;
-failed : a failure, framed in red). A task can be chosen (select : a function) : the
+failed : a failure, framed in red), wave (the levels of a voice, drawn in the middle, its text
+under it : a task added with lively). A task can be chosen (select : a function) : the
 indicator is then a button of the menus (see Screen.run_menu), reached with the wheel of a USB
 knob, the buttons, the arrows or a touch, framed when it is selected.
 """
@@ -21,6 +22,29 @@ CORNERS = ('top-right', 'top-left', 'bottom-right', 'bottom-left')
 FINAL_TIME = 6
 # Drawn again this often when nothing else draws the screen (its bar, its animation)
 REFRESH = 0.3
+# A lively task (the voice heard) : higher, drawn again more often
+LIVELY_HEIGHT = 1.8
+LIVELY_REFRESH = 0.08
+
+
+def draw_wave(surface, rect, levels, color):
+    '''
+    The sound of a voice (levels : 0 to 1, the newest first) : bars on both sides of the middle,
+    where the newest is, going away to the sides as on the front of a synthesizer
+    '''
+    count = len(levels)
+    if not count:
+        return
+    step = rect.width / (2 * count - 1)
+    width = max(2, int(step * 0.6))
+    for index, level in enumerate(levels):
+        fading = 1 - index / count
+        height = max(width, int(rect.height * min(1.0, level) * (0.35 + 0.65 * fading)))
+        shade = tuple(int(part * (0.4 + 0.6 * fading)) for part in color[:3])
+        for side in {index, -index}:
+            bar = pygame.Rect(0, 0, width, height)
+            bar.center = (int(rect.centerx + side * step), rect.centery)
+            pygame.draw.rect(surface, shade, bar, border_radius=width // 2)
 
 
 class Activities:
@@ -34,6 +58,7 @@ class Activities:
         self.selects = {}
         # Shown during the games too
         self.game_keys = set()
+        self.lively_keys = set()
         # Selected as a button of a menu
         self.focused = False
         self.states = {}
@@ -45,12 +70,14 @@ class Activities:
         self.font_size = None
 
     # ------------------------------------------------------------------ tasks
-    def add(self, key, state, select=None, in_game=False):
+    def add(self, key, state, select=None, in_game=False, lively=False):
         '''
         A task shown while state() gives something (see the module) ; select : done when the
-        indicator is chosen ; in_game : shown during the games too
+        indicator is chosen ; in_game : shown during the games too ; lively : higher and
+        drawn more often (its state has a wave)
         '''
         self.items[key] = state
+        (self.lively_keys.add if lively else self.lively_keys.discard)(key)
         if in_game:
             self.game_keys.add(key)
         else:
@@ -63,6 +90,7 @@ class Activities:
         self.items.pop(key, None)
         self.selects.pop(key, None)
         self.game_keys.discard(key)
+        self.lively_keys.discard(key)
         self.states.pop(key, None)
         self.finals.pop(key, None)
 
@@ -75,9 +103,16 @@ class Activities:
             return []
         return [key for key in self.items if not animated.in_game or key in self.game_keys]
 
+    def lines(self, keys=None):
+        '''
+        The height of the indicator for these tasks (those to show now by default), in lines
+        '''
+        keys = self.listed() if keys is None else keys
+        return sum(LIVELY_HEIGHT if key in self.lively_keys else 1 for key in keys)
+
     def current(self):
         '''
-        The states of the tasks of the moment (the finished ones removed, a final one kept a
+        The states of the tasks of the moment, [(key, state)] (the finished ones removed, a final one kept a
         few seconds)
         '''
         now = time.time()
@@ -96,7 +131,7 @@ class Activities:
             if value is None:
                 self.remove(key)
                 continue
-            shown.append(value)
+            shown.append((key, value))
         return shown
 
     def visible(self):
@@ -126,7 +161,7 @@ class Activities:
         As a button of a menu : selected or not, its place (to click, to move to)
         '''
         self.focused = bool(selected)
-        return tuple(self.place(max(1, len(self.listed())))[0])
+        return tuple(self.place(max(1, self.lines()))[0])
 
     # ------------------------------------------------------------------ drawing
     def corner(self):
@@ -157,12 +192,13 @@ class Activities:
 
     def place(self, count, corner=None):
         '''
-        The rectangle of the indicator for this number of tasks, in its corner, away from the
+        The rectangle of the indicator for this height (in lines, one by task), in its corner, away from the
         credits of the coin acceptor when they are in the same one
         '''
         res_x, res_y = self.owner.res['x'], self.owner.res['y']
-        width, line = int(res_x * 0.24), int(res_y * 0.08)
-        height = line * count
+        # (the same in portrait as in landscape, not narrow and high)
+        width, line = int(max(res_x, res_y) * 0.24), int(min(res_x, res_y) * 0.08)
+        height = int(line * count)
         margin = int(res_y / 60)
         corner = corner if corner in CORNERS else self.corner()
         pos_x = res_x - width - margin if corner.endswith('right') else margin
@@ -189,7 +225,7 @@ class Activities:
         states = self.current()
         if not states:
             return None
-        rect, line = self.place(len(states))
+        rect, line = self.place(self.lines([key for key, _ in states]))
         colorset = self.owner.colorset
         size = max(10, int(line * 0.34))
         if self.font is None or self.font_size != size:
@@ -200,8 +236,11 @@ class Activities:
         good = tuple(colorset.get('menu-ok') or (40, 170, 60))[:3]
         bad = tuple(colorset.get('menu-ko') or (190, 50, 50))[:3]
         radius = int(line / 5)
-        for index, state in enumerate(states):
-            item = pygame.Rect(rect.x, rect.y + index * line, rect.width, line - 4)
+        top = rect.y
+        for key, state in states:
+            height = int(line * self.lines([key]))
+            item = pygame.Rect(rect.x, top, rect.width, height - 4)
+            top += height
             pygame.draw.rect(surface, background, item, border_radius=radius)
             framed = self.focused and self.selectable()
             frame = (bad if state.get('failed') else good) if state.get('final') else accent
@@ -212,6 +251,13 @@ class Activities:
             room = item.width - 2 * radius
             if rendered.get_width() > room:
                 rendered = pygame.transform.smoothscale(rendered, (room, rendered.get_height()))
+            if 'wave' in state:
+                # The voice in the middle, what is understood under it
+                zone = pygame.Rect(item.x + radius, item.y + int(line * 0.12), room, int(line * 1.05))
+                draw_wave(surface, zone, state['wave'], accent)
+                surface.blit(rendered, (item.centerx - rendered.get_width() // 2,
+                                        item.bottom - int(line * 0.1) - rendered.get_height()))
+                continue
             if state.get('final'):
                 # Its end said : no bar, the text in the middle
                 surface.blit(rendered, (item.x + radius, item.centery - rendered.get_height() // 2))
@@ -241,15 +287,15 @@ class Activities:
         if not self.visible():
             self.focused = False
             return self.erase_rect()
-        states_rect, _line = self.place(max(1, len(self.listed())))
+        states_rect, _line = self.place(max(1, self.lines()))
         area = states_rect.clip(surface.get_rect())
         self.under = (area, surface.subsurface(area).copy())
+        previous = self.drawn_rect
         drawn = self.draw(surface)
         if drawn is None:
             self.restore(surface)
             return self.erase_rect()
-        previous = self.drawn_rect if self.drawn_rect is not None else drawn
-        return drawn.union(previous)
+        return drawn.union(previous) if previous is not None else drawn
 
     def erase_rect(self):
         '''
@@ -279,7 +325,7 @@ class Activities:
         if not self.items and self.drawn_rect is None:
             return
         now = time.time()
-        if now - self.last < REFRESH:
+        if now - self.last < (LIVELY_REFRESH if self.lively_keys else REFRESH):
             return
         self.last = now
         surface = owner.screen

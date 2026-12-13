@@ -11945,3 +11945,54 @@ msgstr "alleen in een spel"
 
 msgid "voice-only-main"
 msgstr "alleen in het hoofdmenu"
+
+msgid "voice-listening"
+msgstr "Ik luister…"
+
+msgid "voice-wake"
+msgstr "Activeringswoord"
+
+msgid "voice-wake-sub"
+msgstr "Het woord vóór elke opdracht"
+
+msgid "voice-wake-help"
+msgstr "Kies een woord dat makkelijk te verstaan is en dat je tijdens het spelen niet vaak zegt."
+
+msgid "voice-wake-say"
+msgstr "In de microfoon zeggen"
+
+msgid "voice-wake-type"
+msgstr "Met het toetsenbord typen"
+
+msgid "voice-wake-standard"
+msgstr "Terug naar ‘{wake}’"
+
+msgid "voice-wake-speak"
+msgstr "Zeg het gewenste woord"
+
+msgid "voice-wake-found"
+msgstr "Is dit het juiste woord?"
+
+msgid "voice-wake-valid"
+msgstr "Bevestigen"
+
+msgid "voice-wake-again"
+msgstr "Opnieuw"
+
+msgid "voice-wake-checking"
+msgstr "Woord wordt gecontroleerd…"
+
+msgid "voice-wake-short"
+msgstr "Te kort: minstens 4 letters"
+
+msgid "voice-wake-long"
+msgstr "Te lang: hoogstens 3 woorden"
+
+msgid "voice-wake-command"
+msgstr "Wordt al in een opdracht gebruikt"
+
+msgid "voice-wake-unknown"
+msgstr "Het spel kent dit woord niet: probeer een ander"
+
+msgid "voice-wake-saved"
+msgstr "Nieuw activeringswoord: {wake}"

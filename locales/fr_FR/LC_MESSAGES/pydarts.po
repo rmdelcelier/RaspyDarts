@@ -11507,3 +11507,54 @@ msgstr "dans une partie seulement"
 
 msgid "voice-only-main"
 msgstr "au menu principal seulement"
+
+msgid "voice-listening"
+msgstr "Je vous écoute…"
+
+msgid "voice-wake"
+msgstr "Mot d'appel"
+
+msgid "voice-wake-sub"
+msgstr "Le mot à dire avant une commande"
+
+msgid "voice-wake-help"
+msgstr "Choisissez un mot facile à comprendre, que vous ne dites pas souvent en jouant."
+
+msgid "voice-wake-say"
+msgstr "Le dire au micro"
+
+msgid "voice-wake-type"
+msgstr "L'écrire au clavier"
+
+msgid "voice-wake-standard"
+msgstr "Remettre « {wake} »"
+
+msgid "voice-wake-speak"
+msgstr "Dites le mot voulu"
+
+msgid "voice-wake-found"
+msgstr "Est-ce le bon mot ?"
+
+msgid "voice-wake-valid"
+msgstr "Valider"
+
+msgid "voice-wake-again"
+msgstr "Recommencer"
+
+msgid "voice-wake-checking"
+msgstr "Vérification du mot…"
+
+msgid "voice-wake-short"
+msgstr "Trop court : il faut au moins 4 lettres"
+
+msgid "voice-wake-long"
+msgstr "Trop long : 3 mots au plus"
+
+msgid "voice-wake-command"
+msgstr "Déjà utilisé dans une commande"
+
+msgid "voice-wake-unknown"
+msgstr "Mot que le jeu ne connaît pas : essayez-en un autre"
+
+msgid "voice-wake-saved"
+msgstr "Nouveau mot d'appel : {wake}"
