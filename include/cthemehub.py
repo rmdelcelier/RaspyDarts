@@ -575,7 +575,7 @@ def upload(screen, draft, zip_path, chunk=None):
         done, total = progress() if progress is not None else (0, 0)
         percent = f" · {int(done * 100 / total)} %" if total else ''
         screen.message([translate(screen, 'hub-sending').replace('{seconds}', str(int(time.time() - started))) + percent],
-                       0, None, 'middle', 'big')
+                       0, None, 'middle', 'big', animate=False)
         worker.join(0.5)
     status, answer = outcome.get('status', 0), outcome.get('answer') or {}
     if status == 201:

@@ -791,16 +791,18 @@ class ModernBoard:
             if highlighted:
                 self.panel(surface, line, current['color'], 70, self.size(14))
             self.text(surface, label, 30, GREY, topleft=(line.x + self.size(10), y + self.size(2)))
-            self.fit_text(surface, darts, 28, WHITE if highlighted else (200, 200, 200), line.width - self.size(80),
-                          topleft=(line.x + self.size(10), y + self.size(32)))
             spot = (line.right - self.size(10), y + self.size(30))
             if isinstance(total, bool):
                 # (a volley won or lost : a check or a cross, drawn : not every font has them)
                 self.mark(surface, total, (spot[0] - self.size(22), spot[1]), self.size(18))
+                taken = spot[0] - self.size(44)
             elif isinstance(total, tuple):
-                self.text(surface, total[0], 44, total[1], midright=spot)
+                taken = self.text(surface, total[0], 44, total[1], midright=spot).left
             else:
-                self.text(surface, total, 44, GOLD if isinstance(total, int) and total >= 100 else WHITE, midright=spot)
+                taken = self.text(surface, total, 44, GOLD if isinstance(total, int) and total >= 100 else WHITE, midright=spot).left
+            # (the darts up to the total : three treble 20 ran into « 180 »)
+            self.fit_text(surface, darts, 28, WHITE if highlighted else (200, 200, 200), taken - line.x - self.size(20),
+                          topleft=(line.x + self.size(10), y + self.size(32)))
 
     def mark(self, surface, good, center, half):
         ''' A green check (good) or a red cross, drawn around center '''
@@ -920,8 +922,8 @@ class ModernBoard:
             # (the billboard under it : from the top of the card (or his informations) to the billboard)
             top = max(card.y + self.size(8), self.score_top())
             return pygame.Rect(left, top, card.right - left - self.size(20), self.billboard_rect().y - top), (left + card.right) // 2
-        top = max(self.score_y() - self.size(165), self.score_top())
-        return pygame.Rect(left, top, card.right - left - self.size(20), self.score_y() + self.size(165) - top), (left + card.right) // 2
+        top = max(self.figures_y() - self.size(165), self.score_top())
+        return pygame.Rect(left, top, card.right - left - self.size(20), self.figures_y() + self.size(165) - top), (left + card.right) // 2
 
     def darts_top(self):
         ''' The top of his darts in the card (without them : near its bottom) '''
@@ -936,25 +938,38 @@ class ModernBoard:
         if not self.billboard_faces():
             return 300
         room = self.billboard_rect().y - self.score_top()
-        key = ('figures', self.size(300))
-        height = self.text_cache.get(key)
-        if height is None:
-            height = self.display.get_font(self.size(300)).render('0123456789', True, WHITE).get_bounding_rect().height
-            self.text_cache[key] = height
+        height = self.figures()[0]
         need = height * (1 + BREATH) + self.size(12)
         return 300 if room >= need else max(120, int(300 * room / need))
 
-    def score_y(self):
+    def figures(self):
         '''
-        The middle of the big score : under the top of the card ; with the billboard, halfway between
-        the top of the card and the billboard (the figures are drawn a little over the middle of their
-        text : about 10 points)
+        The figures of the font at 300 points : (their height, how far their middle is under the
+        middle of their text) ; from 59 over to 31 under, according to the font
+        '''
+        key = ('figures', self.size(300))
+        kept = self.text_cache.get(key)
+        if kept is None:
+            picture = self.display.get_font(self.size(300)).render('0123456789', True, WHITE)
+            drawn = picture.get_bounding_rect()
+            kept = (drawn.height, drawn.centery - picture.get_height() // 2)
+            self.text_cache[key] = kept
+        return kept
+
+    def figures_y(self):
+        '''
+        The middle of the figures of the big score : under the top of the card ; with the billboard,
+        halfway between the top of the card and the billboard
         '''
         top = self.score_top()
         if self.billboard_faces():
-            return (top + self.billboard_rect().y) // 2 + self.size(10)
+            return (top + self.billboard_rect().y) // 2
         # (the same share of the card over the darts as in a game of 01 : 225 of 465)
-        return top + (self.darts_top() - top) * 225 // 465
+        return top + (self.darts_top() - top) * 225 // 465 - self.size(10)
+
+    def score_y(self):
+        ''' The middle of the text of the big score, so that its figures are at figures_y '''
+        return self.figures_y() - self.figures()[1] * self.score_points() // 300
 
     def draw_score(self, now):
         rect, middle = self.score_rect()
@@ -1612,9 +1627,12 @@ class ModernBoard:
         if victim is None:
             self.fit_text(picture, title, 40, GOLD, room, midleft=(x + self.size(36), local.centery))
         else:
-            title_rect = self.fit_text(picture, title, 36, GOLD, int(room * 0.48), midleft=(x + self.size(36), local.centery))
             radius = self.size(34)
-            center = (title_rect.right + self.size(24) + radius, local.centery)
+            # (a long name beside three segments : no room for the question, the player before it)
+            short = self.display.get_font(self.size(20)).size(str(victim['name']))[0] > room - int(room * 0.48) - 2 * radius - self.size(20)
+            title_right = x + self.size(16) if short else \
+                self.fit_text(picture, title, 36, GOLD, int(room * 0.48), midleft=(x + self.size(36), local.centery)).right
+            center = (title_right + self.size(24) + radius, local.centery)
             self.avatar(picture, victim['avatar'], center, radius, color, self.size(4))
             name_left = center[0] + radius + self.size(16)
             width = max(self.size(40), pills_left - name_left - self.size(16))

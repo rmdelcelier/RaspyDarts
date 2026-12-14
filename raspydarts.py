@@ -2098,6 +2098,9 @@ try:
                     display.game_type = 'local'
             except:
                 pass
+            # The players of the other bornes : neither filmed nor photographed by this one
+            display.remote_players = {player.name for player in players if player.name not in local_players} \
+                if display.game_type == 'online' else set()
             match_presence(True)
             # Dart Stroke Init
             dart_stroke = None
@@ -2763,8 +2766,8 @@ try:
                         played_video = None
 
                         if handler['take_shot'] is not None:
-                            # Cheeeeese
-                            if camera is not None:
+                            # Cheeeeese (not for a player of another borne : its own camera does it)
+                            if camera is not None and players[actual_player].name not in display.remote_players:
                                 try:
                                     camera.action(f"{Game}_{play_id}", f"{players[actual_player].name}_r{actual_round}d{player_launch}_{dart_stroke}")
                                 except Exception as ex:

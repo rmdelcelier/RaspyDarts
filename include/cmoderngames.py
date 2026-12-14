@@ -33,6 +33,9 @@ PINK = (255, 105, 180)
 # Where the game is drawn on the right of the column of the player who plays
 RX, RY, RW, RH = 590, 100, 1290, 960
 
+# The middle of the figures over the middle of their text, for 1 point, in the font of the game the
+# screens were drawn with (unicode.compacta)
+DESIGN_FIGURES = -23 / 300
 ANCHORS = {'mm': 'center', 'lm': 'midleft', 'rm': 'midright', 'lt': 'topleft', 'mt': 'midtop', 'rt': 'topright',
            'mb': 'midbottom'}
 
@@ -64,9 +67,22 @@ class GameBoard(cmodern.ModernBoard):
     def say(self, surface, value, size, color=WHITE, anchor='mm', at=(0, 0), maxw=None):
         ''' A text (size of the design) placed by one of its points (anchor : mm, lm, rm, lt...) '''
         where = {ANCHORS.get(anchor, 'center'): self.point(*at)}
+        if anchor in ('mm', 'lm', 'rm') and str(value).lstrip('-').isdigit():
+            # (a number : its figures at the height the screens were drawn for, whatever the font)
+            key = 'midleft' if anchor == 'lm' else 'midright' if anchor == 'rm' else 'center'
+            x, y = where[key]
+            where[key] = (x, y - int((self.figures_shift() - DESIGN_FIGURES) * size * self.s))
         if maxw:
             return self.fit_text(surface, value, size, color, self.size(maxw), **where)
         return self.text(surface, value, size, color, **where)
+
+    def figures_shift(self):
+        ''' How far the middle of the figures of the font is under the middle of their text, for 1 point '''
+        key = ('figures_shift',)
+        if key not in self.text_cache:
+            picture = self.display.get_font(100).render('0123456789', True, WHITE)
+            self.text_cache[key] = (picture.get_bounding_rect().centery - picture.get_height() / 2) / 100
+        return self.text_cache[key]
 
     def disc(self, surface, center, radius, fill=None, outline=None, width=2):
         point, radius = self.point(*center), max(1, self.size(radius))

@@ -216,10 +216,14 @@ def download(screen, theme):
 
     worker = threading.Thread(target=run, daemon=True)
     worker.start()
+    shown = None
     while not state['finished']:
-        percent = int(100 * state['done'] / state['total']) if state['total'] else 0
-        screen.message([translate(screen, 'hub-downloading').replace('{percent}', str(min(percent, 100)))], 0, None,
-                       'middle', 'big')
+        percent = min(int(100 * state['done'] / state['total']) if state['total'] else 0, 100)
+        if percent != shown:
+            # The figure changes in place : the animation of the messages would start again at each one
+            screen.message([translate(screen, 'hub-downloading').replace('{percent}', str(percent))], 0, None,
+                           'middle', 'big', animate=False)
+            shown = percent
         worker.join(0.3)
     if state['error'] is not None:
         screen.logs.error(f"RaspyHub : theme {theme.get('name')} (id {theme['id']}) not downloaded ({state['error']})")

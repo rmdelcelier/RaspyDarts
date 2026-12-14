@@ -930,7 +930,8 @@ class Game:
         # (the scores at the beginning of the volley : what each volley brought, modern_round_total)
         self.modern_volley_start(players, actual_player, actual_round)
         online = self.display.game_type == 'online'
-        current['webcam'] = online and self.modern_webcam()
+        # (the webcam of this borne : not for a player of another one, filmed elsewhere)
+        current['webcam'] = online and player.name not in (self.display.remote_players or ()) and self.modern_webcam()
         # His volleys : the last ones, the one being played highlighted
         short = lang.translate('modern-round-short')
         volleys = []

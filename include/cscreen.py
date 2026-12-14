@@ -317,6 +317,8 @@ class Screen(pygame.Surface):
         self.activities = cactivity.Activities(self)
         # A network game waiting in the background (include/cnetwait.py)
         self.net_wait = None
+        # The players of the other bornes, in an online game (raspydarts.py)
+        self.remote_players = set()
         # Something else done at these turns while a screen is shown (the video played in the
         # preview of the explorer...) : idle_hook
         self.idle_hook = None
