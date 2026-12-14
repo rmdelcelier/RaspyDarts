@@ -64,6 +64,12 @@ def network_players(display, players_bank=None, players_color=None, colors_avail
             session = accounts.login_dialog(display)
         if not session:
             return 1, 'escape', False
+        chat = getattr(display, '_lobby_chat_client', None)
+        if chat is not None and chat.token == session.get('token') and chat.snapshot()[0] == 'online-connected' \
+                and isinstance(session.get('user'), dict) and session['user'].get('username'):
+            # (checked by the server already : its chat is connected with it)
+            user = session['user']
+            break
         try:
             user = wait_user(display, session)
         except RuntimeError as error:
@@ -94,7 +100,6 @@ def network_players(display, players_bank=None, players_color=None, colors_avail
         display.message([display.lang.translate('online-chat-impossible')], wait=1800)
         return 1, 'escape', False
     label = user['username']
-    display.message([display.lang.translate('online-network-player') + ' ' + label], wait=1000)
     # Guests with the account : it stays the first player, checked by the server
     sets, selected, _, _colors = display.players_menu([label], context='netcreate', bank=players_bank, sets=None,
                                                       colors_available=colors_available, players_color=players_color)

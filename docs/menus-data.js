@@ -172,9 +172,9 @@ const MENUS_DATA = {
       "shortcut": "F2"
      },
      {
-      "id": "servers",
-      "action": "favorite_servers",
-      "text": "favorites-servers",
+      "id": "online-settings",
+      "action": "online_settings",
+      "text": "online-settings",
       "shortcut": "F3"
      },
      {
@@ -431,11 +431,6 @@ const MENUS_DATA = {
    "online_lobby": {
     "buttons": [
      {
-      "id": "ready",
-      "text": "online-ready",
-      "shortcut": "F1"
-     },
-     {
       "id": "chat",
       "text": "online-chat",
       "shortcut": "F2"
@@ -540,7 +535,6 @@ const MENUS_DATA = {
   "exhibition",
   "favorite_games",
   "favorite_players",
-  "favorite_servers",
   "gallery",
   "granboard",
   "infos",
@@ -551,6 +545,7 @@ const MENUS_DATA = {
   "network_create",
   "network_join",
   "online_players",
+  "online_settings",
   "players_bank",
   "raspy2dmd",
   "reset",
@@ -2655,10 +2650,10 @@ const MENUS_DATA = {
         }
        },
        {
-        "id": "servers",
-        "action": "favorite_servers",
+        "id": "online-settings",
+        "action": "online_settings",
         "text": {
-         "text": "favorites-servers",
+         "text": "online-settings",
          "color": "#F4F4F6",
          "box": [
           0.0998,
@@ -2679,13 +2674,13 @@ const MENUS_DATA = {
         "shape": "rectangle",
         "background": {
          "color": "transparent",
-         "image": "images/menus/divers/servers.png",
+         "image": "images/menus/divers/online.png",
          "fit": "contain"
         },
         "selected": {
          "background": {
           "color": "transparent",
-          "image": "images/menus/divers/servers_selectionne.png",
+          "image": "images/menus/divers/online_selectionne.png",
           "fit": "contain"
          },
          "border": {
@@ -2698,7 +2693,7 @@ const MENUS_DATA = {
         "pressed": {
          "background": {
           "color": "transparent",
-          "image": "images/menus/divers/servers_enfonce.png",
+          "image": "images/menus/divers/online_enfonce.png",
           "fit": "contain"
          },
          "border": {
@@ -4481,12 +4476,12 @@ const MENUS_DATA = {
    "images/menus/divers/granboard.png": "assets/img/sombre/images/menus/divers/granboard.webp",
    "images/menus/divers/granboard_enfonce.png": "assets/img/sombre/images/menus/divers/granboard_enfonce.webp",
    "images/menus/divers/granboard_selectionne.png": "assets/img/sombre/images/menus/divers/granboard_selectionne.webp",
+   "images/menus/divers/online.png": "assets/img/sombre/images/menus/divers/online.webp",
+   "images/menus/divers/online_enfonce.png": "assets/img/sombre/images/menus/divers/online_enfonce.webp",
+   "images/menus/divers/online_selectionne.png": "assets/img/sombre/images/menus/divers/online_selectionne.webp",
    "images/menus/divers/raspy2dmd.png": "assets/img/sombre/images/menus/divers/raspy2dmd.webp",
    "images/menus/divers/raspy2dmd_enfonce.png": "assets/img/sombre/images/menus/divers/raspy2dmd_enfonce.webp",
    "images/menus/divers/raspy2dmd_selectionne.png": "assets/img/sombre/images/menus/divers/raspy2dmd_selectionne.webp",
-   "images/menus/divers/servers.png": "assets/img/sombre/images/menus/divers/servers.webp",
-   "images/menus/divers/servers_enfonce.png": "assets/img/sombre/images/menus/divers/servers_enfonce.webp",
-   "images/menus/divers/servers_selectionne.png": "assets/img/sombre/images/menus/divers/servers_selectionne.webp",
    "images/menus/divers/setup.png": "assets/img/sombre/images/menus/divers/setup.webp",
    "images/menus/divers/setup_enfonce.png": "assets/img/sombre/images/menus/divers/setup_enfonce.webp",
    "images/menus/divers/setup_selectionne.png": "assets/img/sombre/images/menus/divers/setup_selectionne.webp",
@@ -4916,6 +4911,7 @@ const MENUS_DATA = {
    "journey-options": "Derniers réglages",
    "journey-player-one": "1 joueur",
    "journey-players": "{count} joueurs",
+   "journey-room": "Quel salon ?",
    "journey-setting-column": "Colonne des étapes",
    "journey-setting-decor": "Décor",
    "journey-setting-layout": "Présentation",
@@ -4948,8 +4944,8 @@ const MENUS_DATA = {
    "online-invite": "Inviter",
    "online-logout": "Déconnexion",
    "online-quick": "Réponses rapides",
-   "online-ready": "Prêt à jouer",
    "online-refuse": "Refuser",
+   "online-settings": "Réglages jeux en ligne",
    "online-title": "Partie en réseau",
    "online-write": "Écrire",
    "option-advice": "Conseillé : {advice}",
@@ -5409,6 +5405,7 @@ const MENUS_DATA = {
    "journey-options": "Final settings",
    "journey-player-one": "1 player",
    "journey-players": "{count} players",
+   "journey-room": "Which room?",
    "journey-setting-column": "Steps column",
    "journey-setting-decor": "Backdrop",
    "journey-setting-layout": "Layout",
@@ -5441,8 +5438,8 @@ const MENUS_DATA = {
    "online-invite": "Invite",
    "online-logout": "Log out",
    "online-quick": "Quick replies",
-   "online-ready": "Ready to play",
    "online-refuse": "Decline",
+   "online-settings": "Online game settings",
    "online-title": "Network match",
    "online-write": "Write",
    "option-advice": "Advice: {advice}",
@@ -5902,6 +5899,7 @@ const MENUS_DATA = {
    "journey-options": "Letzte Einstellungen",
    "journey-player-one": "1 Spieler",
    "journey-players": "{count} Spieler",
+   "journey-room": "Welcher Raum?",
    "journey-setting-column": "Spalte der Schritte",
    "journey-setting-decor": "Dekor",
    "journey-setting-layout": "Darstellung",
@@ -5934,8 +5932,8 @@ const MENUS_DATA = {
    "online-invite": "Einladen",
    "online-logout": "Abmelden",
    "online-quick": "Schnellantworten",
-   "online-ready": "Bereit zum Spielen",
    "online-refuse": "Ablehnen",
+   "online-settings": "Online-Spiel-Einstellungen",
    "online-title": "Netzwerkspiel",
    "online-write": "Schreiben",
    "option-advice": "Empfohlen: {advice}",
@@ -6395,6 +6393,7 @@ const MENUS_DATA = {
    "journey-options": "Últimos ajustes",
    "journey-player-one": "1 jugador",
    "journey-players": "{count} jugadores",
+   "journey-room": "¿Qué sala?",
    "journey-setting-column": "Columna de pasos",
    "journey-setting-decor": "Decorado",
    "journey-setting-layout": "Presentación",
@@ -6427,8 +6426,8 @@ const MENUS_DATA = {
    "online-invite": "Invitar",
    "online-logout": "Cerrar sesión",
    "online-quick": "Respuestas rápidas",
-   "online-ready": "Listo para jugar",
    "online-refuse": "Rechazar",
+   "online-settings": "Ajustes de juego en línea",
    "online-title": "Partida en red",
    "online-write": "Escribir",
    "option-advice": "Consejo: {advice}",
@@ -6888,6 +6887,7 @@ const MENUS_DATA = {
    "journey-options": "Ultime impostazioni",
    "journey-player-one": "1 giocatore",
    "journey-players": "{count} giocatori",
+   "journey-room": "Quale sala?",
    "journey-setting-column": "Colonna dei passi",
    "journey-setting-decor": "Decorazione",
    "journey-setting-layout": "Presentazione",
@@ -6920,8 +6920,8 @@ const MENUS_DATA = {
    "online-invite": "Invita",
    "online-logout": "Disconnetti",
    "online-quick": "Risposte rapide",
-   "online-ready": "Pronto per giocare",
    "online-refuse": "Rifiuta",
+   "online-settings": "Impostazioni gioco online",
    "online-title": "Partita di rete",
    "online-write": "Scrivi",
    "option-advice": "Consigliato: {advice}",
@@ -7381,6 +7381,7 @@ const MENUS_DATA = {
    "journey-options": "Laatste instellingen",
    "journey-player-one": "1 speler",
    "journey-players": "{count} spelers",
+   "journey-room": "Welke kamer?",
    "journey-setting-column": "Kolom met stappen",
    "journey-setting-decor": "Decor",
    "journey-setting-layout": "Weergave",
@@ -7413,8 +7414,8 @@ const MENUS_DATA = {
    "online-invite": "Uitnodigen",
    "online-logout": "Afmelden",
    "online-quick": "Snelle antwoorden",
-   "online-ready": "Klaar om te spelen",
    "online-refuse": "Weigeren",
+   "online-settings": "Instellingen online spelen",
    "online-title": "Netwerkspel",
    "online-write": "Schrijven",
    "option-advice": "Aanbevolen: {advice}",

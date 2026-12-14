@@ -228,6 +228,7 @@ from include import cparcours
 from include import cband
 from include import clocale
 from include import cclient
+from include import cnetconnect
 from include import caccount
 from include import cresult
 from include import creplay
@@ -690,12 +691,14 @@ def match_presence(playing=False):
     Online game of this borne, as the other players see it : playing or not
     '''
     try:
-        online = bool(playing and net_status == 'YOUAREMASTER' and game_type in ('netcreate', 'netjoin'))
+        # (each borne of the room says it : the server gives the emotes to those which are playing)
+        online = bool(playing and net_status is not None and game_type in ('netcreate', 'netjoin'))
         cchat.set_game_activity(display, online,
                                 room=netgamename if online else '',
                                 game=Game if online else '',
                                 server=f'{servername}:{serverport}' if online else '',
                                 players=[player.name for player in players] if online else ())
+        display.emotes.play(online)
     except Exception as error:
         logs.error(f"Spectators : presence not sent ({error})")
 
@@ -720,6 +723,41 @@ spectators_error = False
 # The game is loaded : show its window, hidden if the intro video was playing
 display.show()
 
+# The colour of the players who have left an online game
+GONE_COLOR = (95, 95, 100)
+
+def grey_left():
+    '''
+    The players of an online game who have left : in grey
+    '''
+    for player in players:
+        if player.name in display.left_players:
+            player.init_color(GONE_COLOR)
+
+def new_left():
+    '''
+    Players have left the online game, not said yet
+    '''
+    return net_client is not None and (net_client.over or any(name not in display.left_players for name in net_client.left))
+
+def left_text(names):
+    return Lang.translate('online-left-one' if len(names) < 2 else 'online-left-many').replace('{name}', ', '.join(names))
+
+def say_left():
+    '''
+    Those who have just left the online game : in grey, and said. True : nobody left to play with, the game ends
+    '''
+    new = [name for name in net_client.left if name not in display.left_players]
+    display.left_players.update(new)
+    display.left_last = new or display.left_last
+    grey_left()
+    if new:
+        logs.info(f"Online game : {', '.join(new)} gone, {'it ends' if net_client.over else 'it goes on'}")
+    if new and not net_client.over:
+        dmd.send_text(left_text(new))
+        display.message([left_text(new)], 1500, None, 'middle', 'big')
+    return net_client.over
+
 def remote_wait(name):
     '''
     While the dart of a remote player is waited for (Client.wait_someone_play, idle) : the game can be
@@ -735,6 +773,10 @@ def remote_wait(name):
                             Set=Set, MaxSet=nb_sets)
 
     def idle(waited):
+        if net_client.left and new_left():
+            say_left()
+            board()
+            said[0] = 0
         # (the darts of this borne are read too, and forgotten : it is not its turn)
         key = rpi.listen_inputs([], ['GAMEBUTTON', 'VOLUME-UP', 'VOLUME-DOWN', 'VOLUME-MUTE', 'single-click', 'escape'],
                                 context='game', timeout=100)
@@ -835,6 +877,7 @@ def take_replay():
     all_players = list(replay.seen['PLAYERS'])
     players_count = len(all_players)
     replay_epoch = replay.seen['EPOCH']
+    net_client.new_game()
     display.game_options = game_options
     display.selected_game = name
     logs.info(f"Online game : {name} again in the same room, {all_players}")
@@ -910,6 +953,28 @@ def light_turn(player):
     elif light_strip:
         dispatcher.publish('special', f'STRIP:Light, 0.3,{player.color}', limit=['TARGET', 'STRIP', 'OTHER'])
     publish_goals()
+
+
+def goodbye(servers):
+    '''
+    Leaving : the LED servers told (they answer when they have ended), then a second more, the animated
+    background going on under the last message
+    '''
+    import threading
+    import time
+    telling = threading.Thread(target=lambda: dispatcher.publish('quit', ack=True, limit=servers), daemon=True)
+    telling.start()
+    end = None
+    while end is None or time.monotonic() < end:
+        if end is None and not telling.is_alive():
+            end = time.monotonic() + 1
+        try:
+            display.bganim.tick()
+        except Exception as error:    # pylint: disable=broad-except
+            logs.debug(f"Animated background stopped while leaving : {error}")
+            telling.join()
+            return
+        sleep(0.01)
 
 
 def pre_dart_code(answer):
@@ -1034,7 +1099,7 @@ def wait_release(release_time, click_zones=None):
         left = int((end - time.monotonic()) * 1000)
         if left <= 0:
             return False
-        key = rpi.listen_inputs(['num', 'alpha', 'fx', 'arrows'], ['PLAYERBUTTON', 'BACKUPBUTTON', 'single-click'],
+        key = rpi.listen_inputs(['num', 'alpha', 'fx'], ['PLAYERBUTTON', 'BACKUPBUTTON', 'single-click'],
                                 context='game', timeout=left)
         if key is False:
             return False
@@ -1077,6 +1142,11 @@ try:
             net_status = None  # Master or slave
         # Another game of the same room being chosen by this borne (Changer de jeu)
         changing = False
+        # An online game being created : its connection (include/cnetconnect.py), its room, the game whose
+        # options were chosen (its room left : back to them)
+        netlink = None
+        net_room = None
+        kept_options = None
 
         # To restore special bg
         display.reset_background()
@@ -1123,7 +1193,7 @@ try:
                         logs.error(f"Error was {exception}")
             elif game_type in ('netjoin', 'netcreate'):
                 players_count = len(local_players)
-                menu = 'connect'
+                menu = 'connect' if game_type == 'netjoin' else 'serverlist'
 
         ###
         ### DIRECT LAUNCH (include/cdirectplay.py) : a game or a favorite without the menus, at
@@ -1160,6 +1230,15 @@ try:
             start = 'local_game' if fast_games_mode else display.menus().start()
             skip_main = start != 'main'
 
+            # Back to Partie en réseau (menu lobby), not to the main menu
+            to_lobby = menu == 'lobby'
+            if to_lobby:
+                menu = 'mainmenu' if skip_main else 'gametype'
+                net_room = None
+                if netlink is not None:
+                    netlink.close()
+                    netlink = None
+
             ########
             # MAIN MENU - GAME TYPE (LOCAL, NETWORK, NETWORK MANUAL)
             ########
@@ -1169,7 +1248,7 @@ try:
                 dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER', 'LIGHT', 'STROBE'])
                 # Options of a favorite whose players are chosen at its launch (see FAVORITE)
                 favorite_options = None
-                game_type = display.main_menu()
+                game_type = 'network' if to_lobby else display.main_menu()
                 if game_type == 'netresume':
                     # A network game waiting in the background (include/cnetwait.py) : its screen
                     # again (resumed, launched, given up or lost : done there as always)
@@ -1183,8 +1262,9 @@ try:
                 if game_type in ('network', 'netjoin', 'netcreate'):
                     game_type = display.network_lobby()
                     if game_type is None:
-                        menu = 'gametype'
+                        menu = 'mainmenu' if skip_main else 'gametype'
                         continue
+                    display.room_creation = game_type == 'netcreate'
                 if game_type in ('restart', 'quit', 'shutdown'):
                     rpi.light_toys(['LIGHT_VALIDATE'], False)
                     break
@@ -1289,6 +1369,7 @@ try:
             # PLAYERS NAMES
             ########
             if menu == 'players':
+                display.room_creation = game_type == 'netcreate'
                 dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER', 'LIGHT', 'STROBE'])
                 rpi.light_toys(['LIGHT_PLAYERS'])
                 rpi.light_toys(['LIGHT_BACK'])
@@ -1323,7 +1404,9 @@ try:
                             display.players_menu(local_players, bank=players_bank, sets=nb_sets, competition_mode=competition_mode,
                                                  colors_available = dispatcher.get_colors(), players_color = players_favorite_color)
 
-                if players_list == 'escape':
+                if players_list == 'escape' and game_type in ('netjoin', 'netcreate'):
+                    menu = 'lobby'
+                elif players_list == 'escape':
                     if not skip_main :
                         menu = 'gametype'
                     elif  skip_main :
@@ -1357,7 +1440,8 @@ try:
             ########
             if menu == 'serverlist':  # Server of the online games
                 dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER', 'LIGHT', 'STROBE'])
-                net_client = cclient.Client(logs)
+                if game_type == 'netjoin':
+                    net_client = cclient.Client(logs)
                 # The server of the online games (SectionGlobals > online-server) : the one
                 # whose rooms the lobby listed, where the games are created and joined
                 Server = caccount.SERVER
@@ -1366,36 +1450,51 @@ try:
                 masterserverport = 25006 #int(Server.split(':')[1])
                 serveralias = Server.split('.')[0]
                 logs.debug(f"Using {servername}:{masterserverport}")
-                menu = 'createorjoin'
+                menu = 'createorjoin' if game_type == 'netjoin' else 'room'
 
+            if menu == 'room':
+                # THE ROOM OF AN ONLINE GAME TO CREATE : public or private, its places ; the connection to the
+                # server made meanwhile, the room created once the game and its options are chosen
+                if netlink is None:
+                    netlink = cnetconnect.Connection(display, servername, serverport)
+                cparcours.journey(display)['players'] = list(local_players)
+                chosen_room = display.room_choice(netlink, players_count, net_room)
+                if chosen_room is None:
+                    menu = cparcours.jump(display) or 'players'
+                else:
+                    net_room = chosen_room
+                    menu = 'gamecategory'
+                if menu == 'players':
+                    netlink.close()
+                    netlink = None
+                    continue
 
             if menu == 'createorjoin':
                 menu = 'connect'
-                if game_type == 'netjoin' and display.lobby_game is not None:
+                if display.lobby_game is not None:
                     # Room chosen in the online games
                     netgamename = str(display.lobby_game.get('GAMENAME'))
                     logs.debug(f"Join the room {netgamename} chosen on {servername}")
-                elif game_type == 'netjoin':
+                else:
                     logs.debug(f"Get remote game list on {servername}:{masterserverport}")
                     netgamename = display.net_game_list(NetMasterClient, players_count, servername, masterserverport)
                     if netgamename == 'escape':
-                        menu = 'gametype'
-                else:
-                    netgamename = f'game{random.randint(10000, 99999)}'
+                        menu = 'lobby'
+                        continue
 
             ########
             # NET CONNECTION
             ########
             # If network, connect to server
-            if game_type in ('netjoin', 'netcreate') and menu == 'connect':
-                if game_type == 'netjoin' and display.lobby_game is not None:
+            if game_type == 'netjoin' and menu == 'connect':
+                if display.lobby_game is not None:
                     from include.crooms import capacity, count
                     room = display.lobby_game
                     free = max(0, capacity(room) - count(room.get('PLAYERS')))
                     if players_count > free:
                         display.message([Lang.translate('online-room-places-left').replace('{free}', str(free))
                                          .replace('{group}', str(players_count))], wait=2500)
-                        menu = 'gametype'
+                        menu = 'lobby'
                         continue
                 logs.debug("Net game requested.")
                 releasedartstime = 0 # In case of online game, force the SOLO MODE OFF from config (players must push PLAYERBUTTON every rounds, mandatory)
@@ -1412,41 +1511,28 @@ try:
                     logs.error(f"Unable to reach server : {servername}:{serverport}. Error is {exception}")
                     display.display_background()
                     display.message([Lang.translate('game-client-no-connection')])
-                    menu = 'gametype'
+                    menu = 'lobby'
+                    continue
 
-            if game_type in ('netjoin', 'netcreate') and menu == 'net1':
+            if game_type == 'netjoin' and menu == 'net1':
                 # The server answers (its version is its own : nothing to compare with the borne's)
                 logs.debug("Join {} remote game".format(netgamename))
                 try:
                     serverversion = net_client.get_server_version(netgamename)
                 except cclient.NetLost as error:
                     network_lost(error)
-                    net_status, menu = None, 'gametype'
+                    net_status, menu = None, 'lobby'
                     continue
                 logs.debug(f'Version of the game server : {serverversion}')
-                room_private = False
                 pin = None
-                if game_type == 'netcreate':
-                    privacy = display.room_privacy()
-                    if privacy not in ('public', 'private'):
-                        net_client.connexion.close()
-                        menu = 'gametype'
-                        continue
-                    room_private = privacy == 'private'
-                    if room_private:
-                        pin = display.room_pin()
-                        if pin is None:
-                            net_client.connexion.close()
-                            menu = 'gametype'
-                            continue
-                elif (display.lobby_game or {}).get('PRIVATE') is True:
+                if (display.lobby_game or {}).get('PRIVATE') is True:
                     pin = display.room_pin(hidden=True)
                     if pin is None:
                         net_client.connexion.close()
-                        menu = 'gametype'
+                        menu = 'lobby'
                         continue
                 replay_epoch = 0  # (the games already played in this room)
-                net_status = net_client.join2(netgamename, pin, 'create' if game_type == 'netcreate' else 'join')
+                net_status = net_client.join2(netgamename, pin, 'join')
                 while net_status in ('PINREQUIRED', 'PINWRONG'):
                     if net_status == 'PINWRONG':
                         display.message([Lang.translate('online-room-pin-wrong')], wait=1500)
@@ -1459,32 +1545,26 @@ try:
                     display.message([Lang.translate('online-room-pin-locked' if net_status == 'PINLOCKED' else 'online-room-cancelled')],
                                     wait=2000)
                     net_client.close_host()
-                    net_status, menu = None, 'gametype'
+                    net_status, menu = None, 'lobby'
                     continue
                 logs.debug("net_status = {}".format(net_status))
-                # If you are master go to the game selector
-                if net_status == 'YOUAREMASTER' and stats_screen != 'startagain':
-                    menu = 'gamecategory'
-                # If you are master and asked to start again, so... go to starting page
-                elif net_status in ['YOUAREMASTER', 'YOUARESLAVE']:
-                    menu = 'net3'
+                menu = 'net3'
 
             if game_type == 'miscellaneous':
                 # PREFERENCES
                 rpi.light_toys(['LIGHT_BACK'])
-                if menu != 'servers':
-                    dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
-                    Misc = display.miscellaneous((cupdate,config_favorites))
+                dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
+                Misc = display.miscellaneous((cupdate,config_favorites))
 
-                    if Misc == 'escape':
-                        if not skip_main :
-                            menu = 'gametype'
-                        elif  skip_main :
-                            menu = 'mainmenu'
-                    elif Misc == 'restart':
-                        game_type = Misc
-                    else:
-                        menu = Misc
+                if Misc == 'escape':
+                    if not skip_main :
+                        menu = 'gametype'
+                    elif  skip_main :
+                        menu = 'mainmenu'
+                elif Misc == 'restart':
+                    game_type = Misc
+                else:
+                    menu = Misc
 
                 if menu in ('firstnames', 'firstname-bank'):
                     # MES JOUEURS : the players of the borne, the favorites among them (Banque de
@@ -1538,13 +1618,11 @@ try:
                     cvoicemenu.voice_menu(display)
                     menu = ''
 
-                elif menu == 'servers':
-                    # SERVERS MENU
+                elif menu == 'online-settings':
+                    # RÉGLAGES EN LIGNE : ACCOUNT, SERVERS, WEBCAM, EMOTES, STATISTICS (include/conlinemenu.py)
                     dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
-                    servers = display.favorites_servers_menu(config_favorites['servers'])
-                    if servers != 'escape':
-                        config_favorites['servers'] = servers
-                        Config.write_file()
+                    from include import conlinemenu
+                    conlinemenu.online_menu(display)
                     menu = ''
 
                 elif menu == 'setup':
@@ -1776,13 +1854,11 @@ try:
 
             # A room of an online game under creation : its other players come later, the games for two
             # players or more can be chosen
-            display.room_creation = net_status == 'YOUAREMASTER' and not changing
-            if display.room_creation and menu == 'gamecategory':
-                cparcours.journey(display)['players'] = list(local_players)
-            elif changing and menu == 'gamecategory':
+            display.room_creation = game_type == 'netcreate' and not changing
+            if changing and menu == 'gamecategory':
                 cparcours.journey(display)['players'] = display.replay.players()
 
-            if (net_status == 'YOUAREMASTER' or game_type == 'local' or changing) and menu == 'gamecategory' and not only_favorites_games_mode:
+            if (game_type in ('local', 'netcreate') or changing) and menu == 'gamecategory' and not only_favorites_games_mode:
                 # GAME CATEGORY SELECTION
                 # Display game category
                 dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
@@ -1795,13 +1871,9 @@ try:
                                            'selected': selected_game}
                 response = display.game_category_menu(display.favorite_entries(config_favorites['games']), category=category)
                 if response == 'escape':
-                    menu = 'players'
+                    menu = 'room' if display.room_creation else 'players'
                     # (a step of the journey touched : back to it)
                     menu = cparcours.jump(display) or menu
-                    if net_status is not None and not changing:
-                        net_client.leave_game(netgamename, local_players, net_status)
-                        net_client.close_host()
-                        net_status = None  # reset Network status if you leave network game
                 else:
                     category = response
                     if selected_game is None:
@@ -1814,11 +1886,11 @@ try:
                         if selected_game is not None:
                             selected_game = selected_game.replace('_', ' ')
                     menu = 'gamelist'
-            elif (net_status == 'YOUAREMASTER' or game_type == 'local' or changing) and menu == 'gamecategory' and only_favorites_games_mode:
+            elif (game_type in ('local', 'netcreate') or changing) and menu == 'gamecategory' and only_favorites_games_mode:
                     menu = 'gamelist'
                     category = 'favoris'
 
-            if (net_status == 'YOUAREMASTER' or game_type == 'local' or changing) and menu == 'gamelist':
+            if (game_type in ('local', 'netcreate') or changing) and menu == 'gamelist':
                 # GAME SELECTION
                 # Display game choice and option only for game creators (local and netcreate)
                 if category == 'favoris':
@@ -1855,7 +1927,7 @@ try:
                     elif not only_favorites_games_mode:
                         menu = 'gamecategory'
                     else:
-                        menu = 'players'
+                        menu = 'room' if display.room_creation else 'players'
                         category = ''
                     menu = cparcours.jump(display) or menu
                 else:
@@ -1871,7 +1943,7 @@ try:
                     except:
                         versionGame='' # not have version number at this time
                     try:
-                        sizes = range(max(2, players_count + 1), 13) if display.room_creation else (players_count,)
+                        sizes = range(max(2, players_count + 1), net_room['capacity'] + 1) if display.room_creation else (players_count,)
                         playersOk = any(choosed_game.check_players_allowed(size) for size in sizes)
                         if not playersOk:
                             # Its favorite's options are not kept for the next game chosen
@@ -1886,7 +1958,7 @@ try:
                         selected_game = Game
                         menu = 'gameoptions'
 
-            if (net_status == 'YOUAREMASTER' or game_type == 'local' or changing) and menu == 'gameoptions':
+            if (game_type in ('local', 'netcreate') or changing) and menu == 'gameoptions':
                 # GAME OPTIONS
                 # Display game choice and option only for game creators (local and netcreate)
                 default_game_options = choosed_game.OPTIONS
@@ -1916,6 +1988,10 @@ try:
 
                 game_options = default_game_options.copy()
                 game_options.update(config_game_options)
+                if kept_options is not None and kept_options[0] == Game:
+                    # (the room of this game left : its options as they were chosen)
+                    game_options.update(kept_options[1])
+                kept_options = None
 
                 dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
                 # A favorite (list Favoris, button of the main menu) : no screen of options, its
@@ -1937,7 +2013,7 @@ try:
                     target = display.menu_target if game_type == 'local' else None
                     menu = 'players' if target is not None and target[0] == 'game' else 'gamelist'
                     menu = cparcours.jump(display) or menu
-                elif net_status is None:
+                elif game_type == 'local' and not changing:
                     menu = True
                 else:
                     menu = 'net3'
@@ -1973,21 +2049,36 @@ try:
                         menu = 'gamecategory'
                     continue
 
+            if display.room_creation and menu == 'net3':
+                # The room created on the server, as it was chosen
+                releasedartstime = 0 # (players must push PLAYERBUTTON every rounds, mandatory)
+                replay_epoch = 0  # (the games already played in this room)
+                netgamename = f'game{random.randint(10000, 99999)}'
+                net_client = netlink.take()
+                netlink = None
+                if net_client is not None:
+                    net_status = net_client.join2(netgamename, net_room['pin'], 'create')
+                    if net_status != 'YOUAREMASTER':
+                        logs.error(f"Online game : room not created ({net_status})")
+                        net_client.close_connection()
+                        net_client = None
+                if net_client is None:
+                    display.display_background()
+                    display.message([Lang.translate('game-client-no-connection')], 2500, 'menu-ko', 'middle', 'big')
+                    net_status, menu = None, 'room'
+                    continue
+
             if net_status == 'YOUAREMASTER' and menu == 'net3':
                 allowed_counts = getattr(choosed_game, 'check_players_allowed', lambda n: True)
-                choices = [n for n in range(max(2, players_count + 1), 13) if allowed_counts(n)]
-                room_capacity = display.room_capacity(choices) if choices else None
-                if room_capacity is None:
-                    net_client.leave_game(netgamename, local_players, net_status)
-                    net_client.close_host()
-                    net_status, menu = None, 'gametype'
-                    continue
+                # (the places chosen, or the most this game can have under them)
+                room_capacity = max([n for n in range(max(2, players_count + 1), net_room['capacity'] + 1) if allowed_counts(n)],
+                                    default=net_room['capacity'])
                 result = net_client.send_local_players(local_players, room_capacity)
                 if result.get('REQUEST') != 'PLAYERSNAMES' or result.get('MAXPLAYERS') != room_capacity:
                     display.message([Lang.translate('online-room-server-old')], wait=2500)
                     net_client.leave_game(netgamename, local_players, net_status)
                     net_client.close_host()
-                    net_status, menu = None, 'gametype'
+                    net_status, menu = None, 'room'
                     continue
                 # MasterPlayer send game info to server
                 # Send Game info (gamename and selected options - can be merged)
@@ -1997,7 +2088,7 @@ try:
                 try:  # Check if it is the right place
                     logs.debug(f"Sending game info to master server {servername}:{masterserverport}")
                     NetMasterClient.connect_master(servername, masterserverport)
-                    NetMasterClient.send_game_info(servername, serveralias, serverport, netgamename, Game.replace(' ', '_'), (display.online_session() or {}).get('user', {}).get('username') or config_globals['netgamecreator'], players_count, nb_sets, room_capacity, room_private)
+                    NetMasterClient.send_game_info(servername, serveralias, serverport, netgamename, Game.replace(' ', '_'), (display.online_session() or {}).get('user', {}).get('username') or config_globals['netgamecreator'], players_count, nb_sets, room_capacity, net_room['private'])
                     NetMasterClient.close_connection()
                 except Exception as exception:
                     logs.warning(f"Unable to reach Master Server {servername} on port {masterserverport}. Error was : {exception}")
@@ -2026,11 +2117,13 @@ try:
                         Game = net_client.get_game()
                     except cclient.NetLost as error:
                         network_lost(error)
-                        net_status, menu = None, 'gametype'
+                        net_status, menu = None, 'lobby'
                         continue
                 # Display starting page with a few game info
+                resumed = display.net_wait is not None
                 all_players = display.starting(net_client, net_status, local_players, netgamename, Game.replace(' ', '_'),
-                                               getattr(choosed_game, 'check_players_allowed', lambda n: True) if net_status == 'YOUAREMASTER' else None)
+                                               getattr(choosed_game, 'check_players_allowed', lambda n: True) if net_status == 'YOUAREMASTER' else None,
+                                               code=net_room['pin'] if net_status == 'YOUAREMASTER' and net_room else None)
                 if isinstance(all_players, list):
                     # The avatars of the accounts of the other bornes, fetched while the game starts
                     from include import conlineavatars
@@ -2047,7 +2140,7 @@ try:
                         NetMasterClient.close_connection()
                     except Exception as error:
                         logs.warning(f"Unable to refresh room count: {error}")
-                    net_status, menu = None, 'gametype'
+                    net_status, menu = None, 'lobby'
                     continue
                 if all_players == 'background':
                     # The wait goes on in the background, followed by the activity indicator : the
@@ -2061,16 +2154,28 @@ try:
                     net_client.close_host()
                     # For Slave players, display the message and wait for Enter to be pressed
                     if not all_players:
-                        display.message([Lang.translate('master-player-has-left')], None, None, 'middle')
+                        if net_status != 'YOUAREMASTER':
+                            display.message([Lang.translate('master-player-has-left')], 2500, None, 'middle')
                         NetMasterClient.connect_master(servername, masterserverport)
                         NetMasterClient.cancel_game(netgamename)
                         NetMasterClient.close_connection()
-                        rpi.listen_inputs(['arrows'], ['escape', 'enter'])
                     elif all_players == -1:  # Notice Master server that someone is leaving
                         NetMasterClient.connect_master(servername, masterserverport)
                         NetMasterClient.leave_game(netgamename, len(local_players))
                         NetMasterClient.close_connection()
-                    menu = 'gametype'
+                    if resumed and not display.room_left:
+                        # (waited in the background, given up from a menu)
+                        menu = 'gametype'
+                    elif net_status == 'YOUAREMASTER' and display.room_left:
+                        # Quitter : another room can be joined or created
+                        menu = 'lobby'
+                    elif net_status == 'YOUAREMASTER' and net_room is not None:
+                        # Its room left : back to the options of the game, the server joined again
+                        kept_options = (Game, dict(game_options))
+                        netlink = cnetconnect.Connection(display, servername, serverport)
+                        menu = 'gameoptions'
+                    else:
+                        menu = 'lobby'
                     net_status = None  # reset Network status if you leave network game
                 else:
                     menu = 'net4'
@@ -2093,7 +2198,7 @@ try:
                     game_options, nb_sets = net_client.get_options()
                 except cclient.NetLost as error:
                     network_lost(error)
-                    net_status, menu = None, 'gametype'
+                    net_status, menu = None, 'lobby'
                     continue
                 display.game_options = game_options
                 display.selected_game = Game.replace(' ', '_')
@@ -2265,6 +2370,7 @@ try:
             # The players of the other bornes : neither filmed nor photographed by this one
             display.remote_players = {player.name for player in players if player.name not in local_players} \
                 if display.game_type == 'online' else set()
+            display.left_players, display.left_last = set(), []
             match_presence(True)
             # Dart Stroke Init
             dart_stroke = None
@@ -2363,6 +2469,10 @@ try:
                 post_round = -2
                 early_player_button = -1
                 missed_dart = -1
+                # The player of a borne which has left : his turn passes at once, nothing shown
+                turn_gone = net_status is not None and players[actual_player].name in display.left_players
+                if display.left_players:
+                    grey_left()
                 if not intro_done:
                     if File.is_dir('game_start', 'sounds'):
                         played_video = game.play_intro_only_video()
@@ -2388,6 +2498,9 @@ try:
                     try:
                         randomval = net_client.get_random(actual_round, actual_player, player_launch)
                         game.set_random(players, actual_round, actual_player, player_launch, randomval)
+                    except cclient.YouDraw:
+                        logs.info("Online game : the borne which created it has left, this one draws its values")
+                        net_status = 'YOUAREMASTER'
                     except Exception as exception:
                         logs.error(f"Problem getting and setting random value from master client : {exception}")
                         # On eteint la cible si besoin
@@ -2410,7 +2523,7 @@ try:
 
                 # The target lit for this dart before the board (see below)
                 turn_lit = False
-                if player_launch == 1 and len(magickey) == 0 and pre_dart not in (2, 3, 4):
+                if player_launch == 1 and len(magickey) == 0 and pre_dart not in (2, 3, 4) and not turn_gone:
                     # Ring girl / Ring boy of Raspy2DMD : a new one for this volley, then the name
                     dmd.volley_start()
                     # Its text : the name, or what the game adds (Game.dmd_turn_text)
@@ -2490,7 +2603,8 @@ try:
                         light_turn(players[actual_player])
 
                     # Display board
-                    ClickZones = game.refresh_game_screen(players, actual_round, game.max_round, game.nb_darts - player_launch + 1,
+                    if not turn_gone:
+                        ClickZones = game.refresh_game_screen(players, actual_round, game.max_round, game.nb_darts - player_launch + 1,
                                         game.nb_darts, game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
                                         Set=Set, MaxSet=nb_sets
                                         )
@@ -2500,6 +2614,10 @@ try:
                     # The player plays !
                     if net_status is None or players[actual_player].name in local_players:
                         # If its a local game or our turn to play in a net game : We read inputs.
+                        if net_status is not None:
+                            # (the others may leave meanwhile)
+                            rpi.on_game = lambda: 'NETLEFT' if new_left() else None
+                            net_client.watch()
 
                         while True:
 
@@ -2589,6 +2707,17 @@ try:
 
                             ##### INPUT #######
 
+                            if dart_stroke == 'NETLEFT':
+                                if say_left():
+                                    # Nobody left to play with
+                                    dart_stroke, next_stroke = 'GAMEBUTTON', True
+                                    break
+                                ClickZones = game.refresh_game_screen(players, actual_round, game.max_round,
+                                                game.nb_darts - player_launch + 1, game.nb_darts,
+                                                game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
+                                                Set=Set, MaxSet=nb_sets)
+                                continue
+
                             # Check Mouse input first
                             if ClickZones:
                                 Clicked = display.is_clicked(ClickZones[0], dart_stroke)
@@ -2659,6 +2788,10 @@ try:
                                 # S18, D20... BTN_*
                                 break
 
+                        if net_status is not None:
+                            rpi.on_game = None
+                            net_client.unwatch()
+
                         if dart_stroke == 'DEBUG': # enterring game debug mode
                             logs.debug(f"Using 'd' key for sending game debug property")
                             # mode debug game uniquement si develloper et game ready
@@ -2717,8 +2850,9 @@ try:
                         # What did we play ?
                         logs.debug(f"Input restrained is : {dart_stroke}")
 
-                        # Send dart_stroke to server if player has played
-                        if net_status is not None:
+                        # Send dart_stroke to server if player has played. (The game left : the others are told
+                        # by the server, and go on ; sent as a dart, it ended their game too)
+                        if net_status is not None and not (net_client.leaves and next_stroke is True):
                             ret = net_client.play(actual_round, actual_player, player_launch, dart_stroke)
                             if ret is not None:
                                 dart_stroke = 'TIMEOUT'
@@ -2727,13 +2861,19 @@ try:
                         # Else its a net game and it's our turn to wait from network !
                         logs.debug("Waiting for remote player (Player {} and Round {})...".format(actual_player, actual_round))
                         remote_idle = remote_wait(players[actual_player].name)
-                        dart_stroke = str(net_client.wait_someone_play(actual_round, actual_player, player_launch, idle=remote_idle))
+                        dart_stroke = str(net_client.wait_someone_play(actual_round, actual_player, player_launch, idle=remote_idle,
+                                                                       name=players[actual_player].name))
                         if dart_stroke not in ('TIMEOUT', 'GAMEBUTTON'):
                             remote_idle.end()
+                        if dart_stroke == 'PLAYERGONE':
+                            # His borne has left : his darts are missed, on each of the others
+                            say_left()
+                            turn_gone = True
+                            dart_stroke = 'PLAYERBUTTON'
 
                         if dart_stroke == 'FINALPLAYERBUTTON':
                             dart_stroke = 'PLAYERBUTTON'
-                        elif light_segment:
+                        elif light_segment and not turn_gone:
                             dispatcher.publish('stroke', dart_stroke.upper(), limit=['TARGET', 'STRIP', 'OTHER', 'LIGHT', 'STROBE'])
                             stroke_lit = dart_stroke.upper()
 
@@ -2761,9 +2901,14 @@ try:
 
                             # Dispacth messages
                             dispatcher.publish('interrupt', limit=['TARGET', 'STRIP', 'OTHER'])
-                            dmd.send_text(Lang.translate('Game interrupted'))
+                            # (an online game whose others have all left : who)
+                            ended = Lang.translate('Game interrupted')
+                            if net_status is not None and net_client.over and net_client.left:
+                                ended = left_text([name for name in net_client.left if name not in display.left_players]
+                                                  or display.left_last or net_client.left)
+                            dmd.send_text(ended)
 
-                            display.message([Lang.translate('Game interrupted')], None, 'menu-white', 'middle', 'big', bg_color='menu-warning')
+                            display.message([ended], None, 'menu-white', 'middle', 'big', bg_color='menu-warning')
 
                         # Terminate match
                         match_done = True
@@ -2854,6 +2999,8 @@ try:
                     # EARLY PLAYERBUTTON PRESSED
                     if dart_stroke in ['BTN_NEXTPLAYER', 'PLAYERBUTTON'] and player_launch <= game.nb_darts:
                         logs.debug("You pushed Playerbutton early... Hum !")
+                        # (the turn skipped of a player who has left : neither « Raté ! » nor sound of the game)
+                        display.quiet = turn_gone
                         try:
                             early_player_button = game.early_player_button(players, actual_player, actual_round)
                             # A game which answers nothing (Batard, Big6, Color, Snooker) : the default,
@@ -2865,6 +3012,8 @@ try:
                             logs.error(f"EARLYPLAYERBUTTON is not handled properly by this game. Error was {error}")
                             report_error("Joueur suivant avant la 3e fléchette")
                             early_player_button = 1
+                        finally:
+                            display.quiet = False
 
                         for i in range(0, game.nb_darts - player_launch):
                             try :
@@ -3048,14 +3197,16 @@ try:
                         logs.debug(f"Missed that dart : {early_player_button}!")
                         # Show message on Raspydarts dmd : a style of score animated (Moderne,
                         # Chasse aux canards) shows the dart missed (MISS) ; else « Raté ! »
-                        dmd.send_miss(player_launch, Lang.translate('Missed !'))
-                        if light_segment:
+                        if not turn_gone:
+                            dmd.send_miss(player_launch, Lang.translate('Missed !'))
+                        if light_segment and not turn_gone:
                             dispatcher.publish('miss', dart_stroke.upper(), limit=['TARGET', 'STRIP', 'OTHER'])
                         # A dart really missed (not the ones left when Joueur suivant is pressed) :
                         # the video MISS of the theme if there is one, instead of the sound
                         if dart_stroke == 'MISS' and not competition_mode and video_player.play_event('MISS'):
                             display.muted_sounds = ('miss', 'penality')
 
+                        display.quiet = turn_gone
                         try:
                             players[actual_player].count_dart()
                             ctrophies.dart_thrown()
@@ -3065,7 +3216,7 @@ try:
                             if hasattr(game, 'modern_record_miss'):
                                 game.modern_record_miss(players[actual_player], actual_round, player_launch)
                             publish_match()
-                            if hasattr(game, "display_hit") and callable(game.display_hit):
+                            if hasattr(game, "display_hit") and callable(game.display_hit) and not turn_gone:
                                 game.display_hit(ClickZones, players, actual_player, player_launch, 'MISS')
 
                             if early_player_button > 0 and post_dart != 3:
@@ -3081,12 +3232,12 @@ try:
                                         if hasattr(game, 'modern_record_miss'):
                                             game.modern_record_miss(players[actual_player], actual_round, player_launch + i)
                                         publish_match()
-                                        if hasattr(game, "display_hit") and callable(game.display_hit):
+                                        if hasattr(game, "display_hit") and callable(game.display_hit) and not turn_gone:
                                             game.display_hit(ClickZones, players, actual_player, player_launch, 'MISS')
                                 finally:
                                     display.muted_sounds = ()
                                 player_launch = game.nb_darts
-                            if player_launch == game.nb_darts:
+                            if player_launch == game.nb_darts and not turn_gone:
                                 ClickZones = game.refresh_game_screen(players, actual_round, game.max_round,
                                             game.nb_darts - player_launch, game.nb_darts, game.logo,
                                             game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
@@ -3099,6 +3250,7 @@ try:
                             display.message([Lang.translate('Missed !')], None, None, 'middle', 'big')
                         finally:
                             display.muted_sounds = ()
+                            display.quiet = False
                     else:
                         # Go to next_player
                         player_launch = game.nb_darts
@@ -3106,7 +3258,7 @@ try:
                     # Autodarts, its darts taken out = Joueur suivant : the game waits for them, not
                     # the time given to take the darts out (the next player would play with the
                     # darts of the last one still in the target)
-                    release_time = 0 if rpi.autodarts_takeout_next() else releasedartstime
+                    release_time = 0 if rpi.autodarts_takeout_next() or turn_gone else releasedartstime
                     # The turn ends (not the game) : its memories seen before the band covers the card
                     if post_dart not in (2, 3) and (player_launch == game.nb_darts or post_dart == 1):
                         wait_memories()
@@ -3239,7 +3391,8 @@ try:
                         #game.refresh_game_screen(players, actual_round, game.max_round, 0, game.nb_darts, game.logo, game.headers,
                         #        actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
                         #        Set=Set, MaxSet=nb_sets)
-                        display.press_player(Lang.translate('press-player-remote'), 'menu-alternate')
+                        if not turn_gone:
+                            display.press_player(Lang.translate('press-player-remote'), 'menu-alternate')
                         # Else its a net game and it's our turn to wait from network !
                         logs.debug("Waiting for remote player to push the FINALPLAYERBUTTON...")
                         # Wait to receive PLAYERBUTTON
@@ -3346,7 +3499,7 @@ try:
                         if not players[actual_player].computer:
                             rpi.light_toys(['LIGHT_LASER'])
                         # dont show/play next player if a player is not allowed to play
-                        if pre_dart != 4:
+                        if pre_dart != 4 and not turn_gone:
                             # The segments of this player : not lit again after the animations
                             dispatcher.publish('nogoal', limit=['TARGET'])
                             dispatcher.publish('nextplayer', players[actual_player].name, limit=['TARGET', 'STRIP', 'OTHER', 'LIGHT', 'STROBE'])
@@ -3644,6 +3797,9 @@ finally:
     # (big, with the effect of the messages ; the switching off of the borne or the way back to
     # the desktop said in the language of the game, not « Shutting down servers »)
     try:
+        # (over the animated background, which goes on until the end : see goodbye)
+        display.bganim.game(False)
+        display.bganim.enter('main')
         if game_type == 'restart' and cupdate.load_pending(logs, version) is not None:
             display.message([Lang.translate('update-restarting')], wait=0, refresh=True, size='big')
         elif game_type == 'restart':
@@ -3660,8 +3816,7 @@ finally:
     dmd.game_end()
     if game_type == 'shutdown':
         # Volontary exit : play leds animation
-        dispatcher.publish('quit', ack=True, limit=['TARGET', 'STRIP', 'DMD', 'OTHER'])
-        sleep(1)
+        goodbye(['TARGET', 'STRIP', 'DMD', 'OTHER'])
 
     #if display.thread is not None:
      #   display.thread.join()
@@ -3672,8 +3827,7 @@ finally:
              display.display_background()
              display.update_screen()
              logs.debug("Actived by debuglevel == 2 : no FULLSCREEN when EXIT")
-        dispatcher.publish('quit', ack=True, limit=['TARGET', 'STRIP'])
-        sleep(1)
+        goodbye(['TARGET', 'STRIP'])
         logs.debug("Stop TARGETLEDS and STRIPLEDS when EXIT")
         logs.debug("Exit")
         # Sortie forcee : sinon un thread non-daemon encore actif (ex: fondu

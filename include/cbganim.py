@@ -26,6 +26,7 @@ own, Boutons et raccourcis). The type (none, effect, scene, scene-effect, video)
 They were in raspydarts.cfg (SectionGlobals animated_*) : moved once into the theme (migrate).
 """
 
+import functools
 import hashlib
 import json
 import os
@@ -526,7 +527,8 @@ class AnimatedBackground:
         self.loading = None
         self.preparation = None
         # The screens of the menus being shown (see scope) ; the layer mode
-        self.depth = 0
+        # The screens shown, one over the other : (name, opened from a menu), see enter
+        self.entered = []
         self.layer = None
         self.keyed = None
         self.scaled = None
@@ -742,8 +744,8 @@ class AnimatedBackground:
         # (the settings are those of this screen : its video is its own)
         return bool(self.source)
 
-    def scope(self, name):
-        return _Scope(self, name)
+    def scope(self, name, loose=False):
+        return _Scope(self, name, loose)
 
     # The screens of the choice of a game : their texts are written on the video itself
     SHADED = ('categories', 'games', 'options')
@@ -780,10 +782,23 @@ class AnimatedBackground:
             return None
         return self.shown_key(self.shade_of(name))
 
-    def enter(self, name):
-        self.depth += 1
-        if self.depth > 1:
+    def enter(self, name, loose=False):
+        '''
+        A screen shown : its animated background. loose : a screen opened from a menu (see moving),
+        in the background of that menu ; a menu opened from it takes its own again
+        '''
+        self.entered.append((name, loose))
+        if self.depth > 1 and (loose or not self.entered[-2][1]):
             return
+        self.activate(name)
+
+    @property
+    def depth(self):
+        ''' The screens shown one over the other (0 : none of them, no animated background) '''
+        return len(self.entered)
+
+    def activate(self, name):
+        ''' The animated background of this screen shown '''
         # The settings of this screen (its own animated background, else the one of all the screens)
         work = self.work_for(name)
         if work != self.work:
@@ -826,10 +841,12 @@ class AnimatedBackground:
         return None
 
     def leave(self):
-        self.depth -= 1
-        if self.depth <= 0:
-            self.depth = 0
+        loose = self.entered.pop()[1] if self.entered else True
+        if not self.entered:
             self.set_mode(None)
+        elif self.entered[-1][1] and not loose:
+            # Back from a menu to the screen which opened it
+            self.activate(self.entered[-1][0])
 
     def set_mode(self, mode):
         owner = self.owner
@@ -1156,17 +1173,36 @@ class _Scope:
     with animated.scope(name) : a screen of the menus (before the games)
     '''
 
-    def __init__(self, animated, name):
+    def __init__(self, animated, name, loose=False):
         self.animated = animated
         self.name = name
+        self.loose = loose
 
     def __enter__(self):
-        self.animated.enter(self.name)
+        self.animated.enter(self.name, self.loose)
         return self.animated
 
     def __exit__(self, *args):
         self.animated.leave()
         return False
+
+
+def moving(method):
+    '''
+    A screen opened from a menu (a method of Screen, of an object with its .screen or .display, or a
+    function given the Screen) : over the animated background of that menu. Not in a game. Not for the
+    screens which need the whole processor or show the background itself : the camera, the test and the
+    calibration of the target, the editors, the wizard
+    '''
+    @functools.wraps(method)
+    def run(owner, *args, **kwargs):
+        screen = next((one for one in (owner, getattr(owner, 'screen', None), getattr(owner, 'display', None))
+                       if isinstance(getattr(one, 'bganim', None), AnimatedBackground)), None)
+        if screen is None or screen.bganim.in_game:
+            return method(owner, *args, **kwargs)
+        with screen.bganim.scope(getattr(screen, 'backdrop_menu', None) or 'main', loose=True):
+            return method(owner, *args, **kwargs)
+    return run
 
 
 # The settings of before, in raspydarts.cfg (SectionGlobals) : (key of the theme, key of the file, default)

@@ -4,12 +4,15 @@ import ipaddress
 import json
 import socket
 import ssl
+import threading
 import time
 
 # Seconds without the dart of a remote player before the game stops
 SLOW_PLAYER = 300
 # Seconds given to a server to answer by TLS
 TLS_DELAY = 6
+# Seconds between two questions about the players gone, while a player of this borne throws
+WATCH_PERIOD = 1.5
 # Servers without TLS (former versions, a server at home) : host -> when it was seen. Asked again
 # after PLAIN_LASTS seconds
 PLAIN_HOSTS = {}
@@ -19,6 +22,12 @@ PLAIN_LASTS = 600
 class NetLost(Exception):
     """
     The server of the games does not answer any more, or has closed the connection
+    """
+
+
+class YouDraw(Exception):
+    """
+    The borne which drew the random values has left : this one draws them from now on
     """
 
 
@@ -78,6 +87,57 @@ class Client():
         self.account = None     # Ticket of the account of the borne, given to the server when joining
         self.replays = False    # The server knows how to start another game in the same room
         self.received = bytearray() # Received, not read yet
+        self.leaves = False     # The server lets the game go on without the players of a borne gone
+        self.left = []          # The players gone during this game
+        self.over = False       # They are all gone : the game cannot go on
+        self.asking = threading.RLock()
+        self.watching = None
+
+    def new_game(self):
+        """
+        A game starts : nobody is gone
+        """
+        self.left, self.over = [], False
+
+    def note_left(self, data):
+        """
+        What an answer of the server says of the players gone
+        """
+        left = data.get('LEFT')
+        if isinstance(left, list):
+            self.left = [name for name in left if isinstance(name, str)]
+        if data.get('OVER') is True:
+            self.over = True
+
+    def watch(self):
+        """
+        While a player of this borne throws, nothing is waited from the server : it is asked, in the
+        background, whether others have left (left, over), until unwatch()
+        """
+        if not self.leaves or self.watching is not None:
+            return
+        stop = self.watching = threading.Event()
+        def run():
+            while not stop.wait(WATCH_PERIOD):
+                with self.asking:
+                    if stop.is_set():
+                        return
+                    try:
+                        self.note_left(self.ask({'GAMENAME': self.gamename, 'REQUEST': 'WHOLEFT'}, 'LEFT', 5))
+                    except NetLost as error:
+                        # (said when the dart is sent)
+                        self.logs.warning(f"Players gone : {error}")
+                        return
+        threading.Thread(target=run, daemon=True).start()
+
+    def unwatch(self):
+        """
+        The end of watch() : once back, the connection is free
+        """
+        if self.watching is not None:
+            self.watching.set()
+            with self.asking:
+                self.watching = None
 
     #@debug
     def connect_host(self,TCP_IP,TCP_PORT):
@@ -119,9 +179,10 @@ class Client():
             return ret
 
     #@debug
-    def wait_someone_play(self, actual_round, actual_player, playerlaunch, waitfor=False, idle=None):
+    def wait_someone_play(self, actual_round, actual_player, playerlaunch, waitfor=False, idle=None, name=None):
         """
-        Wait for the dart of a remote player, SLOW_PLAYER seconds at most ('TIMEOUT').
+        Wait for the dart of a remote player (name), SLOW_PLAYER seconds at most ('TIMEOUT'). 'PLAYERGONE' :
+        his borne has left, the game goes on without him.
         idle(seconds) : called while waiting, with the seconds already waited ; True : the player of
         this borne leaves ('GAMEBUTTON')
         """
@@ -129,6 +190,8 @@ class Client():
                 'ACTUALROUND': actual_round, 'PLAYERLAUNCH': playerlaunch}
         if waitfor is not False:
             request['WAITFOR'] = waitfor
+        if name is not None and self.leaves:
+            request.update(NAME=name, KNOWN=len(self.left))
 
         start = time.monotonic()
         error = self.send(request)
@@ -148,6 +211,7 @@ class Client():
                 if idle is not None and idle(waited):
                     return 'GAMEBUTTON'
                 continue
+            self.note_left(data)
             if data.get('REQUEST') != 'SOMEONEPLAYED' or data.get('ACTUALPLAYER') != actual_player \
                     or data.get('ACTUALROUND') != actual_round or data.get('PLAYERLAUNCH') != playerlaunch:
                 continue
@@ -155,6 +219,8 @@ class Client():
             # (GAMEBUTTON : an opponent has left)
             if waitfor is not False and play not in (waitfor, 'GAMEBUTTON'):
                 continue
+            if play == 'GAMEBUTTON':
+                self.over = True
             self.logs.debug(f"Received acceptable hit : {play} from remote server.")
             return play.upper() if isinstance(play, str) else play
 
@@ -238,6 +304,8 @@ class Client():
         while data['REQUEST']!="RANDOMVALUES" or data['ACTUALPLAYER']!=actual_player or data['ACTUALROUND']!=actual_round or data['PLAYERLAUNCH']!=playerlaunch:
             if data['REQUEST'] == 'DESERTED':
                 raise NetLost('an opponent has left')
+            if data['REQUEST'] == 'YOUDRAW':
+                raise YouDraw()
             data = self.answer('REQUEST', end - time.monotonic())
         self.logs.debug("Received acceptables random values {} for player {}".format(data['RANDOMVALUES'],data['ACTUALPLAYER']))
         return data['RANDOMVALUES']
@@ -417,7 +485,7 @@ class Client():
         Join a game (json version)
         """
         self.gamename =  game
-        request = {'REQUEST': 'JOIN', 'GAMENAME': game, 'REPLAY': True}
+        request = {'REQUEST': 'JOIN', 'GAMENAME': game, 'REPLAY': True, 'LEAVES': True}
         if pin is not None:
             request['ROOMPIN'] = pin
         if mode is not None:
@@ -434,6 +502,8 @@ class Client():
         if data == 'TIMEOUT':
             return 'TIMEOUT'
         self.replays = data.get('REPLAY') is True
+        self.leaves = data.get('LEAVES') is True
+        self.new_game()
         if mode == 'create' and pin is not None and data.get('PRIVATE') is not True:
             return 'PRIVACYUNSUPPORTED'
         return str(data['NETSTATUS'])

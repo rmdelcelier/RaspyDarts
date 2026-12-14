@@ -22,6 +22,7 @@ import time
 
 import pygame
 
+from include import cbganim
 from include import cpaths
 from include import cthemehub
 
@@ -478,6 +479,7 @@ def bottom_button(zones):
     return next(name for name in ('download', 'delete', 'back') if name in zones)
 
 
+@cbganim.moving
 def catalog_screen(screen):
     '''
     Télécharger depuis RaspyHub : the list of the themes, their captures, Télécharger

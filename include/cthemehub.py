@@ -25,6 +25,7 @@ import zipfile
 
 import pygame
 
+from include import cbganim
 from include import ccapture
 from include import cpaths
 
@@ -632,6 +633,7 @@ def type_text(screen, value, most, key):
     return ' '.join(str(typed).split())[:most]
 
 
+@cbganim.moving
 def export_screen(screen):
     '''
     Exporter le thème vers RaspyHub : on the left the main capture and the mention on the images,
@@ -771,6 +773,7 @@ def export_screen(screen):
                 send(screen, draft)
 
 
+@cbganim.moving
 def choose_captures(screen, draft):
     '''
     Choisir les captures : the captures there as tiles ; the 3 asked always sent, the others

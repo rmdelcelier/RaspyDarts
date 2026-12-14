@@ -29,6 +29,9 @@ THEME_FILE = os.path.join('menu', FILE_NAME)
 # Buttons of the files which replace older ones : a file which still has one of the older ones
 # keeps it (it opens the same screen), the new one is not added to it
 REPLACES = {'network': ('netjoin', 'netcreate')}
+# Buttons whose screen is now a part of another one : in a file (a theme made before), the button becomes
+# the new one, at its place and with its look {action : (new id, new action, its text before, its new text)}
+REPLACED = {'favorite_servers': ('online-settings', 'online_settings', 'favorites-servers', 'online-settings')}
 
 ACTIONS = {
     'local_game': 'local',
@@ -48,7 +51,6 @@ ACTIONS = {
     'shutdown': 'shutdown',
     'favorite_players': 'firstnames',
     'favorite_games': 'games',
-    'favorite_servers': 'servers',
     'customization': 'customization',
     'animations': 'animations',
     # Banque de prénoms (a theme of before) : Mes joueurs
@@ -62,6 +64,8 @@ ACTIONS = {
     'granboard': 'granboard',
     # Commande vocale : the game listens to a microphone (include/cvoicemenu.py)
     'voice': 'voice',
+    # What concerns the online games (include/conlinemenu.py)
+    'online_settings': 'online-settings',
     'edit_screens': 'edit-screens',
     'usb_pads': 'usb-pads',
     'button_leds': 'button-leds',
@@ -460,6 +464,8 @@ class Menus:
             self.logs.error(f"Menus : {path} ignored ({error})")
             self.errors.append(path)
             return data
+        for menu in (content.get('menus') or {}).values():
+            self.replace_buttons(menu)
         # Changes of a few buttons, without the whole list
         for name, menu in (content.get('menus') or {}).items():
             changes = (menu or {}).pop('button_changes', None) if isinstance(menu, dict) else None
@@ -560,6 +566,25 @@ class Menus:
                 menu['buttons'].insert(at, button)
         self.logs.debug(f"Menus : {path} read in {(time.perf_counter() - started) * 1000:.0f} ms")
         return merge(data, content)
+
+    def replace_buttons(self, menu):
+        '''
+        The buttons of a file whose screen is now a part of another one (REPLACED)
+        '''
+        buttons = menu.get('buttons') if isinstance(menu, dict) else None
+        if not isinstance(buttons, list):
+            return
+        for button in [item for item in buttons if isinstance(item, dict) and item.get('action') in REPLACED]:
+            ident, action, old_text, text = REPLACED[button['action']]
+            if any(isinstance(other, dict) and other.get('action') == action for other in buttons):
+                buttons.remove(button)
+                continue
+            button.update(id=ident, action=action)
+            # (a text written by the maker of the theme is kept)
+            if button.get('text') in (None, old_text):
+                button['text'] = text
+            elif isinstance(button['text'], dict) and button['text'].get('text') in (None, old_text):
+                button['text']['text'] = text
 
     def take_look(self, button, buttons):
         '''

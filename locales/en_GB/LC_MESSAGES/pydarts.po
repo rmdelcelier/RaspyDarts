@@ -12087,3 +12087,157 @@ msgstr "Video!"
 
 msgid "online-replay-auto"
 msgstr "Without an answer, the game starts by itself"
+
+msgid "online-settings"
+msgstr "Online game settings"
+
+msgid "online-settings-sub"
+msgstr "Account, server, webcam, emotes and statistics"
+
+msgid "online-set-account"
+msgstr "Account of this machine"
+
+msgid "online-set-none"
+msgstr "None"
+
+msgid "online-set-logout"
+msgstr "Log out"
+
+msgid "online-set-logout-question"
+msgstr "Log this machine out of this account?"
+
+msgid "online-set-server"
+msgstr "Server"
+
+msgid "online-set-servers-edit"
+msgstr "Edit the list of servers…"
+
+msgid "online-set-webcam"
+msgstr "Webcam during the game"
+
+msgid "online-set-stats"
+msgstr "Send the statistics"
+
+msgid "online-set-account-help"
+msgstr "This account is used to play against other machines. Scan this QR code with your phone to create one, change your password, see your data or delete your account."
+
+msgid "online-set-games-help"
+msgstr "Your card (games won, averages, best visits) and the list of your online games."
+
+msgid "online-set-server-help"
+msgstr "The server which brings the machines together. To play together, players must choose the same one. Each server has its own accounts. One is enough in most cases: the list is for those who run their own server."
+
+msgid "online-set-webcam-help"
+msgstr "During your turn, the picture of your webcam replaces your avatar on this machine. The other machines do not receive it, and the server records neither picture nor sound."
+
+msgid "online-set-stats-help"
+msgstr "The statistics of all the games, online or not, help to improve RaspyDarts. They are sent without any player name. Your online games are managed separately, in your account."
+
+msgid "online-set-erase"
+msgstr "Erase my online statistics"
+
+msgid "online-set-erase-help"
+msgstr "Erases your card and the list of your online games from the server. You start again from zero: the next games will be counted again. The trophies and statistics of this machine do not change."
+
+msgid "online-set-erase-question"
+msgstr "Erase all your online statistics for good?"
+
+msgid "online-set-erasing"
+msgstr "Erasing your statistics…"
+
+msgid "online-set-erased"
+msgstr "Your online statistics are erased."
+
+msgid "online-set-emotes"
+msgstr "Emotes"
+
+msgid "online-set-emotes-sub"
+msgstr "One picture per arrow, sent to the other machines"
+
+msgid "online-set-emotes-shown"
+msgstr "Show the emotes"
+
+msgid "online-set-emotes-help"
+msgstr "During an online game, the arrow keys or the up, down, left and right buttons send these emotes. You can also touch them at the bottom right of the screen. Choose an arrow to change its picture, even with a photo of yours. The server passes them on without keeping them."
+
+msgid "emote-choose-up"
+msgstr "Emote of the up arrow"
+
+msgid "emote-choose-left"
+msgstr "Emote of the left arrow"
+
+msgid "emote-choose-right"
+msgstr "Emote of the right arrow"
+
+msgid "emote-choose-down"
+msgstr "Emote of the down arrow"
+
+msgid "emote-own"
+msgstr "My picture {number}"
+
+msgid "emote-unreadable"
+msgstr "This picture cannot be read."
+
+msgid "emote-woman_joy"
+msgstr "Joy (woman)"
+
+msgid "emote-woman_tease"
+msgstr "Teasing (woman)"
+
+msgid "emote-woman_surprise"
+msgstr "Amazement (woman)"
+
+msgid "emote-woman_anger"
+msgstr "Anger (woman)"
+
+msgid "emote-man_joy"
+msgstr "Joy (man)"
+
+msgid "emote-man_tease"
+msgstr "Teasing (man)"
+
+msgid "emote-man_surprise"
+msgstr "Amazement (man)"
+
+msgid "emote-man_anger"
+msgstr "Anger (man)"
+
+msgid "online-gone"
+msgstr "Left"
+
+msgid "online-left-one"
+msgstr "{name} has left the game"
+
+msgid "online-left-many"
+msgstr "{name} have left the game"
+
+msgid "step-room"
+msgstr "Room"
+
+msgid "journey-room"
+msgstr "Which room?"
+
+msgid "online-room-public-help"
+msgstr "Any player online can join the game"
+
+msgid "online-room-private-help"
+msgstr "Only players who have the code can join the game"
+
+msgid "online-room-code"
+msgstr "Code: {code}"
+
+msgid "online-room-code-change"
+msgstr "Validate once more to change the code"
+
+msgid "online-room-players"
+msgstr "Maximum number of players"
+
+
+msgid "online-server-connecting"
+msgstr "Connecting to the server…"
+
+msgid "online-server-ready"
+msgstr "Connected to the server"
+
+msgid "online-server-failed"
+msgstr "Server unreachable, trying again…"

@@ -10,6 +10,7 @@ import threading
 import pygame
 
 from include import cchoice
+from include.cexplorer import slide
 from include.cchoice import font, fitted, wrapped, rounded, mix, colours
 
 ENTER_KEYS = ['enter', 'BTN_GAMEBUTTON', 'BTN_VALIDATE', 'SB', 'DB', 'BTN_NEXTPLAYER']
@@ -603,6 +604,13 @@ class GameChoice:
                 if area.collidepoint(key):
                     hit = next((index for index, rect in enumerate(self.tile_rects)
                                 if rect.move(0, -self.offset).collidepoint(key)), None)
+
+                    def scroll(delta):
+                        self.offset = clamp(self.offset + delta, 0, self.max_offset())
+                        self.draw(selected)    # pylint: disable=cell-var-from-loop
+                    # The list pressed : slid (it follows the finger), or touched
+                    if slide(screen, key, 1, scroll):
+                        continue
                     if hit is None:
                         continue
                     if hit == selected and self.focus == 'list':

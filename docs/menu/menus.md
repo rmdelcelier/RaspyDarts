@@ -452,7 +452,7 @@ Une action par bouton. Le jeu refuse une action inconnue (§3).
 |---|---|
 | `favorite_players` | prénoms favoris |
 | `favorite_games` | jeux favoris |
-| `favorite_servers` | serveurs favoris |
+| `online_settings` | réglages jeux en ligne : compte de la borne, serveurs, webcam, emotes, statistiques (un bouton `favorite_servers` d'un ancien thème devient celui-ci, à sa place et avec son apparence) |
 | `customization` | personnalisation |
 | `animations` | animations des LED |
 | `players_bank` | banque de prénoms |

@@ -104,9 +104,11 @@ menus:
         action: favorite_games
         text: favorites-games
         shortcut: F2
-      - id: servers
-        action: favorite_servers
-        text: favorites-servers
+      # Online games : account, servers, webcam, emotes, statistics (include/conlinemenu.py) ; in the
+      # place of Serveurs favoris (cmenus.REPLACED)
+      - id: online-settings
+        action: online_settings
+        text: online-settings
         shortcut: F3
       - id: customization
         action: customization
@@ -331,10 +333,6 @@ menus:
   # their buttons ; the screens draw them themselves (no layout here)
   online_lobby:
     buttons:
-      # ready : a switch (green : the borne is seen online by the others, red : it is not)
-      - id: ready
-        text: online-ready
-        shortcut: F1
       - id: chat
         text: online-chat
         shortcut: F2

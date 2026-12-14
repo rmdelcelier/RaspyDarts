@@ -12137,3 +12137,157 @@ msgstr "Video!"
 
 msgid "online-replay-auto"
 msgstr "Zonder antwoord begint het spel vanzelf"
+
+msgid "online-settings"
+msgstr "Instellingen online spelen"
+
+msgid "online-settings-sub"
+msgstr "Account, server, webcam, emotes en statistieken"
+
+msgid "online-set-account"
+msgstr "Account van de kast"
+
+msgid "online-set-none"
+msgstr "Geen"
+
+msgid "online-set-logout"
+msgstr "Uitloggen"
+
+msgid "online-set-logout-question"
+msgstr "De kast uitloggen van dit account?"
+
+msgid "online-set-server"
+msgstr "Server"
+
+msgid "online-set-servers-edit"
+msgstr "Serverlijst bewerken…"
+
+msgid "online-set-webcam"
+msgstr "Webcam tijdens het spel"
+
+msgid "online-set-stats"
+msgstr "Statistieken versturen"
+
+msgid "online-set-account-help"
+msgstr "Met dit account speel je tegen andere kasten. Scan deze QR-code met je telefoon om er een te maken, je wachtwoord te wijzigen, je gegevens te bekijken of je account te verwijderen."
+
+msgid "online-set-games-help"
+msgstr "Je kaart (gewonnen spellen, gemiddelden, beste beurten) en de lijst van je onlinespellen."
+
+msgid "online-set-server-help"
+msgstr "De server die de kasten verbindt. Om samen te spelen moeten de spelers dezelfde kiezen. Elke server heeft zijn eigen accounts. Meestal is één genoeg: de lijst is voor wie een eigen server heeft."
+
+msgid "online-set-webcam-help"
+msgstr "Tijdens je beurt vervangt het beeld van je webcam je avatar op deze kast. De andere kasten ontvangen het niet en de server slaat geen beeld of geluid op."
+
+msgid "online-set-stats-help"
+msgstr "De statistieken van alle spellen, online of niet, helpen RaspyDarts te verbeteren. Ze worden zonder spelernaam verstuurd. Je onlinespellen beheer je apart, in je account."
+
+msgid "online-set-erase"
+msgstr "Mijn onlinestatistieken wissen"
+
+msgid "online-set-erase-help"
+msgstr "Wist je kaart en de lijst van je onlinespellen van de server. Je begint weer bij nul: de volgende spellen tellen weer mee. De trofeeën en statistieken van deze kast veranderen niet."
+
+msgid "online-set-erase-question"
+msgstr "Al je onlinestatistieken definitief wissen?"
+
+msgid "online-set-erasing"
+msgstr "Je statistieken worden gewist…"
+
+msgid "online-set-erased"
+msgstr "Je onlinestatistieken zijn gewist."
+
+msgid "online-set-emotes"
+msgstr "Emotes"
+
+msgid "online-set-emotes-sub"
+msgstr "Eén afbeelding per pijl, verstuurd naar de andere kasten"
+
+msgid "online-set-emotes-shown"
+msgstr "Emotes tonen"
+
+msgid "online-set-emotes-help"
+msgstr "Tijdens een onlinespel versturen de pijltjestoetsen of de knoppen omhoog, omlaag, links en rechts deze emotes. Je kunt ze ook rechtsonder op het scherm aanraken. Kies een pijl om de afbeelding te wijzigen, ook met een eigen foto. De server geeft ze door zonder ze te bewaren."
+
+msgid "emote-choose-up"
+msgstr "Emote van pijl omhoog"
+
+msgid "emote-choose-left"
+msgstr "Emote van pijl links"
+
+msgid "emote-choose-right"
+msgstr "Emote van pijl rechts"
+
+msgid "emote-choose-down"
+msgstr "Emote van pijl omlaag"
+
+msgid "emote-own"
+msgstr "Mijn afbeelding {number}"
+
+msgid "emote-unreadable"
+msgstr "Deze afbeelding kan niet worden gelezen."
+
+msgid "emote-woman_joy"
+msgstr "Blij (vrouw)"
+
+msgid "emote-woman_tease"
+msgstr "Plagen (vrouw)"
+
+msgid "emote-woman_surprise"
+msgstr "Verbazing (vrouw)"
+
+msgid "emote-woman_anger"
+msgstr "Boos (vrouw)"
+
+msgid "emote-man_joy"
+msgstr "Blij (man)"
+
+msgid "emote-man_tease"
+msgstr "Plagen (man)"
+
+msgid "emote-man_surprise"
+msgstr "Verbazing (man)"
+
+msgid "emote-man_anger"
+msgstr "Boos (man)"
+
+msgid "online-gone"
+msgstr "Weg"
+
+msgid "online-left-one"
+msgstr "{name} heeft het spel verlaten"
+
+msgid "online-left-many"
+msgstr "{name} hebben het spel verlaten"
+
+msgid "step-room"
+msgstr "Kamer"
+
+msgid "journey-room"
+msgstr "Welke kamer?"
+
+msgid "online-room-public-help"
+msgstr "Alle verbonden spelers kunnen meedoen"
+
+msgid "online-room-private-help"
+msgstr "Alleen spelers met de code kunnen meedoen"
+
+msgid "online-room-code"
+msgstr "Code: {code}"
+
+msgid "online-room-code-change"
+msgstr "Bevestig nogmaals om de code te wijzigen"
+
+msgid "online-room-players"
+msgstr "Maximaal aantal spelers"
+
+
+msgid "online-server-connecting"
+msgstr "Verbinden met de server…"
+
+msgid "online-server-ready"
+msgstr "Verbonden met de server"
+
+msgid "online-server-failed"
+msgstr "Server onbereikbaar, nieuwe poging…"

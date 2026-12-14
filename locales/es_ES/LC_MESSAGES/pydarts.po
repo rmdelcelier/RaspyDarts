@@ -12091,3 +12091,157 @@ msgstr "¡Vídeo!"
 
 msgid "online-replay-auto"
 msgstr "Sin respuesta, la partida empieza sola"
+
+msgid "online-settings"
+msgstr "Ajustes de juego en línea"
+
+msgid "online-settings-sub"
+msgstr "Cuenta, servidor, webcam, emotes y estadísticas"
+
+msgid "online-set-account"
+msgstr "Cuenta de la máquina"
+
+msgid "online-set-none"
+msgstr "Sin definir"
+
+msgid "online-set-logout"
+msgstr "Cerrar sesión"
+
+msgid "online-set-logout-question"
+msgstr "¿Cerrar la sesión de esta cuenta en la máquina?"
+
+msgid "online-set-server"
+msgstr "Servidor"
+
+msgid "online-set-servers-edit"
+msgstr "Editar la lista de servidores…"
+
+msgid "online-set-webcam"
+msgstr "Webcam durante la partida"
+
+msgid "online-set-stats"
+msgstr "Enviar las estadísticas"
+
+msgid "online-set-account-help"
+msgstr "Esta cuenta sirve para jugar contra otras máquinas. Escanee este código QR con el teléfono para crear una, cambiar la contraseña, ver sus datos o eliminar la cuenta."
+
+msgid "online-set-games-help"
+msgstr "Su ficha (partidas ganadas, promedios, mejores tandas) y la lista de sus partidas en línea."
+
+msgid "online-set-server-help"
+msgstr "El servidor que reúne las máquinas. Para jugar juntos, los jugadores deben elegir el mismo. Cada servidor tiene sus propias cuentas. En la mayoría de los casos basta uno: la lista es para quien tiene su propio servidor."
+
+msgid "online-set-webcam-help"
+msgstr "Durante su turno, la imagen de su webcam sustituye a su avatar en esta máquina. Las demás máquinas no la reciben y el servidor no graba ni imagen ni sonido."
+
+msgid "online-set-stats-help"
+msgstr "Las estadísticas de todas las partidas, en línea o no, ayudan a mejorar RaspyDarts. Se envían sin nombre de jugador. Sus partidas en línea se gestionan aparte, en su cuenta."
+
+msgid "online-set-erase"
+msgstr "Borrar mis estadísticas en línea"
+
+msgid "online-set-erase-help"
+msgstr "Borra del servidor su ficha y la lista de sus partidas en línea. Empieza de cero: las próximas partidas volverán a contar. Los trofeos y las estadísticas de esta máquina no cambian."
+
+msgid "online-set-erase-question"
+msgstr "¿Borrar definitivamente todas sus estadísticas en línea?"
+
+msgid "online-set-erasing"
+msgstr "Borrando sus estadísticas…"
+
+msgid "online-set-erased"
+msgstr "Sus estadísticas en línea se han borrado."
+
+msgid "online-set-emotes"
+msgstr "Emotes"
+
+msgid "online-set-emotes-sub"
+msgstr "Una imagen por flecha, enviada a las demás máquinas"
+
+msgid "online-set-emotes-shown"
+msgstr "Mostrar los emotes"
+
+msgid "online-set-emotes-help"
+msgstr "Durante una partida en línea, las flechas del teclado o los botones arriba, abajo, izquierda y derecha envían estos emotes. También puede tocarlos abajo a la derecha de la pantalla. Elija una flecha para cambiar su imagen, incluso con una foto suya. El servidor los transmite sin guardarlos."
+
+msgid "emote-choose-up"
+msgstr "Emote de la flecha arriba"
+
+msgid "emote-choose-left"
+msgstr "Emote de la flecha izquierda"
+
+msgid "emote-choose-right"
+msgstr "Emote de la flecha derecha"
+
+msgid "emote-choose-down"
+msgstr "Emote de la flecha abajo"
+
+msgid "emote-own"
+msgstr "Mi imagen {number}"
+
+msgid "emote-unreadable"
+msgstr "No se puede leer esta imagen."
+
+msgid "emote-woman_joy"
+msgstr "Alegría (mujer)"
+
+msgid "emote-woman_tease"
+msgstr "Burla (mujer)"
+
+msgid "emote-woman_surprise"
+msgstr "Asombro (mujer)"
+
+msgid "emote-woman_anger"
+msgstr "Enfado (mujer)"
+
+msgid "emote-man_joy"
+msgstr "Alegría (hombre)"
+
+msgid "emote-man_tease"
+msgstr "Burla (hombre)"
+
+msgid "emote-man_surprise"
+msgstr "Asombro (hombre)"
+
+msgid "emote-man_anger"
+msgstr "Enfado (hombre)"
+
+msgid "online-gone"
+msgstr "Se fue"
+
+msgid "online-left-one"
+msgstr "{name} ha dejado la partida"
+
+msgid "online-left-many"
+msgstr "{name} han dejado la partida"
+
+msgid "step-room"
+msgstr "Sala"
+
+msgid "journey-room"
+msgstr "¿Qué sala?"
+
+msgid "online-room-public-help"
+msgstr "Todos los jugadores conectados pueden unirse a la partida"
+
+msgid "online-room-private-help"
+msgstr "Solo los jugadores que tienen el código pueden unirse a la partida"
+
+msgid "online-room-code"
+msgstr "Código: {code}"
+
+msgid "online-room-code-change"
+msgstr "Valide de nuevo para cambiar el código"
+
+msgid "online-room-players"
+msgstr "Número máximo de jugadores"
+
+
+msgid "online-server-connecting"
+msgstr "Conexión al servidor…"
+
+msgid "online-server-ready"
+msgstr "Conectado al servidor"
+
+msgid "online-server-failed"
+msgstr "Servidor inaccesible, nuevo intento…"

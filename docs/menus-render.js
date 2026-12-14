@@ -27,6 +27,7 @@
     const content = JSON.parse(JSON.stringify(user || {}));
     for (const [name, menu] of Object.entries(content.menus || {})) {
       if (!L.isDict(menu)) continue;
+      replaceButtons(menu);
       const changes = menu.button_changes;
       delete menu.button_changes;
       if (changes && !('buttons' in menu)) {
@@ -153,6 +154,22 @@
     const copy = (value) => JSON.parse(JSON.stringify(value));
     for (const key of LOOK_KEYS) if (key in model && !(key in button)) button[key] = copy(model[key]);
     if (L.isDict(model.text) && !L.isDict(button.text)) button.text = Object.assign(copy(model.text), { text: button.text });
+  }
+  // cmenus.REPLACED : un bouton dont l'ecran fait maintenant partie d'un autre devient ce nouveau bouton, a sa
+  // place et avec son apparence
+  const REPLACED = { favorite_servers: ['online-settings', 'online_settings', 'favorites-servers', 'online-settings'] };
+  function replaceButtons(menu) {
+    if (!Array.isArray(menu.buttons)) return;
+    for (const button of menu.buttons.filter(b => L.isDict(b) && REPLACED[b.action])) {
+      const [id, action, oldText, text] = REPLACED[button.action];
+      if (menu.buttons.some(b => L.isDict(b) && b.action === action)) {
+        menu.buttons.splice(menu.buttons.indexOf(button), 1);
+        continue;
+      }
+      Object.assign(button, { id: id, action: action });
+      if (button.text == null || button.text === oldText) button.text = text;
+      else if (L.isDict(button.text) && (button.text.text == null || button.text.text === oldText)) button.text.text = text;
+    }
   }
   // cmenus.REPLACES : un bouton du jeu que d'autres remplacent dans un fichier
   const REPLACES = { network: ['netjoin', 'netcreate'] };

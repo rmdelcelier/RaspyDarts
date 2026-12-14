@@ -671,7 +671,8 @@ class Game:
         The webcam shown for this player : an online game, and not a player of another borne (filmed
         elsewhere : it is the webcam of this one)
         '''
-        return self.display.game_type == 'online' and player.name not in (self.display.remote_players or ()) and self.modern_webcam()
+        return self.display.game_type == 'online' and player.name not in (self.display.remote_players or ()) and self.display.online_webcam() \
+            and self.modern_webcam()
 
     def modern_webcam(self):
         '''

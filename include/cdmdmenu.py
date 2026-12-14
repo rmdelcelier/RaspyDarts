@@ -17,6 +17,7 @@ import time
 
 import pygame
 
+from include import cbganim
 from include import cdmdscore
 
 
@@ -108,6 +109,7 @@ def version_note(screen, style=None):
     return translate(screen, 'dmd-version-needed-1624' if newer else 'dmd-version-needed')
 
 
+@cbganim.moving
 def raspy2dmd_menu(screen, dispatcher):
     '''
     The screen of the DMD display : its QR code on the left, its settings, its commands
@@ -268,6 +270,7 @@ def level_settings(level, name, data=None):
     return own, effective, cdmdscore.of_type(cdmdscore.category_of(name), data)
 
 
+@cbganim.moving
 def score_settings(screen, level, name):
     '''
     The display of the score of every game (general), of a type, of a game : its style, its
@@ -348,6 +351,7 @@ def score_settings(screen, level, name):
                 cdmdscore.set_value(level, name, entry, picked)
 
 
+@cbganim.moving
 def score_games_menu(screen):
     '''
     The display of the score by type and by game, as the favorite games : the tabs of the

@@ -11699,3 +11699,157 @@ msgstr "Vidéo !"
 
 msgid "online-replay-auto"
 msgstr "Sans réponse, la partie commence toute seule"
+
+msgid "online-settings"
+msgstr "Réglages jeux en ligne"
+
+msgid "online-settings-sub"
+msgstr "Compte, serveur, webcam, emotes et statistiques"
+
+msgid "online-set-account"
+msgstr "Compte de la borne"
+
+msgid "online-set-none"
+msgstr "Aucun"
+
+msgid "online-set-logout"
+msgstr "Se déconnecter"
+
+msgid "online-set-logout-question"
+msgstr "Déconnecter la borne de ce compte ?"
+
+msgid "online-set-server"
+msgstr "Serveur"
+
+msgid "online-set-servers-edit"
+msgstr "Modifier la liste des serveurs…"
+
+msgid "online-set-webcam"
+msgstr "Webcam pendant la partie"
+
+msgid "online-set-stats"
+msgstr "Envoyer les statistiques"
+
+msgid "online-set-account-help"
+msgstr "Ce compte sert à jouer contre d'autres bornes. Scannez ce QR code avec votre téléphone pour en créer un, changer de mot de passe, voir vos données ou supprimer votre compte."
+
+msgid "online-set-games-help"
+msgstr "Votre fiche (parties gagnées, moyennes, meilleures volées) et la liste de vos parties en ligne."
+
+msgid "online-set-server-help"
+msgstr "Le serveur qui réunit les bornes. Pour jouer ensemble, les joueurs doivent choisir le même. Chaque serveur a ses propres comptes. Un seul suffit dans la plupart des cas : la liste sert à qui a son propre serveur."
+
+msgid "online-set-webcam-help"
+msgstr "Pendant votre tour, l'image de votre webcam remplace votre avatar sur cette borne. Les autres bornes ne la reçoivent pas, et le serveur n'enregistre ni image ni son."
+
+msgid "online-set-stats-help"
+msgstr "Les statistiques de toutes les parties, en ligne ou non, aident à améliorer RaspyDarts. Elles partent sans pseudo. Vos parties en ligne se gèrent à part, dans votre compte."
+
+msgid "online-set-erase"
+msgstr "Effacer mes statistiques en ligne"
+
+msgid "online-set-erase-help"
+msgstr "Efface du serveur votre fiche et la liste de vos parties en ligne. Vous repartez de zéro : les prochaines parties seront de nouveau comptées. Les trophées et les statistiques de cette borne ne changent pas."
+
+msgid "online-set-erase-question"
+msgstr "Effacer définitivement toutes vos statistiques en ligne ?"
+
+msgid "online-set-erasing"
+msgstr "Effacement de vos statistiques…"
+
+msgid "online-set-erased"
+msgstr "Vos statistiques en ligne sont effacées."
+
+msgid "online-set-emotes"
+msgstr "Emotes"
+
+msgid "online-set-emotes-sub"
+msgstr "Une image par flèche, envoyée aux autres bornes"
+
+msgid "online-set-emotes-shown"
+msgstr "Afficher les emotes"
+
+msgid "online-set-emotes-help"
+msgstr "Pendant une partie en ligne, les flèches du clavier ou les boutons haut, bas, gauche et droite envoient ces emotes. Vous pouvez aussi les toucher en bas à droite de l'écran. Choisissez une flèche pour changer son image, même avec une photo à vous. Le serveur les transmet sans les garder."
+
+msgid "emote-choose-up"
+msgstr "Emote de la flèche haut"
+
+msgid "emote-choose-left"
+msgstr "Emote de la flèche gauche"
+
+msgid "emote-choose-right"
+msgstr "Emote de la flèche droite"
+
+msgid "emote-choose-down"
+msgstr "Emote de la flèche bas"
+
+msgid "emote-own"
+msgstr "Mon image {number}"
+
+msgid "emote-unreadable"
+msgstr "Cette image ne peut pas être lue."
+
+msgid "emote-woman_joy"
+msgstr "Joie (femme)"
+
+msgid "emote-woman_tease"
+msgstr "Moquerie (femme)"
+
+msgid "emote-woman_surprise"
+msgstr "Stupéfaction (femme)"
+
+msgid "emote-woman_anger"
+msgstr "Colère (femme)"
+
+msgid "emote-man_joy"
+msgstr "Joie (homme)"
+
+msgid "emote-man_tease"
+msgstr "Moquerie (homme)"
+
+msgid "emote-man_surprise"
+msgstr "Stupéfaction (homme)"
+
+msgid "emote-man_anger"
+msgstr "Colère (homme)"
+
+msgid "online-gone"
+msgstr "Parti"
+
+msgid "online-left-one"
+msgstr "{name} a quitté la partie"
+
+msgid "online-left-many"
+msgstr "{name} ont quitté la partie"
+
+msgid "step-room"
+msgstr "Salon"
+
+msgid "journey-room"
+msgstr "Quel salon ?"
+
+msgid "online-room-public-help"
+msgstr "Tous les joueurs connectés peuvent rejoindre la partie"
+
+msgid "online-room-private-help"
+msgstr "Seuls les joueurs qui ont le code peuvent rejoindre la partie"
+
+msgid "online-room-code"
+msgstr "Code : {code}"
+
+msgid "online-room-code-change"
+msgstr "Validez une nouvelle fois pour changer le code"
+
+msgid "online-room-players"
+msgstr "Nombre de joueurs au maximum"
+
+
+msgid "online-server-connecting"
+msgstr "Connexion au serveur…"
+
+msgid "online-server-ready"
+msgstr "Connecté au serveur"
+
+msgid "online-server-failed"
+msgstr "Serveur injoignable, nouvel essai…"

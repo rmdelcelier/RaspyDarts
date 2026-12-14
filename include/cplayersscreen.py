@@ -588,8 +588,9 @@ class PlayersScreen:
         self.colors = [(value, tuple(pygame.Color(value))[:3]) for value in colors_available or []
                        if value in pygame.color.THECOLORS]
         online = context in ('netcreate', 'netjoin')
-        self.journey = context == 'game' and cparcours.used(screen, 'games')
-        if context == 'game':
+        creating = context == 'netcreate' and getattr(screen, 'room_creation', False)
+        self.journey = (context == 'game' or creating) and cparcours.used(screen, 'games')
+        if context == 'game' or creating:
             # A new journey : the screens shown from now on
             cparcours.journey(screen)['shown'] = set()
             # (the logos chosen at random in their folder : others this time)

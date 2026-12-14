@@ -107,6 +107,10 @@ def ease(value):
     value = max(0.0, min(1.0, value))
     return 1 - (1 - value) ** 3
 
+# A player of an online game who has left : before the file of his avatar (drawn in grey), his colour
+GONE = 'gone:'
+GONE_COLOR = (95, 95, 102)
+
 
 class ModernBoard:
     '''
@@ -371,10 +375,14 @@ class ModernBoard:
             pygame.draw.circle(picture, (15, 15, 18), (diameter // 2, diameter // 2), diameter // 2)
             try:
                 ready = self.preloaded.pop(key, None)
-                if ready is None:
+                if ready is None and path.startswith(GONE):
+                    ready = pygame.transform.smoothscale(pygame.image.load(path[len(GONE):]).convert_alpha(), (diameter, diameter))
+                    ready = pygame.transform.grayscale(ready)
+                    ready.fill((120, 120, 125, 255), special_flags=pygame.BLEND_RGBA_MULT)
+                elif ready is None:
                     ready = pygame.transform.smoothscale(pygame.image.load(path).convert_alpha(), (diameter, diameter))
                 picture.blit(ready, (0, 0))
-            except (pygame.error, OSError, TypeError, ValueError):
+            except (pygame.error, OSError, TypeError, ValueError, AttributeError):
                 pass
             picture.set_colorkey(self.KEY)
             if len(self.avatars) > 160:
@@ -382,10 +390,11 @@ class ModernBoard:
             self.avatars[key] = picture
         return picture
 
-    def avatar(self, surface, path, center, radius, ring, ring_width=8, glow=False, moving=False):
+    def avatar(self, surface, path, center, radius, ring, ring_width=8, glow=False, moving=False, label=True):
         '''
         An avatar in its ring. moving : a size of an animation (each image its own) : made from the
-        big avatar ready, quickly, and not kept (the avatars ready would be pushed out)
+        big avatar ready, quickly, and not kept (the avatars ready would be pushed out). label : « Parti »
+        on the avatar of a player who has left (not on the cards, which say it across)
         '''
         radius = max(4, radius)
         if glow:
@@ -397,6 +406,12 @@ class ModernBoard:
             picture = self.avatar_picture(path, radius * 2)
         surface.blit(picture, picture.get_rect(center=center))
         pygame.draw.circle(surface, ring, center, radius + ring_width // 2, max(1, ring_width))
+        if label and not moving and str(path).startswith(GONE):
+            chip = pygame.Rect(0, 0, max(int(radius * 1.9), self.size(62)), max(int(radius * 0.62), self.size(26)))
+            chip.center = (center[0], center[1] + radius * 2 // 3)
+            self.panel(surface, chip, (85, 85, 92), 255, chip.height // 2)
+            self.fit_text(surface, self.display.lang.translate('online-gone'), 24 if radius < self.size(60) else 34, WHITE, chip.width - self.size(10),
+                          center=chip.center)
 
     def preload(self, players, teams=False):
         '''
@@ -441,6 +456,19 @@ class ModernBoard:
         self.panel(surface, rect, GOLD if rank == 1 else color, 235, rect.height // 2)
         self.text(surface, self.rank_label(rank), size, (20, 20, 20) if rank == 1 else WHITE, center=rect.center)
 
+    def grey_gone(self, players, cards=True):
+        '''
+        The players of an online game who have left : their colour and their avatar grey, « Parti » on it
+        (see avatar) ; cards : their cards darkened too
+        '''
+        for player in players or []:
+            if player.get('name') in self.display.left_players:
+                player.update(gone=True, color=GONE_COLOR)
+                if cards:
+                    player.update(out=True, out_text=self.display.lang.translate('online-gone'))
+                if player.get('avatar') and not str(player['avatar']).startswith(GONE):
+                    player['avatar'] = GONE + str(player['avatar'])
+
     # ------------------------------------------------------------------ the screen
     def draw(self, data):
         '''
@@ -451,6 +479,7 @@ class ModernBoard:
         now = time.monotonic()
         if self.data is None:
             display.logs.debug(f"Moderne : first screen, {len(self.preloaded)} avatars prepared in the background")
+        self.grey_gone(data['players'])
         previous, self.data = self.data, data
         current = data['players'][data['current']]
         # What changed : the next player, his score, the places of the race
@@ -544,6 +573,7 @@ class ModernBoard:
         steps = [int((later - earlier) * 1000) for earlier, later in zip(times, times[1:])]
         display.logs.debug(f"Moderne : drawn in {sum(steps)} ms (background {steps[0]}, still {steps[1]}, moving {steps[2]}, screen {steps[3]})")
         self.suspended = False
+        display.modern_shown = self
         display.idle_hook = None if data.get('end') else self.tick
         # The avatars of all the players at the sizes they will take, made while the darts are waited
         # for (one at each turn of the reading) : the next player's card shown without waiting
@@ -559,8 +589,9 @@ class ModernBoard:
         display.modern_memory_busy = None if data.get('end') else self.memory_busy
         try:
             from include import ccamera    # pylint: disable=import-outside-toplevel
-            ccamera.MEMORY_SINK = None if data.get('end') or data.get('online') else self.take_memory
-            ccamera.MEMORY_NOTICE = self.take_notice if data.get('online') and not data.get('end') else None
+            ccamera.MEMORY_SINK = None if data.get('end') else self.take_memory
+            ccamera.MEMORY_NOTICE = self.take_notice if data.get('online') and not data.get('end') \
+                and display.online_webcam() else None
         except ImportError:
             pass
 
@@ -1829,6 +1860,29 @@ class ModernBoard:
             left = row.x
         return [(player['name'], pygame.Rect(left + index * (width + gap), row.y, width, row.height)) for index, player in enumerate(order)]
 
+    def playing_name(self):
+        ''' The player who plays, None : no board shown '''
+        if self.data is None or self.suspended:
+            return None
+        return self.data['players'][self.data['current']]['name']
+
+    def emote_zone(self):
+        '''
+        Where the emotes float (include/cemotes.py) : on the card of the player who plays, over his score,
+        from his darts up to the top of the card (portrait : to the bottom of his picture)
+        '''
+        card = self.card_rect()
+        layout = self.card_layout(card, self.data['players'][self.data['current']])
+        top = layout['score_top'] - self.size(200) if 'score_top' in layout else card.y
+        return pygame.Rect(layout['score_left'], top, card.right - layout['score_left'], self.darts_top() - self.size(15) - top)
+
+    def others_end(self):
+        ''' The last card of the others (what is right of it is free), None : teams, or no card '''
+        if self.data is None or self.data.get('teams'):
+            return None
+        slots = self.others_slots()
+        return slots[-1][1] if slots else None
+
     def slot_of(self, data, name, previous):
         ''' Where the player who now plays was shown before (his small card), else the bottom middle '''
         row = self.layout(previous)['middle']
@@ -1848,7 +1902,7 @@ class ModernBoard:
             player = by_name[name]
             self.panel(surface, rect, border=player['color'], width=self.size(3), radius=self.size(24 if wide else 20))
             if wide:
-                self.avatar(surface, player['avatar'], (rect.x + self.size(105), rect.centery), self.size(70), player['color'], self.size(6))
+                self.avatar(surface, player['avatar'], (rect.x + self.size(105), rect.centery), self.size(70), player['color'], self.size(6), label=False)
                 self.fit_text(surface, player['name'], 44, WHITE, rect.width - self.size(290), topleft=(rect.x + self.size(205), rect.y + self.size(26)))
                 # (his informations of the game : the first two, small, at the bottom right ; his score
                 # made smaller rather than under them, the multipliers of Shoot-out on 3835)
@@ -1899,11 +1953,11 @@ class ModernBoard:
                     below = any(self.display.get_font(self.size(24)).size(self.small_info(by_name[other]))[0] > beside
                                 for other, _ in slots)
                 if below:
-                    self.avatar(surface, player['avatar'], (rect.centerx, rect.y + self.size(42)), self.size(31), player['color'], self.size(4))
+                    self.avatar(surface, player['avatar'], (rect.centerx, rect.y + self.size(42)), self.size(31), player['color'], self.size(4), label=False)
                     self.fit_text(surface, info, 24, (220, 220, 220), rect.width - self.size(16), center=(rect.centerx, rect.y + self.size(91)))
                     info = ''
                 else:
-                    self.avatar(surface, player['avatar'], (rect.centerx, rect.y + self.size(54)), self.size(40), player['color'], self.size(5))
+                    self.avatar(surface, player['avatar'], (rect.centerx, rect.y + self.size(54)), self.size(40), player['color'], self.size(5), label=False)
                 self.fit_text(surface, player['name'], 28, WHITE, rect.width - self.size(16),
                               center=(rect.centerx, rect.y + self.size(119 if below else 114)))
                 self.text(surface, player.get('small', player['score']), 56, WHITE, center=(rect.centerx, rect.y + self.size(164 if below else 162)))
@@ -1919,7 +1973,7 @@ class ModernBoard:
                     self.fit_text(surface, info, 24, (220, 220, 220), max(self.size(40), beside),
                                   topleft=(rect.x + self.size(10), rect.y + self.size(10)))
             if player.get('out'):
-                self.out_veil(surface, rect, wide)
+                self.out_veil(surface, rect, wide, player.get('out_text'), bool(player.get('gone')))
 
     def small_info(self, player):
         ''' The information written on a narrow card of the others : the first one, '' if a picture is shown instead '''
@@ -1944,18 +1998,18 @@ class ModernBoard:
             surface.blit(picture, (left, top))
             left += picture.get_width() + gap
 
-    def out_veil(self, surface, rect, wide):
-        ''' A player out of the game (eliminated) : his card darkened, « Éliminé » over it in red '''
+    def out_veil(self, surface, rect, wide, label=None, gone=False):
+        ''' A player out of the game (eliminated) : his card darkened, « Éliminé » over it in red (gone : has left, grey) '''
         veil = pygame.Surface(rect.size, pygame.SRCALPHA)
         pygame.draw.rect(veil, (10, 10, 12, 170), veil.get_rect(), border_radius=self.size(24 if wide else 20))
         surface.blit(veil, rect.topleft)
-        label = self.display.lang.translate('modern-out')
+        label = label or self.display.lang.translate('modern-out')
         size = 40 if wide else 26
         font = self.display.get_font(self.size(size))
         width = min(rect.width - self.size(20), font.size(label)[0] + self.size(30))
         chip = pygame.Rect(0, 0, width, self.size(size + 18))
         chip.center = rect.center
-        self.panel(surface, chip, (180, 30, 30), 235, chip.height // 2)
+        self.panel(surface, chip, (85, 85, 92) if gone else (180, 30, 30), 235, chip.height // 2)
         self.fit_text(surface, label, size, WHITE, chip.width - self.size(16), center=chip.center)
 
     def team_chip(self, surface, card, current):

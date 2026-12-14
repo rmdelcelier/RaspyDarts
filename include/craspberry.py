@@ -288,6 +288,8 @@ class Craspberry():
         self.autodarts = cautodarts.shared(self.logs)
         self.autodarts_waiting = False
         self.darts_per_turn = 3
+        # Asked while a dart is waited for : a key for the game, or None (raspydarts.py)
+        self.on_game = None
         # The voice (Paramètres > Commande vocale) : its commands read as keys in a game
         self.voice = cvoice.shared(self.logs)
         if self.autodarts.settings.get('enabled') and self.autodarts.thread is None:
@@ -315,6 +317,8 @@ class Craspberry():
         self.on_intro_end = None
         # Buttons of the music player : done by it (Screen.music_button)
         self.on_music = None
+        # The emotes of the online games (include/cemotes.py), given by the screen
+        self.emotes = None
         # Animated background of the menus (include/cbganim.py) : its turn at each turn of the
         # reading ; True : the screen shown must be drawn again ('resize')
         self.on_idle = None
@@ -1011,6 +1015,14 @@ class Craspberry():
         """
         # A key read has no time of contact : only a dart of the target sets it again
         self.dart_time = None
+        # An online game : its emotes sent by the arrows (include/cemotes.py), but on a screen of the
+        # game which uses them itself ; a touch of their pad
+        emotes = self.emotes if kwargs.get('context') == 'game' and getattr(self.emotes, 'playing', False) else None
+        if self.emotes is not None:
+            self.emotes.reading = emotes is not None
+        arrows = emotes is not None and bool(args) and 'arrows' not in args[0]
+        if arrows:
+            args = (list(args[0]) + ['arrows'],) + args[1:]
         while True:
             if self.scripted:
                 item = self.scripted.pop(0)
@@ -1023,6 +1035,8 @@ class Craspberry():
                 # Valider held in the mode capture : its end, nothing for the screen shown
                 if self.capture is not None:
                     self.capture.finish()
+                continue
+            if emotes is not None and emotes.take(key, arrows):
                 continue
             if not (isinstance(key, str) and key.startswith('BTN_MUSIC_') and self.on_music is not None):
                 break
@@ -1174,6 +1188,16 @@ class Craspberry():
                 inputs = self.autodarts.take(self.autodarts_waiting, self.darts_per_turn)
                 if inputs:
                     self.logs.debug(f"Input debug (Autodarts) : {inputs}")
+                    if timeout > 0:
+                        pygame.time.set_timer(USEREVENT, 0)
+                    self.reset_timers()
+                    wake_up(video_process, sound_process)
+                    return inputs
+
+            # Something of the game itself to tell (an online game : a player has left)
+            if context == 'game' and miss == 0 and self.on_game is not None:
+                inputs = self.on_game()
+                if inputs:
                     if timeout > 0:
                         pygame.time.set_timer(USEREVENT, 0)
                     self.reset_timers()

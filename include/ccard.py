@@ -13,6 +13,7 @@ import urllib.request
 
 import pygame
 
+from include import cbganim
 from include import caccount
 from include.cchat import draw_button, draw_line, shortcuts
 from include.cscreen import ENTER_KEYS, ESCAPE_KEYS, UP_KEYS, DOWN_KEYS, LEFT_KEYS, RIGHT_KEYS
@@ -263,6 +264,7 @@ class Card:
         if self.more and self.first + 2 * count > len(self.games):
             self.load('games', f'liste?avant={self.more}')
 
+    @cbganim.moving
     def run(self):
         display = self.display
         keys = {button[0]: name for name, button in self.buttons.items() if button[0]}

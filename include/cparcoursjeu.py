@@ -15,6 +15,7 @@ import time
 import pygame
 
 from include import cparcours
+from include.cexplorer import slide
 from include.cchoice import font, fitted
 from include.cgamechoice import GameChoice, ENTER_KEYS, ESCAPE_KEYS, UP_KEYS, DOWN_KEYS, LEFT_KEYS, RIGHT_KEYS, INPUTS
 
@@ -471,6 +472,28 @@ class JourneyGameChoice(GameChoice):
             self.focus = 'choose'
         return selected
 
+    def slide_row(self, start, selected):
+        '''
+        The row pressed at start : it follows the finger (the mouse) until it is lifted. The game chosen then
+        (the same while it is still in the row), None : a touch, nothing moved
+        '''
+        first, chosen = self.first, [selected]
+        self.first = 0
+        self.show(len(self.entries) - 1)
+        last, self.first = self.first, first
+
+        def scroll(delta):
+            before = self.first
+            self.first = max(0, min(last, self.first + delta))
+            if self.first == before:
+                return
+            chosen[0] = max(chosen[0], self.first)
+            while chosen[0] > self.first and not self.fits(chosen[0]):
+                chosen[0] -= 1
+            self.focus = 'list'
+            self.draw_fast(chosen[0])
+        return chosen[0] if slide(self.screen, start, self.size + self.gap, scroll, across=True) else None
+
     def result(self, selected):
         chosen = super().result(selected)
         if chosen is not None:
@@ -534,6 +557,14 @@ class JourneyGameChoice(GameChoice):
                     screen.journey_jump = step
                     return 'escape'
                 hit = next((index for index, rect in self.tiles + self.ghosts if rect.collidepoint(key)), None)
+                if self.tiles and key[0] >= self.row_left and self.row_y - (self.big - self.size) <= key[1] < self.row_y + self.size + self.places.px(50):
+                    # The row pressed : slid (the games follow the finger), or touched
+                    slid = self.slide_row(key, selected)
+                    if slid is not None:
+                        if slid != selected:
+                            selected = slid
+                            self.send_name(selected)
+                        continue
                 if hit is not None:
                     if hit == selected and self.focus == 'list':
                         key = 'enter'

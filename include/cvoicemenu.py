@@ -16,6 +16,7 @@ import time
 
 import pygame
 
+from include import cbganim
 from include import cvoice
 from include import cvoicewords
 from include.cactivity import draw_wave
@@ -320,6 +321,7 @@ def voice_menu(screen):
         voice.pending = None
 
 
+@cbganim.moving
 def voice_loop(screen, voice):
     '''
     Until Retour

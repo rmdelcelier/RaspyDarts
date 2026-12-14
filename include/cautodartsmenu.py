@@ -15,6 +15,7 @@ import time
 
 import pygame
 
+from include import cbganim
 from include import cautodarts
 
 
@@ -111,6 +112,7 @@ def choose_counting(screen, settings):
     return False
 
 
+@cbganim.moving
 def try_reading(screen, reader):
     '''
     Essayer la lecture : what Autodarts answers, the darts it reads and what the game receives,
@@ -181,6 +183,7 @@ def try_reading(screen, reader):
             reader.configure(dict(reader.settings, enabled=False))
 
 
+@cbganim.moving
 def show_qr(screen, title, url, text):
     '''
     A QR code alone with its address and a text, until a key
@@ -221,6 +224,7 @@ def install(screen, reader):
     install_progress(screen, reader)
 
 
+@cbganim.moving
 def install_progress(screen, reader):
     '''
     Its installation followed : its last line, the time gone by ; Retour leaves it going on.
@@ -259,6 +263,7 @@ def install_progress(screen, reader):
     return True
 
 
+@cbganim.moving
 def autodarts_menu(screen):
     '''
     The screen of Autodarts : its QR code and its state on the left, its settings, its commands

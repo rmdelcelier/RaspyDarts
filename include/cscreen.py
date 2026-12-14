@@ -51,6 +51,7 @@ from include import cmenustyle
 from include import cfavorites
 from include import cbganim
 from include import cactivity
+from include import cemotes
 from include import cchoice
 from include import cparcours
 from include import cvoice
@@ -263,6 +264,8 @@ class Screen(pygame.Surface):
         # the sound of the video. It is opened as soon as the video is finished.
         self.hidden = False
         self.intro = intro_is_playing()
+        # The turn skipped of a player who has left an online game : no message, no sound
+        self.quiet = False
         self.audio_deferred = self.intro and not intro_over_screen()
         if self.audio_deferred:
             pygame.display.init()
@@ -322,10 +325,15 @@ class Screen(pygame.Surface):
         self.end_choice = None
         # The players of the other bornes, in an online game (raspydarts.py)
         self.remote_players = set()
+        # The players of an online game whose borne has left
+        self.left_players, self.left_last = set(), []
         # Something else done at these turns while a screen is shown (the video played in the
         # preview of the explorer...) : idle_hook
         self.idle_hook = None
         rpi.on_idle = self.idle_turn
+        # The emotes of an online game (include/cemotes.py), the board « Moderne » being shown
+        self.emotes = rpi.emotes = cemotes.Emotes(self)
+        self.modern_shown = None
         self.video_player = video_player
         self.image_player = image_player
         self.game_options = []
@@ -387,6 +395,7 @@ class Screen(pygame.Surface):
             if spent > 0.5:
                 self.logs.warning(f"Screen : a turn of {getattr(hook, '__qualname__', hook)} took {spent:.1f} s")
         self.activities.tick()
+        self.emotes.tick()
         # The buttons of the menu in their other look, one at each turn (see run_styled_menu)
         if getattr(self, 'menu_jobs', None):
             if not cparcours.pressed(self):
@@ -1555,32 +1564,36 @@ class Screen(pygame.Surface):
         self.update_screen()
         return rect
 
+    @cbganim.moving
     def wait_validation(self, text):
         '''
         Wait for validation
         '''
-        self.save_background()
-        self.display_background(image=True)
+        # (over the animated background : what was shown kept here, the background goes on under the band)
+        before = self.screen.copy() if self.bganim.mode and self.game_background is None else None
+        if before is None:
+            self.save_background()
+        self.display_background(image=True if before is None else None)
         band = self.validation_band(text)
         # The arrows (a notch of a knob) do not answer : they gave the question up
         press = self.wait_touch()
         while press in ARROW_KEYS:
             press = self.wait_touch()
-        # A touch (or a click) : on the band, it is validated ; elsewhere, given up
-        if press in ENTER_KEYS or (isinstance(press, tuple) and band.collidepoint(press[0], press[1])):
+        if before is None:
             self.restore_background()
             self.reset_background()
-            return True
-
-        self.restore_background()
-        self.reset_background()
-        return False
+        else:
+            self.screen.blit(before, (0, 0))
+        # A touch (or a click) : on the band, it is validated ; elsewhere, given up
+        return press in ENTER_KEYS or (isinstance(press, tuple) and band.collidepoint(press[0], press[1]))
 
     def message(self, texts, wait=3000, color=None, pos_y=None, size=None, logo=None, refresh=True, bg_color=None, animate=True, speed=1.0):
         '''
         Main UI messaging method - can display multiple phrases, mutiple sizes, multiple places.
         speed : its animation faster (2 : twice, the score of a dart)
         '''
+        if self.quiet:
+            return None
         # A game asking it (ribbon_messages) : the texts in the thin strip of the hit banner
         if getattr(self, 'ribbon_messages', False) and logo is None and isinstance(texts, (list, tuple)):
             try:
@@ -1823,6 +1836,7 @@ class Screen(pygame.Surface):
         self.modern_table = bool(getattr(game, 'modern_table', False))
         # (the buttons on the screen of a game with its own : see touch_bar)
         self.touch_band = None
+        self.modern_shown = None
 
     def is_clicked(self, zones=None, click=False):
         '''
@@ -1880,6 +1894,7 @@ class Screen(pygame.Surface):
                         'Raspberry_BoardPinsIns', 'Raspberry_BoardPinsOuts', 'LEDTarget', 'Camera', 'Gallery',
                         'Events', 'Favorites', 'Server')
 
+    @cbganim.moving
     def deposit_menu(self, changes):
         '''
         A configuration was put on the SD card : its new values listed by category, taken
@@ -2515,16 +2530,40 @@ class Screen(pygame.Surface):
         return self.run_menu('online_room_privacy', items, items, title=translate('online-room-privacy'),
                              columns=2).get('id')
 
-    def room_pin(self, hidden=False):
+    def room_choice(self, link, players, before=None):
         '''
-        The code of a private room : 4 digits, None : given up
+        The room of an online game to create (include/cparcourssalon.py) : {'private', 'pin', 'capacity'}, None :
+        back. link : the connection to the server (include/cnetconnect.py). With the lists of always
+        (layout of the menu categories) : one question after the other
+        '''
+        chosen = None
+        if cparcours.used(self, 'categories'):
+            from include.cparcourssalon import RoomChoice    # pylint: disable=import-outside-toplevel
+            chosen = RoomChoice(self, link, players, before).run()
+        else:
+            privacy = self.room_privacy()
+            pin = self.room_pin() if privacy == 'private' else None
+            if privacy == 'public' or pin is not None:
+                capacity = self.room_capacity(list(range(min(12, max(2, players + 1)), 13)))
+                if capacity is not None:
+                    chosen = {'private': privacy == 'private', 'pin': pin, 'capacity': capacity}
+        if chosen is not None:
+            kind = self.lang.translate('online-room-private' if chosen['private'] else 'online-room-public')
+            cparcours.reached(self, 'room', f"{kind} · {chosen['capacity']}", 'room')
+            self.room_size = chosen['capacity']
+        return chosen
+
+    @cbganim.moving
+    def room_pin(self, hidden=False, before=''):
+        '''
+        The code of a private room : 4 digits, None : given up. before : the one it has
         '''
         translate = self.lang.translate
         while True:
             # Over the background of the theme, not over the screen before (the choice of the room)
             self.display_background()
             self.update_screen()
-            value = self.input_value_item('string', '', 4, 4, text=translate('online-room-pin'), hidden=hidden)
+            value = self.input_value_item('string', before, 4, 4, text=translate('online-room-pin'), hidden=hidden)
             if value == 'escape' or value is False:
                 return None
             if isinstance(value, str) and len(value) == 4 and value.isascii() and value.isdigit():
@@ -2568,12 +2607,16 @@ class Screen(pygame.Surface):
         return translate(key) if key else message
 
 
-    def starting(self, NetClient, NetStatus, local_players, netgamename, game, allowed=None):
+    @cbganim.moving
+    def starting(self, NetClient, NetStatus, local_players, netgamename, game, allowed=None, code=None):
         '''
         Display Players engaged in a network game menu. Its wait can go on in the background
         (include/cnetwait.py : returns 'background') ; resumed from it : the game launched, given
-        up or lost there as always
+        up or lost there as always. code : the one of the private room created, to give to its players.
+        Retour of the player who created the room : back to the options of its game ; Quitter : the room
+        given up, back to Partie en réseau (room_left)
         '''
+        self.room_left = False
         wait = self.net_wait
         if wait is not None:
             # Resumed : the asking of the background stopped, what it saw used
@@ -2595,6 +2638,8 @@ class Screen(pygame.Surface):
         nb_boutons = 2
         # The button « Attendre en tâche de fond » : the last one
         background_index = 2
+        # The button Quitter of the player who created the room
+        leave_index = 5
         nb_players = len(local_players)
         nb_local_players = nb_players
         old_nb_players = nb_players
@@ -2617,7 +2662,7 @@ class Screen(pygame.Surface):
             # The buttons as drawn : Retour, Secouer, Continuer, Attendre en tâche de fond
             if key_pressed in ARROW_KEYS and click_zones:
                 places = [(1, click_zones.get('escape')), (2, click_zones.get('shake')), (3, click_zones.get('continue')),
-                          (background_index, click_zones.get('background'))]
+                          (leave_index, click_zones.get('leave')), (background_index, click_zones.get('background'))]
                 selected = self.spatial_step([place for place in places if place[1] is not None], selected, key_pressed)
             else:
                 selected = self.navigate(selected, key_pressed, 0, nb_boutons, nb_boutons)
@@ -2639,6 +2684,10 @@ class Screen(pygame.Surface):
                 self.activities.add('netwait', self.net_wait_activity, self.net_wait_choice)
                 return 'background'
 
+            elif key_pressed == 'leave' or (key_pressed in ENTER_KEYS and selected == leave_index):
+                self.room_left = True
+                return []
+
             elif (key_pressed in ENTER_KEYS and selected == 1) or key_pressed in ESCAPE_KEYS:
                 if NetStatus == 'YOUARESLAVE':
                     return -1    # Return -1 means yourself, as a slave client left the game
@@ -2649,7 +2698,6 @@ class Screen(pygame.Surface):
                 if allowed is not None and not allowed(nb_players):
                     self.message([self.lang.translate('bad-numberofplayers')], wait=2200)
                     continue
-                self.message([self.lang.translate('Ready to kick ass ?')], 0, None, 'middle', 'big')
                 # He is ok to launch the game. Tell it to server
                 data = {'REQUEST': 'LAUNCH', 'GAMENAME': NetClient.gamename}
                 NetClient.send(data)    # Send message
@@ -2667,6 +2715,8 @@ class Screen(pygame.Surface):
             # Display screen
             self.display_background()
             txt2 = f"{self.lang.translate('game-type')} : {game.replace('_', ' ')} - {self.lang.translate('game-name')} : {netgamename}"
+            if code:
+                txt2 += ' - ' + self.lang.translate('online-room-code').replace('{code}', code)
             self.menu_header(txt, txt2)
 
             nb_players = 0
@@ -2685,11 +2735,18 @@ class Screen(pygame.Surface):
                 click_zones['continue'] = self.display_button(3 == selected, 'continue', special='return')
                 nb_boutons = 4
             else:
+                # (the other players have left : no more Mélanger nor Continuer)
                 nb_boutons = 2
-                selected = min(selected, 2)
+                click_zones.pop('shake', None)
+                click_zones.pop('continue', None)
+                selected = selected if selected == leave_index else min(selected, 2)
             background_index = nb_boutons
 
             click_zones['escape'] = self.display_button(1 == selected, 'back', special='escape')
+            if NetStatus == 'YOUAREMASTER':
+                place = pygame.Rect(self.footer_rect('refresh'))
+                place.x = int(self.res['x'] * 0.28)
+                click_zones['leave'] = self.display_button(leave_index == selected, 'wizard-quit', special='refresh', rect=place)
             # The wait can go on in the background : said, and its button
             hint = pygame.Rect(0, int(self.res['y'] * 0.71), self.res['x'], int(self.res_y_16 * 0.7))
             self.blit_text2(self.lang.translate('netwait-hint'), hint, self.colorset['menu-text-white'])
@@ -2952,6 +3009,7 @@ class Screen(pygame.Surface):
             self.logs.error(traceback.format_exc())
             return self.players_menu_classic(favorites, context, bank, sets, competition_mode, colors_available, players_color)
 
+    @cbganim.moving
     def my_players_menu(self, colors_available=None):
         '''
         Mes joueurs : the players of the borne, the favorites among them (include/cmyplayers.py).
@@ -5004,6 +5062,7 @@ class Screen(pygame.Surface):
 
         return (pos_x, pos_y, width, height)
 
+    @cbganim.moving
     def favorites_servers_menu(self, favorites):
         '''
         Favorites servers
@@ -5012,8 +5071,9 @@ class Screen(pygame.Surface):
         servers = []
         self.dmd.send_text(self.lang.translate('dmd-server-favorites'), tempo = 1)
 
-        for f in favorites.split(', '):
-            servers.append(f)
+        # (written with or without a space after the comma)
+        for f in str(favorites).split(','):
+            servers.append(f.strip())
 
         while True:
             nb_elements = len(servers)
@@ -5081,6 +5141,7 @@ class Screen(pygame.Surface):
                 if tmp != 'escape':
                     servers[selected - 1] = tmp
 
+    @cbganim.moving
     def favorites_games_menu(self, favorites):
         '''
         Favorite games : the favorites of each game (its options, or without options : chosen
@@ -5397,6 +5458,7 @@ class Screen(pygame.Surface):
                 names.append(name)
         return names
 
+    @cbganim.moving
     def pick_favorite_players(self, names, current=None):
         '''
         The players of a favorite chosen among those the borne knows (taken at first : those
@@ -5489,6 +5551,7 @@ class Screen(pygame.Surface):
                                title=self.lang.translate('favorite-count')).get('id')
         return None if choice == 'back' else int(choice[5:])
 
+    @cbganim.moving
     def display_changelog(self, version):
         '''
         Display Changelog
@@ -5687,6 +5750,7 @@ class Screen(pygame.Surface):
                     self.screen.blit(rendered, (pos_x, inner.y + y + number * step))
                     pos_x += rendered.get_width() + font.size(' ')[0]
 
+    @cbganim.moving
     def backup_menu(self):
         '''
         Backups menu
@@ -6365,6 +6429,7 @@ class Screen(pygame.Surface):
             finally:
                 servers.start(config, target_leds)
 
+    @cbganim.moving
     def setup_couleurs_segments_menu(self, color_available, dispatcher):
         '''
         Setup couleurs segments d'origine
@@ -6780,6 +6845,7 @@ class Screen(pygame.Surface):
             # Force refresh off screen
             refresh = True
 
+    @cbganim.moving
     def setup_led_menu(self, number, s_value, d_value, t_value, e_value, bull=False):
         '''
         Setup leds menu
@@ -6949,6 +7015,7 @@ class Screen(pygame.Surface):
             elif key in LEFT_KEYS + RIGHT_KEYS:
                 selected = self.grid_step(cursor, selected, nb_elements, 2, key)
 
+    @cbganim.moving
     def setup_leds_menu(self, leds, sel_y, sel_x, Nmoy):
         '''
         Leds setup menu
@@ -7268,6 +7335,7 @@ class Screen(pygame.Surface):
                 shown_text = text
                 show(text)
 
+    @cbganim.moving
     def setup_buttons_menu(self, buttons, Defaults):
         '''
         Buttons setup menu
@@ -7438,6 +7506,7 @@ class Screen(pygame.Surface):
     '''
     Test toys menu
     '''
+    @cbganim.moving
     def test_toys_menu(self):
         selected = 1
         nb_elements = 0
@@ -7589,6 +7658,7 @@ class Screen(pygame.Surface):
 
         return None
 
+    @cbganim.moving
     def event_menu(self, event_name, S_Animations, T_Animations, Colors, Event):
         '''
         Event <> animation link menu
@@ -8077,6 +8147,7 @@ class Screen(pygame.Surface):
                 return ret
             old_selection = selection
 
+    @cbganim.moving
     def animations_menu(self, events, selected_event=None):
         '''
         Leds animations menu
@@ -8228,6 +8299,7 @@ class Screen(pygame.Surface):
         creboot.now()
         return True
 
+    @cbganim.moving
     def customization_menu(self, customization, colors_available):
         '''
         Customization menu
@@ -8255,7 +8327,9 @@ class Screen(pygame.Surface):
                     'animated_background', 'animated_background_rate', 'animated_effect', 'animated_effect_color',
                     'animated_effect_amount', 'animated_effect_speed', 'animated_scene', 'animated_scene_color',
                     # Raspy2DMD : in Paramètres > Afficheur (Raspy2DMD)
-                    'dmd_shutdown', 'dmd_player_color'):
+                    'dmd_shutdown', 'dmd_player_color',
+                    # Online games : in Paramètres > Réglages jeux en ligne (include/conlinemenu.py)
+                    'online_webcam', 'online_emotes', 'emote_pictures'):
                 avoid.append([option, customization[option], '', 0, []])
                 continue
             if option == 'screen_rotation':
@@ -8629,6 +8703,7 @@ class Screen(pygame.Surface):
                             selected_customization[selected - 1][1] = tmp
             old_selection = selection
 
+    @cbganim.moving
     def server_menu(self, NetClient, ServerList):
         '''
         Server Menu : Choice server before create/join network games
@@ -8719,6 +8794,7 @@ class Screen(pygame.Surface):
                 elif key in ESCAPE_KEYS :    # Previous menu
                     return 'escape'
 
+    @cbganim.moving
     def infos_menu(self, Conf):
         '''
         Infos menu
@@ -10327,6 +10403,7 @@ class Screen(pygame.Surface):
         from include.cchat import show
         return show(self)
 
+    @cbganim.moving
     def online_account_screen(self, url):
         '''
         Account of the online games required : a QR code to create one with a phone, then log
@@ -10368,6 +10445,12 @@ class Screen(pygame.Surface):
         '''
         servers = str(self.config.get_value('Favorites', 'servers', False) or '')
         return [server.strip() for server in servers.split(',') if server.strip() and server.strip() not in ('False', 'None')]
+
+    def online_webcam(self):
+        '''
+        The webcam of the borne in an online game (Paramètres > Réglages jeux en ligne) : shown unless it was refused
+        '''
+        return str(self.config.get_value('SectionGlobals', 'online_webcam', False, None)) != 'False'
 
     def online_server_choice(self):
         '''
@@ -10415,15 +10498,19 @@ class Screen(pygame.Surface):
 
     def network_lobby(self):
         '''
-        Online games screen (see online_lobby). Left : the borne is not ready any more (not seen
-        online by the others until it comes back and says it is)
+        Online games screen (see online_lobby). The borne is seen online by the others from its opening ;
+        left for the main menu : not any more
         '''
         from include.cchat import set_ready
+        chosen = None
         try:
-            return self.online_lobby()
+            chosen = self.online_lobby()
+            return chosen
         finally:
-            set_ready(self, False)
+            if chosen is None:
+                set_ready(self, False)
 
+    @cbganim.moving
     def online_lobby(self):
         '''
         Online games : the account of the borne first (asked once, kept), then the rooms waiting
@@ -10433,13 +10520,13 @@ class Screen(pygame.Surface):
         '''
         import socket
         from include import caccount
-        from include.cchat import draw_line, draw_button, shortcuts, toggle_ready
+        from include.cchat import draw_line, draw_button, shortcuts, set_ready
         from include.crooms import active_rooms, merge_rooms, joinable, label, color
 
         translate = self.lang.translate
         buttons = shortcuts(self, 'online_lobby')
-        order = [name for name in ('ready', 'chat', 'create', 'games', 'server', 'account', 'back') if name in buttons]
-        keys = {buttons[name][0]: name for name in buttons if buttons[name][0]}
+        order = [name for name in ('create', 'chat', 'games', 'server', 'account', 'back') if name in buttons]
+        keys = {buttons[name][0]: name for name in order if buttons[name][0]}
         self.lobby_game = None
         port = 25006
         colors = self.colorset
@@ -10472,6 +10559,8 @@ class Screen(pygame.Surface):
             session = self.online_session()
             if not session:
                 return None
+            # Seen online by the others while it is here
+            set_ready(self, True)
             # Line of the list chosen (None : the buttons on the right), button chosen
             line = None
             selected = 0
@@ -10519,7 +10608,6 @@ class Screen(pygame.Surface):
                     state['busy'] = True
                     state['last'] = now
                     threading.Thread(target=refresh, daemon=True).start()
-                ready = bool(getattr(self, '_lobby_ready_online', False))
                 rooms = list(state['rooms'])[:12]
                 if line is not None and line >= len(rooms):
                     line = len(rooms) - 1 if rooms else None
@@ -10574,21 +10662,8 @@ class Screen(pygame.Surface):
                 for index, name in enumerate(order):
                     rect = button_place(index)
                     zones[name] = rect
-                    if name == 'ready':
-                        # A switch : green when the borne is seen online by the others, red otherwise
-                        background = colors['menu-ok'] if ready else colors['menu-ko']
-                        text = '{} : {}'.format(translate(buttons[name][1]), translate('yes' if ready else 'no'))
-                    else:
-                        background = colors['menu-buttons']
-                        text = None
-                    chosen = line is None and selected == index
-                    if chosen and name != 'ready':
-                        background = colors['menu-selected']
-                    draw_button(self, rect, buttons[name], 'online_lobby', background, text)
-                    if chosen and name == 'ready':
-                        # The switch keeps its colour : chosen, a frame around it
-                        self.blit_border(rect, colors['menu-selected'], max(3, int(h * .005)), corners='All',
-                                         border_radius=int(rect.height * .15), alpha=255)
+                    background = colors['menu-selected'] if line is None and selected == index else colors['menu-buttons']
+                    draw_button(self, rect, buttons[name], 'online_lobby', background, None)
                 draw_line(self, translate('online-legend'), pygame.Rect(int(w*.045), int(h*.91), int(w*.9), int(h*.045)),
                           colors['menu-text-white'])
                 self.update_screen()
@@ -10611,9 +10686,7 @@ class Screen(pygame.Surface):
                 if key == 'back':
                     # Retour chosen, then validated
                     return None
-                if key == 'ready':
-                    toggle_ready(self)
-                elif key == 'chat':
+                if key == 'chat':
                     self.chat_menu()
                     # Logged out in the chat : an account asked again
                     again = getattr(self, '_lobby_account_session', None) is None
@@ -10645,7 +10718,7 @@ class Screen(pygame.Surface):
                         return 'netjoin'
                 elif key in ARROW_KEYS:
                     # As the screen shows it : the rooms and the column of the buttons (right and
-                    # left only went from one to the other : a knob never left Prêt à jouer)
+                    # left only went from one to the other : a knob never left the first button)
                     current = 'room|{}'.format(line) if line is not None else order[selected]
                     moved = self.spatial_step(list(zones.items()), current, key)
                     if moved.startswith('room|'):
@@ -10653,6 +10726,7 @@ class Screen(pygame.Surface):
                     else:
                         line, selected = None, order.index(moved)
 
+    @cbganim.moving
     def error_report_screen(self, report, wait=60):
         '''
         An error to report (include/cerrors.py) : what happened, a QR code opening a new issue
@@ -10920,6 +10994,7 @@ class Screen(pygame.Surface):
         finally:
             pads.set_capture(False)
 
+    @cbganim.moving
     def usb_pads_loop(self, cusbpads, pads, settings):
         '''
         Screen of the USB pads, until back (see usb_pads_menu)
@@ -11062,6 +11137,7 @@ class Screen(pygame.Surface):
                       ('menus', 'BTN_LEFT'), ('menus', 'BTN_RIGHT'), ('game', 'BTN_NEXTPLAYER'), ('game', 'MISS'),
                       ('game', 'BTN_BACK'), ('game', 'BTN_GAMEBUTTON'))
 
+    @cbganim.moving
     def usb_pads_learn(self, cusbpads, pads, pad, port):
         '''
         « Apprendre les boutons » of a gamepad : each action asked in turn, the button pressed on
@@ -11313,6 +11389,7 @@ class Screen(pygame.Surface):
             return f'GPIO {pin}'
         return value or self.lang.translate('coins-input-none')
 
+    @cbganim.moving
     def button_leds_menu(self):
         '''
         Paramétrage > LED des boutons : the LED of the buttons plugged on the MCP (those given a
@@ -11365,6 +11442,7 @@ class Screen(pygame.Surface):
             text += f" · {values['on_ms']} / {values['off_ms']} ms"
         return text
 
+    @cbganim.moving
     def button_led_settings(self, led, all_settings):
         '''
         The settings of one LED of a button : its states out of games and in a game, its
@@ -11491,6 +11569,7 @@ class Screen(pygame.Surface):
         # Back to the state it had before the try
         gpio.light_toys([led], before)
 
+    @cbganim.moving
     def coins_menu(self):
         '''
         Paramétrage > Monnayeur : behind its password ; its mode (free, credits by game, time),
@@ -11636,6 +11715,7 @@ class Screen(pygame.Surface):
                 else:
                     self.message([translate('coins-password-different')], 2500, self.colorset['menu-ko'], 'middle', 'big')
 
+    @cbganim.moving
     def coins_wait(self, title, text, enough):
         '''
         Coins asked : the screen until enough() (a coin, credits given) or Back. True : enough
@@ -11685,6 +11765,7 @@ class Screen(pygame.Surface):
         self.logs.info("Coin acceptor : time up")
         return self.coins_wait('coins-time-up', self.lang.translate('coins-time-up-sub'), lambda: not coins.time_up())
 
+    @cbganim.moving
     def coins_games(self, settings, prices):
         '''
         Prices by game : the price of its type, or one of its own (free, 1, 2...). The games of a
@@ -11749,6 +11830,7 @@ class Screen(pygame.Surface):
                 elif chosen != 'escape':
                     own[name] = int(chosen)
 
+    @cbganim.moving
     def exhibition_menu(self):
         '''
         Exhibition mode : on or off, and the buttons of the main menu it shows
@@ -12147,6 +12229,7 @@ class Screen(pygame.Surface):
         except (OSError, ValueError, subprocess.TimeoutExpired):
             return None
 
+    @cbganim.moving
     def raspy2dmd_install_progress(self):
         '''
         Its installation running : a bar by its steps ([ETAPE 4/14] ...), its step, the last line
@@ -12311,6 +12394,7 @@ class Screen(pygame.Surface):
                      ('voldown', 'music-volume-down'), ('volup', 'music-volume-up'), ('stop', 'music-stop'),
                      ('source', 'music-source'), ('back', 'back')]
 
+    @cbganim.moving
     def music_menu(self):
         '''
         Lecteur MP3 (action mp3) : the tracks of the source on the left, the commands on the
@@ -12529,6 +12613,7 @@ class Screen(pygame.Surface):
         finally:
             self.current_look = previous
 
+    @cbganim.moving
     def gallery_menu(self):
         '''
         QR code of the gallery of the memories (see cgallery), and its password : only its
@@ -13100,6 +13185,7 @@ class Screen(pygame.Surface):
 
         return (self.res_x_16, cell_y, row_width, row_height)
 
+    @cbganim.moving
     def net_game_list(self, master_client, number_of_players, host, port):
         '''
         Menu which display a table to choose net game (MasterServer Client)
@@ -15800,6 +15886,8 @@ class Screen(pygame.Surface):
             return
         # The activity indicator over what is sent, the screen keeping no trace of it
         activity = self.activities.over(self.screen)
+        # The emotes of an online game too (include/cemotes.py)
+        emotes = self.emotes.over(self.screen, rect_array if rect_array is not None else [rect] if rect is not None else None)
         # The frame of the mode capture too (include/ccapture.py) : drawn whole by its first
         # display, then kept on the screen sent by the parts sent again
         capture = getattr(rpi, 'capture', None)
@@ -15813,16 +15901,21 @@ class Screen(pygame.Surface):
                 self.display.update(badge)
             if activity is not None:
                 self.display.update(activity)
+            if emotes:
+                self.display.update(emotes)
         elif rect is not None:
             self.display.update(rect)
             if badge is not None:
                 self.display.update(badge)
             if activity is not None:
                 self.display.update(activity)
+            if emotes:
+                self.display.update(emotes)
         else:
             self.display.flip()
         if capture is not None:
             capture.restore(self.screen)
+        self.emotes.restore(self.screen)
         self.activities.restore(self.screen)
 
     def coins_badge(self):
@@ -15959,7 +16052,7 @@ class Screen(pygame.Surface):
         Not the sounds of muted_sounds (the darts missed added at once by Joueur suivant : one
         « miss » heard, not one a dart)
         '''
-        if filename in getattr(self, 'muted_sounds', ()):
+        if self.quiet or filename in getattr(self, 'muted_sounds', ()):
             return
         if self.audio_deferred:
             # Audio output opened at the first sound after the intro video

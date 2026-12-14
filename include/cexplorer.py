@@ -14,6 +14,7 @@ import time
 
 import pygame
 
+from include import cbganim
 from include import cemoji
 from include import cpaths
 
@@ -128,6 +129,7 @@ def explore(screen, title, current=None, extra=(), kinds=IMAGES, pick_folder=Fal
         screen.idle_hook = None
 
 
+@cbganim.moving
 def browse(screen, title, current, extra, kinds, previews, folder, root, selected, pick_folder=False, places_shown=True):
     '''
     The browsing of explore (its video played until it returns)
@@ -243,12 +245,13 @@ def browse(screen, title, current, extra, kinds, previews, folder, root, selecte
 SLIDE_START = 14
 
 
-def slide(screen, start, step, scroll):
+def slide(screen, start, step, scroll, across=False):
     '''
     A press on the list followed until it is lifted : moved, the list scrolled by scroll(lines) as
-    it goes (the finger up : the next lines). True if it slid, False : a touch
+    it goes (the finger up : the next lines ; across : to the left). True if it slid, False : a touch
     '''
-    height = screen.screen.get_height()
+    side = 0 if across else 1
+    length = screen.screen.get_size()[side]
     moved, done = False, 0
     end = time.monotonic() + 15
     while time.monotonic() < end:
@@ -259,8 +262,9 @@ def slide(screen, start, step, scroll):
                 continue
             if event.type == pygame.MOUSEMOTION and not event.buttons[0]:
                 continue
-            y = event.y * height if event.type in (pygame.FINGERMOTION, pygame.FINGERUP) else event.pos[1]
-            distance = start[1] - y
+            finger = event.type in (pygame.FINGERMOTION, pygame.FINGERUP)
+            place = (event.x, event.y)[side] * length if finger else event.pos[side]
+            distance = start[side] - place
             if moved or abs(distance) >= SLIDE_START:
                 moved = True
                 lines = int(round(distance / max(1, step)))

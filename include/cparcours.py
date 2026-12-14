@@ -952,6 +952,12 @@ def reached(screen, step, value=None, key=None):
         state[key] = value
 
 
+def step_ids(screen):
+    ''' The steps of the column, in their order : an online game being created has its room after its players '''
+    ids = list(range(len(STEP_KEYS)))
+    return [0, 'room'] + ids[1:] if getattr(screen, 'room_creation', False) else ids
+
+
 def jump(screen):
     '''
     The menu of the main loop to go back to, when a step was touched in the column (once), None : the
@@ -959,6 +965,8 @@ def jump(screen):
     '''
     step = getattr(screen, 'journey_jump', None)
     screen.journey_jump = None
+    if step == 'room':
+        return 'room'
     return STEP_MENUS[step] if isinstance(step, int) and 0 <= step < len(STEP_MENUS) else None
 
 
@@ -998,13 +1006,14 @@ def enough_players(screen, limits, players):
     a room of an online game is created, the others are still to come : one of its sizes is enough
     '''
     low, high, pairs = int(limits[0]), int(limits[1]), bool(limits[2])
-    sizes = range(max(2, players + 1), 13) if getattr(screen, 'room_creation', False) else (players,)
+    sizes = range(max(2, players + 1), (getattr(screen, 'room_size', None) or 12) + 1) if getattr(screen, 'room_creation', False) \
+        else (players,)
     return any(low <= size <= high and not (pairs and size % 2) for size in sizes)
 
 
 def steps(screen, current, players=None, favorite=False, category=None, game=None):
     '''
-    The 4 steps for the screen of the step current (0 to 3) : [(label, value, icons, state)] ; state :
+    The 4 steps (5 for an online game being created, see step_ids) for the screen of the step current (0 to 3, 'room') : [(label, value, icons, state)] ; state :
     done, current, todo, favorite (the options of a favorite : no screen). category, game : those of the
     screen to come (prepared while waiting), else those chosen
     '''
@@ -1013,12 +1022,13 @@ def steps(screen, current, players=None, favorite=False, category=None, game=Non
     names = list(state.get('players') or [])
     count = len(names) or int(players or 0)
     out = []
-    for index, key in enumerate(STEP_KEYS):
-        label = translate(key)
+    ids = step_ids(screen)
+    for index in ids:
+        label = translate('step-room' if index == 'room' else STEP_KEYS[index])
         if index == current:
             out.append((label, '', [], 'current'))
             continue
-        if index > current:
+        if ids.index(index) > ids.index(current):
             if index == 3 and favorite:
                 out.append((label, translate('journey-from-favorite'), [], 'favorite'))
             else:
@@ -1029,6 +1039,8 @@ def steps(screen, current, players=None, favorite=False, category=None, game=Non
             value = translate('journey-player-one' if count == 1 else 'journey-players').replace('{count}', str(count))
             icons = [avatar_of(screen, name) for name in names[:3]]
             icons = [icon for icon in icons if icon]
+        elif index == 'room':
+            value = str(state.get('room') or '')
         elif index == 1:
             value, logo = category_look(screen, category or state.get('category'))
             icons = [logo] if logo else []
@@ -1050,17 +1062,19 @@ def draw_steps(screen, colours, places, entries):
     shown = journey(screen)['shown']
     target = screen.screen
     touch = {}
+    ids = step_ids(screen)
+    ids = ids if len(ids) == len(entries) else list(range(len(entries)))
     step_text = screen.lang.translate('journey-step')
     if places.portrait:
         brand = font(screen, px(22)).render('RASPYDARTS', True, colours['brand'])
         target.blit(brand, (px(24), px(16)))
-        width = (places.width - px(24) * 2 - px(12) * 3) // 4
+        width = (places.width - px(24) * 2 - px(12) * (len(entries) - 1)) // len(entries)
         for index, (label, value, icons, state) in enumerate(entries):
             x, y = px(24) + index * (width + px(12)), px(52)
             rect = pygame.Rect(x, y, width, max(px(56), places.column.height - px(72)))
             step_card(screen, colours, places, rect, index, label, value, icons, state, step_text, small=True)
-            if state == 'done' and index in shown:
-                touch[index] = rect
+            if state == 'done' and ids[index] in shown:
+                touch[ids[index]] = rect
         return touch
     brand = font(screen, px(26)).render('RASPYDARTS', True, colours['brand'])
     target.blit(brand, (px(36), px(34)))
@@ -1069,8 +1083,8 @@ def draw_steps(screen, colours, places, entries):
         height = px(72) if state == 'todo' else px(104)
         rect = pygame.Rect(px(20), y, max(px(100), places.column.width - px(40)), height)
         step_card(screen, colours, places, rect, index, label, value, icons, state, step_text)
-        if state == 'done' and index in shown:
-            touch[index] = rect
+        if state == 'done' and ids[index] in shown:
+            touch[ids[index]] = rect
         y += height + px(12)
     return touch
 

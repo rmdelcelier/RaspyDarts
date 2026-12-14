@@ -97,6 +97,10 @@ DefaultConfig['SectionGlobals'] = {
     'check_for_updates': True,
     # Statistics of the games sent to RaspyHub (include/cupdate.py send_infos) : off, nothing is sent
     'send_stats': True,
+    # Online games : the webcam of the borne instead of the avatar of its players (include/conlinemenu.py)
+    'online_webcam': True,
+    'online_emotes': True,
+    'emote_pictures': '',
     # Raspy2DMD : powered off with RaspyDarts (Quitter : « shutdwn| » sent, the one of this
     # machine stopped first) ; in a game, its texts in the colour of the player (« msgcolor »)
     'dmd_shutdown': True,
@@ -1510,6 +1514,11 @@ class Config:
         self.conf += f"check_for_updates:{Global['check_for_updates']}\n"
         self.conf += "### Statistics of the games sent to RaspyHub, without name nor account\n"
         self.conf += f"send_stats:{Global.get('send_stats', True)}\n"
+        self.conf += "### Online games : the webcam of the borne shown instead of the avatar of its players\n"
+        self.conf += f"online_webcam:{Global.get('online_webcam', True)}\n"
+        self.conf += "### The emotes of an online game (include/cemotes.py) : shown or not, the ones of the arrows (up, left, right, down)\n"
+        self.conf += f"online_emotes:{Global.get('online_emotes', True)}\n"
+        self.conf += f"emote_pictures:{Global.get('emote_pictures', '')}\n"
         self.conf += "### Raspy2DMD : powered off with RaspyDarts ; its texts in the colour of the player in a game\n"
         self.conf += f"dmd_shutdown:{Global.get('dmd_shutdown', True)}\n"
         self.conf += f"dmd_player_color:{Global.get('dmd_player_color', False)}\n"

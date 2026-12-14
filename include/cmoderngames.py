@@ -233,6 +233,7 @@ class GameBoard(cmodern.ModernBoard):
         display = self.display
         self.setup_scale()
         began = time.monotonic()
+        self.grey_gone(data.get('players'), cards=False)
         previous, self.data = self.data, data
         self.change = self.score_anim = self.burst = self.shake = self.press = None
         self.warm = []
@@ -257,13 +258,15 @@ class GameBoard(cmodern.ModernBoard):
         display.logs.debug(f"Moderne ({data.get('layout')}) : drawn in {int((time.perf_counter() - started) * 1000)} ms")
         self.effects_resume(began)
         self.suspended = False
+        display.modern_shown = self
         display.idle_hook = None if data.get('end') else self.tick
         display.modern_press = None if data.get('end') else self.show_press
         display.modern_memory_busy = None if data.get('end') else self.memory_busy
         try:
             from include import ccamera    # pylint: disable=import-outside-toplevel
-            ccamera.MEMORY_SINK = None if data.get('end') or data.get('online') else self.take_memory
-            ccamera.MEMORY_NOTICE = self.take_notice if data.get('online') and not data.get('end') else None
+            ccamera.MEMORY_SINK = None if data.get('end') else self.take_memory
+            ccamera.MEMORY_NOTICE = self.take_notice if data.get('online') and not data.get('end') \
+                and display.online_webcam() else None
         except ImportError:
             pass
 
@@ -556,6 +559,26 @@ class GameBoard(cmodern.ModernBoard):
         if self.spot is not None:
             return self.spot['panel']
         return self.rect(40, 100, 520, 960)
+
+    def others_end(self):
+        return None
+
+    def emote_zone(self):
+        '''
+        On the panel of the player who plays, from his darts up to its top ; a panel where they are beside
+        his avatar : right of it
+        '''
+        panel = self.card_rect()
+        if self.spot is None and self.spot_screen is None:
+            return panel
+        center = self.spot_screen['screen_center'] if self.spot_screen is not None else self.point(*self.spot['center'])
+        radius = self.memory_radius()
+        darts = [rect for rect, _value in self.dart_spots.values() if panel.contains(rect)]
+        bottom = (min(rect.y for rect in darts) if darts else panel.bottom) - self.size(10)
+        if bottom - center[1] - radius >= self.size(170):
+            return pygame.Rect(panel.x, panel.y, panel.width, bottom - panel.y)
+        left = center[0] + radius
+        return pygame.Rect(left, panel.y, panel.right - left, panel.height)
 
     def press_zone(self):
         '''

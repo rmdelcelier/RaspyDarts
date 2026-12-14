@@ -17,6 +17,7 @@ import time
 
 import pygame
 
+from include import cbganim
 from include import cgranboardconfig
 from include.cautodartsmenu import button
 
@@ -111,6 +112,7 @@ def connection(screen):
     return text, screen.colorset.get(tag) or screen.colorset['menu-ko']
 
 
+@cbganim.moving
 def granboard_menu(screen):
     '''
     The screen of the GranBoard. 'restart' : its mode changed, the game must start again
@@ -189,6 +191,7 @@ def granboard_menu(screen):
             screen.message([tr('granboard-led-sent')], 2000, None, 'middle', 'big')
 
 
+@cbganim.moving
 def select_granboard(screen):
     '''
     The search of the GranBoards around : the address of the one chosen, None : given up

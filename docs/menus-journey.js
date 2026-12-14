@@ -590,9 +590,7 @@
         this.typePanel(button, rect, i === 0, colours, p, p.portrait ? [area[2], big] : [big, area[3]]);
         position += length;
       });
-      // (Retour sur les images : sombre, comme elles)
-      const back = !p.portrait && !colours.buttonChosen ? Object.assign({}, colours, { button: [16, 16, 20], 'button-text': [255, 255, 255], text: [255, 255, 255] }) : colours;
-      this.journeyButton('categories', 'back', places.back, back, p, focus === 'back');
+      this.journeyButton('categories', 'back', places.back, colours, p, focus === 'back');
     },
     games({ settings, colours, p, places, hidden, focus }) {
       const game = DATA().game, px = p.px, ctx = this.ctx;

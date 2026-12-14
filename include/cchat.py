@@ -6,6 +6,7 @@ import threading
 import time
 from collections import deque
 
+from include import cbganim
 from include import caccount
 from include.cscreen import ENTER_KEYS, ESCAPE_KEYS, UP_KEYS, DOWN_KEYS, LEFT_KEYS, RIGHT_KEYS
 
@@ -29,6 +30,8 @@ class ChatClient:
         self.ident = None
         self.players = []
         self.events = deque(maxlen=150)
+        # The emotes of the players of this game (include/cemotes.py), taken by the screen
+        self.emotes = deque(maxlen=8)
         # Keys of the translations : online-connecting, online-connected, online-account-required,
         # online-offline-retry
         self.status = 'online-connecting'
@@ -140,6 +143,8 @@ class ChatClient:
                                                             '_received': time.monotonic()})
                             self.players = incoming
                             self.status = 'online-connected'
+                        elif kind == 'emoticon':
+                            self.emotes.append(event)
                         else:
                             event['_received'] = time.monotonic()
                             self.events.append(event)
@@ -397,15 +402,15 @@ def choose_quick_reply(display, client, recipient_id, recipient):
     return display.lang.translate(QUICK_REPLIES[int(choice[5:])])
 
 
+@cbganim.moving
 def show(display):
     import pygame
     translate = display.lang.translate
     colors = display.colorset
     buttons = shortcuts(display, 'online_chat')
-    lobby = shortcuts(display, 'online_lobby')
-    if not getattr(display, '_lobby_ready_online', False):
-        display.message([translate('online-chat-needs-ready').format(key=lobby.get('ready', ('F8',))[0])])
-        return
+    # (opened from the main menu too : the borne is seen online by the others while it is here)
+    before = bool(getattr(display, '_lobby_ready_online', False))
+    set_ready(display, True)
     client = ensure_session(display, prompt=True)
     if client is None:
         return
@@ -612,6 +617,8 @@ def show(display):
     finally:
         display._lobby_chat_open = False
         display._lobby_chat_unread = 0
+        if not before:
+            set_ready(display, False)
 
 
 def set_game_activity(display, playing=False, room='', game='', server='', players=()):

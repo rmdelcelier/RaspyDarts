@@ -12152,3 +12152,157 @@ msgstr "Video!"
 
 msgid "online-replay-auto"
 msgstr "Senza risposta, la partita inizia da sola"
+
+msgid "online-settings"
+msgstr "Impostazioni gioco online"
+
+msgid "online-settings-sub"
+msgstr "Account, server, webcam, emote e statistiche"
+
+msgid "online-set-account"
+msgstr "Account della postazione"
+
+msgid "online-set-none"
+msgstr "Non impostato"
+
+msgid "online-set-logout"
+msgstr "Esci dall'account"
+
+msgid "online-set-logout-question"
+msgstr "Scollegare la postazione da questo account?"
+
+msgid "online-set-server"
+msgstr "Server"
+
+msgid "online-set-servers-edit"
+msgstr "Modifica l'elenco dei server…"
+
+msgid "online-set-webcam"
+msgstr "Webcam durante la partita"
+
+msgid "online-set-stats"
+msgstr "Invia le statistiche"
+
+msgid "online-set-account-help"
+msgstr "Questo account serve per giocare contro altre postazioni. Scansioni il codice QR con il telefono per crearne uno, cambiare la password, vedere i suoi dati o eliminare l'account."
+
+msgid "online-set-games-help"
+msgstr "La sua scheda (partite vinte, medie, migliori volée) e l'elenco delle sue partite online."
+
+msgid "online-set-server-help"
+msgstr "Il server che riunisce le postazioni. Per giocare insieme, i giocatori devono scegliere lo stesso. Ogni server ha i propri account. Di solito ne basta uno: l'elenco serve a chi ha un proprio server."
+
+msgid "online-set-webcam-help"
+msgstr "Durante il suo turno, l'immagine della webcam sostituisce il suo avatar su questa postazione. Le altre postazioni non la ricevono e il server non registra né immagini né audio."
+
+msgid "online-set-stats-help"
+msgstr "Le statistiche di tutte le partite, online o no, aiutano a migliorare RaspyDarts. Vengono inviate senza nome del giocatore. Le sue partite online si gestiscono a parte, nel suo account."
+
+msgid "online-set-erase"
+msgstr "Cancella le mie statistiche online"
+
+msgid "online-set-erase-help"
+msgstr "Cancella dal server la sua scheda e l'elenco delle sue partite online. Riparte da zero: le prossime partite saranno di nuovo contate. I trofei e le statistiche di questa postazione non cambiano."
+
+msgid "online-set-erase-question"
+msgstr "Cancellare definitivamente tutte le sue statistiche online?"
+
+msgid "online-set-erasing"
+msgstr "Cancellazione delle statistiche…"
+
+msgid "online-set-erased"
+msgstr "Le sue statistiche online sono state cancellate."
+
+msgid "online-set-emotes"
+msgstr "Emote"
+
+msgid "online-set-emotes-sub"
+msgstr "Un'immagine per freccia, inviata alle altre postazioni"
+
+msgid "online-set-emotes-shown"
+msgstr "Mostra le emote"
+
+msgid "online-set-emotes-help"
+msgstr "Durante una partita online, le frecce della tastiera o i pulsanti su, giù, sinistra e destra inviano queste emote. Può anche toccarle in basso a destra sullo schermo. Scelga una freccia per cambiarne l'immagine, anche con una sua foto. Il server le trasmette senza conservarle."
+
+msgid "emote-choose-up"
+msgstr "Emote della freccia su"
+
+msgid "emote-choose-left"
+msgstr "Emote della freccia sinistra"
+
+msgid "emote-choose-right"
+msgstr "Emote della freccia destra"
+
+msgid "emote-choose-down"
+msgstr "Emote della freccia giù"
+
+msgid "emote-own"
+msgstr "La mia immagine {number}"
+
+msgid "emote-unreadable"
+msgstr "Impossibile leggere questa immagine."
+
+msgid "emote-woman_joy"
+msgstr "Gioia (donna)"
+
+msgid "emote-woman_tease"
+msgstr "Presa in giro (donna)"
+
+msgid "emote-woman_surprise"
+msgstr "Stupore (donna)"
+
+msgid "emote-woman_anger"
+msgstr "Rabbia (donna)"
+
+msgid "emote-man_joy"
+msgstr "Gioia (uomo)"
+
+msgid "emote-man_tease"
+msgstr "Presa in giro (uomo)"
+
+msgid "emote-man_surprise"
+msgstr "Stupore (uomo)"
+
+msgid "emote-man_anger"
+msgstr "Rabbia (uomo)"
+
+msgid "online-gone"
+msgstr "Uscito"
+
+msgid "online-left-one"
+msgstr "{name} ha lasciato la partita"
+
+msgid "online-left-many"
+msgstr "{name} hanno lasciato la partita"
+
+msgid "step-room"
+msgstr "Sala"
+
+msgid "journey-room"
+msgstr "Quale sala?"
+
+msgid "online-room-public-help"
+msgstr "Tutti i giocatori connessi possono unirsi alla partita"
+
+msgid "online-room-private-help"
+msgstr "Solo i giocatori che hanno il codice possono unirsi alla partita"
+
+msgid "online-room-code"
+msgstr "Codice: {code}"
+
+msgid "online-room-code-change"
+msgstr "Confermi di nuovo per cambiare il codice"
+
+msgid "online-room-players"
+msgstr "Numero massimo di giocatori"
+
+
+msgid "online-server-connecting"
+msgstr "Connessione al server…"
+
+msgid "online-server-ready"
+msgstr "Connesso al server"
+
+msgid "online-server-failed"
+msgstr "Server irraggiungibile, nuovo tentativo…"

@@ -12086,3 +12086,157 @@ msgstr "Video!"
 
 msgid "online-replay-auto"
 msgstr "Ohne Antwort beginnt das Spiel von selbst"
+
+msgid "online-settings"
+msgstr "Online-Spiel-Einstellungen"
+
+msgid "online-settings-sub"
+msgstr "Konto, Server, Webcam, Emotes und Statistiken"
+
+msgid "online-set-account"
+msgstr "Konto des Automaten"
+
+msgid "online-set-none"
+msgstr "Keine Angabe"
+
+msgid "online-set-logout"
+msgstr "Abmelden"
+
+msgid "online-set-logout-question"
+msgstr "Den Automaten von diesem Konto abmelden?"
+
+msgid "online-set-server"
+msgstr "Server"
+
+msgid "online-set-servers-edit"
+msgstr "Serverliste bearbeiten…"
+
+msgid "online-set-webcam"
+msgstr "Webcam während des Spiels"
+
+msgid "online-set-stats"
+msgstr "Statistiken senden"
+
+msgid "online-set-account-help"
+msgstr "Mit diesem Konto spielen Sie gegen andere Automaten. Scannen Sie diesen QR-Code mit dem Handy, um ein Konto zu erstellen, das Passwort zu ändern, Ihre Daten anzusehen oder das Konto zu löschen."
+
+msgid "online-set-games-help"
+msgstr "Ihre Karte (gewonnene Spiele, Durchschnitte, beste Aufnahmen) und die Liste Ihrer Online-Spiele."
+
+msgid "online-set-server-help"
+msgstr "Der Server, der die Automaten verbindet. Wer zusammen spielen will, muss denselben wählen. Jeder Server hat eigene Konten. Meist genügt einer: Die Liste ist für alle, die einen eigenen Server betreiben."
+
+msgid "online-set-webcam-help"
+msgstr "Während Sie am Zug sind, ersetzt das Bild Ihrer Webcam Ihren Avatar auf diesem Automaten. Die anderen Automaten empfangen es nicht, und der Server speichert weder Bild noch Ton."
+
+msgid "online-set-stats-help"
+msgstr "Die Statistiken aller Spiele, online oder nicht, helfen, RaspyDarts zu verbessern. Sie werden ohne Spielernamen gesendet. Ihre Online-Spiele verwalten Sie getrennt in Ihrem Konto."
+
+msgid "online-set-erase"
+msgstr "Meine Online-Statistiken löschen"
+
+msgid "online-set-erase-help"
+msgstr "Löscht Ihre Karte und die Liste Ihrer Online-Spiele vom Server. Sie beginnen bei null: Die nächsten Spiele werden wieder gezählt. Trophäen und Statistiken dieses Automaten bleiben unverändert."
+
+msgid "online-set-erase-question"
+msgstr "Alle Ihre Online-Statistiken endgültig löschen?"
+
+msgid "online-set-erasing"
+msgstr "Ihre Statistiken werden gelöscht…"
+
+msgid "online-set-erased"
+msgstr "Ihre Online-Statistiken sind gelöscht."
+
+msgid "online-set-emotes"
+msgstr "Emotes"
+
+msgid "online-set-emotes-sub"
+msgstr "Ein Bild pro Pfeil, an die anderen Automaten gesendet"
+
+msgid "online-set-emotes-shown"
+msgstr "Emotes anzeigen"
+
+msgid "online-set-emotes-help"
+msgstr "Während eines Online-Spiels senden die Pfeiltasten oder die Tasten hoch, runter, links und rechts diese Emotes. Sie können sie auch unten rechts auf dem Bildschirm antippen. Wählen Sie einen Pfeil, um sein Bild zu ändern, auch mit einem eigenen Foto. Der Server leitet sie weiter, ohne sie zu speichern."
+
+msgid "emote-choose-up"
+msgstr "Emote für Pfeil hoch"
+
+msgid "emote-choose-left"
+msgstr "Emote für Pfeil links"
+
+msgid "emote-choose-right"
+msgstr "Emote für Pfeil rechts"
+
+msgid "emote-choose-down"
+msgstr "Emote für Pfeil runter"
+
+msgid "emote-own"
+msgstr "Mein Bild {number}"
+
+msgid "emote-unreadable"
+msgstr "Dieses Bild kann nicht gelesen werden."
+
+msgid "emote-woman_joy"
+msgstr "Freude (Frau)"
+
+msgid "emote-woman_tease"
+msgstr "Spott (Frau)"
+
+msgid "emote-woman_surprise"
+msgstr "Verblüffung (Frau)"
+
+msgid "emote-woman_anger"
+msgstr "Wut (Frau)"
+
+msgid "emote-man_joy"
+msgstr "Freude (Mann)"
+
+msgid "emote-man_tease"
+msgstr "Spott (Mann)"
+
+msgid "emote-man_surprise"
+msgstr "Verblüffung (Mann)"
+
+msgid "emote-man_anger"
+msgstr "Wut (Mann)"
+
+msgid "online-gone"
+msgstr "Weg"
+
+msgid "online-left-one"
+msgstr "{name} hat das Spiel verlassen"
+
+msgid "online-left-many"
+msgstr "{name} haben das Spiel verlassen"
+
+msgid "step-room"
+msgstr "Raum"
+
+msgid "journey-room"
+msgstr "Welcher Raum?"
+
+msgid "online-room-public-help"
+msgstr "Alle verbundenen Spieler können dem Spiel beitreten"
+
+msgid "online-room-private-help"
+msgstr "Nur Spieler mit dem Code können dem Spiel beitreten"
+
+msgid "online-room-code"
+msgstr "Code: {code}"
+
+msgid "online-room-code-change"
+msgstr "Zum Ändern des Codes erneut bestätigen"
+
+msgid "online-room-players"
+msgstr "Höchstzahl der Spieler"
+
+
+msgid "online-server-connecting"
+msgstr "Verbindung zum Server…"
+
+msgid "online-server-ready"
+msgstr "Mit dem Server verbunden"
+
+msgid "online-server-failed"
+msgstr "Server nicht erreichbar, neuer Versuch…"

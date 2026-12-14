@@ -69,6 +69,9 @@ class EndScreen:
     the reading of the inputs (tick, Screen.idle_hook)
     '''
     def __init__(self, display, rows, winners, title, buttons, nowinner_text):
+        # (the arrows choose the buttons here : the pad of the emotes goes)
+        display.emotes.reading = False
+        display.emotes.shows = []
         self.display = display
         self.lang = display.lang
         self.rows = rows                  # [{'name', 'avatar', 'color', 'rank', 'cup', 'columns'}], in order

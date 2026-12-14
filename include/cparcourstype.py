@@ -314,11 +314,7 @@ class TypeChoice:
         self.rects = self.panels(self.selected)
         for index, rect in enumerate(self.rects):
             self.panel(index, rect, index == self.selected)
-        back = dict(colours)
-        if not places.portrait and 'button' not in cparcours.chosen_colours(screen)[0]:
-            # (over the images : dark, as they are)
-            back.update({'button': (16, 16, 20), 'button-text': (255, 255, 255), 'text': (255, 255, 255)})
-        self.back_rect = cparcours.look_button(screen, back, places, self.back_rect, screen.lang.translate('back'),
+        self.back_rect = cparcours.look_button(screen, colours, places, self.back_rect, screen.lang.translate('back'),
                                                self.part, 'back', 'categories', focus=self.focus == 'back')
         if update:
             screen.update_screen()

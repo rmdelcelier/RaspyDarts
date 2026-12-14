@@ -57,14 +57,14 @@ EXIT_HOLD = 3.0
 # the first key pulsing yellow, beyond : nothing)
 LED_MODES = (('off', 0), ('press', 1), ('chase', 2))
 
-# Buttons a key can be : (button, text, where it is offered : menus, game)
+# Buttons a key can be (the directions in a game : the emotes of the online games, include/cemotes.py) : (button, text, where it is offered : menus, game)
 ACTIONS = [('', 'usb-pads-none-action', True, True),
            ('BTN_VALIDATE', 'usb-pads-validate', True, False),
            ('BTN_BACK', 'usb-pads-back', True, True),
-           ('BTN_UP', 'usb-pads-up', True, False),
-           ('BTN_DOWN', 'usb-pads-down', True, False),
-           ('BTN_LEFT', 'usb-pads-left', True, False),
-           ('BTN_RIGHT', 'usb-pads-right', True, False),
+           ('BTN_UP', 'usb-pads-up', True, True),
+           ('BTN_DOWN', 'usb-pads-down', True, True),
+           ('BTN_LEFT', 'usb-pads-left', True, True),
+           ('BTN_RIGHT', 'usb-pads-right', True, True),
            ('BTN_PLUS', 'usb-pads-plus', True, False),
            ('BTN_MINUS', 'usb-pads-minus', True, False),
            ('BTN_NEXTPLAYER', 'usb-pads-nextplayer', False, True),
@@ -105,7 +105,7 @@ REPEAT_DELAY = 0.5
 REPEAT_EVERY = 0.15
 # Buttons given to a gamepad never set : directions, then its buttons in their order
 DEFAULT_JOYSTICK = {'menus': (['BTN_UP', 'BTN_DOWN', 'BTN_LEFT', 'BTN_RIGHT'], ['BTN_VALIDATE', 'BTN_BACK']),
-                    'game': (['', '', '', ''], ['BTN_NEXTPLAYER', 'BTN_BACK', 'MISS'])}
+                    'game': (['BTN_UP', 'BTN_DOWN', 'BTN_LEFT', 'BTN_RIGHT'], ['BTN_NEXTPLAYER', 'BTN_BACK', 'MISS'])}
 
 HID_F13 = 0x68
 HID_KNOBS = 0x74

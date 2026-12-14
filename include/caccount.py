@@ -10,6 +10,7 @@ import urllib.error
 from http.cookies import SimpleCookie
 from pathlib import Path
 
+from include import cbganim
 from include import cpaths
 
 # Server of the online games (accounts, chat, rooms) : the first of the favorite servers
@@ -127,6 +128,7 @@ def game_ticket(session):
         return None
 
 
+@cbganim.moving
 def wait_screen(display, texts, results):
     """
     Texts shown (keys of the translations) while a request runs in a thread, until its result
