@@ -12047,3 +12047,69 @@ msgstr "{name} non ha ancora giocato"
 
 msgid "online-slow-left"
 msgstr "La partita terminerà tra {minutes} min. Può anche abbandonarla."
+
+msgid "online-games-title"
+msgstr "Le mie partite online"
+
+msgid "online-games-card"
+msgstr "La mia scheda"
+
+msgid "online-games-list"
+msgstr "Le mie partite"
+
+msgid "online-games-played"
+msgstr "Partite"
+
+msgid "online-games-won"
+msgstr "Vinte"
+
+msgid "online-games-lost"
+msgstr "Perse"
+
+msgid "online-games-average"
+msgstr "Media 01"
+
+msgid "online-games-180"
+msgstr "180"
+
+msgid "online-games-volley"
+msgstr "Miglior volée"
+
+msgid "online-games-checkout"
+msgstr "Miglior chiusura"
+
+msgid "online-games-mpr"
+msgstr "MPR Cricket"
+
+msgid "online-games-favorites"
+msgstr "Giochi preferiti"
+
+msgid "online-games-opponents"
+msgstr "Avversari"
+
+msgid "online-games-best"
+msgstr "Record"
+
+msgid "online-games-other"
+msgstr "Altro giocatore"
+
+msgid "online-games-not-counted"
+msgstr "Non conteggiata"
+
+msgid "online-games-none"
+msgstr "Nessuna partita terminata per ora"
+
+msgid "online-games-refused"
+msgstr "Le sue statistiche online sono disattivate nella pagina dei giocatori online"
+
+msgid "online-games-unavailable"
+msgstr "Statistiche non disponibili al momento"
+
+msgid "online-result-won"
+msgstr "Vinta"
+
+msgid "online-result-lost"
+msgstr "Persa"
+
+msgid "online-result-tied"
+msgstr "Pareggio"

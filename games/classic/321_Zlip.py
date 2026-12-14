@@ -128,6 +128,8 @@ class Game(cgame.Game):
             elif players[actual_player].get_zap() > 0 or (self.master and not self.advanced):
                 self.infos += "/!\\Player {} wins !\n".format(players[actual_player].ident)
                 self.winner = players[actual_player].ident
+                # (the points of this dart too, as the others : before the statistics of the game)
+                players[actual_player].points += score
                 
                 ### TROPHEES DE VICTOIRE ---
                 winning_player = players[self.winner]

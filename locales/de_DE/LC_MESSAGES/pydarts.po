@@ -11981,3 +11981,69 @@ msgstr "{name} hat noch nicht geworfen"
 
 msgid "online-slow-left"
 msgstr "Das Spiel endet in {minutes} Min. Sie können es auch verlassen."
+
+msgid "online-games-title"
+msgstr "Meine Online-Spiele"
+
+msgid "online-games-card"
+msgstr "Mein Profil"
+
+msgid "online-games-list"
+msgstr "Meine Spiele"
+
+msgid "online-games-played"
+msgstr "Spiele"
+
+msgid "online-games-won"
+msgstr "Gewonnen"
+
+msgid "online-games-lost"
+msgstr "Verloren"
+
+msgid "online-games-average"
+msgstr "01-Durchschnitt"
+
+msgid "online-games-180"
+msgstr "180"
+
+msgid "online-games-volley"
+msgstr "Beste Aufnahme"
+
+msgid "online-games-checkout"
+msgstr "Bestes Finish"
+
+msgid "online-games-mpr"
+msgstr "Cricket-MPR"
+
+msgid "online-games-favorites"
+msgstr "Lieblingsspiele"
+
+msgid "online-games-opponents"
+msgstr "Gegner"
+
+msgid "online-games-best"
+msgstr "Bestwert"
+
+msgid "online-games-other"
+msgstr "Anderer Spieler"
+
+msgid "online-games-not-counted"
+msgstr "Nicht gezählt"
+
+msgid "online-games-none"
+msgstr "Noch kein beendetes Spiel"
+
+msgid "online-games-refused"
+msgstr "Ihre Online-Statistiken sind auf der Seite der Online-Spieler ausgeschaltet"
+
+msgid "online-games-unavailable"
+msgstr "Statistiken zurzeit nicht verfügbar"
+
+msgid "online-result-won"
+msgstr "Gewonnen"
+
+msgid "online-result-lost"
+msgstr "Verloren"
+
+msgid "online-result-tied"
+msgstr "Unentschieden"

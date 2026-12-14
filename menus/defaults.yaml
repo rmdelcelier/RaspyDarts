@@ -341,12 +341,28 @@ menus:
       - id: create
         text: online-create
         shortcut: F3
+      - id: games
+        text: online-games-title
+        shortcut: F6
       - id: server
         text: online-change-server
         shortcut: F4
       - id: account
         text: online-change-account
         shortcut: F5
+      - id: back
+        text: back
+        shortcut: escape
+
+  # Its games : « Ma fiche » and « Mes parties » (include/ccard.py)
+  online_games:
+    buttons:
+      - id: card
+        text: online-games-card
+        shortcut: F1
+      - id: list
+        text: online-games-list
+        shortcut: F2
       - id: back
         text: back
         shortcut: escape

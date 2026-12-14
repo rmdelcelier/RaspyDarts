@@ -229,6 +229,7 @@ from include import cband
 from include import clocale
 from include import cclient
 from include import caccount
+from include import cresult
 from include import cscores
 from include import ccamera
 from include import cghost
@@ -2155,6 +2156,8 @@ try:
             turn_end_sound = None
             # (its end recorded in the statistics by the game, else by this loop : see below)
             ctrophies.game_started()
+            # (an online game : the figures of its players, given to the server at its end)
+            online_result = None
             send_stats(Game, players_count, game_options, Config.rpi_version, "start", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
 
         else:
@@ -3251,6 +3254,17 @@ try:
                     else:
                         Sets[Set][5] = game.get_darts_thrown(players, set_winner)
                         logs.debug("Set {} won by {}".format(Set, game.get_player_name(players, set_winner)))
+
+                # An online game : its result given to the server (the statistics of the accounts)
+                if net_status is not None:
+                    try:
+                        if online_result is None:
+                            online_result = cresult.OnlineResult(Game.replace(' ', '_'), display.teaming)
+                        online_result.add_set(game, players, set_winner)
+                        if match_done:
+                            net_client.send_result(online_result.make(players, set_winner, nb_sets))
+                    except Exception as error:    # pylint: disable=broad-except
+                        logs.error(f"Online game : result of {Game} not sent ({error})")
 
                 if match_done or nb_sets == 1:
                     # The screen of the end of the game (include/cendscreen.py) : the game, its players, the winner

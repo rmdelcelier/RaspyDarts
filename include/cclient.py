@@ -273,6 +273,18 @@ class Client():
                 return {'REQUEST': 'ROOMREFUSED', 'CODE': 'NOANSWER', 'MESSAGE': 'Le serveur ne répond pas.'}
         return data
 
+    def send_result(self, result):
+        """
+        The result of the game, at its end (include/cresult.py) : never waited for longer than 3
+        seconds, a server of before ignores it
+        """
+        delays = self.ack_timeout, self.connexion_timeout
+        self.ack_timeout = self.connexion_timeout = 3
+        try:
+            self.send({'GAMENAME': self.gamename, 'REQUEST': 'RESULT', 'RESULT': result})
+        finally:
+            self.ack_timeout, self.connexion_timeout = delays
+
     def close_connection(self):
         """
         Close without a word (the server does not answer any more)

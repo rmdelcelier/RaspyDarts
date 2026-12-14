@@ -10435,7 +10435,7 @@ class Screen(pygame.Surface):
 
         translate = self.lang.translate
         buttons = shortcuts(self, 'online_lobby')
-        order = [name for name in ('ready', 'chat', 'create', 'server', 'account', 'back') if name in buttons]
+        order = [name for name in ('ready', 'chat', 'create', 'games', 'server', 'account', 'back') if name in buttons]
         keys = {buttons[name][0]: name for name in buttons if buttons[name][0]}
         self.lobby_game = None
         port = 25006
@@ -10459,8 +10459,8 @@ class Screen(pygame.Surface):
 
         def button_place(index):
             if tall:
-                return area(.04 + index % 2 * .475, .71 + index // 2 * .066, .445, .056)
-            return area(.79, .19 + index * .118, .18, .10)
+                return area(.04 + index % 2 * .475, .695 + index // 2 * .053, .445, .046)
+            return area(.79, .19 + index * .101, .18, .088)
 
         while True:
             # Server : the first of the favorites ; the account of the borne on it
@@ -10616,6 +10616,10 @@ class Screen(pygame.Surface):
                     again = getattr(self, '_lobby_account_session', None) is None
                 elif key == 'create':
                     return 'netcreate'
+                elif key == 'games':
+                    # « Ma fiche » and « Mes parties » of the account
+                    from include.ccard import Card
+                    Card(self, session).run()
                 elif key == 'server':
                     # Another server : its rooms, and the account of the borne on it
                     again = self.online_server_choice()

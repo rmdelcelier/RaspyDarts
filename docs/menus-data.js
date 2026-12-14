@@ -446,6 +446,11 @@ const MENUS_DATA = {
       "shortcut": "F3"
      },
      {
+      "id": "games",
+      "text": "online-games-title",
+      "shortcut": "F6"
+     },
+     {
       "id": "server",
       "text": "online-change-server",
       "shortcut": "F4"
@@ -454,6 +459,25 @@ const MENUS_DATA = {
       "id": "account",
       "text": "online-change-account",
       "shortcut": "F5"
+     },
+     {
+      "id": "back",
+      "text": "back",
+      "shortcut": "escape"
+     }
+    ]
+   },
+   "online_games": {
+    "buttons": [
+     {
+      "id": "card",
+      "text": "online-games-card",
+      "shortcut": "F1"
+     },
+     {
+      "id": "list",
+      "text": "online-games-list",
+      "shortcut": "F2"
      },
      {
       "id": "back",
@@ -4918,6 +4942,9 @@ const MENUS_DATA = {
    "online-change-server": "Changer de serveur",
    "online-chat": "Joueurs et chat",
    "online-create": "Créer une partie",
+   "online-games-card": "Ma fiche",
+   "online-games-list": "Mes parties",
+   "online-games-title": "Mes parties en ligne",
    "online-invite": "Inviter",
    "online-logout": "Déconnexion",
    "online-quick": "Réponses rapides",
@@ -5408,6 +5435,9 @@ const MENUS_DATA = {
    "online-change-server": "Change server",
    "online-chat": "Players & chat",
    "online-create": "Create game",
+   "online-games-card": "My profile",
+   "online-games-list": "My games",
+   "online-games-title": "My online games",
    "online-invite": "Invite",
    "online-logout": "Log out",
    "online-quick": "Quick replies",
@@ -5898,6 +5928,9 @@ const MENUS_DATA = {
    "online-change-server": "Server wechseln",
    "online-chat": "Spieler und Chat",
    "online-create": "Spiel erstellen",
+   "online-games-card": "Mein Profil",
+   "online-games-list": "Meine Spiele",
+   "online-games-title": "Meine Online-Spiele",
    "online-invite": "Einladen",
    "online-logout": "Abmelden",
    "online-quick": "Schnellantworten",
@@ -6388,6 +6421,9 @@ const MENUS_DATA = {
    "online-change-server": "Cambiar servidor",
    "online-chat": "Jugadores y chat",
    "online-create": "Crear partida",
+   "online-games-card": "Mi ficha",
+   "online-games-list": "Mis partidas",
+   "online-games-title": "Mis partidas en línea",
    "online-invite": "Invitar",
    "online-logout": "Cerrar sesión",
    "online-quick": "Respuestas rápidas",
@@ -6878,6 +6914,9 @@ const MENUS_DATA = {
    "online-change-server": "Cambia server",
    "online-chat": "Giocatori e chat",
    "online-create": "Crea partita",
+   "online-games-card": "La mia scheda",
+   "online-games-list": "Le mie partite",
+   "online-games-title": "Le mie partite online",
    "online-invite": "Invita",
    "online-logout": "Disconnetti",
    "online-quick": "Risposte rapide",
@@ -7368,6 +7407,9 @@ const MENUS_DATA = {
    "online-change-server": "Van server veranderen",
    "online-chat": "Spelers en chat",
    "online-create": "Spel aanmaken",
+   "online-games-card": "Mijn profiel",
+   "online-games-list": "Mijn partijen",
+   "online-games-title": "Mijn online partijen",
    "online-invite": "Uitnodigen",
    "online-logout": "Afmelden",
    "online-quick": "Snelle antwoorden",

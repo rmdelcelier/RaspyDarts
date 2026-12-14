@@ -12032,3 +12032,69 @@ msgstr "{name} heeft nog niet gespeeld"
 
 msgid "online-slow-left"
 msgstr "Het spel stopt over {minutes} min. U kunt het ook verlaten."
+
+msgid "online-games-title"
+msgstr "Mijn online partijen"
+
+msgid "online-games-card"
+msgstr "Mijn profiel"
+
+msgid "online-games-list"
+msgstr "Mijn partijen"
+
+msgid "online-games-played"
+msgstr "Partijen"
+
+msgid "online-games-won"
+msgstr "Gewonnen"
+
+msgid "online-games-lost"
+msgstr "Verloren"
+
+msgid "online-games-average"
+msgstr "01-gemiddelde"
+
+msgid "online-games-180"
+msgstr "180"
+
+msgid "online-games-volley"
+msgstr "Beste beurt"
+
+msgid "online-games-checkout"
+msgstr "Beste finish"
+
+msgid "online-games-mpr"
+msgstr "Cricket-MPR"
+
+msgid "online-games-favorites"
+msgstr "Favoriete spellen"
+
+msgid "online-games-opponents"
+msgstr "Tegenstanders"
+
+msgid "online-games-best"
+msgstr "Record"
+
+msgid "online-games-other"
+msgstr "Andere speler"
+
+msgid "online-games-not-counted"
+msgstr "Niet geteld"
+
+msgid "online-games-none"
+msgstr "Nog geen afgeronde partij"
+
+msgid "online-games-refused"
+msgstr "Uw online statistieken zijn uitgeschakeld op de pagina met online spelers"
+
+msgid "online-games-unavailable"
+msgstr "Statistieken momenteel niet beschikbaar"
+
+msgid "online-result-won"
+msgstr "Gewonnen"
+
+msgid "online-result-lost"
+msgstr "Verloren"
+
+msgid "online-result-tied"
+msgstr "Gelijk"

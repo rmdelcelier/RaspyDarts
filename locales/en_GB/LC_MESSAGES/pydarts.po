@@ -11982,3 +11982,69 @@ msgstr "{name} has not played yet"
 
 msgid "online-slow-left"
 msgstr "The game will stop in {minutes} min. You can also leave it."
+
+msgid "online-games-title"
+msgstr "My online games"
+
+msgid "online-games-card"
+msgstr "My profile"
+
+msgid "online-games-list"
+msgstr "My games"
+
+msgid "online-games-played"
+msgstr "Games"
+
+msgid "online-games-won"
+msgstr "Won"
+
+msgid "online-games-lost"
+msgstr "Lost"
+
+msgid "online-games-average"
+msgstr "01 average"
+
+msgid "online-games-180"
+msgstr "180"
+
+msgid "online-games-volley"
+msgstr "Best turn"
+
+msgid "online-games-checkout"
+msgstr "Best checkout"
+
+msgid "online-games-mpr"
+msgstr "Cricket MPR"
+
+msgid "online-games-favorites"
+msgstr "Favourite games"
+
+msgid "online-games-opponents"
+msgstr "Opponents"
+
+msgid "online-games-best"
+msgstr "Best score"
+
+msgid "online-games-other"
+msgstr "Other player"
+
+msgid "online-games-not-counted"
+msgstr "Not counted"
+
+msgid "online-games-none"
+msgstr "No finished game yet"
+
+msgid "online-games-refused"
+msgstr "Your online statistics are turned off on the Online players page"
+
+msgid "online-games-unavailable"
+msgstr "Statistics unavailable at the moment"
+
+msgid "online-result-won"
+msgstr "Won"
+
+msgid "online-result-lost"
+msgstr "Lost"
+
+msgid "online-result-tied"
+msgstr "Tie"

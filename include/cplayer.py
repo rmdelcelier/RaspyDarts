@@ -65,6 +65,8 @@ class Player:
         self.darts_thrown = 0
         # Darts of the averages (PPD, PPR) : counted once per dart by the main loop, never by the games
         self.stat_darts = 0
+        # Points he had at the start of each of his volleys (see volley_points)
+        self.volley_starts = {}
         # Stats table
         self.stats = {}
         # Still in game
@@ -106,6 +108,7 @@ class Player:
         self.points = 0
         self.darts_thrown = 0
         self.stat_darts = 0
+        self.volley_starts = {}
         self.alive = True
         self.lives = 0
         self.columns = []
@@ -347,6 +350,17 @@ class Player:
         if seen is None or seen[0] != actual_round or launch == 1:
             seen = self.volley_seen = (actual_round, {})
         seen[1][launch] = hit
+        # (kept with the player : a volley cancelled by Retour is forgotten with it)
+        if actual_round not in self.volley_starts or launch == 1:
+            self.volley_starts[actual_round] = self.points
+
+    def volley_points(self):
+        '''
+        Points brought by each of his volleys (0 for a volley lost : bust). In the games where points
+        only counts what was scored (501...)
+        '''
+        starts = [self.volley_starts[number] for number in sorted(self.volley_starts)] + [self.points]
+        return [int(after - before) for before, after in zip(starts, starts[1:])]
 
     def count_dart(self):
         """
