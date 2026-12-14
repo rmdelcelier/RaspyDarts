@@ -108,9 +108,9 @@ def small_picture(path, flips=(False, False)):
     return out.getvalue()
 
 
-def draw_button(surface, rect, name, state):
+def paint_button(surface, rect, name, state):
     '''
-    A round button : the webcam, the microphone, the voices of the others, the messages. Crossed and red
+    A round button painted by the game : the webcam, the microphone, the voices of the others, the messages. Crossed and red
     when it is cut ; ringed with green while the microphone hears ('loud')
     '''
     s = rect.width / 100
@@ -142,6 +142,42 @@ def draw_button(surface, rect, name, state):
     if not state:
         pygame.draw.line(surface, (18, 18, 22, 255), at(24, 22), at(80, 78), thick * 2)
         pygame.draw.line(surface, white, at(22, 24), at(76, 78), thick)
+
+
+# The pictures of the theme for an online game : images/online/<name>.png
+PICTURES = 'online'
+# The buttons already made : (picture of the theme or None, name, state, side) -> surface
+BUTTONS = {}
+
+
+def theme_picture(files, name):
+    ''' A picture of images/online given by the theme, None when it has none '''
+    return files.get_full_filename(f'{PICTURES}/{name}', 'images') if files is not None else None
+
+
+def draw_button(surface, rect, name, state, files=None):
+    '''
+    A round button : the picture of the theme (files : screen.file_class) webcam, mic, voices or phrases ; the
+    same with -off when it is cut, mic-loud while the microphone hears. Without one : painted by the game
+    '''
+    side = rect.width
+    path = theme_picture(files, name if state is True else f'{name}-{state or "off"}')
+    key = (path, name, state, side)
+    if key not in BUTTONS:
+        picture = None
+        if path:
+            try:
+                picture = pygame.image.load(path).convert_alpha()
+            except (pygame.error, OSError):
+                picture = None
+        if picture is None:
+            # (four times larger, then reduced : smooth edges)
+            picture = pygame.Surface((side * 4, side * 4), pygame.SRCALPHA)
+            paint_button(picture, picture.get_rect(), name, state)
+        if len(BUTTONS) > 60:
+            BUTTONS.clear()
+        BUTTONS[key] = pygame.transform.smoothscale(picture, (side, side))
+    surface.blit(BUTTONS[key], rect)
 
 
 class Law:

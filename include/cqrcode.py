@@ -41,60 +41,76 @@ except:
     
 from PIL import Image
 
-URL_BASE = "https://raspydarts.wordpress.com/"
-LISTE_GAMES = {\
-    "321_ZLIP" : "2023/07/26/321-zlip/", \
-    "BIG6" : "2023/10/05/big-6/", \
-    "BOB27" : "2023/07/26/bob-27/", \
-    "BY_FIVES" : "2023/07/26/by-fives/", \
-    "COLOR" : "2023/10/05/color/", \
-    "CRICKET" : "2023/07/26/cricket/", \
-    "HIGH_SCORE" : "2023/07/26/high-score/", \
-    "HO_ONE" : "2023/07/26/ho-one/", \
-    "KAPITAL" : "2023/07/26/kapital/", \
-    "KILLER" : "2023/07/26/killer/", \
-    "KINITO" : "2023/07/26/kinito/", \
-    "BATARD" : "2023/07/26/le-batard/", \
-    "LOW_SCORE" : "2023/07/26/low-score/", \
-    "PRACTICE" : "2023/07/26/practice/", \
-    "ROUND_THE_CLOCK" : "2023/07/26/round-the-clock/", \
-    "SCRAM_CRICKET" : "2023/07/26/scram-cricket/", \
-    "SHANGHAI" : "2023/07/26/shanghai/", \
-    "BERMUDA_TRIANGLE" : "2023/07/26/triangle-des-bermudes/", \
-    "UP_AND_DOWN_COUNT_UP" : "2023/07/26/up-and-down-count-up/", \
-    "BINGO" : "2023/11/24/bingo/", \
-    "CASTLE" : "2023/07/26/castle/", \
-    "CHALLENGE" : "2023/11/24/challenge/", \
-    "CONQUER" : "2023/07/26/conquer/", \
-    "FIGHTERS" : "2023/07/26/fighters/", \
-    "GAMEOFGOOSE" : "2023/11/24/jeu-de-loie/", \
-    "PURSUIT" : "2023/07/26/pursuit/", \
-    "RISK" : "2023/08/22/risk/", \
-    "ROBIN_DRINK" : "2023/07/26/robin-des-boissons/", \
-    "ROBIN_STRIP" : "2023/07/26/robin-stripteaseur/", \
-    "SIMON" : "2023/07/26/simon/", \
-    "SLIDER" : "2023/07/26/slider/", \
-    "TOWER" : "2023/07/26/tower/", \
-    "VOLEUR" : "2023/10/05/voleur/", \
-    "BALLTRAP" : "2023/07/26/balltrap/", \
-    "BASEBALL" : "2023/07/26/baseball/", \
-    "BOWLING" : "2023/07/26/bowling/", \
-    "FOOTBALL" : "2023/07/26/football/", \
-    "GOLF" : "2023/07/26/golf/", \
-    "PUNCH-OUT" : "2023/07/26/punch-out/", \
-    "SNOOKER" : "2023/07/26/snooker/", \
-    "TENNIS" : "2023/07/26/tennis/", \
-    "HORSE" : "2024/03/06/horse/", \
-    "TREASURE" : "2024/03/06/treasure-hunt/", \
-    "MORPION" : "2023/07/26/tic-tac-toe/", \
-    "OTHELLO" : "2024/03/06/Othello/", \
-    "PUISSANCE4" : "2024/03/06/puissance-4/", \
-    "TARGET" : "2024/03/06/target/", \
-    "SABOTAGE" : "2024/03/06/sabotage/", \
-    "PINGPONG" : "2024/03/05/ping-pong/" \
+# The rules of each game on the website : page.html?lang=<language>#<page>
+URL_BASE = "https://raspydarts.raspyhub.fr/page.html"
+LANGUAGES = ('fr', 'en', 'de', 'es', 'it', 'nl')
+# Name of the file of the game (upper case) : its page
+LISTE_GAMES = {
+    "321_ZLIP": "321-zlip",
+    "BALLTRAP": "balltrap",
+    "BASEBALL": "baseball",
+    "BATARD": "le-batard",
+    "BERMUDA_TRIANGLE": "triangle-des-bermudes",
+    "BIG6": "big-6",
+    "BINGO": "bingo",
+    "BOB27": "bob-27",
+    "BOWLING": "bowling",
+    "BULLS": "bulls",
+    "BY_FIVES": "by-fives",
+    "CASTLE": "castle",
+    "CHALLENGE": "challenge",
+    "CHAOS": "chaos",
+    "CHTI_501": "chti-501",
+    "COLOR": "color",
+    "CONQUER": "conquer",
+    "CRICKET": "cricket",
+    "DRAGON": "dragon",
+    "DUEL": "duel",
+    "DUNGEON": "dungeon",
+    "FIESTA": "fiesta",
+    "FIGHTERS": "fighters",
+    "FOOTBALL": "football",
+    "GAMEOFGOOSE": "jeu-de-loie",
+    "GOLF": "golf",
+    "HANGMAN": "hangman",
+    "HIGH_SCORE": "high-score",
+    "HORSE": "horse",
+    "HO_ONE": "ho-one",
+    "INCENDIE": "incendie",
+    "KAPITAL": "kapital",
+    "KILLER": "killer",
+    "KINITO": "kinito",
+    "LOW_SCORE": "low-score",
+    "MICKEY": "mickey-mouse",
+    "MORPION": "tic-tac-toe",
+    "OTHELLO": "othello",
+    "PINGPONG": "ping-pong",
+    "PRACTICE": "practice",
+    "PUISSANCE4": "puissance-4",
+    "PUNCH-OUT": "punch-out",
+    "PURSUIT": "pursuit",
+    "RISK": "risk",
+    "ROBIN_DRINK": "robin-des-boissons",
+    "ROBIN_STRIP": "robin-stripteaseur",
+    "ROUND_THE_CLOCK": "round-the-clock",
+    "ROUTINE": "routine",
+    "SABOTAGE": "sabotage",
+    "SCRAM_CRICKET": "scram-cricket",
+    "SHANGHAI": "shanghai",
+    "SHOOT-OUT": "shoot-out",
+    "SIMON": "simon",
+    "SLIDER": "slider",
+    "SNOOKER": "snooker",
+    "SWITCH": "switch",
+    "TARGET": "target",
+    "TENNIS": "tennis",
+    "TOWER": "tower",
+    "TREASURE": "treasure-hunt",
+    "UP_DOWN_COUNT_UP": "up-and-down-count-up",
+    "VOLEUR": "voleur",
+    "YAHTZYDARTS": "yahtzydarts",
     }
-# Jeux absents : Treasure, 
-    
+
 class Qrcoder:
     def __init__(self,url = None, color = 'black', bgcolor = 'white' ):
         self.logo = None
@@ -122,19 +138,23 @@ class Qrcoder:
         heigth = int( float(self.logo.size[1]) * float(width_pcent) )
         self.logo = self.logo.resize((taille, heigth), Image.LANCZOS)
             
-    def set_url(self,game = None):
-        if game is None :
+    def set_url(self, game=None, lang=None):
+        """Address of the rules of the game, None when it has no page"""
+        if game is None:
             return None
-        returned = None    
-        for k in LISTE_GAMES:    
-            if  game.upper() == k:
-                returned =  URL_BASE + LISTE_GAMES[k]
-                break
-        if returned is None:
+        page = LISTE_GAMES.get(game.upper().replace(' ', '_'))
+        if page is None:
             print(f"game = {game.upper()} not found in the class cqrcode")
-        return returned
+            return None
+        # Without language, the website takes the one of the phone
+        query = f'?lang={lang}' if lang in LANGUAGES else ''
+        return f'{URL_BASE}{query}#{page}'
 
-    def generate(self,game = None, logo = None, size = 3, bordure = 4):
+    def generate(self,game = None, logo = None, size = 3, bordure = 4, lang = None):
+        self.url = self.set_url(game, lang)
+        if self.url is None: # no page : no code (it would lead nowhere)
+            self.transparent = False
+            return None
 #        print(f"{game} - {logo}")
         #initialise qrcode avec ERROR_CORRECT_H car le logo va cacher une partie du code
         self.QRcode = qrcode.QRCode(box_size = int(size),border = int(bordure), error_correction=qrcode.constants.ERROR_CORRECT_H)
@@ -145,9 +165,7 @@ class Qrcoder:
                 self.logo = None
                 
             
-        self.url = self.set_url(game)
-        if self.url is not None:
-            self.QRcode.add_data(self.url)
+        self.QRcode.add_data(self.url)
         self.QRcode.make(fit = True)
         if self.transparent:    
             qrImage = self.QRcode.make_image(fill_color=self.color, back_color=self.tcolor).convert('RGB')
@@ -160,9 +178,13 @@ class Qrcoder:
 #            print(f"resized qrImage : {qrImage}")
         
         if self.logo is not None: #resize et centre le logo dans le qrcode
-            self.scale_logo(int(self.qrsize / 2.6))
+            # A quarter of the side : larger, it hides too much (one code out of four was unreadable)
+            self.scale_logo(int(self.qrsize / 4))
             pos = ((qrImage.size[0] - self.logo.size[0]) // 2, (qrImage.size[1] - self.logo.size[1]) // 2)
-            qrImage.paste(self.logo, pos)
+            # The transparent parts of the logo on the color of the code (they were a black square)
+            logo_image = self.logo.convert('RGBA')
+            qrImage.paste(self.tcolor if self.transparent else self.bgcolor, (*pos, pos[0] + logo_image.size[0], pos[1] + logo_image.size[1]))
+            qrImage.paste(logo_image, pos, logo_image)
         Surface = pygame.image.fromstring(qrImage.tobytes(), qrImage.size, qrImage.mode).convert()
         if self.transparent:
             Surface.set_colorkey(self.tcolor)

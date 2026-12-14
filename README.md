@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/langues-FR%20%7C%20EN%20%7C%20DE%20%7C%20ES%20%7C%20IT-green" alt="Langues">
   <img src="https://img.shields.io/badge/jeux-61-orange" alt="61 jeux">
   <img src="https://img.shields.io/badge/Raspberry%20Pi%20OS-Trixie%2032%20bits-c51a4a" alt="Raspberry Pi OS Trixie 32 bits">
-  <a href="https://raspydarts.wordpress.com/"><img src="https://img.shields.io/badge/site-raspydarts.wordpress.com-lightgrey" alt="Site officiel"></a>
+  <a href="https://raspyhub.fr/"><img src="https://img.shields.io/badge/site-raspyhub.fr-lightgrey" alt="Site officiel"></a>
   <a href="https://raspydarts.raspyhub.fr/installation.html"><img src="https://img.shields.io/badge/installation-pas%20%C3%A0%20pas-c51a4a" alt="Page d'installation"></a>
 </p>
 
@@ -24,7 +24,7 @@ RaspyDarts est un logiciel complet de borne de fléchettes électronique pour Ra
 Il pilote l'affichage, le son, les rubans de LED, les jeux de lumière et le jeu en réseau,
 et transforme une cible du commerce en borne digne d'une salle de jeux.
 
-**Site officiel et documentation : [raspydarts.wordpress.com](https://raspydarts.wordpress.com/)**
+**Site officiel et documentation : [raspyhub.fr](https://raspyhub.fr/)**
 
 **Installer sa borne pas à pas : [la page d'installation](https://raspydarts.raspyhub.fr/installation.html)**
 (carte SD, configuration du matériel, personnalisation des menus)

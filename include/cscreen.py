@@ -2778,7 +2778,7 @@ class Screen(pygame.Surface):
                 round_one = pygame.Rect(button.right + int(button.height * (0.4 + 1.25 * place)), button.y, button.height, button.height)
                 if selected == index:
                     pygame.draw.circle(self.screen, self.colorset['menu-selected'], round_one.center, int(button.height * 0.58))
-                cmedias.draw_button(self.screen, round_one, name, self.medias.wanted(name))
+                cmedias.draw_button(self.screen, round_one, name, self.medias.wanted(name), self.file_class)
                 click_zones[name] = round_one
 
             self.update_screen()
@@ -10660,7 +10660,7 @@ class Screen(pygame.Surface):
                 for index in range(12):
                     zone = row(index)
                     if index >= len(rooms):
-                        self.new_blit_rect2(zone, colors['menu-inactive'], corners='All', border_radius=radius, alpha=255)
+                        self.new_blit_rect2(zone, colors['menu-buttons'], corners='All', border_radius=radius, alpha=255)
                         # (the first one empty : « Aucune partie disponible » is written there)
                         if index or state['status'] != 'online-connected':
                             draw_line(self, '{:02d}   ---'.format(index + 1), zone.inflate(-18, -8), colors['menu-text-black'])
@@ -16597,10 +16597,11 @@ class Screen(pygame.Surface):
             logo = self.file_class.get_full_filename(self.qrlogo, 'images')
             # Generated once for the same code (210 ms on a Pi 3 at each opening of the options)
             maker = self.qrcode
-            key = (game, logo, size, bordure, maker.transparent, maker.qrsize, maker.color, maker.bgcolor, maker.tcolor)
+            lang = self.lang.lang
+            key = (game, lang, logo, size, bordure, maker.transparent, maker.qrsize, maker.color, maker.bgcolor, maker.tcolor)
             img = self.qrcodes.get(key)
             if img is None:
-                img = maker.generate(game, logo, size, bordure)
+                img = maker.generate(game, logo, size, bordure, lang)
                 if len(self.qrcodes) >= 16:
                     self.qrcodes = {}
                 self.qrcodes[key] = img

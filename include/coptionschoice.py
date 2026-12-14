@@ -446,7 +446,7 @@ class OptionsChoice:
                 screen.qrcode.set_qrsize(size)
                 screen.qrcode.set_color('black', 'white')
                 screen.qrlogo = ''
-                self.qr_image = screen.draw_qrcode(self.game)
+                self.qr_image = screen.draw_qrcode(self.game) or False
             except Exception as error:    # pylint: disable=broad-except
                 screen.logs.warning(f"QR code of {self.game} : {error}")
                 self.qr_image = False

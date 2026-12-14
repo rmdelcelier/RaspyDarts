@@ -985,7 +985,7 @@ class EndScreen:
                 screen.blit(self.still, rect, rect)
                 changed.append(rect)
                 if name in buttons:
-                    cmedias.draw_button(screen, rect, name, buttons[name])
+                    cmedias.draw_button(screen, rect, name, buttons[name], display.file_class)
                     if name == self.media_at:
                         pygame.draw.circle(screen, GOLD, rect.center, side // 2, self.board.size(7))
                     self.media_buttons[name] = rect

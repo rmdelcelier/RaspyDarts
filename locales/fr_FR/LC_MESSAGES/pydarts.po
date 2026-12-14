@@ -2540,7 +2540,7 @@ msgstr "Le but du jeu est d'aligner 3 numéros à sa couleur (horizontalement,\n
 "- Master : Un double donne un bouclier OR - un triple donne un bouclier ARGENT.\n"
 "- Variante : Touchez 4x le nombre pour l'obtenir, en plus des lignes\n"
 "  traditionnelles H-V-D, si 3 cases acquises se touchent vous marquez\n"
-"  1 point, voir wordpress pour plus d'infos.\n"
+"  1 point, voir raspyhub.fr pour plus d'infos.\n"
 " "
 
 msgid "Morpion-max_players"

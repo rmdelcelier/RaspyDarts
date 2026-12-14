@@ -16,7 +16,7 @@ pyDartsVersion = "4.5.1"
 # pyDarts official running wiki
 wiki="https://www.facebook.com/groups/124845401274184"
 # Official website
-officialwebsite = "https://raspydarts.wordpress.com/"
+officialwebsite = "https://raspyhub.fr/"
 
 rpi_versions = {'Pi 4 Model B': '4',
     'Pi Zero 2 W': '0',

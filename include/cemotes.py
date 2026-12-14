@@ -11,7 +11,8 @@ activity indicator (include/cactivity.py) : the screens of the games keep no tra
 
 Chosen in Réglages jeux en ligne (include/conlinemenu.py) : online_emotes (shown and received, or not)
 and emote_pictures (up, left, right, down) of SectionGlobals ; the ones of the game are in
-images/emotes, the ones of the players in ~/.raspydarts/emotes.
+images/emotes (a theme can have its own, of the same names, in its folder images/emotes, and its pictures of
+the pad in images/online), the ones of the players in ~/.raspydarts/emotes.
 '''
 import base64
 import hashlib
@@ -72,11 +73,13 @@ def own_dir():
     return os.path.join(cpaths.user_dir(), OWN_DIR_NAME)
 
 
-def path_of(name):
+def path_of(name, files=None):
     '''
-    The file of an emote (of the game or of the players), None if it is gone
+    The file of an emote (of the theme, of the game or of the players), None if it is gone
+    files : screen.file_class, which knows the theme
     '''
-    for folder in (GAME_DIR, own_dir()):
+    theme = [os.path.join(files.theme_dir, 'images', 'emotes')] if files is not None else []
+    for folder in (*theme, GAME_DIR, own_dir()):
         path = os.path.join(folder, f'{os.path.basename(str(name))}.png')
         if os.path.isfile(path):
             return path
@@ -209,7 +212,7 @@ class Emotes:
         ''' The pictures made ready to be sent, in the background '''
         for slot, name in enumerate(names):
             try:
-                self.payloads[slot] = base64.b64encode(light(path_of(name))).decode('ascii')
+                self.payloads[slot] = base64.b64encode(light(path_of(name, self.owner.file_class))).decode('ascii')
             except Exception as error:    # pylint: disable=broad-except
                 self.owner.logs.error(f"Emote {name} : not ready to be sent ({error})")
 
@@ -370,7 +373,7 @@ class Emotes:
         if not client.command({'type': 'emoticon', 'slot': slot + 1, 'mime': 'image/png', 'image': payload}):
             return
         self.sent = now
-        picture = self.load(path_of(self.names[slot]))
+        picture = self.load(path_of(self.names[slot], self.owner.file_class))
         if picture is not None:
             self.show(picture, client.name.replace(' (borne)', ''), sent=True)
 
@@ -508,9 +511,10 @@ class Emotes:
             line = size[1] // PHRASES
             for index in range(PHRASES):
                 row = pygame.Rect(0, index * line, size[0], line - 4)
-                pygame.draw.rect(surface, (170, 25, 25, 245) if index + 1 == self.row else (18, 18, 22, 240), row, border_radius=row.height // 3)
+                pygame.draw.rect(surface, (*self.owner.colorset['menu-selected'][:3], 245) if index + 1 == self.row else (18, 18, 22, 240), row, border_radius=row.height // 3)
                 pygame.draw.rect(surface, (255, 255, 255, 200), row, 2, border_radius=row.height // 3)
-                text = self.owner.get_font(int(row.height * 0.62)).render(self.owner.lang.translate(f'phrase-{index + 1}'), True, (255, 255, 255))
+                text = self.owner.get_font(int(row.height * 0.62)).render(self.owner.lang.translate(f'phrase-{index + 1}'), True,
+                                                                        self.owner.colorset['menu-text-white'] if index + 1 == self.row else (255, 255, 255))
                 most = row.width - row.height // 2
                 if text.get_width() > most:
                     text = pygame.transform.smoothscale(text, (most, max(1, text.get_height() * most // text.get_width())))
@@ -529,14 +533,25 @@ class Emotes:
         surface = pygame.Surface((side, side), pygame.SRCALPHA)
         cells = self.cells(side)
         center = side // 2
+        # (the pictures of the theme, else painted)
+        disc = self.load(cmedias.theme_picture(self.owner.file_class, 'emote'))
+        arrows = self.load(cmedias.theme_picture(self.owner.file_class, 'arrows'))
+        if arrows is not None and self.shown:
+            wide = int(side * 0.27)
+            surface.blit(pygame.transform.smoothscale(arrows, (wide, wide)), (center - wide // 2, center - wide // 2))
         for slot, (cell, (way_x, way_y)) in enumerate(zip(cells if self.shown else (), ((0, -1), (-1, 0), (1, 0), (0, 1)))):
-            pygame.draw.circle(surface, (18, 18, 22, 235), cell.center, cell.width // 2)
-            pygame.draw.circle(surface, (255, 255, 255, 200), cell.center, cell.width // 2, max(2, side // 90))
-            picture = self.load(path_of(self.names[slot]))
+            if disc is not None:
+                surface.blit(pygame.transform.smoothscale(disc, cell.size), cell)
+            else:
+                pygame.draw.circle(surface, (18, 18, 22, 235), cell.center, cell.width // 2)
+                pygame.draw.circle(surface, (255, 255, 255, 200), cell.center, cell.width // 2, max(2, side // 90))
+            picture = self.load(path_of(self.names[slot], self.owner.file_class))
             if picture is not None:
                 inside = int(cell.width * 0.74)
                 surface.blit(pygame.transform.smoothscale(picture, (inside, inside)),
                              (cell.centerx - inside // 2, cell.centery - inside // 2))
+            if arrows is not None:
+                continue
             # Its arrow, between the middle of the pad and the emote
             tip = side * 0.135
             wide = side * 0.062
@@ -547,7 +562,7 @@ class Emotes:
                 (center + way_x * base - way_y * wide, center + way_y * base - way_x * wide)])
         surface.fill((255, 255, 255, WAITING_ALPHA if waiting else PAD_ALPHA), special_flags=pygame.BLEND_RGBA_MULT)
         for name, state in buttons:
-            cmedias.draw_button(surface, self.corner(side, name), name, state)
+            cmedias.draw_button(surface, self.corner(side, name), name, state, self.owner.file_class)
         surface.set_alpha(255, pygame.RLEACCEL)
         self.pads[key] = surface
         return surface

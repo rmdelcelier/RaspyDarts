@@ -118,6 +118,15 @@ Résolutions de référence pour les essais : **1024×600** (Raspberry Pi de dé
   fléchette : `dart:S20`, `dart:SB`, `dart:DB`… `none` : aucun. Comme raccourci, `escape`
   désigne toutes les touches `back` (§9).
 
+**Images des parties en ligne** : un thème peut fournir les siennes, en PNG carrés et transparents ; celles
+qu'il ne donne pas restent celles du jeu.
+
+- `images/emotes/` : les émoticônes du jeu (128 x 128) : `woman_joy`, `woman_tease`, `woman_surprise`, `woman_anger`,
+  `man_joy`, `man_tease`, `man_surprise`, `man_anger`.
+- `images/online/` (256 x 256) : les boutons ronds `webcam`, `mic`, `voices`, `phrases`, les mêmes coupés
+  (`webcam-off`, `mic-off`, `voices-off`), le micro qui entend (`mic-loud`), le rond sous chaque émoticône
+  (`emote`) et les flèches du milieu (`arrows`).
+
 ## 6. Structure générale
 
 ```yaml

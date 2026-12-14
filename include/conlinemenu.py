@@ -130,7 +130,7 @@ def choose_emote(screen, names, slot):
     The emote of an arrow : one of the game, one already added, or any picture (a USB key, ~/.raspydarts...)
     '''
     translate = screen.lang.translate
-    extra = [(name, translate(f'emote-{name}'), cemotes.path_of(name)) for name in cemotes.BUILT_IN]
+    extra = [(name, translate(f'emote-{name}'), cemotes.path_of(name, screen.file_class)) for name in cemotes.BUILT_IN]
     try:
         own = sorted(file[:-4] for file in os.listdir(cemotes.own_dir()) if file.endswith('.png'))
     except OSError:
@@ -183,7 +183,7 @@ def emotes_menu(screen):
             rect.center = (center[0] + shift_x, center[1] + shift_y)
             chosen = selected == cemotes.SLOTS[slot]
             screen.new_blit_rect2(rect, screen.colorset['menu-selected' if chosen else 'menu-buttons'], corners='All', border_radius=side // 8)
-            picture = cemotes.Emotes.load(cemotes.path_of(names[slot]))
+            picture = cemotes.Emotes.load(cemotes.path_of(names[slot], screen.file_class))
             if picture is not None:
                 big = int(side * 0.78)
                 screen.blit(pygame.transform.smoothscale(picture, (big, big)), (rect.centerx - big // 2, rect.centery - big // 2))
