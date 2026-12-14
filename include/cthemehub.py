@@ -279,7 +279,7 @@ def send(screen, draft):
     # compressed) : a theme of 1 Go was zipped for minutes before being refused
     biggest = max(most['max_zip_mb'], most.get('max_chunked_zip_mb') or 0)
     limit = biggest * 1024 ** 2
-    light = cthemefiles.folder_size(theme_dir) - media_size
+    light = cthemefiles.folder_size(theme_dir) - media_size + cthemefiles.outside_size(theme_dir)
     if light > limit:
         notice(screen, translate(screen, 'hub-too-big-light').replace('{size}', f"{light / 1048576:.0f}")
                .replace('{limit}', str(biggest)))

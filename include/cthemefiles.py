@@ -6,8 +6,8 @@ other/Colorset_perso.cfg (Personnaliser le thème), menu/menus.yaml (its menus),
 videos/, sounds/.
 
 Export : a zip <name>/... of that folder (its videos and sounds if wanted : they are most of its
-size), the images of ~/.raspydarts/images its menus use (placed in the theme : found first on
-another borne), and theme.json (name, date, version). Made in the background, followed by the
+size), the images of ~/.raspydarts/images its menus use and the videos of its animated backgrounds
+(placed in the theme : found first on another borne), and theme.json (name, date, version). Made in the background, followed by the
 activity window ; written on a USB key or in ~/Exports.
 
 Import : a zip, a folder, or a download from RaspyHub (include/cthemecatalog.py) ; the theme is
@@ -69,16 +69,78 @@ def destinations(translate):
     return found
 
 
-def used_images(theme_dir):
-    '''
-    The images of ~/.raspydarts named by the menus of the theme (images/...) and not in it
-    '''
-    menus = os.path.join(theme_dir, 'menu', 'menus.yaml')
+def read_menus(theme_dir):
+    ''' The text of the menus of a theme (menu/menus.yaml), empty : none '''
     try:
-        with open(menus, encoding='utf-8') as source:
-            text = source.read()
-    except OSError:
+        with open(os.path.join(theme_dir, 'menu', 'menus.yaml'), encoding='utf-8') as source:
+            return source.read()
+    except (OSError, ValueError):
+        return ''
+
+
+def animated_videos(content):
+    '''
+    The settings of the animated backgrounds that are a video, in the menus read (that of all the
+    screens, those of the menus) : the dictionaries themselves
+    '''
+    if not isinstance(content, dict):
         return []
+    menus = content.get('menus')
+    blocks = [content.get('defaults')] + (list(menus.values()) if isinstance(menus, dict) else [])
+    found = []
+    for block in blocks:
+        background = block.get('background') if isinstance(block, dict) else None
+        animated = background.get('animated') if isinstance(background, dict) else None
+        if isinstance(animated, dict) and animated.get('type') == 'video' and str(animated.get('video') or '').strip():
+            found.append(animated)
+    return found
+
+
+def portable_videos(theme_dir, text, logs=None):
+    '''
+    The videos of the animated backgrounds go with the theme : chosen on this borne, they are named
+    by their whole path (cbganim.keep_source), unknown on another one. The text of menus.yaml with
+    each of them named by its path in the theme, images/background/<name> unless it is already in
+    it, and the files to add : [(file, path in the theme)]
+    '''
+    try:
+        import yaml    # pylint: disable=import-outside-toplevel
+        content = yaml.safe_load(text)
+    except Exception as error:    # pylint: disable=broad-except
+        if text and logs is not None:
+            logs.warning(f"Theme : the videos of its backgrounds not looked for ({error})")
+        return text, []
+    root = os.path.realpath(theme_dir)
+    placed, changed = {}, False
+    for animated in animated_videos(content):
+        named = str(animated['video']).strip()
+        places = [named] if os.path.isabs(named) else [os.path.join(theme_dir, named), os.path.join(cpaths.user_dir(), named)]
+        full = next((os.path.realpath(place) for place in places if os.path.isfile(place)), None)
+        if full is None:
+            if logs is not None:
+                logs.warning(f"Theme : the video {named} of a background not found, not exported")
+            continue
+        if full.startswith(root + os.sep):
+            relative = os.path.relpath(full, root).replace(os.sep, '/')
+        elif full in placed:
+            relative = placed[full]
+        else:
+            stem, kind = os.path.splitext(re.sub(r'[^\w.-]+', '_', os.path.basename(full)))
+            relative, number = f"images/background/{stem}{kind}", 2
+            while relative in placed.values() or os.path.exists(os.path.join(theme_dir, relative)):
+                relative, number = f"images/background/{stem}_{number}{kind}", number + 1
+            placed[full] = relative
+        if relative != named:
+            animated['video'], changed = relative, True
+    if changed:
+        text = yaml.safe_dump(content, allow_unicode=True, sort_keys=False, default_flow_style=False)
+    return text, list(placed.items())
+
+
+def used_images(theme_dir, text):
+    '''
+    The images of ~/.raspydarts named by the menus of the theme (text : images/...) and not in it
+    '''
     found = []
     for relative in sorted(set(re.findall(r'images/[^\s"\'\]\},]+', text))):
         if os.path.exists(os.path.join(theme_dir, relative)):
@@ -87,6 +149,15 @@ def used_images(theme_dir):
         if os.path.isfile(mine):
             found.append(relative)
     return found
+
+
+def outside_size(theme_dir):
+    ''' The size of what the export adds to the folder of a theme : its videos and images kept out of it '''
+    text, videos = portable_videos(theme_dir, read_menus(theme_dir))
+    files = {relative: path for path, relative in videos}
+    for relative in used_images(theme_dir, text):
+        files.setdefault(relative, os.path.join(cpaths.user_dir(), relative))
+    return sum(os.path.getsize(path) for path in files.values() if os.path.isfile(path))
 
 
 def theme_colorset_text(theme_dir):
@@ -121,10 +192,16 @@ class Export:
         self.done = 0
         self.total = 1
         self.state = 'running'
+        # Its menus written otherwise than in the theme (portable_videos) ; None : its file as it is
+        self.menus = None
         threading.Thread(target=self.run, daemon=True).start()
 
     def files(self):
+        ''' The files of the zip : [(file, path in the theme)] ; its menus apart when they change (self.menus) '''
         listed = []
+        text = read_menus(self.theme_dir)
+        self.menus, videos = portable_videos(self.theme_dir, text, self.logs)
+        rewritten = os.path.join('menu', 'menus.yaml') if self.menus != text else None
         for root, folders, files in os.walk(self.theme_dir):
             relative_root = os.path.relpath(root, self.theme_dir)
             top = relative_root.split(os.sep)[0]
@@ -135,9 +212,16 @@ class Export:
                 if name.endswith(('.bak', '.tmp')) or '.avant-' in name or (relative_root == '.' and name == HUB_FILE):
                     continue
                 path = os.path.join(root, name)
-                listed.append((path, os.path.normpath(os.path.join(relative_root, name))))
-        for relative in used_images(self.theme_dir):
-            listed.append((os.path.join(cpaths.user_dir(), relative), relative))
+                relative = os.path.normpath(os.path.join(relative_root, name))
+                if relative != rewritten:
+                    listed.append((path, relative))
+        if rewritten is None:
+            self.menus = None
+        listed += videos
+        there = {relative for _path, relative in videos}
+        for relative in used_images(self.theme_dir, self.menus or text):
+            if relative not in there:
+                listed.append((os.path.join(cpaths.user_dir(), relative), relative))
         return listed
 
     def run(self):
@@ -154,6 +238,9 @@ class Export:
                 if colours is not None:
                     archive.writestr(f"{self.theme}/other/Colorset.cfg", colours)
                     self.logs.info(f"Theme {self.theme} : no Colorset.cfg, the colours built in the game written in its zip")
+                if self.menus is not None:
+                    archive.writestr(f"{self.theme}/menu/menus.yaml", self.menus, compress_type=zipfile.ZIP_DEFLATED)
+                    self.logs.info(f"Theme {self.theme} : the videos of its animated backgrounds named by their path in the theme")
                 for path, relative in listed:
                     method = zipfile.ZIP_STORED if path.lower().endswith(STORED) else zipfile.ZIP_DEFLATED
                     archive.write(path, f"{self.theme}/{relative.replace(os.sep, '/')}", compress_type=method)

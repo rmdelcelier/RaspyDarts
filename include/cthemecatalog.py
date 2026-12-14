@@ -406,7 +406,7 @@ def take(screen, theme):
 
 def details(screen, theme, here):
     '''
-    What is known of a theme : its author, its date, its size, its media ; installed here or not
+    What is known of a theme : its author, its date, its size, its media, an animated background ; installed here or not
     '''
     if theme.get('own_only'):
         # A theme of this borne waiting or refused : not in the catalogue, seen here only
@@ -418,6 +418,8 @@ def details(screen, theme, here):
              translate(screen, 'hub-updated').replace('{date}', date),
              translate(screen, 'hub-size').replace('{size}', f"{int(theme.get('size') or 0) / 1048576:.1f}"),
              translate(screen, 'hub-with-media' if theme.get('with_media') else 'hub-without-media')]
+    if theme.get('animated_background') is True:
+        parts.append(translate(screen, 'editor-background-animated'))
     return ' - '.join(parts), status(screen, theme, here)
 
 
