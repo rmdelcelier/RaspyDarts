@@ -1657,6 +1657,13 @@ class ModernBoard:
         if self.board_view is None and not faces:
             return None
         box = self.billboard_rect()
+        if not faces:
+            # Nothing left to show : the card without it, the score (back in the middle of the card)
+            # over it. (It turned to nothing again and again, and hid the bottom of the score)
+            self.board_view = self.board_previous = None
+            self.board_turning = False
+            self.screen.blit(self.billboard_picture('blank'), box.topleft)
+            return box if self.change is not None else box.union(self.draw_score(now))
         # The face it turns from, gone with the dart which came in the middle of the turn (a player
         # zapped : one face fewer ; it was read out of the list and stopped the game) : the card without it
         if self.board_previous is not None and self.board_previous != 'blank' and self.board_previous not in faces:

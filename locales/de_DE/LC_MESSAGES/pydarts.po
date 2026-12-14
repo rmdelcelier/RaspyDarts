@@ -10284,8 +10284,14 @@ msgstr "noch {count} Optionen weiter unten"
 msgid "game-playable"
 msgstr "Spielbar mit {count} Spielern"
 
+msgid "game-playable-online"
+msgstr "Online spielbar"
+
 msgid "game-not-playable"
 msgstr "Nicht spielbar mit {count} Spielern"
+
+msgid "game-not-playable-online"
+msgstr "Nicht online spielbar"
 
 msgid "game-players-range"
 msgstr "Für: {low} bis {high} Spieler"
@@ -10298,6 +10304,9 @@ msgstr "(paarweise)"
 
 msgid "pale-games"
 msgstr "Die blassen Spiele sind nicht mit {count} spielbar ({game}: {players})"
+
+msgid "pale-games-online"
+msgstr "Die blassen Spiele sind nicht online spielbar ({game}: {players})"
 
 msgid "choose-game"
 msgstr "Dieses Spiel wählen"
@@ -11957,3 +11966,15 @@ msgstr "RaspyDarts neu starten?"
 
 msgid "voice-answer"
 msgstr "Sagen Sie „{yes}“ oder „{no}“. Ohne Antwort passiert nichts."
+
+msgid "online-player-unverified"
+msgstr "nicht überprüft"
+
+msgid "online-player-guest"
+msgstr "Gast"
+
+msgid "online-slow-player"
+msgstr "{name} hat noch nicht geworfen"
+
+msgid "online-slow-left"
+msgstr "Das Spiel endet in {minutes} Min. Sie können es auch verlassen."

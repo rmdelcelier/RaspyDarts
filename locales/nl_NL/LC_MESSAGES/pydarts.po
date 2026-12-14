@@ -10335,8 +10335,14 @@ msgstr "nog {count} opties lager"
 msgid "game-playable"
 msgstr "Speelbaar met {count} spelers"
 
+msgid "game-playable-online"
+msgstr "Online speelbaar"
+
 msgid "game-not-playable"
 msgstr "Niet speelbaar met {count} spelers"
+
+msgid "game-not-playable-online"
+msgstr "Niet online speelbaar"
 
 msgid "game-players-range"
 msgstr "Voor: {low} tot {high} spelers"
@@ -10349,6 +10355,9 @@ msgstr "(in paren)"
 
 msgid "pale-games"
 msgstr "De vervaagde spellen zijn niet speelbaar met {count} ({game}: {players})"
+
+msgid "pale-games-online"
+msgstr "De vervaagde spellen zijn niet online speelbaar ({game}: {players})"
 
 msgid "choose-game"
 msgstr "Dit spel kiezen"
@@ -12008,3 +12017,15 @@ msgstr "RaspyDarts opnieuw starten?"
 
 msgid "voice-answer"
 msgstr "Zeg ‘{yes}’ of ‘{no}’. Zonder antwoord gebeurt er niets."
+
+msgid "online-player-unverified"
+msgstr "niet geverifieerd"
+
+msgid "online-player-guest"
+msgstr "gast"
+
+msgid "online-slow-player"
+msgstr "{name} heeft nog niet gespeeld"
+
+msgid "online-slow-left"
+msgstr "Het spel stopt over {minutes} min. U kunt het ook verlaten."

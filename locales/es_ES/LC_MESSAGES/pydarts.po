@@ -10289,8 +10289,14 @@ msgstr "{count} opciones más abajo"
 msgid "game-playable"
 msgstr "Jugable con {count} jugadores"
 
+msgid "game-playable-online"
+msgstr "Jugable en línea"
+
 msgid "game-not-playable"
 msgstr "No se juega con {count} jugadores"
+
+msgid "game-not-playable-online"
+msgstr "No se juega en línea"
 
 msgid "game-players-range"
 msgstr "Para: {low} a {high} jugadores"
@@ -10303,6 +10309,9 @@ msgstr "(por parejas)"
 
 msgid "pale-games"
 msgstr "Los juegos pálidos no se juegan con {count} ({game}: {players})"
+
+msgid "pale-games-online"
+msgstr "Los juegos pálidos no se juegan en línea ({game}: {players})"
 
 msgid "choose-game"
 msgstr "Elegir este juego"
@@ -11962,3 +11971,15 @@ msgstr "¿Reiniciar RaspyDarts?"
 
 msgid "voice-answer"
 msgstr "Di «{yes}» o «{no}». Sin respuesta, no se hace nada."
+
+msgid "online-player-unverified"
+msgstr "no verificado"
+
+msgid "online-player-guest"
+msgstr "invitado"
+
+msgid "online-slow-player"
+msgstr "{name} todavía no ha jugado"
+
+msgid "online-slow-left"
+msgstr "La partida terminará en {minutes} min. También puede salir de ella."

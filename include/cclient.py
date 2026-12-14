@@ -1,10 +1,56 @@
 #!/usr/bin/env python
 
-import socket
-import time
-import sys
-import select
+import ipaddress
 import json
+import socket
+import ssl
+import time
+
+# Seconds without the dart of a remote player before the game stops
+SLOW_PLAYER = 300
+# Seconds given to a server to answer by TLS
+TLS_DELAY = 6
+# Servers without TLS (former versions, a server at home) : host -> when it was seen. Asked again
+# after PLAIN_LASTS seconds
+PLAIN_HOSTS = {}
+PLAIN_LASTS = 600
+
+
+class NetLost(Exception):
+    """
+    The server of the games does not answer any more, or has closed the connection
+    """
+
+
+def local_host(host):
+    """
+    An address or a name without certificate : a server at home
+    """
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        return '.' not in host or host.endswith(('.local', '.lan', '.home'))
+
+
+def open_connection(host, port, timeout, logs):
+    """
+    Connection to a server of the games, by TLS if it knows it : (socket, secure). The same port
+    for both
+    """
+    if not local_host(host) and time.monotonic() - PLAIN_HOSTS.get(host, -PLAIN_LASTS) >= PLAIN_LASTS:
+        sock = socket.create_connection((host, port), timeout=timeout)
+        try:
+            sock.settimeout(TLS_DELAY)
+            secure = ssl.create_default_context().wrap_socket(sock, server_hostname=host)
+            secure.settimeout(timeout)
+            return secure, True
+        except (OSError, ValueError) as error:
+            sock.close()
+            PLAIN_HOSTS[host] = time.monotonic()
+            logs.warning(f"Server of the games {host}:{port} : no TLS ({error}), plain connection, the account is not proved")
+    return socket.create_connection((host, port), timeout=timeout), False
+
 
 def debug(func):
     def wrapper(*args, **kargs):
@@ -27,17 +73,21 @@ class Client():
         self.ack_timeout = 10 # Timeout for a ack to come back
         # Socket properties
         self.delimiter='|'
+        self.connexion = None
+        self.secure = False     # The connection is by TLS
+        self.account = None     # Ticket of the account of the borne, given to the server when joining
+        self.received = bytearray() # Received, not read yet
 
     #@debug
     def connect_host(self,TCP_IP,TCP_PORT):
         """
         Join selected server
         """
-        self.connexion = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.connexion.settimeout(self.connexion_timeout)
-        self.connexion.connect((TCP_IP, TCP_PORT))
-        #self.connexion.settimeout(None)
-        #self.connexion.setblocking(1)
+        self.received.clear()
+        self.account = None
+        self.connexion, self.secure = open_connection(TCP_IP, TCP_PORT, self.connexion_timeout, self.logs)
+        # A server gone without a word is noticed
+        self.connexion.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
 
     #@debug
     def test_host(self,server):
@@ -68,46 +118,44 @@ class Client():
             return ret
 
     #@debug
-    def wait_someone_play(self,actual_round,actual_player,playerlaunch,waitfor=False):
+    def wait_someone_play(self, actual_round, actual_player, playerlaunch, waitfor=False, idle=None):
         """
-        Wait for someone play
+        Wait for the dart of a remote player, SLOW_PLAYER seconds at most ('TIMEOUT').
+        idle(seconds) : called while waiting, with the seconds already waited ; True : the player of
+        this borne leaves ('GAMEBUTTON')
         """
-        if waitfor is False:
-            request = {'GAMENAME': self.gamename, 'REQUEST': 'WAIT4PLAYER', 'ACTUALPLAYER': actual_player, \
-                    'ACTUALROUND': actual_round, 'PLAYERLAUNCH': playerlaunch}
-        else:
-            request = {'GAMENAME': self.gamename, 'REQUEST': 'WAIT4PLAYER', 'ACTUALPLAYER': actual_player, \
-                    'ACTUALROUND': actual_round, 'PLAYERLAUNCH': playerlaunch, 'WAITFOR': waitfor}
+        request = {'GAMENAME': self.gamename, 'REQUEST': 'WAIT4PLAYER', 'ACTUALPLAYER': actual_player, \
+                'ACTUALROUND': actual_round, 'PLAYERLAUNCH': playerlaunch}
+        if waitfor is not False:
+            request['WAITFOR'] = waitfor
 
-        self.send(request)
-        data = {}
-        data['REQUEST'] = None
-        data['ACTUALPLAYER'] = None
-        data['ACTUALROUND'] = None
-        data['PLAYERLAUNCH'] = None
-
-        if not waitfor:
-            while data['REQUEST'] != 'SOMEONEPLAYED' or data['ACTUALPLAYER'] != actual_player \
-                    or data['ACTUALROUND'] != actual_round or data['PLAYERLAUNCH'] != playerlaunch:
-                data = self.receive()
-                if data == 'TIMEOUT':
-                    return 'TIMEOUT'
-            self.logs.debug(f"Received acceptable hit : {data['PLAY']} from remote server.")
-            if isinstance(data['PLAY'], str):
-                return data['PLAY'].upper()
-            else:
-                return data['PLAY']
-        else:
-            while data['REQUEST'] != 'SOMEONEPLAYED' or data['ACTUALPLAYER'] != actual_player \
-                    or data['ACTUALROUND'] != actual_round or data['PLAYERLAUNCH'] != playerlaunch or data['PLAY'] != waitfor:
-                data = self.receive()
-                if data == 'TIMEOUT':
-                    return 'TIMEOUT'
-            self.logs.debug(f"Received {data['PLAY']} from remote server, as expected !")
-            if isinstance(data['PLAY'], str):
-                return data['PLAY'].upper()
-            else:
-                return data['PLAY']
+        start = time.monotonic()
+        error = self.send(request)
+        if error is not None:
+            return 'TIMEOUT'
+        while True:
+            waited = time.monotonic() - start
+            if waited > SLOW_PLAYER:
+                self.logs.warning(f"No dart from player {actual_player} in {SLOW_PLAYER} s")
+                return 'TIMEOUT'
+            try:
+                data = self.message(0.1 if idle is not None else min(5, SLOW_PLAYER - waited + 0.1))
+            except NetLost as lost:
+                self.logs.error(f"Waiting for player {actual_player} : {lost}")
+                return 'TIMEOUT'
+            if data is None:
+                if idle is not None and idle(waited):
+                    return 'GAMEBUTTON'
+                continue
+            if data.get('REQUEST') != 'SOMEONEPLAYED' or data.get('ACTUALPLAYER') != actual_player \
+                    or data.get('ACTUALROUND') != actual_round or data.get('PLAYERLAUNCH') != playerlaunch:
+                continue
+            play = data.get('PLAY')
+            # (GAMEBUTTON : an opponent has left)
+            if waitfor is not False and play not in (waitfor, 'GAMEBUTTON'):
+                continue
+            self.logs.debug(f"Received acceptable hit : {play} from remote server.")
+            return play.upper() if isinstance(play, str) else play
 
     #@debug
     def send_players(self, names):
@@ -119,50 +167,34 @@ class Client():
     #@debug
     def next_set(self, players):
         """
-        Send new player's order
+        Send new player's order ('TIMEOUT' : the server does not answer)
         """
-        if self.send({'GAMENAME': self.gamename, 'REQUEST': 'NEXTSET', 'PLAYERSNAMES': players}) is None:
-            data = {}
-            data = self.receive()
-            while 'REQUEST' not in data:
-                time.sleep(0.2)
-                data = self.receive()
-            return data
-        else:
+        try:
+            return self.ask({'GAMENAME': self.gamename, 'REQUEST': 'NEXTSET', 'PLAYERSNAMES': players}, 'PLAYERSNAMES')
+        except NetLost as error:
+            self.logs.error(f"Next set : {error}")
             return 'TIMEOUT'
 
     #@debug
     def wait_next_set(self, set_number):
         """
-        Wait from server new player's order for next set
+        Wait from server new player's order for next set ('TIMEOUT' : the server does not answer)
         """
-        if self.send({'GAMENAME': self.gamename, 'REQUEST': 'WAITNEXTSET', 'SETNUMBER': set_number}) is None:
-            data = {}
-            while 'REQUEST' not in data:
-                time.sleep(0.2)
-                data = self.receive()
-            self.logs.debug(f"Received next set players' list : {data}")
-
-            if data['REQUEST'] == 'NEXTSET':
-                print(f"data['PLAYERSNAMES']={data['PLAYERSNAMES']}")
-                print(f"type= {type(data['PLAYERSNAMES'])}")
-
-                return data['PLAYERSNAMES'][:]
-        else:
+        try:
+            data = self.ask({'GAMENAME': self.gamename, 'REQUEST': 'WAITNEXTSET', 'SETNUMBER': set_number}, 'PLAYERSNAMES',
+                            SLOW_PLAYER)
+        except NetLost as error:
+            self.logs.error(f"Next set : {error}")
             return 'TIMEOUT'
+        self.logs.debug(f"Received next set players' list : {data}")
+        return data['PLAYERSNAMES'][:]
 
     #@debug
     def get_players(self): # JSON
         """
         Get player names (in one line, comma separated). The Ack is the player names return
         """
-        data = {'GAMENAME': self.gamename, 'REQUEST': 'PLAYERNAMES'}
-        self.send(data)
-        data = []
-        while "PLAYERNAMES" not in data:
-            data = self.receive()
-        self.logs.debug(f"Received players' list : {data['PLAYERSNAMES']}")
-        return data["PLAYERNAMES"]
+        return self.ask({'GAMENAME': self.gamename, 'REQUEST': 'PLAYERNAMES'}, 'PLAYERNAMES')['PLAYERNAMES']
 
     #@debug
     def send_options(self, options, nb_darts, nb_sets): # JSON
@@ -177,11 +209,7 @@ class Client():
         """
         Get game Options
         """
-        request = {'GAMENAME': self.gamename, 'REQUEST': 'GAMEOPTS'}
-        data = {}
-        self.send(request)
-        while 'GAMEOPTS' not in data:
-            data = self.receive()
+        data = self.ask({'GAMENAME': self.gamename, 'REQUEST': 'GAMEOPTS'}, 'GAMEOPTS')
         return data['GAMEOPTS'], data['NBSETS']
 
     #@debug
@@ -196,12 +224,7 @@ class Client():
         """
         Get the game from master server - JSON
         """
-        data = {'GAMENAME': self.gamename, 'REQUEST': 'GETCHOOSEDGAME'}
-        self.send(data)
-        data = []
-        while "CHOOSEDGAME" not in data:
-            data = self.receive()
-        return data["CHOOSEDGAME"]
+        return self.ask({'GAMENAME': self.gamename, 'REQUEST': 'GETCHOOSEDGAME'}, 'CHOOSEDGAME')['CHOOSEDGAME']
 
     #@debug
     def get_random(self, actual_round, actual_player, playerlaunch):
@@ -209,14 +232,12 @@ class Client():
         Get Random values
         """
         request={'GAMENAME':self.gamename,'REQUEST':'RANDOMVALUES','ACTUALROUND':actual_round,'ACTUALPLAYER':actual_player,'PLAYERLAUNCH':playerlaunch}
-        self.send(request)
-        data={}
-        data['REQUEST']=None
-        data['ACTUALPLAYER']=None
-        data['PLAYERLAUNCH']=None
-        data['ACTUALROUND']=None
+        end = time.monotonic() + SLOW_PLAYER
+        data = self.ask(request, 'REQUEST', SLOW_PLAYER)
         while data['REQUEST']!="RANDOMVALUES" or data['ACTUALPLAYER']!=actual_player or data['ACTUALROUND']!=actual_round or data['PLAYERLAUNCH']!=playerlaunch:
-            data = self.receive()
+            if data['REQUEST'] == 'DESERTED':
+                raise NetLost('an opponent has left')
+            data = self.answer('REQUEST', end - time.monotonic())
         self.logs.debug("Received acceptables random values {} for player {}".format(data['RANDOMVALUES'],data['ACTUALPLAYER']))
         return data['RANDOMVALUES']
 
@@ -234,11 +255,7 @@ class Client():
         Request server version
         """
         self.logs.debug('Getting server version...')
-        data = {'REQUEST':'GETVERSION','GAMENAME':gamename}
-        self.send(data)
-        while data['REQUEST'] != "VERSION":
-            data = self.receive()
-        return data['VERSION']
+        return self.ask({'REQUEST':'GETVERSION','GAMENAME':gamename}, 'VERSION')['VERSION']
 
     #@debug
     def send_local_players(self, players, capacity=None):
@@ -256,13 +273,20 @@ class Client():
                 return {'REQUEST': 'ROOMREFUSED', 'CODE': 'NOANSWER', 'MESSAGE': 'Le serveur ne répond pas.'}
         return data
 
+    def close_connection(self):
+        """
+        Close without a word (the server does not answer any more)
+        """
+        if self.connexion is not None:
+            self.connexion.close()
+
     #@debug
     def close_host(self):
         """
         Explicitely tell the server we are leaving
         """
         time.sleep(1)
-        data = {'GAMENAME': self.gamename, 'REQUEST':'EXIT'}
+        data = {'GAMENAME': getattr(self, 'gamename', ''), 'REQUEST':'EXIT'}
         self.send(data)
         self.connexion.close()
 
@@ -272,98 +296,101 @@ class Client():
         Send a message
         """
         self.logs.debug(f"Sending to game server : {message.get('REQUEST')}... ")
+        request = message.get('REQUEST')
         message = json.dumps(message) # Converting to JSON
         message = f"{message}{delimiter}" # Append delimiter
         message = message.encode('UTF-8')# Encoding in byte format - utf-8
+        # What came before this request answers another one (a wait given up)
+        self.received.clear()
         try:
-            send_len = self.connexion.sendall(message) # UTF-8 encoding and send
+            self.connexion.settimeout(self.connexion_timeout)
+            self.connexion.sendall(message) # UTF-8 encoding and send
             self.logs.debug(f"Sent {len(message)} bytes")
-            error = self.ack() # Wait for ACK for each message
-            if error is not None:
-                return error
-            else:
-                return None
-        except:
+            return self.ack() # Wait for ACK for each message
+        except (OSError, NetLost) as error:
+            self.logs.error(f"Message {request} not sent : {error}")
             return 'ERROR'
 
-    #@debug
-    def receive(self, BUF=False, TIMEOUT=False):
+    def message(self, delay):
         """
-        Wait for a message
+        The next message of the server, None if there is none in this delay. NetLost : the connection
+        is closed
         """
-        if not BUF:
-            BUF = self.buffer_size
-        if not TIMEOUT:
-            TIMEOUT = self.timeout
-
-        old_timeout = self.connexion.gettimeout() # Save old timeout settings
-        buf = '' # Init buffer
-        data = False # Init data
-        # Run until something happen (data can arrive in multiple message - depends of quantity and buffer size)
-        counter = 0
+        end = time.monotonic() + delay
+        delimiter = self.delimiter.encode()
         while True:
-            counter += 1
-            time.sleep(0.2)# Avoid consuming all cpu. Was 0.1, now I prefer 0.2 to reduce cpu again
-            # Try to retrieve the whole message in a specified time
-            if counter > self.timeout * 5:
-                self.logs.fatal(f"Timeout ({self.timeout}) because of no response from server. Aborting.")
-                return 'TIMEOUT'
-            try:
-                self.connexion.settimeout(TIMEOUT) # Enable timeout for this request
-                data = self.connexion.recv(BUF) # Receive data
-            except BlockingIOError:
-                # Raising this seems to be normal in python3, either with setblocking True or False, either on server and/or client.
-                #self.logs.debug("BlockingIOError raised. Received {}".format(data))
-                # So passing...
-                pass
-            except socket.timeout as e: # If timeout reached
-                self.logs.fatal(f"Bad data received or timeout ({self.timeout}) has been reached for connection with game server. Aborting.")
-                #sys.exit(2)
-                return 'TIMEOUT'
-            except Exception as e:
-                self.logs.error("An error occured : {}".format(e))
-            # Try to understand the message
-            if data:
+            found = self.received.find(delimiter)
+            if found != -1:
+                text = bytes(self.received[:found])
+                del self.received[:found + 1]
                 try:
-                    #data=json.loads(str(data.decode('UTF-8')))
-                    buf += data.decode('utf-8') # Decode utf-8 data (convert bytes to unicode)
-                    #buf += json.loads(str(data.decode('UTF-8')))
-                    if buf.find(self.delimiter)!=-1: # If signal of end of message is found
-                        msg = buf.split(self.delimiter, 1) # Remove delimiter
-                        self.connexion.settimeout(old_timeout) # Restore original timeout settings
-                        self.logs.debug("OK. Received : {}".format(buf))
-                        return json.loads(str(msg[0])) # Return message converted to json
-                except Exception as exception:
-                    self.logs.error(f"Wrong data : {data}")
-                    self.logs.error(f"Exception was : {exception}")
-                    sys.exit(1)
+                    data = json.loads(text.decode('utf-8'))
+                except ValueError as error:
+                    self.logs.error(f"Wrong data from the server ({error}) : {text[:80]}")
+                    continue
+                if isinstance(data, dict):
+                    self.logs.debug(f"Received : {data}")
+                    return data
+                continue
+            left = end - time.monotonic()
+            if left <= 0:
+                return None
+            try:
+                self.connexion.settimeout(max(0.01, left))
+                data = self.connexion.recv(4096)
+            except (socket.timeout, ssl.SSLWantReadError):
+                return None
+            except (OSError, ValueError) as error:
+                raise NetLost(str(error)) from error
+            if not data:
+                raise NetLost('connection closed by the server')
+            self.received += data
+
+    #@debug
+    def receive(self):
+        """
+        Wait for a message ('TIMEOUT' : none came, or the connection is closed)
+        """
+        try:
+            data = self.message(self.timeout)
+        except NetLost as error:
+            self.logs.error(f"Server of the games : {error}")
+            return 'TIMEOUT'
+        if data is None:
+            self.logs.error(f"Timeout ({self.timeout}) because of no response from server.")
+            return 'TIMEOUT'
+        return data
+
+    def answer(self, key, delay=None):
+        """
+        The first message which has this key. NetLost if none comes
+        """
+        end = time.monotonic() + (self.timeout if delay is None else delay)
+        while True:
+            data = self.message(end - time.monotonic())
+            if data is None:
+                raise NetLost(f'no answer with {key}')
+            if key in data:
+                return data
+
+    def ask(self, request, key, delay=None):
+        """
+        A request, and its answer : the first message which has this key. NetLost if none comes
+        """
+        if self.send(request) is not None:
+            raise NetLost(f"{request.get('REQUEST')} not sent")
+        return self.answer(key, delay)
 
     #@debug
     def ack(self):
-        data = {'REQUEST': None}
-        old_timeout = self.connexion.gettimeout() # Save old timeout settings
-
-        while data['REQUEST'] != 'ACK':
-            try:
-                self.connexion.settimeout(self.ack_timeout) # Enable timeout for this request
-                data = str(self.connexion.recv(19).decode('UTF-8'))
-                self.logs.debug(f"Received : [{data}]")
-                if data != '':
-                    data = data.split(self.delimiter, 1) # Split with delimiter
-                    data = str(data[0]) # take only message part of splitted array
-                    data = json.loads(data)
-            except socket.timeout as exception: # If timeout reached
-                self.logs.debug(f"Error was {exception}")
-                self.logs.fatal(f"Cannot get ACK in delay ({self.ack_timeout} sec) from remote server. Aborting. Sorry the cause is probably a bug in server or a version mismatch.")
-                #sys.exit(2)
+        end = time.monotonic() + self.ack_timeout
+        while True:
+            data = self.message(end - time.monotonic())
+            if data is None:
+                self.logs.error(f"Cannot get ACK in delay ({self.ack_timeout} sec) from remote server.")
                 return 'TIMEOUT'
-            except Exception as exception:
-                self.logs.warning(f"Problem receiving ack : {exception}")
-                data = {'REQUEST': None}
-                pass
-
-        self.logs.debug("Received : {}".format(data))
-        return None
+            if data.get('REQUEST') == 'ACK':
+                return None
 
     #@debug
     def join2(self, game, pin=None, mode=None):
@@ -376,6 +403,9 @@ class Client():
             request['ROOMPIN'] = pin
         if mode is not None:
             request['ROOMMODE'] = mode
+        # The account of the borne, proved once, and never out of TLS
+        if self.account is not None and self.secure:
+            request['ACCOUNT'], self.account = self.account, None
         self.send(request)
         # The server should return one of the following
         data = {}
@@ -408,11 +438,8 @@ class MasterClient():
     def connect_master(self, ip, port):
         self.logs.debug(f"Connect to master server: {ip}:{port}")
 
-        self.connexion = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        old_timeout = self.connexion.gettimeout() # Save old timeout settings
-        self.connexion.settimeout(self.connexion_timeout)
-        self.connexion.connect((ip, port))
-        self.connexion.settimeout(old_timeout)# Restore old timeout
+        # (the delay is kept : a server which does not answer froze the borne for ever)
+        self.connexion, _secure = open_connection(ip, port, self.connexion_timeout, self.logs)
 
     #@debug
     def wait_list(self,NuPl):
@@ -511,22 +538,15 @@ class MasterClient():
         """
         Receive Data and be sure that the end has been reached, looking for the delimiter
         """
-        old_timeout = self.connexion.gettimeout() # Save old timeout settings
-        buf = '' # Init buffer
-        data = False # Init data
-        # Run until something happen (data can arrive in multiple message - depends of quantity and buffer size)
-        while True:
-            time.sleep(0.2)# Avoid consuming all cpu. Was 0.1, now I prefer 0.2 to reduce cpu again
+        buf = b''
+        while delimiter.encode() not in buf:
             try:
-                #self.connexion.settimeout(self.connexion_timeout) # Enable timeout for this request
                 data = self.connexion.recv(self.buffer_size) # Receive data
-                self.logs.debug(f"Received : {data}")
-            except socket.timeout as exception: # If timeout reached
-                self.logs.error("Master Server reached timeout ({self.connexion_timeout} sec)")
+            except OSError as error:
+                self.logs.error(f"Master Server : {error}")
                 return False # CX problem signal. Stop trying
-            if data:
-                buf += data.decode('utf-8') # Decode utf-8 data
-                if buf.find(delimiter) != -1: # If signal of end of message is found
-                    msg = buf.split(delimiter, 1) # Remove delimiter
-                    self.connexion.settimeout(old_timeout) # Restore original timeout settings
-                    return str(msg[0]) # Return message
+            if not data:
+                self.logs.error("Master Server : connection closed before its answer")
+                return False
+            buf += data
+        return buf.split(delimiter.encode(), 1)[0].decode('utf-8', 'replace') # Return message

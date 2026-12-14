@@ -10285,8 +10285,14 @@ msgstr "{count} more options below"
 msgid "game-playable"
 msgstr "Playable with {count} players"
 
+msgid "game-playable-online"
+msgstr "Playable online"
+
 msgid "game-not-playable"
 msgstr "Not playable with {count} players"
+
+msgid "game-not-playable-online"
+msgstr "Not playable online"
 
 msgid "game-players-range"
 msgstr "For: {low} to {high} players"
@@ -10299,6 +10305,9 @@ msgstr "(in pairs)"
 
 msgid "pale-games"
 msgstr "The pale games cannot be played with {count} ({game}: {players})"
+
+msgid "pale-games-online"
+msgstr "The pale games cannot be played online ({game}: {players})"
 
 msgid "choose-game"
 msgstr "Choose this game"
@@ -11958,3 +11967,15 @@ msgstr "Restart RaspyDarts?"
 
 msgid "voice-answer"
 msgstr "Say “{yes}” or “{no}”. Without an answer, nothing is done."
+
+msgid "online-player-unverified"
+msgstr "not verified"
+
+msgid "online-player-guest"
+msgstr "guest"
+
+msgid "online-slow-player"
+msgstr "{name} has not played yet"
+
+msgid "online-slow-left"
+msgstr "The game will stop in {minutes} min. You can also leave it."

@@ -108,6 +108,25 @@ def authenticate(username, password, remember=False):
         raise ValueError('online-error-unreachable')
 
 
+def game_ticket(session):
+    """
+    A ticket for the server of the games, which proves the account of the borne (used once, two
+    minutes at most) : the session itself is not given to it. None : the players of the borne are
+    shown « not verified »
+    """
+    if not isinstance(session, dict) or not session.get('token'):
+        return None
+    request = urllib.request.Request(BASE+'/partie-jeton', data=b'{}',
+        headers={'Content-Type':'application/json', 'Origin':BASE,
+                 'Cookie':COOKIE+'='+session['token']}, method='POST')
+    try:
+        with urllib.request.urlopen(request, timeout=5, context=ssl.create_default_context()) as response:
+            ticket = json.loads(response.read(4096).decode('utf-8')).get('ticket')
+        return ticket if isinstance(ticket, str) else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def wait_screen(display, texts, results):
     """
     Texts shown (keys of the translations) while a request runs in a thread, until its result

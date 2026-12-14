@@ -141,7 +141,7 @@ class JourneyGameChoice(GameChoice):
     def screen_key(self, index):
         entry = self.entries[index]
         game, _ = self.screen.favorite_entry(entry)
-        return ('journey', 'game', self.places.key, self.colours['key'], self.category, entry, self.players,
+        return ('journey', 'game', self.places.key, self.colours['key'], self.category, entry, self.players, self.room,
                 self.screen.defaultfontpath,
                 cparcours.source_of(self.screen, game, self.settings['decor'], on='games'), repr(self.preset(index)), repr(self.steps_of(index)),
                 self.playable(game), self.screen.lang.translate('game-rule'), repr(self.part), tuple(self.elements['head']),
@@ -201,7 +201,7 @@ class JourneyGameChoice(GameChoice):
             number = font(screen, hp(40)).render(slot[3:], True, cparcours.INK)
             target.blit(number, number.get_rect(center=centre))
         # Playable with these players, how many play it
-        text = translate('game-playable' if ok else 'game-not-playable').replace('{count}', str(self.players))
+        text = self.playable_text(ok)
         label = font(screen, hp(30)).render(text, True, (255, 255, 255))
         chip = pygame.Rect(name_x + hp(6), chip_y, label.get_width() + hp(44), hp(48))
         pygame.draw.rect(target, colours['ok'] if ok else colours['ko'], chip, border_radius=chip.height // 2)

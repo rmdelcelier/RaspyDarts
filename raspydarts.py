@@ -425,7 +425,8 @@ if pending_update is not None:
 elif Config.get_value('SectionGlobals', 'check_for_updates', False):
     # In the background : the menu without waiting for the network, asked there once known
     display.start_update_check(version)
-    # A new version of the theme in use, given with RaspyDarts (Sombre) : asked by the main menu too
+# A new version of the theme in use, given with RaspyDarts (Sombre) : asked by the main menu too
+if pending_update is None and cthemecatalog.offer_due(display):
     cthemecatalog.start_offer(display)
 
 ##############
@@ -708,6 +709,64 @@ spectators_error = False
 
 # The game is loaded : show its window, hidden if the intro video was playing
 display.show()
+
+def remote_wait(name):
+    '''
+    While the dart of a remote player is waited for (Client.wait_someone_play, idle) : the game can be
+    left as during a local turn, and after one minute the screen says who is waited for, and the time
+    left before the game stops
+    '''
+    said = [0]
+
+    def board():
+        global ClickZones
+        ClickZones = game.refresh_game_screen(players, actual_round, game.max_round, game.nb_darts - player_launch + 1,
+                            game.nb_darts, game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
+                            Set=Set, MaxSet=nb_sets)
+
+    def idle(waited):
+        # (the darts of this borne are read too, and forgotten : it is not its turn)
+        key = rpi.listen_inputs([], ['GAMEBUTTON', 'VOLUME-UP', 'VOLUME-DOWN', 'VOLUME-MUTE', 'single-click', 'escape'],
+                                context='game', timeout=100)
+        if key and ClickZones:
+            key = display.is_clicked(ClickZones[0], key) or key
+        if key in ('escape', 'GAMEBUTTON', 'BTN_CANCEL', 'BTN_GAMEBUTTON'):
+            if display.ask_quit_game() is True:
+                return True
+            board()
+            said[0] = 0
+        elif key in ('VOLUME-UP', 'VOLUME-DOWN', 'VOLUME-MUTE', 'BTN_VOLUME_UP', 'BTN_VOLUME_DOWN', 'BTN_VOLUME_MUTE'):
+            display.adjust_volume(key)
+        minutes = int(waited // 60)
+        if minutes > said[0]:
+            if said[0]:
+                board()
+            said[0] = minutes
+            left = max(1, cclient.SLOW_PLAYER // 60 - minutes)
+            # Two lines, one under the other (the texts of one message come one after the other)
+            height = int(min(display.res['x'], display.res['y']) / 12)
+            for line, text in enumerate((Lang.translate('online-slow-player').replace('{name}', name),
+                                         Lang.translate('online-slow-left').replace('{minutes}', str(left)))):
+                display.message([text], 0, None, (display.res['y'] - height) // 2 + line * height, height,
+                                refresh=False, animate=False)
+            display.update_screen()
+        return False
+
+    def end():
+        # The message taken off before the dart is shown
+        if said[0]:
+            board()
+    idle.end = end
+    return idle
+
+def network_lost(error):
+    '''
+    The server of the games does not answer any more before the game : said, the connection closed
+    '''
+    logs.error(f"Server of the games lost : {error}")
+    net_client.close_connection()
+    display.display_background()
+    display.message([Lang.translate('network-error')], wait=2500)
 
 def publish_goals():
     '''
@@ -1208,6 +1267,10 @@ try:
                     display.display_background()
                     display.message([Lang.translate('game-client-connecting')], wait=500)
                     net_client.connect_host(servername, serverport)    #int(serverport))
+                    # The account of the borne proved to the server of the games (by TLS only)
+                    if net_client.secure:
+                        from include import caccount
+                        net_client.account = caccount.game_ticket(getattr(display, '_lobby_account_session', None))
                     menu = 'net1'
                 except Exception as exception:
                     logs.error(f"Unable to reach server : {servername}:{serverport}. Error is {exception}")
@@ -1218,7 +1281,12 @@ try:
             if game_type in ('netjoin', 'netcreate') and menu == 'net1':
                 # Check client/server version compatibility
                 logs.debug("Join {} remote game".format(netgamename))
-                serverversion = net_client.get_server_version(netgamename)
+                try:
+                    serverversion = net_client.get_server_version(netgamename)
+                except cclient.NetLost as error:
+                    network_lost(error)
+                    net_status, menu = None, 'gametype'
+                    continue
                 display.version_check(serverversion)
                 room_private = False
                 pin = None
@@ -1569,6 +1637,12 @@ try:
                 else:
                     break
 
+            # A room of an online game under creation : its other players come later, the games for two
+            # players or more can be chosen
+            display.room_creation = net_status == 'YOUAREMASTER'
+            if display.room_creation and menu == 'gamecategory':
+                cparcours.journey(display)['players'] = list(local_players)
+
             if (net_status == 'YOUAREMASTER' or game_type == 'local') and menu == 'gamecategory' and not only_favorites_games_mode:
                 # GAME CATEGORY SELECTION
                 # Display game category
@@ -1658,7 +1732,8 @@ try:
                     except:
                         versionGame='' # not have version number at this time
                     try:
-                        playersOk = choosed_game.check_players_allowed(players_count)
+                        sizes = range(max(2, players_count + 1), 13) if display.room_creation else (players_count,)
+                        playersOk = any(choosed_game.check_players_allowed(size) for size in sizes)
                         if not playersOk:
                             # Its favorite's options are not kept for the next game chosen
                             favorite_options = None
@@ -1778,7 +1853,12 @@ try:
                 """
                 # Wait for the choosed game from server (not again when its wait is resumed)
                 if net_status == 'YOUARESLAVE' and display.net_wait is None:
-                    Game = net_client.get_game()
+                    try:
+                        Game = net_client.get_game()
+                    except cclient.NetLost as error:
+                        network_lost(error)
+                        net_status, menu = None, 'gametype'
+                        continue
                 # Display starting page with a few game info
                 all_players = display.starting(net_client, net_status, local_players, netgamename, Game.replace(' ', '_'),
                                                getattr(choosed_game, 'check_players_allowed', lambda n: True) if net_status == 'YOUAREMASTER' else None)
@@ -1841,7 +1921,12 @@ try:
                         choosed_game = __import__("games.fun.{}".format(Game.replace(' ', '_')), fromlist=["games"])
                     except:
                         choosed_game = __import__("games.sport.{}".format(Game.replace(' ', '_')), fromlist=["games"])
-                game_options, nb_sets = net_client.get_options()
+                try:
+                    game_options, nb_sets = net_client.get_options()
+                except cclient.NetLost as error:
+                    network_lost(error)
+                    net_status, menu = None, 'gametype'
+                    continue
                 display.game_options = game_options
                 display.selected_game = Game.replace(' ', '_')
                 logs.debug("Starting a network game of {} (with options {} with {} players : {}".format(Game.replace(' ', '_'), game_options, players_count, all_players))
@@ -2464,10 +2549,10 @@ try:
                     else:
                         # Else its a net game and it's our turn to wait from network !
                         logs.debug("Waiting for remote player (Player {} and Round {})...".format(actual_player, actual_round))
-                        dart_stroke = str(net_client.wait_someone_play(actual_round, actual_player, player_launch))
-                        while dart_stroke is False:
-                            sleep(0.2)
-                            dart_stroke = net_client.wait_someone_play(actual_round, actual_player, player_launch)
+                        remote_idle = remote_wait(players[actual_player].name)
+                        dart_stroke = str(net_client.wait_someone_play(actual_round, actual_player, player_launch, idle=remote_idle))
+                        if dart_stroke not in ('TIMEOUT', 'GAMEBUTTON'):
+                            remote_idle.end()
 
                         if dart_stroke == 'FINALPLAYERBUTTON':
                             dart_stroke = 'PLAYERBUTTON'

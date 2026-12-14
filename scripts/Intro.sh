@@ -129,17 +129,18 @@ esac
 # The video ends when the game shows its menu : a video which ends sooner leaves its picture of
 # waiting on the screen (the picture of the desktop, include/cscreen.py paint_startup_picture),
 # 2.5 s measured on a Pi 3 once the start got faster (cloud-init stopped). Its start delayed by
-# what is missing : the latest menu of the 6 last starts (« Main menu shown (... s after the power
-# on) » in their logs, RaspyDarts.sh ; 38.5 to 43.3 s on the same Pi 3), minus the length of the
-# video (measured when it was played before)
+# what is missing : the latest menu of the 6 last starts (written by the game once its menu is on the
+# screen, include/cscreen.py main_menu_drawn ; 38.5 to 43.3 s on the same Pi 3), minus the length of the
+# video (measured when it was played before). A start much longer than the others (more than 6 s after
+# the shortest : the first one after an update, 51 s for 44 s) is not counted
 DURATIONS="$PYDARTS_HOME/cache/intro-durees"
 uptime_now() {
 	cut -d' ' -f1 /proc/uptime
 }
-menu_time="$(cat "$RASPYDARTS_DIR"/logs/raspydarts.log "$RASPYDARTS_DIR"/logs/raspydarts.log.bck* 2> /dev/null | sed -n 's/.*Main menu shown (\([0-9.]*\) s after the power on).*/\1/p' | awk '$1 < 120' | sort -n | tail -n 1)"
+menu_time="$(awk '$1 > 0 && $1 < 120' "$PYDARTS_HOME/cache/menu-demarrage" 2> /dev/null | sort -n | awk 'NR == 1 { first = $1 } $1 <= first + 6 { last = $1 } END { print last }')"
 # (the file : a line by video, its length, a tab, its path)
 duration="$(awk -F '\t' -v v="$video" '$2 == v { d = $1 } END { print d }' "$DURATIONS" 2> /dev/null)"
-delay="$(awk -v m="$menu_time" -v d="$duration" -v t="$(uptime_now)" 'BEGIN { if (m == "" || d == "") { print 0; exit } x = m - (t + d) + 0.3; if (x < 0) x = 0; if (x > 8) x = 8; printf "%.1f", x }')"
+delay="$(awk -v m="$menu_time" -v d="$duration" -v t="$(uptime_now)" 'BEGIN { if (m == "" || d == "") { print 0; exit } x = m - (t + d) + 0.5; if (x < 0) x = 0; if (x > 8) x = 8; printf "%.1f", x }')"
 if [ "$delay" != "0" ] && [ "$delay" != "0.0" ]; then
 	echo "Intro delayed by $delay s (menu at $menu_time s, video of $duration s)" >&2
 	sleep "$delay"

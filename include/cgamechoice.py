@@ -185,6 +185,7 @@ def game_texts(screen, game):
 
 # The backgrounds of the screens and the cards drawn, kept from one opening to the next : shared with the
 # journey (include/cparcours.py)
+from include import cparcours    # pylint: disable=wrong-import-position
 from include.cparcours import DRAWN, DRAWN_MAX, PRESSED, keep, recall    # pylint: disable=wrong-import-position,unused-import
 
 
@@ -204,6 +205,8 @@ class GameChoice:
         self.entries = games
         self.favorites = favorites
         self.players = players
+        # A room of an online game : the others join after
+        self.room = bool(getattr(screen, 'room_creation', False))
         self.menu = menu_look(screen, 'games')
         self.offset = 0
         self.focus = 'list'
@@ -226,8 +229,12 @@ class GameChoice:
         return self.limits[game]
 
     def playable(self, game):
-        low, high, pairs = self.limits_of(game)
-        return low <= self.players <= high and not (pairs and self.players % 2)
+        return cparcours.enough_players(self.screen, self.limits_of(game), self.players)
+
+    def playable_text(self, ok):
+        ''' Playable or not, with these players or in a room '''
+        key = 'game-playable' if ok else 'game-not-playable'
+        return self.screen.lang.translate(key + '-online' if self.room else key).replace('{count}', str(self.players))
 
     def name_of(self, game):
         ''' The name of a game as the language files give it '''
@@ -352,7 +359,7 @@ class GameChoice:
         # (the tiles not chosen drawn once for each scroll : all of them at each key took 25 to 40 ms on a Pi 3,
         # then only the chosen one over them)
         key = ('tiles', self.pristine[0] if self.pristine else None, self.category, tuple(self.entries), self.offset,
-               self.players, repr(self.favorites))
+               self.players, self.room, repr(self.favorites))
         surface = recall(key)
         if surface is None:
             screen.screen.set_clip(clip)
@@ -387,7 +394,7 @@ class GameChoice:
         self.keep_card(index)
 
     def card_key(self, index):
-        return ('card', self.pristine[0] if self.pristine else None, self.category, self.entries[index], self.players)
+        return ('card', self.pristine[0] if self.pristine else None, self.category, self.entries[index], self.players, self.room)
 
     def keep_card(self, index):
         box = self.rects['details']
@@ -434,7 +441,7 @@ class GameChoice:
         screen.screen.blit(title, (x, box.y + pad // 2))
         low, high, pairs = self.limits_of(game)
         ok = self.playable(game)
-        chip_text = translate('game-playable' if ok else 'game-not-playable').replace('{count}', str(self.players))
+        chip_text = self.playable_text(ok)
         chip_h = int(min(screen.res_x, screen.res_y) * 0.046)
         label = font(screen, chip_h * 0.62).render(chip_text, True, (255, 255, 255))
         chip = pygame.Rect(x, box.y + pad // 2 + title.get_height() + chip_h // 3, label.get_width() + chip_h, chip_h)
@@ -492,7 +499,7 @@ class GameChoice:
         example = translate('game-players-short').replace('{low}', str(low)).replace('{high}', str(high))
         if low == high:
             example = translate('game-players-only').replace('{count}', str(low))
-        text = translate('pale-games').replace('{count}', str(self.players)).replace('{game}', self.name_of(game)) \
+        text = translate('pale-games-online' if self.room else 'pale-games').replace('{count}', str(self.players)).replace('{game}', self.name_of(game)) \
             .replace('{players}', example)
         side = int(box.height * 0.7)
         path = screen.file_class.get_full_filename(f"logos_menu/{game.replace(' ', '_')}", 'images')

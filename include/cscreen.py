@@ -2667,7 +2667,11 @@ class Screen(pygame.Surface):
             nb_players = 0
             for player in players:
                 nb_players += 1
-                self.menu_item((nb_players, len(players), 0), ('', player, BTN_CHOICE, None), collapsed=True)
+                # What the server knows of its account (a former server says nothing)
+                known = (Rdy.get('ACCOUNTS') or {}).get(player)
+                note = {'unknown': 'online-player-unverified', 'guest': 'online-player-guest'}.get(known)
+                label = f'{player} ({self.lang.translate(note)})' if note else player
+                self.menu_item((nb_players, len(players), 0), ('', label, BTN_CHOICE, None), collapsed=True)
 
             if NetStatus == 'YOUAREMASTER' and nb_players > nb_local_players:
                 if key_pressed is False and old_nb_players != nb_players:
@@ -9745,6 +9749,7 @@ class Screen(pygame.Surface):
                     details_shown = shown[selected - 1].get('details')
                     self.menu_details(details_area, details_shown, pristine)
                 self.update_screen()
+                self.main_menu_drawn(name)
                 full = False
             else:
                 changed = [index for index in range(1, nb_shown + 1) if drawn.get(index) != look(index)]
@@ -10192,6 +10197,7 @@ class Screen(pygame.Surface):
                             pygame.draw.polygon(self.screen, self.colorset['menu-text-white'],
                                                 [(tip_x, middle), (base_x, middle - side // 2), (base_x, middle + side // 2)])
                 self.update_screen()
+                self.main_menu_drawn(name)
                 full = False
                 if self.intro and not intro_is_playing():
                     self.intro = False
@@ -10429,6 +10435,25 @@ class Screen(pygame.Surface):
         colors = self.colorset
         w, h = self.res['x'], self.res['y']
         radius = int(h * .012)
+        # A screen on its side : the buttons two by two under the list (beside it, their names were cut)
+        tall = h > w
+
+        def area(x, y, width, height):
+            return pygame.Rect(int(w * x), int(h * y), int(w * width), int(h * height))
+
+        def head(x, width, height=.045, down=0.0):
+            ''' A part of the line over the list '''
+            if tall:
+                return area(.04 + (x - .04) * .92 / .72, .165, width * .92 / .72, .03)
+            return area(x, .21 + down, width, height)
+
+        def row(index):
+            return area(.06, .205 + index * .0385, .88, .034) if tall else area(.059, .275 + index * .05, .69, .044)
+
+        def button_place(index):
+            if tall:
+                return area(.04 + index % 2 * .475, .71 + index // 2 * .066, .445, .056)
+            return area(.79, .19 + index * .118, .18, .10)
 
         while True:
             # Server : the first of the favorites ; the account of the borne on it
@@ -10493,26 +10518,31 @@ class Screen(pygame.Surface):
                 self.display_background()
                 self.blit_text2('online-title', pygame.Rect(int(w*.045), int(h*.04), int(w*.9), int(h*.1)),
                                 colors['menu-text-white'], align='Left')
-                panel = pygame.Rect(int(w*.04), int(h*.19), int(w*.72), int(h*.70))
+                panel = area(.04, .15, .92, .53) if tall else area(.04, .19, .72, .70)
                 self.new_blit_rect2(panel, colors['menu-header'], corners='All', border_radius=radius, alpha=255)
                 # Server, account and state on one line
                 user = session.get('user') or {}
-                draw_line(self, translate('online-server').format(server=host), pygame.Rect(int(w*.06), int(h*.21), int(w*.27), int(h*.045)),
+                draw_line(self, translate('online-server').format(server=host), head(.06, .27),
                           colors['menu-text'])
                 draw_line(self, translate('online-account-name').format(name=user.get('username', '?')),
-                          pygame.Rect(int(w*.34), int(h*.21), int(w*.24), int(h*.045)), colors['menu-text'])
+                          head(.34, .24), colors['menu-text'])
                 status_color = colors['menu-ok'] if state['status'].startswith('online-connected') \
                     else colors['menu-ko'] if state['status'] == 'online-offline' else colors['menu-inactive']
-                self.new_blit_rect2(pygame.Rect(int(w*.59), int(h*.216), int(w*.015), int(h*.033)), status_color,
+                light = head(.59, .015, .033, .006)
+                if tall:
+                    light = light.inflate(light.height * 2 // 3 - light.width, -light.height // 3)
+                self.new_blit_rect2(light, status_color,
                                     corners='All', border_radius=radius, alpha=255)
-                draw_line(self, translate(state['status']), pygame.Rect(int(w*.612), int(h*.21), int(w*.14), int(h*.045)),
+                draw_line(self, translate(state['status']), head(.617 if tall else .612, .14),
                           colors['menu-text'])
                 zones = {}
                 for index in range(12):
-                    zone = pygame.Rect(int(w*.059), int(h*(.275 + index * .05)), int(w*.69), int(h*.044))
+                    zone = row(index)
                     if index >= len(rooms):
                         self.new_blit_rect2(zone, colors['menu-inactive'], corners='All', border_radius=radius, alpha=255)
-                        draw_line(self, '{:02d}   ---'.format(index + 1), zone.inflate(-18, -8), colors['menu-text-black'])
+                        # (the first one empty : « Aucune partie disponible » is written there)
+                        if index or state['status'] != 'online-connected':
+                            draw_line(self, '{:02d}   ---'.format(index + 1), zone.inflate(-18, -8), colors['menu-text-black'])
                         continue
                     zones['room|{}'.format(index)] = zone
                     self.new_blit_rect2(zone, colors[color(rooms[index], line == index)], corners='All',
@@ -10528,11 +10558,11 @@ class Screen(pygame.Surface):
                         text_zone.w -= size+5
                     draw_line(self, label(rooms[index], index, translate), text_zone, colors['menu-text-black'])
                 if state['status'] == 'online-connected' and not rooms:
-                    draw_line(self, translate('online-no-room'), pygame.Rect(int(w*.07), int(h*.28), int(w*.66), int(h*.035)),
+                    draw_line(self, translate('online-no-room'), row(0).inflate(-int(w * .022), -int(h * .009)),
                               colors['menu-text'])
 
                 for index, name in enumerate(order):
-                    rect = pygame.Rect(int(w*.79), int(h*(.19 + index * .118)), int(w*.18), int(h*.10))
+                    rect = button_place(index)
                     zones[name] = rect
                     if name == 'ready':
                         # A switch : green when the borne is seen online by the others, red otherwise
@@ -10743,6 +10773,44 @@ class Screen(pygame.Surface):
                              border_radius=radius, alpha=255)
         return rect
 
+    # The main menu was shown since the game is started
+    main_menu_seen = False
+    # The starts kept for the intro video (scripts/Intro.sh)
+    MENU_TIMES = 6
+
+    def main_menu_drawn(self, name):
+        '''
+        Measure of the start : the main menu is on the screen (the time since the power on : the hour of
+        the log jumps when the clock of the Pi is set by the network, while starting). Said before it was
+        drawn, the intro video ended 1 s too soon. The last ones kept for scripts/Intro.sh, which ends the
+        video then (the logs lost them after a few starts of the game without a start of the Pi)
+        '''
+        if name != 'main' or self.main_menu_seen:
+            return
+        self.main_menu_seen = True
+        try:
+            with open('/proc/uptime', encoding='utf-8') as uptime:
+                since = float(uptime.read().split()[0])
+        except (OSError, ValueError, IndexError):
+            self.logs.debug("Main menu shown")
+            return
+        self.logs.debug(f"Main menu shown ({since:.1f} s after the power on)")
+        if since >= 120:
+            # (the game started again, not the Pi)
+            return
+        kept = os.path.join(cpaths.user_dir(), 'cache', 'menu-demarrage')
+        try:
+            lines = []
+            if os.path.isfile(kept):
+                with open(kept, encoding='utf-8') as source:
+                    lines = source.read().split()
+            os.makedirs(os.path.dirname(kept), exist_ok=True)
+            with open(kept + '.tmp', 'w', encoding='utf-8') as target:
+                target.write('\n'.join((lines + [f'{since:.1f}'])[-self.MENU_TIMES:]) + '\n')
+            os.replace(kept + '.tmp', kept)
+        except (OSError, ValueError) as error:
+            self.logs.debug(f"Time of the main menu not kept : {error}")
+
     def main_menu(self):
         '''
         Choose Game Type : Local - Network. The menu is described by the files of menus
@@ -10752,19 +10820,8 @@ class Screen(pygame.Surface):
         #self.dmd.send_text(self.lang.translate('Welcome') + "!")
         self.dmd.send_text('Raspydarts')
         menus = self.menus()
-        first = [True]
 
         def banned():
-            if first[0]:
-                # Measure of the start : the main menu is ready (the time since the power on : the
-                # hour of the log jumps when the clock of the Pi is set by the network, while starting)
-                try:
-                    with open('/proc/uptime', encoding='utf-8') as uptime:
-                        since = f" ({float(uptime.read().split()[0]):.1f} s after the power on)"
-                except (OSError, ValueError, IndexError):
-                    since = ''
-                self.logs.debug(f"Main menu shown{since}")
-                first[0] = False
             shown = False
             if self.rpi.banned_gpio is not None:
                 self.message([self.lang.translate('Button {button} ({kind}) is banned.').format(button=self.rpi.banned_gpio, kind='GPIO')], color=(189, 108, 109), size='big')
@@ -12812,13 +12869,8 @@ class Screen(pygame.Surface):
                     self.logs.error("[] No game with name '{0}' find in DefaultConfig['NbOfPlayersPerGame'] dict".format(game.replace(" ", "_")))
                     min_max_players_per_game = [0, 0, False]
                     
-                good_nb_players = int(min_max_players_per_game[0]) <= nb_player and nb_player <= int(min_max_players_per_game[1])
-                player_in_pairs = bool(min_max_players_per_game[2])
+                good_nb_players = cparcours.enough_players(self, min_max_players_per_game, nb_player)
 
-                if player_in_pairs:
-                    if nb_player % 2 != 0:
-                        good_nb_players = False
-                
                 if index == selected:
                     # A favorite with options : its options instead of the description
                     options = self.favorite_entry_options(entry, favorites) if category == 'favoris' else None
@@ -13441,12 +13493,8 @@ class Screen(pygame.Surface):
                 self.logs.error("[] No game with name '{0}' find in DefaultConfig['NbOfPlayersPerGame'] dict".format(game.replace(" ", "_")))
                 min_max_players_per_game = [ 0, 0, False ]
                 
-            good_nb_players = (int(min_max_players_per_game[0]) <= number_of_players) and (number_of_players <= int(min_max_players_per_game[1]))
-            player_in_pairs = bool(min_max_players_per_game[2])
-            if player_in_pairs == True :
-                if (number_of_players % 2) != 0 :
-                    good_nb_players = False
-    
+            good_nb_players = cparcours.enough_players(self, min_max_players_per_game, number_of_players)
+
             text_player = "{0} - {1} {2} {3}".format(min_max_players_per_game[0],
                                                      min_max_players_per_game[1],
                                                      self.lang.translate(f"players"),

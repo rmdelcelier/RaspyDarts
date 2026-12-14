@@ -992,6 +992,16 @@ def game_look(screen, game):
     return (str(game).replace('_', ' ') if text == key else text), image_file(screen, f'logos_menu/{name}')
 
 
+def enough_players(screen, limits, players):
+    '''
+    A game whose limits are (lowest, highest, by pairs) can be played by this number of players. While
+    a room of an online game is created, the others are still to come : one of its sizes is enough
+    '''
+    low, high, pairs = int(limits[0]), int(limits[1]), bool(limits[2])
+    sizes = range(max(2, players + 1), 13) if getattr(screen, 'room_creation', False) else (players,)
+    return any(low <= size <= high and not (pairs and size % 2) for size in sizes)
+
+
 def steps(screen, current, players=None, favorite=False, category=None, game=None):
     '''
     The 4 steps for the screen of the step current (0 to 3) : [(label, value, icons, state)] ; state :

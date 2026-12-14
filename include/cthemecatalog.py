@@ -53,6 +53,8 @@ DELIVERED_AUTHOR = 'RaspyDarts'
 DELIVERED_VERSIONS = {'clear': 1, 'sombre': 2}
 # The versions of a theme already proposed at the start : {"<id>": version}
 OFFERS_FILE = os.path.join(cpaths.user_dir(), 'raspyhub', 'theme_offers.json')
+# In it : the version of RaspyDarts which looked for them last
+SEARCHED = 'raspydarts'
 
 
 def installed(screen, themes=None):
@@ -238,10 +240,13 @@ def offers_said():
         return {}
 
 
-def offer_said(theme):
+def offer_said(screen, theme):
     ''' This version proposed : not again (it stays in the catalogue, « Mise à jour disponible ») '''
-    said = offers_said()
-    said[str(theme['id'])] = int(theme.get('version') or 0)
+    keep_offers({**offers_said(), str(theme['id']): int(theme.get('version') or 0),
+                 SEARCHED: str(cthemehub.theme_version(screen))})
+
+
+def keep_offers(said):
     try:
         os.makedirs(os.path.dirname(OFFERS_FILE), exist_ok=True)
         with open(OFFERS_FILE + '.tmp', 'w', encoding='utf-8') as target:
@@ -259,7 +264,9 @@ def find_offer(screen):
     used = str(screen.config.get_value('SectionGlobals', 'colorset', False) or '')
     if used.casefold() not in DELIVERED_VERSIONS:
         return None
-    themes = read_catalog(screen.logs) or []
+    themes = read_catalog(screen.logs)
+    if themes is None:
+        return None
     here = installed(screen, themes)
     said = offers_said()
     for theme in themes:
@@ -271,8 +278,21 @@ def find_offer(screen):
             continue
         if version_tuple(theme.get('raspydarts_min_version')) > version_tuple(cthemehub.theme_version(screen)):
             continue
+        # (SEARCHED is kept with the answer : asked again if the borne is switched off before)
         return theme
+    keep_offers({**said, SEARCHED: str(cthemehub.theme_version(screen))})
     return None
+
+
+def offer_due(screen):
+    '''
+    The new version of the theme is looked for at this start : at each one when the updates are looked for
+    (Rechercher les mises à jour), else once after each update of RaspyDarts (a borne updated by hand, this
+    setting off, never knew it)
+    '''
+    if screen.config.get_value('SectionGlobals', 'check_for_updates', False):
+        return True
+    return offers_said().get(SEARCHED) != str(cthemehub.theme_version(screen))
 
 
 def start_offer(screen):
@@ -298,7 +318,7 @@ def offer(screen):
                                  .replace('{size}', f"{size / 1048576:.0f}"),
                                  translate(screen, 'theme-offer-explain'), title=translate(screen, 'theme-offer-title'))
     if not wanted or not room(screen, size):
-        offer_said(theme)
+        offer_said(screen, theme)
         return False
     zip_path = download(screen, theme)
     if zip_path is None:
@@ -311,7 +331,7 @@ def offer(screen):
         shutil.rmtree(os.path.dirname(zip_path), ignore_errors=True)
     if name is None:
         return False
-    offer_said(theme)
+    offer_said(screen, theme)
     screen.message([translate(screen, 'theme-offer-done').replace('{theme}', str(theme.get('name'))), 'restarting'], 2000,
                    'menu-ok', 'middle', 'big')
     return True
