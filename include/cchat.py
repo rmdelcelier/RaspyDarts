@@ -130,6 +130,8 @@ class ChatClient:
                             account = event.get('account')
                             if isinstance(account, dict):
                                 self.name = '{} (borne)'.format(account['username'])
+                        elif kind == 'phrase':
+                            self.emotes.append(event)
                         elif kind == 'presence':
                             incoming = event.get('players', [])
                             incoming = [p for p in incoming if isinstance(p, dict) and p.get('id')]

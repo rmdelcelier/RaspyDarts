@@ -12117,7 +12117,7 @@ msgid "online-set-servers-edit"
 msgstr "Editar la lista de servidores…"
 
 msgid "online-set-webcam"
-msgstr "Webcam durante la partida"
+msgstr "Cámaras y micrófono"
 
 msgid "online-set-stats"
 msgstr "Enviar las estadísticas"
@@ -12132,7 +12132,7 @@ msgid "online-set-server-help"
 msgstr "El servidor que reúne las máquinas. Para jugar juntos, los jugadores deben elegir el mismo. Cada servidor tiene sus propias cuentas. En la mayoría de los casos basta uno: la lista es para quien tiene su propio servidor."
 
 msgid "online-set-webcam-help"
-msgstr "Durante su turno, la imagen de su webcam sustituye a su avatar en esta máquina. Las demás máquinas no la reciben y el servidor no graba ni imagen ni sonido."
+msgstr "Su cámara y su micrófono solo se transmiten a las otras máquinas si usted lo pide, y solo a las de la misma partida. No se graba nada en el servidor."
 
 msgid "online-set-stats-help"
 msgstr "Las estadísticas de todas las partidas, en línea o no, ayudan a mejorar RaspyDarts. Se envían sin nombre de jugador. Sus partidas en línea se gestionan aparte, en su cuenta."
@@ -12162,7 +12162,7 @@ msgid "online-set-emotes-shown"
 msgstr "Mostrar los emotes"
 
 msgid "online-set-emotes-help"
-msgstr "Durante una partida en línea, las flechas del teclado o los botones arriba, abajo, izquierda y derecha envían estos emotes. También puede tocarlos abajo a la derecha de la pantalla. Elija una flecha para cambiar su imagen, incluso con una foto suya. El servidor los transmite sin guardarlos."
+msgstr "Durante una partida en línea, las flechas del teclado o los botones arriba, abajo, izquierda y derecha envían estos emotes. También puede tocarlos abajo a la derecha de la pantalla. El bocadillo de al lado envía mensajes ya preparados, que cada uno ve en su idioma (teclas F1 a F6, o las flechas abajo y derecha juntas). Elija una flecha para cambiar su imagen, incluso con una foto suya. El servidor los transmite sin guardarlos."
 
 msgid "emote-choose-up"
 msgstr "Emote de la flecha arriba"
@@ -12245,3 +12245,60 @@ msgstr "Conectado al servidor"
 
 msgid "online-server-failed"
 msgstr "Servidor inaccesible, nuevo intento…"
+
+msgid "phrase-1"
+msgstr "¡Bien jugado!"
+
+msgid "phrase-2"
+msgstr "¡Buena suerte!"
+
+msgid "phrase-3"
+msgstr "¡Oh, qué pena!"
+
+msgid "phrase-4"
+msgstr "¡Te toca!"
+
+msgid "phrase-5"
+msgstr "Un momento…"
+
+msgid "phrase-6"
+msgstr "¡Gracias por la partida!"
+
+msgid "online-medias-sub"
+msgstr "Lo que los demás ven y oyen, lo que usted ve y oye"
+
+msgid "online-medias-webcam"
+msgstr "Mostrar mi cámara"
+
+msgid "online-medias-webcam-help"
+msgstr "Los jugadores de la misma partida ven la imagen de su cámara, desde el inicio de la partida hasta que usted se va. Durante la partida, el botón de la cámara, abajo a la derecha de la pantalla, o la tecla F7, la corta o la vuelve a activar. Botones de la máquina: las flechas arriba e izquierda juntas."
+
+msgid "online-medias-mic"
+msgstr "Abrir mi micrófono"
+
+msgid "online-medias-mic-help"
+msgstr "Los jugadores de la misma partida le oyen, a usted y a quienes están alrededor de la máquina. Durante la partida, el botón del micrófono, o la tecla F8, lo corta o lo vuelve a abrir; se rodea de verde cuando el micrófono oye algo. Botones de la máquina: las flechas arriba y derecha juntas."
+
+msgid "online-medias-webcams"
+msgstr "Mostrar las cámaras"
+
+msgid "online-medias-webcams-help"
+msgstr "La imagen de la cámara sustituye al avatar: la suya durante su turno y las de los demás jugadores que muestran la suya."
+
+msgid "online-medias-voices"
+msgstr "Oír a los demás"
+
+msgid "online-medias-voices-help"
+msgstr "El sonido de los jugadores que han abierto su micrófono, al volumen de los sonidos del juego. Quien habla aparece rodeado de verde. Durante la partida, el botón del altavoz, o la tecla F9, lo corta o lo vuelve a activar. Botones de la máquina: las flechas abajo e izquierda juntas."
+
+msgid "online-medias-webcam-on"
+msgstr "Los jugadores de esta partida verán su cámara"
+
+msgid "online-medias-webcam-off"
+msgstr "Su cámara no se muestra"
+
+msgid "online-medias-mic-on"
+msgstr "Los jugadores de esta partida le oirán"
+
+msgid "online-medias-mic-off"
+msgstr "Su micrófono está cortado"

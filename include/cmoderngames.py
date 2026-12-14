@@ -112,6 +112,7 @@ class GameBoard(cmodern.ModernBoard):
         ''' The avatar of a player in his ring '''
         radius = max(6, radius)
         self.avatar(surface, entry['avatar'], self.point(*center), self.size(radius), entry['color'], max(2, self.size(radius / 14)))
+        self.note_face(surface, entry, self.point(*center), self.size(radius))
 
     def darts_row(self, surface, x, y, values, color, w=150, h=92, gap=20):
         ''' His darts of the volley : the ones thrown in his colour, the others empty '''
@@ -243,10 +244,12 @@ class GameBoard(cmodern.ModernBoard):
         self.screen = display.screen
         self.base = self.screen.copy()
         self.dart_spots, self.fx_spots = {}, {}
+        self.faces, self.faces_shown = [], {}
         self.draw_static(self.base)
         # (the effects of the dart : played while the next one is waited for)
         self.start_effects(previous, data)
         self.screen.blit(self.base, (0, 0))
+        self.draw_faces()
         self.draw_pages(time.monotonic(), force=True)
         if self.memory is not None and self.memory.get('start') is not None:
             self.draw_memory(time.monotonic())

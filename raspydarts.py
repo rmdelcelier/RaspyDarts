@@ -699,6 +699,9 @@ def match_presence(playing=False):
                                 server=f'{servername}:{serverport}' if online else '',
                                 players=[player.name for player in players] if online else ())
         display.emotes.play(online)
+        if online:
+            # (until the room is left : on the screen of the winner too)
+            display.medias.play(True)
     except Exception as error:
         logs.error(f"Spectators : presence not sent ({error})")
 
@@ -843,6 +846,7 @@ def leave_room():
     '''
     The online game left : the server told, the connection closed
     '''
+    display.medias.play(False)
     if display.replay is not None:
         display.replay.stop()
         display.replay = None
@@ -2603,6 +2607,7 @@ try:
                         light_turn(players[actual_player])
 
                     # Display board
+                    display.turn_name = players[actual_player].name
                     if not turn_gone:
                         ClickZones = game.refresh_game_screen(players, actual_round, game.max_round, game.nb_darts - player_launch + 1,
                                         game.nb_darts, game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],

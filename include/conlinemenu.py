@@ -6,7 +6,7 @@ favoris).
   phone (QR code : password, data, deletion).
 - « Ma fiche » and « Mes parties » of this account (include/ccard.py), its statistics erased.
 - The server, one of the favorite ones, their list changed.
-- The webcam in an online game, the emotes (include/cemotes.py), the statistics of the games.
+- The webcams and the microphone (include/cmedias.py), the emotes (include/cemotes.py), the statistics of the games.
 
 On the right (under the lines on a portrait screen) : what the line chosen does.
 """
@@ -23,13 +23,14 @@ import pygame
 from include import cbganim
 from include import caccount
 from include import cemotes
+from include import cmedias
 from include import cmenueditor
 from include.cautodartsmenu import button
 from include.cexplorer import explore
 from include.cgranboardmenu import ask
 
 # The lines which are yes or no : (what is kept in SectionGlobals, its value without it)
-SWITCHES = {'webcam': 'online_webcam', 'stats': 'send_stats', 'emotes-shown': 'online_emotes'}
+SWITCHES = {'stats': 'send_stats', 'emotes-shown': 'online_emotes'}
 
 
 def switched(screen, name):
@@ -208,6 +209,55 @@ def emotes_menu(screen):
             choose_emote(screen, names, cemotes.SLOTS.index(selected))
 
 
+def places(screen):
+    '''
+    Where the lines, what the one chosen does, go, and the height wanted for a line
+    '''
+    portrait = screen.res['y'] > screen.res['x']
+    unit_x, unit_y = screen.res['x'] / 16, screen.res['y'] / 16
+    if portrait:
+        return (pygame.Rect(int(unit_x), int(2.9 * unit_y), int(14 * unit_x), int(5.2 * unit_y)),
+                pygame.Rect(int(unit_x), int(8.4 * unit_y), int(14 * unit_x), int(5.2 * unit_y)), int(0.62 * unit_y))
+    return (pygame.Rect(int(0.8 * unit_x), int(3.3 * unit_y), int(8.6 * unit_x), int(10 * unit_y)),
+            pygame.Rect(int(10 * unit_x), int(3.3 * unit_y), int(5.2 * unit_x), int(10 * unit_y)), int(1.1 * unit_y))
+
+
+@cbganim.moving
+def medias_menu(screen):
+    '''
+    The webcams and the microphones of the online games : what is given to the others, what is shown and heard
+    '''
+    tr = screen.lang.translate
+    left, right, line = places(screen)
+    step = int(1.35 * line)
+    # (a borne without webcam, without microphone : not its line)
+    names = [name for name in cmedias.CHOICES if screen.medias.available(name)]
+    selected = names[0]
+    while True:
+        screen.display_background()
+        screen.menu_header(tr('online-set-webcam'), tr('online-medias-sub'))
+        zones = {}
+        for index, name in enumerate(names):
+            rect = pygame.Rect(left.x, left.y + index * step, left.width, line)
+            cmenueditor.value_item(screen, rect, tr(f'online-medias-{name}'), tr('yes' if cmedias.chosen(screen.config, name) else 'no'),
+                                   selected == name, ratio=0.35)
+            zones[name] = tuple(rect)
+        panel = right.copy()
+        pygame.draw.rect(screen.screen, (25, 25, 25), panel, border_radius=line // 4)
+        help_text = tr('online-set-webcam-help')
+        if selected in cmedias.CHOICES:
+            help_text = tr(f'online-medias-{selected}-help') + ('\n\n' + help_text if selected in ('webcam', 'mic') else '')
+        cmenueditor.paragraph(screen, help_text, panel.inflate(-line // 2, -line // 2), (255, 255, 255))
+        zones['back'] = screen.display_button(selected == 'back', 'back', special='escape')
+        screen.update_screen()
+
+        selected, done = ask(screen, zones, selected, 2000)
+        if done == 'escape' or (done and selected == 'back'):
+            return
+        if done:
+            cmedias.choose(screen.config, selected, not cmedias.chosen(screen.config, selected))
+
+
 @cbganim.moving
 def online_menu(screen):
     '''
@@ -215,15 +265,7 @@ def online_menu(screen):
     '''
     tr = screen.lang.translate
     portrait = screen.res['y'] > screen.res['x']
-    unit_x, unit_y = screen.res['x'] / 16, screen.res['y'] / 16
-    if portrait:
-        left = pygame.Rect(int(unit_x), int(2.9 * unit_y), int(14 * unit_x), int(5.2 * unit_y))
-        right = pygame.Rect(int(unit_x), int(8.4 * unit_y), int(14 * unit_x), int(5.2 * unit_y))
-        line_wanted = int(0.62 * unit_y)
-    else:
-        left = pygame.Rect(int(0.8 * unit_x), int(3.3 * unit_y), int(8.6 * unit_x), int(10 * unit_y))
-        right = pygame.Rect(int(10 * unit_x), int(3.3 * unit_y), int(5.2 * unit_x), int(10 * unit_y))
-        line_wanted = int(1.1 * unit_y)
+    left, right, line_wanted = places(screen)
     selected = 'account'
     while True:
         session = screen.online_known_session()
@@ -235,7 +277,7 @@ def online_menu(screen):
         if session:
             rows += [('games', tr('online-games-title'), None), ('erase', tr('online-set-erase'), None)]
         rows += [('server', tr('online-set-server'), servers[0] if servers else tr('online-set-none')),
-                 ('webcam', tr('online-set-webcam'), tr('yes' if switched(screen, 'webcam') else 'no')),
+                 ('webcam', tr('online-set-webcam'), None),
                  ('emotes', tr('online-set-emotes'), None),
                  ('stats', tr('online-set-stats'), tr('yes' if switched(screen, 'stats') else 'no'))]
         # (the lines which fit in the height, with a space between them)
@@ -283,6 +325,8 @@ def online_menu(screen):
             Card(screen, session).run()
         elif selected == 'erase':
             erase_statistics(screen, session)
+        elif selected == 'webcam':
+            medias_menu(screen)
         elif selected == 'emotes':
             emotes_menu(screen)
         elif selected == 'server':

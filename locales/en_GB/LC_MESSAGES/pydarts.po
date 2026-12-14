@@ -12113,7 +12113,7 @@ msgid "online-set-servers-edit"
 msgstr "Edit the list of servers…"
 
 msgid "online-set-webcam"
-msgstr "Webcam during the game"
+msgstr "Webcams and microphone"
 
 msgid "online-set-stats"
 msgstr "Send the statistics"
@@ -12128,7 +12128,7 @@ msgid "online-set-server-help"
 msgstr "The server which brings the machines together. To play together, players must choose the same one. Each server has its own accounts. One is enough in most cases: the list is for those who run their own server."
 
 msgid "online-set-webcam-help"
-msgstr "During your turn, the picture of your webcam replaces your avatar on this machine. The other machines do not receive it, and the server records neither picture nor sound."
+msgstr "Your webcam and your microphone are given to the other machines only if you ask for it, and only to those in the same game. Nothing is recorded on the server."
 
 msgid "online-set-stats-help"
 msgstr "The statistics of all the games, online or not, help to improve RaspyDarts. They are sent without any player name. Your online games are managed separately, in your account."
@@ -12158,7 +12158,7 @@ msgid "online-set-emotes-shown"
 msgstr "Show the emotes"
 
 msgid "online-set-emotes-help"
-msgstr "During an online game, the arrow keys or the up, down, left and right buttons send these emotes. You can also touch them at the bottom right of the screen. Choose an arrow to change its picture, even with a photo of yours. The server passes them on without keeping them."
+msgstr "During an online game, the arrow keys or the up, down, left and right buttons send these emotes. You can also touch them at the bottom right of the screen. The speech bubble next to them sends ready-made messages, shown to each player in their own language (keys F1 to F6, or the down and right arrows together). Choose an arrow to change its picture, even with a photo of yours. The server passes them on without keeping them."
 
 msgid "emote-choose-up"
 msgstr "Emote of the up arrow"
@@ -12241,3 +12241,60 @@ msgstr "Connected to the server"
 
 msgid "online-server-failed"
 msgstr "Server unreachable, trying again…"
+
+msgid "phrase-1"
+msgstr "Well played!"
+
+msgid "phrase-2"
+msgstr "Good luck!"
+
+msgid "phrase-3"
+msgstr "Oh, bad luck!"
+
+msgid "phrase-4"
+msgstr "Your turn!"
+
+msgid "phrase-5"
+msgstr "One moment…"
+
+msgid "phrase-6"
+msgstr "Thanks for the game!"
+
+msgid "online-medias-sub"
+msgstr "What the others see and hear, what you see and hear"
+
+msgid "online-medias-webcam"
+msgstr "Show my webcam"
+
+msgid "online-medias-webcam-help"
+msgstr "The players in the same game see the picture from your webcam, from the start of the game until you leave. During the game, the camera button at the bottom right of the screen, or the F7 key, turns it off or on. Buttons of the machine: the up and left arrows together."
+
+msgid "online-medias-mic"
+msgstr "Turn on my microphone"
+
+msgid "online-medias-mic-help"
+msgstr "The players in the same game hear you, and the people around the machine. During the game, the microphone button, or the F8 key, turns it off or on; it has a green ring when the microphone hears something. Buttons of the machine: the up and right arrows together."
+
+msgid "online-medias-webcams"
+msgstr "Show the webcams"
+
+msgid "online-medias-webcams-help"
+msgstr "The webcam picture replaces the avatar: yours during your turn, and those of the other players who show theirs."
+
+msgid "online-medias-voices"
+msgstr "Hear the others"
+
+msgid "online-medias-voices-help"
+msgstr "The sound of the players who have turned on their microphone, at the volume of the game sounds. The one who is speaking has a green ring. During the game, the loudspeaker button, or the F9 key, turns it off or on. Buttons of the machine: the down and left arrows together."
+
+msgid "online-medias-webcam-on"
+msgstr "The players in this game will see your webcam"
+
+msgid "online-medias-webcam-off"
+msgstr "Your webcam is not shown"
+
+msgid "online-medias-mic-on"
+msgstr "The players in this game will hear you"
+
+msgid "online-medias-mic-off"
+msgstr "Your microphone is off"

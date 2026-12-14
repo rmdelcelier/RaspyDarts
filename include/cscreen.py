@@ -52,6 +52,7 @@ from include import cfavorites
 from include import cbganim
 from include import cactivity
 from include import cemotes
+from include import cmedias
 from include import cchoice
 from include import cparcours
 from include import cvoice
@@ -333,6 +334,11 @@ class Screen(pygame.Surface):
         rpi.on_idle = self.idle_turn
         # The emotes of an online game (include/cemotes.py), the board « Moderne » being shown
         self.emotes = rpi.emotes = cemotes.Emotes(self)
+        # Its webcams and microphones (include/cmedias.py)
+        self.medias = cmedias.Medias(self)
+        # The name of the player whose turn it is ; the display « Classique » in a table is on the screen
+        self.turn_name = None
+        self.classic_table = False
         self.modern_shown = None
         self.video_player = video_player
         self.image_player = image_player
@@ -1837,6 +1843,7 @@ class Screen(pygame.Surface):
         # (the buttons on the screen of a game with its own : see touch_bar)
         self.touch_band = None
         self.modern_shown = None
+        self.classic_table = False
 
     def is_clicked(self, zones=None, click=False):
         '''
@@ -2640,6 +2647,10 @@ class Screen(pygame.Surface):
         background_index = 2
         # The button Quitter of the player who created the room
         leave_index = 5
+        # The webcam and the microphone given to the others of this game, or not (include/cmedias.py)
+        medias = {}
+        if self.online_known_session() is not None:
+            medias = {name: index for name, index in (('webcam', 6), ('mic', 7)) if self.medias.available(name)}
         nb_players = len(local_players)
         nb_local_players = nb_players
         old_nb_players = nb_players
@@ -2663,6 +2674,7 @@ class Screen(pygame.Surface):
             if key_pressed in ARROW_KEYS and click_zones:
                 places = [(1, click_zones.get('escape')), (2, click_zones.get('shake')), (3, click_zones.get('continue')),
                           (leave_index, click_zones.get('leave')), (background_index, click_zones.get('background'))]
+                places += [(index, click_zones.get(name)) for name, index in medias.items()]
                 selected = self.spatial_step([place for place in places if place[1] is not None], selected, key_pressed)
             else:
                 selected = self.navigate(selected, key_pressed, 0, nb_boutons, nb_boutons)
@@ -2683,6 +2695,11 @@ class Screen(pygame.Surface):
                                                  players)
                 self.activities.add('netwait', self.net_wait_activity, self.net_wait_choice)
                 return 'background'
+
+            elif key_pressed in medias or (key_pressed in ENTER_KEYS and selected in medias.values()):
+                name = key_pressed if key_pressed in medias else next(name for name, index in medias.items() if index == selected)
+                selected = medias[name]
+                self.message([self.lang.translate(f"online-medias-{name}-{'on' if self.medias.toggle(name) else 'off'}")], 1500, None, 'middle', 'big')
 
             elif key_pressed == 'leave' or (key_pressed in ENTER_KEYS and selected == leave_index):
                 self.room_left = True
@@ -2739,7 +2756,7 @@ class Screen(pygame.Surface):
                 nb_boutons = 2
                 click_zones.pop('shake', None)
                 click_zones.pop('continue', None)
-                selected = selected if selected == leave_index else min(selected, 2)
+                selected = selected if selected == leave_index or selected in medias.values() else min(selected, 2)
             background_index = nb_boutons
 
             click_zones['escape'] = self.display_button(1 == selected, 'back', special='escape')
@@ -2757,6 +2774,12 @@ class Screen(pygame.Surface):
             self.blit_text2(self.lang.translate('netwait-background'), button,
                             self.colorset['menu-text-white'] if chosen else self.colorset['menu-text-black'])
             click_zones['background'] = button
+            for place, (name, index) in enumerate(medias.items()):
+                round_one = pygame.Rect(button.right + int(button.height * (0.4 + 1.25 * place)), button.y, button.height, button.height)
+                if selected == index:
+                    pygame.draw.circle(self.screen, self.colorset['menu-selected'], round_one.center, int(button.height * 0.58))
+                cmedias.draw_button(self.screen, round_one, name, self.medias.wanted(name))
+                click_zones[name] = round_one
 
             self.update_screen()
             # If we received the order to LAUNCH or to ABORT game
@@ -8329,7 +8352,7 @@ class Screen(pygame.Surface):
                     # Raspy2DMD : in Paramètres > Afficheur (Raspy2DMD)
                     'dmd_shutdown', 'dmd_player_color',
                     # Online games : in Paramètres > Réglages jeux en ligne (include/conlinemenu.py)
-                    'online_webcam', 'online_emotes', 'emote_pictures'):
+                    'online_webcam', 'online_emotes', 'emote_pictures', 'online_share_webcam', 'online_share_mic', 'online_voices'):
                 avoid.append([option, customization[option], '', 0, []])
                 continue
             if option == 'screen_rotation':
@@ -14362,6 +14385,7 @@ class Screen(pygame.Surface):
         # Init click_zones
         click = None
 
+        self.classic_table = self.modern_shown is None
         self.reset_background()
 
         game_background = self.game_background_file(logo)
@@ -14617,16 +14641,19 @@ class Screen(pygame.Surface):
                         end.buttons_dirty = True
                     end.follow_room()
                 names = [name for name, _ in end.buttons]
-                key = self.rpi.listen_inputs(['arrows'], ['escape', 'enter', 'TOGGLEFULLSCREEN', 'BACKUPBUTTON', 'GAMEBUTTON', 'single-click'],
+                key = self.rpi.listen_inputs(['arrows'] + (['fx'] if self.game_type == 'online' else []), ['escape', 'enter', 'TOGGLEFULLSCREEN', 'BACKUPBUTTON', 'GAMEBUTTON', 'single-click'],
                                              **({'timeout': 300} if replay is not None else {}))
                 if replay is not None and not key:
+                    continue
+                if end.media_chosen(key):
                     continue
                 if end.showing:
                     end.skip()
                     continue
                 if key in ARROW_KEYS:
-                    places = [(index, end.zones.get(name)) for index, name in enumerate(names)]
-                    end.choose(self.spatial_step([place for place in places if place[1] is not None], end.selected, key))
+                    places = [(index, end.zones.get(name)) for index, name in enumerate(names)] + list(end.media_buttons.items())
+                    end.choose(self.spatial_step([place for place in places if place[1] is not None],
+                                                 end.selected if end.media_at is None else end.media_at, key))
                     continue
                 clicked = self.is_clicked(end.zones, key)
                 if clicked:
@@ -15488,10 +15515,20 @@ class Screen(pygame.Surface):
                 self.display_image(self.file_class.get_full_filename(image, 'images'), pos_x, pos_y, width, height, Scale=False, center_x=True, change_colors=[((0, 0, 0), self.colorset['game-darts'])])
             pos_x += width + 2 * self.margin
 
+    def options_bottom(self):
+        '''
+        Where the options written at the bottom right end (display « Classique ») : the bottom of the
+        screen, or over the emotes and the buttons of an online game
+        '''
+        return self.emotes.pad_rect().y if self.game_type == 'online' else self.res_y
+
     def new_display_game_options(self):
         '''
         Display game's options
         '''
+        # (in an online game, the webcams are there)
+        if self.medias.classic():
+            return
         pos_y = self.margin + int(self.res_y / 48) + int(self.res_y / 12)
         height = int(self.res_y / 36)
         width = int(self.res_y / 6)

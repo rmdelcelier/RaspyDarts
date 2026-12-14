@@ -12178,7 +12178,7 @@ msgid "online-set-servers-edit"
 msgstr "Modifica l'elenco dei server…"
 
 msgid "online-set-webcam"
-msgstr "Webcam durante la partita"
+msgstr "Webcam e microfono"
 
 msgid "online-set-stats"
 msgstr "Invia le statistiche"
@@ -12193,7 +12193,7 @@ msgid "online-set-server-help"
 msgstr "Il server che riunisce le postazioni. Per giocare insieme, i giocatori devono scegliere lo stesso. Ogni server ha i propri account. Di solito ne basta uno: l'elenco serve a chi ha un proprio server."
 
 msgid "online-set-webcam-help"
-msgstr "Durante il suo turno, l'immagine della webcam sostituisce il suo avatar su questa postazione. Le altre postazioni non la ricevono e il server non registra né immagini né audio."
+msgstr "La sua webcam e il suo microfono vengono trasmessi alle altre postazioni solo se lo chiede, e solo a quelle della stessa partita. Sul server non viene registrato nulla."
 
 msgid "online-set-stats-help"
 msgstr "Le statistiche di tutte le partite, online o no, aiutano a migliorare RaspyDarts. Vengono inviate senza nome del giocatore. Le sue partite online si gestiscono a parte, nel suo account."
@@ -12223,7 +12223,7 @@ msgid "online-set-emotes-shown"
 msgstr "Mostra le emote"
 
 msgid "online-set-emotes-help"
-msgstr "Durante una partita online, le frecce della tastiera o i pulsanti su, giù, sinistra e destra inviano queste emote. Può anche toccarle in basso a destra sullo schermo. Scelga una freccia per cambiarne l'immagine, anche con una sua foto. Il server le trasmette senza conservarle."
+msgstr "Durante una partita online, le frecce della tastiera o i pulsanti su, giù, sinistra e destra inviano queste emote. Può anche toccarle in basso a destra dello schermo. Il fumetto accanto invia messaggi già pronti, che ognuno vede nella propria lingua (tasti da F1 a F6, o le frecce giù e destra insieme). Scelga una freccia per cambiare la sua immagine, anche con una sua foto. Il server le trasmette senza conservarle."
 
 msgid "emote-choose-up"
 msgstr "Emote della freccia su"
@@ -12306,3 +12306,60 @@ msgstr "Connesso al server"
 
 msgid "online-server-failed"
 msgstr "Server irraggiungibile, nuovo tentativo…"
+
+msgid "phrase-1"
+msgstr "Ben giocato!"
+
+msgid "phrase-2"
+msgstr "Buona fortuna!"
+
+msgid "phrase-3"
+msgstr "Oh, peccato!"
+
+msgid "phrase-4"
+msgstr "Tocca a te!"
+
+msgid "phrase-5"
+msgstr "Un attimo…"
+
+msgid "phrase-6"
+msgstr "Grazie per la partita!"
+
+msgid "online-medias-sub"
+msgstr "Ciò che gli altri vedono e sentono, ciò che lei vede e sente"
+
+msgid "online-medias-webcam"
+msgstr "Mostrare la mia webcam"
+
+msgid "online-medias-webcam-help"
+msgstr "I giocatori della stessa partita vedono l'immagine della sua webcam, dall'inizio della partita fino a quando esce. Durante la partita, il pulsante della webcam in basso a destra dello schermo, o il tasto F7, la spegne o la riaccende. Pulsanti della postazione: le frecce su e sinistra insieme."
+
+msgid "online-medias-mic"
+msgstr "Attivare il mio microfono"
+
+msgid "online-medias-mic-help"
+msgstr "I giocatori della stessa partita sentono lei e chi si trova intorno alla postazione. Durante la partita, il pulsante del microfono, o il tasto F8, lo spegne o lo riaccende; è cerchiato di verde quando il microfono sente qualcosa. Pulsanti della postazione: le frecce su e destra insieme."
+
+msgid "online-medias-webcams"
+msgstr "Mostrare le webcam"
+
+msgid "online-medias-webcams-help"
+msgstr "L'immagine della webcam sostituisce l'avatar: la sua durante il suo turno e quelle degli altri giocatori che mostrano la loro."
+
+msgid "online-medias-voices"
+msgstr "Sentire gli altri"
+
+msgid "online-medias-voices-help"
+msgstr "L'audio dei giocatori che hanno attivato il microfono, al volume dei suoni del gioco. Chi parla è cerchiato di verde. Durante la partita, il pulsante dell'altoparlante, o il tasto F9, lo spegne o lo riaccende. Pulsanti della postazione: le frecce giù e sinistra insieme."
+
+msgid "online-medias-webcam-on"
+msgstr "I giocatori di questa partita vedranno la sua webcam"
+
+msgid "online-medias-webcam-off"
+msgstr "La sua webcam non viene mostrata"
+
+msgid "online-medias-mic-on"
+msgstr "I giocatori di questa partita la sentiranno"
+
+msgid "online-medias-mic-off"
+msgstr "Il suo microfono è spento"

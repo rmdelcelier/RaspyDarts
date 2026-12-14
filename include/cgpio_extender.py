@@ -288,6 +288,7 @@ class Gpio_extender:
         """
         # False/0 si appuie sur le bouton
         pressed = None
+        arrows = set()
 
         # One read per card holding buttons
         # (the bus shared with the thread of the coin acceptor : include/ccoins.py)
@@ -299,6 +300,10 @@ class Gpio_extender:
             if ((not value & 2**pin and button != 'PIN_MISSDART')
                     or (value & 2**pin and button == 'PIN_MISSDART')):
                 pressed = button
+                if button in REPEATED:
+                    arrows.add(button)
+        # (two arrows together : include/cemotes.py)
+        self.arrows_held = arrows
 
         now = time.monotonic()
         if pressed != self.held_button:

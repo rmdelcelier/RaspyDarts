@@ -12112,7 +12112,7 @@ msgid "online-set-servers-edit"
 msgstr "Serverliste bearbeiten…"
 
 msgid "online-set-webcam"
-msgstr "Webcam während des Spiels"
+msgstr "Webcams und Mikrofon"
 
 msgid "online-set-stats"
 msgstr "Statistiken senden"
@@ -12127,7 +12127,7 @@ msgid "online-set-server-help"
 msgstr "Der Server, der die Automaten verbindet. Wer zusammen spielen will, muss denselben wählen. Jeder Server hat eigene Konten. Meist genügt einer: Die Liste ist für alle, die einen eigenen Server betreiben."
 
 msgid "online-set-webcam-help"
-msgstr "Während Sie am Zug sind, ersetzt das Bild Ihrer Webcam Ihren Avatar auf diesem Automaten. Die anderen Automaten empfangen es nicht, und der Server speichert weder Bild noch Ton."
+msgstr "Ihre Webcam und Ihr Mikrofon werden nur auf Ihren Wunsch an die anderen Automaten übertragen, und nur an die in derselben Partie. Auf dem Server wird nichts aufgezeichnet."
 
 msgid "online-set-stats-help"
 msgstr "Die Statistiken aller Spiele, online oder nicht, helfen, RaspyDarts zu verbessern. Sie werden ohne Spielernamen gesendet. Ihre Online-Spiele verwalten Sie getrennt in Ihrem Konto."
@@ -12157,7 +12157,7 @@ msgid "online-set-emotes-shown"
 msgstr "Emotes anzeigen"
 
 msgid "online-set-emotes-help"
-msgstr "Während eines Online-Spiels senden die Pfeiltasten oder die Tasten hoch, runter, links und rechts diese Emotes. Sie können sie auch unten rechts auf dem Bildschirm antippen. Wählen Sie einen Pfeil, um sein Bild zu ändern, auch mit einem eigenen Foto. Der Server leitet sie weiter, ohne sie zu speichern."
+msgstr "Während einer Online-Partie senden die Pfeiltasten oder die Tasten hoch, runter, links und rechts diese Emotes. Sie können sie auch unten rechts auf dem Bildschirm berühren. Die Sprechblase daneben sendet fertige Nachrichten, die jeder in seiner Sprache sieht (Tasten F1 bis F6 oder die Pfeile runter und rechts zusammen). Wählen Sie einen Pfeil, um sein Bild zu ändern, auch mit einem eigenen Foto. Der Server leitet sie weiter, ohne sie zu behalten."
 
 msgid "emote-choose-up"
 msgstr "Emote für Pfeil hoch"
@@ -12240,3 +12240,60 @@ msgstr "Mit dem Server verbunden"
 
 msgid "online-server-failed"
 msgstr "Server nicht erreichbar, neuer Versuch…"
+
+msgid "phrase-1"
+msgstr "Gut gespielt!"
+
+msgid "phrase-2"
+msgstr "Viel Glück!"
+
+msgid "phrase-3"
+msgstr "Oh, schade!"
+
+msgid "phrase-4"
+msgstr "Du bist dran!"
+
+msgid "phrase-5"
+msgstr "Einen Moment…"
+
+msgid "phrase-6"
+msgstr "Danke für das Spiel!"
+
+msgid "online-medias-sub"
+msgstr "Was die anderen sehen und hören, was Sie sehen und hören"
+
+msgid "online-medias-webcam"
+msgstr "Meine Webcam zeigen"
+
+msgid "online-medias-webcam-help"
+msgstr "Die Spieler derselben Partie sehen das Bild Ihrer Webcam, vom Start der Partie bis Sie gehen. Während der Partie schaltet die Kamera-Taste unten rechts auf dem Bildschirm oder die Taste F7 sie aus oder ein. Tasten des Automaten: die Pfeile hoch und links zusammen."
+
+msgid "online-medias-mic"
+msgstr "Mein Mikrofon einschalten"
+
+msgid "online-medias-mic-help"
+msgstr "Die Spieler derselben Partie hören Sie und die Personen rund um den Automaten. Während der Partie schaltet die Mikrofon-Taste oder die Taste F8 es aus oder ein; sie ist grün umrandet, wenn das Mikrofon etwas hört. Tasten des Automaten: die Pfeile hoch und rechts zusammen."
+
+msgid "online-medias-webcams"
+msgstr "Webcams anzeigen"
+
+msgid "online-medias-webcams-help"
+msgstr "Das Webcam-Bild ersetzt den Avatar: Ihres während Ihrer Runde und die der anderen Spieler, die ihres zeigen."
+
+msgid "online-medias-voices"
+msgstr "Die anderen hören"
+
+msgid "online-medias-voices-help"
+msgstr "Der Ton der Spieler, die ihr Mikrofon eingeschaltet haben, in der Lautstärke der Spielgeräusche. Wer spricht, ist grün umrandet. Während der Partie schaltet die Lautsprecher-Taste oder die Taste F9 ihn aus oder ein. Tasten des Automaten: die Pfeile runter und links zusammen."
+
+msgid "online-medias-webcam-on"
+msgstr "Die Spieler dieser Partie werden Ihre Webcam sehen"
+
+msgid "online-medias-webcam-off"
+msgstr "Ihre Webcam wird nicht gezeigt"
+
+msgid "online-medias-mic-on"
+msgstr "Die Spieler dieser Partie werden Sie hören"
+
+msgid "online-medias-mic-off"
+msgstr "Ihr Mikrofon ist aus"

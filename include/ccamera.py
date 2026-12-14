@@ -282,6 +282,17 @@ class Recorder:
             if self.process is None or self.process.poll() is not None or self.settings != settings:
                 self.start(settings)
 
+    def also(self, user, settings, logs):
+        '''
+        Needed too, whatever it records : nothing changed while another user records, these settings once
+        the others have released it
+        '''
+        with self.lock:
+            if self.users and self.process is not None and self.process.poll() is None:
+                self.users.setdefault(user, settings)
+            else:
+                self.need(user, settings, logs)
+
     def release(self, user):
         with self.lock:
             self.users.pop(user, None)

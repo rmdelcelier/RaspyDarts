@@ -836,7 +836,7 @@ class Game(cgame.Game):
                 self.display.blit_text(f'{text}', right_x, right_y + 3 * right_height, right_width, right_height * 2, color=possibilities_color, align='Left', margin=False, Alpha = 255)
                 
             option_height = right_height / 2
-            option_y = self.display.res['y'] - option_height
+            option_y = self.display.options_bottom() - option_height
     
             if self.display.colorset['game-option'] is not None:
                 for option, value in self.options.items():

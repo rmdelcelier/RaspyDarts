@@ -12163,7 +12163,7 @@ msgid "online-set-servers-edit"
 msgstr "Serverlijst bewerken…"
 
 msgid "online-set-webcam"
-msgstr "Webcam tijdens het spel"
+msgstr "Webcams en microfoon"
 
 msgid "online-set-stats"
 msgstr "Statistieken versturen"
@@ -12178,7 +12178,7 @@ msgid "online-set-server-help"
 msgstr "De server die de kasten verbindt. Om samen te spelen moeten de spelers dezelfde kiezen. Elke server heeft zijn eigen accounts. Meestal is één genoeg: de lijst is voor wie een eigen server heeft."
 
 msgid "online-set-webcam-help"
-msgstr "Tijdens je beurt vervangt het beeld van je webcam je avatar op deze kast. De andere kasten ontvangen het niet en de server slaat geen beeld of geluid op."
+msgstr "Je webcam en je microfoon worden alleen op jouw verzoek aan de andere kasten gegeven, en alleen aan die in hetzelfde spel. Er wordt niets op de server opgenomen."
 
 msgid "online-set-stats-help"
 msgstr "De statistieken van alle spellen, online of niet, helpen RaspyDarts te verbeteren. Ze worden zonder spelernaam verstuurd. Je onlinespellen beheer je apart, in je account."
@@ -12208,7 +12208,7 @@ msgid "online-set-emotes-shown"
 msgstr "Emotes tonen"
 
 msgid "online-set-emotes-help"
-msgstr "Tijdens een onlinespel versturen de pijltjestoetsen of de knoppen omhoog, omlaag, links en rechts deze emotes. Je kunt ze ook rechtsonder op het scherm aanraken. Kies een pijl om de afbeelding te wijzigen, ook met een eigen foto. De server geeft ze door zonder ze te bewaren."
+msgstr "Tijdens een onlinespel versturen de pijltjestoetsen of de knoppen omhoog, omlaag, links en rechts deze emotes. Je kunt ze ook rechtsonder op het scherm aanraken. Het tekstballonnetje ernaast verstuurt kant-en-klare berichten, die iedereen in de eigen taal ziet (toetsen F1 tot F6, of de pijlen omlaag en rechts samen). Kies een pijl om de afbeelding te wijzigen, ook met een eigen foto. De server geeft ze door zonder ze te bewaren."
 
 msgid "emote-choose-up"
 msgstr "Emote van pijl omhoog"
@@ -12291,3 +12291,60 @@ msgstr "Verbonden met de server"
 
 msgid "online-server-failed"
 msgstr "Server onbereikbaar, nieuwe poging…"
+
+msgid "phrase-1"
+msgstr "Goed gespeeld!"
+
+msgid "phrase-2"
+msgstr "Veel succes!"
+
+msgid "phrase-3"
+msgstr "O, jammer!"
+
+msgid "phrase-4"
+msgstr "Jouw beurt!"
+
+msgid "phrase-5"
+msgstr "Een ogenblik…"
+
+msgid "phrase-6"
+msgstr "Bedankt voor het spel!"
+
+msgid "online-medias-sub"
+msgstr "Wat de anderen zien en horen, wat jij ziet en hoort"
+
+msgid "online-medias-webcam"
+msgstr "Mijn webcam tonen"
+
+msgid "online-medias-webcam-help"
+msgstr "De spelers van hetzelfde spel zien het beeld van je webcam, van de start van het spel tot je vertrekt. Tijdens het spel zet de cameraknop rechtsonder op het scherm, of de toets F7, hem uit of aan. Knoppen van de kast: de pijlen omhoog en links samen."
+
+msgid "online-medias-mic"
+msgstr "Mijn microfoon aanzetten"
+
+msgid "online-medias-mic-help"
+msgstr "De spelers van hetzelfde spel horen jou en de mensen rond de kast. Tijdens het spel zet de microfoonknop, of de toets F8, hem uit of aan; er staat een groene ring omheen als de microfoon iets hoort. Knoppen van de kast: de pijlen omhoog en rechts samen."
+
+msgid "online-medias-webcams"
+msgstr "Webcams weergeven"
+
+msgid "online-medias-webcams-help"
+msgstr "Het webcambeeld vervangt de avatar: dat van jou tijdens je beurt, en dat van de andere spelers die het hunne tonen."
+
+msgid "online-medias-voices"
+msgstr "De anderen horen"
+
+msgid "online-medias-voices-help"
+msgstr "Het geluid van de spelers die hun microfoon hebben aangezet, op het volume van de spelgeluiden. Wie praat, heeft een groene ring. Tijdens het spel zet de luidsprekerknop, of de toets F9, het uit of aan. Knoppen van de kast: de pijlen omlaag en links samen."
+
+msgid "online-medias-webcam-on"
+msgstr "De spelers van dit spel zien straks je webcam"
+
+msgid "online-medias-webcam-off"
+msgstr "Je webcam wordt niet getoond"
+
+msgid "online-medias-mic-on"
+msgstr "De spelers van dit spel horen je straks"
+
+msgid "online-medias-mic-off"
+msgstr "Je microfoon staat uit"

@@ -1,7 +1,9 @@
 '''
 The emotes of an online game : four pictures sent to the players of the other bornes with the
 arrows (the keyboard, the buttons up, left, right and down, a gamepad), or touched in the small pad
-shown at the bottom right of the screen. The picture itself is sent (the server of the online games
+shown at the bottom right of the screen. In the corners of the pad : the webcam, the microphone and the
+voices of the others cut or not (include/cmedias.py), and the messages ready to be sent (a number : each
+borne writes it in its language), with F1 to F6 on a keyboard. The picture itself is sent (the server of the online games
 gives it to the bornes of the same room, and keeps nothing) : any picture can be chosen.
 
 The pad and the emotes are laid over what is sent to the screen (Screen.update_screen), as the
@@ -20,6 +22,7 @@ import time
 
 import pygame
 
+from include import cmedias
 from include import cpaths
 
 GAME_DIR = os.path.join(cpaths.ROOT_DIR, 'images', 'emotes')
@@ -32,6 +35,11 @@ KEYS = {'up': 0, 'BTN_UP': 0, 'left': 1, 'BTN_LEFT': 1, 'right': 2, 'BTN_RIGHT':
 # A picture as it is sent : its side (pixels), its size at most (bytes, what the server takes)
 SIDE = 128
 MOST_BYTES = 16000
+# Two arrows pressed together (seconds between them at most) : the button of the corner between them ; an
+# arrow alone is done after this time ; the arrows ignored after the two
+TOGETHER = 0.25
+AFTER = 0.6
+BETWEEN = {frozenset((0, 1)): 'webcam', frozenset((0, 2)): 'mic', frozenset((1, 3)): 'voices', frozenset((2, 3)): 'phrases'}
 # The time between two (the server forgets the ones sent within 0.6 s)
 PAUSE = 0.8
 # An emote on the screen (seconds) : it comes, floats up, fades out
@@ -48,6 +56,15 @@ LABELLED = 1.22
 # The pad : its side (part of the smallest side of the screen), how much is seen through it
 PAD = 0.22
 PAD_ALPHA = 190
+# The messages ready to be sent : phrase-1 to phrase-6 of the translations, the keys F1 to F6
+PHRASES = 6
+# Their list closed by itself (seconds)
+LIST_TIME = 10
+# The buttons in the corners of the pad : their place (0 left or top, 1 right or bottom), their size (part
+# of the pad), their key
+CORNER = 0.27
+CORNERS = {'webcam': (0, 0), 'mic': (1, 0), 'voices': (0, 1), 'phrases': (1, 1)}
+CORNER_KEYS = {'F7': 'webcam', 'F8': 'mic', 'F9': 'voices'}
 WAITING_ALPHA = 70
 
 
@@ -136,7 +153,20 @@ class Emotes:
     def __init__(self, screen):
         self.owner = screen
         self.playing = False
+        # The emotes are shown and received (else : the buttons of the corners only)
+        self.shown = True
         self.names = list(DEFAULT)
+        # The list of the messages open (over the pad)
+        self.listed = False
+        self.drawn_state = None
+        # The message chosen in the list by the arrows, the arrow just pressed (number, time), the last time of
+        # two arrows together
+        self.row = 1
+        self.arrow = None
+        self.both = 0.0
+        self.heard = (-10.0, False)
+        # The webcams of the display « Classique » shown
+        self.windows = []
         self.payloads = {}
         self.sent = 0.0
         self.waiting = False
@@ -159,7 +189,9 @@ class Emotes:
         '''
         An online game starts, or is over (or there was none)
         '''
-        playing = bool(playing and wanted(self.owner.config))
+        playing = bool(playing)
+        self.shown = wanted(self.owner.config)
+        self.listed = False
         if playing and not self.playing:
             self.names = chosen(self.owner.config)
             self.pads = {}
@@ -185,7 +217,35 @@ class Emotes:
         return getattr(self.owner, '_lobby_chat_client', None)
 
     def with_pad(self):
-        return self.playing and self.reading
+        return self.playing and self.reading and bool(self.shown or self.buttons())
+
+    def buttons(self):
+        '''
+        The buttons of the corners of the pad : name -> its look (on, off, 'loud' : heard now)
+        '''
+        found = self.media_buttons()
+        if self.shown and self.client() is not None:
+            found['phrases'] = True
+        return found
+
+    def microphone(self):
+        ''' This borne has a microphone (looked at every 5 seconds) '''
+        now = time.monotonic()
+        if now - self.heard[0] > 5:
+            self.heard = (now, self.owner.medias.available('mic'))
+        return self.heard[1]
+
+    def media_buttons(self):
+        ''' Those of the webcam, the microphone and the voices : while other bornes are there '''
+        medias = self.owner.medias
+        found = {}
+        if medias.connected and medias.others:
+            if medias.filming():
+                found['webcam'] = medias.wanted('webcam')
+            if self.microphone():
+                found['mic'] = medias.wanted('mic') and ('loud' if time.monotonic() - medias.loud < 0.5 else True)
+            found['voices'] = medias.wanted('voices')
+        return found
 
     # ------------------------------------------------------------------ the inputs
     def take(self, key, arrows=True):
@@ -196,14 +256,110 @@ class Emotes:
         if not self.with_pad():
             return False
         slot = None
+        if arrows and isinstance(key, str) and key in KEYS:
+            self.press(KEYS[key])
+            return True
         if isinstance(key, tuple):
+            listed, self.listed = self.listed, False
+            number = self.phrase_at(key) if listed else None
             slot = self.touched(key)
-        elif arrows and isinstance(key, str):
-            slot = KEYS.get(key)
+            if number is not None:
+                self.say(number)
+                return True
+            if listed:
+                # (elsewhere : the list closed, nothing else)
+                return True
+        elif isinstance(key, str) and key[:1] == 'F' and key[1:].isdigit():
+            slot = CORNER_KEYS.get(key)
+            if slot not in self.buttons():
+                slot = None
+                if self.shown and int(key[1:]) in range(1, PHRASES + 1):
+                    self.say(int(key[1:]))
+            if slot is None:
+                # (never a dart of the game)
+                return True
         if slot is None:
             return False
-        self.send(slot)
+        if slot in CORNERS:
+            self.corner_done(slot)
+        else:
+            self.send(slot)
         return True
+
+    def corner_done(self, name):
+        ''' A button of the corners '''
+        if name == 'phrases':
+            self.listed = time.monotonic()
+            self.row = 1
+        else:
+            self.owner.medias.toggle(name)
+
+    def press(self, slot):
+        '''
+        An arrow (a button of the borne) : its emote, unless the one beside it comes with it, the button of the
+        corner between them then. The list of the messages open : up and down choose, right sends, left closes
+        '''
+        now = time.monotonic()
+        if now - self.both < AFTER:
+            return
+        if self.listed:
+            self.listed = now
+            if slot in (0, 3):
+                self.row = (self.row - 1 + (1 if slot == 3 else -1)) % PHRASES + 1
+            else:
+                self.listed = False
+                if slot == 2:
+                    self.say(self.row)
+            return
+        if self.arrow is not None and self.arrow[0] != slot and self.together({slot, self.arrow[0]}, now):
+            return
+        if self.arrow is None:
+            self.arrow = (slot, now)
+
+    def together(self, slots, now):
+        ''' Two arrows pressed : the button between them done, True '''
+        name = BETWEEN.get(frozenset(slots))
+        if name not in self.buttons():
+            return False
+        self.arrow, self.both = None, now
+        self.corner_done(name)
+        return True
+
+    def arrows_now(self):
+        ''' The arrows : those held together, the one waiting for another one '''
+        now = time.monotonic()
+        held = {KEYS[name] for name in self.owner.rpi.arrows_held()}
+        if now - self.both < AFTER:
+            if held:
+                self.both = now
+            self.arrow = None
+        elif len(held) == 2 and not self.listed and self.together(held, now):
+            pass
+        elif self.arrow is not None and now - self.arrow[1] >= TOGETHER:
+            slot, self.arrow = self.arrow[0], None
+            if self.shown and self.with_pad():
+                self.send(slot)
+
+    def say(self, number):
+        ''' A message ready sent '''
+        now = time.monotonic()
+        client = self.client()
+        if now - self.sent < PAUSE or client is None or not client.command({'type': 'phrase', 'number': number}):
+            return
+        self.sent = now
+        self.show(self.bubble(number), client.name.replace(' (borne)', ''), sent=True)
+
+    def bubble(self, number):
+        ''' A message in its bubble '''
+        text = self.owner.lang.translate(f'phrase-{number}')
+        picture = self.owner.get_font(60).render(text, True, (24, 24, 28))
+        high = picture.get_height()
+        surface = pygame.Surface((picture.get_width() + high, int(high * 1.45)), pygame.SRCALPHA)
+        body = pygame.Rect(0, 0, surface.get_width(), int(high * 1.15))
+        pygame.draw.rect(surface, (255, 255, 255, 245), body, border_radius=body.height // 2)
+        pygame.draw.polygon(surface, (255, 255, 255, 245), [(high, body.bottom - 2), (high * 2, body.bottom - 2), (int(high * 1.1), surface.get_height())])
+        surface.blit(picture, (high // 2, (body.height - high) // 2))
+        return surface
 
     def send(self, slot):
         now = time.monotonic()
@@ -223,14 +379,24 @@ class Emotes:
         client = self.client()
         while client is not None and client.emotes:
             event = client.emotes.popleft()
+            if not self.shown:
+                continue
             try:
+                if event.get('type') == 'phrase':
+                    number = int(event.get('number') or 0)
+                    if 1 <= number <= PHRASES:
+                        self.show(self.bubble(number), self.sender(event))
+                    continue
                 picture = pygame.image.load(io.BytesIO(base64.b64decode(event['image'])), 'emote.png').convert_alpha()
             except Exception as error:    # pylint: disable=broad-except
                 self.owner.logs.warning(f"Emote received not read ({error})")
                 continue
-            # (« 003 · Anna (borne) » : the name the server gives to a borne)
-            name = str(event.get('name') or '').split('·')[-1].replace('(borne)', '').strip()
-            self.show(picture, name)
+            self.show(picture, self.sender(event))
+
+    @staticmethod
+    def sender(event):
+        ''' « 003 · Anna (borne) » : the name the server gives to a borne '''
+        return str(event.get('name') or '').split('·')[-1].replace('(borne)', '').strip()
 
     # ------------------------------------------------------------------ what is shown
     @staticmethod
@@ -247,12 +413,19 @@ class Emotes:
         zone, side = self.zone(name, sent)
         labelled = not sent
         now = time.monotonic()
+        # (a message : wide, as much as the place allows)
+        wide = picture.get_width() > picture.get_height() * 1.5
+        size = (side, side)
+        if wide:
+            part = min(zone.width * (1 if sent else 0.92) / picture.get_width(), side * (0.5 if sent else 0.42) / picture.get_height())
+            size = (max(1, int(picture.get_width() * part)), max(1, int(picture.get_height() * part)))
+            side = size[1]
         # (side by side when there is room : left, right, middle)
         self.count = sum(1 for item in self.shows if item['zone'] == zone) and self.count + 1
         free = max(0, zone.width - side) // 2
-        lane = int(min(free, side * 0.55) * (0, -1, 1)[self.count % 3])
+        lane = 0 if wide else int(min(free, side * 0.55) * (0, -1, 1)[self.count % 3])
         self.shows.append({'name': name, 'sent': sent, 'zone': zone, 'side': side, 'lane': lane, 'start': now,
-                           'picture': pygame.transform.smoothscale(picture, (side, side)), 'ready': {}, 'labelled': labelled})
+                           'picture': pygame.transform.smoothscale(picture, size), 'size': size, 'ready': {}, 'labelled': labelled})
         self.shows = self.shows[-MOST:]
         self.last = 0.0
 
@@ -281,6 +454,9 @@ class Emotes:
         side = int(min(width, height) * PAD)
         margin = side // 16
         board = getattr(self.owner, 'modern_shown', None)
+        if board is None and self.owner.classic_table and width > height:
+            # (the table fills the bottom of the screen : at the left of the name of the game)
+            return pygame.Rect(width * 16 // 100, height * 34 // 100 - side, side, side)
         row = board.others_end() if board is not None else None
         if row is not None and width - row.right >= side + 2 * margin and row.centery + side // 2 < height:
             # (room beside the cards of the others)
@@ -294,26 +470,66 @@ class Emotes:
         middle, end = (side - cell) // 2, side - cell
         return [pygame.Rect(x, y, cell, cell) for x, y in ((middle, 0), (0, middle), (end, middle), (middle, end))]
 
+    @staticmethod
+    def corner(side, name):
+        ''' The place of a button of the corners in the pad '''
+        small = int(side * CORNER)
+        return pygame.Rect(CORNERS[name][0] * (side - small), CORNERS[name][1] * (side - small), small, small)
+
     def touched(self, place):
-        ''' The emote of the pad at this place (a click, a touch) '''
+        ''' The emote (its number) or the button (its name) of the pad at this place (a click, a touch) '''
         pad = self.pad_rect()
-        for slot, cell in enumerate(self.cells(pad.width)):
+        for name in self.buttons():
+            if self.corner(pad.width, name).move(pad.topleft).collidepoint(place[0], place[1]):
+                return name
+        for slot, cell in enumerate(self.cells(pad.width) if self.shown else ()):
             if cell.move(pad.topleft).collidepoint(place[0], place[1]):
                 return slot
         return None
 
-    def pad(self, side, waiting):
+    # ------------------------------------------------------------------ the list of the messages
+    def list_rect(self):
+        ''' Over the pad, against the right of the screen '''
+        width, height = self.owner.screen.get_size()
+        pad = self.pad_rect()
+        line = int(pad.width * 0.24)
+        high, wide = line * PHRASES, min(width - 8, int(pad.width * 1.5))
+        return pygame.Rect(min(pad.right, width) - wide, max(4, min(pad.y, height - high) - high - 6 if pad.y > high else pad.bottom - high), wide, high)
+
+    def phrase_at(self, place):
+        box = self.list_rect()
+        return (place[1] - box.y) * PHRASES // box.height + 1 if box.collidepoint(place[0], place[1]) else None
+
+    def phrases(self, size):
+        ''' The messages, one a line, the one chosen by the arrows filled '''
+        key = ('phrases', size, self.row)
+        if key not in self.pads:
+            surface = pygame.Surface(size, pygame.SRCALPHA)
+            line = size[1] // PHRASES
+            for index in range(PHRASES):
+                row = pygame.Rect(0, index * line, size[0], line - 4)
+                pygame.draw.rect(surface, (170, 25, 25, 245) if index + 1 == self.row else (18, 18, 22, 240), row, border_radius=row.height // 3)
+                pygame.draw.rect(surface, (255, 255, 255, 200), row, 2, border_radius=row.height // 3)
+                text = self.owner.get_font(int(row.height * 0.62)).render(self.owner.lang.translate(f'phrase-{index + 1}'), True, (255, 255, 255))
+                most = row.width - row.height // 2
+                if text.get_width() > most:
+                    text = pygame.transform.smoothscale(text, (most, max(1, text.get_height() * most // text.get_width())))
+                surface.blit(text, text.get_rect(center=row.center))
+            self.pads[key] = surface
+        return self.pads[key]
+
+    def pad(self, side, waiting, buttons=()):
         '''
         The pad : the four emotes at the places of the arrows which send them, each with its arrow ;
-        paler while another one cannot be sent yet
+        paler while another one cannot be sent yet ; the buttons of the corners
         '''
-        key = (side, waiting)
+        key = (side, waiting, tuple(buttons))
         if key in self.pads:
             return self.pads[key]
         surface = pygame.Surface((side, side), pygame.SRCALPHA)
         cells = self.cells(side)
         center = side // 2
-        for slot, (cell, (way_x, way_y)) in enumerate(zip(cells, ((0, -1), (-1, 0), (1, 0), (0, 1)))):
+        for slot, (cell, (way_x, way_y)) in enumerate(zip(cells if self.shown else (), ((0, -1), (-1, 0), (1, 0), (0, 1)))):
             pygame.draw.circle(surface, (18, 18, 22, 235), cell.center, cell.width // 2)
             pygame.draw.circle(surface, (255, 255, 255, 200), cell.center, cell.width // 2, max(2, side // 90))
             picture = self.load(path_of(self.names[slot]))
@@ -330,6 +546,8 @@ class Emotes:
                 (center + way_x * base + way_y * wide, center + way_y * base + way_x * wide),
                 (center + way_x * base - way_y * wide, center + way_y * base - way_x * wide)])
         surface.fill((255, 255, 255, WAITING_ALPHA if waiting else PAD_ALPHA), special_flags=pygame.BLEND_RGBA_MULT)
+        for name, state in buttons:
+            cmedias.draw_button(surface, self.corner(side, name), name, state)
         surface.set_alpha(255, pygame.RLEACCEL)
         self.pads[key] = surface
         return surface
@@ -362,15 +580,16 @@ class Emotes:
     def ready(self, item, size, blur, fade):
         key = (size, blur, fade)
         if key not in item['ready']:
-            side = item['side'] * size // 6
-            picture = pygame.transform.smoothscale(item['picture'], (side, side))
-            if blur:
+            wide, side = (max(1, length * size // 6) for length in item['size'])
+            picture = pygame.transform.smoothscale(item['picture'], (wide, side))
+            # (a message stays sharp : it is read)
+            if blur and wide == side:
                 small = max(26, side // (2 + 2 * blur))
                 picture = pygame.transform.smoothscale(pygame.transform.smoothscale(picture, (small, small)), (side, side))
             if size == 6 and item['labelled'] and item['name']:
                 label = self.label(item)
-                whole = pygame.Surface((max(side, label.get_width()), int(side * LABELLED)), pygame.SRCALPHA)
-                whole.blit(picture, ((whole.get_width() - side) // 2, 0))
+                whole = pygame.Surface((max(wide, label.get_width()), side + label.get_height()), pygame.SRCALPHA)
+                whole.blit(picture, ((whole.get_width() - wide) // 2, 0))
                 whole.blit(label, ((whole.get_width() - label.get_width()) // 2, whole.get_height() - label.get_height()))
                 picture = whole
             if fade < 3:
@@ -384,7 +603,7 @@ class Emotes:
     def label(self, item):
         ''' The name of who sent it, on a dark band '''
         if item.get('label') is None:
-            side = item['side']
+            side = item['side'] if item['size'][0] == item['size'][1] else item['side'] * 2
             height = int(side * (LABELLED - 1))
             text = self.owner.get_font(int(height * 0.8)).render(item['name'], True, (255, 255, 255))
             most = int(side * 1.2) - height
@@ -405,14 +624,18 @@ class Emotes:
         '''
         now = time.monotonic()
         self.shows = [item for item in self.shows if now - item['start'] < SHOWN]
-        if not self.with_pad() and not self.shows:
+        windows = self.windows if self.playing and self.reading else []
+        if not self.with_pad() and not self.shows and not windows:
             return []
         whole = surface.get_rect()
         items = [(rect, picture) for picture, rect in
                  (self.look(item, sum(1 for other in self.shows[index + 1:] if other['zone'] == item['zone'])) for index, item in enumerate(self.shows))]
+        items = [(item[4], item) for item in windows] + items
         place = self.pad_rect()
         if self.with_pad() and (pad or any(place.colliderect(rect) for rect in self.shown_rects + [rect for rect, _ in items])):
             items.insert(0, (place, None))
+        if self.with_pad() and self.listed:
+            items.append((self.list_rect(), 'phrases'))
         if rects is not None:
             # Only what the parts sent touch (and what touches it : an emote over the pad)
             parts = [pygame.Rect(rect) for rect in rects if rect is not None]
@@ -425,8 +648,12 @@ class Emotes:
                 continue
             self.under.append((area, surface.subsurface(area).copy()))
             if picture is None:
-                surface.blit(self.pad(rect.width, now - self.sent < PAUSE), rect)
+                surface.blit(self.pad(rect.width, self.shown and now - self.sent < PAUSE, tuple(self.buttons().items())), rect)
                 self.pad_place = area
+            elif isinstance(picture, tuple):
+                surface.blit(self.owner.medias.classic_picture(picture), rect)
+            elif isinstance(picture, str):
+                surface.blit(self.phrases(rect.size), rect)
             else:
                 surface.blit(picture, rect)
             sent.append(area)
@@ -444,16 +671,24 @@ class Emotes:
         '''
         if self.playing:
             self.receive()
+            self.arrows_now()
+            if time.monotonic() - self.last < FRAME:
+                return
+        self.windows = self.owner.medias.classic() if self.playing and self.reading else []
         shown = self.with_pad()
-        waiting = shown and time.monotonic() - self.sent < PAUSE
-        changed = waiting != self.waiting or shown != self.pad_drawn
+        if not shown or (self.listed and time.monotonic() - self.listed > LIST_TIME):
+            self.listed = False
+        waiting = shown and self.shown and time.monotonic() - self.sent < PAUSE
+        state = (waiting, shown, shown and tuple(self.buttons().items()), self.listed, self.row,
+                 tuple((item[0], item[2], item[3]) for item in self.windows))
+        changed = state != self.drawn_state
         if not self.shows and not self.shown_rects and not changed:
             return
         now = time.monotonic()
         if now - self.last < FRAME:
             return
         self.last = self.clock = now
-        self.waiting = waiting
+        self.waiting, self.drawn_state = waiting, state
         surface = self.owner.screen
         drawn = self.over(surface, pad=changed)
         gone = [rect for rect in self.shown_rects if rect not in drawn]

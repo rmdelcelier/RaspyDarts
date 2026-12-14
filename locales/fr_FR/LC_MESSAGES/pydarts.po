@@ -11725,7 +11725,7 @@ msgid "online-set-servers-edit"
 msgstr "Modifier la liste des serveurs…"
 
 msgid "online-set-webcam"
-msgstr "Webcam pendant la partie"
+msgstr "Webcams et micro"
 
 msgid "online-set-stats"
 msgstr "Envoyer les statistiques"
@@ -11740,7 +11740,7 @@ msgid "online-set-server-help"
 msgstr "Le serveur qui réunit les bornes. Pour jouer ensemble, les joueurs doivent choisir le même. Chaque serveur a ses propres comptes. Un seul suffit dans la plupart des cas : la liste sert à qui a son propre serveur."
 
 msgid "online-set-webcam-help"
-msgstr "Pendant votre tour, l'image de votre webcam remplace votre avatar sur cette borne. Les autres bornes ne la reçoivent pas, et le serveur n'enregistre ni image ni son."
+msgstr "Votre webcam et votre micro ne sont donnés aux autres bornes que si vous le demandez, et seulement à celles de la même partie. Rien n'est enregistré sur le serveur."
 
 msgid "online-set-stats-help"
 msgstr "Les statistiques de toutes les parties, en ligne ou non, aident à améliorer RaspyDarts. Elles partent sans pseudo. Vos parties en ligne se gèrent à part, dans votre compte."
@@ -11770,7 +11770,7 @@ msgid "online-set-emotes-shown"
 msgstr "Afficher les emotes"
 
 msgid "online-set-emotes-help"
-msgstr "Pendant une partie en ligne, les flèches du clavier ou les boutons haut, bas, gauche et droite envoient ces emotes. Vous pouvez aussi les toucher en bas à droite de l'écran. Choisissez une flèche pour changer son image, même avec une photo à vous. Le serveur les transmet sans les garder."
+msgstr "Pendant une partie en ligne, les flèches du clavier ou les boutons haut, bas, gauche et droite envoient ces emotes. Vous pouvez aussi les toucher en bas à droite de l'écran. La bulle, à côté, envoie des messages tout prêts, écrits chez chacun dans sa langue (touches F1 à F6, ou les flèches bas et droite ensemble). Choisissez une flèche pour changer son image, même avec une photo à vous. Le serveur les transmet sans les garder."
 
 msgid "emote-choose-up"
 msgstr "Emote de la flèche haut"
@@ -11853,3 +11853,60 @@ msgstr "Connecté au serveur"
 
 msgid "online-server-failed"
 msgstr "Serveur injoignable, nouvel essai…"
+
+msgid "phrase-1"
+msgstr "Bien joué !"
+
+msgid "phrase-2"
+msgstr "Bonne chance !"
+
+msgid "phrase-3"
+msgstr "Oh, dommage !"
+
+msgid "phrase-4"
+msgstr "À toi de jouer !"
+
+msgid "phrase-5"
+msgstr "Un instant…"
+
+msgid "phrase-6"
+msgstr "Merci pour la partie !"
+
+msgid "online-medias-sub"
+msgstr "Ce que les autres voient et entendent, ce que vous voyez et entendez"
+
+msgid "online-medias-webcam"
+msgstr "Montrer ma webcam"
+
+msgid "online-medias-webcam-help"
+msgstr "Les joueurs de la même partie voient l'image de votre webcam, du lancement de la partie jusqu'à votre départ. Pendant la partie, le bouton caméra en bas à droite de l'écran, ou la touche F7, la coupe ou la remet. Boutons de la borne : les flèches haut et gauche ensemble."
+
+msgid "online-medias-mic"
+msgstr "Ouvrir mon micro"
+
+msgid "online-medias-mic-help"
+msgstr "Les joueurs de la même partie vous entendent, vous et ceux qui sont autour de la borne. Pendant la partie, le bouton micro, ou la touche F8, le coupe ou le remet ; il est entouré de vert quand le micro entend quelque chose. Boutons de la borne : les flèches haut et droite ensemble."
+
+msgid "online-medias-webcams"
+msgstr "Afficher les webcams"
+
+msgid "online-medias-webcams-help"
+msgstr "L'image de la webcam remplace l'avatar : la vôtre pendant votre tour, celles des autres joueurs qui montrent la leur."
+
+msgid "online-medias-voices"
+msgstr "Entendre les autres"
+
+msgid "online-medias-voices-help"
+msgstr "Le son des joueurs qui ont ouvert leur micro, au volume des sons du jeu. Celui qui parle est entouré de vert. Pendant la partie, le bouton haut-parleur, ou la touche F9, le coupe ou le remet. Boutons de la borne : les flèches bas et gauche ensemble."
+
+msgid "online-medias-webcam-on"
+msgstr "Les joueurs de cette partie verront votre webcam"
+
+msgid "online-medias-webcam-off"
+msgstr "Votre webcam n'est pas montrée"
+
+msgid "online-medias-mic-on"
+msgstr "Les joueurs de cette partie vous entendront"
+
+msgid "online-medias-mic-off"
+msgstr "Votre micro est coupé"

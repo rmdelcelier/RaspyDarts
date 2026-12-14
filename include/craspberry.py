@@ -319,6 +319,7 @@ class Craspberry():
         self.on_music = None
         # The emotes of the online games (include/cemotes.py), given by the screen
         self.emotes = None
+        self.gpio_arrows = set()
         # Animated background of the menus (include/cbganim.py) : its turn at each turn of the
         # reading ; True : the screen shown must be drawn again ('resize')
         self.on_idle = None
@@ -868,12 +869,17 @@ class Craspberry():
                         self.inputs.remove(pin)
             return 0
 
+    def arrows_held(self):
+        ''' The buttons of the arrows pressed now (two together : include/cemotes.py) '''
+        return {name.replace('PIN_', 'BTN_') for name in self.gpio_arrows | set(getattr(self.gpio, 'arrows_held', ()))}
+
     def read_buttons(self):
         """
         Read GPIO (Button's) : a button once when pressed (GPIO_REPEAT : again when held)
         """
         gpio_read = None
         p_key = None
+        self.gpio_arrows = set()
         for key in list(self.pins):
             try:
                 level = gpio.input(self.pins[key])
@@ -889,6 +895,8 @@ class Craspberry():
                 # NC Piezzo case (connected between GPIO and +5V)
                 if key != self.banned_gpio:
                     gpio_read = key
+                    if key in ('PIN_UP', 'PIN_DOWN', 'PIN_LEFT', 'PIN_RIGHT'):
+                        self.gpio_arrows.add(key)
                 else:
                     p_key = key
 
@@ -1022,7 +1030,7 @@ class Craspberry():
             self.emotes.reading = emotes is not None
         arrows = emotes is not None and bool(args) and 'arrows' not in args[0]
         if arrows:
-            args = (list(args[0]) + ['arrows'],) + args[1:]
+            args = (list(args[0]) + ['arrows', 'fx'],) + args[1:]
         while True:
             if self.scripted:
                 item = self.scripted.pop(0)

@@ -1359,7 +1359,7 @@ class Game(cgame.Game):
 
         # Game's options
         option_height = right_height / 2
-        option_y = self.display.res['y'] - option_height
+        option_y = self.display.options_bottom() - option_height
 
         if self.display.colorset['game-option'] is not None:
             for option, value in self.options.items():

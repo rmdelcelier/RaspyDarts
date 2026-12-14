@@ -668,11 +668,14 @@ class Game:
 
     def modern_live(self, player):
         '''
-        The webcam shown for this player : an online game, and not a player of another borne (filmed
-        elsewhere : it is the webcam of this one)
+        The webcam shown for this player : an online game ; a player of another borne : its webcam, if it
+        gives it
         '''
-        return self.display.game_type == 'online' and player.name not in (self.display.remote_players or ()) and self.display.online_webcam() \
-            and self.modern_webcam()
+        if self.display.game_type == 'online' and player.name in (self.display.remote_players or ()):
+            # (given by his borne : include/cmedias.py)
+            return self.display.medias.showing(player.name)
+        # (of this borne : only while it is given to the others, « LIVE » means what they see)
+        return self.display.game_type == 'online' and self.display.online_webcam() and self.display.medias.giving() and self.modern_webcam()
 
     def modern_webcam(self):
         '''
@@ -939,6 +942,8 @@ class Game:
         self.modern_volley_start(players, actual_player, actual_round)
         online = self.display.game_type == 'online'
         current['webcam'] = self.modern_live(player)
+        # (asked again by the board : a webcam which comes or is cut during the turn)
+        live = (lambda: bool(self.modern_live(player))) if self.display.game_type == 'online' else None
         # His volleys : the last ones, the one being played highlighted
         short = lang.translate('modern-round-short')
         volleys = []
@@ -954,7 +959,7 @@ class Game:
         aim, whole = ([], None) if end_of_game else self.modern_aim(summary=True)
         data = {'players': entries, 'current': actual_player, 'teams': None, 'end': end_of_game, 'online': online,
                 'options': self.modern_options(set_number, max_set), 'background': self.display.game_background_file(logo),
-                'title': self.modern_title(),
+                'title': self.modern_title(), 'live': live,
                 'volleys': volleys, 'stats': self.modern_stats(player), 'usual': None, 'hits': hits, 'best_number': best_number,
                 'zaps': [], 'hide': [], 'aim': aim,
                 # (a score which falls is a loss, its burst red ; not where the lowest wins)

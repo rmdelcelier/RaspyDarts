@@ -99,6 +99,10 @@ DefaultConfig['SectionGlobals'] = {
     'send_stats': True,
     # Online games : the webcam of the borne instead of the avatar of its players (include/conlinemenu.py)
     'online_webcam': True,
+    # ... given to the other bornes of the game, as its microphone (include/cmedias.py) ; their voices heard
+    'online_share_webcam': False,
+    'online_share_mic': False,
+    'online_voices': True,
     'online_emotes': True,
     'emote_pictures': '',
     # Raspy2DMD : powered off with RaspyDarts (Quitter : « shutdwn| » sent, the one of this
@@ -1516,6 +1520,10 @@ class Config:
         self.conf += f"send_stats:{Global.get('send_stats', True)}\n"
         self.conf += "### Online games : the webcam of the borne shown instead of the avatar of its players\n"
         self.conf += f"online_webcam:{Global.get('online_webcam', True)}\n"
+        self.conf += "### Online games : the webcam and the microphone of the borne given to the other players of the game ; their voices heard\n"
+        self.conf += f"online_share_webcam:{Global.get('online_share_webcam', False)}\n"
+        self.conf += f"online_share_mic:{Global.get('online_share_mic', False)}\n"
+        self.conf += f"online_voices:{Global.get('online_voices', True)}\n"
         self.conf += "### The emotes of an online game (include/cemotes.py) : shown or not, the ones of the arrows (up, left, right, down)\n"
         self.conf += f"online_emotes:{Global.get('online_emotes', True)}\n"
         self.conf += f"emote_pictures:{Global.get('emote_pictures', '')}\n"

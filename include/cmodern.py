@@ -21,6 +21,8 @@ import time
 
 import pygame
 
+from include import cemotes
+
 
 def video_playing():
     ''' A video of the game being played (include/cvideos.py) '''
@@ -65,6 +67,8 @@ FLOAT_TIME = 1.3
 # rather than jumps)
 POP_FRAMES = 10
 FLOAT_FRAMES = 14
+# The ring of a player of another borne who is heard
+TALKING_COLOR = (60, 220, 90)
 # A memory taken in an online game, said on the webcam : its flash, the whole
 FLASH_TIME = 0.45
 SNAP_TIME = 2.2
@@ -142,6 +146,7 @@ class ModernBoard:
         self.webcam_picture = None
         self.webcam_mtime = None
         self.webcam_time = 0.0
+        self.remote_shown = None
         self.freeze_since = time.monotonic()
         self.previous = None
         self.memory = None
@@ -168,6 +173,11 @@ class ModernBoard:
         self.fx_spots = {}
         self.pops = []
         self.floats = []
+        # The avatars of the players of the other bornes, where their webcam is shown (note_face), and what
+        # is shown now there
+        self.faces = []
+        self.live_asked = 0.0
+        self.faces_shown = {}
 
     # ------------------------------------------------------------------ scale
     def setup_scale(self):
@@ -551,6 +561,7 @@ class ModernBoard:
             self.change['backdrop'] = self.screen.copy()
         self.base = self.screen.copy()
         self.dart_spots, self.fx_spots = {}, {}
+        self.faces, self.faces_shown = [], {}
         self.draw_static(self.base)
         self.start_effects(previous if self.change is None else None, data)
         if self.shake is not None:
@@ -624,6 +635,7 @@ class ModernBoard:
         self.draw_race(now)
         self.draw_corner(now)
         self.draw_webcam(load=False)
+        self.draw_faces()
         self.draw_freeze(now)
         if self.memory is not None and self.memory.get('start') is not None:
             self.draw_memory(now)
@@ -876,6 +888,7 @@ class ModernBoard:
         layout = self.card_layout(card, current)
         if 'avatar' in layout:
             self.avatar(surface, current['avatar'], layout['avatar'], self.size(200), current['color'], self.size(12), glow=True)
+            self.note_face(surface, current, layout['avatar'], self.size(200))
         else:
             self.webcam_frame(surface, layout['webcam'], current)
         self.fit_text(surface, current['name'], 72, WHITE, card.width - self.size(80) if 'score_top' in layout else self.size(520), center=layout['name'])
@@ -1122,6 +1135,8 @@ class ModernBoard:
         card = self.card_rect()
         rect = self.card_layout(card, current)['webcam']
         inner = rect.inflate(-self.size(12), -self.size(12))
+        if current['name'] in (self.display.remote_players or ()):
+            return self.draw_remote(current, rect, inner, load)
         picture, new = self.webcam_raw(inner.size)
         snap = self.snap_step(time.monotonic())
         if picture is None or (load and not new and not snap):
@@ -1129,6 +1144,17 @@ class ModernBoard:
         if snap:
             # (its frame thicker, the avatar on its edge : drawn again from the base at the end)
             self.screen.blit(self.base, rect, rect)
+        self.lay_webcam(current, rect, inner, picture)
+        if self.snap is not None:
+            self.draw_flash(inner, self.size(20))
+            pygame.draw.rect(self.screen, GOLD, rect, self.size(12), border_radius=self.size(26))
+            self.snap_label((inner.centerx, inner.bottom - self.size(44)), inner.width - self.size(40))
+            radius = max(self.size(48), rect.height // 7)
+            self.avatar(self.screen, current['avatar'], (rect.right, rect.bottom - radius - self.size(24)), radius, current['color'], self.size(6))
+        return rect
+
+    def lay_webcam(self, current, rect, inner, picture):
+        ''' An image of a webcam in its frame, the avatar over its right edge, « LIVE » '''
         mask = pygame.Surface(inner.size, pygame.SRCALPHA)
         pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=self.size(20))
         rounded = pygame.Surface(inner.size, pygame.SRCALPHA)
@@ -1143,12 +1169,60 @@ class ModernBoard:
         self.panel(self.screen, tag, (0, 0, 0), 170, tag.height // 2)
         pygame.draw.circle(self.screen, (230, 30, 30), (tag.x + self.size(22), tag.centery), self.size(8))
         self.text(self.screen, 'LIVE', 30, WHITE, midleft=(tag.x + self.size(38), tag.centery))
-        if self.snap is not None:
-            self.draw_flash(inner, self.size(20))
-            pygame.draw.rect(self.screen, GOLD, rect, self.size(12), border_radius=self.size(26))
-            self.snap_label((inner.centerx, inner.bottom - self.size(44)), inner.width - self.size(40))
-            self.avatar(self.screen, current['avatar'], center, radius, current['color'], self.size(6))
+
+    # ------------------------------------------------------------------ the webcams of the other bornes
+    def draw_remote(self, current, rect, inner, load):
+        '''
+        The webcam of a player of another borne in the frame (include/cmedias.py), its border green while he
+        is heard ; his avatar once he gives it no more
+        '''
+        medias = self.display.medias
+        picture, number = medias.picture(current['name'], inner.size)
+        state = (number, medias.talking(current['name']))
+        if load and state == self.remote_shown:
+            return None
+        self.remote_shown = state
+        self.screen.blit(self.base, rect, rect)
+        if picture is None:
+            self.avatar(self.screen, current['avatar'], inner.center, int(inner.height * 0.4), current['color'], self.size(8))
+            return rect
+        if state[1]:
+            pygame.draw.rect(self.screen, TALKING_COLOR, rect, self.size(8), border_radius=self.size(26))
+        self.lay_webcam(current, rect, inner, picture)
         return rect
+
+    def note_face(self, surface, player, center, radius):
+        ''' Where the avatar of a player of another borne is drawn : his webcam will be shown on it '''
+        if surface is not self.base or player.get('gone') or radius < 12 or player.get('name') not in (self.display.remote_players or ()):
+            return
+        disc = pygame.Rect(center[0] - radius, center[1] - radius, radius * 2, radius * 2)
+        if surface.get_clip().contains(disc):
+            self.faces.append((player['name'], disc))
+
+    def draw_faces(self):
+        '''
+        The webcams of the players of the other bornes on their avatars, where a new image came ; a green ring
+        around the one who is heard. What changed
+        '''
+        medias, drawn = self.display.medias, []
+        playing = self.playing_name()
+        for index, (name, disc) in enumerate(self.faces):
+            if not medias.shown_on(name, playing):
+                continue
+            picture, number = medias.picture(name, disc.size, disc=True)
+            state = (number, medias.talking(name))
+            if state == self.faces_shown.get(index, (0, False)):
+                continue
+            self.faces_shown[index] = state
+            wide = max(3, disc.width // 18)
+            zone = disc.inflate(wide * 4, wide * 4).clip(self.screen.get_rect())
+            self.screen.blit(self.base, zone, zone)
+            if picture is not None:
+                self.screen.blit(picture, disc)
+            if state[1]:
+                pygame.draw.circle(self.screen, TALKING_COLOR, disc.center, disc.width // 2 + wide, wide)
+            drawn.append(zone)
+        return drawn
 
     # ------------------------------------------------------------------ a memory taken in an online game
     def take_notice(self, kind):
@@ -1308,13 +1382,16 @@ class ModernBoard:
         limit = 1860
         if progress or corner:
             top = 1500
+            if self.display.game_type == 'online':
+                # (the emotes and the buttons of an online game, at the bottom right : include/cemotes.py)
+                width -= int(1080 * cemotes.PAD) - 10
             if progress and corner:
                 half = (width - 20) // 2
                 parts['progress'] = self.rect(40, top, half, limit - top)
                 parts['corner'] = self.rect(40 + half + 20, top, width - half - 20, limit - top)
             else:
                 parts['progress' if progress else 'corner'] = self.rect(40, top, width, limit - top)
-            limit = top - 20
+            limit, width = top - 20, self.W - 80
         others = not self.solo(data)
         race = not self.hidden(data, 'race')
         parts['middle'] = self.rect(40, limit - BOTTOM_HEIGHT, width, BOTTOM_HEIGHT)
@@ -1903,6 +1980,7 @@ class ModernBoard:
             self.panel(surface, rect, border=player['color'], width=self.size(3), radius=self.size(24 if wide else 20))
             if wide:
                 self.avatar(surface, player['avatar'], (rect.x + self.size(105), rect.centery), self.size(70), player['color'], self.size(6), label=False)
+                self.note_face(surface, player, (rect.x + self.size(105), rect.centery), self.size(70))
                 self.fit_text(surface, player['name'], 44, WHITE, rect.width - self.size(290), topleft=(rect.x + self.size(205), rect.y + self.size(26)))
                 # (his informations of the game : the first two, small, at the bottom right ; his score
                 # made smaller rather than under them, the multipliers of Shoot-out on 3835)
@@ -1954,10 +2032,12 @@ class ModernBoard:
                                 for other, _ in slots)
                 if below:
                     self.avatar(surface, player['avatar'], (rect.centerx, rect.y + self.size(42)), self.size(31), player['color'], self.size(4), label=False)
+                    self.note_face(surface, player, (rect.centerx, rect.y + self.size(42)), self.size(31))
                     self.fit_text(surface, info, 24, (220, 220, 220), rect.width - self.size(16), center=(rect.centerx, rect.y + self.size(91)))
                     info = ''
                 else:
                     self.avatar(surface, player['avatar'], (rect.centerx, rect.y + self.size(54)), self.size(40), player['color'], self.size(5), label=False)
+                    self.note_face(surface, player, (rect.centerx, rect.y + self.size(54)), self.size(40))
                 self.fit_text(surface, player['name'], 28, WHITE, rect.width - self.size(16),
                               center=(rect.centerx, rect.y + self.size(119 if below else 114)))
                 self.text(surface, player.get('small', player['score']), 56, WHITE, center=(rect.centerx, rect.y + self.size(164 if below else 162)))
@@ -2201,6 +2281,8 @@ class ModernBoard:
             self.draw_race(now)
             self.draw_corner(now)
             self.draw_webcam(load=False)
+            self.faces_shown = {}
+            self.draw_faces()
             self.draw_freeze(now)
             return region
         # What the last image drew : put back as it is under the frames
@@ -2820,6 +2902,23 @@ class ModernBoard:
             picture.set_alpha(int(255 * fade))
             self.screen.blit(picture, picture.get_rect(center=(x + shift, int(y - rise) + shift)))
 
+    def webcam_changed(self, now):
+        '''
+        The webcam of the player who plays has come, or is cut, since the screen was drawn : drawn again
+        with its frame, or his avatar (not during an animation)
+        '''
+        live = self.data.get('live')
+        if live is None or now - self.live_asked < 0.4 or self.data.get('end') or self.press is not None or self.memory is not None \
+                or self.snap is not None or self.score_anim is not None or self.burst is not None or self.shake is not None:
+            return False
+        self.live_asked = now
+        current = self.data['players'][self.data['current']]
+        if live() == bool(current.get('webcam')):
+            return False
+        current['webcam'] = not current.get('webcam')
+        self.draw(self.data)
+        return True
+
     def tick(self):
         '''
         A turn of the reading of the inputs : the animations go on (nothing drawn if the screen was
@@ -2835,6 +2934,8 @@ class ModernBoard:
         now = time.monotonic()
         spent, self.last_tick = now - self.last_tick, now
         rects = []
+        if self.change is None and self.webcam_changed(now):
+            return
         if self.change is not None:
             drawn = self.draw_change(now)
             rects.extend(drawn if isinstance(drawn, list) else [drawn])
@@ -2858,6 +2959,7 @@ class ModernBoard:
             webcam = self.draw_webcam(load=True)
             if webcam is not None:
                 rects.append(webcam)
+            rects.extend(self.draw_faces())
             if self.freeze_spots():
                 rects.extend(self.draw_freeze(now))
             if self.shake is not None:

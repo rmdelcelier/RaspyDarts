@@ -20,7 +20,8 @@ import time
 
 import pygame
 
-from include import cmodern
+from include import cemotes, cmedias, cmodern
+from include.cgamechoice import ENTER_KEYS
 
 WHITE = (255, 255, 255)
 GREY = (150, 150, 150)
@@ -95,6 +96,14 @@ class EndScreen:
         self.frames = 0
         self.qr = None                    # {'picture'} : the QR code of the memories, when it is ready
         self.qr_drawn = False
+        # An online game : the avatars where the webcams of the other bornes go, what is shown there,
+        # the buttons of the webcam, the microphone and the voices (tick_medias)
+        self.media_faces = []
+        self.media_shown = {}
+        self.media_buttons = {}
+        self.media_state = {}
+        # (the one of them chosen by the arrows, None : a button of the bottom)
+        self.media_at = None
         # « Et le gagnant est... » said from the start of the show (seconds) : the card of the
         # winner turns, his name shown, once it is said (see announce)
         self.announce_time = 0.0
@@ -421,7 +430,9 @@ class EndScreen:
             self.small_cups[key] = self.cup_frames(row['cup'], cup_size, fill)
         middle = height // 2
         x_avatar = int(height * 0.3) + cup_size + int(height * 0.4)
-        board.avatar(surface, row['avatar'], (x_avatar, middle), max(8, int(height * 0.31)), row['color'], max(3, board.size(5 * self.scale)))
+        radius = max(8, int(height * 0.31))
+        board.avatar(surface, row['avatar'], (x_avatar, middle), radius, row['color'], max(3, board.size(5 * self.scale)))
+        row['face'] = pygame.Rect(x_avatar - radius, middle - radius, radius * 2, radius * 2)
         board.fit_text(surface, row['name'], self.fs(54), WHITE, int(width * 0.38 - x_avatar - height * 0.5),
                        midleft=(x_avatar + int(height * 0.5), middle))
         scale = board.s
@@ -837,7 +848,9 @@ class EndScreen:
             board.text(screen, self.lang.translate('end-winner'), 46, GOLD, center=board.point(*self.label_at))
             name_x, name_y = board.point(self.name_at[0] + 50, self.name_at[1])
             rect = board.fit_text(screen, row['name'], 150, WHITE, board.size(560), center=(name_x, name_y + lift))
-            board.avatar(screen, row['avatar'], (rect.left - board.size(80), name_y + lift), board.size(60), row['color'], board.size(9))
+            center, radius = (rect.left - board.size(80), name_y + lift), board.size(60)
+            board.avatar(screen, row['avatar'], center, radius, row['color'], board.size(9))
+            row['big_face'] = pygame.Rect(center[0] - radius, center[1] - radius, radius * 2, radius * 2)
             for index, (label, value) in enumerate(row['columns']):
                 if ease((t - self.reveal - 0.5 - index * 0.1) / 0.3) <= 0:
                     continue
@@ -855,7 +868,9 @@ class EndScreen:
             count = len(self.winners)
             for index, row in enumerate(self.winners[:6]):
                 x = self.cup_at[0] + (index - (min(count, 6) - 1) / 2) * 130
-                board.avatar(screen, row['avatar'], board.point(x, self.chips_y + 60), board.size(50), row['color'], board.size(7))
+                center, radius = board.point(x, self.chips_y + 60), board.size(50)
+                board.avatar(screen, row['avatar'], center, radius, row['color'], board.size(7))
+                row['big_face'] = pygame.Rect(center[0] - radius, center[1] - radius, radius * 2, radius * 2)
         else:
             board.fit_text(screen, self.nowinner_text, 90, WHITE, board.size(780), center=(center[0], board.point(*self.name_at)[1] + lift))
 
@@ -888,7 +903,7 @@ class EndScreen:
             self.zones[name] = board.rect(x, self.buttons_y, width, self.button_h)
             if only is not None and index != only:
                 continue
-            chosen = index == self.selected
+            chosen = index == self.selected and self.media_at is None
             # (Rejouer green all the time looked chosen when it was not)
             fill = BUTTON_GO if chosen else BUTTON
             if chosen:
@@ -917,8 +932,76 @@ class EndScreen:
                     changed.append(spot)
         # The button chosen breathing (the back under the buttons : nothing else there)
         changed += self.tick_buttons(screen, t, self.back)
+        changed += self.tick_medias(screen)
         if changed:
             self.display.update_screen(rect_array=changed)
+
+    # ------------------------------------------------------------------ an online game
+    def tick_medias(self, screen):
+        '''
+        The show over, in an online game : the webcams of the players of the other bornes on their avatars
+        (ringed with green : heard), and the buttons which cut the webcam, the microphone, the voices. What changed
+        '''
+        display = self.display
+        if display.game_type != 'online':
+            return []
+        if not self.media_faces:
+            for number, row in enumerate(self.rows):
+                if row['name'] not in (display.remote_players or ()):
+                    continue
+                rect = self.row_rects[number]
+                self.media_faces.append((row['name'], row['face'].move(rect.topleft)))
+                if 'big_face' in row:
+                    self.media_faces.append((row['name'], row['big_face']))
+        medias, changed = display.medias, []
+        winner = next((row['name'] for row in self.winners), None)
+        for index, (name, disc) in enumerate(self.media_faces):
+            if not medias.shown_on(name, winner):
+                continue
+            picture, number = medias.picture(name, disc.size, disc=True)
+            state = (number, medias.talking(name))
+            if state == self.media_shown.get(index, (0, False)):
+                continue
+            self.media_shown[index] = state
+            wide = max(3, disc.width // 18)
+            zone = disc.inflate(wide * 4, wide * 4).clip(screen.get_rect())
+            screen.blit(self.still, zone, zone)
+            if picture is not None:
+                screen.blit(picture, disc)
+            if state[1]:
+                pygame.draw.circle(screen, cmodern.TALKING_COLOR, disc.center, disc.width // 2 + wide, wide)
+            changed.append(zone)
+        buttons = display.emotes.media_buttons()
+        if self.media_at not in buttons:
+            self.media_at = None
+        state = (buttons, self.media_at)
+        if state != self.media_state:
+            self.media_state = state
+            side = self.board.size(96)
+            self.media_buttons = {}
+            # (one under the other : no hole for a webcam or a microphone which this borne has not)
+            for place, name in enumerate(list(buttons) + [None] * (3 - len(buttons))):
+                rect = pygame.Rect(self.board.point(40, 120 + place * 120), (side, side))
+                screen.blit(self.still, rect, rect)
+                changed.append(rect)
+                if name in buttons:
+                    cmedias.draw_button(screen, rect, name, buttons[name])
+                    if name == self.media_at:
+                        pygame.draw.circle(screen, GOLD, rect.center, side // 2, self.board.size(7))
+                    self.media_buttons[name] = rect
+        return changed
+
+    def media_chosen(self, key):
+        ''' An input for the buttons of the webcam, the microphone, the voices : done, True '''
+        name = None
+        if isinstance(key, tuple):
+            name = next((name for name, rect in self.media_buttons.items() if rect.collidepoint(key[0], key[1])), None)
+        elif isinstance(key, str):
+            name = self.media_at if key in ENTER_KEYS else cemotes.CORNER_KEYS.get(key)
+        if name not in self.media_buttons:
+            return False
+        self.display.medias.toggle(name)
+        return True
 
     def button_area(self):
         if not self.buttons:
@@ -931,9 +1014,11 @@ class EndScreen:
         return rect.clip(bounds)
 
     def choose(self, index):
-        ''' Another button chosen : all the buttons drawn again at the next image '''
+        ''' Another button chosen (a name : one of the webcam, the microphone, the voices) : all the buttons drawn again at the next image '''
         self.moved = True
-        self.selected = index
+        self.media_at = index if isinstance(index, str) else None
+        if self.media_at is None:
+            self.selected = index
         self.buttons_dirty = True
         if self.still is not None:
             self.tick_buttons(self.display.screen, self.now(), self.back)
