@@ -230,6 +230,7 @@ from include import clocale
 from include import cclient
 from include import caccount
 from include import cresult
+from include import creplay
 from include import cscores
 from include import ccamera
 from include import cghost
@@ -777,6 +778,112 @@ def network_lost(error):
     display.display_background()
     display.message([Lang.translate('network-error')], wait=2500)
 
+def ask_again(replay):
+    '''
+    After an online game : another one proposed to the others (Rejouer : the same one). Who begins changes (the
+    teams of a game played by teams stay the same)
+    '''
+    order = all_players[1:] + all_players[:1] if isinstance(all_players, list) else None
+    replay.propose(Game.replace(' ', '_'), game_options, nb_sets, order, players_allowed)
+
+def players_allowed(count):
+    '''
+    The game chosen can be played by this number of players
+    '''
+    try:
+        answer = choosed_game.check_players_allowed(count)
+        # (some games say their version and their highest number of players too)
+        return bool(answer[0] if isinstance(answer, tuple) else answer)
+    except Exception:    # pylint: disable=broad-except
+        return True
+
+def leave_room():
+    '''
+    The online game left : the server told, the connection closed
+    '''
+    if display.replay is not None:
+        display.replay.stop()
+        display.replay = None
+    net_client.close_host()
+    # (the videos, stopped during an online game)
+    video_player.set_level(Config.get_value('SectionGlobals', 'videos'))
+    image_player.set_level(Config.get_value('SectionGlobals', 'videos'))
+
+def take_replay():
+    '''
+    Another game starts in the same room : what its proposal says, as the first one was told by the
+    server. False : this borne does not know this game
+    '''
+    global Game, choosed_game, game_options, nb_sets, all_players, players_count, replay_epoch
+    replay, display.replay = display.replay, None
+    replay.stop()
+    proposal = replay.seen['PROPOSAL']
+    name = str(proposal['GAME'])
+    module = None
+    for folder in ('classic', 'fun', 'sport'):
+        if re.fullmatch(r'[\w-]+', name) and os.path.isfile(f'{Config.root_dir}/games/{folder}/{name}.py'):
+            module = __import__(f'games.{folder}.{name}', fromlist=['games'])
+            break
+    if module is None:
+        logs.error(f"Online game : {name} is not known by this borne")
+        return False
+    if Game.replace(' ', '_') != name:
+        Game = name
+    choosed_game = module
+    game_options = dict(proposal['OPTIONS'])
+    nb_sets = int(proposal['NBSETS'])
+    all_players = list(replay.seen['PLAYERS'])
+    players_count = len(all_players)
+    replay_epoch = replay.seen['EPOCH']
+    display.game_options = game_options
+    display.selected_game = name
+    logs.info(f"Online game : {name} again in the same room, {all_players}")
+    return True
+
+def show_stats(keep=True):
+    '''
+    Statistiques, at the end of a game : the darts of each player, then the records. keep : the game
+    written in the local DB (once)
+    '''
+    global stats_screen
+    rpi.light_toys(['LIGHT_NEXTPLAYER', 'LIGHT_BACK'], False)
+    rpi.light_toys(['LIGHT_NAVIGATE'])
+
+    for player in players :
+        try:
+            display.heat_map(player.name, player.get_histo())
+        except Exception as e:
+            logs.error("Problem displaying stats")
+    if keep:
+        try:
+            game.game_stats(players, actual_round, scores)
+        except Exception as e:
+            logs.error("Problem inserting stats")
+            report_error("Statistiques de fin de partie")
+
+    try:
+        first = True
+        for record in game.game_records:
+            # Get Stats for this game only
+            stats_data = scores.get_score_table(record, game.game_records[record], True)
+            # Display stats for this game
+            stats_screen = display.display_records(stats_data, record, scores.game_name, scores.game_options, True)
+            # Quit menu
+            if stats_screen in ('startagain', 'menu'):
+                break
+            # Get Stats for this type of game (with same options)
+            stats_data = scores.get_score_table(record, game.game_records[record])
+            # Display stats for this kind of game
+            stats_screen = display.display_records(stats_data, record, scores.game_name, scores.game_options)
+            # Quit menu
+            if stats_screen in ('startagain', 'menu'):
+                break
+    except Exception as exception:
+        stats_screen = 'escape'
+        logs.error(f"Problem displaying Stats table with screen.")
+        logs.error(f"DisplayRecords method : {exception}")
+        report_error("Tableau des records")
+
 def publish_goals():
     '''
     The segments to hit (and to blink) set by the game, to the LED of the target and the strip.
@@ -965,7 +1072,11 @@ try:
                 logs.error(f"Error report not shown : {error}")
 
         # Init (or reset) network status
-        net_status = None  # Master or slave
+        again = stats_screen if display.replay is not None else None
+        if again is None:
+            net_status = None  # Master or slave
+        # Another game of the same room being chosen by this borne (Changer de jeu)
+        changing = False
 
         # To restore special bg
         display.reset_background()
@@ -977,7 +1088,23 @@ try:
         # START AGAIN (possibility to start a new game straight away without using menus again)
         ######
 
-        if stats_screen == 'startagain':
+        if again == 'startagain':
+            # The next game of the same room : no menu, the others are waited for by the game
+            display.stop_sounds()
+            stats_screen = False
+            if take_replay():
+                menu = True
+            else:
+                display.message([Lang.translate('online-replay-unknown-game')], 3000, 'menu-ko', 'middle', 'big')
+                leave_room()
+                net_status, menu = None, 'gametype'
+        elif again == 'change':
+            display.stop_sounds()
+            stats_screen = False
+            changing = True
+            players_count = len(display.replay.players())
+            menu = 'gamecategory'
+        elif stats_screen == 'startagain':
             # Rejouer : the sounds of the end of the game cut, the next game starts in silence
             display.stop_sounds()
             if game_type == 'local':
@@ -1318,6 +1445,7 @@ try:
                         net_client.connexion.close()
                         menu = 'gametype'
                         continue
+                replay_epoch = 0  # (the games already played in this room)
                 net_status = net_client.join2(netgamename, pin, 'create' if game_type == 'netcreate' else 'join')
                 while net_status in ('PINREQUIRED', 'PINWRONG'):
                     if net_status == 'PINWRONG':
@@ -1648,11 +1776,13 @@ try:
 
             # A room of an online game under creation : its other players come later, the games for two
             # players or more can be chosen
-            display.room_creation = net_status == 'YOUAREMASTER'
+            display.room_creation = net_status == 'YOUAREMASTER' and not changing
             if display.room_creation and menu == 'gamecategory':
                 cparcours.journey(display)['players'] = list(local_players)
+            elif changing and menu == 'gamecategory':
+                cparcours.journey(display)['players'] = display.replay.players()
 
-            if (net_status == 'YOUAREMASTER' or game_type == 'local') and menu == 'gamecategory' and not only_favorites_games_mode:
+            if (net_status == 'YOUAREMASTER' or game_type == 'local' or changing) and menu == 'gamecategory' and not only_favorites_games_mode:
                 # GAME CATEGORY SELECTION
                 # Display game category
                 dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
@@ -1668,7 +1798,7 @@ try:
                     menu = 'players'
                     # (a step of the journey touched : back to it)
                     menu = cparcours.jump(display) or menu
-                    if net_status is not None:
+                    if net_status is not None and not changing:
                         net_client.leave_game(netgamename, local_players, net_status)
                         net_client.close_host()
                         net_status = None  # reset Network status if you leave network game
@@ -1684,11 +1814,11 @@ try:
                         if selected_game is not None:
                             selected_game = selected_game.replace('_', ' ')
                     menu = 'gamelist'
-            elif (net_status == 'YOUAREMASTER' or game_type == 'local') and menu == 'gamecategory' and only_favorites_games_mode:
+            elif (net_status == 'YOUAREMASTER' or game_type == 'local' or changing) and menu == 'gamecategory' and only_favorites_games_mode:
                     menu = 'gamelist'
                     category = 'favoris'
 
-            if (net_status == 'YOUAREMASTER' or game_type == 'local') and menu == 'gamelist':
+            if (net_status == 'YOUAREMASTER' or game_type == 'local' or changing) and menu == 'gamelist':
                 # GAME SELECTION
                 # Display game choice and option only for game creators (local and netcreate)
                 if category == 'favoris':
@@ -1756,7 +1886,7 @@ try:
                         selected_game = Game
                         menu = 'gameoptions'
 
-            if (net_status == 'YOUAREMASTER' or game_type == 'local') and menu == 'gameoptions':
+            if (net_status == 'YOUAREMASTER' or game_type == 'local' or changing) and menu == 'gameoptions':
                 # GAME OPTIONS
                 # Display game choice and option only for game creators (local and netcreate)
                 default_game_options = choosed_game.OPTIONS
@@ -1812,6 +1942,32 @@ try:
                 else:
                     menu = 'net3'
 
+
+            if changing and menu is not True:
+                if menu == 'net3':
+                    # Another game for the same room : proposed to the others
+                    ask_again(display.replay)
+                    outcome = creplay.Panel(display, display.replay).run()
+                    if outcome == 'started' and take_replay():
+                        changing, menu = False, True
+                        continue
+                    if outcome != 'leave':
+                        display.message([Lang.translate('bad-numberofplayers' if outcome == 'players' else 'online-replay-alone')],
+                                        2500, 'menu-ko', 'middle', 'big')
+                    leave_room()
+                    net_status, changing, menu = None, False, 'gametype'
+                    continue
+                if menu not in ('gamecategory', 'gamelist', 'gameoptions'):
+                    # Back out of the choice of the game : the others are still there
+                    answer = creplay.Panel(display, display.replay).ask(
+                        Lang.translate('online-replay-give-up'), [(Lang.translate('online-replay-give-up-help'), 'small')],
+                        [('leave', Lang.translate('back-to-menu')), ('change', Lang.translate('online-replay-change'))])
+                    if answer == 'leave':
+                        leave_room()
+                        net_status, changing, menu = None, False, 'gametype'
+                    else:
+                        menu = 'gamecategory'
+                    continue
 
             if net_status == 'YOUAREMASTER' and menu == 'net3':
                 allowed_counts = getattr(choosed_game, 'check_players_allowed', lambda n: True)
@@ -1915,7 +2071,7 @@ try:
                 else:
                     menu = 'net4'
             # If network disabled - local games
-            else:
+            elif net_status is None:
                 all_players = local_players  #  In local games, all players are local players
                 players_count = len(all_players)  # Refresh count of number of players again
 
@@ -1957,6 +2113,8 @@ try:
             # Coin acceptor : the game paid for (the local players), or coins asked ; given up :
             # back to the menus
             if not display.coins_pay(Game, game_type, local_players if game_type in ('netjoin', 'netcreate') else all_players):
+                if net_status is not None:
+                    leave_room()
                 stats_screen = False
                 continue
             if stats_screen == 'startagain':
@@ -2048,6 +2206,8 @@ try:
             if not playersOk:
                 cband.leave(display)
                 display.message([f"{Lang.translate('bad-numberofplayers')}"], 2500, 'menu-ko', 'middle', 'big')
+                if net_status is not None:
+                    leave_room()
                 # pas le droit de jouer joueurs insuffisant
                 last_game_screen = None
                 stats_screen = None
@@ -2085,7 +2245,7 @@ try:
                     display.init_colorset()
             except:
                 logs.error(f"No personnalisable theme for {game}")
-            display.define_constants(players_count, Font=config_globals['font'])
+            display.define_constants(players_count, Font=Config.get_value('SectionGlobals', 'font', False))
 
             game.dispatcher = dispatcher
             try:
@@ -2445,7 +2605,7 @@ try:
                             # Toggle full-screen or resize
                             elif dart_stroke in ['TOGGLEFULLSCREEN', 'resize']:
                                 if dart_stroke == 'TOGGLEFULLSCREEN':
-                                    display.create_screen(True, Font=config_globals['font'])
+                                    display.create_screen(True, Font=Config.get_value('SectionGlobals', 'font', False))
                                 else:
                                     display.create_screen(False, rpi.newresolution)
                                 ClickZones = game.refresh_game_screen(players, actual_round, game.max_round,
@@ -3266,9 +3426,16 @@ try:
                     except Exception as error:    # pylint: disable=broad-except
                         logs.error(f"Online game : result of {Game} not sent ({error})")
 
+                if match_done and net_status is not None and net_client.replays:
+                    # Another game in the same room : what the others want, followed from now on
+                    display.replay = creplay.Replay(logs, net_client, replay_epoch)
+
                 if match_done or nb_sets == 1:
                     # The screen of the end of the game (include/cendscreen.py) : the game, its players, the winner
-                    display.end_context = {'game': game, 'players': players, 'winner': set_winner, 'sets': nb_sets}
+                    display.end_context = {'game': game, 'players': players, 'winner': set_winner, 'sets': nb_sets,
+                                           'again': ask_again}
+                    end_context = display.end_context
+                    display.end_choice = None
                     # The game counted in the statistics (of the day, of the players) when the game did not
                     # record its end itself (Switch, Tower, Castle... : their darts counted, not their games)
                     try:
@@ -3314,9 +3481,21 @@ try:
                     else:
                         last_game_screen = game.refresh_game_screen(players, actual_round, game.max_round, game.nb_darts - player_launch + 1,
                                 game.nb_darts, game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'], end_of_game=True)
+                    last_game_screen = display.end_choice or last_game_screen
+                    # An online game : the statistics, then the screen of the winner again (the others
+                    # may ask for another game)
+                    kept = False
+                    while last_game_screen == 'stats' and display.replay is not None:
+                        # (over the background of the menus and the whole screen, as after a local game)
+                        cband.leave(display)
+                        display.reset_background()
+                        show_stats(not kept)
+                        kept = True
+                        display.end_context = end_context
+                        last_game_screen = display.end_of_game_menu()
                     logs.debug(f"You choosed {last_game_screen} nb_sets={nb_sets}")
-                    if last_game_screen == 'startagain':
-                        stats_screen = 'startagain'
+                    if last_game_screen in ('startagain', 'change'):
+                        stats_screen = last_game_screen
                     else:
                         if net_status in ('YOUARESLAVE', 'YOUAREMASTER') or competition_mode:
                             video_player.set_level(Config.get_value('SectionGlobals', 'videos'))
@@ -3406,7 +3585,7 @@ try:
         cband.leave(display)
         
         display.file_class.reset_theme(Config.get_value('SectionGlobals', 'colorset'))
-        display.define_constants(True, Font=config_globals['font'])
+        display.define_constants(True, Font=Config.get_value('SectionGlobals', 'font', False))
         display.init_colorset()
         display.reset_background()
         match_presence(False)
@@ -3418,8 +3597,8 @@ try:
 
             # Quit if it was a network game
             logs.debug("This game is over")
-            if net_status is not None:
-                net_client.close_host()
+            if net_status is not None and (display.replay is None or stats_screen not in ('startagain', 'change')):
+                leave_room()
 
             # On eteint la cible si besoin
             dispatcher.publish('off', limit=['TARGET', 'STRIP', 'OTHER'])
@@ -3430,42 +3609,7 @@ try:
 
             # Grab stats from the game and write them in local DB
             if last_game_screen == 'stats':
-                rpi.light_toys(['LIGHT_NEXTPLAYER', 'LIGHT_BACK'], False)
-                rpi.light_toys(['LIGHT_NAVIGATE'])
-
-                for player in players :
-                    try:
-                        display.heat_map(player.name, player.get_histo())
-                    except Exception as e:
-                        logs.error("Problem displaying stats")
-                try:
-                    game.game_stats(players, actual_round, scores)
-                except Exception as e:
-                    logs.error("Problem inserting stats")
-                    report_error("Statistiques de fin de partie")
-
-                try:
-                    first = True
-                    for record in game.game_records:
-                        # Get Stats for this game only
-                        stats_data = scores.get_score_table(record, game.game_records[record], True)
-                        # Display stats for this game
-                        stats_screen = display.display_records(stats_data, record, scores.game_name, scores.game_options, True)
-                        # Quit menu
-                        if stats_screen in ('startagain', 'menu'):
-                            break
-                        # Get Stats for this type of game (with same options)
-                        stats_data = scores.get_score_table(record, game.game_records[record])
-                        # Display stats for this kind of game
-                        stats_screen = display.display_records(stats_data, record, scores.game_name, scores.game_options)
-                        # Quit menu
-                        if stats_screen in ('startagain', 'menu'):
-                            break
-                except Exception as exception:
-                    stats_screen = 'escape'
-                    logs.error(f"Problem displaying Stats table with screen.")
-                    logs.error(f"DisplayRecords method : {exception}")
-                    report_error("Tableau des records")
+                show_stats()
 
             # Exiting if it was direct_play mode and that the user pressed escape
             if stats_screen == 'escape' and direct_play:
@@ -3473,7 +3617,7 @@ try:
 
             # Back to the menus (Menu, after the statistics) : the sounds of the end of the game cut
             # (the music of the winner went on over the menus) ; Rejouer cuts them itself
-            if stats_screen != 'startagain':
+            if stats_screen not in ('startagain', 'change'):
                 display.stop_sounds()
 
 finally:

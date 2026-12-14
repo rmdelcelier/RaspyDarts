@@ -317,6 +317,9 @@ class Screen(pygame.Surface):
         self.activities = cactivity.Activities(self)
         # A network game waiting in the background (include/cnetwait.py)
         self.net_wait = None
+        # Another game in the room of an online game (include/creplay.py), from its end to the next one
+        self.replay = None
+        self.end_choice = None
         # The players of the other bornes, in an online game (raspydarts.py)
         self.remote_players = set()
         # Something else done at these turns while a screen is shown (the video played in the
@@ -13836,6 +13839,19 @@ class Screen(pygame.Surface):
         self.restore_background()
         self.reset_background()
 
+    def listen_room(self, *wanted):
+        '''
+        The inputs of a screen of statistics. After an online game : 'room' as soon as the others ask
+        for another game (the screen of the winner shows it)
+        '''
+        if self.replay is None:
+            return self.rpi.listen_inputs(*wanted)
+        while not self.replay.wanted():
+            key = self.rpi.listen_inputs(*wanted, timeout=500)
+            if key is not False:
+                return key
+        return 'room'
+
     def display_records(self, data, record, game, options, current=False):
         '''
         Dsiplay records
@@ -13880,8 +13896,10 @@ class Screen(pygame.Surface):
 
             self.update_screen()
             # Wait for an input
-            key_pressed = self.rpi.listen_inputs(['fx', 'arrows'], ['escape', 'enter', \
+            key_pressed = self.listen_room(['fx', 'arrows'], ['escape', 'enter', \
                     'TOGGLEFULLSCREEN', 'BACKUPBUTTON', 'GAMEBUTTON', 'single-click'])
+            if key_pressed == 'room':
+                return 'menu'
 
             selected = self.navigate(selected, key_pressed, 0, 2, 2)
             # Analyse input (Mouse, keyboard and buttons)
@@ -14401,7 +14419,8 @@ class Screen(pygame.Surface):
         context = getattr(self, 'end_context', None)
         if context is not None:
             try:
-                return self.end_screen_menu(context, stat_button)
+                self.end_choice = self.end_screen_menu(context, stat_button)
+                return self.end_choice
             except Exception as error:    # pylint: disable=broad-except
                 self.logs.error(f"End screen : {error}")
                 self.idle_hook = None
@@ -14466,10 +14485,11 @@ class Screen(pygame.Surface):
     def end_screen_menu(self, context, stat_button):
         '''
         The screen of the end of the game, common to all the games : its show, then the choice of
-        Statistiques, Menu or Rejouer (as end_of_game_menu : 'stats', 'continue', 'startagain'). A key
-        during the show : all of it at once
+        Statistiques, Menu or Rejouer (as end_of_game_menu : 'stats', 'continue', 'startagain'), for an
+        online game Changer de jeu too ('change'). A key during the show : all of it at once. The choice
+        is kept in end_choice (some games give it back in a list)
         '''
-        from include import cendscreen    # pylint: disable=import-outside-toplevel
+        from include import cendscreen, creplay    # pylint: disable=import-outside-toplevel
         end = cendscreen.EndScreen.make(self, context['game'], context['players'], context.get('winner'),
                                         context.get('sets'), stat_button, context.get('qr'))
         # The music of the winner and « Et le gagnant est... » from the first picture of the show ;
@@ -14485,10 +14505,34 @@ class Screen(pygame.Surface):
                 said[0] = None
         self.rpi.light_toys(['LIGHT_NEXTPLAYER', 'LIGHT_BACK', 'LIGHT_VALIDATE', 'LIGHT_NAVIGATE'], True)
         self.idle_hook = tick
-        names = [name for name, _ in end.buttons]
+        replay = self.replay if self.game_type == 'online' else None
+        if context.get('seen'):
+            # Back from the statistics of an online game : no show again
+            said[0] = None
+            end.skip()
+        context['seen'] = True
         try:
             while True:
-                key = self.rpi.listen_inputs(['arrows'], ['escape', 'enter', 'TOGGLEFULLSCREEN', 'BACKUPBUTTON', 'GAMEBUTTON', 'single-click'])
+                if replay is not None:
+                    # The room of the online game : a proposal of another borne, its window ; the game started
+                    phase = replay.phase()
+                    if phase in ('vote', 'choosing', 'waiting', 'started'):
+                        end.whole()
+                        if said[0]:
+                            self.say_winner(said[0])
+                            said[0] = None
+                        answer = phase if phase == 'started' else creplay.Panel(self, replay).run()
+                        if answer == 'started':
+                            return 'startagain'
+                        if answer == 'leave':
+                            return 'continue'
+                        end.buttons_dirty = True
+                    end.follow_room()
+                names = [name for name, _ in end.buttons]
+                key = self.rpi.listen_inputs(['arrows'], ['escape', 'enter', 'TOGGLEFULLSCREEN', 'BACKUPBUTTON', 'GAMEBUTTON', 'single-click'],
+                                             **({'timeout': 300} if replay is not None else {}))
+                if replay is not None and not key:
+                    continue
                 if end.showing:
                     end.skip()
                     continue
@@ -14502,7 +14546,15 @@ class Screen(pygame.Surface):
                 chosen = names[end.selected]
                 if key == 'stats' or (key in ENTER_KEYS and chosen == 'stats'):
                     return 'stats'
+                if replay is not None and (key == 'change' or (key in ENTER_KEYS and chosen == 'change')):
+                    # (refused : another borne was first, its window comes)
+                    if replay.choose() is None:
+                        return 'change'
+                    continue
                 if key == 'restart' or (key in ENTER_KEYS and chosen == 'restart'):
+                    if replay is not None:
+                        context['again'](replay)
+                        continue
                     return 'startagain'
                 if key == 'continue' or key in CONTINUE_KEYS + ESCAPE_KEYS + BACK_KEYS or (key in ENTER_KEYS and chosen == 'continue'):
                     return 'continue'
@@ -14992,16 +15044,26 @@ class Screen(pygame.Surface):
     def apply_look(self, theme=None, font=None):
         '''
         A theme or a font chosen (Modifier les écrans) : written, and shown at once on every
-        screen (the menus of the theme read again)
+        screen (the menus of the theme read again). The font of the theme is kept empty in the
+        settings : it follows the theme, at its updates too
         '''
         globals_ = self.config.config['SectionGlobals']
+        before = (globals_['colorset'], os.path.basename(self.theme_font or ''))
         if theme is not None:
             globals_['colorset'] = theme
         if font is not None:
-            globals_['font'] = font
+            globals_['font'] = '' if font == before[1] else font
         self.config.write_file()
         self.file_class.reset_theme(globals_['colorset'])
         self.init_colorset()
+        if theme is not None and globals_['font'] and self.theme_font and \
+                before != (theme, os.path.basename(self.theme_font)):
+            # Another theme, or a new version of it with another font : its font, not the one chosen
+            # over the theme of before
+            self.logs.info(f"Font {globals_['font']} of the settings left for the one of the theme {theme}")
+            globals_['font'] = ''
+            self.config.write_file()
+            self.init_colorset()
         self.menus_read = None
         self.apply_font()
 
@@ -16392,7 +16454,10 @@ class Screen(pygame.Surface):
         self.update_screen()
         self.display_button(True, 'continue', special='return')
 
-        self.wait_touch()
+        self.show()
+        self.listen_room(['alpha', 'num', 'fx', 'math', 'arrows'],
+                         ['PLAYERBUTTON', 'BACKUPBUTTON', 'GAMEBUTTON', 'EXTRABUTTON', 'escape', 'enter', 'backspace', 'tab',
+                          'TOGGLEFULLSCREEN', 'space', 'single-click'])
 
     def sort_players(self, player):
         return player[1]

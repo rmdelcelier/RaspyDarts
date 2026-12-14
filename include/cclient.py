@@ -76,6 +76,7 @@ class Client():
         self.connexion = None
         self.secure = False     # The connection is by TLS
         self.account = None     # Ticket of the account of the borne, given to the server when joining
+        self.replays = False    # The server knows how to start another game in the same room
         self.received = bytearray() # Received, not read yet
 
     #@debug
@@ -285,6 +286,12 @@ class Client():
         finally:
             self.ack_timeout, self.connexion_timeout = delays
 
+    def replay(self, request, **values):
+        """
+        Another game in the same room (include/creplay.py) : the state of the room. NetLost : no answer
+        """
+        return self.ask({'GAMENAME': self.gamename, 'REQUEST': request, **values}, 'STATE', 8)
+
     def close_connection(self):
         """
         Close without a word (the server does not answer any more)
@@ -410,7 +417,7 @@ class Client():
         Join a game (json version)
         """
         self.gamename =  game
-        request = {'REQUEST': 'JOIN', 'GAMENAME': game}
+        request = {'REQUEST': 'JOIN', 'GAMENAME': game, 'REPLAY': True}
         if pin is not None:
             request['ROOMPIN'] = pin
         if mode is not None:
@@ -426,6 +433,7 @@ class Client():
         # Return
         if data == 'TIMEOUT':
             return 'TIMEOUT'
+        self.replays = data.get('REPLAY') is True
         if mode == 'create' and pin is not None and data.get('PRIVATE') is not True:
             return 'PRIVACYUNSUPPORTED'
         return str(data['NETSTATUS'])

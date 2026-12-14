@@ -12052,3 +12052,39 @@ msgstr "Perdida"
 
 msgid "online-result-tied"
 msgstr "Empate"
+
+msgid "online-replay-change"
+msgstr "Cambiar de juego"
+
+msgid "online-replay-asked"
+msgstr "{name} propone jugar a"
+
+msgid "online-replay-accept"
+msgstr "De acuerdo"
+
+msgid "online-replay-waiting"
+msgstr "Esperando a los demás jugadores"
+
+msgid "online-replay-ready"
+msgstr "listo"
+
+msgid "online-replay-not-yet"
+msgstr "sin respuesta todavía"
+
+msgid "online-replay-choosing"
+msgstr "{name} está eligiendo otro juego"
+
+msgid "online-replay-choosing-help"
+msgstr "Se le propondrá el juego en cuanto esté elegido"
+
+msgid "online-replay-alone"
+msgstr "Los demás jugadores se han ido"
+
+msgid "online-replay-give-up"
+msgstr "¿Salir de la partida en red?"
+
+msgid "online-replay-give-up-help"
+msgstr "Los demás jugadores esperan su elección"
+
+msgid "online-replay-unknown-game"
+msgstr "Este juego no está instalado aquí: actualice RaspyDarts"

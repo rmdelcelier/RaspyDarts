@@ -12098,3 +12098,39 @@ msgstr "Verloren"
 
 msgid "online-result-tied"
 msgstr "Gelijk"
+
+msgid "online-replay-change"
+msgstr "Ander spel"
+
+msgid "online-replay-asked"
+msgstr "{name} wil graag spelen:"
+
+msgid "online-replay-accept"
+msgstr "Akkoord"
+
+msgid "online-replay-waiting"
+msgstr "Wachten op de andere spelers"
+
+msgid "online-replay-ready"
+msgstr "klaar"
+
+msgid "online-replay-not-yet"
+msgstr "nog geen antwoord"
+
+msgid "online-replay-choosing"
+msgstr "{name} kiest een ander spel"
+
+msgid "online-replay-choosing-help"
+msgstr "Het spel wordt u voorgesteld zodra het gekozen is"
+
+msgid "online-replay-alone"
+msgstr "De andere spelers zijn vertrokken"
+
+msgid "online-replay-give-up"
+msgstr "De netwerkpartij verlaten?"
+
+msgid "online-replay-give-up-help"
+msgstr "De andere spelers wachten op uw keuze"
+
+msgid "online-replay-unknown-game"
+msgstr "Dit spel is hier niet geïnstalleerd: werk RaspyDarts bij"

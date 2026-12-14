@@ -1037,7 +1037,7 @@ class Game(cgame.Game):
         current['checkout_hits'] = list(self.possible_hits[:3]) if self.possible_hits and not end_of_game else []
         # The webcam all along in the online games ; in a local game, its photos of the memories only
         online = self.display.game_type == 'online'
-        current['webcam'] = online and self.modern_webcam()
+        current['webcam'] = self.modern_live(player)
         # His volleys : the last ones, the one being played highlighted ; what each took off his score
         # (modern_volley_start) : a volley gone past (bust) or played before the double in : a cross
         self.modern_volley_start(players, actual_player, actual_round)

@@ -77,6 +77,9 @@ class EndScreen:
         self.buttons = buttons            # [(name, text)] : stats, continue, restart
         self.nowinner_text = nowinner_text
         self.selected = len(buttons) - 1  # Rejouer (else Menu)
+        if buttons and buttons[-1][0] == 'note':
+            self.selected -= 1
+        self.moved = False                # the player has chosen another button
         self.zones = {}
         self.board = cmodern.ModernBoard(display)
         self.board.setup_scale()
@@ -154,10 +157,48 @@ class EndScreen:
         buttons.append(('continue', lang.translate('back-to-menu')))
         if display.game_type != 'online':
             buttons.append(('restart', lang.translate('restart')))
+        else:
+            buttons += cls.online_buttons(display)
         text = display.end_of_game_winner if winner == -1 and display.end_of_game_winner else lang.translate('nowinner')
         end = cls(display, rows, [row for row in rows if row['first']], title, buttons, text)
         end.qr = qr
         return end
+
+    @staticmethod
+    def online_buttons(display):
+        '''
+        An online game : another one in the same room (include/creplay.py), or why there is none (a text,
+        not a button : 'note')
+        '''
+        replay = getattr(display, 'replay', None)
+        if replay is None:
+            return []
+        phase = replay.phase()
+        if phase in ('unknown', 'started', 'old'):
+            return []
+        if phase in ('alone', 'players', 'closed'):
+            return [('note', display.lang.translate('bad-numberofplayers' if phase == 'players' else 'online-replay-alone'))]
+        return [('change', display.lang.translate('online-replay-change')), ('restart', display.lang.translate('restart'))]
+
+    def follow_room(self):
+        ''' The buttons of an online game, as the others leave or the server answers '''
+        kept = [button for button in self.buttons if button[0] in ('stats', 'continue')]
+        buttons = kept + self.online_buttons(self.display)
+        if buttons == self.buttons:
+            return
+        chosen = self.buttons[self.selected][0]
+        self.buttons = buttons
+        names = [name for name, _ in buttons]
+        if chosen == 'continue' and 'restart' in names and not self.moved:
+            chosen = 'restart'
+        self.selected = names.index(chosen) if chosen in names else names.index('continue')
+        self.buttons_dirty = True
+
+    def whole(self):
+        ''' All of it at once, drawn now (before a window over it) '''
+        self.skip()
+        self.last_frame = 0.0
+        self.tick()
 
     @staticmethod
     def columns_of(game, player, nb_sets):
@@ -824,6 +865,12 @@ class EndScreen:
         count = len(self.buttons)
         gap = 20
         width = (self.buttons_w - gap * (count - 1)) / count
+        # The same size of text for all of them : the one of the longest
+        size = 46
+        longest = board.rect(0, 0, width, 1).width - board.size(34)
+        texts = [text for name, text in self.buttons if name != 'note']
+        while size > 12 and max(self.display.get_font(board.size(size)).size(text)[0] for text in texts) > longest:
+            size -= 2
         for index, (name, text) in enumerate(self.buttons):
             arrive = ease((t - self.buttons_at - index * 0.12) / 0.45)
             if arrive <= 0:
@@ -831,6 +878,10 @@ class EndScreen:
             x = self.buttons_x + index * (width + gap)
             y = self.buttons_y + (1 - arrive) * 160
             rect = board.rect(x, y, width, self.button_h)
+            if name == 'note':
+                if only is None:
+                    board.fit_text(screen, text, 36, GREY, rect.width, center=rect.center)
+                continue
             self.zones[name] = board.rect(x, self.buttons_y, width, self.button_h)
             if only is not None and index != only:
                 continue
@@ -843,7 +894,7 @@ class EndScreen:
             pygame.draw.rect(screen, fill, rect, border_radius=rect.height // 2)
             if chosen:
                 pygame.draw.rect(screen, GOLD, rect, board.size(5), border_radius=rect.height // 2)
-            board.fit_text(screen, text, 46, WHITE, rect.width - board.size(24), center=rect.center)
+            board.text(screen, text, size, WHITE, center=rect.center)
 
     def tick_still(self, t):
         '''
@@ -878,6 +929,7 @@ class EndScreen:
 
     def choose(self, index):
         ''' Another button chosen : all the buttons drawn again at the next image '''
+        self.moved = True
         self.selected = index
         self.buttons_dirty = True
         if self.still is not None:

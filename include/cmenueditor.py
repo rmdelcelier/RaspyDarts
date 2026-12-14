@@ -1947,7 +1947,7 @@ def look_values(screen):
     translate = screen.lang.translate
     globals_ = screen.config.config['SectionGlobals']
     values = {'theme': str(screen.config.get_value('SectionGlobals', 'colorset', False, '') or ''),
-              'font': str(globals_.get('font') or '').replace('.ttf', ''),
+              'font': os.path.splitext(str(globals_.get('font') or os.path.basename(screen.theme_font or '')))[0],
               'intro-video': translate(f'intro-video-{intro_state(screen)}')}
     texts = {'theme': translate('colorset'), 'theme-colors': translate('theme-customize'),
              'font': translate('font'),
@@ -2040,7 +2040,7 @@ def screens_choice(screen, keys, name):
         cthemeeditor.ThemeEditor(screen, keys).run()
     elif name == 'font':
         chosen = screen.dropdown(screen.res['x'] * 6 / 16, 3 * screen.res_y_16, screen.font_choices(),
-                                 special='font', navigate=globals_.get('font'))
+                                 special='font', navigate=globals_.get('font') or os.path.basename(screen.theme_font or ''))
         if chosen != 'escape':
             screen.apply_look(font=chosen)
     elif name == 'intro-video':

@@ -337,6 +337,8 @@ def offer(screen):
     if name is None:
         return False
     offer_said(screen, theme)
+    # (its font too, if this version has another one)
+    screen.apply_look(theme=name)
     screen.message([translate(screen, 'theme-offer-done').replace('{theme}', str(theme.get('name'))), 'restarting'], 2000,
                    'menu-ok', 'middle', 'big')
     return True

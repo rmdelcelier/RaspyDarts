@@ -12113,3 +12113,39 @@ msgstr "Persa"
 
 msgid "online-result-tied"
 msgstr "Pareggio"
+
+msgid "online-replay-change"
+msgstr "Cambia gioco"
+
+msgid "online-replay-asked"
+msgstr "{name} propone di giocare a"
+
+msgid "online-replay-accept"
+msgstr "D'accordo"
+
+msgid "online-replay-waiting"
+msgstr "In attesa degli altri giocatori"
+
+msgid "online-replay-ready"
+msgstr "pronto"
+
+msgid "online-replay-not-yet"
+msgstr "ancora nessuna risposta"
+
+msgid "online-replay-choosing"
+msgstr "{name} sta scegliendo un altro gioco"
+
+msgid "online-replay-choosing-help"
+msgstr "Il gioco vi sarà proposto appena scelto"
+
+msgid "online-replay-alone"
+msgstr "Gli altri giocatori sono andati via"
+
+msgid "online-replay-give-up"
+msgstr "Lasciare la partita in rete?"
+
+msgid "online-replay-give-up-help"
+msgstr "Gli altri giocatori aspettano la vostra scelta"
+
+msgid "online-replay-unknown-game"
+msgstr "Questo gioco non è installato qui: aggiornate RaspyDarts"

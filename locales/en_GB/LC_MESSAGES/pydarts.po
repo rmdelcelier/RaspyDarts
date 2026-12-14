@@ -12048,3 +12048,39 @@ msgstr "Lost"
 
 msgid "online-result-tied"
 msgstr "Tie"
+
+msgid "online-replay-change"
+msgstr "Change game"
+
+msgid "online-replay-asked"
+msgstr "{name} would like to play"
+
+msgid "online-replay-accept"
+msgstr "OK"
+
+msgid "online-replay-waiting"
+msgstr "Waiting for the other players"
+
+msgid "online-replay-ready"
+msgstr "ready"
+
+msgid "online-replay-not-yet"
+msgstr "no answer yet"
+
+msgid "online-replay-choosing"
+msgstr "{name} is choosing another game"
+
+msgid "online-replay-choosing-help"
+msgstr "The game will be offered to you as soon as it is chosen"
+
+msgid "online-replay-alone"
+msgstr "The other players have left"
+
+msgid "online-replay-give-up"
+msgstr "Leave the online game?"
+
+msgid "online-replay-give-up-help"
+msgstr "The other players are waiting for your choice"
+
+msgid "online-replay-unknown-game"
+msgstr "This game is not installed here: update RaspyDarts"

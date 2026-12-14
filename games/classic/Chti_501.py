@@ -1690,7 +1690,7 @@ class Game(cgame.Game):
         current['checkout'] = ' / '.join(self.possible_hits[:2]) if self.possible_hits and not end_of_game else ''
         current['checkout_hits'] = list(self.possible_hits[:3]) if self.possible_hits and not end_of_game else []
         online = self.display.game_type == 'online'
-        current['webcam'] = online and self.modern_webcam()
+        current['webcam'] = self.modern_live(player)
         # His volleys : what each took off his score (the 421 included) ; a volley gone past : a cross
         self.modern_volley_start(players, actual_player, actual_round)
         deltas = getattr(self, 'modern_deltas', {})

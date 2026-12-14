@@ -666,6 +666,13 @@ class Game:
         ''' The display « Moderne » in teams (the 01 in league) '''
         return False
 
+    def modern_live(self, player):
+        '''
+        The webcam shown for this player : an online game, and not a player of another borne (filmed
+        elsewhere : it is the webcam of this one)
+        '''
+        return self.display.game_type == 'online' and player.name not in (self.display.remote_players or ()) and self.modern_webcam()
+
     def modern_webcam(self):
         '''
         The webcam shown instead of the avatar : connected and recording (a fresh picture)
@@ -930,8 +937,7 @@ class Game:
         # (the scores at the beginning of the volley : what each volley brought, modern_round_total)
         self.modern_volley_start(players, actual_player, actual_round)
         online = self.display.game_type == 'online'
-        # (the webcam of this borne : not for a player of another one, filmed elsewhere)
-        current['webcam'] = online and player.name not in (self.display.remote_players or ()) and self.modern_webcam()
+        current['webcam'] = self.modern_live(player)
         # His volleys : the last ones, the one being played highlighted
         short = lang.translate('modern-round-short')
         volleys = []
