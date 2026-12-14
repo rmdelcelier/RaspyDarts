@@ -936,9 +936,6 @@ msgstr "Press Space to refresh"
 msgid "master-player-has-left"
 msgstr "The host player left the game. Game canceled. Press Enter"
 
-msgid "getting-info-from-server"
-msgstr "Downloading information..."
-
 msgid "get-ready"
 msgstr "Get ready!"
 
@@ -962,9 +959,6 @@ msgstr "Remove darts and press Next player"
 
 msgid "release-darts-and-touch"
 msgstr "Remove darts and touch here"
-
-msgid "version-mismatch"
-msgstr "Warning! Your Raspydarts version does not match the server version."
 
 msgid "bad-numberofplayers"
 msgstr "Invalid number of players for this game and options"
@@ -12084,3 +12078,12 @@ msgstr "The other players are waiting for your choice"
 
 msgid "online-replay-unknown-game"
 msgstr "This game is not installed here: update RaspyDarts"
+
+msgid "modern-snap-photo"
+msgstr "Photo!"
+
+msgid "modern-snap-video"
+msgstr "Video!"
+
+msgid "online-replay-auto"
+msgstr "Without an answer, the game starts by itself"

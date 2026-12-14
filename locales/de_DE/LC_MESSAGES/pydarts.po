@@ -936,9 +936,6 @@ msgstr "Leertaste drücken zum Aktualisieren"
 msgid "master-player-has-left"
 msgstr "Der Hauptspieler hat das Spiel verlassen. Spiel abgebrochen. Drücken Sie Enter"
 
-msgid "getting-info-from-server"
-msgstr "Informationen werden heruntergeladen..."
-
 msgid "get-ready"
 msgstr "Bereit machen!"
 
@@ -962,9 +959,6 @@ msgstr "Darts herausziehen und Nächster Spieler drücken"
 
 msgid "release-darts-and-touch"
 msgstr "Darts herausziehen und hier tippen"
-
-msgid "version-mismatch"
-msgstr "Achtung! Ihre Raspydarts-Version stimmt nicht mit der des Servers überein."
 
 msgid "bad-numberofplayers"
 msgstr "Falsche Spieleranzahl für dieses Spiel und diese Optionen"
@@ -12083,3 +12077,12 @@ msgstr "Die anderen Spieler warten auf Ihre Auswahl"
 
 msgid "online-replay-unknown-game"
 msgstr "Dieses Spiel ist hier nicht installiert: RaspyDarts aktualisieren"
+
+msgid "modern-snap-photo"
+msgstr "Foto!"
+
+msgid "modern-snap-video"
+msgstr "Video!"
+
+msgid "online-replay-auto"
+msgstr "Ohne Antwort beginnt das Spiel von selbst"

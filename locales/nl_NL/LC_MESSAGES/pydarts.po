@@ -936,9 +936,6 @@ msgstr "Druk op Spatie om te vernieuwen"
 msgid "master-player-has-left"
 msgstr "De hoofdspeler heeft het spel verlassen. Spel geannuleerd. Druk op Enter"
 
-msgid "getting-info-from-server"
-msgstr "Informatie wordt gedownload..."
-
 msgid "get-ready"
 msgstr "Klaar?"
 
@@ -962,9 +959,6 @@ msgstr "Verwijder de pijlen en druk op Volgende speler"
 
 msgid "release-darts-and-touch"
 msgstr "Verwijder de pijlen en tik hier"
-
-msgid "version-mismatch"
-msgstr "Let op! Uw Raspydarts-versie komt niet overeen met die van de server."
 
 msgid "bad-numberofplayers"
 msgstr "Ongeldig aantal spelers voor dit spel en deze opties"
@@ -12134,3 +12128,12 @@ msgstr "De andere spelers wachten op uw keuze"
 
 msgid "online-replay-unknown-game"
 msgstr "Dit spel is hier niet geïnstalleerd: werk RaspyDarts bij"
+
+msgid "modern-snap-photo"
+msgstr "Foto!"
+
+msgid "modern-snap-video"
+msgstr "Video!"
+
+msgid "online-replay-auto"
+msgstr "Zonder antwoord begint het spel vanzelf"

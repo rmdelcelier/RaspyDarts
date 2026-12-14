@@ -14526,6 +14526,8 @@ class Screen(pygame.Surface):
                             return 'startagain'
                         if answer == 'leave':
                             return 'continue'
+                        if answer == 'change':
+                            return 'change'
                         end.buttons_dirty = True
                     end.follow_room()
                 names = [name for name, _ in end.buttons]
@@ -16181,20 +16183,6 @@ class Screen(pygame.Surface):
             alternate += 1
 
         self.message([msg], wait_time, self.colorset['menu-text-black'], 'middle', 'big')
-
-    def version_check(self, serverversion):
-        '''
-        Display message for network version mismatch (only for major versions : exemple 1.0.1
-        and 1.0.9 are supposed to be compatibles)
-        '''
-        if serverversion[:3] != self.config.pyDartsVersion[:3]:
-            self.logs.error(f'Version of client ({self.config.pyDartsVersion}) and server \
-                                ({serverversion}) do not match. This is strongly \
-                                discouraged ! Please upgrade !')
-            self.message([self.lang.translate('version-mismatch')], 200, None, 'middle', 'big', bg_color='menu-ko')
-        else:
-            self.logs.debug(f'Version of client ({self.config.pyDartsVersion}) \
-                    and server ({serverversion}) are supposed to be compatible. Continuing...')
 
     def calibration_color(self, segment):
         '''

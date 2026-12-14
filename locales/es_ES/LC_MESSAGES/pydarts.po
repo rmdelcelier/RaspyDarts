@@ -936,9 +936,6 @@ msgstr "Pulse Espacio para actualizar"
 msgid "master-player-has-left"
 msgstr "El jugador principal ha abandonado la partida. Partida cancelada. Pulse Enter"
 
-msgid "getting-info-from-server"
-msgstr "Descargando información..."
-
 msgid "get-ready"
 msgstr "¡Prepárate!"
 
@@ -962,9 +959,6 @@ msgstr "Retire los dardos y pulse Siguiente jugador"
 
 msgid "release-darts-and-touch"
 msgstr "Retire los dardos y toque aquí"
-
-msgid "version-mismatch"
-msgstr "¡Atención! Su versión de Raspydarts no coincide con la del servidor."
 
 msgid "bad-numberofplayers"
 msgstr "Número de jugadores incorrecto para este juego y opciones"
@@ -12088,3 +12082,12 @@ msgstr "Los demás jugadores esperan su elección"
 
 msgid "online-replay-unknown-game"
 msgstr "Este juego no está instalado aquí: actualice RaspyDarts"
+
+msgid "modern-snap-photo"
+msgstr "¡Foto!"
+
+msgid "modern-snap-video"
+msgstr "¡Vídeo!"
+
+msgid "online-replay-auto"
+msgstr "Sin respuesta, la partida empieza sola"

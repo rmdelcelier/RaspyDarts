@@ -368,6 +368,12 @@ def show_trophy_popup(trophy_id):
         title_surf = cemoji.render(font_title, title_text, (255, 215, 0))
         desc_surf = font_desc.render(clean_name, True, (255, 255, 255))
 
+        # Écran vertical, nom long : le texte réduit à la largeur du cadre
+        room = popup_w - int(popup_h * 0.2)
+        title_surf, desc_surf = (surf if surf.get_width() <= room else
+                                 pygame.transform.smoothscale(surf.convert_alpha(), (room, surf.get_height() * room // surf.get_width()))
+                                 for surf in (title_surf, desc_surf))
+
         # Centrage des textes à l'intérieur du pop-up
         screen.blit(title_surf, (popup_x + (popup_w - title_surf.get_width()) // 2, popup_y + int(popup_h * 0.20)))
         screen.blit(desc_surf, (popup_x + (popup_w - desc_surf.get_width()) // 2, popup_y + int(popup_h * 0.58)))

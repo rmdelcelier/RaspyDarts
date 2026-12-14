@@ -7,6 +7,7 @@ Replay : the state of the room, asked every second in the background from the en
 next one ; Panel : its window, over the screen shown.
 '''
 
+import math
 import threading
 import time
 
@@ -102,6 +103,10 @@ class Replay:
     def choose(self, choosing=True):
         return self.ask('REPLAY_CHOOSE', CHOOSING=choosing)
 
+    def decline(self):
+        ''' The proposal does not suit : given up for all the room, this borne chooses another game '''
+        return self.ask('REPLAY_DECLINE', EPOCH=(self.seen or {}).get('EPOCH'), CHOOSING=True)
+
     def propose(self, game, options, nb_sets, order, allowed):
         self.allowed = allowed
         error = self.ask('REPLAY_PROPOSE', PROPOSAL={'GAME': game, 'OPTIONS': options, 'NBSETS': int(nb_sets), 'ORDER': order})
@@ -195,32 +200,34 @@ class Panel:
             game = f"{game} · {proposal['NBSETS']} {say('set')}s"
         if phase == 'vote':
             return (say('online-replay-asked').replace('{name}', self.replay.who('PROPOSER')),
-                    [(game, 'big')],
-                    [leave, ('accept', f"{say('online-replay-accept')} ({self.replay.left()})")])
+                    [(game, 'big'), (str(self.replay.left()), 'count'), (say('online-replay-auto'), 'small')],
+                    [leave, ('change', say('online-replay-change')), ('accept', say('online-replay-accept'))])
         if phase == 'waiting':
             lines = [(game, 'big')]
             for member in (self.replay.seen or {}).get('MEMBERS', []):
                 state = say('online-replay-ready' if member.get('READY') else 'online-replay-not-yet')
                 lines.append((f"{', '.join(member.get('PLAYERS', []))} : {state}", 'ready' if member.get('READY') else 'small'))
-            return say('online-replay-waiting'), lines, [leave]
+            # The time left to those who have not answered (they accept by themselves at the end)
+            lines.insert(1, (str(self.replay.left()), 'count'))
+            return say('online-replay-waiting'), lines, [leave, ('change', say('online-replay-change'))]
         return (say('online-replay-choosing').replace('{name}', self.replay.who('CHOOSING')),
                 [(say('online-replay-choosing-help'), 'small')], [leave])
 
     # ------------------------------------------------------------------ the drawing
-    def draw(self, title, lines, buttons, moving=True):
+    def draw(self, title, lines, buttons, waiting=False):
         names = [name for name, _ in buttons]
         if names != self.names:
-            # Other buttons : the last one chosen (going on) ; Menu alone : not chosen, one more press
-            # on Valider while waiting must not leave the room (an arrow chooses it)
+            # Other buttons : the last one chosen (going on) ; while waiting : none, one more press on
+            # Valider must not leave the room nor give the proposal up (an arrow chooses one)
             self.names = names
-            self.selected = names[-1] if len(names) > 1 else None
+            self.selected = None if waiting else names[-1]
         content = (title, tuple(lines), tuple(buttons), self.selected)
         if content == self.drawn:
             return
         self.drawn = content
         board = self.board
         screen = self.display.screen
-        heights = {'big': 86}
+        heights = {'big': 86, 'count': 170}
         body = sum(heights.get(look, 54) for _, look in lines)
         width = 960 if board.portrait else 1120
         height = 130 + body + 40 + 110 + 40
@@ -237,6 +244,10 @@ class Panel:
         top += board.size(65)
         for text, look in lines:
             step = heights.get(look, 54)
+            if look == 'count':
+                self.countdown((box.centerx, top + board.size(step / 2)), int(text))
+                top += board.size(step)
+                continue
             color = {'big': cendscreen.GOLD, 'ready': (90, 220, 120)}.get(look, (205, 205, 210))
             board.fit_text(screen, text, 62 if look == 'big' else 38, color, inside, center=(box.centerx, top + board.size(step / 2)))
             top += board.size(step)
@@ -254,13 +265,26 @@ class Panel:
             board.fit_text(screen, text, 44, cendscreen.WHITE, zone.width - board.size(50), center=zone.center)
         self.display.update_screen()
 
+    def countdown(self, center, left):
+        ''' The seconds left in a ring which empties '''
+        board, screen = self.board, self.display.screen
+        radius, width = board.size(70), max(2, board.size(12))
+        pygame.draw.circle(screen, (62, 62, 70), center, radius, width)
+        # (small discs along the arc : pygame's thick arcs have holes)
+        steps = int(120 * min(1.0, left / ACCEPT_AFTER))
+        for step in range(steps + 1 if steps else 0):
+            angle = math.radians(-90 + step * 3)
+            spot = (center[0] + (radius - width / 2) * math.cos(angle), center[1] + (radius - width / 2) * math.sin(angle))
+            pygame.draw.circle(screen, cendscreen.GOLD, spot, width / 2)
+        board.fit_text(screen, str(left), 76, cendscreen.WHITE, radius * 2 - board.size(40), center=center)
+
     def restore(self):
         ''' The screen it covered, as it was '''
         self.display.screen.blit(self.under, (0, 0))
         self.display.update_screen()
 
     # ------------------------------------------------------------------ the answers
-    def read(self, buttons, timeout=0):
+    def read(self, buttons, timeout=0, waiting=False):
         ''' The button chosen, None : nothing yet '''
         names = [name for name, _ in buttons]
         options = {'timeout': timeout} if timeout else {}
@@ -280,7 +304,7 @@ class Panel:
             return clicked
         if key in ENTER_KEYS:
             return self.selected
-        if key in CONTINUE_KEYS and len(names) > 1:
+        if key in CONTINUE_KEYS and not waiting:
             return names[-1]
         if key in ESCAPE_KEYS + BACK_KEYS:
             return names[0]
@@ -288,7 +312,8 @@ class Panel:
 
     def run(self):
         '''
-        Follows the room : 'started', 'leave' (the player goes back to the menus), or the state which ends
+        Follows the room : 'started', 'leave' (the player goes back to the menus), 'change' (the proposal
+        given up, this borne chooses another game), or the state which ends
         the window ('idle', 'alone', 'players', 'closed')
         '''
         hook, self.display.idle_hook = self.display.idle_hook, None
@@ -302,12 +327,17 @@ class Panel:
                     time.sleep(0.05)
                     continue
                 title, lines, buttons = self.words(phase)
-                self.draw(title, lines, buttons)
-                answer = self.read(buttons, timeout=200)
+                waiting = phase != 'vote'
+                self.draw(title, lines, buttons, waiting)
+                answer = self.read(buttons, timeout=200, waiting=waiting)
                 if answer == 'leave':
                     return 'leave'
                 if answer == 'accept':
                     self.replay.accept()
+                # (refused : the game starts, or another borne chooses already)
+                if answer == 'change' and self.replay.decline() is None:
+                    self.restore()
+                    return 'change'
         finally:
             self.display.idle_hook = hook
 

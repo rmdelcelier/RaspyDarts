@@ -1415,7 +1415,7 @@ try:
                     menu = 'gametype'
 
             if game_type in ('netjoin', 'netcreate') and menu == 'net1':
-                # Check client/server version compatibility
+                # The server answers (its version is its own : nothing to compare with the borne's)
                 logs.debug("Join {} remote game".format(netgamename))
                 try:
                     serverversion = net_client.get_server_version(netgamename)
@@ -1423,7 +1423,7 @@ try:
                     network_lost(error)
                     net_status, menu = None, 'gametype'
                     continue
-                display.version_check(serverversion)
+                logs.debug(f'Version of the game server : {serverversion}')
                 room_private = False
                 pin = None
                 if game_type == 'netcreate':
@@ -1951,6 +1951,10 @@ try:
                     if outcome == 'started' and take_replay():
                         changing, menu = False, True
                         continue
+                    if outcome == 'change' or (outcome == 'idle' and display.replay.choose() is None):
+                        # Given up (by this borne, or the one which was choosing has left) : another game
+                        menu = 'gamecategory'
+                        continue
                     if outcome != 'leave':
                         display.message([Lang.translate('bad-numberofplayers' if outcome == 'players' else 'online-replay-alone')],
                                         2500, 'menu-ko', 'middle', 'big')
@@ -2076,9 +2080,8 @@ try:
                 players_count = len(all_players)  # Refresh count of number of players again
 
             if net_status == 'YOUARESLAVE' and menu == 'net4':
-                """ Display message while it download info from server """
+                # (the game and its options told by the server : at once, the room stays shown)
                 players_count = len(all_players)  # Refresh count of number of players again
-                display.message([Lang.translate('getting-info-from-server')], 0, None, 'middle')
                 try:
                     choosed_game = __import__("games.classic.{}".format(Game.replace(' ', '_')), fromlist=["games"])
                 except:

@@ -533,7 +533,7 @@ class Game:
         self.display.modern_memory_busy = None
         try:
             from include import ccamera    # pylint: disable=import-outside-toplevel
-            ccamera.MEMORY_SINK = None
+            ccamera.MEMORY_SINK = ccamera.MEMORY_NOTICE = None
         except ImportError:
             pass
         # A portrait screen : the classic display in the band 16:9 (include/cband.py)

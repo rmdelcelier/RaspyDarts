@@ -625,6 +625,19 @@ RECORDER = Recorder()
 # The photos of the memories shown by the screen of the game instead of a window (the display
 # « Moderne », include/cmodern.py) : called with the photo and its time (ms), True if it shows it
 MEMORY_SINK = None
+# An online game (the webcam is in the screen of the game) : the photo or the clip is not shown, the
+# screen only says that it is taken ; called with 'photo' or 'video', True if it says it
+MEMORY_NOTICE = None
+
+
+def noticed(kind, logs):
+    ''' The screen of the game says that a memory is taken (it is not shown then) '''
+    notice = MEMORY_NOTICE
+    try:
+        return notice is not None and bool(notice(kind))
+    except Exception as error:    # pylint: disable=broad-except
+        logs.warning(f"Memory not announced by the game ({error})")
+        return False
 
 # The H.264 encoder of the Pi runs out of memory with several encodings at once : the
 # full size clips are made one at a time (the live clips use one encoding all along)
@@ -1250,6 +1263,7 @@ class Camera:
                     if self._uploadToGoogleDrive.get_folder_id() is None:
                         self._uploadToGoogleDrive.create_new_folder_in_google_drive(game)
                 nbCapture = 0
+                announced = noticed('photo', self.logs)
                 while nbCapture < self.nb_picture:
                     data = first if nbCapture == 0 and first is not None else self.read_last_picture()
                     if data is None:
@@ -1277,8 +1291,8 @@ class Camera:
 
                     # Look at me ! (in the screen of the game if it shows it, else in a window)
                     sink = MEMORY_SINK
-                    shown = False
-                    if sink is not None:
+                    shown = announced
+                    if sink is not None and not announced:
                         try:
                             shown = bool(sink(picture_shot.copy(), self.duree))
                         except Exception as error:    # pylint: disable=broad-except
@@ -1332,6 +1346,7 @@ class Camera:
                 if event is None:
                     event = time.time()
                 before = CLIP_BEFORE
+                announced = screen_with_all_information is None and noticed('video', self.logs)
                 # 1 second before and 3 after for 5 seconds asked
                 after = max(1, self.video_duration - CLIP_BEFORE - 1)
                 # warn user (for exemple : parameters screen)
@@ -1345,7 +1360,7 @@ class Camera:
                     screen_with_all_information[0].blit(text, (screen_with_all_information[2] + 100, screen_with_all_information[3] + 100))
                     pygame.display.update(camera_picture)
 
-                live = RECORDER.live()
+                live = RECORDER.live() and not announced
                 shown_done = threading.Event()
                 lives = []
                 if live:
@@ -1381,7 +1396,7 @@ class Camera:
                 start = max(0, event - before - int(os.path.basename(segments[0])[4:-4]))
                 # The full size one, in the background : the clip directory is its own
                 threading.Thread(target=self.archive_video, args=(clip_dir, segments, start, before + after,
-                                 game, video_name, shown_done, not lives), daemon=True).start()
+                                 game, video_name, shown_done, not lives and not announced), daemon=True).start()
                 clip_dir = None
 
         except Exception as ex:

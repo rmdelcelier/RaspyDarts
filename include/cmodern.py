@@ -65,6 +65,10 @@ FLOAT_TIME = 1.3
 # rather than jumps)
 POP_FRAMES = 10
 FLOAT_FRAMES = 14
+# A memory taken in an online game, said on the webcam : its flash, the whole
+FLASH_TIME = 0.45
+SNAP_TIME = 2.2
+SNAP_LATE = 5          # seconds after which it is not said any more
 FLOAT_GOOD = (120, 255, 150)
 FLOAT_BAD = (255, 110, 110)
 # The card of a player sent back to the start by a zap : it shakes
@@ -139,6 +143,9 @@ class ModernBoard:
         self.memory = None
         # The photos of the memories come one after the other (two darts in a row : both seen)
         self.memory_queue = []
+        # An online game : a photo or a clip being taken, said on the webcam ('kind', 'start')
+        self.snap = None
+        self.snap_asked = None
         self.press = None
         # The places to touch : {key read by the game : rect} (touch_buttons, show_press)
         self.touch_zones = {}
@@ -553,6 +560,7 @@ class ModernBoard:
         try:
             from include import ccamera    # pylint: disable=import-outside-toplevel
             ccamera.MEMORY_SINK = None if data.get('end') or data.get('online') else self.take_memory
+            ccamera.MEMORY_NOTICE = self.take_notice if data.get('online') and not data.get('end') else None
         except ImportError:
             pass
 
@@ -1084,8 +1092,12 @@ class ModernBoard:
         rect = self.card_layout(card, current)['webcam']
         inner = rect.inflate(-self.size(12), -self.size(12))
         picture, new = self.webcam_raw(inner.size)
-        if picture is None or (load and not new):
+        snap = self.snap_step(time.monotonic())
+        if picture is None or (load and not new and not snap):
             return None
+        if snap:
+            # (its frame thicker, the avatar on its edge : drawn again from the base at the end)
+            self.screen.blit(self.base, rect, rect)
         mask = pygame.Surface(inner.size, pygame.SRCALPHA)
         pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=self.size(20))
         rounded = pygame.Surface(inner.size, pygame.SRCALPHA)
@@ -1100,7 +1112,65 @@ class ModernBoard:
         self.panel(self.screen, tag, (0, 0, 0), 170, tag.height // 2)
         pygame.draw.circle(self.screen, (230, 30, 30), (tag.x + self.size(22), tag.centery), self.size(8))
         self.text(self.screen, 'LIVE', 30, WHITE, midleft=(tag.x + self.size(38), tag.centery))
+        if self.snap is not None:
+            self.draw_flash(inner, self.size(20))
+            pygame.draw.rect(self.screen, GOLD, rect, self.size(12), border_radius=self.size(26))
+            self.snap_label((inner.centerx, inner.bottom - self.size(44)), inner.width - self.size(40))
+            self.avatar(self.screen, current['avatar'], center, radius, current['color'], self.size(6))
         return rect
+
+    # ------------------------------------------------------------------ a memory taken in an online game
+    def take_notice(self, kind):
+        '''
+        A photo or a clip of the memories taken in an online game (from the thread of the webcam) : not
+        shown, the webcam flashes and says it, from its next image (the screen of the dart is being
+        drawn) ; nothing if the player is not filmed here any more then
+        '''
+        self.snap_asked = (kind, time.monotonic())
+        return True
+
+    def snap_step(self, now):
+        ''' What is said of the memory taken has to be drawn again : its flash, its first image, its end '''
+        # (asked from another thread : taken here, between two images)
+        asked, self.snap_asked = self.snap_asked, None
+        if asked is not None and now - asked[1] < SNAP_LATE:
+            self.snap = {'kind': asked[0], 'start': now, 'step': None}
+        snap = self.snap
+        if snap is None:
+            return False
+        elapsed = now - snap['start']
+        if elapsed >= SNAP_TIME:
+            self.snap = None
+            return True
+        step = 'flash' if elapsed < FLASH_TIME else 'held'
+        again = step == 'flash' or step != snap['step']
+        snap['step'] = step
+        return again
+
+    def draw_flash(self, rect, radius):
+        ''' The flash of the photo, fading '''
+        strength = 1 - (time.monotonic() - self.snap['start']) / FLASH_TIME
+        if strength <= 0:
+            return
+        flash = pygame.Surface(rect.size, pygame.SRCALPHA)
+        pygame.draw.rect(flash, (255, 255, 255, int(240 * min(1.0, strength))), flash.get_rect(), border_radius=radius)
+        self.screen.blit(flash, rect.topleft)
+
+    def snap_label(self, center, room):
+        ''' « Photo » or « Vidéo », with a small camera '''
+        text = self.display.lang.translate(f"modern-snap-{self.snap['kind']}")
+        size = 34
+        width = self.display.get_font(self.size(size)).size(text)[0] + self.size(96)
+        pill = pygame.Rect(0, 0, min(width, room), self.size(56))
+        pill.center = center
+        pygame.draw.rect(self.screen, GOLD, pill, border_radius=pill.height // 2)
+        dark = (24, 24, 28)
+        body = pygame.Rect(pill.x + self.size(22), pill.centery - self.size(11), self.size(36), self.size(24))
+        pygame.draw.rect(self.screen, dark, (body.x + self.size(10), body.y - self.size(5), self.size(16), self.size(8)))
+        pygame.draw.rect(self.screen, dark, body, border_radius=self.size(5))
+        pygame.draw.circle(self.screen, GOLD, body.center, self.size(8))
+        pygame.draw.circle(self.screen, dark, body.center, self.size(4))
+        self.text(self.screen, text, size, dark, midleft=(body.right + self.size(12), pill.centery))
 
     def webcam_raw(self, size):
         '''

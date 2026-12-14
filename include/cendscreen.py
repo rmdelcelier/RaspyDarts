@@ -221,7 +221,7 @@ class EndScreen:
         if self.portrait:
             self.title_at = (540, 50)
             self.cup_at, self.cup_width = (540, 280), 340
-            self.label_at, self.name_at, self.chips_y = (540, 505), (540, 595), 670
+            self.label_at, self.name_at, self.chips_y = (540, 488), (540, 570), 680
             self.list_x, self.list_w, top, bottom = 40, 1000, 850, 1700
             self.buttons_y, self.buttons_x, self.buttons_w, button_h = 1760, 40, 1000, 110
         else:

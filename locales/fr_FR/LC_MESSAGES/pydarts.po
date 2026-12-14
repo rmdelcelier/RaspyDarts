@@ -936,9 +936,6 @@ msgstr "Tapez Espace pour rafraîchir"
 msgid "master-player-has-left"
 msgstr "Le joueur principal a quitté la partie. Partie annulée. Appuyez sur Entrée"
 
-msgid "getting-info-from-server"
-msgstr "Des informations sont en cours de téléchargement..."
-
 msgid "get-ready"
 msgstr "Prêt ?"
 
@@ -962,9 +959,6 @@ msgstr "Retirez les fléchettes et appuyez sur Joueur suivant"
 
 msgid "release-darts-and-touch"
 msgstr "Retirez les fléchettes et touchez ici"
-
-msgid "version-mismatch"
-msgstr "Attention ! Votre version de Raspydarts n'est pas la même que celle du serveur."
 
 msgid "bad-numberofplayers"
 msgstr "Nombre de joueurs incorrect pour ce jeu et ces options"
@@ -11696,3 +11690,12 @@ msgstr "Les autres joueurs attendent votre choix"
 
 msgid "online-replay-unknown-game"
 msgstr "Ce jeu n'est pas installé ici : mettez RaspyDarts à jour"
+
+msgid "modern-snap-photo"
+msgstr "Photo !"
+
+msgid "modern-snap-video"
+msgstr "Vidéo !"
+
+msgid "online-replay-auto"
+msgstr "Sans réponse, la partie commence toute seule"

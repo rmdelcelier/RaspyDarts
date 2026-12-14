@@ -249,6 +249,8 @@ class GameBoard(cmodern.ModernBoard):
         self.draw_pages(time.monotonic(), force=True)
         if self.memory is not None and self.memory.get('start') is not None:
             self.draw_memory(time.monotonic())
+        if self.snap is not None:
+            self.snap['step'] = None
         display.update_screen()
         display.save_background()
         self.take_samples()
@@ -261,6 +263,7 @@ class GameBoard(cmodern.ModernBoard):
         try:
             from include import ccamera    # pylint: disable=import-outside-toplevel
             ccamera.MEMORY_SINK = None if data.get('end') or data.get('online') else self.take_memory
+            ccamera.MEMORY_NOTICE = self.take_notice if data.get('online') and not data.get('end') else None
         except ImportError:
             pass
 
@@ -518,7 +521,23 @@ class GameBoard(cmodern.ModernBoard):
         return False
 
     def draw_webcam(self, load=True):
-        return None
+        ''' No webcam on these screens : a memory taken in an online game is said on the avatar '''
+        if self.change is not None or self.spot is None or not self.current().get('webcam') \
+                or not self.snap_step(time.monotonic()):
+            return None
+        center = self.spot_screen['screen_center'] if self.spot_screen is not None else self.point(*self.spot['center'])
+        radius = self.memory_radius()
+        disc = pygame.Rect(0, 0, radius * 2, radius * 2)
+        disc.center = center
+        label = pygame.Rect(0, 0, self.size(280), self.size(60))
+        label.center = (disc.centerx, disc.bottom - self.size(14))
+        zone = disc.inflate(self.size(24), self.size(24)).union(label).clip(self.screen.get_rect())
+        self.screen.blit(self.base, zone, zone)
+        if self.snap is not None:
+            self.draw_flash(disc, radius)
+            pygame.draw.circle(self.screen, GOLD, disc.center, radius + self.size(8), self.size(8))
+            self.snap_label(label.center, label.width)
+        return zone
 
     def freeze_spots(self):
         return []
