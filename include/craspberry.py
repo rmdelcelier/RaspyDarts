@@ -1014,7 +1014,85 @@ class Craspberry():
         self.usb_pads.context = 'menus'
         return self.usb_pads.take()
 
+    def chtimiss_pause(self):
+        import json
+        from pathlib import Path
+        try:
+            settings = json.loads((Path.home()/'.raspydarts'/'chtimiss.json').read_text())
+            if settings.get('active') and not self.autodarts.active:
+                self._chtimiss_delay = max(1, min(30, int(settings.get('retrait', 10))))
+                self._chtimiss_until = float('inf')
+        except (OSError, ValueError, TypeError):
+            pass
+
+    def _chtimiss_tick(self):
+        sensor = self._chtimiss_sensor
+        state, seconds = 'off', None
+        if sensor is not None and not sensor.erreur and self.target_enabled:
+            left = getattr(self, '_chtimiss_until', 0) - time.monotonic()
+            if left > 0:
+                if sensor.actif:
+                    sensor.desactiver()
+                self._chtimiss_pending = None
+                state, seconds = 'wait', (None if left == float('inf') else int(left + .999999))
+            else:
+                if not sensor.actif:
+                    sensor.activer()
+                    self._chtimiss_armed = time.monotonic()
+                state = 'ready'
+        badge = getattr(self, '_chtimiss_badge', None)
+        if badge is not None and (state, seconds) != self._chtimiss_badge_last:
+            self._chtimiss_badge_last = (state, seconds)
+            try:
+                badge(state, seconds)
+            except Exception as error:
+                self.logs.debug(f'ChtiMISS affichage : {error}')
+
     def listen_inputs(self, *args, **kwargs):
+        badge = kwargs.pop('chtimiss_badge', None)
+        if not kwargs.pop('chtimiss', False):
+            return self._chtimiss_listen_native(*args, **kwargs)
+        sensor = None
+        self._chtimiss_badge = badge
+        self._chtimiss_badge_last = None
+        self._chtimiss_sensor = None
+        self._chtimiss_pending = None
+        try:
+            if self.target_enabled and not self.autodarts.active:
+                try:
+                    import json
+                    from pathlib import Path
+                    settings = json.loads((Path.home()/'.raspydarts'/'chtimiss.json').read_text())
+                    if settings.get('active'):
+                        from include.cchtimiss import ChtiMISSConfig
+                        sensor = ChtiMISSConfig()
+                        reference = getattr(self, '_chtimiss_reference', None)
+                        if reference is None or time.monotonic()-reference[0] > 300:
+                            ref, noise = sensor.calibrer(0.5)
+                            self._chtimiss_reference = (time.monotonic(), ref)
+                            self.logs.debug(f'ChtiMISS repos {ref:.4f} V, bruit {noise:.1f} mV')
+                        else:
+                            sensor.reference = reference[1]
+                            sensor.calibre = True
+                        sensor.demarrer()
+                        self._chtimiss_sensor = sensor
+                except Exception as error:
+                    self.logs.debug(f'ChtiMISS indisponible : {error}')
+            if getattr(self, '_chtimiss_until', 0) == float('inf'):
+                self._chtimiss_until = time.monotonic() + self._chtimiss_delay
+            self._chtimiss_tick()
+            return self._chtimiss_listen_native(*args, **kwargs)
+        finally:
+            self._chtimiss_badge = None
+            self._chtimiss_sensor = None
+            self._chtimiss_pending = None
+            if sensor is not None:
+                try:
+                    sensor.fermer()
+                except Exception as error:
+                    self.logs.debug(f'ChtiMISS fermeture : {error}')
+
+    def _chtimiss_listen_native(self, *args, **kwargs):
         """
         Read input (see read_inputs). The time of an input is kept : the screen logs the
         delay until it shows its result (Screen.update_screen, debug level).
@@ -1243,6 +1321,28 @@ class Craspberry():
                     self.sleep = True
                 wake_up(video_process, sound_process)
                 return inputs
+
+            # ChtiMISS V0.6 : the physical target above always has priority.
+            if getattr(self, "_chtimiss_badge", None) is not None or getattr(self, "_chtimiss_sensor", None) is not None:
+                self._chtimiss_tick()
+            sensor = getattr(self, '_chtimiss_sensor', None)
+            if sensor is not None and context == 'game' and self.target_enabled:
+                if sensor.erreur:
+                    self.logs.debug(f'ChtiMISS erreur ADC : {sensor.erreur}')
+                    self._chtimiss_sensor = None
+                    self._chtimiss_pending = None
+                elif sensor.actif:
+                    impact = sensor.lire_impact()
+                    if impact is not None and impact["temps"] < self._chtimiss_armed:
+                        impact = None
+                    if impact is not None and self._chtimiss_pending is None:
+                        self._chtimiss_pending = impact
+                    pending = self._chtimiss_pending
+                    if pending is not None and time.monotonic() - pending['temps'] >= 0.300:
+                        self.logs.debug(f"ChtiMISS automatique : {pending['amplitude']} mV")
+                        self.reset_timers()
+                        wake_up(video_process, sound_process)
+                        return 'MISS'
 
             # If serial returns false, try to read keyboard
             inputs = self.keyboard_mouse(k_type, specials, context, events, firstname)

@@ -149,6 +149,11 @@ menus:
         text: granboard
         place_free: true
         look_of: autodarts
+      - id: chtimiss
+        action: chtimiss
+        text: ChtiMISS
+        place_free: true
+        look_of: autodarts
       # Commande vocale : the game listens to a microphone (include/cvoicemenu.py)
       - id: voice
         action: voice

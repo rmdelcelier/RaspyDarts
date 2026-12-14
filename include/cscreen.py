@@ -15899,6 +15899,23 @@ class Screen(pygame.Surface):
 
         self.update_screen()
 
+    def chtimiss_badge(self, state, seconds=None):
+        if state == 'off':
+            return
+        # Temporary overlay: do not leave a mark on the game surface.
+        w, h = self.screen.get_size()
+        rect = pygame.Rect(int(w*.79), int(h*.94), int(w*.19), int(h*.045))
+        saved = self.screen.subsurface(rect).copy()
+        try:
+            pygame.draw.rect(self.screen, (28, 30, 34), rect, border_radius=max(2, rect.height//5))
+            color = {'ready': (45, 220, 95), 'wait': (240, 65, 65)}.get(state, (150, 150, 150))
+            pygame.draw.circle(self.screen, color, (rect.x+rect.height//2, rect.centery), max(3, rect.height//5))
+            label = 'CHTIMISS' + (f' - {seconds} s' if seconds is not None else '')
+            self.blit_text(label, rect.x+rect.height, rect.y, rect.width-rect.height, rect.height, (255,255,255))
+            self.update_screen(rect=rect)
+        finally:
+            self.screen.blit(saved, rect.topleft)
+
     def update_screen(self, rect=None, rect_array=None):
         '''
         Simply update the screen (after multiple updates for example)
