@@ -325,6 +325,9 @@ msgstr "Mostrar solo juegos favoritos"
 msgid "check_for_updates"
 msgstr "Comprobar actualizaciones al iniciar"
 
+msgid "send_stats"
+msgstr "Enviar las estadísticas de las partidas (sin nombres)"
+
 msgid "no-update-available"
 msgstr "No hay actualizaciones disponibles"
 
@@ -5044,7 +5047,7 @@ msgid "online-account"
 msgstr "Cuenta de partida en red"
 
 msgid "online-account-scan"
-msgstr "¿Aún sin cuenta? Escanee el código QR en su móvil para crear una"
+msgstr "¿Sin cuenta o contraseña olvidada? Escanee este código QR con su móvil"
 
 msgid "online-login"
 msgstr "Iniciar sesión"

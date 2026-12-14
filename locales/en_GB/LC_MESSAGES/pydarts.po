@@ -325,6 +325,9 @@ msgstr "Show favorite games only"
 msgid "check_for_updates"
 msgstr "Check for updates on startup"
 
+msgid "send_stats"
+msgstr "Send game statistics (no names)"
+
 msgid "no-update-available"
 msgstr "No updates available"
 
@@ -5043,7 +5046,7 @@ msgid "online-account"
 msgstr "Network match account"
 
 msgid "online-account-scan"
-msgstr "No account yet? Scan QR code on your mobile phone to create one"
+msgstr "No account, or password forgotten? Scan this QR code with your phone"
 
 msgid "online-login"
 msgstr "Log in"

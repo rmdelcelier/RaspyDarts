@@ -325,6 +325,9 @@ msgstr "Nur favorisierte Spiele anzeigen"
 msgid "check_for_updates"
 msgstr "Beim Start nach Updates suchen"
 
+msgid "send_stats"
+msgstr "Spielstatistiken senden (ohne Namen)"
+
 msgid "no-update-available"
 msgstr "Keine Updates verfügbar"
 
@@ -5039,7 +5042,7 @@ msgid "online-account"
 msgstr "Netzwerkspiel-Konto"
 
 msgid "online-account-scan"
-msgstr "Noch kein Konto? QR-Code mit dem Handy scannen zum Erstellen"
+msgstr "Kein Konto oder Passwort vergessen? Diesen QR-Code mit dem Handy scannen"
 
 msgid "online-login"
 msgstr "Anmelden"

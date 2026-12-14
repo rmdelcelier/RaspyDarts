@@ -325,6 +325,9 @@ msgstr "Alleen favoriete spellen tonen"
 msgid "check_for_updates"
 msgstr "Bij het opstarten controleren op updates"
 
+msgid "send_stats"
+msgstr "Spelstatistieken verzenden (zonder namen)"
+
 msgid "no-update-available"
 msgstr "Geen updates beschikbaar"
 
@@ -5158,7 +5161,7 @@ msgid "online-account"
 msgstr "Netwerkspelaccount"
 
 msgid "online-account-scan"
-msgstr "Nog geen account? Scan deze QR-code met uw telefoon om er een aan te maken"
+msgstr "Geen account of wachtwoord vergeten? Scan deze QR-code met uw telefoon"
 
 msgid "online-login"
 msgstr "Aanmelden"

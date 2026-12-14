@@ -256,10 +256,11 @@ def keep_offers(said):
         pass
 
 
-def find_offer(screen):
+def find_offer(screen, asked=False):
     '''
     The theme given with RaspyDarts in use here, when the catalogue has a newer version this game
-    can show, not proposed yet ; else None
+    can show, not proposed yet (asked : looked for by the player, proposed even if refused before) ;
+    else None
     '''
     used = str(screen.config.get_value('SectionGlobals', 'colorset', False) or '')
     if used.casefold() not in DELIVERED_VERSIONS:
@@ -274,7 +275,7 @@ def find_offer(screen):
         newer = int(theme.get('version') or 0)
         if folder != used or str(theme.get('author') or '') != DELIVERED_AUTHOR or newer <= version:
             continue
-        if said.get(str(theme['id'])) == newer:
+        if said.get(str(theme['id'])) == newer and not asked:
             continue
         if version_tuple(theme.get('raspydarts_min_version')) > version_tuple(cthemehub.theme_version(screen)):
             continue
@@ -335,6 +336,15 @@ def offer(screen):
     screen.message([translate(screen, 'theme-offer-done').replace('{theme}', str(theme.get('name'))), 'restarting'], 2000,
                    'menu-ok', 'middle', 'big')
     return True
+
+
+def check_offer(screen):
+    '''
+    Vérifier les mises à jour : the theme in use too. True : installed, the game to start again ;
+    False : refused, or not downloaded ; None : no newer version
+    '''
+    screen.theme_offer = find_offer(screen, asked=True)
+    return None if screen.theme_offer is None else offer(screen)
 
 
 def origin_of(theme):

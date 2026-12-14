@@ -7541,7 +7541,12 @@ class Screen(pygame.Surface):
                 last = update[0].get_last(self.logs, version)
 
                 if last is None:
-                    self.update_screen(self.message(['no-update-available'], 1500, None, 'middle'))
+                    from include import cthemecatalog    # pylint: disable=import-outside-toplevel
+                    theme = cthemecatalog.check_offer(self)
+                    if theme:
+                        return 'restart'
+                    if theme is None:
+                        self.update_screen(self.message(['no-update-available'], 1500, None, 'middle'))
                 else:
                     response = self.popup_yes_no(self.lang.translate('update-available'),
                                                  title=self.lang.translate('update-popup-title'))
@@ -8257,7 +8262,7 @@ class Screen(pygame.Surface):
 
             if option in ('endgamestats', 'bypass-stats', 'onscreenbuttons', 'fullscreen',
                     'keeporder', 'players_turn_order', 'play_firstname', 'nextplayer_music', 'print_dartstroke', 'light_target', 'light_strip', 'idle_light',
-                    'competition_mode', 'exhibition_mode', 'illumination_mode', 'fast_games_mode', 'only_favorites_games_mode', 'check_for_updates',
+                    'competition_mode', 'exhibition_mode', 'illumination_mode', 'fast_games_mode', 'only_favorites_games_mode', 'check_for_updates', 'send_stats',
                     'dmd_shutdown', 'dmd_player_color', 'direct_play'):  
                 option_type = 'check'
                 option_values = []

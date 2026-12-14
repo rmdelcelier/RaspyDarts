@@ -425,6 +425,14 @@ if pending_update is not None:
 elif Config.get_value('SectionGlobals', 'check_for_updates', False):
     # In the background : the menu without waiting for the network, asked there once known
     display.start_update_check(version)
+
+
+def send_stats(*args, **kwargs):
+    ''' Statistics of a game, unless refused (Paramètres > Personnalisation > Général) '''
+    if Config.get_value('SectionGlobals', 'send_stats', False, None) is not False:
+        cupdate.send_infos(logs, *args, **kwargs)
+
+
 # A new version of the theme in use, given with RaspyDarts (Sombre) : asked by the main menu too
 if pending_update is None and cthemecatalog.offer_due(display):
     cthemecatalog.start_offer(display)
@@ -2144,7 +2152,7 @@ try:
             turn_end_sound = None
             # (its end recorded in the statistics by the game, else by this loop : see below)
             ctrophies.game_started()
-            cupdate.send_infos(logs, Game, players_count, game_options, Config.rpi_version, "start", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
+            send_stats(Game, players_count, game_options, Config.rpi_version, "start", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
 
         else:
             match_done = True
@@ -2593,7 +2601,7 @@ try:
                         set_done = True
                         interrupted = True
                         last_game_screen = None
-                        cupdate.send_infos(logs, Game, players_count, game_options, Config.rpi_version, "canceled", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
+                        send_stats(Game, players_count, game_options, Config.rpi_version, "canceled", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
                         continue
 
                     # CANCEL button ppressed : back to 1st dart of same player
@@ -3213,9 +3221,9 @@ try:
                         actual_round += 1
 
                 elif not interrupted:
-                    cupdate.send_infos(logs, Game, players_count, game_options, Config.rpi_version, "finished", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
+                    send_stats(Game, players_count, game_options, Config.rpi_version, "finished", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
                 else:
-                    cupdate.send_infos(logs, Game, players_count, game_options, Config.rpi_version, "interrupted", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
+                    send_stats(Game, players_count, game_options, Config.rpi_version, "interrupted", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
                     last_game_screen = None
 
             # Set Done

@@ -95,6 +95,8 @@ DefaultConfig['SectionGlobals'] = {
     # outlined in the colour of the strip) ; without strip, the text as high as the strip
     'message_background': 'band',
     'check_for_updates': True,
+    # Statistics of the games sent to RaspyHub (include/cupdate.py send_infos) : off, nothing is sent
+    'send_stats': True,
     # Raspy2DMD : powered off with RaspyDarts (Quitter : « shutdwn| » sent, the one of this
     # machine stopped first) ; in a game, its texts in the colour of the player (« msgcolor »)
     'dmd_shutdown': True,
@@ -1506,6 +1508,8 @@ class Config:
         self.conf += f"message_background:{Global.get('message_background', 'band')}\n"
         self.conf += "### Check for update available\n"
         self.conf += f"check_for_updates:{Global['check_for_updates']}\n"
+        self.conf += "### Statistics of the games sent to RaspyHub, without name nor account\n"
+        self.conf += f"send_stats:{Global.get('send_stats', True)}\n"
         self.conf += "### Raspy2DMD : powered off with RaspyDarts ; its texts in the colour of the player in a game\n"
         self.conf += f"dmd_shutdown:{Global.get('dmd_shutdown', True)}\n"
         self.conf += f"dmd_player_color:{Global.get('dmd_player_color', False)}\n"

@@ -325,6 +325,9 @@ msgstr "Mostra solo i giochi preferiti"
 msgid "check_for_updates"
 msgstr "Verifica aggiornamenti all'avvio"
 
+msgid "send_stats"
+msgstr "Inviare le statistiche delle partite (senza nomi)"
+
 msgid "no-update-available"
 msgstr "Nessun aggiornamento disponibile"
 
@@ -5039,7 +5042,7 @@ msgid "online-account"
 msgstr "Account partita di rete"
 
 msgid "online-account-scan"
-msgstr "Non hai un account? Scansiona il QR code con il telefono per crearlo"
+msgstr "Nessun account o password dimenticata? Scansiona questo QR code con il telefono"
 
 msgid "online-login"
 msgstr "Accedi"
