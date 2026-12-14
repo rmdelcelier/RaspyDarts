@@ -12297,3 +12297,27 @@ msgstr "Die Spieler dieser Partie werden Sie hören"
 
 msgid "online-medias-mic-off"
 msgstr "Ihr Mikrofon ist aus"
+
+msgid "voice-names"
+msgstr "Namen der Spiele"
+
+msgid "voice-names-sub"
+msgstr "Was man sagt, um jeden Favoriten zu starten"
+
+msgid "voice-names-standard"
+msgstr "Automatisch"
+
+msgid "voice-names-none"
+msgstr "Um ein Spiel per Sprache zu starten, speichern Sie es als nummerierten Favoriten (1 bis 9) unter {menu} > {favorites}."
+
+msgid "voice-name-help"
+msgstr "Wählen Sie den Namen, der diesen Favoriten startet: nach dem Aktivierungswort, mit oder ohne „starte“."
+
+msgid "voice-name-speak"
+msgstr "Sagen Sie den gewünschten Namen"
+
+msgid "voice-name-saved"
+msgstr "„{name}“ startet {game}"
+
+msgid "voice-names-chosen"
+msgstr "Angepasst"

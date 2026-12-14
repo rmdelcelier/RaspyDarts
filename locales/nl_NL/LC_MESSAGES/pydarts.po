@@ -12348,3 +12348,27 @@ msgstr "De spelers van dit spel horen je straks"
 
 msgid "online-medias-mic-off"
 msgstr "Je microfoon staat uit"
+
+msgid "voice-names"
+msgstr "Namen van de spellen"
+
+msgid "voice-names-sub"
+msgstr "Wat je zegt om elke favoriet te starten"
+
+msgid "voice-names-standard"
+msgstr "Automatisch"
+
+msgid "voice-names-none"
+msgstr "Om een spel met je stem te starten, bewaar het als genummerde favoriet (1 tot 9) in {menu} > {favorites}."
+
+msgid "voice-name-help"
+msgstr "Kies de naam die deze favoriet start: zeg hem na het activeringswoord, met of zonder ‘start’."
+
+msgid "voice-name-speak"
+msgstr "Zeg de gewenste naam"
+
+msgid "voice-name-saved"
+msgstr "‘{name}’ start {game}"
+
+msgid "voice-names-chosen"
+msgstr "Aangepast"

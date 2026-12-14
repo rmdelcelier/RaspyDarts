@@ -34,8 +34,9 @@ from include import cplatform
 from include import cvoicewords
 
 SETTINGS_FILE = os.path.join(cpaths.user_dir(), 'voice.json')
-# (wakes : the name called first chosen by the user, {language : name})
-DEFAULTS = {'enabled': False, 'microphone': 'auto', 'wakes': {}}
+# (wakes : the name called first chosen by the user, {language : name} ; names : those chosen for the
+# numbered favorites, {language : {fav1 : {game, name}}})
+DEFAULTS = {'enabled': False, 'microphone': 'auto', 'wakes': {}, 'names': {}}
 FOLDER = os.path.expanduser('~/.local/share/raspydarts-voice')
 LIBRARY = os.path.join(FOLDER, 'libvosk.so')
 LISTENER = os.path.join(cpaths.ROOT_DIR, 'raspydarts_voice.py')
@@ -95,6 +96,10 @@ def load():
     settings['microphone'] = str(settings['microphone'] or 'auto')
     wakes = settings['wakes'] if isinstance(settings['wakes'], dict) else {}
     settings['wakes'] = {language: wake for language, wake in wakes.items() if isinstance(wake, str) and wake.strip()}
+    names = settings['names'] if isinstance(settings['names'], dict) else {}
+    settings['names'] = {language: {slot: name for slot, name in chosen.items() if isinstance(name, dict)
+                                    and isinstance(name.get('name'), str) and name['name'].strip()}
+                         for language, chosen in names.items() if isinstance(chosen, dict)}
     return settings
 
 
@@ -338,6 +343,7 @@ class Voice:
             self.language = language if language in cvoicewords.LANGUAGES else 'en'
         if favorites is not None:
             self.favorites = favorites
+        self.favorites = [(slot, dict(favorite, said=self.name_of(slot, favorite))) for slot, favorite in self.favorites]
         if not self.settings['enabled'] and not self.learning:
             self.stop('off')
             return
@@ -376,6 +382,24 @@ class Voice:
         '''
         chosen = self.settings['wakes'].get(self.language)
         return (chosen,) if chosen else cvoicewords.WAKE[self.language]
+
+    def name_of(self, slot, favorite):
+        '''
+        The name chosen by the user for a numbered favorite, None : none. Chosen for another game,
+        there before : not for this one
+        '''
+        chosen = self.settings['names'].get(self.language, {}).get(slot)
+        return chosen['name'] if chosen and chosen.get('game') == favorite.get('game') else None
+
+    def rename(self, slot, name):
+        '''
+        The name chosen by the user for a numbered favorite (None : its game's again), saved
+        '''
+        names = self.settings['names'].setdefault(self.language, {})
+        names.pop(slot, None)
+        if name:
+            names[slot] = {'game': dict(self.favorites)[slot]['game'], 'name': name}
+        save(self.settings, self.logs)
 
     def order(self, **asked):
         '''

@@ -11910,3 +11910,27 @@ msgstr "Les joueurs de cette partie vous entendront"
 
 msgid "online-medias-mic-off"
 msgstr "Votre micro est coupé"
+
+msgid "voice-names"
+msgstr "Noms des jeux"
+
+msgid "voice-names-sub"
+msgstr "Ce qu'il faut dire pour lancer chaque favori"
+
+msgid "voice-names-standard"
+msgstr "Automatiques"
+
+msgid "voice-names-none"
+msgstr "Pour lancer un jeu à la voix, enregistrez-le comme favori numéroté (1 à 9) dans {menu} > {favorites}."
+
+msgid "voice-name-help"
+msgstr "Choisissez le nom qui lance ce favori : il se dit après le mot d'appel, avec ou sans « lance »."
+
+msgid "voice-name-speak"
+msgstr "Dites le nom voulu"
+
+msgid "voice-name-saved"
+msgstr "« {name} » lance {game}"
+
+msgid "voice-names-chosen"
+msgstr "Personnalisés"

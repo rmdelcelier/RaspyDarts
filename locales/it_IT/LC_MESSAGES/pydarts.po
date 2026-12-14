@@ -12363,3 +12363,27 @@ msgstr "I giocatori di questa partita la sentiranno"
 
 msgid "online-medias-mic-off"
 msgstr "Il suo microfono è spento"
+
+msgid "voice-names"
+msgstr "Nomi dei giochi"
+
+msgid "voice-names-sub"
+msgstr "Cosa dire per avviare ogni preferito"
+
+msgid "voice-names-standard"
+msgstr "Automatici"
+
+msgid "voice-names-none"
+msgstr "Per avviare un gioco con la voce, salvatelo come preferito numerato (da 1 a 9) in {menu} > {favorites}."
+
+msgid "voice-name-help"
+msgstr "Scegliete il nome che avvia questo preferito: si dice dopo la parola di attivazione, con o senza «avvia»."
+
+msgid "voice-name-speak"
+msgstr "Dite il nome desiderato"
+
+msgid "voice-name-saved"
+msgstr "«{name}» avvia {game}"
+
+msgid "voice-names-chosen"
+msgstr "Personalizzati"

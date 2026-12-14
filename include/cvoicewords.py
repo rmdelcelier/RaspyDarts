@@ -7,7 +7,8 @@ phrase heard.
   before and after it). The name alone : the game listens, the command can come just after.
 - Each language has its own phrases, made of words known by its model (include/cvoice.py) : a
   word the model does not know is never heard. The reader leaves such a phrase out and says it
-  (the name of a game, above all : its favorite is then called by its number).
+  (the name of a game, above all : its favorite is then called by its number, or by the name
+  chosen by the user, see orders).
 - The commands which would annoy (the last dart cancelled, the game left) are said in several
   words : a single word was found once in the noise of a crowd.
 """
@@ -140,8 +141,8 @@ NUMBERS = {
     'nl': ('één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen'),
 }
 HUNDREDS = {
-    'fr': {3: ('trois cent un', 'trois cent'), 5: ('cinq cent un', 'cinq cent'), 7: ('sept cent un', 'sept cent'),
-           9: ('neuf cent un', 'neuf cent')},
+    'fr': {3: ('trois cent un', 'trois cent', 'trois cents un'), 5: ('cinq cent un', 'cinq cent', 'cinq cents un'),
+           7: ('sept cent un', 'sept cent', 'sept cents un'), 9: ('neuf cent un', 'neuf cent', 'neuf cents un')},
     'en': {3: ('three oh one', 'three hundred and one'), 5: ('five oh one', 'five hundred and one'),
            7: ('seven oh one', 'seven hundred and one'), 9: ('nine oh one', 'nine hundred and one')},
     'de': {3: ('dreihunderteins', 'drei hundert eins'), 5: ('fünfhunderteins', 'fünf hundert eins'),
@@ -153,6 +154,13 @@ HUNDREDS = {
            7: ('zevenhonderdeen', 'zevenhonderd één', 'zeven honderd één'), 9: ('negenhonderdeen', 'negenhonderd één', 'negen honderd één')},
 }
 LANGUAGES = tuple(WAKE)
+# Other ways to say a game, after its name : in all the languages, then in one
+SPOKEN = {'Pingpong': ('ping pong',), 'Balltrap': ('ball trap',), 'Kapital': ('capital',)}
+SPOKEN_IN = {
+    'fr': {'Practice': ('entraînement',), 'Mickey': ('miquet',), 'Bob27': ('bob vingt sept',), '321_Zlip': ('trois cent vingt et un',),
+           'Kinito': ('kini to',), 'Hangman': ('pendu',), 'Conquer': ('conquête',)},
+    'en': {'Bob27': ('bob twenty seven',)},
+}
 
 
 def game_names(game, options, language):
@@ -165,17 +173,38 @@ def game_names(game, options, language):
         except (TypeError, ValueError):
             start = 301
         return HUNDREDS[language].get(start // 100, ()) if start % 100 == 1 else ()
-    if any(character.isdigit() for character in game):
-        # (321 Zlip, Big6... : called by the number of the favorite)
-        return ()
+    others = SPOKEN_IN.get(language, {}).get(game, ()) + SPOKEN.get(game, ())
     name = re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', game)
-    return (re.sub(r'[_\-\s]+', ' ', name).strip().lower(),)
+    name = numbers_said(re.sub(r'[_\-\s]+', ' ', name).strip().lower(), language)
+    if any(character.isdigit() for character in name):
+        # (321 Zlip : called in another way, or by the number of the favorite)
+        return others
+    return (name,) + others
+
+
+def numbers_said(text, language):
+    '''
+    The numbers of a text in words : 1 to 9, 301, 501... (the others stay as they are)
+    '''
+    def said(found):
+        number = int(found.group())
+        if 1 <= number <= 9:
+            word = NUMBERS[language][number - 1]
+        elif number % 100 == 1 and number // 100 in HUNDREDS[language]:
+            word = HUNDREDS[language][number // 100][0]
+        else:
+            return found.group()
+        return f' {word} '
+
+    return ' '.join(re.sub(r'\d+', said, text).split())
 
 
 def orders(language, favorites=()):
     '''
     The commands, without the name called first : [(phrase, command)]. favorites : those
-    numbered, [(fav1, {game, options})] ; two of the same name : the first one has it
+    numbered, [(fav1, {game, options, said})]. said : the name chosen by the user, said alone too ;
+    it comes before the names of the games (« cricket » can be another favorite than the first
+    Cricket). Two of the same name : the first one has it
     '''
     said = PHRASES[language]
     found = []
@@ -189,6 +218,10 @@ def orders(language, favorites=()):
     for command in COMMANDS + ANSWERS:
         for phrase in said[command]:
             add(phrase, command)
+    for slot, favorite in favorites:
+        if favorite.get('said'):
+            for phrase in said['game'] + ('{game}',):
+                add(phrase.format(game=favorite['said']), f'favorite:{slot}')
     for slot, favorite in favorites:
         command = f'favorite:{slot}'
         for name in game_names(str(favorite.get('game') or ''), favorite.get('options'), language):
@@ -235,6 +268,22 @@ def wake_words(text, language):
     if any(f' {wake} ' in f' {phrase} ' for phrase, _ in orders(language)):
         return words, 'command'
     return words, None
+
+
+def name_words(text, language, wakes, others=()):
+    '''
+    A name to launch a favorite by, said or typed : as wake_words. « fléchettes, lance un cricket »
+    is « cricket ». others : the names of the other favorites
+    '''
+    text = ' '.join(re.sub(r"[^\w' ]", ' ', numbers_said(unicodedata.normalize('NFC', str(text)).lower(), language)).split())
+    starts = list(wakes) + sorted((phrase.replace('{game}', '').strip() for phrase in PHRASES[language]['game']), key=len, reverse=True)
+    for start in starts:
+        if text.startswith(f'{start} '):
+            text = text[len(start) + 1:]
+    words, refused = wake_words(text, language)
+    if refused is None and ' '.join(words) in others:
+        refused = 'command'
+    return words, refused
 
 
 def spellings(word):

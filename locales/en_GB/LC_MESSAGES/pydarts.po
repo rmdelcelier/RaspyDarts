@@ -12298,3 +12298,27 @@ msgstr "The players in this game will hear you"
 
 msgid "online-medias-mic-off"
 msgstr "Your microphone is off"
+
+msgid "voice-names"
+msgstr "Names of the games"
+
+msgid "voice-names-sub"
+msgstr "What to say to start each favourite"
+
+msgid "voice-names-standard"
+msgstr "Automatic"
+
+msgid "voice-names-none"
+msgstr "To start a game by voice, save it as a numbered favourite (1 to 9) in {menu} > {favorites}."
+
+msgid "voice-name-help"
+msgstr "Choose the name that starts this favourite: say it after the wake word, with or without “start”."
+
+msgid "voice-name-speak"
+msgstr "Say the name you want"
+
+msgid "voice-name-saved"
+msgstr "“{name}” starts {game}"
+
+msgid "voice-names-chosen"
+msgstr "Customised"

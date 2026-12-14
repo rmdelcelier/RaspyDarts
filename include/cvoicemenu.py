@@ -5,6 +5,8 @@ Paramètres > Commande vocale : the game listens to a microphone (include/cvoice
   installation if needed, the last words heard.
 - The name called first : chosen by saying it (heard, shown, validated or said again) or by typing
   it (its words looked for in those the model knows).
+- The names of the games : for each numbered favorite, the one to say to launch it, chosen the same
+  way (its game's by default).
 - On the right : all that can be said, in the language of the game, the numbered favorites
   included. What is said here is shown (its line lit), and not done : the place to try.
 
@@ -123,6 +125,22 @@ def draw_level(screen, rect, level):
         pygame.draw.rect(screen.screen, color, (rect.x, rect.y, max(width, rect.height), rect.height), border_radius=radius)
 
 
+def phrase_shown(voice, command):
+    '''
+    What to say for a command : a comma after the name called first
+    '''
+    wake = voice.wakes()[0]
+    return (voice.phrase_of(command) or '-').replace(f'{wake} ', f'{wake}, ', 1)
+
+
+def no_favorite(screen):
+    '''
+    No game can be launched : how to (the names of the buttons as they are shown)
+    '''
+    tr = screen.lang.translate
+    return tr('voice-names-none').replace('{menu}', tr('parameters')).replace('{favorites}', tr('favorites-games'))
+
+
 def draw_commands(screen, voice, area):
     '''
     What can be said : the command, then its phrase ; the one just heard lit
@@ -133,11 +151,15 @@ def draw_commands(screen, voice, area):
     heard = voice.heard
     lit = heard[1] if heard is not None and time.monotonic() - heard[2] < LIT else None
     commands = list(cvoicewords.COMMANDS) + [f'favorite:{slot}' for slot, _ in voice.favorites]
-    line = min(area.height // (len(commands) + 2), int(screen.res['y'] * 0.055))
+    line = min(area.height // (len(commands) + (2 if voice.favorites else 5)), int(screen.res['y'] * 0.055))
     screen.blit_text(screen.lang.translate('voice-say'), area.x, area.y, area.width, line, accent)
     top = area.y + int(line * 1.4)
     left = int(area.width * 0.4)
-    wake = voice.wakes()[0]
+    if not voice.favorites:
+        # No game can be launched yet : how to
+        from include import cmenueditor    # pylint: disable=import-outside-toplevel
+        cmenueditor.paragraph(screen, no_favorite(screen),
+                              pygame.Rect(area.x, top + len(commands) * line, area.width, area.bottom - top - len(commands) * line), white)
     for index, command in enumerate(commands):
         rect = pygame.Rect(area.x, top + index * line, area.width, line)
         if command == lit:
@@ -146,31 +168,123 @@ def draw_commands(screen, voice, area):
         place = rect.y + (line - size) // 2
         screen.blit_text(cvoice.label(screen, command, voice.favorites), rect.x, place, left, size, white, align='Left')
         # (the name called, then the command : a short silence between them)
-        phrase = (voice.phrase_of(command) or '-').replace(f'{wake} ', f'{wake}, ', 1)
-        screen.blit_text(f'« {phrase} »', rect.x + left, place, rect.width - left, size,
+        screen.blit_text(f'« {phrase_shown(voice, command)} »', rect.x + left, place, rect.width - left, size,
                          white if command == lit else accent, align='Left')
 
 
-def wake_menu(screen, voice):
+class WakeWord:
     '''
-    The name called first chosen. The program of the listening runs meanwhile, even if the game
-    does not listen
+    What is chosen on the screen of a word (word_loop) : the name called first
+    '''
+    title, sub, help, speak = 'voice-wake', 'voice-wake-sub', 'voice-wake-help', 'voice-wake-speak'
+
+    def __init__(self, screen, voice):
+        self.voice = voice
+        self.standard = cvoicewords.WAKE[voice.language][0]
+        self.current = f"{screen.lang.translate('voice-wake')} : {voice.wakes()[0]}"
+        self.changed = voice.language in voice.settings['wakes']
+
+    def words(self, text):
+        '''
+        This word said or typed : (its words, why it is refused or None)
+        '''
+        return cvoicewords.wake_words(text, self.voice.language)
+
+    def keep(self, screen, word):
+        '''
+        This word chosen (None : the standard one again) : saved. What to tell
+        '''
+        voice = self.voice
+        voice.settings['wakes'].pop(voice.language, None)
+        if word is not None and word not in cvoicewords.WAKE[voice.language]:
+            voice.settings['wakes'][voice.language] = word
+        cvoice.save(voice.settings, screen.logs)
+        screen.logs.info(f"Voice : called by « {voice.wakes()[0]} »")
+        return screen.lang.translate('voice-wake-saved').replace('{wake}', voice.wakes()[0])
+
+
+class GameWord:
+    '''
+    The same for the name which launches a numbered favorite
+    '''
+    title, sub, help, speak = 'voice-names', 'voice-names-sub', 'voice-name-help', 'voice-name-speak'
+
+    def __init__(self, screen, voice, slot):
+        self.voice, self.slot = voice, slot
+        self.favorite = dict(voice.favorites)[slot]
+        command = f'favorite:{slot}'
+        self.game = cvoice.label(screen, command, voice.favorites)
+        self.current = f'{self.game} · « {phrase_shown(voice, command)} »'
+        self.changed = bool(self.favorite.get('said'))
+        names = cvoicewords.game_names(self.favorite['game'], self.favorite.get('options'), voice.language)
+        self.standard = names[0] if names else self.game
+
+    def words(self, text):
+        '''
+        As WakeWord.words
+        '''
+        others = [favorite['said'] for slot, favorite in self.voice.favorites if slot != self.slot and favorite.get('said')]
+        return cvoicewords.name_words(text, self.voice.language, self.voice.wakes(), others)
+
+    def keep(self, screen, word):
+        '''
+        As WakeWord.keep
+        '''
+        self.voice.rename(self.slot, word)
+        screen.logs.info(f"Voice : {self.slot} launched by « {word or self.standard} »")
+        return screen.lang.translate('voice-name-saved').replace('{name}', word or self.standard).replace('{game}', self.game)
+
+
+def word_menu(screen, voice, subject):
+    '''
+    A word chosen : the name called first, the name of a game. The program of the listening runs
+    meanwhile, even if the game does not listen
     '''
     voice.learn(True)
+    told = None
     try:
-        wake = wake_loop(screen, voice)
-        if wake is not None:
-            voice.settings['wakes'].pop(voice.language, None)
-            if wake not in cvoicewords.WAKE[voice.language]:
-                voice.settings['wakes'][voice.language] = wake
-            cvoice.save(voice.settings, screen.logs)
-            screen.logs.info(f"Voice : called by « {voice.wakes()[0]} »")
+        chosen = word_loop(screen, voice, subject)
+        if chosen is not None:
+            told = subject.keep(screen, chosen or None)
     finally:
         screen.idle_hook = None
         voice.learn(False)
-    if wake is not None:
-        screen.message([screen.lang.translate('voice-wake-saved').replace('{wake}', voice.wakes()[0])], 2500,
-                       screen.colorset['menu-ok'], 'middle', 'big')
+    if told is not None:
+        screen.message([told], 2500, screen.colorset['menu-ok'], 'middle', 'big')
+
+
+@cbganim.moving
+def names_menu(screen, voice):
+    '''
+    The numbered favorites and what to say to launch them : the one chosen, its name changed
+    '''
+    tr = screen.lang.translate
+    from include import cmenueditor    # pylint: disable=import-outside-toplevel
+    selected = voice.favorites[0][0]
+    while True:
+        # (the phrases with a word unknown to the model are left out once it is loaded)
+        shown = (voice.state, len(voice.listed))
+        screen.display_background()
+        screen.menu_header(tr('voice-names'), tr('voice-names-sub'))
+        column = Column(screen, 1.3 * len(voice.favorites))
+        zones = {}
+        for slot, _ in voice.favorites:
+            rect = column.rect(1.05)
+            command = f'favorite:{slot}'
+            cmenueditor.value_item(screen, rect, cvoice.label(screen, command, voice.favorites),
+                                   f'« {phrase_shown(voice, command)} »', selected == slot, ratio=0.6)
+            zones[slot] = tuple(rect)
+        zones['back'] = screen.display_button(selected == 'back', 'back', special='escape')
+        screen.update_screen()
+        while True:
+            chosen, done = ask(screen, zones, selected, 300)
+            if done or chosen != selected or shown != (voice.state, len(voice.listed)):
+                break
+        selected = chosen
+        if done == 'escape' or (done and selected == 'back'):
+            return
+        if done:
+            word_menu(screen, voice, GameWord(screen, voice, selected))
 
 
 def wave_drawing(screen, voice, rect):
@@ -192,9 +306,9 @@ def wave_drawing(screen, voice, rect):
     return draw
 
 
-def draw_wake(screen, voice, panel, line, proposal):
+def draw_word(screen, voice, subject, panel, line, proposal):
     '''
-    The panel of the screen of the name called first. proposal : (its step, the word, why it is
+    The panel of the screen of a word. proposal : (its step, the word, why it is
     refused). The zone of the voice, None : it is not drawn
     '''
     from include import cmenueditor    # pylint: disable=import-outside-toplevel
@@ -214,7 +328,7 @@ def draw_wake(screen, voice, panel, line, proposal):
         if voice.state != 'ready' or not voice.free:
             screen.blit_text(tr('voice-state-' + ('loading' if voice.state == 'ready' else voice.state)), *under, white)
             return None
-        screen.blit_text((voice.dictated[0] if voice.dictated else '') or tr('voice-wake-speak'), *under, white)
+        screen.blit_text((voice.dictated[0] if voice.dictated else '') or tr(subject.speak), *under, white)
         return above
     if step == 'found':
         screen.blit_text(f'« {word} »', *above, white)
@@ -222,16 +336,15 @@ def draw_wake(screen, voice, panel, line, proposal):
     elif step == 'check':
         screen.blit_text(tr('voice-wake-checking'), *under, white)
     else:
-        cmenueditor.paragraph(screen, tr('voice-wake-help'), inside, white)
+        cmenueditor.paragraph(screen, tr(subject.help), inside, white)
     return None
 
 
-def wake_loop(screen, voice):
+def word_loop(screen, voice, subject):
     '''
-    The name chosen, None : given up
+    The word chosen ('' : the standard one again), None : given up
     '''
     tr = screen.lang.translate
-    standard = cvoicewords.WAKE[voice.language][0]
     # choice ; speak : it is being said ; check : typed, its words looked for ; found : shown, to
     # validate or to choose again
     step, selected = 'choice', 'say'
@@ -244,10 +357,10 @@ def wake_loop(screen, voice):
             text = voice.dictated[0].replace('[unk]', ' ').replace('<unk>', ' ')
             voice.dictated = None
             if text.strip():
-                answer = cvoicewords.wake_words(text, voice.language)
+                answer = subject.words(text)
         elif step == 'check' and voice.checked is not None:
             words = [spelled or typed for spelled, typed in zip(voice.checked, word.split())]
-            answer = (words, 'unknown') if None in voice.checked else cvoicewords.wake_words(' '.join(words), voice.language)
+            answer = (words, 'unknown') if None in voice.checked else subject.words(' '.join(words))
         elif step == 'check' and (time.monotonic() - asked > CHECK_TIME or voice.state == 'error'):
             screen.message([tr('voice-state-error')], 2500, screen.colorset['menu-ko'], 'middle', 'big')
             step, selected = 'choice', 'type'
@@ -256,17 +369,17 @@ def wake_loop(screen, voice):
             selected = 'again' if refused else 'valid'
 
         screen.display_background()
-        screen.menu_header(tr('voice-wake'), tr('voice-wake-sub'))
+        screen.menu_header(tr(subject.title), tr(subject.sub))
         column = Column(screen, 8.6)
-        column.text(f"{tr('voice-wake')} : {voice.wakes()[0]}", screen.colorset['menu-text-white'])
-        waved = draw_wake(screen, voice, column.rect(3.0, 0.3), column.line, (step, word, refused))
+        column.text(subject.current, screen.colorset['menu-text-white'])
+        waved = draw_word(screen, voice, subject, column.rect(3.0, 0.3), column.line, (step, word, refused))
         commands = {'choice': ['say', 'type'], 'found': ['again', 'type'] if refused else ['valid', 'again', 'type']}.get(step, [])
-        if step == 'choice' and voice.language in voice.settings['wakes']:
+        if step == 'choice' and subject.changed:
             commands.append('standard')
         zones = {}
         for name in commands:
             rect = column.rect(1.05)
-            button(screen, rect, tr(f'voice-wake-{name}').replace('{wake}', standard), selected == name)
+            button(screen, rect, tr(f'voice-wake-{name}').replace('{wake}', subject.standard), selected == name)
             zones[name] = tuple(rect)
         zones['back'] = screen.display_button(selected == 'back' or not commands, 'back', special='escape')
         if selected not in zones:
@@ -293,12 +406,12 @@ def wake_loop(screen, voice):
         elif selected == 'valid':
             return word
         elif selected == 'standard':
-            return standard
+            return ''
         elif selected == 'type':
-            typed = screen.input_value_item('string', '', 1, 40, text='voice-wake')
+            typed = screen.input_value_item('string', '', 1, 40, text=subject.title)
             if typed in (None, False, 'escape') or not str(typed).strip():
                 continue
-            words, refused = cvoicewords.wake_words(typed, voice.language)
+            words, refused = subject.words(typed)
             word, step, asked = ' '.join(words), 'found' if refused else 'check', time.monotonic()
             selected = 'type'
             if not refused:
@@ -331,8 +444,8 @@ def voice_loop(screen, voice):
     portrait = screen.res['y'] > screen.res['x']
     unit_x, unit_y = screen.res['x'] / 16, screen.res['y'] / 16
     if portrait:
-        left = pygame.Rect(int(unit_x), int(2.5 * unit_y), int(14 * unit_x), int(4.8 * unit_y))
-        right = pygame.Rect(int(unit_x), int(7.7 * unit_y), int(14 * unit_x), int(6.2 * unit_y))
+        left = pygame.Rect(int(unit_x), int(2.5 * unit_y), int(14 * unit_x), int(5.4 * unit_y))
+        right = pygame.Rect(int(unit_x), int(8.1 * unit_y), int(14 * unit_x), int(5.8 * unit_y))
         line = int(0.6 * unit_y)
     else:
         left = pygame.Rect(int(0.8 * unit_x), int(3.1 * unit_y), int(6.2 * unit_x), int(10.8 * unit_y))
@@ -386,6 +499,12 @@ def voice_loop(screen, voice):
             rect = row(1.05)
             cmenueditor.value_item(screen, rect, tr('voice-wake'), voice.wakes()[0], selected == 'wake', ratio=0.6)
             zones['wake'] = tuple(rect)
+        if ready and voice.favorites:
+            rect = row(1.05)
+            named = any(favorite.get('said') for _, favorite in voice.favorites)
+            cmenueditor.value_item(screen, rect, tr('voice-names'), tr('voice-names-chosen' if named else 'voice-names-standard'),
+                                   selected == 'names', ratio=0.6)
+            zones['names'] = tuple(rect)
         if voice.state == 'ready':
             rect = row(0.35, 0.5)
             draw_level(screen, rect, voice.level)
@@ -416,7 +535,9 @@ def voice_loop(screen, voice):
             cvoice.save(voice.settings, screen.logs)
             voice.configure()
         elif selected == 'wake':
-            wake_menu(screen, voice)
+            word_menu(screen, voice, WakeWord(screen, voice))
+        elif selected == 'names':
+            names_menu(screen, voice)
         elif selected == 'microphone':
             picked = choose_microphone(screen, voice)
             if picked is not None:
