@@ -656,9 +656,8 @@ def ask(screen, title, question, choices, back=True, initial=0, escape=None, lea
         width = min(int(screen.res_x * 0.28), int((screen.res_x * 0.9 - gap * (per_row - 1)) / per_row))
         top = max(y + int(screen.res_y * 0.04), int(screen.res_y * (0.3 if with_drawings else 0.45)))
         height = int(base * (0.5 if with_drawings else 0.2))
-        if rows > 1:
-            # (the rows between the question and Retour)
-            height = min(height, int((screen.res_y * 0.84 - top - gap * (rows - 1)) / rows))
+        # (the rows between the question and Retour : above it, a small screen too, 640x480)
+        height = min(height, int((screen.res_y * (0.84 if rows > 1 else 0.86) - top - gap * (rows - 1)) / rows))
         zones = {}
         for index, (_value, label, drawing) in enumerate(choices):
             row, column = divmod(index, per_row)
