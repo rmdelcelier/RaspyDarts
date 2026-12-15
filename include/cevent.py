@@ -415,7 +415,7 @@ class Event:
             event = data
         try:
             if limit is None or 'LIGHT' in limit:
-                if self.dispatcher[event] == {} and (data not in ['SB', 'DB'] and data[:1] in ['S', 'D', 'T']):
+                if self.dispatcher[event] == {} and (data and data not in ['SB', 'DB'] and data[:1] in ['S', 'D', 'T']):
                     if data[:1] == 'S':
                         event = 'simple'
                     elif data[:1] == 'D':
@@ -431,7 +431,7 @@ class Event:
             # (an event with no line of its own, goal or simon : nothing to do, as before, without
             # the error written at each of them)
             if (limit is None or 'STROBE' in limit) and event in (self.dispatcher or {}):
-                if self.dispatcher[event] == {} and (data not in ['SB', 'DB'] and data[:1] in ['S', 'D', 'T']):
+                if self.dispatcher[event] == {} and (data and data not in ['SB', 'DB'] and data[:1] in ['S', 'D', 'T']):
                     if data[:1] == 'S':
                         event = 'simple'
                     elif data[:1] == 'D':
