@@ -989,8 +989,10 @@ if [ "$BUSTER_MODE" = "1" ]; then
     write_xorg_fbdev /etc/X11/xorg.conf.d/98-raspydarts-fbdev.conf
     # Orientation de l'ecran : ecrite comme le jeu l'ecrit (include/corientation.py : rotation par
     # le serveur graphique, apres son fichier ci-dessus), prise au redemarrage ; l'assistant du
-    # premier lancement la propose a nouveau
-    if python3 -c "import sys; sys.path.insert(0, '$PYDARTS'); from include import corientation; sys.exit(0 if corientation.write($ROTATION) else 1)"; then
+    # premier lancement la propose a nouveau. True : l'affichage du prochain demarrage (celui de
+    # maintenant est encore KMS) ; -B : pas de include/__pycache__ a root, que le controle final
+    # (compileall, sous $TARGET_USER) ne pourrait pas ecrire
+    if python3 -B -c "import sys; sys.path.insert(0, '$PYDARTS'); from include import corientation; sys.exit(0 if corientation.write($ROTATION, True) else 1)"; then
         [ "$ROTATION" = "0" ] || ok "Orientation de l'ecran : $ROTATION degres (au redemarrage)"
     else
         warn "Orientation de l'ecran non ecrite (a choisir dans l'assistant)"

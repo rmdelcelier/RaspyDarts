@@ -275,13 +275,15 @@ def plymouth(rotation):
             pass
 
 
-def write(rotation):
+def write(rotation, firmware_display=None):
     '''
     The system turned to this orientation (taken at the next start) : graphic server, console,
     picture of the start, touch screen ; display_rotate of the firmware taken away. True : done.
-    A Pi 5, a PC : the screen turned at once by the graphic server X11
+    A Pi 5, a PC : the screen turned at once by the graphic server X11.
+    firmware_display : the display made by the firmware (True : the installer, which has just put it
+    for the next start, the one running is still KMS) ; None : looked at
     '''
-    if not buster():
+    if not (buster() if firmware_display is None else firmware_display):
         return xrandr_write(rotation)
     path = config_file()
     lines = read_lines(path)
