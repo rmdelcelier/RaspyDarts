@@ -2033,16 +2033,22 @@ class Screen(pygame.Surface):
         self.wizard_finish(state)
         return True
 
-    WIZARD_STEPS = ('language', 'orientation', 'card', 'autodarts', 'au_pins', 'leds_ji', 'tire', 'leds', 'calibrate', 'buttons', 'webcam')
+    WIZARD_STEPS = ('language', 'orientation', 'card', 'autodarts', 'au_pins', 'leds_ji', 'led_board', 'tire', 'tire_leds', 'leds',
+                    'calibrate', 'buttons', 'webcam')
 
     def wizard_next(self, step, state):
         '''
-        The step after this one (those which do not apply skipped : the tire only for the LED of
-        the DartCab, the pins and the calibration only for another card), None : the end
+        The step after this one (those which do not apply skipped : the board of LED when the
+        target has LED, the tire only for the ED110 and the LED wired by hand, its LED only for those
+        by hand, the pins and the calibration only for another card), None : the end
         '''
         steps = self.WIZARD_STEPS
         for name in steps[steps.index(step) + 1:]:
-            if name == 'tire' and not (state.get('leds_ji') == 'yes' and state.get('card') == 'Mm'):
+            if name in ('led_board', 'tire', 'tire_leds') and state.get('leds_ji') != 'yes':
+                continue
+            if name == 'tire' and state.get('led_board') not in ('mm-ed110', 'maison'):
+                continue
+            if name == 'tire_leds' and not (state.get('led_board') == 'maison' and state.get('tire') in ('before', 'after')):
                 continue
             if name in ('au_pins', 'calibrate') and state.get('card') != 'Au':
                 continue
@@ -2098,6 +2104,14 @@ class Screen(pygame.Surface):
                 return answer
             state['leds_ji'] = answer
             return 'next'
+        if step == 'led_board':
+            board = cwizard.choose_led_board(self, state.get('card'))
+            if board == cwizard.BACK:
+                return board
+            state['led_board'] = board
+            return 'next'
+        if step == 'tire_leds':
+            return self.wizard_tire_leds(state)
         if step == 'tire':
             answer = cwizard.ask(self, 'config-tire_choice', 'config-tire_question',
                                  [(kind, f'config-tire-{kind}', cwizard.tire_drawing(kind)) for kind in ('none', 'before', 'after')])
@@ -2142,6 +2156,29 @@ class Screen(pygame.Surface):
                     return 'again'
                 state['buttons'] = buttons
             return 'next'
+        return 'next'
+
+    def wizard_tire_leds(self, state):
+        '''
+        The tire of a target with LED wired by hand : its LED by segment, and plugged after the
+        quarters, the number of LED of the target before it ; 'next' or cwizard.BACK
+        '''
+        from include import cwizard    # pylint: disable=import-outside-toplevel
+        answer = cwizard.ask(self, 'config-tire_choice', 'wizard-tire-per-segment',
+                             [(str(count), str(count), None) for count in range(1, 11)], columns=5, translated=False)
+        if answer == cwizard.BACK:
+            return answer
+        first = 0
+        if state.get('tire') == 'after':
+            # (on a clean screen : the answers of the question before not left under it)
+            self.display_background()
+            self.menu_header(self.lang.translate('config-tire_choice'))
+            self.update_screen()
+            typed = self.input_value_item('number', '', 1, 5000, text=self.lang.translate('wizard-tire-first'))
+            if typed in (None, False, 'escape', ''):
+                return 'again'
+            first = int(typed)
+        state['tire_leds'] = (int(answer), first)
         return 'next'
 
     def wizard_leds(self, state):
@@ -2355,12 +2392,19 @@ class Screen(pygame.Surface):
                 self.rpi.set_buttons_conf(new_buttons)
             self.rpi.set_keys_conf(new_keys)
         if state.get('leds_ji') == 'yes':
-            if card == 'MMWVdarts':
-                self.config.set_mmworks_leds_config()
-            elif card in ('Lk', 'Lk+'):
+            # The LED follow the board of LED of the target, not the interface card
+            board = state.get('led_board')
+            if board == 'chtileds':
+                self.config.set_chtileds_leds_config()
+            elif board == 'targetled':
                 self.config.set_linker_leds_config()
-            elif state.get('tire') is not None:
-                self.config.set_dartcab_leds_config(state['tire'])
+            elif board == 'mm-ed110':
+                self.config.set_dartcab_leds_config(state.get('tire') or 'before')
+            elif board == 'mm-vdarts':
+                self.config.set_mmworks_leds_config()
+            elif board == 'maison':
+                # Wired by hand : its LED learnt in « Affectation des leds », its tire written here
+                self.config.set_home_tire_leds_config(state.get('tire') or 'none', *(state.get('tire_leds') or (1, 0)))
             else:
                 self.config.set_ji_leds_config()
         if state.get('buttons') is not None:

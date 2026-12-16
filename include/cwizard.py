@@ -40,6 +40,20 @@ CARDS = {
     'Jo416': ('Cible Pro 4*16', 'Joffrey', None),
 }
 CURRENT = ['Ch', 'Lk', 'Lk+', 'Mm', 'MMWVdarts', 'Re']
+
+# The boards of LED of the target : name, maker, photo (images/wizard/<photo>.jpg), number of LED ;
+# names as on the web site. Any interface card works with any of them : the LED follow this board
+LED_BOARDS = {
+    'chtileds': ('ChtiLEDs', "Ch'ti Raspycard", 'leds-ch', 227),
+    'targetled': ('Targetled / Targetled+', 'Julien', 'leds-jt', 204),
+    'mm-ed110': ('ED110 / ED110 Basic', 'MM-Workshop', 'leds-mm', 204),
+    'mm-vdarts': ('VDarts', 'MM-Workshop', 'leds-mmwvdarts', 164),
+    'raspyleds': ('RaspyLeds', 'Jimmy', None, None),
+}
+HOME_LEDS = 'maison'
+# The board of LED that goes with an interface card (else RaspyLeds)
+LED_BOARD_OF_CARD = {'Ch': 'chtileds', 'Lk': 'targetled', 'Lk+': 'targetled', 'Mm': 'mm-ed110', 'MMWVdarts': 'mm-vdarts',
+                     'Au': HOME_LEDS}
 OLD = ['Ji', 'Jiz', 'Ji3', 'Ji2', 'GB', 'ED', 'Jo', 'Jo416', 'Jt', 'Jt2']
 OTHER, OLD_TILE = 'Au', 'old'
 # No card : the darts read by the cameras of Autodarts
@@ -168,14 +182,14 @@ class Tiles:
     def visual(self, code, width, height):
         key = (code, width, height)
         if key not in self.cache:
-            photo = CARDS.get(code, (None, None, None))[2]
+            photo = (CARDS.get(code) or LED_BOARDS.get(code) or (None, None, None))[2]
             path = os.path.join(IMAGES, f'{photo}.jpg') if photo else None
             if path and os.path.isfile(path):
                 image = pygame.image.load(path)
                 ratio = min(width / image.get_width(), height / image.get_height())
                 surface = pygame.transform.smoothscale(image, (int(image.get_width() * ratio), int(image.get_height() * ratio)))
-            elif code in (OTHER, OLD_TILE, AUTODARTS):
-                surface = symbol(width, height, code)
+            elif code in (OTHER, OLD_TILE, AUTODARTS, HOME_LEDS):
+                surface = symbol(width, height, OTHER if code == HOME_LEDS else code)
             else:
                 surface = circuit(width, height)
             self.cache[key] = surface
@@ -280,6 +294,20 @@ def choose_card(screen, back=False):
         code = Tiles(screen, old).choose(translate('wizard-card-old'), translate('wizard-card-old-sub'), back=True)
         if code != BACK:
             return code
+
+
+def choose_led_board(screen, card):
+    '''
+    The board of LED of the target (the one of the interface card chosen first) : its code (LED_BOARDS,
+    HOME_LEDS : LED wired by hand), or BACK
+    '''
+    translate = screen.lang.translate
+    entries = [(code, name, maker + (' · ' + translate('wizard-leds-count').replace('{n}', str(count)) if count else ''))
+               for code, (name, maker, _photo, count) in LED_BOARDS.items()]
+    entries.append((HOME_LEDS, translate('wizard-leds-home'), translate('wizard-leds-home-sub')))
+    wanted = LED_BOARD_OF_CARD.get(card, 'raspyleds')
+    initial = next((index for index, entry in enumerate(entries) if entry[0] == wanted), 0)
+    return Tiles(screen, entries).choose(translate('wizard-leds-title'), translate('wizard-leds-sub'), initial, back=True)
 
 
 def leave(screen):

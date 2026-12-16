@@ -12560,3 +12560,24 @@ msgstr "Sinds {0}: "
 
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Esc: terug  |  Omhoog / Omlaag: scrollen  |  Links / Rechts: Alles, Op de kast, Online"
+
+msgid "wizard-leds-title"
+msgstr "De ledprint van het bord"
+
+msgid "wizard-leds-sub"
+msgstr "De print die het bord verlicht: die kan van een ander merk zijn dan de interfaceprint"
+
+msgid "wizard-leds-count"
+msgstr "{n} leds"
+
+msgid "wizard-leds-home"
+msgstr "Zelfgemaakte leds"
+
+msgid "wizard-leds-home-sub"
+msgstr "Daarna toegewezen in Instellingen > Led-toewijzing"
+
+msgid "wizard-tire-per-segment"
+msgstr "Hoeveel leds per ringsegment?"
+
+msgid "wizard-tire-first"
+msgstr "Aantal leds van het bord, zonder de ring"

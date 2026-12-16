@@ -12516,3 +12516,24 @@ msgstr "Since {0}: "
 
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Esc: back  |  Up / Down: scroll  |  Left / Right: All, On the machine, Online"
+
+msgid "wizard-leds-title"
+msgstr "The target LED board"
+
+msgid "wizard-leds-sub"
+msgstr "The one that lights the target: it can be from another maker than the interface board"
+
+msgid "wizard-leds-count"
+msgstr "{n} LEDs"
+
+msgid "wizard-leds-home"
+msgstr "Home-made LEDs"
+
+msgid "wizard-leds-home-sub"
+msgstr "Assigned afterwards in Setup > LED assignment"
+
+msgid "wizard-tire-per-segment"
+msgstr "How many LEDs per ring segment?"
+
+msgid "wizard-tire-first"
+msgstr "Number of target LEDs, without the ring"

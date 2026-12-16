@@ -12581,3 +12581,24 @@ msgstr "Dal {0}: "
 
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Esc: indietro  |  Su / Giù: scorrere  |  Sinistra / Destra: Tutto, Sulla macchina, Online"
+
+msgid "wizard-leds-title"
+msgstr "La scheda LED del bersaglio"
+
+msgid "wizard-leds-sub"
+msgstr "Quella che illumina il bersaglio: può essere di un'altra marca rispetto alla scheda di interfaccia"
+
+msgid "wizard-leds-count"
+msgstr "{n} LED"
+
+msgid "wizard-leds-home"
+msgstr "LED fatti in casa"
+
+msgid "wizard-leds-home-sub"
+msgstr "Assegnati poi in Impostazioni > Assegnazione LED"
+
+msgid "wizard-tire-per-segment"
+msgstr "Quanti LED per settore dell'anello?"
+
+msgid "wizard-tire-first"
+msgstr "Numero di LED del bersaglio, senza l'anello"

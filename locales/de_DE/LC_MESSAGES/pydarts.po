@@ -12515,3 +12515,24 @@ msgstr "Seit {0}: "
 
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Esc: zurück  |  Hoch / Runter: blättern  |  Links / Rechts: Alle, Am Automaten, Online"
+
+msgid "wizard-leds-title"
+msgstr "Die LED-Platine der Scheibe"
+
+msgid "wizard-leds-sub"
+msgstr "Die Platine, die die Scheibe beleuchtet: sie kann von einem anderen Hersteller als die Interface-Platine sein"
+
+msgid "wizard-leds-count"
+msgstr "{n} LEDs"
+
+msgid "wizard-leds-home"
+msgstr "Selbstgebaute LEDs"
+
+msgid "wizard-leds-home-sub"
+msgstr "Danach zugeordnet unter Einrichtung > LED-Zuweisung"
+
+msgid "wizard-tire-per-segment"
+msgstr "Wie viele LEDs pro Ringsegment?"
+
+msgid "wizard-tire-first"
+msgstr "Anzahl der Scheiben-LEDs, ohne den Ring"

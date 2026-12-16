@@ -12122,3 +12122,24 @@ msgstr "Depuis le {0} : "
 
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
+
+msgid "wizard-leds-title"
+msgstr "La carte des LED de la cible"
+
+msgid "wizard-leds-sub"
+msgstr "Celle qui éclaire la cible : elle peut être d'une autre marque que la carte d'interface"
+
+msgid "wizard-leds-count"
+msgstr "{n} LED"
+
+msgid "wizard-leds-home"
+msgstr "LED faites maison"
+
+msgid "wizard-leds-home-sub"
+msgstr "Affectées ensuite dans Paramétrage > Affectation des leds"
+
+msgid "wizard-tire-per-segment"
+msgstr "Combien de LED par segment du pneu ?"
+
+msgid "wizard-tire-first"
+msgstr "Nombre de LED de la cible, sans le pneu"

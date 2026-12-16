@@ -12520,3 +12520,24 @@ msgstr "Desde el {0}: "
 
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Esc: volver  |  Arriba / Abajo: desplazar  |  Izquierda / Derecha: Todo, En la máquina, En línea"
+
+msgid "wizard-leds-title"
+msgstr "La placa de LED de la diana"
+
+msgid "wizard-leds-sub"
+msgstr "La que ilumina la diana: puede ser de otra marca que la placa de interfaz"
+
+msgid "wizard-leds-count"
+msgstr "{n} LED"
+
+msgid "wizard-leds-home"
+msgstr "LED caseros"
+
+msgid "wizard-leds-home-sub"
+msgstr "Asignados después en Configuración > Asignación de LEDs"
+
+msgid "wizard-tire-per-segment"
+msgstr "¿Cuántos LED por segmento del anillo?"
+
+msgid "wizard-tire-first"
+msgstr "Número de LED de la diana, sin el anillo"

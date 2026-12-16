@@ -1049,6 +1049,40 @@ DartcabLedsTireAfter = {'S1': '99,98,97,95,94,93,92', 'S2': '29,28,27,25,24,23,2
     'E19': '242,243', 'E20': '224,225', 'SB': '200,201,202', 'DB': '203'}
 DartcabLedsByTire = {'none': DartcabLedsNoTire, 'before': JiLedsConfig, 'after': DartcabLedsTireAfter}
 
+# The order of the segments of a tire from the start of its chain of LED (the one of the DartCab)
+TIRE_ORDER = (3, 17, 2, 15, 10, 6, 13, 4, 18, 1, 20, 5, 12, 9, 14, 11, 8, 16, 7, 19)
+
+
+def tire_leds(per_segment, first=0):
+    '''
+    The LED of a tire (E1-E20) : per_segment LED for each segment, in the order of the DartCab,
+    from the LED first (plugged before the quarters : 0 ; after them : the number of LED of the
+    target without the tire)
+    '''
+    return {f'E{segment}': ','.join(str(first + index * per_segment + led) for led in range(per_segment))
+            for index, segment in enumerate(TIRE_ORDER)}
+
+# Leds of the target of the Ch'ti Raspycard (ChtiLEDs, 227 LED : 8 by simple, 2 by double, 1 by
+# triple, the bull 220-226), as given by Pascal ; no tire
+ChtiLedsConfig = {'S1': '109,108,107,105,104,103,102,101', 'S2': '32,31,30,28,27,26,25,24',
+    'S3': '10,9,8,6,5,4,3,2', 'S4': '87,86,85,83,82,81,80,79', 'S5': '121,122,123,125,126,127,128,129',
+    'S6': '65,64,63,61,60,59,58,57', 'S7': '198,199,200,202,203,204,205,206',
+    'S8': '176,177,178,180,181,182,183,184', 'S9': '143,144,145,147,148,149,150,151',
+    'S10': '54,53,52,50,49,48,47,46', 'S11': '175,174,173,171,170,169,168,167',
+    'S12': '142,141,140,138,137,136,135,134', 'S13': '66,67,68,70,71,72,73,74',
+    'S14': '164,163,162,160,159,158,157,156', 'S15': '33,34,35,37,38,39,40,41',
+    'S16': '197,196,195,193,192,191,190,189', 'S17': '11,12,13,15,16,17,18,19',
+    'S18': '88,89,90,92,93,94,95,96', 'S19': '219,218,217,215,214,213,212,211',
+    'S20': '120,119,118,116,115,114,113,112', 'D1': '99,100', 'D2': '22,23', 'D3': '1,0', 'D4': '77,78',
+    'D5': '130,131', 'D6': '55,56', 'D7': '207,208', 'D8': '185,186', 'D9': '152,153', 'D10': '44,45',
+    'D11': '165,166', 'D12': '133,132', 'D13': '75,76', 'D14': '154,155', 'D15': '42,43', 'D16': '187,188',
+    'D17': '20,21', 'D18': '97,98', 'D19': '209,210', 'D20': '110,111', 'T1': '106', 'T2': '29', 'T3': '7',
+    'T4': '84', 'T5': '124', 'T6': '62', 'T7': '201', 'T8': '179', 'T9': '146', 'T10': '51', 'T11': '172',
+    'T12': '139', 'T13': '69', 'T14': '161', 'T15': '36', 'T16': '194', 'T17': '14', 'T18': '91',
+    'T19': '216', 'T20': '117', 'E1': '', 'E2': '', 'E3': '', 'E4': '', 'E5': '', 'E6': '', 'E7': '',
+    'E8': '', 'E9': '', 'E10': '', 'E11': '', 'E12': '', 'E13': '', 'E14': '', 'E15': '', 'E16': '',
+    'E17': '', 'E18': '', 'E19': '', 'E20': '', 'SB': '220,221,222,223,224,225', 'DB': '226'}
+
 MMWorkshopVdartsLedsConfig = {'S1':'79,78,76,75,74','S2':'23,22,20,19,18','S3':'7,6,4,3,2',
     'S4':'63,62,60,59,58','S5':' 88,89,91,92,93','S6':'47,46,44,43,42',
     'S7':'144,145,147,148,149','S8':'128,129,131,132,133','S9':'104,105,107,108,109',
@@ -1838,6 +1872,20 @@ class Config:
         The LED of the target of DartsBerry (with the Linker)
         """
         self.set_config('LEDTarget', LinkerLedsConfig)
+
+    def set_chtileds_leds_config(self):
+        """
+        The LED of the target of the Ch'ti Raspycard (ChtiLEDs, 227 LED)
+        """
+        self.set_config('LEDTarget', ChtiLedsConfig)
+
+    def set_home_tire_leds_config(self, tire, per_segment=1, first=0):
+        """
+        A target with LED wired by hand : only its tire written (E1-E20), the other LED kept as they
+        are (learnt in « Affectation des leds ») ; none : no tire
+        """
+        leds = tire_leds(per_segment, first) if tire in ('before', 'after') else {f'E{segment}': '' for segment in TIRE_ORDER}
+        self.config['LEDTarget'].update(leds)
 
     def set_mmworks_leds_config(self):
         """
