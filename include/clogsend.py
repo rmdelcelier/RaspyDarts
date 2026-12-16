@@ -49,9 +49,25 @@ BEARER = re.compile(r'(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}')
 URL_PASSWORD = re.compile(r'(?i)\b([a-z][a-z0-9+.-]*://[^/\s:@]+):[^@\s/]+@')
 
 
+# A line which may hold a secret : the others are not looked at closely (the whole logs through
+# SECRET_PAIR : 6.7 s on a Pi 3 for 1.3 Mo, the screen stayed on « Préparation des journaux »)
+MAYBE_SECRET = re.compile(r'(?i)pass|token|secret|psk|api.?key|credential|mot.de.passe|bearer|basic|://')
+
+
 def scrub(text):
     '''
     A text of the logs without its secrets (the names kept, the values replaced by ***)
+    '''
+    lines = text.split('\n')
+    for index, line in enumerate(lines):
+        if MAYBE_SECRET.search(line):
+            lines[index] = scrub_line(line)
+    return '\n'.join(lines)
+
+
+def scrub_line(text):
+    '''
+    A line which may hold a secret, its values masked
     '''
     text = SECRET_PAIR.sub(lambda match: f"{match.group(1)}{match.group(2)}{match.group(1)}{match.group(3)}'***'", text)
     text = BEARER.sub(lambda match: f"{match.group(1)} ***", text)
