@@ -342,6 +342,9 @@ class Screen(pygame.Surface):
         self.turn_name = None
         self.classic_table = False
         self.modern_shown = None
+        # The place of the state of ChtiMISS in the bar at the top of the display « Moderne » (see
+        # chtimiss_place)
+        self.chtimiss_spot = None
         self.video_player = video_player
         self.image_player = image_player
         self.game_options = []
@@ -1845,6 +1848,7 @@ class Screen(pygame.Surface):
         # (the buttons on the screen of a game with its own : see touch_bar)
         self.touch_band = None
         self.modern_shown = None
+        self.chtimiss_spot = None
         self.classic_table = False
 
     def is_clicked(self, zones=None, click=False):
@@ -16039,14 +16043,31 @@ class Screen(pygame.Surface):
         self.blit_text(text, badge.x, badge.y, badge.w, badge.h, (230, 30, 30), margin=False)
         return badge
 
+    def chtimiss_size(self, seconds=None, height=None):
+        '''
+        The size of the state of ChtiMISS : a light (a pill wider with the seconds left)
+        '''
+        height = height or max(16, int(self.res['y'] * 0.04))
+        return (height if seconds is None else int(height * 2.5)), height
+
     def chtimiss_place(self, seconds=None):
         '''
-        The place of the state of ChtiMISS : the corner at the bottom right of the screen, small (the
-        options of the game written there in the classic look). Wider with the seconds left
+        The place of the state of ChtiMISS. Display « Moderne » : in the bar at the top, at the right of
+        the round (its room kept by cmodern.options_bar). Else in the corner at the bottom right (the
+        options of the game written there in the classic look), at the left of the pad of the emotes
+        when it is there (an online game)
         '''
-        height = max(16, int(self.res['y'] * 0.04))
-        width = height if seconds is None else int(height * 2.5)
-        return pygame.Rect(self.res['x'] - width - self.margin, self.res['y'] - height - self.margin, width, height)
+        spot = getattr(self, 'chtimiss_spot', None)
+        if spot is not None:
+            width, height = self.chtimiss_size(seconds, spot.height)
+            return pygame.Rect(spot.x, spot.y, width, height)
+        width, height = self.chtimiss_size(seconds)
+        right, bottom = self.res['x'] - self.margin, self.res['y'] - self.margin
+        if self.game_type == 'online':
+            pad = self.emotes.pad_rect()
+            if pad.bottom > self.res['y'] * 2 // 3 and pad.right > self.res['x'] * 2 // 3:
+                right, bottom = pad.x - self.margin, pad.bottom
+        return pygame.Rect(right - width, bottom - height, width, height)
 
     # Its light : green, a dart out of the target counted ; red, the darts being taken out (the
     # colours of a light, as those of the themes can be pale)
