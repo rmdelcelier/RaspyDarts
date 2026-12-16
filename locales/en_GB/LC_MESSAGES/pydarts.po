@@ -12378,3 +12378,105 @@ msgstr "Identifier of the machine: {id}"
 
 msgid "logs-sent-give"
 msgstr "Give this code and this identifier with your message."
+
+msgid "logs-no-internet-title"
+msgstr "No Internet on the machine"
+
+msgid "logs-no-internet-ways"
+msgstr "The machine is on a network without Internet access: choose how to hand over the logs"
+
+msgid "logs-no-network-ways"
+msgstr "The machine has no network: choose how to hand over the logs"
+
+msgid "logs-way-phone"
+msgstr "With a phone on the same network"
+
+msgid "logs-way-bluetooth"
+msgstr "Via Bluetooth with a phone"
+
+msgid "logs-way-usb"
+msgstr "On a USB stick"
+
+msgid "logs-phone-how"
+msgstr "Scan with a phone connected to the same network as the machine. On the page: your name, what goes wrong, \"Get the logs\", then \"Send\": the phone sends them over its mobile data."
+
+msgid "logs-ble-starting"
+msgstr "Starting Bluetooth…"
+
+msgid "logs-ble-how"
+msgstr "Android: scan, the page opens in Chrome (phone Bluetooth on)."
+
+msgid "logs-ble-iphone"
+msgstr "iPhone: open the address with the free Bluefy app (App Store): Safari cannot read the machine via Bluetooth."
+
+msgid "logs-ble-code"
+msgstr "Code: {code}"
+
+msgid "logs-summary-how"
+msgstr "Without Bluetooth: the latest errors in this QR code, sent by the phone over its mobile data."
+
+msgid "logs-ble-waiting"
+msgstr "Waiting for the phone…"
+
+msgid "logs-ble-connected"
+msgstr "Phone connected"
+
+msgid "logs-ble-authorized"
+msgstr "Code accepted"
+
+msgid "logs-ble-refused"
+msgstr "Wrong code: check the code"
+
+msgid "logs-ble-progress"
+msgstr "Getting the logs: {percent} %"
+
+msgid "logs-ble-done"
+msgstr "Logs received: finish sending on the phone"
+
+msgid "logs-ble-locked"
+msgstr "Too many wrong codes: Bluetooth stopped"
+
+msgid "logs-ble-none"
+msgstr "No Bluetooth on this machine: use the QR code of the errors"
+
+msgid "logs-usb-none"
+msgstr "No USB stick: plug one in and try again"
+
+msgid "logs-usb-error"
+msgstr "Cannot write to the USB stick"
+
+msgid "logs-usb-done"
+msgstr "Logs copied to the USB stick"
+
+msgid "logs-usb-then"
+msgstr "From a computer, send this file on {page}, or attach it to your message."
+
+msgid "logs-page-title"
+msgstr "Send the logs of the machine"
+
+msgid "logs-page-intro"
+msgstr "The logs of the machine go to RaspyHub with your name and what goes wrong. You will get a code to give with your message."
+
+msgid "logs-page-get"
+msgstr "Get the logs"
+
+msgid "logs-page-got"
+msgstr "Logs received ({size} KB)"
+
+msgid "logs-page-send"
+msgstr "Send"
+
+msgid "logs-page-save"
+msgstr "Save on the phone"
+
+msgid "logs-page-needed"
+msgstr "Your name and what goes wrong are needed"
+
+msgid "logs-page-get-error"
+msgstr "The machine did not give the logs: do \"Send my logs\" again on the machine (F9 screen)"
+
+msgid "logs-page-no-internet"
+msgstr "RaspyHub could not be reached: this network probably has no Internet. Turn off the Wi-Fi of the phone (the logs received stay in this page), then press \"Send\" again, or save them on the phone."
+
+msgid "logs-page-expired"
+msgstr "This page is no longer valid: do \"Send my logs\" again on the machine (F9 screen)."

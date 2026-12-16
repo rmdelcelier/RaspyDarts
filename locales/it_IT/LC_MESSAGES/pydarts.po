@@ -12443,3 +12443,105 @@ msgstr "Identificativo della macchina: {id}"
 
 msgid "logs-sent-give"
 msgstr "Indicate questo codice e questo identificativo nel vostro messaggio."
+
+msgid "logs-no-internet-title"
+msgstr "Nessuna connessione Internet sulla macchina"
+
+msgid "logs-no-internet-ways"
+msgstr "La macchina è su una rete senza accesso a Internet: scegliete come consegnare i registri"
+
+msgid "logs-no-network-ways"
+msgstr "La macchina non ha rete: scegliete come consegnare i registri"
+
+msgid "logs-way-phone"
+msgstr "Con un telefono sulla stessa rete"
+
+msgid "logs-way-bluetooth"
+msgstr "Via Bluetooth con un telefono"
+
+msgid "logs-way-usb"
+msgstr "Su una chiavetta USB"
+
+msgid "logs-phone-how"
+msgstr "Scansionate con un telefono collegato alla stessa rete della macchina. Sulla pagina: il vostro nome, cosa non va, «Recupera i registri», poi «Invia»: il telefono li invia con i suoi dati mobili."
+
+msgid "logs-ble-starting"
+msgstr "Avvio del Bluetooth…"
+
+msgid "logs-ble-how"
+msgstr "Android: scansionate, la pagina si apre in Chrome (Bluetooth del telefono acceso)."
+
+msgid "logs-ble-iphone"
+msgstr "iPhone: aprite l'indirizzo con l'app gratuita Bluefy (App Store): Safari non sa leggere la macchina via Bluetooth."
+
+msgid "logs-ble-code"
+msgstr "Codice: {code}"
+
+msgid "logs-summary-how"
+msgstr "Senza Bluetooth: gli ultimi errori in questo codice QR, inviati dal telefono con i suoi dati mobili."
+
+msgid "logs-ble-waiting"
+msgstr "In attesa del telefono…"
+
+msgid "logs-ble-connected"
+msgstr "Telefono collegato"
+
+msgid "logs-ble-authorized"
+msgstr "Codice accettato"
+
+msgid "logs-ble-refused"
+msgstr "Codice errato: controllate il codice"
+
+msgid "logs-ble-progress"
+msgstr "Recupero dei registri: {percent} %"
+
+msgid "logs-ble-done"
+msgstr "Registri recuperati: completate l'invio sul telefono"
+
+msgid "logs-ble-locked"
+msgstr "Troppi codici errati: Bluetooth fermato"
+
+msgid "logs-ble-none"
+msgstr "Nessun Bluetooth su questa macchina: usate il codice QR degli errori"
+
+msgid "logs-usb-none"
+msgstr "Nessuna chiavetta USB: inseritene una e riprovate"
+
+msgid "logs-usb-error"
+msgstr "Impossibile scrivere sulla chiavetta USB"
+
+msgid "logs-usb-done"
+msgstr "Registri copiati sulla chiavetta USB"
+
+msgid "logs-usb-then"
+msgstr "Da un computer, inviate questo file su {page} o allegatelo al vostro messaggio."
+
+msgid "logs-page-title"
+msgstr "Inviare i registri della macchina"
+
+msgid "logs-page-intro"
+msgstr "I registri della macchina vanno a RaspyHub con il vostro nome e cosa non va. Riceverete un codice da indicare con il vostro messaggio."
+
+msgid "logs-page-get"
+msgstr "Recupera i registri"
+
+msgid "logs-page-got"
+msgstr "Registri recuperati ({size} KB)"
+
+msgid "logs-page-send"
+msgstr "Invia"
+
+msgid "logs-page-save"
+msgstr "Salva sul telefono"
+
+msgid "logs-page-needed"
+msgstr "Servono il vostro nome e cosa non va"
+
+msgid "logs-page-get-error"
+msgstr "La macchina non ha fornito i registri: rifate «Invia i miei log» sulla macchina (schermata F9)"
+
+msgid "logs-page-no-internet"
+msgstr "Impossibile raggiungere RaspyHub: questa rete probabilmente non ha Internet. Disattivate il Wi-Fi del telefono (i registri recuperati restano in questa pagina), poi premete di nuovo «Invia», oppure salvateli sul telefono."
+
+msgid "logs-page-expired"
+msgstr "Questa pagina non è più valida: rifate «Invia i miei log» sulla macchina (schermata F9)."

@@ -12422,3 +12422,105 @@ msgstr "ID van de kast: {id}"
 
 msgid "logs-sent-give"
 msgstr "Vermeld deze code en deze ID in uw bericht."
+
+msgid "logs-no-internet-title"
+msgstr "Geen internet op de kast"
+
+msgid "logs-no-internet-ways"
+msgstr "De kast zit op een netwerk zonder internettoegang: kies hoe u de logboeken doorgeeft"
+
+msgid "logs-no-network-ways"
+msgstr "De kast heeft geen netwerk: kies hoe u de logboeken doorgeeft"
+
+msgid "logs-way-phone"
+msgstr "Met een telefoon op hetzelfde netwerk"
+
+msgid "logs-way-bluetooth"
+msgstr "Via Bluetooth met een telefoon"
+
+msgid "logs-way-usb"
+msgstr "Op een USB-stick"
+
+msgid "logs-phone-how"
+msgstr "Scan met een telefoon op hetzelfde netwerk als de kast. Op de pagina: uw naam, wat er misgaat, \"Logboeken ophalen\" en dan \"Verzenden\": de telefoon verstuurt ze via zijn mobiele data."
+
+msgid "logs-ble-starting"
+msgstr "Bluetooth wordt gestart…"
+
+msgid "logs-ble-how"
+msgstr "Android: scan, de pagina opent in Chrome (Bluetooth van de telefoon aan)."
+
+msgid "logs-ble-iphone"
+msgstr "iPhone: open het adres met de gratis app Bluefy (App Store): Safari kan de kast niet via Bluetooth lezen."
+
+msgid "logs-ble-code"
+msgstr "Code: {code}"
+
+msgid "logs-summary-how"
+msgstr "Zonder Bluetooth: de laatste fouten in deze QR-code, verstuurd door de telefoon via zijn mobiele data."
+
+msgid "logs-ble-waiting"
+msgstr "Wachten op de telefoon…"
+
+msgid "logs-ble-connected"
+msgstr "Telefoon verbonden"
+
+msgid "logs-ble-authorized"
+msgstr "Code aanvaard"
+
+msgid "logs-ble-refused"
+msgstr "Verkeerde code: controleer de code"
+
+msgid "logs-ble-progress"
+msgstr "Logboeken ophalen: {percent} %"
+
+msgid "logs-ble-done"
+msgstr "Logboeken opgehaald: rond het verzenden af op de telefoon"
+
+msgid "logs-ble-locked"
+msgstr "Te veel verkeerde codes: Bluetooth gestopt"
+
+msgid "logs-ble-none"
+msgstr "Geen Bluetooth op deze kast: gebruik de QR-code van de fouten"
+
+msgid "logs-usb-none"
+msgstr "Geen USB-stick: steek er een in en probeer opnieuw"
+
+msgid "logs-usb-error"
+msgstr "Kan niet naar de USB-stick schrijven"
+
+msgid "logs-usb-done"
+msgstr "Logboeken naar de USB-stick gekopieerd"
+
+msgid "logs-usb-then"
+msgstr "Verstuur dit bestand vanaf een computer op {page}, of voeg het bij uw bericht."
+
+msgid "logs-page-title"
+msgstr "Logboeken van de kast verzenden"
+
+msgid "logs-page-intro"
+msgstr "De logboeken van de kast gaan naar RaspyHub met uw naam en wat er misgaat. U krijgt een code om bij uw bericht te vermelden."
+
+msgid "logs-page-get"
+msgstr "Logboeken ophalen"
+
+msgid "logs-page-got"
+msgstr "Logboeken opgehaald ({size} kB)"
+
+msgid "logs-page-send"
+msgstr "Verzenden"
+
+msgid "logs-page-save"
+msgstr "Op de telefoon opslaan"
+
+msgid "logs-page-needed"
+msgstr "Uw naam en wat er misgaat zijn nodig"
+
+msgid "logs-page-get-error"
+msgstr "De kast gaf de logboeken niet: doe opnieuw \"Mijn logboeken versturen\" op de kast (scherm F9)"
+
+msgid "logs-page-no-internet"
+msgstr "RaspyHub was niet bereikbaar: dit netwerk heeft waarschijnlijk geen internet. Zet de wifi van de telefoon uit (de opgehaalde logboeken blijven op deze pagina) en druk opnieuw op \"Verzenden\", of sla ze op de telefoon op."
+
+msgid "logs-page-expired"
+msgstr "Deze pagina is niet meer geldig: doe opnieuw \"Mijn logboeken versturen\" op de kast (scherm F9)."

@@ -12377,3 +12377,105 @@ msgstr "Kennung des Automaten: {id}"
 
 msgid "logs-sent-give"
 msgstr "Geben Sie diesen Code und diese Kennung mit Ihrer Nachricht an."
+
+msgid "logs-no-internet-title"
+msgstr "Kein Internet am Automaten"
+
+msgid "logs-no-internet-ways"
+msgstr "Der Automat ist in einem Netzwerk ohne Internetzugang: Wählen Sie, wie die Protokolle übergeben werden"
+
+msgid "logs-no-network-ways"
+msgstr "Der Automat hat kein Netzwerk: Wählen Sie, wie die Protokolle übergeben werden"
+
+msgid "logs-way-phone"
+msgstr "Mit einem Telefon im selben Netzwerk"
+
+msgid "logs-way-bluetooth"
+msgstr "Per Bluetooth mit einem Telefon"
+
+msgid "logs-way-usb"
+msgstr "Auf einen USB-Stick"
+
+msgid "logs-phone-how"
+msgstr "Mit einem Telefon scannen, das im selben Netzwerk wie der Automat ist. Auf der Seite: Ihr Name, was nicht funktioniert, „Protokolle abrufen“, dann „Senden“: Das Telefon sendet sie über seine mobilen Daten."
+
+msgid "logs-ble-starting"
+msgstr "Bluetooth wird gestartet…"
+
+msgid "logs-ble-how"
+msgstr "Android: Scannen, die Seite öffnet sich in Chrome (Bluetooth des Telefons an)."
+
+msgid "logs-ble-iphone"
+msgstr "iPhone: Die Adresse mit der kostenlosen App Bluefy (App Store) öffnen: Safari kann den Automaten nicht per Bluetooth lesen."
+
+msgid "logs-ble-code"
+msgstr "Code: {code}"
+
+msgid "logs-summary-how"
+msgstr "Ohne Bluetooth: die letzten Fehler in diesem QR-Code, vom Telefon über seine mobilen Daten gesendet."
+
+msgid "logs-ble-waiting"
+msgstr "Warten auf das Telefon…"
+
+msgid "logs-ble-connected"
+msgstr "Telefon verbunden"
+
+msgid "logs-ble-authorized"
+msgstr "Code akzeptiert"
+
+msgid "logs-ble-refused"
+msgstr "Falscher Code: Code prüfen"
+
+msgid "logs-ble-progress"
+msgstr "Protokolle werden abgerufen: {percent} %"
+
+msgid "logs-ble-done"
+msgstr "Protokolle abgerufen: Senden auf dem Telefon abschließen"
+
+msgid "logs-ble-locked"
+msgstr "Zu viele falsche Codes: Bluetooth gestoppt"
+
+msgid "logs-ble-none"
+msgstr "Kein Bluetooth an diesem Automaten: den QR-Code der Fehler verwenden"
+
+msgid "logs-usb-none"
+msgstr "Kein USB-Stick: einen einstecken und erneut versuchen"
+
+msgid "logs-usb-error"
+msgstr "Schreiben auf den USB-Stick nicht möglich"
+
+msgid "logs-usb-done"
+msgstr "Protokolle auf den USB-Stick kopiert"
+
+msgid "logs-usb-then"
+msgstr "Diese Datei von einem Computer aus auf {page} senden oder an Ihre Nachricht anhängen."
+
+msgid "logs-page-title"
+msgstr "Protokolle des Automaten senden"
+
+msgid "logs-page-intro"
+msgstr "Die Protokolle des Automaten gehen mit Ihrem Namen und der Fehlerbeschreibung an RaspyHub. Sie erhalten einen Code, den Sie mit Ihrer Nachricht angeben."
+
+msgid "logs-page-get"
+msgstr "Protokolle abrufen"
+
+msgid "logs-page-got"
+msgstr "Protokolle abgerufen ({size} KB)"
+
+msgid "logs-page-send"
+msgstr "Senden"
+
+msgid "logs-page-save"
+msgstr "Auf dem Telefon speichern"
+
+msgid "logs-page-needed"
+msgstr "Ihr Name und was nicht funktioniert sind nötig"
+
+msgid "logs-page-get-error"
+msgstr "Der Automat hat die Protokolle nicht geliefert: „Meine Protokolle senden“ am Automaten erneut ausführen (Bildschirm F9)"
+
+msgid "logs-page-no-internet"
+msgstr "RaspyHub war nicht erreichbar: Dieses Netzwerk hat wohl kein Internet. WLAN des Telefons ausschalten (die abgerufenen Protokolle bleiben auf dieser Seite) und erneut „Senden“ drücken, oder sie auf dem Telefon speichern."
+
+msgid "logs-page-expired"
+msgstr "Diese Seite ist nicht mehr gültig: „Meine Protokolle senden“ am Automaten erneut ausführen (Bildschirm F9)."

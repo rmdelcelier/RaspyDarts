@@ -11984,3 +11984,105 @@ msgstr "Identifiant de la borne : {id}"
 
 msgid "logs-sent-give"
 msgstr "Donnez ce code et cet identifiant avec votre message."
+
+msgid "logs-no-internet-title"
+msgstr "Pas d'Internet sur la borne"
+
+msgid "logs-no-internet-ways"
+msgstr "La borne est sur un réseau sans accès à Internet : choisissez comment donner les journaux"
+
+msgid "logs-no-network-ways"
+msgstr "La borne n'a pas de réseau : choisissez comment donner les journaux"
+
+msgid "logs-way-phone"
+msgstr "Avec un téléphone sur le même réseau"
+
+msgid "logs-way-bluetooth"
+msgstr "En Bluetooth avec un téléphone"
+
+msgid "logs-way-usb"
+msgstr "Sur une clé USB"
+
+msgid "logs-phone-how"
+msgstr "Scannez avec un téléphone connecté au même réseau que la borne. Sur la page : votre nom, ce qui ne va pas, « Récupérer les journaux », puis « Envoyer » : le téléphone les envoie par ses données mobiles."
+
+msgid "logs-ble-starting"
+msgstr "Démarrage du Bluetooth…"
+
+msgid "logs-ble-how"
+msgstr "Android : scannez, la page s'ouvre dans Chrome (Bluetooth du téléphone allumé)."
+
+msgid "logs-ble-iphone"
+msgstr "iPhone : ouvrez l'adresse avec l'application gratuite Bluefy (App Store) : Safari ne sait pas lire la borne en Bluetooth."
+
+msgid "logs-ble-code"
+msgstr "Code : {code}"
+
+msgid "logs-summary-how"
+msgstr "Sans Bluetooth : les dernières erreurs dans ce QR code, envoyées par le téléphone avec ses données mobiles."
+
+msgid "logs-ble-waiting"
+msgstr "En attente du téléphone…"
+
+msgid "logs-ble-connected"
+msgstr "Téléphone connecté"
+
+msgid "logs-ble-authorized"
+msgstr "Code accepté"
+
+msgid "logs-ble-refused"
+msgstr "Code faux : vérifiez le code"
+
+msgid "logs-ble-progress"
+msgstr "Récupération des journaux : {percent} %"
+
+msgid "logs-ble-done"
+msgstr "Journaux récupérés : terminez l'envoi sur le téléphone"
+
+msgid "logs-ble-locked"
+msgstr "Trop de codes faux : Bluetooth arrêté"
+
+msgid "logs-ble-none"
+msgstr "Pas de Bluetooth sur cette borne : utilisez le QR code des erreurs"
+
+msgid "logs-usb-none"
+msgstr "Aucune clé USB : branchez-en une et recommencez"
+
+msgid "logs-usb-error"
+msgstr "Impossible d'écrire sur la clé USB"
+
+msgid "logs-usb-done"
+msgstr "Journaux copiés sur la clé USB"
+
+msgid "logs-usb-then"
+msgstr "Depuis un ordinateur, envoyez ce fichier sur {page}, ou joignez-le à votre message."
+
+msgid "logs-page-title"
+msgstr "Envoyer les journaux de la borne"
+
+msgid "logs-page-intro"
+msgstr "Les journaux de la borne partent chez RaspyHub avec votre nom et ce qui ne va pas. Vous recevrez un code à donner avec votre message."
+
+msgid "logs-page-get"
+msgstr "Récupérer les journaux"
+
+msgid "logs-page-got"
+msgstr "Journaux récupérés ({size} Ko)"
+
+msgid "logs-page-send"
+msgstr "Envoyer"
+
+msgid "logs-page-save"
+msgstr "Enregistrer sur le téléphone"
+
+msgid "logs-page-needed"
+msgstr "Votre nom et ce qui ne va pas sont nécessaires"
+
+msgid "logs-page-get-error"
+msgstr "La borne n'a pas donné les journaux : refaites « Envoyer mes journaux » sur la borne (écran F9)"
+
+msgid "logs-page-no-internet"
+msgstr "RaspyHub n'a pas pu être joint : ce réseau n'a sans doute pas Internet. Coupez le Wi-Fi du téléphone (les journaux récupérés restent dans cette page), puis appuyez de nouveau sur « Envoyer », ou enregistrez-les sur le téléphone."
+
+msgid "logs-page-expired"
+msgstr "Cette page n'est plus valable : refaites « Envoyer mes journaux » sur la borne (écran F9)."

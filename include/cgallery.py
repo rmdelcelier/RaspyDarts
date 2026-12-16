@@ -8,7 +8,8 @@ Each game is a folder of the pictures and of the videos (see ccamera.folder_tree
     <date>/<game>  or  <game>/<date>   (directory_order of [Camera])
 Pages : all the games, one game ; each memory can be seen, downloaded, printed, deleted,
 a game can be downloaded (one by one, or a ZIP) or deleted. In the language of the borne.
-Also the page Joueurs (/joueurs : the avatars of the players from a phone, include/cplayersweb.py).
+Also the page Joueurs (/joueurs : the avatars of the players from a phone, include/cplayersweb.py)
+and the page Journaux (/journaux : Envoyer mes journaux without Internet, include/clogsweb.py).
 
 Password : set on the gallery screen of the borne. Only its hash is kept, in password of
 [Gallery] (any character can be used, '%' included). Without one, all is allowed and every
@@ -47,7 +48,7 @@ from include import cplayersweb  # noqa: E402
 PORT = 8080
 # Changed with what the server answers (pages added) : the game starts the new one in place of a
 # server still running an older version (see ensure_current)
-VERSION = 4
+VERSION = 5
 PHOTOS = ('.jpg', '.jpeg', '.png')
 # The statistics of a day exported for a phone (trophees.py, button Exporter > Sur le téléphone)
 STATS_PDF_DIR = os.path.join(cpaths.user_dir(), 'stats_jour', 'pdf')
@@ -124,6 +125,14 @@ def stats_address(ip, day, stored=''):
     '''
     key = f"?k={token(stored)}" if stored else ""
     return f"http://{ip}:{PORT}/stats/{day}.pdf{key}"
+
+
+def logs_address(ip, stored=''):
+    '''
+    Address of the page Journaux (Envoyer mes journaux, include/clogsweb.py) for a QR code of the borne
+    '''
+    key = f"?k={token(stored)}" if stored else ""
+    return f"http://{ip}:{PORT}/journaux{key}"
 
 
 def local_ip():
@@ -377,9 +386,13 @@ FOLDER = ('<svg viewBox="0 0 64 48"><path d="M2 8a4 4 0 0 1 4-4h16l6 6h30a4 4 0 
           'a4 4 0 0 1-4-4z" fill="#d9a441"/><path d="M2 16h60v26a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#f0c05a"/></svg>')
 
 
-def page(conf, title, body, back=True):
+def page(conf, title, body, back=True, warn=True):
+    '''
+    A page of the gallery ; warn : the warning « no password » at the top (not on the pages
+    which delete nothing)
+    '''
     _ = conf['_']
-    warning = '' if conf['password'] else f'<div class="warning">{html.escape(_("gallery-warning"))}</div>'
+    warning = '' if conf['password'] or not warn else f'<div class="warning">{html.escape(_("gallery-warning"))}</div>'
     home = f'<a href="/">&larr; {html.escape(_("gallery-all"))}</a>' if back else ''
     return (f'<!doctype html><html lang="{conf["lang"]}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -546,6 +559,11 @@ class Handler(BaseHTTPRequestHandler):
             # Page Joueurs (include/cplayersweb.py)
             if parts[0] in ('joueurs', 'joueurs-img', 'joueurs-own') and cplayersweb.get(self, conf, parts):
                 return None
+            # Page Journaux (include/clogsweb.py)
+            if parts[0] == 'journaux':
+                from include import clogsweb    # pylint: disable=import-outside-toplevel
+                if clogsweb.get(self, conf, parts):
+                    return None
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             return self.send(500, page(conf, _('gallery-error'), f'<p class="big">{html.escape(str(error))}</p>'))
         self.not_found(conf)

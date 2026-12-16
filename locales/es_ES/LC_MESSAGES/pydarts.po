@@ -12382,3 +12382,105 @@ msgstr "Identificador de la máquina: {id}"
 
 msgid "logs-sent-give"
 msgstr "Indique este código y este identificador en su mensaje."
+
+msgid "logs-no-internet-title"
+msgstr "La máquina no tiene Internet"
+
+msgid "logs-no-internet-ways"
+msgstr "La máquina está en una red sin acceso a Internet: elija cómo entregar los registros"
+
+msgid "logs-no-network-ways"
+msgstr "La máquina no tiene red: elija cómo entregar los registros"
+
+msgid "logs-way-phone"
+msgstr "Con un teléfono en la misma red"
+
+msgid "logs-way-bluetooth"
+msgstr "Por Bluetooth con un teléfono"
+
+msgid "logs-way-usb"
+msgstr "En una memoria USB"
+
+msgid "logs-phone-how"
+msgstr "Escanee con un teléfono conectado a la misma red que la máquina. En la página: su nombre, lo que falla, «Obtener los registros» y luego «Enviar»: el teléfono los envía con sus datos móviles."
+
+msgid "logs-ble-starting"
+msgstr "Iniciando Bluetooth…"
+
+msgid "logs-ble-how"
+msgstr "Android: escanee, la página se abre en Chrome (Bluetooth del teléfono activado)."
+
+msgid "logs-ble-iphone"
+msgstr "iPhone: abra la dirección con la aplicación gratuita Bluefy (App Store): Safari no puede leer la máquina por Bluetooth."
+
+msgid "logs-ble-code"
+msgstr "Código: {code}"
+
+msgid "logs-summary-how"
+msgstr "Sin Bluetooth: los últimos errores en este código QR, enviados por el teléfono con sus datos móviles."
+
+msgid "logs-ble-waiting"
+msgstr "Esperando el teléfono…"
+
+msgid "logs-ble-connected"
+msgstr "Teléfono conectado"
+
+msgid "logs-ble-authorized"
+msgstr "Código aceptado"
+
+msgid "logs-ble-refused"
+msgstr "Código incorrecto: compruebe el código"
+
+msgid "logs-ble-progress"
+msgstr "Obteniendo los registros: {percent} %"
+
+msgid "logs-ble-done"
+msgstr "Registros obtenidos: termine el envío en el teléfono"
+
+msgid "logs-ble-locked"
+msgstr "Demasiados códigos incorrectos: Bluetooth detenido"
+
+msgid "logs-ble-none"
+msgstr "Esta máquina no tiene Bluetooth: use el código QR de los errores"
+
+msgid "logs-usb-none"
+msgstr "Sin memoria USB: conecte una y vuelva a intentarlo"
+
+msgid "logs-usb-error"
+msgstr "No se puede escribir en la memoria USB"
+
+msgid "logs-usb-done"
+msgstr "Registros copiados en la memoria USB"
+
+msgid "logs-usb-then"
+msgstr "Desde un ordenador, envíe este archivo en {page} o adjúntelo a su mensaje."
+
+msgid "logs-page-title"
+msgstr "Enviar los registros de la máquina"
+
+msgid "logs-page-intro"
+msgstr "Los registros de la máquina se envían a RaspyHub con su nombre y lo que falla. Recibirá un código para indicar con su mensaje."
+
+msgid "logs-page-get"
+msgstr "Obtener los registros"
+
+msgid "logs-page-got"
+msgstr "Registros obtenidos ({size} KB)"
+
+msgid "logs-page-send"
+msgstr "Enviar"
+
+msgid "logs-page-save"
+msgstr "Guardar en el teléfono"
+
+msgid "logs-page-needed"
+msgstr "Se necesitan su nombre y lo que falla"
+
+msgid "logs-page-get-error"
+msgstr "La máquina no entregó los registros: vuelva a hacer «Enviar mis registros» en la máquina (pantalla F9)"
+
+msgid "logs-page-no-internet"
+msgstr "No se pudo contactar con RaspyHub: esta red probablemente no tiene Internet. Desactive el Wi-Fi del teléfono (los registros obtenidos permanecen en esta página) y pulse de nuevo «Enviar», o guárdelos en el teléfono."
+
+msgid "logs-page-expired"
+msgstr "Esta página ya no es válida: vuelva a hacer «Enviar mis registros» en la máquina (pantalla F9)."
