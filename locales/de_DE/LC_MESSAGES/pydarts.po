@@ -12326,3 +12326,45 @@ msgstr "„{name}“ startet {game}"
 
 msgid "voice-names-chosen"
 msgstr "Angepasst"
+
+msgid "logs-send-button"
+msgstr "Meine Protokolle senden"
+
+msgid "logs-no-internet"
+msgstr "RaspyHub nicht erreichbar: Internetverbindung des Automaten prüfen"
+
+msgid "logs-name"
+msgstr "Ihr Name"
+
+msgid "logs-comment"
+msgstr "Was nicht funktioniert"
+
+msgid "logs-comment-needed"
+msgstr "Ein Kommentar ist nötig, um das Problem zu verstehen"
+
+msgid "logs-question"
+msgstr "Protokolle an RaspyHub senden?"
+
+msgid "logs-explain"
+msgstr "Gesendet werden: Ihr Name, Ihr Kommentar, die Protokolle des Spiels (mit den Namen der Spieler) und die Einstellungen, ohne Passwörter. Nach {days} Tagen gelöscht."
+
+msgid "logs-preparing"
+msgstr "Protokolle werden vorbereitet…"
+
+msgid "logs-sending"
+msgstr "Wird gesendet…"
+
+msgid "logs-sent"
+msgstr "Gesendet! Code der Sendung: {code} (bitte mit Ihrer Nachricht angeben)"
+
+msgid "logs-error-too-large"
+msgstr "Die Protokolle sind zu groß zum Senden"
+
+msgid "logs-error-too-many"
+msgstr "Heute zu viele Sendungen von diesem Automaten: morgen erneut versuchen"
+
+msgid "logs-error-network"
+msgstr "Senden fehlgeschlagen: Internetverbindung prüfen und erneut versuchen"
+
+msgid "logs-error-refused"
+msgstr "RaspyHub hat die Sendung abgelehnt: später erneut versuchen"

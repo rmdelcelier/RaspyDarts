@@ -11933,3 +11933,45 @@ msgstr "« {name} » lance {game}"
 
 msgid "voice-names-chosen"
 msgstr "Personnalisés"
+
+msgid "logs-send-button"
+msgstr "Envoyer mes journaux"
+
+msgid "logs-no-internet"
+msgstr "Pas d'accès à RaspyHub : vérifiez la connexion Internet de la borne"
+
+msgid "logs-name"
+msgstr "Votre nom"
+
+msgid "logs-comment"
+msgstr "Ce qui ne va pas"
+
+msgid "logs-comment-needed"
+msgstr "Un commentaire est nécessaire pour comprendre le problème"
+
+msgid "logs-question"
+msgstr "Envoyer les journaux à RaspyHub ?"
+
+msgid "logs-explain"
+msgstr "Partent : votre nom, votre commentaire, les journaux du jeu (avec les noms des joueurs) et les réglages, sans les mots de passe. Effacés après {days} jours."
+
+msgid "logs-preparing"
+msgstr "Préparation des journaux…"
+
+msgid "logs-sending"
+msgstr "Envoi en cours…"
+
+msgid "logs-sent"
+msgstr "Envoyé ! Code de l'envoi : {code} (donnez-le avec votre message)"
+
+msgid "logs-error-too-large"
+msgstr "Les journaux sont trop gros pour être envoyés"
+
+msgid "logs-error-too-many"
+msgstr "Trop d'envois depuis cette borne aujourd'hui : réessayez demain"
+
+msgid "logs-error-network"
+msgstr "L'envoi a échoué : vérifiez la connexion Internet et réessayez"
+
+msgid "logs-error-refused"
+msgstr "RaspyHub a refusé l'envoi : réessayez plus tard"

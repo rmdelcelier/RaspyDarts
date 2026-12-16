@@ -8887,6 +8887,11 @@ class Screen(pygame.Surface):
             self.blit(infos_code, (infos_x, infos_y))
             self.blit_text(self.lang.translate('infos-identifier').format(id=fields['id']), infos_x,
                            infos_y + side + self.margin, side, line, self.colorset['menu-text-white'])
+            # Envoyer mes journaux (include/clogsend.py) : the button in the middle of the bottom,
+            # chosen ; Valider or a touch on it sends, the rest leaves as before
+            send_width = int(self.res['x'] / 4)
+            send_rect = (int((self.res['x'] - send_width) / 2), int(self.res['y'] / 32 * 29), send_width, self.res_y_16)
+            click_zones = {'logs': self.display_button(True, 'logs-send-button', 'refresh', rect=send_rect)}
 
             self.update_screen()
 
@@ -8894,8 +8899,13 @@ class Screen(pygame.Surface):
                          ['escape', 'PLAYERBUTTON', 'BACKUPBUTTON', 'TOGGLEFULLSCREEN', 'GAMEBUTTON',
                         'single-click', 'double-click', 'resize', 'VOLUME-UP', 'VOLUME-DOWN', 'enter', 'space'], \
                         timeout = 2000)
-            if key is not False:
-                break
+            if key is False:
+                continue
+            if self.is_clicked(click_zones, key) == 'logs' or key in ENTER_KEYS:
+                from include import clogsend
+                clogsend.run(self, Conf.pyDartsFullVersion, infos_text)
+                continue
+            break
 
     def menus(self):
         '''

@@ -12371,3 +12371,45 @@ msgstr "‘{name}’ start {game}"
 
 msgid "voice-names-chosen"
 msgstr "Aangepast"
+
+msgid "logs-send-button"
+msgstr "Mijn logboeken versturen"
+
+msgid "logs-no-internet"
+msgstr "RaspyHub is niet bereikbaar: controleer de internetverbinding van de kast"
+
+msgid "logs-name"
+msgstr "Uw naam"
+
+msgid "logs-comment"
+msgstr "Wat er misgaat"
+
+msgid "logs-comment-needed"
+msgstr "Een opmerking is nodig om het probleem te begrijpen"
+
+msgid "logs-question"
+msgstr "Logboeken naar RaspyHub versturen?"
+
+msgid "logs-explain"
+msgstr "Verstuurd worden: uw naam, uw opmerking, de logboeken van het spel (met de namen van de spelers) en de instellingen, zonder wachtwoorden. Gewist na {days} dagen."
+
+msgid "logs-preparing"
+msgstr "Logboeken worden voorbereid…"
+
+msgid "logs-sending"
+msgstr "Bezig met versturen…"
+
+msgid "logs-sent"
+msgstr "Verstuurd! Code van de zending: {code} (vermeld hem in uw bericht)"
+
+msgid "logs-error-too-large"
+msgstr "De logboeken zijn te groot om te versturen"
+
+msgid "logs-error-too-many"
+msgstr "Te veel zendingen vanaf deze kast vandaag: probeer het morgen opnieuw"
+
+msgid "logs-error-network"
+msgstr "Versturen mislukt: controleer de internetverbinding en probeer opnieuw"
+
+msgid "logs-error-refused"
+msgstr "RaspyHub heeft de zending geweigerd: probeer het later opnieuw"

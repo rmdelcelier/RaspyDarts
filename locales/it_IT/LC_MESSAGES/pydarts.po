@@ -12392,3 +12392,45 @@ msgstr "«{name}» avvia {game}"
 
 msgid "voice-names-chosen"
 msgstr "Personalizzati"
+
+msgid "logs-send-button"
+msgstr "Invia i miei log"
+
+msgid "logs-no-internet"
+msgstr "RaspyHub non raggiungibile: controllate la connessione Internet della macchina"
+
+msgid "logs-name"
+msgstr "Il vostro nome"
+
+msgid "logs-comment"
+msgstr "Cosa non va"
+
+msgid "logs-comment-needed"
+msgstr "Serve un commento per capire il problema"
+
+msgid "logs-question"
+msgstr "Inviare i log a RaspyHub?"
+
+msgid "logs-explain"
+msgstr "Vengono inviati: il vostro nome, il commento, i log del gioco (con i nomi dei giocatori) e le impostazioni, senza password. Cancellati dopo {days} giorni."
+
+msgid "logs-preparing"
+msgstr "Preparazione dei log…"
+
+msgid "logs-sending"
+msgstr "Invio in corso…"
+
+msgid "logs-sent"
+msgstr "Inviato! Codice dell'invio: {code} (indicatelo nel vostro messaggio)"
+
+msgid "logs-error-too-large"
+msgstr "I log sono troppo grandi per essere inviati"
+
+msgid "logs-error-too-many"
+msgstr "Troppi invii da questa macchina oggi: riprovate domani"
+
+msgid "logs-error-network"
+msgstr "Invio non riuscito: controllate la connessione Internet e riprovate"
+
+msgid "logs-error-refused"
+msgstr "RaspyHub ha rifiutato l'invio: riprovate più tardi"

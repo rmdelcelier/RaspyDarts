@@ -12327,3 +12327,45 @@ msgstr "“{name}” starts {game}"
 
 msgid "voice-names-chosen"
 msgstr "Customised"
+
+msgid "logs-send-button"
+msgstr "Send my logs"
+
+msgid "logs-no-internet"
+msgstr "RaspyHub cannot be reached: check the Internet connection of the machine"
+
+msgid "logs-name"
+msgstr "Your name"
+
+msgid "logs-comment"
+msgstr "What goes wrong"
+
+msgid "logs-comment-needed"
+msgstr "A comment is needed to understand the problem"
+
+msgid "logs-question"
+msgstr "Send the logs to RaspyHub?"
+
+msgid "logs-explain"
+msgstr "Sent: your name, your comment, the logs of the game (with the names of the players) and the settings, without the passwords. Deleted after {days} days."
+
+msgid "logs-preparing"
+msgstr "Preparing the logs…"
+
+msgid "logs-sending"
+msgstr "Sending…"
+
+msgid "logs-sent"
+msgstr "Sent! Code of the sending: {code} (give it with your message)"
+
+msgid "logs-error-too-large"
+msgstr "The logs are too big to be sent"
+
+msgid "logs-error-too-many"
+msgstr "Too many sendings from this machine today: try again tomorrow"
+
+msgid "logs-error-network"
+msgstr "The sending failed: check the Internet connection and try again"
+
+msgid "logs-error-refused"
+msgstr "RaspyHub refused the sending: try again later"
