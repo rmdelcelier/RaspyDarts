@@ -266,9 +266,14 @@ def follow_entries(players, old, new):
 def follow_trophies(old, new, logs):
     '''
     The trophies and the statistics (players_data.json), those of the evening (session_stats.json)
+    and of the days before (stats_jour/AAAA-MM-JJ.json)
     '''
     path = cpaths.trophies_file()
-    for file, inside in ((path, None), (os.path.join(os.path.dirname(path), 'session_stats.json'), 'players')):
+    days = os.path.join(os.path.dirname(path), 'stats_jour')
+    files = [(path, None), (os.path.join(os.path.dirname(path), 'session_stats.json'), 'players')]
+    if os.path.isdir(days):
+        files += [(os.path.join(days, name), 'players') for name in sorted(os.listdir(days)) if name.endswith('.json')]
+    for file, inside in files:
         if not os.path.isfile(file):
             continue
         try:

@@ -888,10 +888,10 @@ def take_replay():
     logs.info(f"Online game : {name} again in the same room, {all_players}")
     return True
 
-def show_stats(keep=True):
+def show_stats():
     '''
-    Statistiques, at the end of a game : the darts of each player, then the records. keep : the game
-    written in the local DB (once)
+    Statistiques, at the end of a game : the darts of each player, then the records (written in the
+    local DB at the end of the game)
     '''
     global stats_screen
     rpi.light_toys(['LIGHT_NEXTPLAYER', 'LIGHT_BACK'], False)
@@ -902,12 +902,6 @@ def show_stats(keep=True):
             display.heat_map(player.name, player.get_histo())
         except Exception as e:
             logs.error("Problem displaying stats")
-    if keep:
-        try:
-            game.game_stats(players, actual_round, scores)
-        except Exception as e:
-            logs.error("Problem inserting stats")
-            report_error("Statistiques de fin de partie")
 
     try:
         first = True
@@ -1289,7 +1283,7 @@ try:
                         import trophees
                         
                         # On lance la fonction principale du module
-                        trophees.main(rpi, Lang.translate, display)
+                        trophees.main(rpi, Lang.translate, display, Config, logs)
                         
                     except Exception as e:
                         print(f"Erreur lors du lancement des trophées : {e}")            
@@ -2425,8 +2419,10 @@ try:
             played_sound = None
             next_music = None
             turn_end_sound = None
-            # (its end recorded in the statistics by the game, else by this loop : see below)
-            ctrophies.game_started()
+            # (its end recorded in the statistics by the game, else by this loop : see below) ; the robots,
+            # the ghosts and the players of the other bornes not counted in the statistics of this borne
+            ctrophies.game_started([player.name for player in players if player.computer or cghost.is_ghost(player.name)]
+                                   + list(display.remote_players))
             # (an online game : the figures of its players, given to the server at its end)
             online_result = None
             send_stats(Game, players_count, game_options, Config.rpi_version, "start", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
@@ -3042,8 +3038,10 @@ try:
                         logs.debug(f"You pushed {dart_stroke}")
 
                         players[actual_player].add_histo(dart_stroke)
-                        if not players[actual_player].computer and not magickey:
+                        if not players[actual_player].computer and not magickey \
+                                and players[actual_player].name not in display.remote_players:
                             # What he aimed at (the segments lit) and where it landed : his ghost learns
+                            # (the players of the other bornes : by their own borne)
                             cghost.record(players[actual_player].name, rpi.target_leds, dart_stroke.upper(), logs)
                         # The only count of the darts for the averages (PPD, PPR) : before the game uses them
                         players[actual_player].count_dart()
@@ -3602,6 +3600,13 @@ try:
                         ctrophies.record_game_end_if_missing(players, None if drawn else game.get_player_name(players, set_winner), Game)
                     except Exception as error:    # pylint: disable=broad-except
                         logs.error(f"Statistics : end of {Game} not recorded ({error})")
+                    # The records of the borne (local DB) : written at the end of every game (not only
+                    # when its statistics are looked at), for the players of this borne only
+                    try:
+                        game.game_stats([player for player in players if player.name not in display.remote_players],
+                                        actual_round, scores)
+                    except Exception as error:    # pylint: disable=broad-except
+                        logs.error(f"Statistics : records of {Game} not written ({error})")
                     # The photo of the last dart (taken in the background) seen before the winner ;
                     # then the QR code of the memories of the game, drawn in the screen of the end
                     camera.wait_last_memory(display.idle_turn)
@@ -3643,13 +3648,11 @@ try:
                     last_game_screen = display.end_choice or last_game_screen
                     # An online game : the statistics, then the screen of the winner again (the others
                     # may ask for another game)
-                    kept = False
                     while last_game_screen == 'stats' and display.replay is not None:
                         # (over the background of the menus and the whole screen, as after a local game)
                         cband.leave(display)
                         display.reset_background()
-                        show_stats(not kept)
-                        kept = True
+                        show_stats()
                         display.end_context = end_context
                         last_game_screen = display.end_of_game_menu()
                     logs.debug(f"You choosed {last_game_screen} nb_sets={nb_sets}")
@@ -3766,7 +3769,7 @@ try:
             # LED of the buttons : their state out of games (LED des boutons)
             rpi.button_leds_context(False)
 
-            # Grab stats from the game and write them in local DB
+            # The statistics of the game (its records written in the local DB at its end)
             if last_game_screen == 'stats':
                 show_stats()
 

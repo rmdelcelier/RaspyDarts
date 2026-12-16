@@ -18,7 +18,6 @@ from copy import deepcopy
 
 from include import cplayer
 from include import cgame
-from include import cstats
 from include import chandicap
 from include import ctrophies  # <-- AJOUT TROPHEES
 try: 
@@ -89,7 +88,6 @@ class Game(cgame.Game):
         self.rpi = rpi
         # Load handicap and stat classes
         self.handicap = chandicap.Handicap('Ho_One', config, self.logs)
-        self.stats = cstats.Stats('Ho_One', self.logs)
         #  Get the maxiumum round number
         self.max_round = int(options['max_round'])
         self.split_bull = options['split_bull']

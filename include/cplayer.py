@@ -108,6 +108,9 @@ class Player:
         self.points = 0
         self.darts_thrown = 0
         self.stat_darts = 0
+        # (the marks of the set : the MPR is the one of the set, as its darts)
+        self.hits = 0
+        self.roundhits = 0
         self.volley_starts = {}
         self.alive = True
         self.lives = 0

@@ -88,6 +88,8 @@ class Game:
 
         # Backups
         self.backups = []
+        # The statistics as they were with each backup (Retour puts them back : ctrophies.snapshot)
+        self.stat_backups = []
 
         self.show_segment = True
         self.show_dmd = True
@@ -355,25 +357,31 @@ class Game:
                 BACK   : Cancel the last dart thrown
                 CANCEL : Back to first dart
         """
+        # (the statistics as they are too : put back with the players, include/ctrophies.py)
+        try:
+            saved = ctrophies.snapshot()
+        except Exception as error:    # pylint: disable=broad-except
+            self.logs.error(f"Statistics : not kept for Retour ({error})")
+            saved = None
         if len(self.backups) < actual_round:
             self.backups.append(deepcopy(players))
+            self.stat_backups.append(saved)
         else:
             self.backups[actual_round - 1] = deepcopy(players)
+            self.stat_backups[actual_round - 1] = saved
 
     def restore_round(self, roundtorestore):
         """
-        Restore
+        Restore (the statistics written since too)
         """
-        try:
-            return self.backups[roundtorestore - 1]
-        except:  # pylint: disable=bare-except
-            try:
-                return self.backups[roundtorestore]
-            except:  # pylint: disable=bare-except
+        for index in (roundtorestore - 1, roundtorestore, roundtorestore + 1):
+            if 0 <= index < len(self.backups):
                 try:
-                    return self.backups[roundtorestore + 1]
-                except:  # pylint: disable=bare-except
-                    return None
+                    ctrophies.restore(self.stat_backups[index])
+                except Exception as error:    # pylint: disable=broad-except
+                    self.logs.error(f"Statistics : not put back by Retour ({error})")
+                return self.backups[index]
+        return None
 
     def save_turn(self, players):
         """

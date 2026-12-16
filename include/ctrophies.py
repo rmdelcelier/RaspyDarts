@@ -262,6 +262,8 @@ def _get_or_init_session_player_stats(session, player_name):
 
 
 def record_session_dart_stat(player_name, stat_name, increment=1):
+    if not counted(player_name):
+        return
     session = _load_session_if_exists()
     if session is None:
         return
@@ -271,13 +273,30 @@ def record_session_dart_stat(player_name, stat_name, increment=1):
     _save_session_if_active(session)
 
 
+# Les fléchettes de chaque joueur depuis le début de la partie (ou depuis la fin de manche enregistrée) : rangées
+# dans les statistiques du jour sous le jeu (simples_<jeu>, doubles_<jeu>...) quand sa fin est enregistrée ;
+# avant, l'écran du jour montrait pour chaque jeu les totaux de toute la journée
+GAME_DARTS = {}
+GAME_DART_KINDS = ("simples", "doubles", "triples", "bulls", "miss")
+
+
+def _game_dart(player_name, kind):
+    counts = GAME_DARTS.setdefault(str(player_name).strip().lower(), {})
+    counts[kind] = counts.get(kind, 0) + 1
+
+
 def record_session_game_end(player_name, game_key, is_winner):
+    darts = GAME_DARTS.pop(str(player_name).strip().lower(), {})
+    if not counted(player_name):
+        return
     session = _load_session_if_exists()
     if session is None:
         return
     p_stats = _get_or_init_session_player_stats(session, player_name)
     p_stats["total_parties_jouees"] = p_stats.get("total_parties_jouees", 0) + 1
     p_stats[f"parties_jouees_{game_key}"] = p_stats.get(f"parties_jouees_{game_key}", 0) + 1
+    for kind in GAME_DART_KINDS:
+        p_stats[f"{kind}_{game_key}"] = p_stats.get(f"{kind}_{game_key}", 0) + darts.get(kind, 0)
 
     if is_winner:
         p_stats["wins"] = p_stats.get("wins", 0) + 1
@@ -388,6 +407,8 @@ def show_trophy_popup(trophy_id):
 
 def save_unlocked_trophy(player_name, trophy_id):
     """Enregistre un trophée pour un joueur dans players_data.json s'il ne l'a pas déjà."""
+    if not counted(player_name):
+        return
     if not os.path.exists(DATA_FILE):
         data = {}
     else:
@@ -413,6 +434,8 @@ def save_unlocked_trophy(player_name, trophy_id):
 
 def update_player_stat_and_check(player_name, stat_name, increment=1, thresholds=None):
     """Met à jour une statistique globale et ne débloque que le trophée le plus élevé atteint."""
+    if not counted(player_name):
+        return
     if not os.path.exists(DATA_FILE):
         data = {}
     else:
@@ -453,6 +476,8 @@ def update_player_stat_and_check(player_name, stat_name, increment=1, thresholds
 '''
 def check_cricket_mickey_mark(player, darts, game):
     """Vérifie les marques au Cricket/Mickey : tous les trophées de la volée enregistrés proprement en une seule fois."""
+    if not counted(player):
+        return []
     if not darts or not game:
         return []
 
@@ -556,6 +581,8 @@ def check_cricket_mickey_mark(player, darts, game):
 
 def check_cricket_mickey_mark(player, darts, game):
     """Vérifie les marques au Cricket/Mickey : tous les trophées de la volée enregistrés proprement en une seule fois."""
+    if not counted(player):
+        return []
     if not darts or not game:
         return []
 
@@ -669,6 +696,8 @@ def check_cricket_mickey_mark(player, darts, game):
 
 def check_routine_level_trophies(player, drill_id, success):
     """Routine : un trophée par défi réussi (ROUTINE_NV1 à ROUTINE_NV35)."""
+    if not counted(player):
+        return
     if not success:
         return
     try:
@@ -681,6 +710,8 @@ def check_routine_level_trophies(player, drill_id, success):
 
 def check_ho_one_finish_trophies(player, game_type, total_darts_used, winning_dart=None):
     """Vérifie les trophées spécifiques de fin de partie Ho-One."""
+    if not counted(player):
+        return
     if winning_dart and winning_dart.startswith('D'):
         try:
             num = winning_dart.replace('D', '')
@@ -700,6 +731,8 @@ def check_ho_one_finish_trophies(player, game_type, total_darts_used, winning_da
 
 def check_and_unlock_trophies(player, darts):
     """Vérifie et met à jour les stats et trophées basés sur une volée de fléchettes."""
+    if not counted(player):
+        return
     p_name = getattr(player, "name", getattr(player, "ident", str(player)))
 
     if not darts or len(darts) < 3:
@@ -809,10 +842,29 @@ def check_and_unlock_trophies(player, darts):
 GAME_END_RECORDED = False
 
 
-def game_started():
-    """Une nouvelle partie (ou manche) commence : sa fin n'est pas encore enregistrée"""
+# Les joueurs de la partie qui ne sont pas comptés : robots, fantômes, joueurs des autres bornes d'une partie en
+# ligne (ils ont leurs statistiques ailleurs) ; noms en minuscules
+NOT_COUNTED = set()
+
+
+def counted(player):
+    """Le joueur (objet ou nom) compté dans les statistiques et les trophées de la borne"""
+    name = getattr(player, "name", player)
+    if getattr(player, "computer", False) or str(name).startswith("[GhosT]"):
+        return False
+    return str(name).strip().lower() not in NOT_COUNTED
+
+
+def game_started(not_counted=()):
+    """
+    Une nouvelle partie commence : sa fin n'est pas encore enregistrée ; not_counted : les noms de ses joueurs
+    qui ne sont pas comptés (robots, fantômes, joueurs des autres bornes)
+    """
     global GAME_END_RECORDED
     GAME_END_RECORDED = False
+    GAME_DARTS.clear()
+    NOT_COUNTED.clear()
+    NOT_COUNTED.update(str(name).strip().lower() for name in not_counted)
 
 
 def record_game_end_if_missing(players, winner, game_name):
@@ -851,6 +903,8 @@ def check_game_end_stats(players, winner, game_name):
     victory_thresholds = {10: "WINNER_10", 50: "WINNER_50", 100: "WINNER_100", 250: "WINNER_250"}
 
     for player in players:
+        if not counted(player):
+            continue
         p_name = getattr(player, "name", player)
 
         entry = player_entry(data, p_name)
@@ -939,6 +993,8 @@ def check_team_game_end_stats(players, winning_players, game_name):
     victory_thresholds = {10: "WINNER_10", 50: "WINNER_50", 100: "WINNER_100", 250: "WINNER_250"}
 
     for player in players:
+        if not counted(player):
+            continue
         p_name = getattr(player, "name", player)
 
         entry = player_entry(data, p_name)
@@ -1003,6 +1059,66 @@ def check_team_game_end_stats(players, winning_players, game_name):
 DART_RECORDED = False
 
 
+def snapshot():
+    """
+    Les statistiques telles qu'elles sont avant la fléchette qui vient (fiches des joueurs, journée, fantômes) :
+    gardées avec la sauvegarde des joueurs (Game.backup_round), remises par Retour (restore) ; avant, une
+    fléchette annulée restait comptée (fléchettes, trophées, victoire)
+    """
+    from include import cghost    # pylint: disable=import-outside-toplevel
+    files = {}
+    for path in (DATA_FILE, EVENING_SESSION_FILE):
+        try:
+            with open(path, "rb") as f:
+                files[path] = f.read()
+        except OSError:
+            files[path] = None
+    ghosts = {}
+    try:
+        folder = cghost.ghost_dir()
+        for name in os.listdir(folder):
+            if name.endswith(".jsonl"):
+                ghosts[os.path.join(folder, name)] = os.path.getsize(os.path.join(folder, name))
+    except OSError:
+        pass
+    return {"files": files, "ghosts": ghosts, "game_darts": {name: dict(counts) for name, counts in GAME_DARTS.items()}}
+
+
+def restore(saved):
+    """Les statistiques remises comme avant la fléchette annulée (voir snapshot)"""
+    from include import cghost    # pylint: disable=import-outside-toplevel
+    if not saved:
+        return
+    for path, content in saved["files"].items():
+        try:
+            if content is None:
+                if os.path.exists(path):
+                    os.remove(path)
+                continue
+            with open(f"{path}.tmp", "wb") as f:
+                f.write(content)
+            os.replace(f"{path}.tmp", path)
+        except OSError as e:
+            print(f"[ERREUR] Retour : {path} pas remis ({e})")
+    try:
+        folder = cghost.ghost_dir()
+        for name in os.listdir(folder):
+            path = os.path.join(folder, name)
+            if not name.endswith(".jsonl"):
+                continue
+            size = saved["ghosts"].get(path)
+            if size is None:
+                os.remove(path)
+            elif os.path.getsize(path) > size:
+                # (raccourci entre-temps pour ne garder que les dernières : laissé tel quel s'il est plus court)
+                with open(path, "r+b") as f:
+                    f.truncate(size)
+    except OSError:
+        pass
+    GAME_DARTS.clear()
+    GAME_DARTS.update({name: dict(counts) for name, counts in saved["game_darts"].items()})
+
+
 def dart_thrown():
     """Une fléchette (touchée ou ratée) va être traitée par le jeu : elle n'est pas encore comptée"""
     global DART_RECORDED
@@ -1017,6 +1133,8 @@ def record_dart_if_missing(player, dart):
 
 def process_single_dart(player, dart):
     """Traite une fléchette unique dès son impact."""
+    if not counted(player):
+        return
     global DART_RECORDED
     if dart is None:
         return
@@ -1035,18 +1153,24 @@ def process_single_dart(player, dart):
     if clean_dart in ('0', 'MISS', '-1'):
         update_player_stat_and_check(player.name, "misses_count", 1)
         record_session_dart_stat(player.name, "misses_count", 1)
+        _game_dart(player.name, "miss")
     elif clean_dart == 'SB':
         update_player_stat_and_check(player.name, "sbulls_count", 1, {10: "BULLS_10", 50: "BULLS_50", 100: "BULLS_100"})
         record_session_dart_stat(player.name, "sbulls_count", 1)
+        _game_dart(player.name, "bulls")
     elif clean_dart == 'DB':
         update_player_stat_and_check(player.name, "dbulls_count", 1, {10: "DBULLS_10", 50: "DBULLS_50", 100: "DBULLS_100"})
         record_session_dart_stat(player.name, "dbulls_count", 1)
+        _game_dart(player.name, "bulls")
     elif clean_dart.startswith('D'):
         update_player_stat_and_check(player.name, "doubles_count", 1, {10: "TOUCH_DOUBLE_10", 50: "TOUCH_DOUBLE_50", 100: "TOUCH_DOUBLE_100"})
         record_session_dart_stat(player.name, "doubles_count", 1)
+        _game_dart(player.name, "doubles")
     elif clean_dart.startswith('T'):
         update_player_stat_and_check(player.name, "triples_count", 1, {10: "TOUCH_TRIPLE_10", 50: "TOUCH_TRIPLE_50", 100: "TOUCH_TRIPLE_100"})
         record_session_dart_stat(player.name, "triples_count", 1)
+        _game_dart(player.name, "triples")
     elif clean_dart.startswith('S'):
         update_player_stat_and_check(player.name, "singles_count", 1)
         record_session_dart_stat(player.name, "singles_count", 1)
+        _game_dart(player.name, "simples")

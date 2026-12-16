@@ -10,7 +10,6 @@ import pygame
 
 from copy import deepcopy
 
-from include import cstats
 from include import chandicap
 
 

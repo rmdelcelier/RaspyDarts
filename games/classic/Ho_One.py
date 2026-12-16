@@ -14,7 +14,6 @@ from copy import deepcopy
 
 from include import cplayer
 from include import cgame
-from include import cstats
 from include import chandicap
 from include import ctrophies  # Trophées
 try: 
@@ -80,7 +79,6 @@ class Game(cgame.Game):
         self.nb_darts = NB_DARTS
         self.rpi = rpi
         self.handicap = chandicap.Handicap('Ho_One', config, self.logs)
-        self.stats = cstats.Stats('Ho_One', self.logs)
         self.max_round = int(options['max_round'])
         self.split_bull = options['split_bull']
         self.double_out = options['double_out']

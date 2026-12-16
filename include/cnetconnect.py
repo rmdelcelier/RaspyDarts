@@ -11,6 +11,9 @@ RETRY = 5
 # Seconds given to the server to answer
 ANSWER = 8
 ACTIVITY = 'netconnect'
+# Seconds after which the ticket proving the account is asked again before the room is created (the server
+# keeps it 120 s : a game chosen slowly made the player « non vérifié », his game not counted)
+TICKET_FRESH = 60
 
 
 class Connection:
@@ -31,18 +34,24 @@ class Connection:
 
     def connect(self):
         ''' A new client connected, its account proved (by TLS only). An error if the server does not answer '''
-        from include import caccount, cclient    # pylint: disable=import-outside-toplevel
+        from include import cclient    # pylint: disable=import-outside-toplevel
         client = cclient.Client(self.logs)
         try:
             client.connect_host(self.host, self.port)
             if client.secure:
-                client.account = caccount.game_ticket(getattr(self.screen, '_lobby_account_session', None))
+                self.ticket(client)
             version = self.alive(client)
         except Exception:
             client.close_connection()
             raise
         self.logs.debug(f"Server of the games {self.host}:{self.port} : connected, version {version}")
         return client
+
+    def ticket(self, client):
+        ''' The ticket proving the account (None : no account), asked now '''
+        from include import caccount    # pylint: disable=import-outside-toplevel
+        client.account = caccount.game_ticket(getattr(self.screen, '_lobby_account_session', None))
+        client.account_time = time.monotonic()
 
     @staticmethod
     def alive(client):
@@ -103,6 +112,12 @@ class Connection:
             except Exception as again:    # pylint: disable=broad-except
                 self.logs.error(f"Unable to reach the server of the games : {again}")
                 client = None
+        if client is not None and client.secure and time.monotonic() - getattr(client, 'account_time', 0) > TICKET_FRESH:
+            try:
+                self.ticket(client)
+                self.logs.debug("Server of the games : ticket of the account asked again (game chosen slowly)")
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.warning(f"Server of the games : ticket of the account not asked again ({error})")
         self.close()
         return client
 

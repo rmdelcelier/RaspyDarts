@@ -612,6 +612,31 @@ def merge_online_player_to_base(online_name, target_name=None):
         return False
 
 
+# La configuration et le journal du jeu (main) : Fusionner et Supprimer passent par Mes joueurs
+# (include/cplayersdata.py), qui suit tout (fiches, journée et journées passées, records, fantôme, avatar,
+# couleur, parties favorites) ; avant, seul players_data.json suivait
+CONFIG = None
+LOGS = None
+
+
+def forget_player(name):
+    """Supprimer : le joueur et tout ce qui est à lui"""
+    if CONFIG is not None and LOGS is not None:
+        from include import cplayersdata    # pylint: disable=import-outside-toplevel
+        cplayersdata.erase(CONFIG, LOGS, name)
+        return True
+    return delete_player(name)
+
+
+def join_players(source, target):
+    """Fusionner : tout ce qui est à source passe à target"""
+    if CONFIG is not None and LOGS is not None:
+        from include import cplayersdata    # pylint: disable=import-outside-toplevel
+        cplayersdata.merge(CONFIG, LOGS, source, target)
+        return True
+    return merge_online_player_to_base(source, target)
+
+
 def delete_player(name):
     data = load_player_data()
     target_key = None
@@ -838,29 +863,19 @@ def build_evening_tables(session_players):
                 continue
             g_vic = p_st.get(f"victoire_{game}", 0)
             g_def = p_st.get(f"defaite_{game}", 0)
-            g_simples = p_st.get(f"simples_{game}", p_st.get("singles_count", 0))
-            g_doubles = p_st.get(f"doubles_{game}", p_st.get("doubles_count", p_st.get("total_doubles", 0)))
-            g_triples = p_st.get(f"triples_{game}", p_st.get("triples_count", p_st.get("total_triples", 0)))
-            g_bulls = p_st.get(
-                f"bulls_{game}",
-                (
-                    p_st.get("sbulls_count", p_st.get("simple_bulls_count", 0))
-                    + p_st.get("dbulls_count", p_st.get("total_double_bulls", 0))
-                ),
-            )
-            g_miss = p_st.get(f"miss_{game}", p_st.get("misses_count", p_st.get("total_misses", 0)))
-
             base_p = player_row_map.get(p_name, {})
+            if f"miss_{game}" in p_st:
+                # Les fléchettes de ce jeu (comptées par jeu à la fin de chaque partie)
+                counts = {kind: p_st.get(f"{kind}_{game}", 0) for kind in ("simples", "doubles", "triples", "bulls", "miss")}
+            else:
+                # Une journée d'avant : ses fléchettes ne sont connues que pour toute la journée
+                counts = {kind: base_p.get(kind, 0) for kind in ("simples", "doubles", "triples", "bulls", "miss")}
             participants.append({
                 "joueur": p_name,
                 "parties": g_parties,
                 "victoires": g_vic,
                 "defaites": g_def,
-                "simples": g_simples if g_simples else base_p.get("simples", 0),
-                "doubles": g_doubles if g_doubles else base_p.get("doubles", 0),
-                "triples": g_triples if g_triples else base_p.get("triples", 0),
-                "bulls": g_bulls if g_bulls else base_p.get("bulls", 0),
-                "miss": g_miss if g_miss else base_p.get("miss", 0),
+                **counts,
             })
             total_game_parties = max(total_game_parties, g_parties)
 
@@ -2398,7 +2413,7 @@ class StatisticsScreen:
                 if game_lower in ["cricket", "mickey"]:
                     mpr_val = self.stats.get(f"moyenne_mpr_{game}", self.stats.get(f"mpr_moyen_{game}", 0.0))
                     parts += [(tr("MPR : "), grey), (f"{mpr_val:.2f}".replace('.', ','), (0, 220, 255)), ("  •  ", grey)]
-                elif game_lower in ["321_zlip", "batard", "highscore", "shoot-out", "up_and_down", "sabotage", "chaos", "low_score", "ho-one"]:
+                elif game_lower in ["321_zlip", "batard", "highscore", "shoot-out", "up_and_down", "sabotage", "chaos", "low_score", "ho-one", "chti-501"]:
                     ppd_val = average_ppd(self.stats, game_lower)
                     parts += [(tr("PPD : "), grey), (f"{ppd_val:.2f}".replace('.', ','), (0, 220, 255)), ("  •  ", grey)]
                 parts += [(tr("Meilleur joueur : "), grey), (f"{best_player_by_game.get(game, '-')}", (0, 220, 255))]
@@ -3332,11 +3347,11 @@ class PlayerSelectionScreen:
                         screen_state = "NORMAL"
                     elif btn_conf_rect and btn_conf_rect.collidepoint(mouse_pos):
                         if screen_state == "CONFIRM_DELETE":
-                            delete_player(player_target)
+                            forget_player(player_target)
                             if self.selected_index >= len(players) - 1:
                                 self.selected_index = max(0, len(players) - 2)
                         elif screen_state == "CONFIRM_MERGE":
-                            merge_online_player_to_base(player_target, target_base_name)
+                            join_players(player_target, target_base_name)
                         screen_state = "NORMAL"
 
             if trigger_session_action and screen_state == "NORMAL":
@@ -3410,11 +3425,11 @@ class PlayerSelectionScreen:
                 if action_pressed == "SELECT":
                     if confirm_choice == 1:
                         if screen_state == "CONFIRM_DELETE":
-                            delete_player(player_target)
+                            forget_player(player_target)
                             if self.selected_index >= len(players) - 1:
                                 self.selected_index = max(0, len(players) - 2)
                         elif screen_state == "CONFIRM_MERGE":
-                            merge_online_player_to_base(player_target, target_base_name)
+                            join_players(player_target, target_base_name)
                     screen_state = "NORMAL"
 
             clock.tick(30)
@@ -3422,7 +3437,9 @@ class PlayerSelectionScreen:
         return "QUIT", None
 
 # --- FONCTION PRINCIPALE ---
-def main(rpi=None, translate=None, display=None):
+def main(rpi=None, translate=None, display=None, config=None, logs=None):
+    global CONFIG, LOGS
+    CONFIG, LOGS = config, logs
     set_translator(translate)
     screen = pygame.display.get_surface()
     if screen is None:
