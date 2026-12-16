@@ -12484,3 +12484,6 @@ msgstr "No se pudo contactar con RaspyHub: esta red probablemente no tiene Inter
 
 msgid "logs-page-expired"
 msgstr "Esta página ya no es válida: vuelva a hacer «Enviar mis registros» en la máquina (pantalla F9)."
+
+msgid "logs-explain-keep"
+msgstr "Se envían: su nombre, su comentario, el identificador de la máquina, los registros del juego (con los nombres de los jugadores) y los ajustes, sin las contraseñas. Se guardan hasta que RaspyHub los borre, o se borran a petición en contact@raspyhub.fr."

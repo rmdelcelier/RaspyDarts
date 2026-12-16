@@ -12480,3 +12480,6 @@ msgstr "RaspyHub could not be reached: this network probably has no Internet. Tu
 
 msgid "logs-page-expired"
 msgstr "This page is no longer valid: do \"Send my logs\" again on the machine (F9 screen)."
+
+msgid "logs-explain-keep"
+msgstr "Sent: your name, your comment, the identifier of the machine, the logs of the game (with the names of the players) and the settings, without the passwords. Kept until RaspyHub deletes them, or deleted on request to contact@raspyhub.fr."

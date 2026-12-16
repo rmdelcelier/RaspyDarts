@@ -22,7 +22,8 @@ from include import clogsend
 TEXTS = ('logs-page-title', 'logs-page-intro', 'logs-name', 'logs-comment', 'logs-page-get', 'logs-page-got',
          'logs-page-send', 'logs-page-save', 'logs-page-needed', 'logs-page-get-error', 'logs-page-no-internet',
          'logs-sending', 'logs-sent-title', 'logs-sent-code', 'logs-sent-id', 'logs-sent-give',
-         'logs-error-too-large', 'logs-error-too-many', 'logs-error-refused', 'logs-page-expired')
+         'logs-error-too-large', 'logs-error-too-many', 'logs-error-refused', 'logs-page-expired', 'logs-explain',
+         'logs-explain-keep')
 
 STYLE = """
 .logs{padding:8px 16px 24px;max-width:640px}
@@ -43,6 +44,15 @@ const $ = id => document.getElementById(id);
 let archive = null;
 function state(text, bad) { $('state').textContent = text || ''; $('state').className = bad ? 'bad' : ''; }
 $('name').value = localStorage.getItem('raspydarts-logs-name') || '';
+// The limits of RaspyHub when the phone reaches it (how long the logs are kept : 0 = until deleted)
+fetch(M.api + '/limits', {headers: {'X-API-Key': M.key}}).then(reply => reply.ok ? reply.json() : null).then(limits => {
+  if (!limits) return;
+  const days = limits.retention_days;
+  if (days === 0) $('explain').textContent = T['logs-explain-keep'];
+  else if (days > 0) $('explain').textContent = T['logs-explain'].replace('{days}', days);
+  if (limits.name_max > 0) $('name').maxLength = limits.name_max;
+  if (limits.comment_max > 0) $('comment').maxLength = limits.comment_max;
+}).catch(() => {});
 $('get').onclick = async () => {
   state('');
   try {
@@ -111,7 +121,6 @@ def page(handler, conf):
         body = f'<div class="logs"><p>{html.escape(texts["logs-page-expired"])}</p></div>'
         return handler.send(200, cgallery.page(conf, title, f'<style>{STYLE}</style>{body}', back=False, warn=False))
     limits = meta.get('limits') or clogsend.LIMITS
-    days = str(limits.get('retention_days') or 30)
     ident = meta.get('machine_id', '?')
     # Given to the script : what goes with the archive (never the secrets : masked in it already)
     data = {'id': ident, 'version': meta.get('version', ''), 'infos': meta.get('infos', ''),
@@ -122,7 +131,7 @@ def page(handler, conf):
             f'<input id="name" maxlength="{int(limits.get("name_max") or 40)}" autocomplete="name">'
             f'<label for="comment">{escape("logs-comment")}</label>'
             f'<textarea id="comment" rows="5" maxlength="{int(limits.get("comment_max") or 1000)}"></textarea>'
-            f'<p class="note">{html.escape(_("logs-explain").replace("{days}", days))}</p>'
+            f'<p class="note" id="explain">{html.escape(clogsend.explanation(_, limits))}</p>'
             f'<div class="big"><button id="get">{escape("logs-page-get")}</button></div>'
             f'<p id="got"></p>'
             f'<div class="big"><button id="send" class="go" disabled>{escape("logs-page-send")}</button>'

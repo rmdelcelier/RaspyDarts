@@ -12086,3 +12086,6 @@ msgstr "RaspyHub n'a pas pu être joint : ce réseau n'a sans doute pas Internet
 
 msgid "logs-page-expired"
 msgstr "Cette page n'est plus valable : refaites « Envoyer mes journaux » sur la borne (écran F9)."
+
+msgid "logs-explain-keep"
+msgstr "Partent : votre nom, votre commentaire, l'identifiant de la borne, les journaux du jeu (avec les noms des joueurs) et les réglages, sans les mots de passe. Gardés jusqu'à leur suppression par RaspyHub, ou effacés sur simple demande à contact@raspyhub.fr."

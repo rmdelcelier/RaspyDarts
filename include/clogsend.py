@@ -256,6 +256,16 @@ def run(screen, version, infos):
         other_ways(screen, version, infos)
 
 
+def explanation(translate, most):
+    '''
+    What is sent and how long it is kept (retention_days of RaspyHub : 0 = kept until RaspyHub deletes it)
+    '''
+    days = most.get('retention_days')
+    if days == 0:
+        return translate('logs-explain-keep')
+    return translate('logs-explain').replace('{days}', str(int(days or LIMITS['retention_days'])))
+
+
 def direct(screen, version, infos):
     '''
     The borne on Internet : the name and the comment asked, what is sent said, the sending, its code
@@ -270,8 +280,7 @@ def direct(screen, version, infos):
     if comment is None:
         say(screen, 'logs-comment-needed', 3000)
         return
-    if not screen.ask_yes_no(screen.lang.translate('logs-question'),
-                             screen.lang.translate('logs-explain').replace('{days}', str(most.get('retention_days') or 30))):
+    if not screen.ask_yes_no(screen.lang.translate('logs-question'), explanation(screen.lang.translate, most)):
         return
     say(screen, 'logs-preparing', 0, None)
     try:

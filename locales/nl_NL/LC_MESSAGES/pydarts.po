@@ -12524,3 +12524,6 @@ msgstr "RaspyHub was niet bereikbaar: dit netwerk heeft waarschijnlijk geen inte
 
 msgid "logs-page-expired"
 msgstr "Deze pagina is niet meer geldig: doe opnieuw \"Mijn logboeken versturen\" op de kast (scherm F9)."
+
+msgid "logs-explain-keep"
+msgstr "Verstuurd worden: uw naam, uw opmerking, de ID van de kast, de logboeken van het spel (met de namen van de spelers) en de instellingen, zonder wachtwoorden. Bewaard tot RaspyHub ze wist, of gewist op verzoek via contact@raspyhub.fr."

@@ -12479,3 +12479,6 @@ msgstr "RaspyHub war nicht erreichbar: Dieses Netzwerk hat wohl kein Internet. W
 
 msgid "logs-page-expired"
 msgstr "Diese Seite ist nicht mehr gültig: „Meine Protokolle senden“ am Automaten erneut ausführen (Bildschirm F9)."
+
+msgid "logs-explain-keep"
+msgstr "Gesendet werden: Ihr Name, Ihr Kommentar, die Kennung des Automaten, die Protokolle des Spiels (mit den Namen der Spieler) und die Einstellungen, ohne Passwörter. Aufbewahrt, bis RaspyHub sie löscht, oder auf Anfrage an contact@raspyhub.fr gelöscht."

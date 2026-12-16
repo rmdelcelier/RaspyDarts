@@ -12545,3 +12545,6 @@ msgstr "Impossibile raggiungere RaspyHub: questa rete probabilmente non ha Inter
 
 msgid "logs-page-expired"
 msgstr "Questa pagina non è più valida: rifate «Invia i miei log» sulla macchina (schermata F9)."
+
+msgid "logs-explain-keep"
+msgstr "Vengono inviati: il vostro nome, il commento, l'identificativo della macchina, i log del gioco (con i nomi dei giocatori) e le impostazioni, senza password. Conservati finché RaspyHub non li cancella, o cancellati su richiesta a contact@raspyhub.fr."
