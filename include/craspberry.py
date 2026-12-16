@@ -217,6 +217,8 @@ class Craspberry():
         # Target read by its own process (see ctarget_reader.py). Without it, the target
         # is scanned in the loop of listen_inputs, as before
         self.target_reader = None
+        # Where the last input came from (read_inputs)
+        self.input_source = None
         self.target_darts = queue.Queue()
         self.pending_dart = None
         # Time of the contact of the last dart read (time.monotonic, None : unknown, a key), and
@@ -1092,10 +1094,14 @@ class Craspberry():
                       wait_for=None, context='menus', timeout=0, light=None, events=None, 
                       firstname=None, video_process=None, sound_process=None, camera=None, pads_context=None):
         """
-        Read input : MXP, GPIO, keyboard, mouse, ...
+        Read input : MXP, GPIO, keyboard, mouse, ... ; where the input came from in input_source
         """
 
         inputs = None
+        # Where the input comes from : 'cible' (the target, a GranBoard), 'autodarts' (darts really
+        # thrown), else 'clavier', 'voix', 'bouton' : the journal of the games tells the darts typed
+        # (include/cjournal.py)
+        self.input_source = 'bouton'
 
         if timeout > 0:
             pygame.time.set_timer(USEREVENT, 0)
@@ -1195,6 +1201,7 @@ class Craspberry():
             if context in ('game', 'test') and self.autodarts.active and miss == 0:
                 inputs = self.autodarts.take(self.autodarts_waiting, self.darts_per_turn)
                 if inputs:
+                    self.input_source = 'autodarts'
                     self.logs.debug(f"Input debug (Autodarts) : {inputs}")
                     if timeout > 0:
                         pygame.time.set_timer(USEREVENT, 0)
@@ -1216,6 +1223,7 @@ class Craspberry():
             if context == 'game' and miss == 0:
                 inputs = self.voice.take_key(pads_context == 'menus')
                 if inputs:
+                    self.input_source = 'voix'
                     self.logs.debug(f"Input debug (voice) : {inputs}")
                     if timeout > 0:
                         pygame.time.set_timer(USEREVENT, 0)
@@ -1237,6 +1245,7 @@ class Craspberry():
                 inputs = self.read_target()
 
             if inputs:
+                self.input_source = 'cible'
                 self.logs.debug(f"Input debug (Serial) : {inputs}")
                 self.reset_timers()
                 if self.gpio is None:
@@ -1247,6 +1256,7 @@ class Craspberry():
             # If serial returns false, try to read keyboard
             inputs = self.keyboard_mouse(k_type, specials, context, events, firstname)
             if inputs is not None:
+                self.input_source = 'clavier'
                 self.logs.debug(f"Input debug (pyGame) : {inputs}")
                 if inputs is not False:
                     wake_up(video_process, sound_process)

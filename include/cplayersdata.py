@@ -405,8 +405,20 @@ def follow_favorite_games(old, new, logs):
             logs.warning(f"Players : favorite games not changed for {old} ({error})")
 
 
+def follow_journal(old, new, logs):
+    '''
+    His lines of the journal of the games (include/cjournal.py) : renamed, merged, or left out (new None)
+    '''
+    from include import cjournal    # pylint: disable=import-outside-toplevel
+    try:
+        cjournal.follow(old, new)
+    except (OSError, ValueError) as error:
+        logs.warning(f"Players : journal of the games not changed for {old} ({error})")
+
+
 def follow_everywhere(config, logs, old, new):
     follow_colour(config, old, new)
+    follow_journal(old, new, logs)
     follow_avatar(old, new)
     follow_trophies(old, new, logs)
     follow_scores(old, new, logs)

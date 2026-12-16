@@ -65,6 +65,8 @@ class Player:
         self.darts_thrown = 0
         # Darts of the averages (PPD, PPR) : counted once per dart by the main loop, never by the games
         self.stat_darts = 0
+        # Darts of the game not read by the target (typed, said, a button) : the journal tells them
+        self.typed_darts = 0
         # Points he had at the start of each of his volleys (see volley_points)
         self.volley_starts = {}
         # Stats table

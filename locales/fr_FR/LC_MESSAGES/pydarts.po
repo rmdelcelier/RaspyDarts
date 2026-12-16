@@ -12089,3 +12089,36 @@ msgstr "Cette page n'est plus valable : refaites « Envoyer mes journaux » sur 
 
 msgid "logs-explain-keep"
 msgstr "Partent : votre nom, votre commentaire, l'identifiant de la borne, les journaux du jeu (avec les noms des joueurs) et les réglages, sans les mots de passe. Gardés jusqu'à leur suppression par RaspyHub, ou effacés sur simple demande à contact@raspyhub.fr."
+
+msgid "Tout"
+msgstr "Tout"
+
+msgid "À la borne"
+msgstr "À la borne"
+
+msgid "En ligne"
+msgstr "En ligne"
+
+msgid "Moyenne 01 : "
+msgstr "Moyenne 01 : "
+
+msgid "Moyenne : "
+msgstr "Moyenne : "
+
+msgid "Meilleure volée : "
+msgstr "Meilleure volée : "
+
+msgid "Meilleur score : "
+msgstr "Meilleur score : "
+
+msgid " (avant)"
+msgstr " (avant)"
+
+msgid "Aucune partie ici pour l'instant"
+msgstr "Aucune partie ici pour l'instant"
+
+msgid "Depuis le {0} : "
+msgstr "Depuis le {0} : "
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
+msgstr "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"

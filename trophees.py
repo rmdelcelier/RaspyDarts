@@ -6,6 +6,7 @@ import pygame
 from include import craspberry
 from include import cfonts
 from include import cpaths
+from include import cjournal
 from include import ctrophies
 from include.ctrophies import average_ppd, is_current_session, new_session_data
 
@@ -2139,6 +2140,28 @@ class StatisticsScreen:
         self.stats = player_info.get("stats", {})
         self.scroll_offset = 0
         self.max_scroll = 0
+        # Tout / À la borne / En ligne : the games of the journal shown (include/cjournal.py)
+        self.place_index = 0
+
+    def game_rows(self, place, cards, sorted_games):
+        """
+        The boxes of the games for this place : {title, old (key of players_data or None), figures (journal or
+        None)}. Tout : the games of the old statistics and those of the journal ; À la borne, En ligne : those of
+        the journal played there
+        """
+        journal_games = cards[place]["games"]
+        rows, seen = [], set()
+        if place is None:
+            for game in sorted_games:
+                key = cjournal.game_key(game)
+                figures = next((f for g, f in journal_games.items() if cjournal.game_key(g) == key), None)
+                rows.append({"title": game.upper(), "old": game, "figures": figures})
+                seen.add(key)
+        for game in sorted(journal_games, key=str.lower):
+            if cjournal.game_key(game) in seen:
+                continue
+            rows.append({"title": game.replace("_", "-").upper(), "old": None, "figures": journal_games[game]})
+        return rows
 
     def run(self):
         clock = pygame.time.Clock()
@@ -2297,6 +2320,10 @@ class StatisticsScreen:
 
         back_rect = up_rect = down_rect = None
         scroll_step = int(60 * scale)
+        places = [(None, "Tout"), ("borne", "À la borne"), ("online", "En ligne")]
+        cards = {place: cjournal.card(self.current_player, place) for place, _ in places}
+        rows_of = {place: self.game_rows(place, cards, sorted_games) for place, _ in places}
+        place_rects = []
         running = True
         while running:
             self.screen.fill((20, 24, 33))
@@ -2378,16 +2405,44 @@ class StatisticsScreen:
 
             buttons_h = int(46 * scale)
             buttons_y = height - buttons_h - int(14 * scale)
-            area_top = top_y + top_h + int(18 * scale)
+            # Tout / À la borne / En ligne, and the averages of the games chosen
+            place, _ = places[self.place_index]
+            filter_y = top_y + top_h + int(14 * scale)
+            filter_h = int(40 * scale)
+            filter_w = int(190 * scale)
+            place_rects = []
+            for index, (_, label) in enumerate(places):
+                place_rects.append(draw_button(self.screen, (margin + index * (filter_w + gap), filter_y, filter_w, filter_h),
+                                               tr(label), button_font, chosen=index == self.place_index))
+            total = cards[place]["total"]
+            grey = (210, 210, 210)
+            since = total.get("since")
+            since = tr("Depuis le {0} : ", "/".join(reversed(since.split("-")))) if since else ""
+            summary = [(since + tr("Parties : {0}", total["games"]) + "  •  " + tr("Victoires : "), grey), (str(total["won"]), (0, 220, 120)),
+                       ("  •  " + tr("Défaites : {0}", total["lost"]), grey)]
+            if total.get("avg3") is not None:
+                summary += [("  •  " + tr("Moyenne 01 : "), grey), (f"{total['avg3']:.2f}".replace('.', ','), (0, 220, 255))]
+            if total.get("mpr") is not None:
+                summary += [("  •  " + tr("MPR : "), grey), (f"{total['mpr']:.2f}".replace('.', ','), (0, 220, 255))]
+            summary_x = place_rects[-1].right + int(20 * scale)
+            blit_parts(summary, summary_x, filter_y + (filter_h - game_font.get_linesize()) // 2, game_font, width - margin)
+
+            area_top = filter_y + filter_h + int(12 * scale)
+            rows = rows_of[place]
             area = pygame.Rect(margin, area_top, width - 2 * margin, buttons_y - int(12 * scale) - area_top)
             cols = 3
             box_w = (area.width - (cols - 1) * gap) // cols
             box_h = int(game_title_font.get_linesize() + 2 * game_font.get_linesize() + int(22 * scale))
-            total_rows = (len(sorted_games) + cols - 1) // cols
+            total_rows = (len(rows) + cols - 1) // cols
             self.max_scroll = max(0, total_rows * (box_h + gap) - gap - area.height)
             self.scroll_offset = max(0, min(self.scroll_offset, self.max_scroll))
             self.screen.set_clip(area)
-            for index, game in enumerate(sorted_games):
+            if not rows:
+                empty_surf = game_font.render(tr("Aucune partie ici pour l'instant"), True, (150, 150, 170))
+                self.screen.blit(empty_surf, (area.x, area.y + int(10 * scale)))
+            for index, row in enumerate(rows):
+                game = row["old"]
+                figures = row["figures"]
                 box_x = area.x + (index % cols) * (box_w + gap)
                 box_y = area.y + (index // cols) * (box_h + gap) - self.scroll_offset
                 if box_y + box_h < area.y or box_y > area.bottom:
@@ -2396,27 +2451,43 @@ class StatisticsScreen:
                 pygame.draw.rect(self.screen, (90, 100, 130), (box_x, box_y, box_w, box_h), 2, border_radius=8)
                 text_x = box_x + int(12 * scale)
                 line_y = box_y + int(8 * scale)
-                self.screen.blit(shrink(game_title_font.render(game.upper(), True, (255, 200, 50)), box_w - int(24 * scale)), (text_x, line_y))
+                self.screen.blit(shrink(game_title_font.render(row["title"], True, (255, 200, 50)), box_w - int(24 * scale)), (text_x, line_y))
                 line_y += game_title_font.get_linesize()
 
-                p_jouees = self.stats.get(f"parties_jouees_{game}", 0)
-                victoires = self.stats.get(f"victoire_{game}", 0)
-                defaites = self.stats.get(f"defaite_{game}", 0)
+                if place is None and game is not None:
+                    # Tout : the games counted since the beginning (all the statistics of the borne)
+                    p_jouees = self.stats.get(f"parties_jouees_{game}", 0)
+                    victoires = self.stats.get(f"victoire_{game}", 0)
+                    defaites = self.stats.get(f"defaite_{game}", 0)
+                else:
+                    p_jouees, victoires, defaites = figures["games"], figures["won"], figures["lost"]
                 vic_color = (0, 220, 120) if victoires > defaites else ((255, 80, 80) if victoires < defaites else (210, 210, 210))
-                grey = (210, 210, 210)
                 blit_parts([(tr("Parties : {0}", p_jouees) + "  •  " + tr("Victoires : "), grey), (str(victoires), vic_color),
                             ("  •  " + tr("Défaites : {0}", defaites), grey)], text_x, line_y, game_font, box_x + box_w - int(12 * scale))
                 line_y += game_font.get_linesize()
 
                 parts = []
-                game_lower = game.lower()
-                if game_lower in ["cricket", "mickey"]:
-                    mpr_val = self.stats.get(f"moyenne_mpr_{game}", self.stats.get(f"mpr_moyen_{game}", 0.0))
-                    parts += [(tr("MPR : "), grey), (f"{mpr_val:.2f}".replace('.', ','), (0, 220, 255)), ("  •  ", grey)]
-                elif game_lower in ["321_zlip", "batard", "highscore", "shoot-out", "up_and_down", "sabotage", "chaos", "low_score", "ho-one", "chti-501"]:
-                    ppd_val = average_ppd(self.stats, game_lower)
-                    parts += [(tr("PPD : "), grey), (f"{ppd_val:.2f}".replace('.', ','), (0, 220, 255)), ("  •  ", grey)]
-                parts += [(tr("Meilleur joueur : "), grey), (f"{best_player_by_game.get(game, '-')}", (0, 220, 255))]
+                if figures is not None and figures.get("avg3") is not None:
+                    # Average of 3 darts and best volley, from the journal of the games
+                    parts += [(tr("Moyenne : "), grey), (f"{figures['avg3']:.2f}".replace('.', ','), (0, 220, 255)), ("  •  ", grey),
+                              (tr("Meilleure volée : "), grey), (str(figures["best_volley"]), (0, 220, 255)), ("  •  ", grey)]
+                elif figures is not None and figures.get("mpr") is not None:
+                    parts += [(tr("MPR : "), grey), (f"{figures['mpr']:.2f}".replace('.', ','), (0, 220, 255)), ("  •  ", grey)]
+                elif figures is not None and figures.get("best_score") is not None:
+                    parts += [(tr("Meilleur score : "), grey), (str(figures["best_score"]), (0, 220, 255)), ("  •  ", grey)]
+                elif game is not None:
+                    # Never played since the journal : the average of before
+                    game_lower = game.lower()
+                    if game_lower in ["cricket", "mickey"]:
+                        mpr_val = self.stats.get(f"moyenne_mpr_{game}", self.stats.get(f"mpr_moyen_{game}", 0.0))
+                        parts += [(tr("MPR : "), grey), (f"{mpr_val:.2f}".replace('.', ','), (0, 220, 255)), (tr(" (avant)") + "  •  ", grey)]
+                    elif game_lower in ["321_zlip", "batard", "highscore", "shoot-out", "up_and_down", "sabotage", "chaos", "low_score", "ho-one", "chti-501"]:
+                        ppd_val = average_ppd(self.stats, game_lower)
+                        parts += [(tr("PPD : "), grey), (f"{ppd_val:.2f}".replace('.', ','), (0, 220, 255)), (tr(" (avant)") + "  •  ", grey)]
+                if place is None and game is not None:
+                    parts += [(tr("Meilleur joueur : "), grey), (f"{best_player_by_game.get(game, '-')}", (0, 220, 255))]
+                elif parts:
+                    parts[-1] = (parts[-1][0].rstrip(" •"), parts[-1][1])
                 blit_parts(parts, text_x, line_y, game_font, box_x + box_w - int(12 * scale))
             self.screen.set_clip(None)
 
@@ -2426,7 +2497,7 @@ class StatisticsScreen:
                 arrow_w = int(110 * scale)
                 down_rect = draw_button(self.screen, (width - margin - arrow_w, buttons_y, arrow_w, buttons_h), "▼", button_font)
                 up_rect = draw_button(self.screen, (down_rect.x - gap - arrow_w, buttons_y, arrow_w, buttons_h), "▲", button_font)
-            hint_surf = pct_font.render(tr("Échap : retour  |  Haut / Bas ou S20 / S3 : défiler  |  toucher les boutons"), True, (150, 150, 170))
+            hint_surf = pct_font.render(tr("Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"), True, (150, 150, 170))
             room = pygame.Rect(back_rect.right + gap, buttons_y, (up_rect.x if up_rect else width - margin) - gap - back_rect.right - gap, buttons_h)
             hint_rect = fit_text(hint_surf, room, smallest=0.35)
             if hint_rect is not None:
@@ -2436,6 +2507,7 @@ class StatisticsScreen:
 
             back_pressed = False
             navigation = 0
+            switch = 0
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -2445,17 +2517,24 @@ class StatisticsScreen:
                 elif event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
                         back_pressed = True
-                    elif event.key in (pygame.K_DOWN, pygame.K_RIGHT):
+                    elif event.key == pygame.K_DOWN:
                         navigation = 1
-                    elif event.key in (pygame.K_UP, pygame.K_LEFT):
+                    elif event.key == pygame.K_UP:
                         navigation = -1
+                    elif event.key == pygame.K_RIGHT:
+                        switch = 1
+                    elif event.key == pygame.K_LEFT:
+                        switch = -1
 
             if self.rpi and hasattr(self.rpi, "listen_inputs"):
                 try:
                     inp = self.rpi.listen_inputs()
                     position = click_of(inp)
                     if position is not None:
-                        if back_rect.collidepoint(position):
+                        chosen = next((index for index, rect in enumerate(place_rects) if rect.collidepoint(position)), None)
+                        if chosen is not None:
+                            switch = chosen - self.place_index
+                        elif back_rect.collidepoint(position):
                             back_pressed = True
                         elif up_rect is not None and up_rect.collidepoint(position):
                             navigation = -1
@@ -2463,14 +2542,22 @@ class StatisticsScreen:
                             navigation = 1
                     elif inp:
                         key_str = str(inp).strip()
-                        if key_str in DOWN_KEYS + RIGHT_KEYS:
+                        if key_str in DOWN_KEYS:
                             navigation = 1
-                        elif key_str in UP_KEYS + LEFT_KEYS:
+                        elif key_str in UP_KEYS:
                             navigation = -1
+                        elif key_str in RIGHT_KEYS:
+                            switch = 1
+                        elif key_str in LEFT_KEYS:
+                            switch = -1
                         elif key_str in ESCAPE_KEYS:
                             back_pressed = True
                 except Exception as e:
                     print("[ERREUR LISTEN_INPUTS] :", e)
+
+            if switch != 0:
+                self.place_index = (self.place_index + switch) % len(places)
+                self.scroll_offset = 0
 
             if navigation != 0:
                 self.scroll_offset = max(0, min(self.max_scroll, self.scroll_offset + navigation * scroll_step))

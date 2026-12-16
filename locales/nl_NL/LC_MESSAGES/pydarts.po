@@ -12527,3 +12527,36 @@ msgstr "Deze pagina is niet meer geldig: doe opnieuw \"Mijn logboeken versturen\
 
 msgid "logs-explain-keep"
 msgstr "Verstuurd worden: uw naam, uw opmerking, de ID van de kast, de logboeken van het spel (met de namen van de spelers) en de instellingen, zonder wachtwoorden. Bewaard tot RaspyHub ze wist, of gewist op verzoek via contact@raspyhub.fr."
+
+msgid "Tout"
+msgstr "Alles"
+
+msgid "À la borne"
+msgstr "Op de kast"
+
+msgid "En ligne"
+msgstr "Online"
+
+msgid "Moyenne 01 : "
+msgstr "01-gemiddelde: "
+
+msgid "Moyenne : "
+msgstr "Gemiddelde: "
+
+msgid "Meilleure volée : "
+msgstr "Beste beurt: "
+
+msgid "Meilleur score : "
+msgstr "Beste score: "
+
+msgid " (avant)"
+msgstr " (vroeger)"
+
+msgid "Aucune partie ici pour l'instant"
+msgstr "Hier nog geen spel"
+
+msgid "Depuis le {0} : "
+msgstr "Sinds {0}: "
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
+msgstr "Esc: terug  |  Omhoog / Omlaag: scrollen  |  Links / Rechts: Alles, Op de kast, Online"

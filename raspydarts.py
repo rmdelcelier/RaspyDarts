@@ -236,6 +236,7 @@ from include import creplay
 from include import cscores
 from include import ccamera
 from include import cghost
+from include import cjournal
 from include import cchat
 from include import cspectator
 from include import cgallery
@@ -2423,7 +2424,7 @@ try:
             # the ghosts and the players of the other bornes not counted in the statistics of this borne
             ctrophies.game_started([player.name for player in players if player.computer or cghost.is_ghost(player.name)]
                                    + list(display.remote_players))
-            # (an online game : the figures of its players, given to the server at its end)
+            # (the figures of its players : the journal of the games, the server of an online game)
             online_result = None
             send_stats(Game, players_count, game_options, Config.rpi_version, "start", competition_mode, play_id, version, set_number=Set + 1, network=game_type in ('netjoin', 'netcreate'))
 
@@ -3045,6 +3046,8 @@ try:
                             cghost.record(players[actual_player].name, rpi.target_leds, dart_stroke.upper(), logs)
                         # The only count of the darts for the averages (PPD, PPR) : before the game uses them
                         players[actual_player].count_dart()
+                        if rpi.input_source not in ('cible', 'autodarts'):
+                            players[actual_player].typed_darts += 1
                         ctrophies.dart_thrown()
                         # The darts of the volley seen by the main loop : shown by « Moderne » for the games
                         # which do not record them (Incendie, Morpion, Risk, Tower... : player.darts stays empty)
@@ -3448,17 +3451,17 @@ try:
                         
                 # Victory
                 elif post_round >= 0:
-                    # Set win
-                    players[actual_player].sets += 1
+                    # Set win : to the winner the game gives (at the round limit, not the last to throw)
                     set_winner = post_round
+                    next((p for p in players if p.ident == set_winner), players[actual_player]).sets += 1
                     set_done = True
                     Sets[Set][3] = game.get_player_name(players, set_winner)
                     Sets[Set][5] = game.get_darts_thrown(players, set_winner)
 
                 elif post_dart == 3 or early_player_button == 3 or missed_dart == 3:
                     # Set win
-                    players[actual_player].sets += 1
                     set_winner = game.winner
+                    next((p for p in players if p.ident == set_winner), players[actual_player]).sets += 1
                     logs.debug("Set won by {}".format(set_winner))
                     set_done = True
                     Sets[Set][3] = game.get_player_name(players, set_winner)
@@ -3572,16 +3575,21 @@ try:
                         Sets[Set][5] = game.get_darts_thrown(players, set_winner)
                         logs.debug("Set {} won by {}".format(Set, game.get_player_name(players, set_winner)))
 
-                # An online game : its result given to the server (the statistics of the accounts)
-                if net_status is not None:
-                    try:
-                        if online_result is None:
-                            online_result = cresult.OnlineResult(Game.replace(' ', '_'), display.teaming)
-                        online_result.add_set(game, players, set_winner)
-                        if match_done:
-                            net_client.send_result(online_result.make(players, set_winner, nb_sets))
-                    except Exception as error:    # pylint: disable=broad-except
-                        logs.error(f"Online game : result of {Game} not sent ({error})")
+                # The summary of the game (include/cresult.py) : written in the journal of the games of the
+                # borne (include/cjournal.py, the cards of the players) ; an online game : given to the
+                # server too (the statistics of the accounts)
+                try:
+                    if online_result is None:
+                        online_result = cresult.OnlineResult(Game.replace(' ', '_'), display.teaming)
+                    online_result.add_set(game, players, set_winner)
+                    if match_done:
+                        summary = online_result.make(players, set_winner, nb_sets)
+                        cjournal.add(summary, players, Game, 'online' if net_status is not None else 'borne',
+                                     Sets[0][1], display.remote_players, logs)
+                        if net_status is not None:
+                            net_client.send_result(summary)
+                except Exception as error:    # pylint: disable=broad-except
+                    logs.error(f"Journal / online game : result of {Game} not kept or not sent ({error})")
 
                 if match_done and net_status is not None and net_client.replays:
                     # Another game in the same room : what the others want, followed from now on

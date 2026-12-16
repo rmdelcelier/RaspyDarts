@@ -12548,3 +12548,36 @@ msgstr "Questa pagina non è più valida: rifate «Invia i miei log» sulla macc
 
 msgid "logs-explain-keep"
 msgstr "Vengono inviati: il vostro nome, il commento, l'identificativo della macchina, i log del gioco (con i nomi dei giocatori) e le impostazioni, senza password. Conservati finché RaspyHub non li cancella, o cancellati su richiesta a contact@raspyhub.fr."
+
+msgid "Tout"
+msgstr "Tutto"
+
+msgid "À la borne"
+msgstr "Sulla macchina"
+
+msgid "En ligne"
+msgstr "Online"
+
+msgid "Moyenne 01 : "
+msgstr "Media 01: "
+
+msgid "Moyenne : "
+msgstr "Media: "
+
+msgid "Meilleure volée : "
+msgstr "Miglior volée: "
+
+msgid "Meilleur score : "
+msgstr "Miglior punteggio: "
+
+msgid " (avant)"
+msgstr " (prima)"
+
+msgid "Aucune partie ici pour l'instant"
+msgstr "Ancora nessuna partita qui"
+
+msgid "Depuis le {0} : "
+msgstr "Dal {0}: "
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
+msgstr "Esc: indietro  |  Su / Giù: scorrere  |  Sinistra / Destra: Tutto, Sulla macchina, Online"

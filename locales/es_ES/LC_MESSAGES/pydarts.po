@@ -12487,3 +12487,36 @@ msgstr "Esta página ya no es válida: vuelva a hacer «Enviar mis registros» e
 
 msgid "logs-explain-keep"
 msgstr "Se envían: su nombre, su comentario, el identificador de la máquina, los registros del juego (con los nombres de los jugadores) y los ajustes, sin las contraseñas. Se guardan hasta que RaspyHub los borre, o se borran a petición en contact@raspyhub.fr."
+
+msgid "Tout"
+msgstr "Todo"
+
+msgid "À la borne"
+msgstr "En la máquina"
+
+msgid "En ligne"
+msgstr "En línea"
+
+msgid "Moyenne 01 : "
+msgstr "Media 01: "
+
+msgid "Moyenne : "
+msgstr "Media: "
+
+msgid "Meilleure volée : "
+msgstr "Mejor tirada: "
+
+msgid "Meilleur score : "
+msgstr "Mejor puntuación: "
+
+msgid " (avant)"
+msgstr " (antes)"
+
+msgid "Aucune partie ici pour l'instant"
+msgstr "Aún no hay partidas aquí"
+
+msgid "Depuis le {0} : "
+msgstr "Desde el {0}: "
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
+msgstr "Esc: volver  |  Arriba / Abajo: desplazar  |  Izquierda / Derecha: Todo, En la máquina, En línea"

@@ -27,10 +27,24 @@ def average_ppd(stats, game):
     return legacy / 3.0 if game == "ho-one" else legacy
 
 
+def journal_figures(name, game):
+    """Les chiffres d'un joueur à ce jeu dans le journal des parties (include/cjournal.py), None s'il n'y a pas joué"""
+    try:
+        from include import cjournal    # pylint: disable=import-outside-toplevel
+        figures = cjournal.game_figures(name, game)
+    except Exception:    # pylint: disable=broad-except
+        return None
+    return figures if figures and figures.get("darts") else None
+
+
 def player_average_ppd(name, game):
     """
-    PPD moyen d'un joueur (nom sans tenir compte de la casse) à ce jeu, 0.0 si inconnu
+    PPD moyen d'un joueur (nom sans tenir compte de la casse) à ce jeu, 0.0 si inconnu : celui du journal des
+    parties (points / fléchettes de toutes ses parties) dès qu'il y en a, sinon l'ancienne moyenne
     """
+    figures = journal_figures(name, game)
+    if figures is not None and figures.get("family") == "x01":
+        return round(figures["points"] / figures["darts"], 2)
     try:
         with open(DATA_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -44,9 +58,12 @@ def player_average_ppd(name, game):
 
 def player_average_mpr(name, game):
     """
-    MPR moyen d'un joueur (nom sans tenir compte de la casse) à ce jeu, 0.0 si inconnu
-    (moyenne_mpr_<jeu>, avant mpr_moyen_<jeu>)
+    MPR moyen d'un joueur (nom sans tenir compte de la casse) à ce jeu, 0.0 si inconnu : celui du journal des
+    parties dès qu'il y en a (marques × 3 / fléchettes), sinon moyenne_mpr_<jeu> (avant mpr_moyen_<jeu>)
     """
+    figures = journal_figures(name, game)
+    if figures is not None and figures.get("mpr") is not None:
+        return figures["mpr"]
     try:
         with open(DATA_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)

@@ -12483,3 +12483,36 @@ msgstr "This page is no longer valid: do \"Send my logs\" again on the machine (
 
 msgid "logs-explain-keep"
 msgstr "Sent: your name, your comment, the identifier of the machine, the logs of the game (with the names of the players) and the settings, without the passwords. Kept until RaspyHub deletes them, or deleted on request to contact@raspyhub.fr."
+
+msgid "Tout"
+msgstr "All"
+
+msgid "À la borne"
+msgstr "On the machine"
+
+msgid "En ligne"
+msgstr "Online"
+
+msgid "Moyenne 01 : "
+msgstr "01 average: "
+
+msgid "Moyenne : "
+msgstr "Average: "
+
+msgid "Meilleure volée : "
+msgstr "Best visit: "
+
+msgid "Meilleur score : "
+msgstr "Best score: "
+
+msgid " (avant)"
+msgstr " (before)"
+
+msgid "Aucune partie ici pour l'instant"
+msgstr "No game here yet"
+
+msgid "Depuis le {0} : "
+msgstr "Since {0}: "
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
+msgstr "Esc: back  |  Up / Down: scroll  |  Left / Right: All, On the machine, Online"

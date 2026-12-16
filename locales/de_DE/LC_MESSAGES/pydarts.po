@@ -12482,3 +12482,36 @@ msgstr "Diese Seite ist nicht mehr gültig: „Meine Protokolle senden“ am Aut
 
 msgid "logs-explain-keep"
 msgstr "Gesendet werden: Ihr Name, Ihr Kommentar, die Kennung des Automaten, die Protokolle des Spiels (mit den Namen der Spieler) und die Einstellungen, ohne Passwörter. Aufbewahrt, bis RaspyHub sie löscht, oder auf Anfrage an contact@raspyhub.fr gelöscht."
+
+msgid "Tout"
+msgstr "Alle"
+
+msgid "À la borne"
+msgstr "Am Automaten"
+
+msgid "En ligne"
+msgstr "Online"
+
+msgid "Moyenne 01 : "
+msgstr "01-Durchschnitt: "
+
+msgid "Moyenne : "
+msgstr "Durchschnitt: "
+
+msgid "Meilleure volée : "
+msgstr "Beste Aufnahme: "
+
+msgid "Meilleur score : "
+msgstr "Bester Punktestand: "
+
+msgid " (avant)"
+msgstr " (vorher)"
+
+msgid "Aucune partie ici pour l'instant"
+msgstr "Hier noch keine Partie"
+
+msgid "Depuis le {0} : "
+msgstr "Seit {0}: "
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
+msgstr "Esc: zurück  |  Hoch / Runter: blättern  |  Links / Rechts: Alle, Am Automaten, Online"
