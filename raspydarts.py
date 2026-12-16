@@ -20,6 +20,7 @@ for _unused in ('pkg_resources', 'numpy', 'dns', 'dns.resolver'):
 # The command line : a game or a favorite launched at once (include/cdirectplay.py) ; --liste and
 # --aide printed, then the end (before anything else is loaded)
 from include import cdirectplay
+from include import cavatars
 cli_request = cdirectplay.parse(sys.argv[1:])
 
 import datetime
@@ -1189,7 +1190,10 @@ try:
                 else:
                     # Try to order players depending of game
                     try:
-                        local_players = game.next_game_order(players)
+                        # The games give the names shown ; back to what was chosen : a robot
+                        # (« Robot 1[NoOb] ») or a ghost would be a player otherwise
+                        entries = {player.name: getattr(player, 'entry', player.name) for player in players}
+                        local_players = [entries.get(name, name) for name in game.next_game_order(players)]
                         all_players = local_players
                         players_count = len(local_players)
                     except Exception as exception:
@@ -2243,30 +2247,24 @@ try:
                     players.append(choosed_game.CPlayerExtended(ident, nbcol))
                     
                 players[ident].name = all_players[ident]
-                
+                players[ident].entry = all_players[ident]  # (« Rejouer » : the robots and ghosts kept)
+
                 if cghost.is_ghost(all_players[ident]):
                     # The ghost of a player (include/cghost.py) : the computer throwing as he does
                     players[ident].computer = True
                     players[ident].level = 3
                     players[ident].ghost = cghost.source_of(all_players[ident])
                     players[ident].name = Lang.translate('ghost-of').replace('{name}', players[ident].ghost)
-                elif all_players[ident].find("]") != -1:
-                    players[ident].computer = True
-                    if all_players[ident].find('[NoOb]') != -1:
-                        players[ident].level = 1
-                        players[ident].name = players[ident].name.replace('[NoOb]','')
-                    elif all_players[ident].find('[BegiN]') != -1:
-                        players[ident].level = 2
-                        players[ident].name = players[ident].name.replace('[BegiN]','')
-                    elif all_players[ident].find('[InTeR]') != -1:
-                        players[ident].level = 3
-                        players[ident].name = players[ident].name.replace('[InTeR]','')
-                    elif all_players[ident].find('[PrO]') != -1:
-                        players[ident].level = 4
-                        players[ident].name = players[ident].name.replace('[PrO]','')
-                    else:
-                        players[ident].level = 5
-                        players[ident].name = players[ident].name.replace('[ExperT]','')
+                else:
+                    # A robot : the mark of its level before its name (include/cavatars.py, ROBOT_LEVELS,
+                    # the same as the screen of the players) ; a « ] » in the name of a player made him a
+                    # robot of level 5
+                    level = next((number for number, (mark, _text, _image) in enumerate(cavatars.ROBOT_LEVELS)
+                                  if mark in all_players[ident]), None)
+                    if level is not None:
+                        players[ident].computer = True
+                        players[ident].level = level + 1
+                        players[ident].name = all_players[ident].replace(cavatars.ROBOT_LEVELS[level][0], '')
             stats_screen = False
 
             ################

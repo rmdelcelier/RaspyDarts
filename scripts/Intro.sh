@@ -140,9 +140,17 @@ uptime_now() {
 menu_time="$(awk '$1 > 0 && $1 < 120' "$PYDARTS_HOME/cache/menu-demarrage" 2> /dev/null | sort -n | awk 'NR == 1 { first = $1 } $1 <= first + 6 { last = $1 } END { print last }')"
 # (the file : a line by video, its length, a tab, its path)
 duration="$(awk -F '\t' -v v="$video" '$2 == v { d = $1 } END { print d }' "$DURATIONS" 2> /dev/null)"
-delay="$(awk -v m="$menu_time" -v d="$duration" -v t="$(uptime_now)" 'BEGIN { if (m == "" || d == "") { print 0; exit } x = m - (t + d) + 0.5; if (x < 0) x = 0; if (x > 8) x = 8; printf "%.1f", x }')"
+# A video never played (a new theme, an update, a video chosen) : the length of its file, + 1 s for
+# omxplayer to open it (21.6 s played in 22.9 and 24.0 s) ; without it, no delay : the desktop seen
+# 1.5 s at the first start with the intro of Sombre v5. Not kept : the played length replaces it
+estimate="$duration"
+if [ -z "$estimate" ] && command -v ffprobe > /dev/null 2>&1; then
+	estimate="$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$video" 2> /dev/null \
+		| awk '$1 > 0 { printf "%.1f", $1 + 1; exit }')"
+fi
+delay="$(awk -v m="$menu_time" -v d="$estimate" -v t="$(uptime_now)" 'BEGIN { if (m == "" || d == "") { print 0; exit } x = m - (t + d) + 0.5; if (x < 0) x = 0; if (x > 8) x = 8; printf "%.1f", x }')"
 if [ "$delay" != "0" ] && [ "$delay" != "0.0" ]; then
-	echo "Intro delayed by $delay s (menu at $menu_time s, video of $duration s)" >&2
+	echo "Intro delayed by $delay s (menu at $menu_time s, video of $estimate s${duration:+ played}${duration:- from its file})" >&2
 	sleep "$delay"
 fi
 
