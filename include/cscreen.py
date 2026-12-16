@@ -6083,6 +6083,34 @@ class Screen(pygame.Surface):
             if pads is not None:
                 pads.set_value_input(False)
 
+    def draw_long_value(self, shown, count, most, v_rect):
+        '''
+        A long text being typed (typed_value, long) : on lines cut between the words, from the top,
+        its end kept in sight when it does not hold ; a bar where the next character goes ; the
+        characters typed out of the most, in the corner
+        '''
+        margin = int(v_rect.h / 16)
+        small = self.get_font(max(10, int(v_rect.h / 12)))
+        font = self.get_font(max(12, int(v_rect.h / 8)))
+        zone = pygame.Rect(v_rect.x + 2 * margin, v_rect.y + margin, v_rect.w - 4 * margin,
+                           v_rect.h - 2 * margin - small.get_linesize())
+        lines = []
+        for line in self.wrapped_lines(shown + '|', font, zone.w) or ['|']:
+            # A word longer than the box (an address...) : cut where it goes out
+            while font.size(line)[0] > zone.w and len(line) > 1:
+                cut = len(line) - 1
+                while cut > 1 and font.size(line[:cut])[0] > zone.w:
+                    cut -= 1
+                lines.append(line[:cut])
+                line = line[cut:]
+            lines.append(line)
+        fit = max(1, zone.h // font.get_linesize())
+        color = self.colorset['menu-text-black']
+        for index, line in enumerate(lines[-fit:]):
+            self.screen.blit(font.render(line, True, color), (zone.x, zone.y + index * font.get_linesize()))
+        counter = small.render(f"{count} / {most}", True, color)
+        self.screen.blit(counter, (v_rect.right - 2 * margin - counter.get_width(), v_rect.bottom - margin - counter.get_height()))
+
     def knob_wheel(self, v_type):
         '''
         Characters of the wheel of a knob for a text (the order of up and down), then delete
@@ -6097,10 +6125,12 @@ class Screen(pygame.Surface):
             wheel.append(character)
         return wheel + [self.KNOB_DELETE, self.KNOB_OK]
 
-    def typed_value(self, v_type, value, v_min, v_max, character=None, align='Center', text=None, zero=False, knob_start=None, hidden=False):
+    def typed_value(self, v_type, value, v_min, v_max, character=None, align='Center', text=None, zero=False, knob_start=None, hidden=False, long=False):
         '''
         Input value item
         hidden : a password, shown as stars
+        long : a long text (a comment) : a wide box above the keyboard of the screen, the text on
+        several lines (its end shown), the characters counted
         knob_start : a number typed from nothing (a new value by the keyboard) : the knob
         starts from it (the value of the option)
 
@@ -6145,7 +6175,13 @@ class Screen(pygame.Surface):
         # landscape (not narrow and high), in the middle of the screen
         unit_w = int(max(self.res_x, self.res_y) / 16)
         unit_h = int(min(self.res_x, self.res_y) / 16)
-        if text is not None:
+        if long:
+            # Up to the keyboard of the screen (draw_keyboard : from 10.25 sixteenths of the height)
+            rect = pygame.Rect(0, 0, min(unit_w * 11, self.res_x - 2 * unit_h), int(self.res_y / 16 * 7.25))
+            rect.midtop = (self.res_x // 2, int(self.res_y / 16 * 2.75))
+            t_rect = pygame.Rect(rect.x + minus, rect.y + minus, rect.w - 2 * minus, int(unit_h * 1.5) - minus)
+            v_rect = pygame.Rect(rect.x + minus, t_rect.bottom, rect.w - 2 * minus, rect.bottom - minus - t_rect.bottom)
+        elif text is not None:
             rect = pygame.Rect(0, 0, unit_w * 4, unit_h * 4)
             rect.center = (self.res_x // 2, self.res_y // 2)
             t_rect = pygame.Rect(rect.x + minus, rect.y + minus, rect.w - 2 * minus, unit_h * 2 - minus)
@@ -6185,7 +6221,10 @@ class Screen(pygame.Surface):
             # The choice of the wheel after the text, between brackets : not written yet
             shown = '*' * len(value) if hidden else value
             shown = shown if wheel_at is None else f"{shown}[{wheel[wheel_at]}]"
-            self.blit_text2(shown, v_rect, self.colorset['menu-text-black'], align=align)
+            if long:
+                self.draw_long_value(shown, len(value), v_max, v_rect)
+            else:
+                self.blit_text2(shown, v_rect, self.colorset['menu-text-black'], align=align)
 
             self.update_screen(rect_array=[rect] + ([panel] if keyboard else []))
 

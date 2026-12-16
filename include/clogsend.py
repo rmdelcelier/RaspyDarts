@@ -29,7 +29,7 @@ API_KEY = 'raspydarts_logs_2026'
 HUB_HOST = 'raspystats.raspyhub.fr'
 LIMITS = {'max_mb': 10, 'per_day': 5, 'retention_days': 30, 'name_max': 40, 'comment_max': 1000}
 # Typed on the borne : shorter than what the server takes
-COMMENT_MOST = 200
+COMMENT_MOST = 500
 # A file of the logs bigger than this : its end only (the last starts of the game)
 FILE_MOST = 3 * 1024 ** 2
 LOGS_DIR = os.path.join(cpaths.ROOT_DIR, 'logs')
@@ -177,11 +177,12 @@ def send(logs, name, comment, infos, version, data):
     return 'error', ERRORS.get(body.get('error'), 'logs-error-refused')
 
 
-def typed(screen, value, most, key):
+def typed(screen, value, most, key, long=False):
     '''
-    A text typed on the borne (keyboard, buttons, knob) : None if given up or empty
+    A text typed on the borne (keyboard, buttons, knob) : None if given up or empty ; long : in a
+    wide box, on several lines
     '''
-    answer = screen.input_value_item('string', str(value or ''), 1, most, text=key)
+    answer = screen.input_value_item('string', str(value or ''), 1, most, text=key, long=long)
     if answer in (None, False, 'escape') or not str(answer).strip():
         return None
     return ' '.join(str(answer).split())[:most]
@@ -206,7 +207,7 @@ def run(screen, version, infos):
     if name is None:
         return
     remember_name(name)
-    comment = typed(screen, '', min(COMMENT_MOST, int(most.get('comment_max') or COMMENT_MOST)), 'logs-comment')
+    comment = typed(screen, '', min(COMMENT_MOST, int(most.get('comment_max') or COMMENT_MOST)), 'logs-comment', long=True)
     if comment is None:
         say('logs-comment-needed', 3000)
         return
@@ -228,6 +229,37 @@ def run(screen, version, infos):
     if outcome != 'ok':
         say(value, 4000)
         return
-    screen.message([screen.lang.translate('logs-sent').replace('{code}', value)], 0, 'menu-ok', 'middle', 'big')
+    sent_window(screen, value, cupdate.machine_id() or '?')
+
+
+def sent_window(screen, code, ident):
+    '''
+    Sent : the code of the sending in big, the identifier of the borne (the one of the screen F9)
+    under it, both to give with the message ; until a button, a key or a touch
+    '''
+    import pygame    # pylint: disable=import-outside-toplevel
+    colors = screen.colorset
+    translate = screen.lang.translate
+    width, height = screen.screen.get_size()
+    # (the band « Envoi en cours » goes away)
+    screen.display_background()
+    window = pygame.Rect(0, 0, int(width * .6), int(height * .6))
+    window.center = (width // 2, height // 2)
+    screen.new_blit_rect2(window, colors['menu-header'], corners='All', border_radius=int(window.h / 12), alpha=255)
+    rows = [(translate('logs-sent-title'), .09, colors['menu-ok']),
+            (translate('logs-sent-code'), .05, colors['menu-text-white']),
+            (code, .16, colors['menu-text-white']),
+            (translate('logs-sent-id').replace('{id}', ident), .055, colors['menu-text-white']),
+            (translate('logs-sent-give'), .045, colors['menu-text-white'])]
+    lines = []
+    for text, size, color in rows:
+        font = screen.get_font(max(10, int(window.h * size)))
+        for line in screen.wrapped_lines(text, font, int(window.w * .9)):
+            lines.append((font.render(line, True, color), font.get_linesize()))
+    top = window.centery - sum(step for _, step in lines) // 2
+    for picture, step in lines:
+        screen.screen.blit(picture, (window.centerx - picture.get_width() // 2, top + (step - picture.get_height()) // 2))
+        top += step
+    screen.update_screen()
     time.sleep(0.5)
     screen.wait_touch()

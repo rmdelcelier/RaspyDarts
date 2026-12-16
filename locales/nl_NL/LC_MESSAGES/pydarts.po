@@ -12391,16 +12391,13 @@ msgid "logs-question"
 msgstr "Logboeken naar RaspyHub versturen?"
 
 msgid "logs-explain"
-msgstr "Verstuurd worden: uw naam, uw opmerking, de logboeken van het spel (met de namen van de spelers) en de instellingen, zonder wachtwoorden. Gewist na {days} dagen."
+msgstr "Verstuurd worden: uw naam, uw opmerking, de ID van de kast, de logboeken van het spel (met de namen van de spelers) en de instellingen, zonder wachtwoorden. Gewist na {days} dagen."
 
 msgid "logs-preparing"
 msgstr "Logboeken worden voorbereid…"
 
 msgid "logs-sending"
 msgstr "Bezig met versturen…"
-
-msgid "logs-sent"
-msgstr "Verstuurd! Code van de zending: {code} (vermeld hem in uw bericht)"
 
 msgid "logs-error-too-large"
 msgstr "De logboeken zijn te groot om te versturen"
@@ -12413,3 +12410,15 @@ msgstr "Versturen mislukt: controleer de internetverbinding en probeer opnieuw"
 
 msgid "logs-error-refused"
 msgstr "RaspyHub heeft de zending geweigerd: probeer het later opnieuw"
+
+msgid "logs-sent-title"
+msgstr "Verstuurd!"
+
+msgid "logs-sent-code"
+msgstr "Code van de zending"
+
+msgid "logs-sent-id"
+msgstr "ID van de kast: {id}"
+
+msgid "logs-sent-give"
+msgstr "Vermeld deze code en deze ID in uw bericht."

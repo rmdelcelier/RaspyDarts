@@ -12347,16 +12347,13 @@ msgid "logs-question"
 msgstr "Send the logs to RaspyHub?"
 
 msgid "logs-explain"
-msgstr "Sent: your name, your comment, the logs of the game (with the names of the players) and the settings, without the passwords. Deleted after {days} days."
+msgstr "Sent: your name, your comment, the identifier of the machine, the logs of the game (with the names of the players) and the settings, without the passwords. Deleted after {days} days."
 
 msgid "logs-preparing"
 msgstr "Preparing the logs…"
 
 msgid "logs-sending"
 msgstr "Sending…"
-
-msgid "logs-sent"
-msgstr "Sent! Code of the sending: {code} (give it with your message)"
 
 msgid "logs-error-too-large"
 msgstr "The logs are too big to be sent"
@@ -12369,3 +12366,15 @@ msgstr "The sending failed: check the Internet connection and try again"
 
 msgid "logs-error-refused"
 msgstr "RaspyHub refused the sending: try again later"
+
+msgid "logs-sent-title"
+msgstr "Sent!"
+
+msgid "logs-sent-code"
+msgstr "Code of the sending"
+
+msgid "logs-sent-id"
+msgstr "Identifier of the machine: {id}"
+
+msgid "logs-sent-give"
+msgstr "Give this code and this identifier with your message."

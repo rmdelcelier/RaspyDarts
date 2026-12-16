@@ -12412,16 +12412,13 @@ msgid "logs-question"
 msgstr "Inviare i log a RaspyHub?"
 
 msgid "logs-explain"
-msgstr "Vengono inviati: il vostro nome, il commento, i log del gioco (con i nomi dei giocatori) e le impostazioni, senza password. Cancellati dopo {days} giorni."
+msgstr "Vengono inviati: il vostro nome, il commento, l'identificativo della macchina, i log del gioco (con i nomi dei giocatori) e le impostazioni, senza password. Cancellati dopo {days} giorni."
 
 msgid "logs-preparing"
 msgstr "Preparazione dei log…"
 
 msgid "logs-sending"
 msgstr "Invio in corso…"
-
-msgid "logs-sent"
-msgstr "Inviato! Codice dell'invio: {code} (indicatelo nel vostro messaggio)"
 
 msgid "logs-error-too-large"
 msgstr "I log sono troppo grandi per essere inviati"
@@ -12434,3 +12431,15 @@ msgstr "Invio non riuscito: controllate la connessione Internet e riprovate"
 
 msgid "logs-error-refused"
 msgstr "RaspyHub ha rifiutato l'invio: riprovate più tardi"
+
+msgid "logs-sent-title"
+msgstr "Inviato!"
+
+msgid "logs-sent-code"
+msgstr "Codice dell'invio"
+
+msgid "logs-sent-id"
+msgstr "Identificativo della macchina: {id}"
+
+msgid "logs-sent-give"
+msgstr "Indicate questo codice e questo identificativo nel vostro messaggio."

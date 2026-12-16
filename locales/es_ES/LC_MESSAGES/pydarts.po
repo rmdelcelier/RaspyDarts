@@ -12351,16 +12351,13 @@ msgid "logs-question"
 msgstr "¿Enviar los registros a RaspyHub?"
 
 msgid "logs-explain"
-msgstr "Se envían: su nombre, su comentario, los registros del juego (con los nombres de los jugadores) y los ajustes, sin las contraseñas. Borrados a los {days} días."
+msgstr "Se envían: su nombre, su comentario, el identificador de la máquina, los registros del juego (con los nombres de los jugadores) y los ajustes, sin las contraseñas. Borrados a los {days} días."
 
 msgid "logs-preparing"
 msgstr "Preparando los registros…"
 
 msgid "logs-sending"
 msgstr "Enviando…"
-
-msgid "logs-sent"
-msgstr "¡Enviado! Código del envío: {code} (indíquelo en su mensaje)"
 
 msgid "logs-error-too-large"
 msgstr "Los registros son demasiado grandes para enviarlos"
@@ -12373,3 +12370,15 @@ msgstr "El envío ha fallado: compruebe la conexión a Internet e inténtelo de 
 
 msgid "logs-error-refused"
 msgstr "RaspyHub ha rechazado el envío: inténtelo más tarde"
+
+msgid "logs-sent-title"
+msgstr "¡Enviado!"
+
+msgid "logs-sent-code"
+msgstr "Código del envío"
+
+msgid "logs-sent-id"
+msgstr "Identificador de la máquina: {id}"
+
+msgid "logs-sent-give"
+msgstr "Indique este código y este identificador en su mensaje."

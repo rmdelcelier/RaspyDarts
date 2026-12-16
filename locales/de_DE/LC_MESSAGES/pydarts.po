@@ -12346,16 +12346,13 @@ msgid "logs-question"
 msgstr "Protokolle an RaspyHub senden?"
 
 msgid "logs-explain"
-msgstr "Gesendet werden: Ihr Name, Ihr Kommentar, die Protokolle des Spiels (mit den Namen der Spieler) und die Einstellungen, ohne Passwörter. Nach {days} Tagen gelöscht."
+msgstr "Gesendet werden: Ihr Name, Ihr Kommentar, die Kennung des Automaten, die Protokolle des Spiels (mit den Namen der Spieler) und die Einstellungen, ohne Passwörter. Nach {days} Tagen gelöscht."
 
 msgid "logs-preparing"
 msgstr "Protokolle werden vorbereitet…"
 
 msgid "logs-sending"
 msgstr "Wird gesendet…"
-
-msgid "logs-sent"
-msgstr "Gesendet! Code der Sendung: {code} (bitte mit Ihrer Nachricht angeben)"
 
 msgid "logs-error-too-large"
 msgstr "Die Protokolle sind zu groß zum Senden"
@@ -12368,3 +12365,15 @@ msgstr "Senden fehlgeschlagen: Internetverbindung prüfen und erneut versuchen"
 
 msgid "logs-error-refused"
 msgstr "RaspyHub hat die Sendung abgelehnt: später erneut versuchen"
+
+msgid "logs-sent-title"
+msgstr "Gesendet!"
+
+msgid "logs-sent-code"
+msgstr "Code der Sendung"
+
+msgid "logs-sent-id"
+msgstr "Kennung des Automaten: {id}"
+
+msgid "logs-sent-give"
+msgstr "Geben Sie diesen Code und diese Kennung mit Ihrer Nachricht an."

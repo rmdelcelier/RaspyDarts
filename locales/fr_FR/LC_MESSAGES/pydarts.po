@@ -11953,16 +11953,13 @@ msgid "logs-question"
 msgstr "Envoyer les journaux à RaspyHub ?"
 
 msgid "logs-explain"
-msgstr "Partent : votre nom, votre commentaire, les journaux du jeu (avec les noms des joueurs) et les réglages, sans les mots de passe. Effacés après {days} jours."
+msgstr "Partent : votre nom, votre commentaire, l'identifiant de la borne, les journaux du jeu (avec les noms des joueurs) et les réglages, sans les mots de passe. Effacés après {days} jours."
 
 msgid "logs-preparing"
 msgstr "Préparation des journaux…"
 
 msgid "logs-sending"
 msgstr "Envoi en cours…"
-
-msgid "logs-sent"
-msgstr "Envoyé ! Code de l'envoi : {code} (donnez-le avec votre message)"
 
 msgid "logs-error-too-large"
 msgstr "Les journaux sont trop gros pour être envoyés"
@@ -11975,3 +11972,15 @@ msgstr "L'envoi a échoué : vérifiez la connexion Internet et réessayez"
 
 msgid "logs-error-refused"
 msgstr "RaspyHub a refusé l'envoi : réessayez plus tard"
+
+msgid "logs-sent-title"
+msgstr "Envoyé !"
+
+msgid "logs-sent-code"
+msgstr "Code de l'envoi"
+
+msgid "logs-sent-id"
+msgstr "Identifiant de la borne : {id}"
+
+msgid "logs-sent-give"
+msgstr "Donnez ce code et cet identifiant avec votre message."
