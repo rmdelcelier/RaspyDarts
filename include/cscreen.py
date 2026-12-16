@@ -304,6 +304,8 @@ class Screen(pygame.Surface):
         if rpi is not None:
             # Coin acceptor : a coin shows the credits at once
             rpi.on_coins = self.coins_redraw
+            # ChtiMISS : its state shown again when it changes
+            rpi.on_chtimiss = self.chtimiss_redraw
         if self.intro:
             # The target is read once the intro video is finished and the menu shown
             rpi.target_enabled = False
@@ -15948,23 +15950,6 @@ class Screen(pygame.Surface):
 
         self.update_screen()
 
-    def chtimiss_badge(self, state, seconds=None):
-        if state == 'off':
-            return
-        # Temporary overlay: do not leave a mark on the game surface.
-        w, h = self.screen.get_size()
-        rect = pygame.Rect(int(w*.79), int(h*.94), int(w*.19), int(h*.045))
-        saved = self.screen.subsurface(rect).copy()
-        try:
-            pygame.draw.rect(self.screen, (28, 30, 34), rect, border_radius=max(2, rect.height//5))
-            color = {'ready': (45, 220, 95), 'wait': (240, 65, 65)}.get(state, (150, 150, 150))
-            pygame.draw.circle(self.screen, color, (rect.x+rect.height//2, rect.centery), max(3, rect.height//5))
-            label = 'CHTIMISS' + (f' - {seconds} s' if seconds is not None else '')
-            self.blit_text(label, rect.x+rect.height, rect.y, rect.width-rect.height, rect.height, (255,255,255))
-            self.update_screen(rect=rect)
-        finally:
-            self.screen.blit(saved, rect.topleft)
-
     def update_screen(self, rect=None, rect_array=None):
         '''
         Simply update the screen (after multiple updates for example)
@@ -15991,6 +15976,8 @@ class Screen(pygame.Surface):
         activity = self.activities.over(self.screen)
         # The emotes of an online game too (include/cemotes.py)
         emotes = self.emotes.over(self.screen, rect_array if rect_array is not None else [rect] if rect is not None else None)
+        # The state of ChtiMISS too, during a game
+        chtimiss = self.chtimiss_over()
         # The frame of the mode capture too (include/ccapture.py) : drawn whole by its first
         # display, then kept on the screen sent by the parts sent again
         capture = getattr(rpi, 'capture', None)
@@ -16006,10 +15993,14 @@ class Screen(pygame.Surface):
                 self.display.update(activity)
             if emotes:
                 self.display.update(emotes)
+            if chtimiss is not None:
+                self.display.update(chtimiss)
         elif rect is not None:
             self.display.update(rect)
             if badge is not None:
                 self.display.update(badge)
+            if chtimiss is not None:
+                self.display.update(chtimiss)
             if activity is not None:
                 self.display.update(activity)
             if emotes:
@@ -16020,6 +16011,7 @@ class Screen(pygame.Surface):
             capture.restore(self.screen)
         self.emotes.restore(self.screen)
         self.activities.restore(self.screen)
+        self.chtimiss_restore()
 
     def coins_badge(self):
         '''
@@ -16046,6 +16038,61 @@ class Screen(pygame.Surface):
         self.screen.fill((0, 0, 0), badge)
         self.blit_text(text, badge.x, badge.y, badge.w, badge.h, (230, 30, 30), margin=False)
         return badge
+
+    def chtimiss_place(self, seconds=None):
+        '''
+        The place of the state of ChtiMISS : the corner at the bottom right of the screen, small (the
+        options of the game written there in the classic look). Wider with the seconds left
+        '''
+        height = max(16, int(self.res['y'] * 0.04))
+        width = height if seconds is None else int(height * 2.5)
+        return pygame.Rect(self.res['x'] - width - self.margin, self.res['y'] - height - self.margin, width, height)
+
+    # Its light : green, a dart out of the target counted ; red, the darts being taken out (the
+    # colours of a light, as those of the themes can be pale)
+    CHTIMISS_LIGHTS = {'ready': (40, 220, 80), 'wait': (235, 50, 50)}
+
+    def chtimiss_over(self):
+        '''
+        The state of ChtiMISS over the screen about to be sent, what was under kept (see
+        chtimiss_restore) : a green light when a dart out of the target is counted, a red one (its
+        seconds left) while the darts are taken out. Its place to send, None : nothing to send
+        '''
+        detector = getattr(getattr(self, 'rpi', None), 'chtimiss', None)
+        state = detector.state() if detector is not None else None
+        drawn = getattr(self, 'chtimiss_drawn', None)
+        if state is None:
+            # Gone : its place sent once again (what was under it)
+            self.chtimiss_drawn = None
+            return drawn
+        kind, seconds = state
+        colors = self.colorset
+        rect = self.chtimiss_place(seconds)
+        self.chtimiss_under = (rect, self.screen.subsurface(rect).copy())
+        pygame.draw.rect(self.screen, colors['menu-item-black'], rect, border_radius=rect.height // 2)
+        pygame.draw.circle(self.screen, self.CHTIMISS_LIGHTS[kind], (rect.x + rect.height // 2, rect.centery),
+                           max(4, int(rect.height * 0.32)))
+        if seconds is not None:
+            self.blit_text(f'{seconds} s', rect.x + rect.height, rect.y, rect.width - int(rect.height * 1.25), rect.height,
+                           colors['menu-text-white'], margin=False)
+        # (a wider place drawn before : sent too, its part not covered any more)
+        self.chtimiss_drawn = rect
+        return rect.union(drawn) if drawn is not None else rect
+
+    def chtimiss_restore(self):
+        '''
+        What was under the state of ChtiMISS back in the screen (it keeps no trace of it)
+        '''
+        under = getattr(self, 'chtimiss_under', None)
+        if under is not None:
+            self.chtimiss_under = None
+            self.screen.blit(under[1], under[0])
+
+    def chtimiss_redraw(self):
+        '''
+        Its state changed (the screen waits for an input) : drawn again, alone
+        '''
+        self.update_screen(rect=self.chtimiss_place(0))
 
     def coins_redraw(self):
         '''

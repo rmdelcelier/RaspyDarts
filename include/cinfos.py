@@ -9,12 +9,14 @@ serial hashed (cupdate.machine_id, the one of the statistics and of Raspy2DMD).
 Fields (format f=1) : id identifier, v version, pi model, os codename, res resolution, lang,
 th theme, touch touchscreens, usb pads (port:keysk knobsm, by « , »), mcp extension chips,
 in / out pins of the target matrix, seg segments calibrated (on 82), tled LEDs of the target
-(pin, 0 : none), lseg segments lit by them, strip LEDs of the strip, shock sensor (1/0), cam
+(pin, 0 : none), lseg segments lit by them, strip LEDs of the strip, shock sensor (1/0), chti
+ChtiMISS on (1/0, its piezo sensor read in I2C), cam
 webcam (1/0), coin coin acceptor (off, games, time ; +in : its input chosen), snd output of
 the sound, dmd version of Raspy2DMD (0 : none), expo exhibition mode (1/0)
 """
 import re
 
+from . import cchtimiss
 from . import cupdate
 
 FORMAT = 1
@@ -101,6 +103,7 @@ def infos(config, rpi, version, model, resolution):
         'lseg': len(filled(sections.get('LEDTarget', {}).values())),
         'strip': leds.get('NBR_STRIPLED', 0) if filled([leds.get('PIN_STRIPLED', 0)]) else 0,
         'shock': int(bool(filled([pins.get('PIN_MISSDART', ''), keys.get('MISSDART', ''), keys.get('SHOCKSENSOR', '')]))),
+        'chti': int(bool(cchtimiss.load()['enabled'])),
         'cam': int(str(sections.get('Camera', {}).get('camera_id', '-1')) not in ('-1', '', 'False')),
         'coin': coin,
         'snd': config.get_value('SectionGlobals', 'sound_output', False) or 'auto',

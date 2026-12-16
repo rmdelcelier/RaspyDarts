@@ -12487,3 +12487,93 @@ msgstr "Esta página ya no es válida: vuelva a hacer «Enviar mis registros» e
 
 msgid "logs-explain-keep"
 msgstr "Se envían: su nombre, su comentario, el identificador de la máquina, los registros del juego (con los nombres de los jugadores) y los ajustes, sin las contraseñas. Se guardan hasta que RaspyHub los borre, o se borran a petición en contact@raspyhub.fr."
+
+msgid "chtimiss"
+msgstr "ChtiMISS"
+
+msgid "chtimiss-sub"
+msgstr "Dardos fuera de la diana (sensor piezo)"
+
+msgid "chtimiss-found"
+msgstr "Sensor encontrado (ADS1015 / ADS1115, dirección 0x48)"
+
+msgid "chtimiss-missing"
+msgstr "Ningún sensor en la dirección 0x48 del bus I2C"
+
+msgid "chtimiss-enabled"
+msgstr "Detección durante las partidas"
+
+msgid "chtimiss-sensitivity"
+msgstr "Sensibilidad"
+
+msgid "chtimiss-takeout"
+msgstr "Tiempo para retirar los dardos"
+
+msgid "chtimiss-calibrate"
+msgstr "Calibración automática"
+
+msgid "chtimiss-test-target"
+msgstr "Probar los impactos en la diana"
+
+msgid "chtimiss-test-wood"
+msgstr "Probar los impactos fuera de la diana"
+
+msgid "chtimiss-test-sound"
+msgstr "Probar el sonido de la máquina"
+
+msgid "chtimiss-defaults"
+msgstr "Ajustes de origen"
+
+msgid "chtimiss-defaults-ask"
+msgstr "¿Restablecer los ajustes de origen de ChtiMISS?"
+
+msgid "chtimiss-help"
+msgstr "Un sensor piezo en la máquina cuenta los dardos que caen fuera de la diana. La diana tiene prioridad. Luz verde: detección lista; roja: se están retirando los dardos, no se cuenta nada."
+
+msgid "chtimiss-rest"
+msgstr "Medida en reposo: no toque la máquina"
+
+msgid "chtimiss-measuring"
+msgstr "Midiendo…"
+
+msgid "chtimiss-start-in"
+msgstr "Comienza en {n} s"
+
+msgid "chtimiss-throw-target"
+msgstr "Lance un dardo a la diana"
+
+msgid "chtimiss-throw-wood"
+msgstr "Lance un dardo fuera de la diana"
+
+msgid "chtimiss-play-sound"
+msgstr "Haga sonar la máquina fuerte (música, sonidos)"
+
+msgid "chtimiss-now"
+msgstr "¡Ahora! ({n} s)"
+
+msgid "chtimiss-peak"
+msgstr "Impacto: {mv} mV"
+
+msgid "chtimiss-shocks"
+msgstr "Impactos"
+
+msgid "chtimiss-noise"
+msgstr "Ruido en reposo: {mv} mV"
+
+msgid "chtimiss-threshold"
+msgstr "Umbral: {mv} mV"
+
+msgid "chtimiss-proposed"
+msgstr "Umbral propuesto: {mv} mV"
+
+msgid "chtimiss-not-valid"
+msgstr "Calibración no válida: impactos demasiado cerca del ruido"
+
+msgid "chtimiss-take-out"
+msgstr "Retire los dardos"
+
+msgid "chtimiss-save-ask"
+msgstr "¿Guardar el umbral de {mv} mV?"
+
+msgid "chtimiss-error"
+msgstr "ChtiMISS: error del sensor"

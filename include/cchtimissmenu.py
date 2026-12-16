@@ -1,139 +1,238 @@
+"""
+Paramètres > ChtiMISS (after the work of Pascal62110) : a piezo sensor counts the darts out of the
+target (include/cchtimiss.py).
+
+- At the top : the sensor found or not (ADS1015 / ADS1115 at the address 0x48 of the I2C bus).
+- Its settings : the detection on or off, its sensitivity (its threshold in mV), the time to take
+  the darts out after a turn.
+- Its calibration : the rest, three darts in the target, three in the wood, a threshold proposed
+  between the noise and the shocks. Its tries : the shocks of the target, of the wood, of the
+  sound of the cabinet, beside the noise and the threshold.
+
+Drawn as the other screens (GranBoard, Commande vocale...) : the colours of the theme, their
+lines and their buttons, everything in the middle.
+"""
+
 import time
+
 import pygame
-from include.cscreen import ENTER_KEYS, ESCAPE_KEYS, UP_KEYS, DOWN_KEYS
+
+from include import cbganim
+from include import cchtimiss
+from include.cautodartsmenu import button
+from include.cgranboardmenu import VALIDATE, Column, ask
+
+# The tries : their name, their shocks measured
+TRIES = {'target': ('chtimiss-throw-target', 3), 'wood': ('chtimiss-throw-wood', 3), 'sound': ('chtimiss-play-sound', 1)}
+# A measure : its time (s), and the time before it
+MEASURE = 5
+COUNTDOWN = 5
+# A result shown until a key, this time at most (ms)
+RESULT = 10000
 
 
+def sensor_found():
+    '''
+    The converter answers on the I2C bus
+    '''
+    try:
+        cchtimiss.Sensor().close()
+        return True
+    except (ImportError, OSError):
+        return False
+
+
+@cbganim.moving
 def chtimiss_menu(screen):
-    from include.cchtimiss import ChtiMISSConfig
-    from include.cautodartsmenu import button
-    try:
-        c = ChtiMISSConfig()
-    except Exception as error:
-        screen.message(["ChtiMISS : capteur indisponible", str(error)], 3500, screen.colorset['menu-ko'], 'middle', 'big')
-        return
-    w, h = screen.res['x'], screen.res['y']
-    colors = screen.colorset
-    selected = 0
+    '''
+    The screen of ChtiMISS, until Retour
+    '''
+    from include import cmenueditor    # pylint: disable=import-outside-toplevel
+    tr = screen.lang.translate
+    selected = 'enabled'
+    found = sensor_found()
+    while True:
+        settings = cchtimiss.load()
+        white = screen.colorset['menu-text-white']
 
-    def page(lines):
         screen.display_background()
-        screen.menu_header('ChtiMISS')
-        for i, line in enumerate(lines):
-            screen.blit_text(str(line), int(w*.05), int(h*(.23+i*.09)), int(w*.9), int(h*.08), colors['menu-text-white'])
+        screen.menu_header(tr('chtimiss'), tr('chtimiss-sub'))
+        column = Column(screen, 14)
+        column.text(tr('chtimiss-found' if found else 'chtimiss-missing'),
+                    screen.colorset.get('menu-ok' if found else 'menu-ko') or white)
+        column.skip(0.3)
+        zones = {}
+        threshold = settings['threshold']
+        for name, label, value in (
+                ('enabled', 'chtimiss-enabled', tr('yes' if settings['enabled'] else 'no')),
+                ('sensitivity', 'chtimiss-sensitivity', f"{cchtimiss.sensitivity(threshold)} % ({threshold:g} mV)"),
+                ('takeout', 'chtimiss-takeout', f"{settings['takeout']} s")):
+            rect = column.rect(1.05)
+            cmenueditor.value_item(screen, rect, tr(label), value, selected == name, ratio=0.4)
+            zones[name] = tuple(rect)
+        column.skip(0.3)
+        # Without the sensor, its measures cannot be done : greyed
+        for name, label in (('calibrate', 'chtimiss-calibrate'), ('target', 'chtimiss-test-target'),
+                            ('wood', 'chtimiss-test-wood'), ('sound', 'chtimiss-test-sound')):
+            rect = column.rect(1.05)
+            button(screen, rect, tr(label), selected == name and found, greyed=not found)
+            if found:
+                zones[name] = tuple(rect)
+        rect = column.rect(1.05)
+        button(screen, rect, tr('chtimiss-defaults'), selected == 'defaults')
+        zones['defaults'] = tuple(rect)
+        column.skip(0.2)
+        rect = column.rect(1.6, 0)
+        cmenueditor.paragraph(screen, tr('chtimiss-help'), rect, white)
+        zones['back'] = screen.display_button(selected == 'back', 'back', special='escape')
+        if selected not in zones:
+            selected = 'enabled'
+            continue
         screen.update_screen()
-        pygame.event.pump()
 
-    def wait(seconds, label):
-        for remaining in range(seconds, 0, -1):
-            page([label, f"Depart dans {remaining} secondes"])
-            time.sleep(1)
+        selected, done = ask(screen, zones, selected, 5000)
+        if done == 'escape' or (done and selected == 'back'):
+            return
+        if not done:
+            if done is None:
+                found = sensor_found()
+            continue
+        if selected == 'enabled':
+            settings['enabled'] = not settings['enabled']
+            cchtimiss.save(settings, screen.logs)
+        elif selected == 'sensitivity':
+            value = screen.slider(f"{tr('chtimiss-sensitivity')} (%)", cchtimiss.sensitivity(threshold), 0, 100)
+            if value != 'escape':
+                settings['threshold'] = cchtimiss.threshold_of(value)
+                cchtimiss.save(settings, screen.logs)
+        elif selected == 'takeout':
+            value = screen.slider(f"{tr('chtimiss-takeout')} (s)", settings['takeout'], *cchtimiss.TAKEOUTS)
+            if value != 'escape':
+                settings['takeout'] = int(value)
+                cchtimiss.save(settings, screen.logs)
+        elif selected == 'defaults':
+            if screen.popup_yes_no(tr('chtimiss-defaults-ask'), title=tr('chtimiss')):
+                cchtimiss.save(dict(cchtimiss.DEFAULTS), screen.logs)
+        elif selected in ('calibrate',) + tuple(TRIES):
+            measures(screen, selected)
+            found = sensor_found()
 
-    def measure(label, count):
-        results = []
-        for i in range(count):
-            title = f"{label} - {i+1}/{count}"
-            wait(5, title)
-            page([title, "LANCEZ MAINTENANT !", "Mesure : 5 secondes"])
-            peak = c.mesurer_choc(5)
-            results.append(peak)
-            page([title, f"Amplitude : {peak:.1f} mV"])
-            time.sleep(2)
-        return results
 
-    def nettoyer_entrees():
-        pygame.event.pump()
-        pygame.event.clear([
-            pygame.KEYDOWN,
-            pygame.KEYUP,
-            pygame.MOUSEBUTTONDOWN,
-            pygame.MOUSEBUTTONUP,
-            pygame.FINGERDOWN,
-            pygame.FINGERUP
-        ])
-
-    def test(mode):
-        ancien_etat = screen.rpi.target_enabled
-        screen.rpi.target_enabled = False
-        try:
-            nettoyer_entrees()
-            effectuer_test(mode)
-        finally:
-            nettoyer_entrees()
-            screen.rpi.target_enabled = ancien_etat
-
-    def effectuer_test(mode):
-        wait(5, "Calibration du repos : ne pas toucher la borne")
-        page(["Calibration du repos - 5 secondes"])
-        reference, noise = c.calibrer(5)
-        if mode == 'calibration':
-            target = measure('CIBLE', 3)
-            wood = measure('BOIS', 3)
-            threshold = c.proposer_seuil(noise, target + wood)
-            page([f"Bruit : {noise:.1f} mV", f"Cible : {target}", f"Bois : {wood}", f"Seuil propose : {threshold} mV" if threshold is not None else "Calibration non valide"])
-            page(["Retirez les flechettes",
-                  "Validation dans 5 secondes"])
-            time.sleep(5)
-            nettoyer_entrees()
-            if threshold is not None and screen.popup_yes_no(f"Enregistrer le seuil de {threshold} mV ?", title='ChtiMISS'):
-                c.regler_seuil(threshold)
-                c.sauvegarder()
-            elif threshold is None:
-                time.sleep(5)
-        else:
-            peaks = measure(mode, 3 if mode != 'AUDIO' else 1)
-            screen.message([f"{mode} : {peaks} mV", f"Bruit : {noise:.1f} mV - Seuil : {c.seuil:g} mV"], 5000, None, 'middle', 'big')
-
+def measures(screen, kind):
+    '''
+    The calibration or a try : the darts of the target not read meanwhile (not taken as keys of
+    this screen)
+    '''
+    tr = screen.lang.translate
+    sensor = None
+    target = screen.rpi.target_enabled
+    screen.rpi.target_enabled = False
     try:
-        while True:
-            sensitivity = max(0, min(100, round((40-c.seuil)/.35)))
-            labels = ["Activation : " + ('OUI' if c.configuration.get('active') else 'NON'), f"Sensibilite : {sensitivity}% ({c.seuil:g} mV)", "Calibration automatique", "Test cible ED110", "Test bois", "Test audio", "Reglages d'origine", f"Delai de retrait : {c.configuration.get('retrait', 10)} s", "Retour"]
-            screen.display_background()
-            screen.menu_header('ChtiMISS', 'Capteur I2C - 0x48')
-            zones = {}
-            for i, label in enumerate(labels):
-                rect = pygame.Rect(int(w*.15), int(h*(.17+i*.087)), int(w*.7), int(h*.072))
-                button(screen, rect, label, i == selected)
-                zones[i] = tuple(rect)
-            screen.update_screen()
-            key = screen.rpi.listen_inputs(['arrows','fx'], ['escape','enter','space','single-click','PLAYERBUTTON','BACKUPBUTTON'], timeout=1000)
-            clicked = screen.is_clicked(zones, key)
-            if clicked is not False and clicked is not None:
-                selected, key = clicked, 'enter'
-            if key in ESCAPE_KEYS or key == 'escape':
-                return
-            if key in UP_KEYS:
-                selected = (selected-1)%len(labels)
-            elif key in DOWN_KEYS:
-                selected = (selected+1)%len(labels)
-            elif key in ENTER_KEYS + ['space']:
-                try:
-                    if selected == 0:
-                        c.configuration['active'] = not c.configuration.get('active')
-                        c.sauvegarder()
-                    elif selected == 1:
-                        value = screen.slider('Sensibilite (%)', sensitivity, 0, 100)
-                        if value != 'escape':
-                            c.regler_sensibilite(value)
-                            c.sauvegarder()
-                    elif selected == 2:
-                        test('calibration')
-                    elif selected in (3,4,5):
-                        test({3:'CIBLE',4:'BOIS',5:'AUDIO'}[selected])
-                    elif selected == 6:
-                        if screen.popup_yes_no('Restaurer les reglages ? ', title='ChtiMISS'):
-                            c.configuration['active'] = False
-                            c.regler_seuil(12)
-                            c.configuration["retrait"] = 10
-                            c.antirebond = .3
-                            c.sauvegarder()
-                    elif selected == 7:
-                        value = screen.slider("Delai de retrait (s)", max(1, min(30, int(c.configuration.get("retrait", 10)))), 1, 30)
-                        if value != "escape":
-                            c.configuration["retrait"] = int(value)
-                            c.sauvegarder()
-                    else:
-                        return
-                except Exception as error:
-                    screen.message(["Erreur ChtiMISS", str(error)], 3500, colors['menu-ko'], 'middle', 'big')
+        clear_inputs()
+        sensor = cchtimiss.Sensor()
+        if kind == 'calibrate':
+            calibration(screen, sensor)
+        else:
+            noise = rest(screen, sensor)
+            label, count = TRIES[kind]
+            peaks = measure(screen, sensor, label, count)
+            settings = cchtimiss.load()
+            result(screen, [f"{tr('chtimiss-shocks')} : {' / '.join(f'{peak:g}' for peak in peaks)} mV",
+                            tr('chtimiss-noise').replace('{mv}', f'{noise:.1f}'),
+                            tr('chtimiss-threshold').replace('{mv}', f"{settings['threshold']:g}")])
+    except (ImportError, OSError) as error:
+        screen.logs.error(f"ChtiMISS : measure stopped ({error})")
+        screen.message([tr('chtimiss-error'), str(error)], 4000, screen.colorset['menu-ko'], 'middle', 'big')
     finally:
-        c.fermer()
+        if sensor is not None:
+            sensor.close()
+        clear_inputs()
+        screen.rpi.target_enabled = target
+
+
+def calibration(screen, sensor):
+    '''
+    The rest, three darts in the target, three in the wood : the threshold proposed, kept if
+    wanted
+    '''
+    tr = screen.lang.translate
+    noise = rest(screen, sensor)
+    peaks = measure(screen, sensor, 'chtimiss-throw-target', 3) + measure(screen, sensor, 'chtimiss-throw-wood', 3)
+    threshold = cchtimiss.proposed(noise, peaks)
+    lines = [tr('chtimiss-noise').replace('{mv}', f'{noise:.1f}'),
+             f"{tr('chtimiss-shocks')} : {' / '.join(f'{peak:g}' for peak in peaks)} mV",
+             tr('chtimiss-proposed').replace('{mv}', f'{threshold:g}') if threshold is not None else tr('chtimiss-not-valid')]
+    page(screen, lines + [tr('chtimiss-take-out')])
+    time.sleep(COUNTDOWN)
+    clear_inputs()
+    if threshold is None:
+        result(screen, lines)
+    elif screen.popup_yes_no(tr('chtimiss-save-ask').replace('{mv}', f'{threshold:g}'), title=tr('chtimiss')):
+        settings = cchtimiss.load()
+        settings['threshold'] = threshold
+        cchtimiss.save(settings, screen.logs)
+
+
+def rest(screen, sensor):
+    '''
+    The rest measured, nothing touching the cabinet : its noise (mV)
+    '''
+    tr = screen.lang.translate
+    countdown(screen, tr('chtimiss-rest'))
+    page(screen, [tr('chtimiss-rest'), tr('chtimiss-measuring')])
+    return sensor.calibrate(MEASURE)[1]
+
+
+def measure(screen, sensor, label, count):
+    '''
+    The strongest shock of each measure (mV)
+    '''
+    tr = screen.lang.translate
+    peaks = []
+    for index in range(count):
+        title = f"{tr(label)} - {index + 1}/{count}"
+        countdown(screen, title)
+        page(screen, [title, tr('chtimiss-now').replace('{n}', str(MEASURE))], screen.colorset.get('menu-ok'))
+        peak = sensor.peak(MEASURE)
+        peaks.append(peak)
+        page(screen, [title, tr('chtimiss-peak').replace('{mv}', f'{peak:g}')])
+        time.sleep(2)
+    return peaks
+
+
+def result(screen, lines):
+    '''
+    What was measured : shown until a key (RESULT at most)
+    '''
+    page(screen, lines, screen.colorset.get('menu-favorite'), first=True)
+    clear_inputs()
+    screen.rpi.listen_inputs(['arrows', 'fx'], VALIDATE, timeout=RESULT)
+
+
+def countdown(screen, title):
+    for left in range(COUNTDOWN, 0, -1):
+        page(screen, [title, screen.lang.translate('chtimiss-start-in').replace('{n}', str(left))])
+        time.sleep(1)
+
+
+def page(screen, lines, color=None, first=False):
+    '''
+    A step of the measures : its lines in the middle (the second in this colour, or the first)
+    '''
+    white = screen.colorset['menu-text-white']
+    screen.display_background()
+    screen.menu_header(screen.lang.translate('chtimiss'), screen.lang.translate('chtimiss-sub'))
+    column = Column(screen, 1.4 * len(lines))
+    for index, line in enumerate(lines):
+        column.text(line, (color or white) if index == (0 if first else 1) else white, height=1.1, gap=0.3)
+    screen.update_screen()
+    pygame.event.pump()
+
+
+def clear_inputs():
+    '''
+    What was touched during the measures : not for the screen after
+    '''
+    pygame.event.pump()
+    pygame.event.clear([pygame.KEYDOWN, pygame.KEYUP, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
+                        pygame.FINGERDOWN, pygame.FINGERUP])

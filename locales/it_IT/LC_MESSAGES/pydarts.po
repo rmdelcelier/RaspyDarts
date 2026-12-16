@@ -12548,3 +12548,93 @@ msgstr "Questa pagina non è più valida: rifate «Invia i miei log» sulla macc
 
 msgid "logs-explain-keep"
 msgstr "Vengono inviati: il vostro nome, il commento, l'identificativo della macchina, i log del gioco (con i nomi dei giocatori) e le impostazioni, senza password. Conservati finché RaspyHub non li cancella, o cancellati su richiesta a contact@raspyhub.fr."
+
+msgid "chtimiss"
+msgstr "ChtiMISS"
+
+msgid "chtimiss-sub"
+msgstr "Freccette fuori bersaglio (sensore piezo)"
+
+msgid "chtimiss-found"
+msgstr "Sensore trovato (ADS1015 / ADS1115, indirizzo 0x48)"
+
+msgid "chtimiss-missing"
+msgstr "Nessun sensore all'indirizzo 0x48 del bus I2C"
+
+msgid "chtimiss-enabled"
+msgstr "Rilevamento durante le partite"
+
+msgid "chtimiss-sensitivity"
+msgstr "Sensibilità"
+
+msgid "chtimiss-takeout"
+msgstr "Tempo per togliere le freccette"
+
+msgid "chtimiss-calibrate"
+msgstr "Calibrazione automatica"
+
+msgid "chtimiss-test-target"
+msgstr "Prova gli urti nel bersaglio"
+
+msgid "chtimiss-test-wood"
+msgstr "Prova gli urti fuori bersaglio"
+
+msgid "chtimiss-test-sound"
+msgstr "Prova il suono del cabinato"
+
+msgid "chtimiss-defaults"
+msgstr "Impostazioni di origine"
+
+msgid "chtimiss-defaults-ask"
+msgstr "Ripristinare le impostazioni di origine di ChtiMISS?"
+
+msgid "chtimiss-help"
+msgstr "Un sensore piezo nel cabinato conta le freccette finite fuori bersaglio. Il bersaglio ha la priorità. Luce verde: rilevamento pronto; rossa: freccette in rimozione, non si conta nulla."
+
+msgid "chtimiss-rest"
+msgstr "Misura a riposo: non toccare il cabinato"
+
+msgid "chtimiss-measuring"
+msgstr "Misura in corso…"
+
+msgid "chtimiss-start-in"
+msgstr "Inizio tra {n} s"
+
+msgid "chtimiss-throw-target"
+msgstr "Lancia una freccetta nel bersaglio"
+
+msgid "chtimiss-throw-wood"
+msgstr "Lancia una freccetta fuori dal bersaglio"
+
+msgid "chtimiss-play-sound"
+msgstr "Fai suonare forte il cabinato (musica, suoni)"
+
+msgid "chtimiss-now"
+msgstr "Ora! ({n} s)"
+
+msgid "chtimiss-peak"
+msgstr "Urto: {mv} mV"
+
+msgid "chtimiss-shocks"
+msgstr "Urti"
+
+msgid "chtimiss-noise"
+msgstr "Rumore a riposo: {mv} mV"
+
+msgid "chtimiss-threshold"
+msgstr "Soglia: {mv} mV"
+
+msgid "chtimiss-proposed"
+msgstr "Soglia proposta: {mv} mV"
+
+msgid "chtimiss-not-valid"
+msgstr "Calibrazione non valida: urti troppo vicini al rumore"
+
+msgid "chtimiss-take-out"
+msgstr "Togli le freccette"
+
+msgid "chtimiss-save-ask"
+msgstr "Salvare la soglia di {mv} mV?"
+
+msgid "chtimiss-error"
+msgstr "ChtiMISS: errore del sensore"
