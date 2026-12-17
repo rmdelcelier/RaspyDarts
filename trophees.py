@@ -3448,7 +3448,9 @@ class PlayerSelectionScreen:
                     try:
                         if not pygame.mixer.get_init():
                             pygame.mixer.init()
-                        pygame.mixer.Sound(os.path.join(os.getcwd(), "sounds", "plouf.ogg")).play()
+                        plouf = pygame.mixer.Sound(os.path.join(os.getcwd(), "sounds", "plouf.ogg"))
+                        plouf.set_volume(ctrophies.sound_volume())
+                        plouf.play()
                     except Exception as e:
                         print("[ERREUR SON PLOUF] :", e)
 
@@ -3528,6 +3530,9 @@ def main(rpi=None, translate=None, display=None, config=None, logs=None):
     global CONFIG, LOGS
     CONFIG, LOGS = config, logs
     set_translator(translate)
+    if display is not None:
+        # (le volume des sons : celui du jeu, même sans partie jouée depuis le lancement)
+        ctrophies.init_trophy_display(display)
     screen = pygame.display.get_surface()
     if screen is None:
         screen = pygame.display.set_mode((1920, 1080), pygame.FULLSCREEN)

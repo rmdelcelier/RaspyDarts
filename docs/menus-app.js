@@ -391,8 +391,17 @@ function geometry() {
     if (rect && !rects[id]) rects[id] = rect;
   });
   const areas = {};
-  if (info.styled) for (const zone of zoneNames(info.menu)) areas[zone] = metrics(info.menu, info.listed, zone).area;
-  else {
+  if (info.styled) {
+    // La zone principale vide quand des boutons sont places librement (theme Sombre : tous) : sa
+    // grille par defaut ne correspond a rien a l'ecran, son cadre restait la, a cote des boutons.
+    // Elle reste une cible quand on glisse un bouton (op.areas) ; une zone ajoutee reste montree
+    const placed = info.listed.some(b => b && b.place);
+    for (const zone of zoneNames(info.menu)) {
+      const found = metrics(info.menu, info.listed, zone);
+      if (zone === '' && placed && !found.members.length) continue;
+      areas[zone] = found.area;
+    }
+  } else {
     // Dessin classique : sa zone est la place de ses boutons (la toucher passe a la disposition, sans saut)
     const shown = info.listed.map(b => rects[R.buttonId(b)]).filter(Boolean);
     if (shown.length) {

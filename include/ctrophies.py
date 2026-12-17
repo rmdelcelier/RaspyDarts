@@ -334,6 +334,17 @@ def init_trophy_display(display_instance):
     global _DISPLAY_INSTANCE
     _DISPLAY_INSTANCE = display_instance
 
+def sound_volume():
+    """
+    Volume des sons du jeu (réglage du volume × multiplicateur des sons, comme Screen.play_sound) :
+    le son des trophées et le plouf étaient joués au volume maximal, quel que soit le réglage
+    """
+    display = _DISPLAY_INSTANCE
+    try:
+        return max(0.0, min(1.0, round(int(display.sound_volume) * display.sound_multiplier / 100, 1)))
+    except (AttributeError, TypeError, ValueError):
+        return 1.0
+
 def play_trophy_sound():
     """Joue l'effet sonore du trophée sans superposition si un son est déjà en cours."""
     try:
@@ -349,6 +360,7 @@ def play_trophy_sound():
                 return
 
             sound = pygame.mixer.Sound(sound_path)
+            sound.set_volume(sound_volume())
             channel.play(sound)
         else:
             print(f"[AVERTISSEMENT] Fichier audio introuvable : {sound_path}")
