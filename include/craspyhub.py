@@ -295,6 +295,35 @@ def ranking(crit, period, uid, place=None, version=None):
     return data if status == 200 and isinstance(data.get('top'), list) else None
 
 
+def tickets(host, port, names, version=None):
+    '''
+    POST /tickets : the players of the borne linked to an account proved to a server of the games
+    (online games) : {their name : a ticket}, given to the server, which asks RaspyHub whose they
+    are (2 minutes, once). The server known by its address alone, else with its port ; {} : none
+    linked, RaspyHub not reached, or a server it does not know (the players « non vérifiés »)
+    '''
+    if not linked():
+        return {}
+    players = linked_players()
+    uids = {}
+    for name in names:
+        uid = uid_of(name, players)
+        if uid and uid not in uids.values():
+            uids[name] = uid
+    if not uids:
+        return {}
+    for server in (str(host), f'{host}:{port}'):
+        status, data = call('POST', '/tickets', version or game_version(),
+                            {'server': server, 'uids': list(uids.values())[:16]})
+        if status == 404 and data.get('error') == 'unknown_server':
+            continue
+        if status != 200 or not isinstance(data.get('tickets'), list):
+            return {}
+        given = {item.get('uid'): item.get('ticket') for item in data['tickets'] if isinstance(item, dict)}
+        return {name: given[uid] for name, uid in uids.items() if isinstance(given.get(uid), str)}
+    return {}
+
+
 def set_display_name(uid, name, version):
     '''
     PATCH /borne/players/:uid : the name on the bornes of an account (the same everywhere). True :

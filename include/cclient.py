@@ -85,6 +85,8 @@ class Client():
         self.connexion = None
         self.secure = False     # The connection is by TLS
         self.account = None     # Ticket of the account of the borne, given to the server when joining
+        self.hub_server = None  # (host, port) : the tickets of RaspyHub of its linked players asked for it once
+        self.remote_uids = {}   # The accounts of RaspyHub of the players of the other bornes : {name : uid}
         self.replays = False    # The server knows how to start another game in the same room
         self.received = bytearray() # Received, not read yet
         self.leaves = False     # The server lets the game go on without the players of a borne gone
@@ -146,6 +148,7 @@ class Client():
         """
         self.received.clear()
         self.account = None
+        self.hub_server, self.remote_uids = (TCP_IP, TCP_PORT), {}
         self.connexion, self.secure = open_connection(TCP_IP, TCP_PORT, self.connexion_timeout, self.logs)
         # A server gone without a word is noticed
         self.connexion.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
@@ -334,12 +337,27 @@ class Client():
         request = {'GAMENAME': self.gamename, 'REQUEST': 'READY', 'PLAYERSNAMES': players}
         if capacity is not None:
             request['MAXPLAYERS'] = capacity
+        # The players linked to an account of RaspyHub proved to the server : once, never out of TLS
+        if self.secure and self.hub_server is not None:
+            (host, port), self.hub_server = self.hub_server, None
+            try:
+                from include import craspyhub    # pylint: disable=import-outside-toplevel
+                tickets = craspyhub.tickets(host, port, players)
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.error(f"RaspyHub : tickets not asked ({error})")
+                tickets = {}
+            if tickets:
+                request['RASPYHUB'] = tickets
         self.send(request)
         data = {}
         while 'REQUEST' not in data:
             data = self.receive()
             if not isinstance(data, dict):
                 return {'REQUEST': 'ROOMREFUSED', 'CODE': 'NOANSWER', 'MESSAGE': 'Le serveur ne répond pas.'}
+        # Their account told by the server : the journal notes who met whom (include/cjournal.py)
+        if isinstance(data.get('UIDS'), dict):
+            self.remote_uids = {name: uid for name, uid in data['UIDS'].items()
+                                if name not in players and isinstance(uid, str) and uid}
         return data
 
     def send_result(self, result):
@@ -485,6 +503,7 @@ class Client():
         Join a game (json version)
         """
         self.gamename =  game
+        self.remote_uids = {}
         request = {'REQUEST': 'JOIN', 'GAMENAME': game, 'REPLAY': True, 'LEAVES': True}
         if pin is not None:
             request['ROOMPIN'] = pin

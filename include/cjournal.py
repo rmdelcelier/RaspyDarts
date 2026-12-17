@@ -10,7 +10,8 @@ A line : {"v": 1, "id", "game" (file name : Ho_One), "family" (x01, cricket, oth
 "start", "end", "sets", "low", "x01_start" (301, 501... : Ho_One, Chti_501 only), "players": [{"name", "kind" (local, robot, remote, removed : forgotten), "won", "sets", "team",
 "score", "darts", "typed" (darts not read by the target), "points" (x01, High_Score), "points80" and "darts80" (until
 80 % of x01_start is scored), "marks", "ton80", "best_volley",
-"checkout"}]}. Only the local players have a card : robots, ghosts and the players of the other bornes are
+"checkout", "uid" (a player of another borne : his account of RaspyHub, proved by the server of the games)}]}.
+Only the local players have a card : robots, ghosts and the players of the other bornes are
 there for who played against whom.
 """
 import json
@@ -55,10 +56,11 @@ def kind_of(player, remote_players=()):
     return 'local'
 
 
-def add(result, players, game, place, start, remote_players=(), logs=None):
+def add(result, players, game, place, start, remote_players=(), logs=None, remote_uids=None):
     """
     A game played to its end written in the journal. result : OnlineResult.make() ; players : the players of
-    the game (their kind, their darts typed). The line written, None if it could not be
+    the game (their kind, their darts typed) ; remote_uids : the accounts of RaspyHub of the players of the
+    other bornes, as the server of the games proved them (online games). The line written, None if it could not be
     """
     by_name = {player.name: player for player in players}
     rows = []
@@ -67,6 +69,8 @@ def add(result, players, game, place, start, remote_players=(), logs=None):
         row = dict(row)
         row['kind'] = kind_of(player if player is not None else row.get('name'), remote_players)
         row['typed'] = int(getattr(player, 'typed_darts', 0) or 0)
+        if row['kind'] == 'remote' and (remote_uids or {}).get(row.get('name')):
+            row['uid'] = remote_uids[row['name']]
         rows.append(row)
     entry = {'v': VERSION, 'id': uuid.uuid4().hex, 'game': str(game).replace(' ', '_'),
              'family': result.get('family', 'other'), 'place': place if place in PLACES else 'borne',
