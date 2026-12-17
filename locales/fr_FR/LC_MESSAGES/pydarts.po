@@ -12389,3 +12389,30 @@ msgstr "Joueurs classés : {0}"
 
 msgid "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
 msgstr "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
+
+msgid "Comparer avec qui ?"
+msgstr "Comparer avec qui ?"
+
+msgid "Vous comparez votre fiche à celle de {0}"
+msgstr "Vous comparez votre fiche à celle de {0}"
+
+msgid "En petit : vous, en vert quand vous faites mieux"
+msgstr "En petit : vous, en vert quand vous faites mieux"
+
+msgid "Lecture des fiches…"
+msgstr "Lecture des fiches…"
+
+msgid "Vous : {0}"
+msgstr "Vous : {0}"
+
+msgid "Vous"
+msgstr "Vous"
+
+msgid "Comparer"
+msgstr "Comparer"
+
+msgid "Meilleure volée"
+msgstr "Meilleure volée"
+
+msgid "Meilleur checkout"
+msgstr "Meilleur checkout"

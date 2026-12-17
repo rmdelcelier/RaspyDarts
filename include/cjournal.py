@@ -7,8 +7,9 @@ average of 3 darts = points × 3 / darts, MPR = marks × 3 / darts, over all the
 filtered « En ligne » / « À la borne ». It will be the queue of the games sent to RaspyHub.
 
 A line : {"v": 1, "id", "game" (file name : Ho_One), "family" (x01, cricket, other), "place" (borne, online),
-"start", "end", "sets", "low", "players": [{"name", "kind" (local, robot, remote, removed : forgotten), "won", "sets", "team",
-"score", "darts", "typed" (darts not read by the target), "points", "marks", "ton80", "best_volley",
+"start", "end", "sets", "low", "x01_start" (301, 501... : Ho_One, Chti_501 only), "players": [{"name", "kind" (local, robot, remote, removed : forgotten), "won", "sets", "team",
+"score", "darts", "typed" (darts not read by the target), "points" (x01, High_Score), "points80" and "darts80" (until
+80 % of x01_start is scored), "marks", "ton80", "best_volley",
 "checkout"}]}. Only the local players have a card : robots, ghosts and the players of the other bornes are
 there for who played against whom.
 """
@@ -72,6 +73,8 @@ def add(result, players, game, place, start, remote_players=(), logs=None):
              'start': start.astimezone().isoformat(timespec='seconds') if isinstance(start, datetime) else start,
              'end': datetime.now().astimezone().isoformat(timespec='seconds'),
              'sets': int(result.get('sets', 1) or 1), 'low': bool(result.get('low')), 'players': rows}
+    if result.get('x01_start'):
+        entry['x01_start'] = int(result['x01_start'])
     if not any(row['kind'] == 'local' for row in rows):
         return None
     try:

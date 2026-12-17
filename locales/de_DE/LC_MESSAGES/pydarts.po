@@ -12782,3 +12782,30 @@ msgstr "Eingestufte Spieler: {0}"
 
 msgid "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
 msgstr "Gewertet: höchstens jeder fünfte Dart im Zeitraum von Hand eingegeben."
+
+msgid "Comparer avec qui ?"
+msgstr "Mit wem vergleichen?"
+
+msgid "Vous comparez votre fiche à celle de {0}"
+msgstr "Sie vergleichen Ihr Profil mit dem von {0}"
+
+msgid "En petit : vous, en vert quand vous faites mieux"
+msgstr "Klein: Sie, grün wenn Sie besser sind"
+
+msgid "Lecture des fiches…"
+msgstr "Profile werden gelesen…"
+
+msgid "Vous : {0}"
+msgstr "Sie: {0}"
+
+msgid "Vous"
+msgstr "Sie"
+
+msgid "Comparer"
+msgstr "Vergleichen"
+
+msgid "Meilleure volée"
+msgstr "Beste Aufnahme"
+
+msgid "Meilleur checkout"
+msgstr "Bester Checkout"

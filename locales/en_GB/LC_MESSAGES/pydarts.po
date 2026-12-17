@@ -12783,3 +12783,30 @@ msgstr "Ranked players: {0}"
 
 msgid "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
 msgstr "Ranked: no more than one dart in five entered by hand over the period."
+
+msgid "Comparer avec qui ?"
+msgstr "Compare with whom?"
+
+msgid "Vous comparez votre fiche à celle de {0}"
+msgstr "You are comparing your card with {0}'s"
+
+msgid "En petit : vous, en vert quand vous faites mieux"
+msgstr "Small: you, in green when you do better"
+
+msgid "Lecture des fiches…"
+msgstr "Reading the cards…"
+
+msgid "Vous : {0}"
+msgstr "You: {0}"
+
+msgid "Vous"
+msgstr "You"
+
+msgid "Comparer"
+msgstr "Compare"
+
+msgid "Meilleure volée"
+msgstr "Best volley"
+
+msgid "Meilleur checkout"
+msgstr "Best checkout"

@@ -12827,3 +12827,30 @@ msgstr "Gerangschikte spelers: {0}"
 
 msgid "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
 msgstr "Gerangschikt: hoogstens één op vijf pijlen met de hand ingevoerd in de periode."
+
+msgid "Comparer avec qui ?"
+msgstr "Vergelijken met wie?"
+
+msgid "Vous comparez votre fiche à celle de {0}"
+msgstr "Je vergelijkt je kaart met die van {0}"
+
+msgid "En petit : vous, en vert quand vous faites mieux"
+msgstr "Klein: jij, groen als je beter doet"
+
+msgid "Lecture des fiches…"
+msgstr "Kaarten worden gelezen…"
+
+msgid "Vous : {0}"
+msgstr "Jij: {0}"
+
+msgid "Vous"
+msgstr "Jij"
+
+msgid "Comparer"
+msgstr "Vergelijken"
+
+msgid "Meilleure volée"
+msgstr "Beste beurt"
+
+msgid "Meilleur checkout"
+msgstr "Beste checkout"

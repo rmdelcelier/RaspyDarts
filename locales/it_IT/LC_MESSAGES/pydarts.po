@@ -12848,3 +12848,30 @@ msgstr "Giocatori in classifica: {0}"
 
 msgid "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
 msgstr "In classifica: non più di una freccetta su cinque inserita a mano nel periodo."
+
+msgid "Comparer avec qui ?"
+msgstr "Confrontare con chi?"
+
+msgid "Vous comparez votre fiche à celle de {0}"
+msgstr "Confronti la tua scheda con quella di {0}"
+
+msgid "En petit : vous, en vert quand vous faites mieux"
+msgstr "In piccolo: tu, in verde quando fai meglio"
+
+msgid "Lecture des fiches…"
+msgstr "Lettura delle schede…"
+
+msgid "Vous : {0}"
+msgstr "Tu: {0}"
+
+msgid "Vous"
+msgstr "Tu"
+
+msgid "Comparer"
+msgstr "Confronta"
+
+msgid "Meilleure volée"
+msgstr "Miglior volée"
+
+msgid "Meilleur checkout"
+msgstr "Miglior checkout"

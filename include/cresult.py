@@ -11,6 +11,9 @@ X01 = ('Ho_One', 'Chti_501', '321_Zlip')
 CHECKOUT = ('Ho_One', 'Chti_501')
 # Games counted in marks
 CRICKET = ('Cricket', 'Scram_Cricket', 'Mickey')
+# Games whose points are the values of the darts only (no multiplier, no penalty) : their points sent
+# too (points by 3 darts on RaspyHub)
+SCORE = ('High_Score',)
 
 
 def family(game_name):
@@ -46,6 +49,7 @@ class OnlineResult:
         self.family = family(game_name)
         self.teaming = teaming
         self.low = False        # The lowest score is the best
+        self.x01_start = None   # The score a game of CHECKOUT starts from (301, 501...)
         self.rows = {}
 
     def add_set(self, game, players, winner):
@@ -53,6 +57,8 @@ class OnlineResult:
         The end of a set, before the figures of the players are emptied
         """
         low = self.low = bool(game.modern_low_wins()) if hasattr(game, 'modern_low_wins') else False
+        if self.game_name in CHECKOUT and isinstance(getattr(game, 'starting_at', None), int):
+            self.x01_start = game.starting_at
         for player in players:
             row = self.rows.setdefault(player.name, {
                 'name': player.name, 'score': None, 'darts': 0, 'points': 0, 'marks': 0,
@@ -67,9 +73,23 @@ class OnlineResult:
             if self.family == 'cricket':
                 row['marks'] += int(player.hits)
             if self.family != 'x01':
+                if self.game_name in SCORE:
+                    row['points'] += int(player.points)
                 continue
             row['points'] += int(player.points)
             volleys = player.volley_points()
+            if self.x01_start:
+                # The « 80 % » figures of the darts machines of the bars : the points and the darts until 80 % of
+                # the starting score is scored (the end of a game, where a player aims at his double, left out ;
+                # all the game if he did not get there)
+                scored, count = 0, 0
+                for volley in volleys:
+                    scored += volley
+                    count += 1
+                    if scored >= self.x01_start * 0.8:
+                        break
+                row['points80'] = row.get('points80', 0) + scored
+                row['darts80'] = row.get('darts80', 0) + min(3 * count, darts)
             row['ton80'] += volleys.count(180)
             row['best_volley'] = max([row['best_volley']] + volleys)
             if isinstance(winner, int) and winner == player.ident:
@@ -92,4 +112,7 @@ class OnlineResult:
             row = dict(self.rows.get(player.name) or {'name': player.name})
             row.update(won=player.ident in won, sets=int(player.sets), team=player.ident % teams if teams else None)
             rows.append(row)
-        return {'family': self.family, 'low': self.low, 'sets': int(nb_sets or 1), 'players': rows}
+        result = {'family': self.family, 'low': self.low, 'sets': int(nb_sets or 1), 'players': rows}
+        if self.x01_start:
+            result['x01_start'] = self.x01_start
+        return result
