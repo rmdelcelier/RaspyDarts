@@ -12723,3 +12723,63 @@ msgstr "3-dart average · 01 games"
 
 msgid "MPR · Cricket"
 msgstr "MPR · Cricket"
+
+msgid "Moyenne 01"
+msgstr "01 average"
+
+msgid "180"
+msgstr "180"
+
+msgid "Checkout"
+msgstr "Checkout"
+
+msgid "Cette année"
+msgstr "This year"
+
+msgid "30 jours"
+msgstr "30 days"
+
+msgid "Depuis toujours"
+msgstr "All time"
+
+msgid "Classement de tous les joueurs"
+msgstr "Ranking of all players"
+
+msgid "Lecture du classement…"
+msgstr "Reading the ranking…"
+
+msgid "Votre place"
+msgstr "Your rank"
+
+msgid "meilleur que {0} %"
+msgstr "better than {0} %"
+
+msgid "{0} joueurs classés"
+msgstr "{0} ranked players"
+
+msgid "Rang"
+msgstr "Rank"
+
+msgid "Personne n'est encore classé ici."
+msgstr "Nobody is ranked here yet."
+
+msgid "Pas classé : plus d'une fléchette sur cinq saisie à la main sur cette période."
+msgstr "Not ranked: more than one dart in five entered by hand over this period."
+
+msgid "Pas encore classé : il faut au moins {0} parties sur cette période."
+msgstr "Not ranked yet: at least {0} games are needed over this period."
+
+msgid "Classés : au moins {0} parties sur la période, et pas plus d'une fléchette sur cinq saisie à la main."
+msgstr "Ranked: at least {0} games over the period, and no more than one dart in five entered by hand."
+
+msgid "Classement"
+msgstr "Ranking"
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub  |  Entrée : classement"
+msgstr "Esc: back  |  Up / Down: scroll  |  Left / Right: All, On the machine, Online, RaspyHub  |  Enter: ranking"
+
+msgid "Joueurs classés : {0}"
+msgstr "Ranked players: {0}"
+
+msgid "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
+msgstr "Ranked: no more than one dart in five entered by hand over the period."

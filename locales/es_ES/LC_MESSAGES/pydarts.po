@@ -12727,3 +12727,63 @@ msgstr "Media de 3 dardos · juegos 01"
 
 msgid "MPR · Cricket"
 msgstr "MPR · Cricket"
+
+msgid "Moyenne 01"
+msgstr "Media 01"
+
+msgid "180"
+msgstr "180"
+
+msgid "Checkout"
+msgstr "Checkout"
+
+msgid "Cette année"
+msgstr "Este año"
+
+msgid "30 jours"
+msgstr "30 días"
+
+msgid "Depuis toujours"
+msgstr "Desde siempre"
+
+msgid "Classement de tous les joueurs"
+msgstr "Clasificación de todos los jugadores"
+
+msgid "Lecture du classement…"
+msgstr "Leyendo la clasificación…"
+
+msgid "Votre place"
+msgstr "Su puesto"
+
+msgid "meilleur que {0} %"
+msgstr "mejor que el {0} %"
+
+msgid "{0} joueurs classés"
+msgstr "{0} jugadores clasificados"
+
+msgid "Rang"
+msgstr "Puesto"
+
+msgid "Personne n'est encore classé ici."
+msgstr "Aún no hay nadie clasificado aquí."
+
+msgid "Pas classé : plus d'une fléchette sur cinq saisie à la main sur cette période."
+msgstr "Sin clasificar: más de un dardo de cada cinco introducido a mano en este periodo."
+
+msgid "Pas encore classé : il faut au moins {0} parties sur cette période."
+msgstr "Aún sin clasificar: hacen falta al menos {0} partidas en este periodo."
+
+msgid "Classés : au moins {0} parties sur la période, et pas plus d'une fléchette sur cinq saisie à la main."
+msgstr "Clasificados: al menos {0} partidas en el periodo y no más de un dardo de cada cinco introducido a mano."
+
+msgid "Classement"
+msgstr "Clasificación"
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub  |  Entrée : classement"
+msgstr "Esc: volver  |  Arriba / Abajo: desplazar  |  Izquierda / Derecha: Todo, En la máquina, En línea, RaspyHub  |  Intro: clasificación"
+
+msgid "Joueurs classés : {0}"
+msgstr "Jugadores clasificados: {0}"
+
+msgid "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
+msgstr "Clasificados: no más de un dardo de cada cinco introducido a mano en el periodo."

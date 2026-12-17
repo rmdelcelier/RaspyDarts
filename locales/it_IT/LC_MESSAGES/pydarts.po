@@ -12788,3 +12788,63 @@ msgstr "Media 3 freccette · giochi 01"
 
 msgid "MPR · Cricket"
 msgstr "MPR · Cricket"
+
+msgid "Moyenne 01"
+msgstr "Media 01"
+
+msgid "180"
+msgstr "180"
+
+msgid "Checkout"
+msgstr "Checkout"
+
+msgid "Cette année"
+msgstr "Quest’anno"
+
+msgid "30 jours"
+msgstr "30 giorni"
+
+msgid "Depuis toujours"
+msgstr "Da sempre"
+
+msgid "Classement de tous les joueurs"
+msgstr "Classifica di tutti i giocatori"
+
+msgid "Lecture du classement…"
+msgstr "Lettura della classifica…"
+
+msgid "Votre place"
+msgstr "Il vostro posto"
+
+msgid "meilleur que {0} %"
+msgstr "meglio del {0} %"
+
+msgid "{0} joueurs classés"
+msgstr "{0} giocatori in classifica"
+
+msgid "Rang"
+msgstr "Posto"
+
+msgid "Personne n'est encore classé ici."
+msgstr "Ancora nessuno in classifica qui."
+
+msgid "Pas classé : plus d'une fléchette sur cinq saisie à la main sur cette période."
+msgstr "Non in classifica: più di una freccetta su cinque inserita a mano in questo periodo."
+
+msgid "Pas encore classé : il faut au moins {0} parties sur cette période."
+msgstr "Non ancora in classifica: servono almeno {0} partite in questo periodo."
+
+msgid "Classés : au moins {0} parties sur la période, et pas plus d'une fléchette sur cinq saisie à la main."
+msgstr "In classifica: almeno {0} partite nel periodo e non più di una freccetta su cinque inserita a mano."
+
+msgid "Classement"
+msgstr "Classifica"
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub  |  Entrée : classement"
+msgstr "Esc: indietro  |  Su / Giù: scorrere  |  Sinistra / Destra: Tutto, Sulla macchina, Online, RaspyHub  |  Invio: classifica"
+
+msgid "Joueurs classés : {0}"
+msgstr "Giocatori in classifica: {0}"
+
+msgid "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
+msgstr "In classifica: non più di una freccetta su cinque inserita a mano nel periodo."

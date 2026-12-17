@@ -2584,15 +2584,22 @@ class StatisticsScreen:
             self.screen.set_clip(None)
 
             back_rect = draw_button(self.screen, (margin, buttons_y, int(180 * scale), buttons_h), tr("Retour"), button_font)
+            ranking_rect = None
+            if place == "raspyhub" and hub["state"] == "ok":
+                ranking_rect = draw_button(self.screen, (back_rect.right + gap, buttons_y, int(240 * scale), buttons_h),
+                                           tr("Classement"), button_font)
             up_rect = down_rect = None
             if self.max_scroll > 0:
                 arrow_w = int(110 * scale)
                 down_rect = draw_button(self.screen, (width - margin - arrow_w, buttons_y, arrow_w, buttons_h), "▼", button_font)
                 up_rect = draw_button(self.screen, (down_rect.x - gap - arrow_w, buttons_y, arrow_w, buttons_h), "▲", button_font)
-            hint_surf = pct_font.render(tr("Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub")
+            hint_surf = pct_font.render(tr("Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub  |  Entrée : classement")
+                                        if ranking_rect is not None else
+                                        tr("Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub")
                                         if hub_account else
                                         tr("Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"), True, (150, 150, 170))
-            room = pygame.Rect(back_rect.right + gap, buttons_y, (up_rect.x if up_rect else width - margin) - gap - back_rect.right - gap, buttons_h)
+            left = (ranking_rect or back_rect).right
+            room = pygame.Rect(left + gap, buttons_y, (up_rect.x if up_rect else width - margin) - gap - left - gap, buttons_h)
             hint_rect = fit_text(hint_surf, room, smallest=0.35)
             if hint_rect is not None:
                 self.screen.blit(pygame.transform.smoothscale(hint_surf, hint_rect.size), hint_rect)
@@ -2600,6 +2607,7 @@ class StatisticsScreen:
             pygame.display.flip()
 
             back_pressed = False
+            open_ranking = False
             navigation = 0
             switch = 0
 
@@ -2611,6 +2619,8 @@ class StatisticsScreen:
                 elif event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
                         back_pressed = True
+                    elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                        open_ranking = ranking_rect is not None
                     elif event.key == pygame.K_DOWN:
                         navigation = 1
                     elif event.key == pygame.K_UP:
@@ -2629,6 +2639,8 @@ class StatisticsScreen:
                         chosen = next((index for index, rect in enumerate(place_rects) if rect.collidepoint(position)), None)
                         if chosen is not None:
                             switch = chosen - self.place_index
+                        elif ranking_rect is not None and ranking_rect.collidepoint(position):
+                            open_ranking = True
                         elif back_rect.collidepoint(position):
                             back_pressed = True
                         elif up_rect is not None and up_rect.collidepoint(position):
@@ -2647,6 +2659,8 @@ class StatisticsScreen:
                             switch = -1
                         elif key_str in ESCAPE_KEYS:
                             back_pressed = True
+                        elif key_str in ENTER_KEYS:
+                            open_ranking = ranking_rect is not None
                 except Exception as e:
                     print("[ERREUR LISTEN_INPUTS] :", e)
 
@@ -2660,9 +2674,220 @@ class StatisticsScreen:
             if back_pressed:
                 return "BACK"
 
+            if open_ranking:
+                RankingScreen(self.screen, self.rpi, hub_account["uid"], self.current_player).run()
+
             clock.tick(30)
 
         return "BACK"
+
+
+# The ranking of RaspyHub (GET /ranking) : the criteria and the periods of compte.raspyhub.fr
+RANKING_CRITS = [("avg3", "Moyenne 01"), ("mpr", "MPR"), ("win", "Victoires"), ("ton80", "180"),
+                 ("checkout", "Checkout"), ("games", "Parties")]
+RANKING_PERIODS = [("year", "Cette année"), ("30d", "30 jours"), ("all", "Depuis toujours")]
+
+
+def ranking_value(crit, value):
+    """
+    A figure of the ranking as on the site : 2 decimals for the averages, a % for the wins
+    """
+    if value is None:
+        return "—"
+    if crit == "win":
+        return f"{value:.1f} %".replace(".", ",")
+    if crit in ("avg3", "mpr"):
+        return f"{value:.2f}".replace(".", ",")
+    return str(int(value))
+
+
+class RankingScreen:
+    """
+    The ranking of all the players of RaspyHub, the place of a player linked to an account among them
+    (include/craspyhub.py) : a criterion and a period chosen, read in the background
+    """
+
+    def __init__(self, screen, rpi, uid, name):
+        self.screen = screen
+        self.rpi = rpi
+        self.uid = uid
+        self.name = name
+
+    def run(self):
+        clock = pygame.time.Clock()
+        width, height = self.screen.get_size()
+        scale = ui_scale(self.screen)
+        title_font = cfonts.font(int(44 * scale))
+        button_font = cfonts.font(int(24 * scale))
+        line_font = cfonts.font(int(26 * scale))
+        small_font = cfonts.font(int(20 * scale))
+        margin, gap = int(30 * scale), int(12 * scale)
+        crit_index, period_index, scroll = 0, 0, 0
+        read = {}
+        focus = ("crit", 0)
+        display = getattr(ctrophies, "_DISPLAY_INSTANCE", None)
+
+        def fetch(crit, period):
+            try:
+                found = craspyhub.ranking(crit, period, self.uid)
+            except Exception as error:    # pylint: disable=broad-except
+                if LOGS is not None:
+                    LOGS.error(f"RaspyHub : ranking not read ({error!r})")
+                found = None
+            read[(crit, period)] = {"state": "ok" if found else "error", "data": found}
+
+        while True:
+            crit = RANKING_CRITS[crit_index][0]
+            period = RANKING_PERIODS[period_index][0]
+            entry = read.get((crit, period))
+            if entry is None:
+                entry = read[(crit, period)] = {"state": "loading", "data": None}
+                threading.Thread(target=fetch, args=(crit, period), daemon=True).start()
+
+            self.screen.fill((20, 24, 32))
+            title = shrink(title_font.render(tr("Classement de tous les joueurs"), True, (255, 255, 255)), width - 2 * margin)
+            self.screen.blit(title, (margin, int(16 * scale)))
+            name_surf = small_font.render("RaspyHub  •  " + self.name, True, (0, 220, 255))
+            self.screen.blit(name_surf, (width - margin - name_surf.get_width(), int(30 * scale)))
+
+            rects = {}
+            row_y = int(90 * scale)
+            button_h = int(46 * scale)
+            crit_w = (width - 2 * margin - (len(RANKING_CRITS) - 1) * gap) // len(RANKING_CRITS)
+            for index, (_, label) in enumerate(RANKING_CRITS):
+                rects[("crit", index)] = draw_button(self.screen, (margin + index * (crit_w + gap), row_y, crit_w, button_h),
+                                                     tr(label), button_font, chosen=index == crit_index)
+            row_y += button_h + gap
+            period_w = int(260 * scale)
+            for index, (_, label) in enumerate(RANKING_PERIODS):
+                rects[("period", index)] = draw_button(self.screen, (margin + index * (period_w + gap), row_y, period_w, button_h),
+                                                       tr(label), button_font, chosen=index == period_index)
+            row_y += button_h + int(20 * scale)
+
+            data = entry["data"] or {}
+            grey = (210, 210, 210)
+            if entry["state"] == "loading":
+                place_text, place_colour = tr("Lecture du classement…"), grey
+            elif entry["state"] == "error":
+                place_text, place_colour = tr("RaspyHub injoignable pour l'instant"), (255, 160, 40)
+            else:
+                me = data.get("me") or {}
+                if me.get("rank"):
+                    place_text = tr("Votre place") + f" : {me['rank']} / {data.get('total')}  •  " + ranking_value(crit, me.get("value"))
+                    if me.get("better_than") is not None:
+                        place_text += "  •  " + tr("meilleur que {0} %", me["better_than"])
+                    place_colour = (255, 200, 50)
+                elif me.get("reason") == "typed":
+                    place_text, place_colour = tr("Pas classé : plus d'une fléchette sur cinq saisie à la main sur cette période."), grey
+                else:
+                    place_text, place_colour = tr("Pas encore classé : il faut au moins {0} parties sur cette période.",
+                                                  data.get("min_games", 10)), grey
+                place_text += "    " + tr("Joueurs classés : {0}", data.get("total", 0))
+            self.screen.blit(shrink(line_font.render(place_text, True, place_colour), width - 2 * margin), (margin, row_y))
+            row_y += line_font.get_linesize() + int(14 * scale)
+
+            buttons_h = int(64 * scale)
+            buttons_y = height - buttons_h - int(20 * scale)
+            line_h = int(46 * scale)
+            rows = (data.get("top") or []) if entry["state"] == "ok" else []
+            columns = (margin + int(20 * scale), margin + int(130 * scale), width - margin - int(260 * scale), width - margin - int(20 * scale))
+            header_y = row_y
+            # (ranked by their number of games : the column of the games once only)
+            headers = [(tr("Rang"), columns[0], False), (tr("Joueur"), columns[1], False), (tr(RANKING_CRITS[crit_index][1]), columns[2], True)]
+            if crit != "games":
+                headers.append((tr("Parties"), columns[3], True))
+            for text, x, right in headers:
+                surf = small_font.render(text, True, (255, 200, 50))
+                self.screen.blit(surf, (x - surf.get_width() if right else x, header_y))
+            list_top = header_y + small_font.get_linesize() + int(6 * scale)
+            visible = max(1, (buttons_y - int(14 * scale) - list_top) // line_h)
+            most = max(0, len(rows) - visible)
+            scroll = max(0, min(scroll, most))
+            if entry["state"] == "ok" and not rows:
+                self.screen.blit(line_font.render(tr("Personne n'est encore classé ici."), True, grey), (columns[0], list_top))
+            for index, row in enumerate(rows[scroll:scroll + visible]):
+                box = pygame.Rect(margin, list_top + index * line_h, width - 2 * margin, line_h - int(4 * scale))
+                mine = bool(row.get("me"))
+                pygame.draw.rect(self.screen, (60, 52, 20) if mine else (30, 35, 45), box, border_radius=6)
+                colour = (255, 200, 50) if mine else (235, 235, 235)
+                text_y = box.y + (box.h - line_font.get_linesize()) // 2
+                self.screen.blit(line_font.render(str(row.get("rank", "")), True, colour), (columns[0], text_y))
+                who = row.get("display_name") or row.get("pseudo") or "?"
+                self.screen.blit(shrink(line_font.render(who, True, colour), columns[2] - columns[1] - int(200 * scale)), (columns[1], text_y))
+                figures = [(ranking_value(crit, row.get("value")), columns[2])]
+                if crit != "games":
+                    figures.append((str(row.get("games", "")), columns[3]))
+                for text, right in figures:
+                    surf = line_font.render(text, True, colour if mine else (0, 220, 255))
+                    self.screen.blit(surf, (right - surf.get_width(), text_y))
+
+            rects[("back", 0)] = draw_button(self.screen, (margin, buttons_y, int(180 * scale), buttons_h), tr("Retour"), button_font)
+            if most > 0:
+                arrow_w = int(110 * scale)
+                rects[("down", 0)] = draw_button(self.screen, (width - margin - arrow_w, buttons_y, arrow_w, buttons_h), "▼", button_font)
+                rects[("up", 0)] = draw_button(self.screen, (width - margin - 2 * arrow_w - gap, buttons_y, arrow_w, buttons_h), "▲", button_font)
+            if entry["state"] == "ok" and crit != "games":
+                # (RaspyHub : 10 games at least for the averages and the wins, 1 for the others ; the darts typed
+                # count for all but the number of games)
+                rules = small_font.render(tr("Classés : au moins {0} parties sur la période, et pas plus d'une fléchette sur cinq saisie à la main.",
+                                             data.get("min_games", 10)) if data.get("min_games", 10) > 1 else
+                                          tr("Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."), True, (150, 150, 170))
+                room = pygame.Rect(rects[("back", 0)].right + gap, buttons_y,
+                                   (rects[("up", 0)].x if most > 0 else width - margin) - gap - rects[("back", 0)].right - gap, buttons_h)
+                rules_rect = fit_text(rules, room, smallest=0.35)
+                if rules_rect is not None:
+                    self.screen.blit(pygame.transform.smoothscale(rules, rules_rect.size), rules_rect)
+            if focus not in rects:
+                focus = ("crit", crit_index)
+            pygame.draw.rect(self.screen, (255, 200, 50), rects[focus].inflate(int(8 * scale), int(8 * scale)), 3, border_radius=10)
+            pygame.display.flip()
+
+            key = None
+            chosen = None
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return
+                if event.type == pygame.MOUSEWHEEL:
+                    scroll -= event.y
+                elif event.type == pygame.KEYDOWN:
+                    key = {pygame.K_UP: "up", pygame.K_DOWN: "down", pygame.K_LEFT: "left", pygame.K_RIGHT: "right",
+                           pygame.K_RETURN: "enter", pygame.K_KP_ENTER: "enter", pygame.K_ESCAPE: "escape"}.get(event.key, key)
+            if key is None and self.rpi and hasattr(self.rpi, "listen_inputs"):
+                try:
+                    # (the ranking being read : the screen drawn again when it comes, without a key)
+                    inp = self.rpi.listen_inputs(timeout=300) if entry["state"] == "loading" else self.rpi.listen_inputs()
+                    position = click_of(inp)
+                    if position is not None:
+                        chosen = next((item for item, rect in rects.items() if rect.collidepoint(position)), None)
+                    elif inp:
+                        key = str(inp).strip()
+                except Exception as error:    # pylint: disable=broad-except
+                    print("[ERREUR LISTEN_INPUTS] :", error)
+            if key in ESCAPE_KEYS:
+                return
+            if key in ENTER_KEYS:
+                chosen = focus
+            elif key in UP_KEYS + DOWN_KEYS + LEFT_KEYS + RIGHT_KEYS:
+                if display is not None and hasattr(display, "spatial_step"):
+                    focus = display.spatial_step(list(rects.items()), focus, key)
+                else:
+                    order = list(rects)
+                    step = -1 if key in UP_KEYS + LEFT_KEYS else 1
+                    focus = order[(order.index(focus) + step) % len(order)]
+            if chosen is not None:
+                focus = chosen
+                kind, index = chosen
+                if kind == "crit":
+                    crit_index, scroll = index, 0
+                elif kind == "period":
+                    period_index, scroll = index, 0
+                elif kind == "back":
+                    return
+                elif kind == "up":
+                    scroll -= visible
+                elif kind == "down":
+                    scroll += visible
+            clock.tick(30)
 
 
 def get_player_logo(player_name, scale, game_type="ho-one", all_players_data=None):

@@ -12329,3 +12329,63 @@ msgstr "Moyenne 3 fléchettes · jeux 01"
 
 msgid "MPR · Cricket"
 msgstr "MPR · Cricket"
+
+msgid "Moyenne 01"
+msgstr "Moyenne 01"
+
+msgid "180"
+msgstr "180"
+
+msgid "Checkout"
+msgstr "Checkout"
+
+msgid "Cette année"
+msgstr "Cette année"
+
+msgid "30 jours"
+msgstr "30 jours"
+
+msgid "Depuis toujours"
+msgstr "Depuis toujours"
+
+msgid "Classement de tous les joueurs"
+msgstr "Classement de tous les joueurs"
+
+msgid "Lecture du classement…"
+msgstr "Lecture du classement…"
+
+msgid "Votre place"
+msgstr "Votre place"
+
+msgid "meilleur que {0} %"
+msgstr "meilleur que {0} %"
+
+msgid "{0} joueurs classés"
+msgstr "{0} joueurs classés"
+
+msgid "Rang"
+msgstr "Rang"
+
+msgid "Personne n'est encore classé ici."
+msgstr "Personne n'est encore classé ici."
+
+msgid "Pas classé : plus d'une fléchette sur cinq saisie à la main sur cette période."
+msgstr "Pas classé : plus d'une fléchette sur cinq saisie à la main sur cette période."
+
+msgid "Pas encore classé : il faut au moins {0} parties sur cette période."
+msgstr "Pas encore classé : il faut au moins {0} parties sur cette période."
+
+msgid "Classés : au moins {0} parties sur la période, et pas plus d'une fléchette sur cinq saisie à la main."
+msgstr "Classés : au moins {0} parties sur la période, et pas plus d'une fléchette sur cinq saisie à la main."
+
+msgid "Classement"
+msgstr "Classement"
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub  |  Entrée : classement"
+msgstr "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub  |  Entrée : classement"
+
+msgid "Joueurs classés : {0}"
+msgstr "Joueurs classés : {0}"
+
+msgid "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
+msgstr "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."

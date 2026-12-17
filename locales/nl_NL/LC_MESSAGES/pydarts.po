@@ -12767,3 +12767,63 @@ msgstr "3-pijlsgemiddelde · 01-spellen"
 
 msgid "MPR · Cricket"
 msgstr "MPR · Cricket"
+
+msgid "Moyenne 01"
+msgstr "01-gemiddelde"
+
+msgid "180"
+msgstr "180"
+
+msgid "Checkout"
+msgstr "Checkout"
+
+msgid "Cette année"
+msgstr "Dit jaar"
+
+msgid "30 jours"
+msgstr "30 dagen"
+
+msgid "Depuis toujours"
+msgstr "Altijd"
+
+msgid "Classement de tous les joueurs"
+msgstr "Ranglijst van alle spelers"
+
+msgid "Lecture du classement…"
+msgstr "Ranglijst wordt gelezen…"
+
+msgid "Votre place"
+msgstr "Jouw plaats"
+
+msgid "meilleur que {0} %"
+msgstr "beter dan {0} %"
+
+msgid "{0} joueurs classés"
+msgstr "{0} gerangschikte spelers"
+
+msgid "Rang"
+msgstr "Plaats"
+
+msgid "Personne n'est encore classé ici."
+msgstr "Hier staat nog niemand in de ranglijst."
+
+msgid "Pas classé : plus d'une fléchette sur cinq saisie à la main sur cette période."
+msgstr "Niet gerangschikt: meer dan één op vijf pijlen met de hand ingevoerd in deze periode."
+
+msgid "Pas encore classé : il faut au moins {0} parties sur cette période."
+msgstr "Nog niet gerangschikt: minstens {0} spellen nodig in deze periode."
+
+msgid "Classés : au moins {0} parties sur la période, et pas plus d'une fléchette sur cinq saisie à la main."
+msgstr "Gerangschikt: minstens {0} spellen in de periode en hoogstens één op vijf pijlen met de hand ingevoerd."
+
+msgid "Classement"
+msgstr "Ranglijst"
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub  |  Entrée : classement"
+msgstr "Esc: terug  |  Omhoog / Omlaag: scrollen  |  Links / Rechts: Alles, Op de kast, Online, RaspyHub  |  Enter: ranglijst"
+
+msgid "Joueurs classés : {0}"
+msgstr "Gerangschikte spelers: {0}"
+
+msgid "Classés : pas plus d'une fléchette sur cinq saisie à la main sur la période."
+msgstr "Gerangschikt: hoogstens één op vijf pijlen met de hand ingevoerd in de periode."
