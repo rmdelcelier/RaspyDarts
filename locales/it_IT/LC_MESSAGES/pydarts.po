@@ -12878,3 +12878,9 @@ msgstr "Miglior checkout"
 
 msgid "raspyhub-robots-reading"
 msgstr "Lettura dei robot aggiunti da RaspyHub…"
+
+msgid "players-tournament"
+msgstr "Partita del torneo"
+
+msgid "tournament-pick"
+msgstr "Quale partita del torneo?"

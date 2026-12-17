@@ -367,6 +367,9 @@ class Screen(pygame.Surface):
         # Screens skipped by a button of the main menu or by start : ('game', 'classic.Cricket'),
         # ('category', 'favoris') or None (see cmenus.Menus.target)
         self.menu_target = None
+        # A match of a tournament of RaspyHub chosen in Qui joue ? (include/cplayersscreen.py choose_match) :
+        # {'match', 'players', 'game', 'family', 'target'}, None
+        self.tournament_match = None
         # Screen whose look comes from the files (see with_look)
         self.current_look = None
         self.end_of_game_winner = ''

@@ -3589,9 +3589,22 @@ try:
                     online_result.add_set(game, players, set_winner)
                     if match_done:
                         summary = online_result.make(players, set_winner, nb_sets)
+                        # A match of a tournament of RaspyHub chosen in Qui joue ? : said in the game if it was
+                        # played as the tournament wants it (its two players, its game or one of its family)
+                        tournament = display.tournament_match
+                        match_id = None
+                        if tournament is not None and net_status is None:
+                            same_game = tournament['game'] == Game.replace(' ', '_') if tournament['game'] else \
+                                tournament['family'] in ('any', summary.get('family'))
+                            if same_game and sorted(player.name for player in players) == sorted(tournament['players']):
+                                match_id = tournament['match']
+                            if display.menu_target is not None and display.menu_target == tournament.get('target'):
+                                display.menu_target = None
+                            display.tournament_match = None
                         cjournal.add(summary, players, Game, 'online' if net_status is not None else 'borne',
                                      Sets[0][1], display.remote_players, logs,
-                                     getattr(net_client, "remote_uids", None) if net_status is not None else None)
+                                     getattr(net_client, "remote_uids", None) if net_status is not None else None,
+                                     match_id)
                         # The borne linked to RaspyHub : the game of its linked players sent (include/craspyhub.py)
                         craspyhub.send_games_later(version, logs)
                         if net_status is not None:

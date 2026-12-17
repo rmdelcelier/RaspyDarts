@@ -43,6 +43,8 @@ MAX_PLAYERS = 12
 # them out REMOVE + n, the others
 REMOVE = 400
 ADD, ROBOT, SETS, MODE, BACK, SHAKE, FINAL = 101, 102, 201, 202, 301, 302, 303
+# A match of a tournament of RaspyHub to play (include/craspyhub.py : tournament_matches)
+TOURNAMENT = 103
 # A tile : its height for its width (the avatar, the name, the level of a robot)
 TILE_RATIO = 1.28
 # The editor of a tile : its fields, its buttons, the avatars (AVATAR + their index)
@@ -69,6 +71,7 @@ PICK_COLUMNS = 8
 REMOVE_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_remove.png')
 # A player of the bank without an avatar chosen (his own is drawn among them)
 RANDOM_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_random.png')
+TOURNAMENT_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'end_screen', 'trophy_or.png')
 TRASH_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_delete_image.png')
 # Boutons et raccourcis > Choix des joueurs (include/cplayerseditor.py) : the elements which can be
 # moved and resized (their places in the menus of the theme : menus > players > places, parts of the
@@ -258,6 +261,24 @@ class PlayersScreen:
                 self.surfaces[key] = None
         return self.surfaces[key]
 
+    def cup(self, size):
+        '''
+        The cup of the end of the games (images/end_screen/trophy_or.png : 9 pictures side by side, the
+        first one) fitting a square of size (kept)
+        '''
+        key = (TOURNAMENT_ICON, 'cup', size)
+        if key not in self.surfaces:
+            try:
+                sheet = pygame.image.load(TOURNAMENT_ICON).convert_alpha()
+                frame = sheet.subsurface((0, 0, sheet.get_width() // 9, sheet.get_height()))
+                ratio = min(size / frame.get_width(), size / frame.get_height())
+                self.surfaces[key] = pygame.transform.smoothscale(
+                    frame, (max(1, int(frame.get_width() * ratio)), max(1, int(frame.get_height() * ratio))))
+            except (pygame.error, OSError, ValueError) as error:
+                self.screen.logs.warning(f"Image {TOURNAMENT_ICON} not shown ({error})")
+                self.surfaces[key] = None
+        return self.surfaces[key]
+
     def theme_colour(self):
         return tuple(self.screen.colorset['menu-border'])[:3]
 
@@ -321,18 +342,24 @@ class PlayersScreen:
             if thickness and not (len(ring) > 3 and ring[3] == 0):
                 pygame.draw.circle(screen.screen, ring[:3], place.center, int(size * (0.5 + thickness / 100)))
         # A tile to add one : the image chosen in Boutons et raccourcis, shown as it is
-        own = getattr(self, 'images_shown', {}).get('add_player' if adding == 'player' else 'add_robot') if adding else None
+        own = getattr(self, 'images_shown', {}).get('add_player' if adding == 'player' else 'add_robot') \
+            if adding in ('player', 'robot') else None
         if own:
             picture = self.image(own, size)
             if picture is not None:
                 screen.blit(picture, place.topleft)
+        if adding == 'tournament':
+            # The cup of the end of the games (the first of its 9 pictures), whole in the place of the avatar
+            avatar, file = self.cup(size), None
+            if avatar is not None:
+                screen.blit(avatar, avatar.get_rect(center=place.center))
         avatar = self.image(file, size) if file is not None and not own else None
         if avatar is not None:
             if adding is not None:
                 avatar = avatar.copy()
                 avatar.set_alpha(110)
             screen.blit(avatar, place.topleft)
-        if adding is not None and not own:
+        if adding is not None and adding != 'tournament' and not own:
             # A big + over (or in place of) the avatar (of the colour of the border ; a transparent one :
             # the colour of the theme)
             border = border[:3] if not (len(border) > 3 and border[3] == 0) else self.theme_colour()
@@ -587,6 +614,10 @@ class PlayersScreen:
             random.shuffle(players)
         if not players:
             players.append(f"{translate('Player')} 1")
+        from include import craspyhub    # pylint: disable=import-outside-toplevel
+        if context == 'game' and craspyhub.linked():
+            # The matches of tournaments to play read again in the background (those read before shown)
+            craspyhub.tournament_matches_later(craspyhub.game_version(), screen.logs)
         self.colors = [(value, tuple(pygame.Color(value))[:3]) for value in colors_available or []
                        if value in pygame.color.THECOLORS]
         online = context in ('netcreate', 'netjoin')
@@ -611,6 +642,8 @@ class PlayersScreen:
             # (online : the account of the borne first, then those who play with it on this borne ; no
             # robot, its darts are thrown on one borne only)
             items = list(range(1, count + 1)) + ([ADD] + ([] if online else [ROBOT]) if can_add else [])
+            if context == 'game' and craspyhub.matches_here():
+                items.append(TOURNAMENT)
             zones = self.draw_screen(players, players_color, items, selected, sets, competition_mode, context, online)
             if selected not in zones:
                 selected = FINAL
@@ -667,6 +700,9 @@ class PlayersScreen:
             if key in ESCAPE_KEYS or (key in ENTER_KEYS and selected == BACK):
                 if context in ('pref', 'bank'):
                     return sets, 'escape', players_color
+                if not online:
+                    # (a match of a tournament chosen : forgotten with the players)
+                    self.keep_match(())
                 return sets, 'escape', competition_mode, players_color
             if key in SAVE_KEYS or (key in CONTINUE_KEYS and (key != 'BTN_NEXTPLAYER' or player is None)) \
                     or (key in ENTER_KEYS and selected == FINAL):
@@ -676,6 +712,7 @@ class PlayersScreen:
                     return sets, sorted(chosen), players_color
                 if online:
                     return sets, chosen, True, players_color
+                self.keep_match(chosen)
                 cparcours.reached(screen, 0, list(chosen), 'players')
                 return sets, chosen, competition_mode, players_color
 
@@ -690,6 +727,9 @@ class PlayersScreen:
             elif key in ENTER_KEYS and selected == ROBOT:
                 if can_add and not online and self.add_robot(players):
                     selected = len(players)
+            elif key in ENTER_KEYS and selected == TOURNAMENT:
+                if self.choose_match(players):
+                    selected = FINAL
             # (the button « - » on the button of a tile to take its player out : that player too)
             elif (key in MINUS_KEYS and (player is not None or selected > REMOVE) or key in ENTER_KEYS and selected > REMOVE) and count > 1:
                 index = player if player is not None else selected - REMOVE
@@ -840,6 +880,8 @@ class PlayersScreen:
                 self.player_tile(rect, selected == ident, players, ident, players_color)
                 if count > 1 and not (online and ident == 1):
                     zones[REMOVE + ident] = self.remove_button(rect, selected == REMOVE + ident)
+            elif ident == TOURNAMENT:
+                self.draw_tile(rect, selected == ident, translate('players-tournament'), TOURNAMENT_ICON, adding='tournament')
             else:
                 adding = 'player' if ident == ADD else 'robot'
                 file = self.avatars.of(f"{cavatars.ROBOT_LEVELS[2][0]}Robot") if adding == 'robot' else None
@@ -879,6 +921,61 @@ class PlayersScreen:
             return False
         players.append(new_player)
         return True
+
+    def choose_match(self, players):
+        '''
+        A match of a tournament of RaspyHub chosen (its two players linked to this borne) : they are the
+        players, the game of the tournament comes next (else one of its family), the game sent to
+        RaspyHub says which match it was (include/cjournal.py). True : chosen
+        '''
+        from include import craspyhub    # pylint: disable=import-outside-toplevel
+        screen = self.screen
+        matches = craspyhub.matches_here()
+        if not matches:
+            return False
+        items = [(number, f"{item['player_name']} – {item['opponent_name']} · {item['tournament'].get('name') or ''}",
+                  self.avatars.of(item['opponent_name'])) for number, item in enumerate(matches)]
+        chosen = self.pick_list(self.translate('tournament-pick'), items)
+        if chosen is None:
+            return False
+        item = matches[chosen]
+        tournament = item['tournament']
+        players[:] = [item['player_name'], item['opponent_name']]
+        match = {'match': item['match'], 'players': list(players), 'game': tournament.get('game'),
+                 'family': tournament.get('family') or 'any', 'target': None}
+        found = self.game_file(tournament.get('game'))
+        if found is not None:
+            # The game of the tournament : straight to its options after Continuer
+            match['target'] = ('game', f"{found[0]}.{found[1].replace('_', ' ')}")
+            screen.menu_target = match['target']
+        screen.tournament_match = match
+        screen.logs.info(f"RaspyHub : tournament match {item['match']} chosen ({tournament.get('name')})")
+        rules = tournament.get('rules') or ''
+        screen.message([str(tournament.get('name') or ''), rules] if rules else [str(tournament.get('name') or '')],
+                       3500, None, 'middle', 'big')
+        return True
+
+    @staticmethod
+    def game_file(game):
+        ''' The category and the file of a game of the borne (Ho_One : ('classic', 'Ho_One')), None '''
+        if not game:
+            return None
+        for category in sorted(os.listdir(os.path.join(cpaths.ROOT_DIR, 'games'))):
+            if os.path.isfile(os.path.join(cpaths.ROOT_DIR, 'games', category, f"{game}.py")):
+                return category, game
+        return None
+
+    def keep_match(self, chosen):
+        '''
+        Continuer : the match of a tournament chosen kept only if its two players are still the players
+        (Retour : no players, forgotten)
+        '''
+        screen = self.screen
+        match = getattr(screen, 'tournament_match', None)
+        if match is not None and sorted(chosen) != sorted(match['players']):
+            if match.get('target') is not None and screen.menu_target == match['target']:
+                screen.menu_target = None
+            screen.tournament_match = None
 
     def add_robot(self, players):
         '''

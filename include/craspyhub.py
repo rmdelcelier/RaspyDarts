@@ -295,6 +295,54 @@ def ranking(crit, period, uid, place=None, version=None):
     return data if status == 200 and isinstance(data.get('top'), list) else None
 
 
+_matches = {'list': [], 'read': 0.0}
+
+
+def tournament_matches(version=None, logs=None):
+    '''
+    GET /tournaments : the matches the linked players have to play (tournaments of compte.raspyhub.fr),
+    kept for the screen of the players. The list, None : RaspyHub not reached (the last one kept)
+    '''
+    if not linked():
+        _matches.update(list=[], read=time.time())
+        return []
+    status, data = call('GET', '/tournaments', version or game_version())
+    if status != 200 or not isinstance(data.get('matches'), list):
+        if logs is not None and status is not None:
+            logs.warning(f"RaspyHub : tournament matches not read ({status} {data.get('error', '')})")
+        return None
+    found = [item for item in data['matches'] if isinstance(item, dict) and isinstance(item.get('match'), int)
+             and isinstance(item.get('tournament'), dict) and isinstance(item.get('opponent'), dict)]
+    _matches.update(list=found, read=time.time())
+    return found
+
+
+def matches_here():
+    '''
+    The matches which can be played on this borne : the two players linked to it (their names on the
+    borne), the game of the tournament : [{'match', 'player', 'opponent', 'tournament', ...}]
+    '''
+    names = {uid: name for name, uid in linked_players()}
+    here = []
+    for item in _matches['list']:
+        place = (item['tournament'].get('place') or 'any')
+        mine, theirs = names.get(item.get('player')), names.get(item['opponent'].get('uid'))
+        if mine and theirs and item['opponent'].get('here') is not False and place in ('any', 'borne'):
+            here.append({**item, 'player_name': mine, 'opponent_name': theirs})
+    return here
+
+
+def tournament_matches_later(version, logs):
+    ''' tournament_matches in the background (the screen of the players never waits) '''
+    def work():
+        try:
+            tournament_matches(version, logs)
+        except Exception as error:    # pylint: disable=broad-except
+            if logs is not None:
+                logs.error(f"RaspyHub : tournament matches not read ({error})")
+    threading.Thread(target=work, daemon=True).start()
+
+
 def tickets(host, port, names, version=None):
     '''
     POST /tickets : the players of the borne linked to an account proved to a server of the games
@@ -560,6 +608,11 @@ def send_games(version, logs):
             craspyhubrobots.sync(version, logs)
         except Exception as error:    # pylint: disable=broad-except
             logs.error(f"RaspyHub : robots not sent or not read ({error})")
+        # The matches of tournaments to play (the screen of the players : include/cplayersscreen.py)
+        try:
+            tournament_matches(version, logs)
+        except Exception as error:    # pylint: disable=broad-except
+            logs.error(f"RaspyHub : tournament matches not read ({error})")
         players = linked_players()
         if not players:
             return 0
