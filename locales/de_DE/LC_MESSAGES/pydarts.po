@@ -12536,3 +12536,87 @@ msgstr "Wie viele LEDs pro Ringsegment?"
 
 msgid "wizard-tire-first"
 msgstr "Anzahl der Scheiben-LEDs, ohne den Ring"
+
+msgid "online-set-raspyhub"
+msgstr "RaspyHub-Konto des Automaten"
+
+msgid "raspyhub-not-linked"
+msgstr "Nicht verbunden"
+
+msgid "online-set-raspyhub-unlink"
+msgstr "Automat von RaspyHub trennen"
+
+msgid "online-set-raspyhub-help"
+msgstr "Verbindet den Automaten mit RaspyHub: einen QR-Code mit dem Handy scannen, und der Automat gehört Ihnen auf compte.raspyhub.fr. Seine Spieler können dort dann ihr Konto, ihre Statistiken von allen Automaten und ihre geprüften Online-Spiele haben. Verbunden: sein Name, sein Besitzer und seine Spieler."
+
+msgid "online-set-raspyhub-unlink-help"
+msgstr "Der Automat hat auf RaspyHub keinen Besitzer und keine verbundenen Spieler mehr, sein Schlüssel ist wertlos. Bereits gesendete Spiele bleiben bei den Spielern. Er kann erneut verbunden werden."
+
+msgid "raspyhub-link-title"
+msgstr "Automat mit RaspyHub verbinden"
+
+msgid "raspyhub-link-sub"
+msgstr "Die Konten der Spieler, ihre Statistiken überall"
+
+msgid "raspyhub-link-asking"
+msgstr "Code wird bei RaspyHub angefragt…"
+
+msgid "raspyhub-link-scan"
+msgstr "Scannen Sie den QR-Code mit dem Handy, melden Sie sich an und bestätigen Sie auf der Seite."
+
+msgid "raspyhub-link-type"
+msgstr "Ohne QR-Code-Leser: {page} öffnen und diesen Code eingeben:"
+
+msgid "raspyhub-link-waiting"
+msgstr "Warten auf Ihre Bestätigung… ({time})"
+
+msgid "raspyhub-link-denied"
+msgstr "Verbindung auf der Seite abgelehnt."
+
+msgid "raspyhub-link-expired"
+msgstr "Der Code ist abgelaufen."
+
+msgid "raspyhub-link-error"
+msgstr "RaspyHub gibt im Moment keinen Code."
+
+msgid "raspyhub-link-again"
+msgstr "Bestätigen für einen neuen Code."
+
+msgid "raspyhub-link-where"
+msgstr "Später: Verschiedenes > Online-Spiel-Einstellungen > RaspyHub-Konto des Automaten."
+
+msgid "raspyhub-later"
+msgstr "Später"
+
+msgid "raspyhub-linked"
+msgstr "Automat mit RaspyHub verbunden"
+
+msgid "raspyhub-id"
+msgstr "Kennung: {id}"
+
+msgid "raspyhub-owner"
+msgstr "Besitzer: {name}"
+
+msgid "raspyhub-linked-then"
+msgstr "Name und Spieler werden auf compte.raspyhub.fr verwaltet."
+
+msgid "raspyhub-reading"
+msgstr "Automat wird auf RaspyHub gelesen…"
+
+msgid "raspyhub-unknown"
+msgstr "RaspyHub kennt diesen Automaten nicht mehr: erneut verbinden."
+
+msgid "raspyhub-players"
+msgstr "Verbundene Spieler: {count}"
+
+msgid "raspyhub-unreachable"
+msgstr "RaspyHub ist im Moment nicht erreichbar"
+
+msgid "raspyhub-unlink-question"
+msgstr "Automat von RaspyHub trennen?"
+
+msgid "raspyhub-unlinking"
+msgstr "Automat wird getrennt…"
+
+msgid "raspyhub-unlinked"
+msgstr "Automat von RaspyHub getrennt"

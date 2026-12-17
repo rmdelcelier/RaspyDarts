@@ -12537,3 +12537,87 @@ msgstr "How many LEDs per ring segment?"
 
 msgid "wizard-tire-first"
 msgstr "Number of target LEDs, without the ring"
+
+msgid "online-set-raspyhub"
+msgstr "RaspyHub account of the machine"
+
+msgid "raspyhub-not-linked"
+msgstr "Not linked"
+
+msgid "online-set-raspyhub-unlink"
+msgstr "Unlink the machine from RaspyHub"
+
+msgid "online-set-raspyhub-help"
+msgstr "Links the machine to RaspyHub: scan a QR code with your phone and the machine is yours on compte.raspyhub.fr. Its players can then have their account there, their statistics from every machine and their verified online games. Linked: its name, its owner and its players."
+
+msgid "online-set-raspyhub-unlink-help"
+msgstr "The machine will have no owner nor linked players on RaspyHub any more, and its key will be worthless. The games already sent stay with the players. It can be linked again."
+
+msgid "raspyhub-link-title"
+msgstr "Link the machine to RaspyHub"
+
+msgid "raspyhub-link-sub"
+msgstr "The players' accounts, their statistics everywhere"
+
+msgid "raspyhub-link-asking"
+msgstr "Asking RaspyHub for a code…"
+
+msgid "raspyhub-link-scan"
+msgstr "Scan the QR code with your phone, log in and accept on the page."
+
+msgid "raspyhub-link-type"
+msgstr "Without a QR code reader: go to {page} and type this code:"
+
+msgid "raspyhub-link-waiting"
+msgstr "Waiting for your approval… ({time})"
+
+msgid "raspyhub-link-denied"
+msgstr "Link refused on the page."
+
+msgid "raspyhub-link-expired"
+msgstr "The code has expired."
+
+msgid "raspyhub-link-error"
+msgstr "RaspyHub gives no code for now."
+
+msgid "raspyhub-link-again"
+msgstr "Validate for a new code."
+
+msgid "raspyhub-link-where"
+msgstr "Later: Miscellaneous > Online game settings > RaspyHub account of the machine."
+
+msgid "raspyhub-later"
+msgstr "Later"
+
+msgid "raspyhub-linked"
+msgstr "Machine linked to RaspyHub"
+
+msgid "raspyhub-id"
+msgstr "Identifier: {id}"
+
+msgid "raspyhub-owner"
+msgstr "Owner: {name}"
+
+msgid "raspyhub-linked-then"
+msgstr "Its name and its players are managed on compte.raspyhub.fr."
+
+msgid "raspyhub-reading"
+msgstr "Reading the machine on RaspyHub…"
+
+msgid "raspyhub-unknown"
+msgstr "RaspyHub no longer knows this machine: link it again."
+
+msgid "raspyhub-players"
+msgstr "Linked players: {count}"
+
+msgid "raspyhub-unreachable"
+msgstr "RaspyHub cannot be reached for now"
+
+msgid "raspyhub-unlink-question"
+msgstr "Unlink the machine from RaspyHub?"
+
+msgid "raspyhub-unlinking"
+msgstr "Unlinking the machine…"
+
+msgid "raspyhub-unlinked"
+msgstr "Machine unlinked from RaspyHub"

@@ -12602,3 +12602,87 @@ msgstr "Quanti LED per settore dell'anello?"
 
 msgid "wizard-tire-first"
 msgstr "Numero di LED del bersaglio, senza l'anello"
+
+msgid "online-set-raspyhub"
+msgstr "Account RaspyHub della macchina"
+
+msgid "raspyhub-not-linked"
+msgstr "Non collegata"
+
+msgid "online-set-raspyhub-unlink"
+msgstr "Scollegare la macchina da RaspyHub"
+
+msgid "online-set-raspyhub-help"
+msgstr "Collega la macchina a RaspyHub: scansiona un codice QR con il telefono e la macchina è tua su compte.raspyhub.fr. I suoi giocatori potranno poi avere lì il loro account, le statistiche di tutte le macchine e le partite online verificate. Collegata: il suo nome, il proprietario e i giocatori."
+
+msgid "online-set-raspyhub-unlink-help"
+msgstr "La macchina non avrà più proprietario né giocatori collegati su RaspyHub e la sua chiave non varrà più nulla. Le partite già inviate restano ai giocatori. Potrà essere collegata di nuovo."
+
+msgid "raspyhub-link-title"
+msgstr "Collegare la macchina a RaspyHub"
+
+msgid "raspyhub-link-sub"
+msgstr "Gli account dei giocatori, le loro statistiche ovunque"
+
+msgid "raspyhub-link-asking"
+msgstr "Richiesta di un codice a RaspyHub…"
+
+msgid "raspyhub-link-scan"
+msgstr "Scansiona il codice QR con il telefono, accedi e accetta sulla pagina."
+
+msgid "raspyhub-link-type"
+msgstr "Senza lettore di codici QR: vai su {page} e digita questo codice:"
+
+msgid "raspyhub-link-waiting"
+msgstr "In attesa della tua conferma… ({time})"
+
+msgid "raspyhub-link-denied"
+msgstr "Collegamento rifiutato sulla pagina."
+
+msgid "raspyhub-link-expired"
+msgstr "Il codice è scaduto."
+
+msgid "raspyhub-link-error"
+msgstr "RaspyHub non dà alcun codice per ora."
+
+msgid "raspyhub-link-again"
+msgstr "Conferma per un nuovo codice."
+
+msgid "raspyhub-link-where"
+msgstr "Più tardi: Varie > Impostazioni gioco online > Account RaspyHub della macchina."
+
+msgid "raspyhub-later"
+msgstr "Più tardi"
+
+msgid "raspyhub-linked"
+msgstr "Macchina collegata a RaspyHub"
+
+msgid "raspyhub-id"
+msgstr "Identificativo: {id}"
+
+msgid "raspyhub-owner"
+msgstr "Proprietario: {name}"
+
+msgid "raspyhub-linked-then"
+msgstr "Il nome e i giocatori si gestiscono su compte.raspyhub.fr."
+
+msgid "raspyhub-reading"
+msgstr "Lettura della macchina su RaspyHub…"
+
+msgid "raspyhub-unknown"
+msgstr "RaspyHub non conosce più questa macchina: collegala di nuovo."
+
+msgid "raspyhub-players"
+msgstr "Giocatori collegati: {count}"
+
+msgid "raspyhub-unreachable"
+msgstr "RaspyHub non raggiungibile per ora"
+
+msgid "raspyhub-unlink-question"
+msgstr "Scollegare la macchina da RaspyHub?"
+
+msgid "raspyhub-unlinking"
+msgstr "Scollegamento della macchina…"
+
+msgid "raspyhub-unlinked"
+msgstr "Macchina scollegata da RaspyHub"

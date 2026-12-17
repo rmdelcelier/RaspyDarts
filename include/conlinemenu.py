@@ -23,6 +23,7 @@ import pygame
 from include import cbganim
 from include import caccount
 from include import cemotes
+from include import craspyhub
 from include import cmedias
 from include import cmenueditor
 from include.cautodartsmenu import button
@@ -280,6 +281,12 @@ def online_menu(screen):
                  ('webcam', tr('online-set-webcam'), None),
                  ('emotes', tr('online-set-emotes'), None),
                  ('stats', tr('online-set-stats'), tr('yes' if switched(screen, 'stats') else 'no'))]
+        # The borne linked to RaspyHub (the accounts of the players, include/craspyhub.py)
+        hub = craspyhub.load()
+        rows.append(('raspyhub', tr('online-set-raspyhub'), hub.get('name') or craspyhub.shown_id(hub.get('id'))
+                     if hub else tr('raspyhub-not-linked')))
+        if hub:
+            rows.append(('raspyhub-unlink', tr('online-set-raspyhub-unlink'), None))
         # (the lines which fit in the height, with a space between them)
         step = min(int(1.35 * line_wanted), left.height // len(rows))
         line = min(line_wanted, int(step * 0.84))
@@ -331,5 +338,13 @@ def online_menu(screen):
             emotes_menu(screen)
         elif selected == 'server':
             choose_server(screen)
+        elif selected == 'raspyhub':
+            if craspyhub.linked():
+                craspyhub.borne_screen(screen)
+            else:
+                craspyhub.link_screen(screen)
+        elif selected == 'raspyhub-unlink':
+            craspyhub.unlink_screen(screen)
+            selected = 'raspyhub'
         elif selected in SWITCHES:
             switch(screen, selected)

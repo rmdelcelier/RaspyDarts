@@ -1,0 +1,419 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+The borne linked to RaspyHub (the accounts of the players, compte.raspyhub.fr) :
+
+- Relier : the borne asks a code (POST /device), shows it in a QR code (the page /relier of
+  compte.raspyhub.fr on a phone) and in letters, then asks every few seconds if the person has
+  accepted it (POST /device/token). Accepted : RaspyHub gives the key of the borne, kept in
+  ~/.raspydarts/raspyhub.json (read by its user only), with its identifier, its name and its owner.
+- Then every call is made with this key (Authorization: Bearer). A key RaspyHub does not know any
+  more (401 borne_unknown : the borne reset on the page) : forgotten here, the borne can be linked
+  again.
+- Délier : POST /borne/forget (no owner nor players any more, the key worth nothing), the key
+  forgotten here.
+
+Opened from the last screen of the wizard (« Plus tard » : skipped) and from Divers > Réglages
+jeux en ligne. The contract : serveur/raspyjoueurs/README.md of RaspyHub.
+"""
+import json
+import os
+import socket
+import threading
+import time
+
+from include import cpaths
+from include import cupdate
+
+API = 'https://raspystats.raspyhub.fr/api/v1/raspydarts/players'
+HOST = 'raspystats.raspyhub.fr'
+KEY_FILE = os.path.join(cpaths.user_dir(), 'raspyhub.json')
+TIMEOUT = 10
+# The page where the code is typed by hand (no reader of QR code)
+TYPED_PAGE = 'compte.raspyhub.fr/relier'
+
+
+def load():
+    '''
+    What the borne keeps of RaspyHub : {'id', 'name', 'owner', 'token'}, {} : not linked
+    '''
+    try:
+        with open(KEY_FILE, encoding='utf-8') as file:
+            data = json.load(file)
+        return data if isinstance(data, dict) and data.get('token') else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save(data):
+    '''
+    Kept, read by the user of the game only (the key opens the borne on RaspyHub)
+    '''
+    os.makedirs(os.path.dirname(KEY_FILE), exist_ok=True)
+    temporary = KEY_FILE + '.tmp'
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(descriptor, 'w', encoding='utf-8') as file:
+        json.dump(data, file, ensure_ascii=False, indent=1)
+    os.replace(temporary, KEY_FILE)
+
+
+def forget_key():
+    '''
+    The key forgotten here (the borne not linked any more)
+    '''
+    try:
+        os.remove(KEY_FILE)
+    except OSError:
+        pass
+
+
+def linked():
+    '''
+    The borne has its key
+    '''
+    return bool(load())
+
+
+def online():
+    '''
+    RaspyHub reached (5 s at most)
+    '''
+    try:
+        socket.create_connection((HOST, 443), timeout=5).close()
+        return True
+    except OSError:
+        return False
+
+
+def shown_id(ident):
+    '''
+    The identifier of the borne as RaspyHub shows it : XXXX-XXXX
+    '''
+    ident = str(ident or '')
+    return f'{ident[:4]}-{ident[4:]}' if len(ident) == 8 else ident
+
+
+def shown_name(person):
+    '''
+    The name of a player or of the owner : the name on the borne, else the pseudo
+    '''
+    if not isinstance(person, dict):
+        return ''
+    return person.get('display_name') or person.get('pseudo') or ''
+
+
+def call(method, path, version, body=None, key=True):
+    '''
+    A request to the API : (status, answer as a dict). (None, {}) : RaspyHub not reached.
+    401 borne_unknown with the key : the key forgotten
+    '''
+    import requests    # pylint: disable=import-outside-toplevel
+    headers = dict(cupdate.HEADERS)
+    ident = cupdate.machine_id()
+    if ident:
+        headers['X-Machine-Id'] = ident
+    if version:
+        headers['X-RaspyDarts-Version'] = str(version)
+    if key:
+        token = load().get('token')
+        if not token:
+            return 401, {'error': 'borne_unknown'}
+        headers['Authorization'] = f'Bearer {token}'
+    try:
+        answer = requests.request(method, API + path, json=body, headers=headers, timeout=TIMEOUT)
+    except requests.RequestException:
+        return None, {}
+    try:
+        data = answer.json()
+    except ValueError:
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    if key and answer.status_code == 401 and data.get('error') == 'borne_unknown':
+        forget_key()
+    return answer.status_code, data
+
+
+def ask_code(version):
+    '''
+    A code to link the borne : the answer of POST /device, or (None, error)
+    '''
+    name = socket.gethostname() or 'RaspyDarts'
+    status, data = call('POST', '/device', version, {'purpose': 'borne', 'machine_id': cupdate.machine_id(),
+                                                     'version': str(version or ''), 'name': name[:40]}, key=False)
+    if status == 200 and data.get('device_code'):
+        return data, None
+    return None, data.get('error') or ('unreachable' if status is None else str(status))
+
+
+def ask_token(device_code, version):
+    '''
+    The code accepted yet ? ('ok', the borne) ; ('pending' | 'slow_down' | 'access_denied' |
+    'expired_token' | 'invalid_grant' | 'unreachable', None)
+    '''
+    status, data = call('POST', '/device/token', version, {'device_code': device_code}, key=False)
+    if status == 200 and isinstance(data.get('borne'), dict) and data['borne'].get('token'):
+        return 'ok', data
+    if status is None or status >= 500 or status == 429:
+        return 'unreachable', None
+    error = data.get('error') or 'invalid_grant'
+    return ('pending' if error == 'authorization_pending' else error), None
+
+
+def keep_borne(data):
+    '''
+    The borne of an answer kept (with its key)
+    '''
+    borne = data['borne']
+    save({'id': borne.get('id'), 'name': borne.get('name'), 'owner': borne.get('owner'), 'token': borne['token'],
+          'linked_at': time.strftime('%Y-%m-%dT%H:%M:%S%z')})
+
+
+def refresh(version):
+    '''
+    GET /borne : its name and its owner kept up to date. The borne, 'unknown' (its key forgotten),
+    None (RaspyHub not reached)
+    '''
+    status, data = call('GET', '/borne', version)
+    if status == 200 and data.get('id'):
+        kept = load()
+        if kept:
+            kept.update({'id': data.get('id'), 'name': data.get('name'), 'owner': data.get('owner')})
+            save(kept)
+        return data
+    if status == 401:
+        return 'unknown'
+    return None
+
+
+def unlink(version):
+    '''
+    POST /borne/forget, then the key forgotten here. True : done (or RaspyHub did not know the
+    key any more), False : RaspyHub not reached (the key kept)
+    '''
+    status, _data = call('POST', '/borne/forget', version)
+    if status == 200 or status == 401:
+        forget_key()
+        return True
+    return False
+
+
+class Pairing:
+    '''
+    The code asked, then RaspyHub asked every few seconds (a thread) until it is accepted, refused,
+    out of time, or the screen left. state : 'asking', 'waiting', 'ok', 'denied', 'expired', 'error'
+    '''
+
+    def __init__(self, version, logs):
+        self.version = version
+        self.logs = logs
+        self.state = 'asking'
+        self.code = None
+        self.error = None
+        self.ends = 0
+        self.stopped = threading.Event()
+        threading.Thread(target=self.work, daemon=True).start()
+
+    def stop(self):
+        self.stopped.set()
+
+    def work(self):
+        code, error = ask_code(self.version)
+        if self.stopped.is_set():
+            return
+        if code is None:
+            self.logs.error(f"RaspyHub : no code to link the borne ({error})")
+            self.error = error
+            self.state = 'error'
+            return
+        self.code = code
+        self.ends = time.monotonic() + int(code.get('expires_in') or 600)
+        interval = max(2, int(code.get('interval') or 5))
+        self.state = 'waiting'
+        self.logs.info(f"RaspyHub : code {code.get('user_code')} shown to link the borne")
+        while not self.stopped.wait(interval):
+            result, data = ask_token(code['device_code'], self.version)
+            if self.stopped.is_set():
+                return
+            if result == 'ok':
+                keep_borne(data)
+                self.logs.info(f"RaspyHub : borne linked ({data['borne'].get('id')})")
+                self.state = 'ok'
+                return
+            if result == 'slow_down':
+                interval += 5
+            elif result == 'access_denied':
+                self.state = 'denied'
+                return
+            elif result in ('expired_token', 'invalid_grant') or time.monotonic() > self.ends:
+                self.state = 'expired'
+                return
+
+
+def link_screen(screen, wizard=False):
+    '''
+    The screen to link the borne : the QR code of the page and the code in letters, until the
+    code is accepted ('linked'), Retour ('back') or Plus tard in the wizard ('later')
+    '''
+    import pygame    # pylint: disable=import-outside-toplevel
+    from include import cbganim    # pylint: disable=import-outside-toplevel
+    from include import clogsend    # pylint: disable=import-outside-toplevel
+    from include.cscreen import ENTER_KEYS, ESCAPE_KEYS, LEFT_KEYS, RIGHT_KEYS    # pylint: disable=import-outside-toplevel
+    translate = screen.lang.translate
+    colors = screen.colorset
+    version = screen.config.pyDartsVersion
+
+    @cbganim.moving
+    def shown(screen):
+        pairing = Pairing(version, screen.logs)
+        width, height = screen.res['x'], screen.res['y']
+        portrait = height > width
+        unit_y = height / 16
+        area = pygame.Rect(int(width * .06), int(2.6 * unit_y), int(width * .88), int(10.6 * unit_y))
+        font = screen.get_font(max(10, int(min(width, height) / 32)))
+        big = screen.get_font(max(16, int(min(width, height) / 10)))
+        picture = None
+        buttons = ('back', 'later') if wizard else ('back',)
+        selected = buttons[-1]
+        try:
+            while True:
+                if pairing.state == 'ok':
+                    return 'linked'
+                if pairing.code and picture is None:
+                    side = int(min(area.w * (1 if portrait else .42), area.h * (.5 if portrait else .95)))
+                    picture = clogsend.qr_picture(pairing.code.get('verification_uri_complete') or 'https://' + TYPED_PAGE, side, False)
+                screen.display_background()
+                screen.menu_header(translate('raspyhub-link-title'), translate('raspyhub-link-sub'))
+                texts = area.copy()
+                if picture is not None and pairing.state == 'waiting':
+                    if portrait:
+                        screen.screen.blit(picture, (area.centerx - picture.get_width() // 2, area.y))
+                        texts = pygame.Rect(area.x, area.y + picture.get_height() + screen.margin, area.w,
+                                            area.h - picture.get_height() - screen.margin)
+                    else:
+                        screen.screen.blit(picture, (area.x, area.centery - picture.get_height() // 2))
+                        texts = pygame.Rect(area.x + picture.get_width() + 2 * screen.margin, area.y,
+                                            area.w - picture.get_width() - 2 * screen.margin, area.h)
+                lines = []
+                if pairing.state == 'asking':
+                    lines.append((translate('raspyhub-link-asking'), font, colors['menu-text-white']))
+                elif pairing.state == 'waiting':
+                    lines.append((translate('raspyhub-link-scan'), font, colors['menu-text-white']))
+                    lines.append((translate('raspyhub-link-type').replace('{page}', TYPED_PAGE), font, colors['menu-text-white']))
+                    lines.append((pairing.code.get('user_code', ''), big, colors['menu-text-white']))
+                    left = max(0, int(pairing.ends - time.monotonic()))
+                    lines.append((translate('raspyhub-link-waiting').replace('{time}', f'{left // 60}:{left % 60:02d}'), font,
+                                  colors.get('menu-warning') or colors['menu-text-white']))
+                else:
+                    key = {'denied': 'raspyhub-link-denied', 'expired': 'raspyhub-link-expired'}.get(pairing.state, 'raspyhub-link-error')
+                    lines.append((translate(key), font, colors['menu-ko']))
+                    lines.append((translate('raspyhub-link-again'), font, colors['menu-text-white']))
+                if wizard:
+                    lines.append((translate('raspyhub-link-where'), font, colors['menu-text-white']))
+                rendered = []
+                for text, used, color in lines:
+                    for line in screen.wrapped_lines(text, used, int(texts.w * .95)):
+                        rendered.append((used.render(line, True, color), used.get_linesize()))
+                pos_y = texts.centery - sum(step for _, step in rendered) // 2
+                for surface, step in rendered:
+                    screen.screen.blit(surface, (texts.centerx - surface.get_width() // 2, pos_y + (step - surface.get_height()) // 2))
+                    pos_y += step
+                zones = {'back': screen.display_button(selected == 'back', 'back', special='escape')}
+                if wizard:
+                    zones['later'] = screen.display_button(selected == 'later', 'raspyhub-later', special='return')
+                screen.update_screen()
+
+                key = screen.rpi.listen_inputs(['arrows'], ['escape', 'enter', 'space', 'single-click', 'PLAYERBUTTON',
+                                                            'BACKUPBUTTON'], timeout=500)
+                if key is False:
+                    continue
+                clicked = screen.is_clicked(zones, key)
+                if clicked is not False and clicked is not None:
+                    return clicked
+                if key in ESCAPE_KEYS or key in ('escape', 'BACKUPBUTTON'):
+                    return 'back'
+                if key in LEFT_KEYS + RIGHT_KEYS and len(buttons) > 1:
+                    selected = buttons[(buttons.index(selected) + 1) % len(buttons)]
+                elif key in ENTER_KEYS or key in ('enter', 'space', 'PLAYERBUTTON'):
+                    if pairing.state in ('denied', 'expired', 'error'):
+                        # A new code
+                        pairing.stop()
+                        pairing = Pairing(version, screen.logs)
+                        picture = None
+                    else:
+                        return selected
+        finally:
+            pairing.stop()
+
+    result = shown(screen)
+    if result == 'linked':
+        done_window(screen)
+    return result
+
+
+def done_window(screen):
+    '''
+    Linked : the name of the borne, its identifier and its owner
+    '''
+    from include import clogsend    # pylint: disable=import-outside-toplevel
+    translate = screen.lang.translate
+    colors = screen.colorset
+    kept = load()
+    rows = [(translate('raspyhub-linked'), .09, colors['menu-ok']),
+            (kept.get('name') or '', .07, colors['menu-text-white']),
+            (translate('raspyhub-id').replace('{id}', shown_id(kept.get('id'))), .055, colors['menu-text-white'])]
+    owner = shown_name(kept.get('owner'))
+    if owner:
+        rows.append((translate('raspyhub-owner').replace('{name}', owner), .055, colors['menu-text-white']))
+    rows.append((translate('raspyhub-linked-then'), .045, colors['menu-text-white']))
+    clogsend.window(screen, rows)
+
+
+def borne_screen(screen):
+    '''
+    The borne linked : what RaspyHub knows of it now (its name, identifier, owner, players)
+    '''
+    import queue    # pylint: disable=import-outside-toplevel
+    from include import caccount    # pylint: disable=import-outside-toplevel
+    from include import clogsend    # pylint: disable=import-outside-toplevel
+    translate = screen.lang.translate
+    colors = screen.colorset
+    results = queue.Queue(maxsize=1)
+    threading.Thread(target=lambda: results.put((refresh(screen.config.pyDartsVersion), None)), daemon=True).start()
+    borne, _error = caccount.wait_screen(screen, ('raspyhub-reading',), results)
+    if borne == 'unknown':
+        screen.message([translate('raspyhub-unknown')], 3500, colors['menu-ko'])
+        return
+    kept = load()
+    rows = [(kept.get('name') or '', .08, colors['menu-text-white']),
+            (translate('raspyhub-id').replace('{id}', shown_id(kept.get('id'))), .055, colors['menu-text-white'])]
+    owner = shown_name(kept.get('owner'))
+    if owner:
+        rows.append((translate('raspyhub-owner').replace('{name}', owner), .055, colors['menu-text-white']))
+    if isinstance(borne, dict):
+        players = [shown_name(player) for player in borne.get('players') or []]
+        rows.append((translate('raspyhub-players').replace('{count}', str(len(players))), .05, colors['menu-text-white']))
+        if players:
+            rows.append((', '.join(name for name in players if name), .045, colors['menu-text-white']))
+    else:
+        rows.append((translate('raspyhub-unreachable'), .05, colors['menu-ko']))
+    clogsend.window(screen, rows)
+
+
+def unlink_screen(screen):
+    '''
+    Délier, asked first
+    '''
+    import queue    # pylint: disable=import-outside-toplevel
+    from include import caccount    # pylint: disable=import-outside-toplevel
+    if not screen.wait_validation('raspyhub-unlink-question'):
+        return
+    results = queue.Queue(maxsize=1)
+    threading.Thread(target=lambda: results.put((unlink(screen.config.pyDartsVersion), None)), daemon=True).start()
+    done, _error = caccount.wait_screen(screen, ('raspyhub-unlinking',), results)
+    if done is None:
+        return
+    if done:
+        screen.logs.info("RaspyHub : borne unlinked")
+    screen.message([screen.lang.translate('raspyhub-unlinked' if done else 'raspyhub-unreachable')], 2500,
+                   screen.colorset['menu-ok' if done else 'menu-ko'])

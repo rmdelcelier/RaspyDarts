@@ -2048,7 +2048,7 @@ class Screen(pygame.Surface):
         return True
 
     WIZARD_STEPS = ('language', 'orientation', 'card', 'autodarts', 'au_pins', 'leds_ji', 'led_board', 'tire', 'tire_leds', 'leds',
-                    'calibrate', 'buttons', 'webcam')
+                    'calibrate', 'buttons', 'webcam', 'raspyhub')
 
     def wizard_next(self, step, state):
         '''
@@ -2070,6 +2070,11 @@ class Screen(pygame.Surface):
                 continue
             if name == 'orientation' and not state.get('orientation'):
                 continue
+            if name == 'raspyhub':
+                # The borne linked to RaspyHub already (the wizard started again) : nothing to ask
+                from include import craspyhub    # pylint: disable=import-outside-toplevel
+                if craspyhub.linked():
+                    continue
             return name
         return None
 
@@ -2154,6 +2159,14 @@ class Screen(pygame.Surface):
             return 'next'
         if step == 'webcam':
             return self.wizard_webcam(state)
+        if step == 'raspyhub':
+            # The last screen, not needed : the borne linked to RaspyHub (the accounts of the
+            # players) ; Plus tard, or without Internet : Divers > Réglages jeux en ligne
+            from include import craspyhub    # pylint: disable=import-outside-toplevel
+            if not craspyhub.online():
+                self.logs.info("Wizard : RaspyHub not reached, its screen skipped")
+                return 'next'
+            return cwizard.BACK if craspyhub.link_screen(self, wizard=True) == 'back' else 'next'
         if step == 'buttons':
             # On the extension boards (MCP) when there is one, else on the GPIO of the
             # Raspberry still free ; learnt by pressing them

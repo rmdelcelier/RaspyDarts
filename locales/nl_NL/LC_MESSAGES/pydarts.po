@@ -12581,3 +12581,87 @@ msgstr "Hoeveel leds per ringsegment?"
 
 msgid "wizard-tire-first"
 msgstr "Aantal leds van het bord, zonder de ring"
+
+msgid "online-set-raspyhub"
+msgstr "RaspyHub-account van de kast"
+
+msgid "raspyhub-not-linked"
+msgstr "Niet gekoppeld"
+
+msgid "online-set-raspyhub-unlink"
+msgstr "Kast loskoppelen van RaspyHub"
+
+msgid "online-set-raspyhub-help"
+msgstr "Koppelt de kast aan RaspyHub: scan een QR-code met je telefoon en de kast is van jou op compte.raspyhub.fr. De spelers kunnen daar dan hun account hebben, hun statistieken van alle kasten en hun gecontroleerde online partijen. Gekoppeld: de naam, de eigenaar en de spelers."
+
+msgid "online-set-raspyhub-unlink-help"
+msgstr "De kast heeft op RaspyHub geen eigenaar en geen gekoppelde spelers meer, en de sleutel is niets meer waard. Al verstuurde partijen blijven bij de spelers. Ze kan opnieuw gekoppeld worden."
+
+msgid "raspyhub-link-title"
+msgstr "Kast koppelen aan RaspyHub"
+
+msgid "raspyhub-link-sub"
+msgstr "De accounts van de spelers, hun statistieken overal"
+
+msgid "raspyhub-link-asking"
+msgstr "Code wordt bij RaspyHub opgevraagd…"
+
+msgid "raspyhub-link-scan"
+msgstr "Scan de QR-code met je telefoon, log in en accepteer op de pagina."
+
+msgid "raspyhub-link-type"
+msgstr "Zonder QR-codelezer: ga naar {page} en typ deze code:"
+
+msgid "raspyhub-link-waiting"
+msgstr "Wachten op je akkoord… ({time})"
+
+msgid "raspyhub-link-denied"
+msgstr "Koppeling geweigerd op de pagina."
+
+msgid "raspyhub-link-expired"
+msgstr "De code is verlopen."
+
+msgid "raspyhub-link-error"
+msgstr "RaspyHub geeft op dit moment geen code."
+
+msgid "raspyhub-link-again"
+msgstr "Bevestig voor een nieuwe code."
+
+msgid "raspyhub-link-where"
+msgstr "Later: Diversen > Instellingen online spelen > RaspyHub-account van de kast."
+
+msgid "raspyhub-later"
+msgstr "Later"
+
+msgid "raspyhub-linked"
+msgstr "Kast gekoppeld aan RaspyHub"
+
+msgid "raspyhub-id"
+msgstr "Kenmerk: {id}"
+
+msgid "raspyhub-owner"
+msgstr "Eigenaar: {name}"
+
+msgid "raspyhub-linked-then"
+msgstr "Naam en spelers beheer je op compte.raspyhub.fr."
+
+msgid "raspyhub-reading"
+msgstr "Kast wordt gelezen op RaspyHub…"
+
+msgid "raspyhub-unknown"
+msgstr "RaspyHub kent deze kast niet meer: koppel ze opnieuw."
+
+msgid "raspyhub-players"
+msgstr "Gekoppelde spelers: {count}"
+
+msgid "raspyhub-unreachable"
+msgstr "RaspyHub is op dit moment niet bereikbaar"
+
+msgid "raspyhub-unlink-question"
+msgstr "Kast loskoppelen van RaspyHub?"
+
+msgid "raspyhub-unlinking"
+msgstr "Kast wordt losgekoppeld…"
+
+msgid "raspyhub-unlinked"
+msgstr "Kast losgekoppeld van RaspyHub"

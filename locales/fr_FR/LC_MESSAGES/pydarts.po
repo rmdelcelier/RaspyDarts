@@ -12143,3 +12143,87 @@ msgstr "Combien de LED par segment du pneu ?"
 
 msgid "wizard-tire-first"
 msgstr "Nombre de LED de la cible, sans le pneu"
+
+msgid "online-set-raspyhub"
+msgstr "Compte RaspyHub de la borne"
+
+msgid "raspyhub-not-linked"
+msgstr "Non reliée"
+
+msgid "online-set-raspyhub-unlink"
+msgstr "Délier la borne de RaspyHub"
+
+msgid "online-set-raspyhub-help"
+msgstr "Relie la borne à RaspyHub : un QR code à scanner avec votre téléphone, et la borne est à vous sur compte.raspyhub.fr. Ses joueurs pourront ensuite y avoir leur compte, leurs statistiques de toutes les bornes et leurs parties en ligne vérifiées. Reliée : son nom, son propriétaire et ses joueurs."
+
+msgid "online-set-raspyhub-unlink-help"
+msgstr "La borne n'aura plus de propriétaire ni de joueurs reliés sur RaspyHub, et sa clé ne vaudra plus rien. Les parties déjà envoyées restent aux joueurs. Elle pourra être reliée à nouveau."
+
+msgid "raspyhub-link-title"
+msgstr "Relier la borne à RaspyHub"
+
+msgid "raspyhub-link-sub"
+msgstr "Les comptes des joueurs, leurs statistiques partout"
+
+msgid "raspyhub-link-asking"
+msgstr "Demande d'un code à RaspyHub…"
+
+msgid "raspyhub-link-scan"
+msgstr "Scannez le QR code avec votre téléphone, connectez-vous et acceptez sur la page."
+
+msgid "raspyhub-link-type"
+msgstr "Sans lecteur de QR code : allez sur {page} et tapez ce code :"
+
+msgid "raspyhub-link-waiting"
+msgstr "En attente de votre accord… ({time})"
+
+msgid "raspyhub-link-denied"
+msgstr "Liaison refusée sur la page."
+
+msgid "raspyhub-link-expired"
+msgstr "Le code a expiré."
+
+msgid "raspyhub-link-error"
+msgstr "RaspyHub ne donne pas de code pour l'instant."
+
+msgid "raspyhub-link-again"
+msgstr "Validez pour un nouveau code."
+
+msgid "raspyhub-link-where"
+msgstr "Plus tard : Divers > Réglages jeux en ligne > Compte RaspyHub de la borne."
+
+msgid "raspyhub-later"
+msgstr "Plus tard"
+
+msgid "raspyhub-linked"
+msgstr "Borne reliée à RaspyHub"
+
+msgid "raspyhub-id"
+msgstr "Identifiant : {id}"
+
+msgid "raspyhub-owner"
+msgstr "Propriétaire : {name}"
+
+msgid "raspyhub-linked-then"
+msgstr "Son nom et ses joueurs se gèrent sur compte.raspyhub.fr."
+
+msgid "raspyhub-reading"
+msgstr "Lecture de la borne sur RaspyHub…"
+
+msgid "raspyhub-unknown"
+msgstr "RaspyHub ne connaît plus cette borne : reliez-la à nouveau."
+
+msgid "raspyhub-players"
+msgstr "Joueurs reliés : {count}"
+
+msgid "raspyhub-unreachable"
+msgstr "RaspyHub injoignable pour l'instant"
+
+msgid "raspyhub-unlink-question"
+msgstr "Délier la borne de RaspyHub ?"
+
+msgid "raspyhub-unlinking"
+msgstr "Déliaison de la borne…"
+
+msgid "raspyhub-unlinked"
+msgstr "Borne déliée de RaspyHub"
