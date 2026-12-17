@@ -12416,3 +12416,6 @@ msgstr "Meilleure volée"
 
 msgid "Meilleur checkout"
 msgstr "Meilleur checkout"
+
+msgid "raspyhub-robots-reading"
+msgstr "Lecture des robots ajoutés depuis RaspyHub…"

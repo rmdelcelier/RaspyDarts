@@ -185,7 +185,7 @@ def players_kept(players):
     '''
     What the borne keeps of its linked players
     '''
-    return [{key: player.get(key) for key in ('uid', 'pseudo', 'display_name', 'local_name', 'managed')}
+    return [{key: player.get(key) for key in ('uid', 'pseudo', 'display_name', 'local_name', 'managed', 'consents')}
             for player in players or [] if isinstance(player, dict) and player.get('uid')]
 
 
@@ -553,6 +553,13 @@ def send_games(version, logs):
             sync_avatars(version, logs)
         except Exception as error:    # pylint: disable=broad-except
             logs.error(f"RaspyHub : images not made the same ({error})")
+        # The darts of the players for their robots, the robots added to the borne (include/craspyhubrobots.py)
+        try:
+            from include import craspyhubrobots    # pylint: disable=import-outside-toplevel
+            craspyhubrobots.send_darts(version, logs)
+            craspyhubrobots.sync(version, logs)
+        except Exception as error:    # pylint: disable=broad-except
+            logs.error(f"RaspyHub : robots not sent or not read ({error})")
         players = linked_players()
         if not players:
             return 0

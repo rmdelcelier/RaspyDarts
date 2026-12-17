@@ -175,6 +175,9 @@ def record(player, target_leds, dart, logs=None):
         path = file_of(player)
         with open(path, 'a', encoding='utf-8') as file:
             file.write(json.dumps([aim_text, text_of(*hit)]) + '\n')
+        # A player linked to an account of RaspyHub : sent there for his robot (include/craspyhubrobots.py)
+        from include import craspyhubrobots    # pylint: disable=import-outside-toplevel
+        craspyhubrobots.queue(player, aim_text, text_of(*hit))
         # Now and then : the oldest ones left out
         if os.path.getsize(path) > KEPT * 40:
             darts = read(player)
@@ -186,13 +189,13 @@ def record(player, target_leds, dart, logs=None):
             logs.warning(f"Ghost : dart of {player} not kept ({error})")
 
 
-def read(player):
+def read(player, path=None):
     '''
-    The darts kept of a player : [[aimed, hit]], the oldest first
+    The darts kept of a player : [[aimed, hit]], the oldest first (path : another file, a robot of RaspyHub)
     '''
     darts = []
     try:
-        with open(file_of(player), encoding='utf-8') as file:
+        with open(path or file_of(player), encoding='utf-8') as file:
             for line in file:
                 try:
                     item = json.loads(line)
@@ -209,6 +212,16 @@ def count(player):
     return len(read(player))
 
 
+def robot_file(player):
+    '''
+    The darts of a robot added from RaspyHub (include/craspyhubrobots.py) of this name, None : a player
+    of the borne
+    '''
+    from include import craspyhubrobots    # pylint: disable=import-outside-toplevel
+    robot = craspyhubrobots.robot_of(player)
+    return craspyhubrobots.darts_file(robot['uid']) if robot else None
+
+
 # ------------------------------------------------------------------ the ghost throwing
 class Ghost:
     '''
@@ -222,7 +235,7 @@ class Ghost:
         self.bull = []
         # The darts thrown freely (nothing lit) : as they landed
         self.free = []
-        for aim_text, hit_text in read(player):
+        for aim_text, hit_text in read(player, robot_file(player)):
             if aim_text == FREE:
                 self.free.append(hit_text)
                 continue

@@ -12854,3 +12854,6 @@ msgstr "Beste beurt"
 
 msgid "Meilleur checkout"
 msgstr "Beste checkout"
+
+msgid "raspyhub-robots-reading"
+msgstr "Robots toegevoegd vanuit RaspyHub worden gelezen…"

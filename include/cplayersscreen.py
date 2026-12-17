@@ -1287,6 +1287,23 @@ class PlayersScreen:
             if name and name.casefold() not in [item.casefold() for item in known]:
                 known.append(name)
         items = []
+        # The robots added from RaspyHub (players met online, include/craspyhubrobots.py) : read again, first
+        from include import craspyhub, craspyhubrobots    # pylint: disable=import-outside-toplevel
+        if craspyhub.linked():
+            # (the screen as it was put back under the list : not the message)
+            before = screen.screen.copy()
+            screen.message([self.translate('raspyhub-robots-reading')], 1, None, 'middle', 'big', animate=False)
+            try:
+                craspyhubrobots.sync(craspyhub.game_version(), screen.logs)
+            except Exception as error:    # pylint: disable=broad-except
+                screen.logs.error(f"RaspyHub : robots not read ({error})")
+            screen.screen.blit(before, (0, 0))
+        for robot in craspyhubrobots.robots():
+            name = robot['name']
+            if robot.get('darts', 0) >= cghost.NEEDED and cghost.ghost_name(name) not in players:
+                detail = craspyhubrobots.level_text(robot.get('level'), self.translate) or \
+                    self.translate('ghost-darts').replace('{n}', str(robot['darts']))
+                items.append((name, f"{name} · RaspyHub · {detail}", self.avatars.of(cghost.ghost_name(name))))
         for name in known:
             darts = cghost.count(name)
             if darts >= cghost.NEEDED and cghost.ghost_name(name) not in players:

@@ -351,6 +351,12 @@ class Avatars:
         same)
         '''
         level = robot_level(name)
+        if str(name).startswith(GHOST_MARK):
+            # The robot of a player added from RaspyHub (include/craspyhubrobots.py) : the image of his account
+            from include import craspyhubrobots    # pylint: disable=import-outside-toplevel
+            image = craspyhubrobots.image_of(shown_name(name))
+            if image is not None:
+                return image
         chosen = path(self.chosen.get(self.key(name) if level is None else self.robot_key(name)))
         if chosen is not None:
             return chosen

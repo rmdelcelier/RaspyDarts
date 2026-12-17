@@ -12810,3 +12810,6 @@ msgstr "Best volley"
 
 msgid "Meilleur checkout"
 msgstr "Best checkout"
+
+msgid "raspyhub-robots-reading"
+msgstr "Reading the robots added from RaspyHub…"
