@@ -12656,3 +12656,18 @@ msgstr "Spieler mit dem Konto verbunden"
 
 msgid "raspyhub-player-account"
 msgstr "Konto: {name} ({pseudo})"
+
+msgid "raspyhub-player-name-local"
+msgstr "Auf dem Automaten „{name}“ nennen, wie das Konto"
+
+msgid "raspyhub-player-name-account"
+msgstr "Dem Konto den Namen „{name}“ geben"
+
+msgid "raspyhub-player-naming"
+msgstr "Name des Kontos wird geändert…"
+
+msgid "raspyhub-player-named"
+msgstr "Name des Kontos geändert"
+
+msgid "raspyhub-player-not-done"
+msgstr "Von RaspyHub abgelehnt oder RaspyHub im Moment nicht erreichbar"

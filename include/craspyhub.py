@@ -105,12 +105,14 @@ def shown_name(person):
     return person.get('display_name') or person.get('pseudo') or ''
 
 
-def call(method, path, version, body=None, key=True):
+def call(method, path, version, body=None, key=True, data=None, headers=None):
     '''
     A request to the API : (status, answer as a dict). (None, {}) : RaspyHub not reached.
-    401 borne_unknown with the key : the key forgotten
+    401 borne_unknown with the key : the key forgotten. data : a body as it is (an image),
+    headers : more headers
     '''
     import requests    # pylint: disable=import-outside-toplevel
+    headers_given = headers or {}
     headers = dict(cupdate.HEADERS)
     ident = cupdate.machine_id()
     if ident:
@@ -122,19 +124,20 @@ def call(method, path, version, body=None, key=True):
         if not token:
             return 401, {'error': 'borne_unknown'}
         headers['Authorization'] = f'Bearer {token}'
+    headers.update(headers_given)
     try:
-        answer = requests.request(method, API + path, json=body, headers=headers, timeout=TIMEOUT)
+        answer = requests.request(method, API + path, json=body, data=data, headers=headers, timeout=TIMEOUT)
     except requests.RequestException:
         return None, {}
     try:
-        data = answer.json()
+        result = answer.json()
     except ValueError:
-        data = {}
-    if not isinstance(data, dict):
-        data = {}
-    if key and answer.status_code == 401 and data.get('error') == 'borne_unknown':
+        result = {}
+    if not isinstance(result, dict):
+        result = {}
+    if key and answer.status_code == 401 and result.get('error') == 'borne_unknown':
         forget_key()
-    return answer.status_code, data
+    return answer.status_code, result
 
 
 def ask_code(version, local_name=None):
@@ -197,6 +200,9 @@ def refresh(version):
         if kept:
             kept.update({'id': data.get('id'), 'name': data.get('name'), 'owner': data.get('owner'),
                          'players': players_kept(data.get('players'))})
+            # (the images of the accounts : compared with those of the borne, sync_avatars)
+            kept['server_avatars'] = {player['uid']: player.get('avatar') for player in data.get('players') or []
+                                      if isinstance(player, dict) and player.get('uid')}
             save(kept)
         return data
     if status == 401:
@@ -257,6 +263,21 @@ def renamed(old, new):
         new = None
     kept.setdefault('renamed', {})[uid] = new or ''
     save(kept)
+
+
+def set_display_name(uid, name, version):
+    '''
+    PATCH /borne/players/:uid : the name on the bornes of an account (the same everywhere). True :
+    done, False : refused or RaspyHub not reached
+    '''
+    status, data = call('PATCH', f'/borne/players/{uid}', version, {'display_name': name})
+    if status == 200:
+        kept = load()
+        if kept:
+            kept['players'] = players_kept(data.get('players'))
+            save(kept)
+        return True
+    return False
 
 
 def unlink_player(uid, version):
@@ -335,6 +356,121 @@ def keep_sent(done):
     os.replace(temporary, sent_file())
 
 
+def avatar_local(avatars, name):
+    '''
+    The image chosen for a player on the borne, as compared with RaspyHub : 'category/file.png', the
+    full path of an image, None : none chosen
+    '''
+    return avatars.chosen_of(name) or None
+
+
+def push_avatar(uid, chosen, base, version):
+    '''
+    The image chosen on the borne sent to the account (PUT, DELETE when none) : (status, answer)
+    '''
+    from include import cavatars    # pylint: disable=import-outside-toplevel
+    headers = {'X-Avatar-Base': base or 'none'}
+    if chosen is None:
+        return call('DELETE', f'/avatars/{uid}', version, headers=headers)
+    if not os.path.isabs(chosen) and chosen.split('/', 1)[0] in cavatars.CATEGORIES:
+        return call('PUT', f'/avatars/{uid}', version, {'game': chosen}, headers=headers)
+    file = cavatars.path(chosen)
+    if not file or not os.path.isfile(file):
+        return None, {}
+    with open(file, 'rb') as source:
+        content = source.read()
+    if len(content) > 1024 ** 2:
+        return None, {}
+    headers['Content-Type'] = 'image/jpeg' if file.lower().endswith(('.jpg', '.jpeg')) else 'image/png'
+    return call('PUT', f'/avatars/{uid}', version, data=content, headers=headers)
+
+
+def adopt_avatar(avatars, name, avatar, version, logs):
+    '''
+    The image of the account taken on the borne : an image of the game (if the borne has it), a
+    photo fetched and kept with his images, none (his own again, drawn from his name). False : not
+    taken (fetched badly, an image of the game this borne has not)
+    '''
+    from include import cavatars    # pylint: disable=import-outside-toplevel
+    if not avatar:
+        avatars.choose(name, None)
+        return True
+    if avatar.get('kind') == 'game':
+        ref = str(avatar.get('ref') or '')
+        if cavatars.path(ref) and os.path.isfile(cavatars.path(ref)):
+            avatars.choose(name, ref)
+            return True
+        logs.info(f"RaspyHub : image {ref} of an account not in this version of the game, kept as it is")
+        return False
+    import io    # pylint: disable=import-outside-toplevel
+    import requests    # pylint: disable=import-outside-toplevel
+    from PIL import Image    # pylint: disable=import-outside-toplevel
+    address = str(avatar.get('url') or '')
+    if not address.startswith('/'):
+        return False
+    try:
+        answer = requests.get(f'https://{HOST}{address}', timeout=TIMEOUT,
+                              headers={**cupdate.HEADERS, 'Authorization': f"Bearer {load().get('token', '')}"})
+        if answer.status_code != 200:
+            return False
+        picture = Image.open(io.BytesIO(answer.content))
+        picture.load()
+    except (requests.RequestException, OSError, ValueError):
+        return False
+    avatars.choose(name, cavatars.save_own(name, picture))
+    return True
+
+
+def sync_avatars(version, logs):
+    '''
+    The images of the linked players and of their accounts made the same : changed on the borne
+    since the last time (avatars.json) : sent ; else changed on RaspyHub (its version) : taken. A
+    player linked just now : the image of his account if he has one, else the one of the borne sent
+    '''
+    from include import cavatars    # pylint: disable=import-outside-toplevel
+    kept = load()
+    server = kept.get('server_avatars') or {}
+    states = kept.get('avatars') or {}
+    avatars = cavatars.Avatars(logs)
+    changed = False
+    for name, uid in linked_players():
+        remote = server.get(uid)
+        remote_version = remote.get('version') if isinstance(remote, dict) else None
+        local = avatar_local(avatars, name)
+        state = states.get(uid)
+        if state is None and remote_version is None and local is None:
+            states[uid] = {'version': None, 'local': None}
+            changed = True
+            continue
+        if state is not None and local != state.get('local') or (state is None and remote_version is None):
+            # Changed on the borne (or nothing on the account yet) : sent
+            status, data = push_avatar(uid, local, (state or {}).get('version'), version)
+            if status == 200:
+                answer = data.get('avatar')
+                states[uid] = {'version': answer.get('version') if isinstance(answer, dict) else None, 'local': local}
+                logs.info(f"RaspyHub : image of {name} sent to his account")
+                changed = True
+                continue
+            if status == 409 and 'avatar' in data:
+                remote = data.get('avatar')
+                remote_version = remote.get('version') if isinstance(remote, dict) else None
+            else:
+                logs.warning(f"RaspyHub : image of {name} not sent ({status} {data.get('error', '')})")
+                continue
+        elif state is not None and remote_version == state.get('version'):
+            continue
+        # Changed on RaspyHub (or changed on both : the last one, RaspyHub's) : taken
+        if adopt_avatar(avatars, name, remote, version, logs):
+            logs.info(f"RaspyHub : image of the account of {name} taken")
+        states[uid] = {'version': remote_version, 'local': avatar_local(avatars, name)}
+        changed = True
+    if changed:
+        kept = load()
+        if kept:
+            kept['avatars'] = states
+            save(kept)
+
+
 # At most in one sending (RaspyHub : 25 games, 64 ko)
 SEND_MOST = 25
 SEND_BYTES = 60000
@@ -354,6 +490,10 @@ def send_games(version, logs):
     try:
         if refresh(version) in (None, 'unknown'):
             return 0
+        try:
+            sync_avatars(version, logs)
+        except Exception as error:    # pylint: disable=broad-except
+            logs.error(f"RaspyHub : images not made the same ({error})")
         players = linked_players()
         if not players:
             return 0

@@ -455,6 +455,9 @@ class MyPlayersScreen(PlayersScreen):
         self.avatars.refresh()
         if avatar != self.avatars.chosen_of(name):
             self.avatars.choose(name, avatar)
+        # The borne linked to RaspyHub : his image sent to his account if he has one
+        from include import craspyhub    # pylint: disable=import-outside-toplevel
+        craspyhub.send_games_later(self.screen.config.pyDartsVersion, self.screen.logs)
 
 
 def cavatars_prefix(name):

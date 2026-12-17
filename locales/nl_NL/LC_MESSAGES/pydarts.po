@@ -12701,3 +12701,18 @@ msgstr "Speler gekoppeld aan het account"
 
 msgid "raspyhub-player-account"
 msgstr "Account: {name} ({pseudo})"
+
+msgid "raspyhub-player-name-local"
+msgstr "Hem \"{name}\" noemen op de kast, zoals het account"
+
+msgid "raspyhub-player-name-account"
+msgstr "Het account de naam \"{name}\" geven"
+
+msgid "raspyhub-player-naming"
+msgstr "Naam van het account wordt gewijzigd…"
+
+msgid "raspyhub-player-named"
+msgstr "Naam van het account gewijzigd"
+
+msgid "raspyhub-player-not-done"
+msgstr "Geweigerd door RaspyHub, of RaspyHub is nu niet bereikbaar"

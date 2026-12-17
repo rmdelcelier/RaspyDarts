@@ -1645,7 +1645,12 @@ class PlayersScreen:
                 if chosen is not False:
                     colour = chosen
             elif key in ENTER_KEYS and selected == ACCOUNT and not robot:
-                self.account(cavatars.shown_name(old), name)
+                typed = self.account(cavatars.shown_name(old), name)
+                if typed and typed != name:
+                    # Named as his account (validated with Valider, as a name typed)
+                    if not avatar:
+                        avatar = self.avatars.default_relative(name)
+                    name = typed
             elif key in ENTER_KEYS and selected == PHOTO_CAM and not robot:
                 taken = self.selfie(name)
                 if taken:
@@ -1690,9 +1695,9 @@ class PlayersScreen:
 
     def account(self, saved, name):
         '''
-        The line RaspyHub : the player linked to an account (a QR code for his phone), or no more
-        (his account stays). saved : his name kept on the borne (a new name not validated yet :
-        validated first)
+        The line RaspyHub : the player linked to an account (a QR code for his phone), named as his
+        account (the name returned) or his account named as him, or not linked any more (his account
+        stays). saved : his name kept on the borne (a new name not validated yet : validated first)
         '''
         from include import caccount, craspyhub    # pylint: disable=import-outside-toplevel
         import queue    # pylint: disable=import-outside-toplevel
@@ -1701,24 +1706,38 @@ class PlayersScreen:
         translate = self.translate
         if name != saved or not saved:
             screen.message([translate('raspyhub-player-validate-first')], 3000, screen.colorset['menu-ko'])
-            return
+            return None
         found = craspyhub.account_of(saved)
         if found is None:
             craspyhub.link_screen(screen, local_name=saved)
-            return
-        answer = self.pick_list(translate('raspyhub-player-linked-to').replace('{name}', craspyhub.shown_name(found))
-                                .replace('{pseudo}', found.get('pseudo') or ''),
-                                [('keep', translate('raspyhub-player-keep'), None),
-                                 ('unlink', translate('raspyhub-player-unlink'), None)], 'keep')
-        if answer != 'unlink':
-            return
+            return None
+        shown = craspyhub.shown_name(found)
+        items = [('keep', translate('raspyhub-player-keep'), None)]
+        if shown and shown != saved:
+            items.append(('local', translate('raspyhub-player-name-local').replace('{name}', shown), None))
+        if (found.get('display_name') or '') != saved and len(saved) <= 24:
+            items.append(('account', translate('raspyhub-player-name-account').replace('{name}', saved), None))
+        items.append(('unlink', translate('raspyhub-player-unlink'), None))
+        answer = self.pick_list(translate('raspyhub-player-linked-to').replace('{name}', shown)
+                                .replace('{pseudo}', found.get('pseudo') or ''), items, 'keep')
+        if answer == 'local':
+            return shown
+        if answer not in ('account', 'unlink'):
+            return None
         results = queue.Queue(maxsize=1)
         version = screen.config.pyDartsVersion
-        threading.Thread(target=lambda: results.put((craspyhub.unlink_player(found['uid'], version), None)), daemon=True).start()
-        done, _error = caccount.wait_screen(screen, ('raspyhub-unlinking',), results)
+        if answer == 'account':
+            work, waiting, done_text = (lambda: craspyhub.set_display_name(found['uid'], saved, version)), 'raspyhub-player-naming', \
+                'raspyhub-player-named'
+        else:
+            work, waiting, done_text = (lambda: craspyhub.unlink_player(found['uid'], version)), 'raspyhub-unlinking', \
+                'raspyhub-player-unlinked'
+        threading.Thread(target=lambda: results.put((work(), None)), daemon=True).start()
+        done, _error = caccount.wait_screen(screen, (waiting,), results)
         if done is not None:
-            screen.message([translate('raspyhub-player-unlinked' if done else 'raspyhub-unreachable')], 2500,
+            screen.message([translate(done_text if done else 'raspyhub-player-not-done')], 2500,
                            screen.colorset['menu-ok' if done else 'menu-ko'])
+        return None
 
     def colour_name(self, colour):
         if colour is None:
@@ -1791,3 +1810,6 @@ class PlayersScreen:
         self.avatars.rename(old, new)
         if avatar != self.avatars.chosen_of(new):
             self.avatars.choose(new, avatar)
+        # The borne linked to RaspyHub : his image sent to his account if he has one
+        from include import craspyhub    # pylint: disable=import-outside-toplevel
+        craspyhub.send_games_later(self.screen.config.pyDartsVersion, self.screen.logs)

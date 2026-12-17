@@ -12661,3 +12661,18 @@ msgstr "Jugador vinculado a su cuenta"
 
 msgid "raspyhub-player-account"
 msgstr "Cuenta: {name} ({pseudo})"
+
+msgid "raspyhub-player-name-local"
+msgstr "Llamarlo «{name}» en la máquina, como su cuenta"
+
+msgid "raspyhub-player-name-account"
+msgstr "Dar el nombre «{name}» a su cuenta"
+
+msgid "raspyhub-player-naming"
+msgstr "Cambiando el nombre de la cuenta…"
+
+msgid "raspyhub-player-named"
+msgstr "Nombre de la cuenta cambiado"
+
+msgid "raspyhub-player-not-done"
+msgstr "Rechazado por RaspyHub, o RaspyHub no disponible por ahora"

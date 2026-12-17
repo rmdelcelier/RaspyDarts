@@ -12657,3 +12657,18 @@ msgstr "Player linked to the account"
 
 msgid "raspyhub-player-account"
 msgstr "Account: {name} ({pseudo})"
+
+msgid "raspyhub-player-name-local"
+msgstr "Call him \"{name}\" on the machine, as the account"
+
+msgid "raspyhub-player-name-account"
+msgstr "Give the name \"{name}\" to the account"
+
+msgid "raspyhub-player-naming"
+msgstr "Changing the name of the account…"
+
+msgid "raspyhub-player-named"
+msgstr "Name of the account changed"
+
+msgid "raspyhub-player-not-done"
+msgstr "Refused by RaspyHub, or RaspyHub cannot be reached for now"
