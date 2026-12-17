@@ -130,10 +130,11 @@ MIXER_BUFFER = 4096
 
 def intro_is_playing():
     '''
-    True while the intro video launched when the session opens (scripts/Intro.sh) is playing
+    True while the intro video launched when the session opens (scripts/Intro.sh) is playing (not
+    Intro.sh prepare, launched by the game : see Screen.prepare_intro_picture)
     '''
     try:
-        return subprocess.call(['pgrep', '-f', 'scripts/Intro.sh'],
+        return subprocess.call(['pgrep', '-f', r'scripts/Intro\.sh$'],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
     except OSError:
         return False
@@ -962,27 +963,39 @@ class Screen(pygame.Surface):
             self.bganim.display_changed()
 
     # The picture of the desktop (its wallpaper, crop) : seen behind the intro video and until the menu
+    # when the last picture of the video is unknown
     STARTUP_PICTURE = os.path.join(cpaths.ROOT_DIR, 'images', 'background.png')
+    # The last picture of the intro video playing, put there by scripts/Intro.sh
+    INTRO_LAST_PICTURE = os.path.join(cpaths.user_dir(), 'cache', 'intro-fin.png')
 
     def paint_startup_picture(self):
         '''
-        The window of the game opened under the intro video (omxplayer) : the picture of the desktop
-        on it at once, as pcmanfm shows it (filled, cut at the edges), until the main menu. It was
-        black for 1.3 s, then « Chargement... », between the end of the video and the menu
+        The window of the game opened under the intro video (omxplayer) : the last picture of the
+        video on it at once, as omxplayer shows it (whole, centred, black around), until the main
+        menu. The video ends 4 to 8 s before the menu on a Pi 3 : its end stays on the screen, the menu
+        follows it. Without it (no ffmpeg, no intro), the picture of the desktop (filled, cut at
+        the edges, as pcmanfm shows it). It was black for 1.3 s, then « Chargement... », between
+        the end of the video and the menu
         '''
         # (a copy in the size of the screen, kept : the picture of 2752 x 1536 took 1.45 s to load
         # and scale on a Pi 3, the window stayed black meanwhile ; the copy 0.09 s)
         try:
             width, height = self.screen.get_size()
-            kept = os.path.join(cpaths.user_dir(), 'cache', f'demarrage-{width}x{height}.jpg')
-            if os.path.isfile(kept) and os.path.getmtime(kept) >= os.path.getmtime(self.STARTUP_PICTURE):
+            source, fill, name = self.STARTUP_PICTURE, True, 'demarrage'
+            if os.path.isfile(self.INTRO_LAST_PICTURE) and intro_is_playing():
+                source, fill, name = self.INTRO_LAST_PICTURE, False, 'demarrage-intro'
+            kept = os.path.join(cpaths.user_dir(), 'cache', f'{name}-{width}x{height}.jpg')
+            if os.path.isfile(kept) and os.path.getmtime(kept) >= os.path.getmtime(source):
                 picture = pygame.image.load(kept).convert()
             else:
-                picture = pygame.image.load(self.STARTUP_PICTURE).convert()
-                scale = max(width / picture.get_width(), height / picture.get_height())
-                size = (max(1, round(picture.get_width() * scale)), max(1, round(picture.get_height() * scale)))
-                picture = pygame.transform.smoothscale(picture, size).subsurface(
-                    pygame.Rect((size[0] - width) // 2, (size[1] - height) // 2, width, height)).copy()
+                loaded = pygame.image.load(source).convert()
+                choose = max if fill else min
+                scale = choose(width / loaded.get_width(), height / loaded.get_height())
+                size = (max(1, round(loaded.get_width() * scale)), max(1, round(loaded.get_height() * scale)))
+                loaded = pygame.transform.smoothscale(loaded, size)
+                picture = pygame.Surface((width, height)).convert()
+                picture.fill((0, 0, 0))
+                picture.blit(loaded, ((width - size[0]) // 2, (height - size[1]) // 2))
                 try:
                     os.makedirs(os.path.dirname(kept), exist_ok=True)
                     pygame.image.save(picture, kept)
@@ -990,6 +1003,7 @@ class Screen(pygame.Surface):
                     self.logs.debug(f"Startup picture not kept : {error}")
             self.screen.blit(picture, (0, 0))
             pygame.display.flip()
+            self.logs.debug(f"Startup picture : {source}")
         except (pygame.error, OSError, ValueError, ZeroDivisionError) as error:
             self.logs.debug(f"Startup picture not shown : {error}")
 
@@ -10979,17 +10993,19 @@ class Screen(pygame.Surface):
 
     # The main menu was shown since the game is started
     main_menu_seen = False
-    # The starts kept for the intro video (scripts/Intro.sh)
-    MENU_TIMES = 6
+    # Intro.sh prepare : running, launched at (monotonic clock)
+    intro_prepare = None
+    intro_prepare_time = None
 
     def main_menu_drawn(self, name):
         '''
-        Measure of the start : the main menu is on the screen (the time since the power on : the hour of
-        the log jumps when the clock of the Pi is set by the network, while starting). Said before it was
-        drawn, the intro video ended 1 s too soon. The last ones kept for scripts/Intro.sh, which ends the
-        video then (the logs lost them after a few starts of the game without a start of the Pi)
+        Measure of the start, in the log : the main menu is on the screen (the time since the power
+        on : the hour of the log jumps when the clock of the Pi is set by the network, while starting)
         '''
-        if name != 'main' or self.main_menu_seen:
+        if name != 'main':
+            return
+        self.prepare_intro_picture()
+        if self.main_menu_seen:
             return
         self.main_menu_seen = True
         try:
@@ -10999,21 +11015,27 @@ class Screen(pygame.Surface):
             self.logs.debug("Main menu shown")
             return
         self.logs.debug(f"Main menu shown ({since:.1f} s after the power on)")
-        if since >= 120:
-            # (the game started again, not the Pi)
+
+    def prepare_intro_picture(self):
+        '''
+        The last picture of the intro video, shown under it at the next starts (scripts/Intro.sh,
+        paint_startup_picture) : made when the main menu is shown (a theme or a video may have been
+        chosen meanwhile), in the background, at the lowest priority ; nothing to do when it is there.
+        With omxplayer only (the other players : the window of the game hidden under the video)
+        '''
+        if not intro_over_screen():
             return
-        kept = os.path.join(cpaths.user_dir(), 'cache', 'menu-demarrage')
+        if self.intro_prepare is not None and self.intro_prepare.poll() is None:
+            return
+        if self.intro_prepare_time is not None and time.monotonic() - self.intro_prepare_time < 30:
+            return
+        self.intro_prepare_time = time.monotonic()
         try:
-            lines = []
-            if os.path.isfile(kept):
-                with open(kept, encoding='utf-8') as source:
-                    lines = source.read().split()
-            os.makedirs(os.path.dirname(kept), exist_ok=True)
-            with open(kept + '.tmp', 'w', encoding='utf-8') as target:
-                target.write('\n'.join((lines + [f'{since:.1f}'])[-self.MENU_TIMES:]) + '\n')
-            os.replace(kept + '.tmp', kept)
-        except (OSError, ValueError) as error:
-            self.logs.debug(f"Time of the main menu not kept : {error}")
+            self.intro_prepare = subprocess.Popen(
+                ['nice', '-n', '19', 'sh', os.path.join(cpaths.ROOT_DIR, 'scripts', 'Intro.sh'), 'prepare'],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError as error:
+            self.logs.debug(f"Last picture of the intro video not prepared : {error}")
 
     def main_menu(self):
         '''

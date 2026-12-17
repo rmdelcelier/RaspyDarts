@@ -607,6 +607,34 @@ if [ -e /dev/video10 ] && [ -f "$BOOT_CONFIG" ] \
     ok 'Webcam : reserve CMA de 128 Mo (au prochain demarrage, le jeu propose de redemarrer)'
 fi
 
+# ------------------------------------------------------------
+# Fond pendant l'ouverture de session, sous la video d'introduction
+# ------------------------------------------------------------
+# Lance par l'ecran de connexion des que le serveur graphique est pret (il efface l'ecran) : la
+# derniere image de la video d'introduction (scripts/Intro.sh), vue si la video finit avant que la
+# fenetre du jeu soit la (le fond du bureau s'y voyait) ; sans elle, l'image du bureau. Le meme
+# que celui de l'installation (scripts/install_on_pi.sh, write_display_setup_script)
+DISPLAY_SETUP=/usr/local/bin/raspydarts-display-setup
+if [ -f "$DISPLAY_SETUP" ]; then
+    cat > "$DISPLAY_SETUP" <<EOF
+#!/bin/sh
+# RaspyDarts : le fond pendant l'ouverture de session (scripts/install_on_pi.sh, reglages_systeme.sh)
+# Reglage d'ecran d'origine de Raspberry Pi OS
+[ -x /usr/share/dispsetup.sh ] && /usr/share/dispsetup.sh
+if [ -s $TARGET_HOME/.raspydarts/cache/intro-fin.png ] && command -v omxplayer > /dev/null; then
+    feh --no-fehbg --bg-max $TARGET_HOME/.raspydarts/cache/intro-fin.png 2> /dev/null
+else
+    feh --no-fehbg --bg-fill $PYDARTS/images/background_clear.png 2> /dev/null
+fi
+# pas de curseur de souris sur l'image (le jeu et le bureau ont le leur)
+printf '#define b_width 1\n#define b_height 1\nstatic char b_bits[] = { 0x00 };\n' > /tmp/raspydarts-blank.xbm
+xsetroot -cursor /tmp/raspydarts-blank.xbm /tmp/raspydarts-blank.xbm 2> /dev/null
+exit 0
+EOF
+    chmod 755 "$DISPLAY_SETUP"
+    ok "Fond de l'ouverture de session : derniere image de la video d'introduction"
+fi
+
 # Version reglee : le jeu ne relance ce script qu'a la version suivante
 mkdir -p "$(dirname "$STATE")"
 head -n 1 "$PYDARTS/VERSION" 2>/dev/null > "$STATE"

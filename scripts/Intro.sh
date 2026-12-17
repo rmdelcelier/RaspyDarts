@@ -35,9 +35,16 @@ find_intro() {
 	fi
 }
 
+# No intro video : no last picture of one (the background of the session, the window of the game :
+# the picture of the desktop, see last_picture below)
+no_intro() {
+	rm -f "$PYDARTS_HOME/cache/intro-fin.png"
+	exit 0
+}
+
 # No intro video for this theme (Modifier les écrans > Vidéo d'introduction > Aucune)
 if [ -s "$PYDARTS_HOME/$PYDARTS_CFG" ] && [ -f "$PYDARTS_THEME_VIDEOS/intro.none" ]; then
-	exit 0
+	no_intro
 fi
 
 video=""
@@ -60,7 +67,7 @@ if [ "$video" = "" ]; then
 	video="`find_intro "$PYDARTS_VIDEOS"`"
 fi
 if [ "$video" = "" ]; then
-	exit 0
+	no_intro
 fi
 
 # Output of the sound, as the game (include/caudio.py) : PipeWire is not started yet, the card
@@ -126,53 +133,56 @@ case "$(sed -n 's/^[[:space:]]*Option[[:space:]]*"Rotate"[[:space:]]*"\([A-Za-z]
 	*) orientation=0 ;;
 esac
 
-# The video ends when the game shows its menu : a video which ends sooner leaves its picture of
-# waiting on the screen (the picture of the desktop, include/cscreen.py paint_startup_picture),
-# 2.5 s measured on a Pi 3 once the start got faster (cloud-init stopped). Its start delayed by
-# what is missing : the latest menu of the 6 last starts (written by the game once its menu is on the
-# screen, include/cscreen.py main_menu_drawn ; 38.5 to 43.3 s on the same Pi 3), minus the length of the
-# video (measured when it was played before). A start much longer than the others (more than 6 s after
-# the shortest : the first one after an update, 51 s for 44 s) is not counted
-DURATIONS="$PYDARTS_HOME/cache/intro-durees"
-uptime_now() {
-	cut -d' ' -f1 /proc/uptime
+# The last picture of the video, for the game (include/cscreen.py paint_startup_picture) : the
+# video starts at once and ends before the menu is ready (on a Pi 3 : 24 s of video from 18 s, the
+# menu at 46 to 51 s) ; the window of the game, under the video, shows this picture until its menu,
+# the end of the video is not seen (the picture of the desktop was seen there). Made by the game
+# once its menu is shown (Intro.sh prepare), for the next starts, kept by video (its path and its
+# date) : ffmpeg takes 3 s on a Pi 3 (its start alone : 2.7 s), 14 s while the Pi starts, it
+# delayed the video as much. A video without it (just chosen) : the picture of the desktop once.
+# Also the background of the session (scripts/reglages_systeme.sh, raspydarts-display-setup)
+LAST_PICTURES="$PYDARTS_HOME/cache/intro-fin"
+last_picture_of() {
+	printf '%s/%s.png' "$LAST_PICTURES" "`printf '%s %s' "$1" "$(stat -c %Y "$1" 2> /dev/null)" | md5sum | cut -c 1-16`"
 }
-menu_time="$(awk '$1 > 0 && $1 < 120' "$PYDARTS_HOME/cache/menu-demarrage" 2> /dev/null | sort -n | awk 'NR == 1 { first = $1 } $1 <= first + 6 { last = $1 } END { print last }')"
-# (the file : a line by video, its length, a tab, its path)
-duration="$(awk -F '\t' -v v="$video" '$2 == v { d = $1 } END { print d }' "$DURATIONS" 2> /dev/null)"
-# A video never played (a new theme, an update, a video chosen) : the length of its file, + 1 s for
-# omxplayer to open it (21.6 s played in 22.9 and 24.0 s) ; without it, no delay : the desktop seen
-# 1.5 s at the first start with the intro of Sombre v5. Not kept : the played length replaces it
-estimate="$duration"
-if [ -z "$estimate" ] && command -v ffprobe > /dev/null 2>&1; then
-	estimate="$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$video" 2> /dev/null \
-		| awk '$1 > 0 { printf "%.1f", $1 + 1; exit }')"
+if [ "$1" = "prepare" ]; then
+	command -v ffmpeg > /dev/null 2>&1 || exit 0
+	# (videos of a folder intro : one at random at each start, all of them made)
+	case "$video" in
+		*/intro/*) videos="`find "$(dirname "$video")" -maxdepth 1 -type f \( -name "*.mp4" -o -name "*.mkv" \)`" ;;
+		*) videos="$video" ;;
+	esac
+	echo "$videos" | while IFS= read -r one; do
+		picture="`last_picture_of "$one"`"
+		[ -z "$one" ] || [ -s "$picture" ] && continue
+		mkdir -p "$LAST_PICTURES" || exit 0
+		ffmpeg -v error -y -threads 1 -sseof -0.1 -i "$one" -an -update 1 "${picture%.png}.tmp.png" < /dev/null \
+			&& [ -s "${picture%.png}.tmp.png" ] && mv -f "${picture%.png}.tmp.png" "$picture"
+		rm -f "${picture%.png}.tmp.png"
+	done
+	exit 0
 fi
-delay="$(awk -v m="$menu_time" -v d="$estimate" -v t="$(uptime_now)" 'BEGIN { if (m == "" || d == "") { print 0; exit } x = m - (t + d) + 0.5; if (x < 0) x = 0; if (x > 8) x = 8; printf "%.1f", x }')"
-if [ "$delay" != "0" ] && [ "$delay" != "0.0" ]; then
-	echo "Intro delayed by $delay s (menu at $menu_time s, video of $estimate s${duration:+ played}${duration:- from its file})" >&2
-	sleep "$delay"
-fi
-
-# The length of the video, kept for the next start : the shortest seen (omxplayer opens more or
-# less slowly as the start loads the Pi : 23.5 to 25.9 s measured for the same video), so that it
-# does not end before the menu ; a length far from it (another video under the same name) replaces it
-keep_duration() {
-	length="$(awk -v a="$1" -v b="$(uptime_now)" -v d="$duration" 'BEGIN { x = b - a; if (d != "" && d < x && x - d < 5) x = d; printf "%.1f", x }')"
-	mkdir -p "$PYDARTS_HOME/cache" 2> /dev/null || return
-	{ awk -F '\t' -v v="$video" '$2 != v' "$DURATIONS" 2> /dev/null; printf '%s\t%s\n' "$length" "$video"; } > "$DURATIONS.new" \
-		&& mv -f "$DURATIONS.new" "$DURATIONS"
-	[ "$(id -u)" -eq 0 ] && chown "$(stat -c %u:%g "$PYDARTS_HOME")" "$PYDARTS_HOME/cache" "$DURATIONS" 2> /dev/null
+last_picture() {
+	picture="`last_picture_of "$video"`"
+	if [ -s "$picture" ]; then
+		# (copied only when it changes : the game keeps it in the size of the screen while it is not newer)
+		cmp -s "$picture" "$PYDARTS_HOME/cache/intro-fin.png" 2> /dev/null \
+			|| cp -f "$picture" "$PYDARTS_HOME/cache/intro-fin.png"
+		[ "$(id -u)" -eq 0 ] && chown "$(stat -c %u:%g "$PYDARTS_HOME")" "$PYDARTS_HOME/cache/intro-fin.png" 2> /dev/null
+	else
+		rm -f "$PYDARTS_HOME/cache/intro-fin.png"
+	fi
+	# (kept by older versions, which delayed the video so that it ended with the menu)
+	rm -f "$PYDARTS_HOME/cache/menu-demarrage" "$PYDARTS_HOME/cache/intro-durees"
 }
 
 # omxplayer only exists on Raspbian Buster
 if command -v omxplayer > /dev/null 2>&1; then
-	started="`uptime_now`"
+	last_picture
 	system="`system_millibels`"
 	millibels="`awk -v a="$millibels" -v b="${system:-0}" 'BEGIN { x = a + b; if (x < -6000) x = -6000; printf "%d", x }'`"
 	echo "Intro at $millibels mB (general volume of the output : ${system:-0} mB)" >&2
 	omxplayer --orientation "$orientation" --vol "$millibels" -o "`sound_output`" "$video"
-	keep_duration "$started"
 elif command -v cvlc > /dev/null 2>&1; then
 	# The game starts at the same time : it loads behind the video and goes up to its menu
 	# in a hidden window, shown as soon as this script is finished (see intro_is_playing

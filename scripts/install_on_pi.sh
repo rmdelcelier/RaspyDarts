@@ -350,15 +350,21 @@ patch_lightdm() {
     fi
 }
 
-# Le lancement du serveur graphique efface l'ecran : l'image de demarrage est reaffichee
-# aussitot, et reste jusqu'a la video d'introduction
+# Le lancement du serveur graphique efface l'ecran : le fond est repeint aussitot, sous la video
+# d'introduction (omxplayer) : sa derniere image (scripts/Intro.sh), vue si la video finit avant
+# que la fenetre du jeu soit la ; sans elle, l'image du bureau. Le meme dans
+# scripts/reglages_systeme.sh (les bornes deja installees le recoivent avec la mise a jour)
 write_display_setup_script() {
     cat > "$1" <<EOF
 #!/bin/sh
-# RaspyDarts : l'image de demarrage reste a l'ecran pendant l'ouverture de session
+# RaspyDarts : le fond pendant l'ouverture de session (scripts/install_on_pi.sh, reglages_systeme.sh)
 # Reglage d'ecran d'origine de Raspberry Pi OS
 [ -x /usr/share/dispsetup.sh ] && /usr/share/dispsetup.sh
-feh --no-fehbg --bg-fill $PYDARTS/images/background_clear.png 2> /dev/null
+if [ -s $TARGET_HOME/.raspydarts/cache/intro-fin.png ] && command -v omxplayer > /dev/null; then
+    feh --no-fehbg --bg-max $TARGET_HOME/.raspydarts/cache/intro-fin.png 2> /dev/null
+else
+    feh --no-fehbg --bg-fill $PYDARTS/images/background_clear.png 2> /dev/null
+fi
 # pas de curseur de souris sur l'image (le jeu et le bureau ont le leur)
 printf '#define b_width 1\n#define b_height 1\nstatic char b_bits[] = { 0x00 };\n' > /tmp/raspydarts-blank.xbm
 xsetroot -cursor /tmp/raspydarts-blank.xbm /tmp/raspydarts-blank.xbm 2> /dev/null
