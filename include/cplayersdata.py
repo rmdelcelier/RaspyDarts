@@ -416,8 +416,20 @@ def follow_journal(old, new, logs):
         logs.warning(f"Players : journal of the games not changed for {old} ({error})")
 
 
+def follow_raspyhub(old, new, logs):
+    '''
+    His account of RaspyHub (include/craspyhub.py) follows him
+    '''
+    from include import craspyhub    # pylint: disable=import-outside-toplevel
+    try:
+        craspyhub.renamed(old, new)
+    except (OSError, ValueError) as error:
+        logs.warning(f"Players : account of RaspyHub not followed for {old} ({error})")
+
+
 def follow_everywhere(config, logs, old, new):
     follow_colour(config, old, new)
+    follow_raspyhub(old, new, logs)
     follow_journal(old, new, logs)
     follow_avatar(old, new)
     follow_trophies(old, new, logs)

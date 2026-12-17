@@ -10,6 +10,9 @@ The borne linked to RaspyHub (the accounts of the players, compte.raspyhub.fr) :
 - Then every call is made with this key (Authorization: Bearer). A key RaspyHub does not know any
   more (401 borne_unknown : the borne reset on the page) : forgotten here, the borne can be linked
   again.
+- The games of the journal (include/cjournal.py) with a player linked to an account sent
+  (POST /games, after each game and at the start of the game) ; ~/.raspydarts/journal/raspyhub.json
+  : those RaspyHub has answered for.
 - Délier : POST /borne/forget (no owner nor players any more, the key worth nothing), the key
   forgotten here.
 
@@ -134,13 +137,17 @@ def call(method, path, version, body=None, key=True):
     return answer.status_code, data
 
 
-def ask_code(version):
+def ask_code(version, local_name=None):
     '''
-    A code to link the borne : the answer of POST /device, or (None, error)
+    A code to link the borne (local_name : a player of the borne, linked to an account) : the
+    answer of POST /device, or (None, error)
     '''
-    name = socket.gethostname() or 'RaspyDarts'
-    status, data = call('POST', '/device', version, {'purpose': 'borne', 'machine_id': cupdate.machine_id(),
-                                                     'version': str(version or ''), 'name': name[:40]}, key=False)
+    if local_name:
+        status, data = call('POST', '/device', version, {'purpose': 'joueur', 'local_name': local_name})
+    else:
+        name = socket.gethostname() or 'RaspyDarts'
+        status, data = call('POST', '/device', version, {'purpose': 'borne', 'machine_id': cupdate.machine_id(),
+                                                         'version': str(version or ''), 'name': name[:40]}, key=False)
     if status == 200 and data.get('device_code'):
         return data, None
     return None, data.get('error') or ('unreachable' if status is None else str(status))
@@ -148,11 +155,13 @@ def ask_code(version):
 
 def ask_token(device_code, version):
     '''
-    The code accepted yet ? ('ok', the borne) ; ('pending' | 'slow_down' | 'access_denied' |
+    The code accepted yet ? ('ok', the borne or the player) ; ('pending' | 'slow_down' | 'access_denied' |
     'expired_token' | 'invalid_grant' | 'unreachable', None)
     '''
     status, data = call('POST', '/device/token', version, {'device_code': device_code}, key=False)
     if status == 200 and isinstance(data.get('borne'), dict) and data['borne'].get('token'):
+        return 'ok', data
+    if status == 200 and isinstance(data.get('player'), dict) and data['player'].get('uid'):
         return 'ok', data
     if status is None or status >= 500 or status == 429:
         return 'unreachable', None
@@ -166,7 +175,15 @@ def keep_borne(data):
     '''
     borne = data['borne']
     save({'id': borne.get('id'), 'name': borne.get('name'), 'owner': borne.get('owner'), 'token': borne['token'],
-          'linked_at': time.strftime('%Y-%m-%dT%H:%M:%S%z')})
+          'players': players_kept(borne.get('players')), 'linked_at': time.strftime('%Y-%m-%dT%H:%M:%S%z')})
+
+
+def players_kept(players):
+    '''
+    What the borne keeps of its linked players
+    '''
+    return [{key: player.get(key) for key in ('uid', 'pseudo', 'display_name', 'local_name', 'managed')}
+            for player in players or [] if isinstance(player, dict) and player.get('uid')]
 
 
 def refresh(version):
@@ -178,7 +195,8 @@ def refresh(version):
     if status == 200 and data.get('id'):
         kept = load()
         if kept:
-            kept.update({'id': data.get('id'), 'name': data.get('name'), 'owner': data.get('owner')})
+            kept.update({'id': data.get('id'), 'name': data.get('name'), 'owner': data.get('owner'),
+                         'players': players_kept(data.get('players'))})
             save(kept)
         return data
     if status == 401:
@@ -198,15 +216,204 @@ def unlink(version):
     return False
 
 
+def linked_players():
+    '''
+    The players of the borne linked to an account : [(their name on the borne, uid)] (a player
+    renamed on the borne : his new name, RaspyHub keeps the one he had when linked)
+    '''
+    kept = load()
+    renamed = kept.get('renamed') or {}
+    found = []
+    for player in kept.get('players') or []:
+        if isinstance(player, dict) and player.get('uid'):
+            # ('' : the player erased on the borne, his account linked to nobody here)
+            name = renamed[player['uid']] if player['uid'] in renamed else player.get('local_name')
+            if name:
+                found.append((name, player['uid']))
+    return found
+
+
+def account_of(name):
+    '''
+    The account a player of the borne is linked to : {'uid', 'pseudo', 'display_name', ...}, None
+    '''
+    uid = uid_of(name, linked_players())
+    if uid is None:
+        return None
+    return next((player for player in load().get('players') or [] if player.get('uid') == uid), None)
+
+
+def renamed(old, new):
+    '''
+    A player of the borne renamed or merged into another (new), or erased (None) : his account
+    follows him (merged into a player linked already : the account of this one kept)
+    '''
+    players = linked_players()
+    uid = uid_of(old, players)
+    kept = load()
+    if uid is None or not kept:
+        return
+    if new is not None and uid_of(new, players) not in (None, uid):
+        new = None
+    kept.setdefault('renamed', {})[uid] = new or ''
+    save(kept)
+
+
+def unlink_player(uid, version):
+    '''
+    DELETE /borne/players/:uid (his account stays). True : done, False : RaspyHub not reached
+    '''
+    status, data = call('DELETE', f'/borne/players/{uid}', version)
+    if status in (200, 404):
+        kept = load()
+        if kept:
+            kept['players'] = players_kept(data.get('players')) if status == 200 else \
+                [player for player in kept.get('players') or [] if player.get('uid') != uid]
+            (kept.get('renamed') or {}).pop(uid, None)
+            save(kept)
+        return True
+    return False
+
+
+def uid_of(name, players):
+    '''
+    The account of a player of the borne (his name in the journal), None : not linked
+    '''
+    from include import cjournal    # pylint: disable=import-outside-toplevel
+    for local_name, uid in players:
+        if cjournal.same(local_name, name):
+            return uid
+    return None
+
+
+def outgoing(entry, players):
+    '''
+    A game of the journal as RaspyHub takes it : the uid on the line of a linked player, no name
+    for the others (their place, their result and their figures only) but the robots. None : no
+    linked player in it (RaspyHub would not keep it)
+    '''
+    rows = []
+    found = False
+    for row in entry.get('players') or []:
+        row = dict(row)
+        uid = uid_of(row.get('name'), players) if row.get('kind') == 'local' else None
+        if uid:
+            row['uid'] = uid
+            found = True
+        if row.get('kind') != 'robot':
+            # (RaspyHub knows the linked players by their uid)
+            row['name'] = ''
+        rows.append(row)
+    if not found:
+        return None
+    game = dict(entry)
+    game['players'] = rows
+    return game
+
+
+def sent_file():
+    from include import cjournal    # pylint: disable=import-outside-toplevel
+    return os.path.join(os.path.dirname(cjournal.path()), 'raspyhub.json')
+
+
+def sent_ids():
+    '''
+    The games of the journal RaspyHub has answered for (accepted, already there, ignored, refused)
+    '''
+    try:
+        with open(sent_file(), encoding='utf-8') as file:
+            data = json.load(file)
+        return set(data.get('done') or [])
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
+def keep_sent(done):
+    temporary = sent_file() + '.tmp'
+    with open(temporary, 'w', encoding='utf-8') as file:
+        json.dump({'done': sorted(done)}, file)
+    os.replace(temporary, sent_file())
+
+
+# At most in one sending (RaspyHub : 25 games, 64 ko)
+SEND_MOST = 25
+SEND_BYTES = 60000
+_sending = threading.Lock()
+
+
+def send_games(version, logs):
+    '''
+    The games of the journal not sent yet with a linked player in them, sent to RaspyHub
+    (POST /games, by 25) ; the players linked read again first (a player linked since : his
+    games played before sent too). The number of games sent ; RaspyHub not reached : tried again
+    after the next game
+    '''
+    from include import cjournal    # pylint: disable=import-outside-toplevel
+    if not linked() or not _sending.acquire(blocking=False):
+        return 0
+    try:
+        if refresh(version) in (None, 'unknown'):
+            return 0
+        players = linked_players()
+        if not players:
+            return 0
+        done = sent_ids()
+        waiting = []
+        for entry in cjournal.entries():
+            if entry.get('id') in done:
+                continue
+            game = outgoing(entry, players)
+            if game is not None:
+                waiting.append(game)
+        count = 0
+        while waiting:
+            batch = waiting[:SEND_MOST]
+            while len(batch) > 1 and len(json.dumps({'games': batch}, ensure_ascii=False).encode('utf-8')) > SEND_BYTES:
+                batch = batch[:len(batch) // 2]
+            status, data = call('POST', '/games', version, {'games': batch})
+            if status != 200:
+                logs.warning(f"RaspyHub : games not sent ({status} {data.get('error', '')}), tried again later")
+                break
+            answered = set(data.get('accepted') or []) | set(data.get('duplicate') or []) | set(data.get('ignored') or [])
+            for refused in data.get('rejected') or []:
+                if isinstance(refused, dict):
+                    answered.add(refused.get('id'))
+                    logs.warning(f"RaspyHub : game {refused.get('id')} refused ({refused.get('error')})")
+            # (an answer without the games sent : not sent again and again in this loop)
+            answered |= {game['id'] for game in batch}
+            done |= answered
+            keep_sent(done & {entry.get('id') for entry in cjournal.entries()})
+            count += len(data.get('accepted') or [])
+            waiting = waiting[len(batch):]
+        if count:
+            logs.info(f"RaspyHub : {count} game(s) sent")
+        return count
+    except Exception as error:    # pylint: disable=broad-except
+        logs.error(f"RaspyHub : games not sent ({error})")
+        return 0
+    finally:
+        _sending.release()
+
+
+def send_games_later(version, logs):
+    '''
+    send_games in the background : the game never waits for the network
+    '''
+    if linked():
+        threading.Thread(target=send_games, args=(version, logs), daemon=True).start()
+
+
 class Pairing:
     '''
     The code asked, then RaspyHub asked every few seconds (a thread) until it is accepted, refused,
     out of time, or the screen left. state : 'asking', 'waiting', 'ok', 'denied', 'expired', 'error'
     '''
 
-    def __init__(self, version, logs):
+    def __init__(self, version, logs, local_name=None):
         self.version = version
         self.logs = logs
+        self.local_name = local_name
+        self.player = None
         self.state = 'asking'
         self.code = None
         self.error = None
@@ -218,7 +425,7 @@ class Pairing:
         self.stopped.set()
 
     def work(self):
-        code, error = ask_code(self.version)
+        code, error = ask_code(self.version, self.local_name)
         if self.stopped.is_set():
             return
         if code is None:
@@ -236,8 +443,14 @@ class Pairing:
             if self.stopped.is_set():
                 return
             if result == 'ok':
-                keep_borne(data)
-                self.logs.info(f"RaspyHub : borne linked ({data['borne'].get('id')})")
+                if self.local_name:
+                    self.player = data['player']
+                    # (the list of the players of the borne read again : his uid kept)
+                    refresh(self.version)
+                    self.logs.info("RaspyHub : a player of the borne linked to an account")
+                else:
+                    keep_borne(data)
+                    self.logs.info(f"RaspyHub : borne linked ({data['borne'].get('id')})")
                 self.state = 'ok'
                 return
             if result == 'slow_down':
@@ -250,10 +463,11 @@ class Pairing:
                 return
 
 
-def link_screen(screen, wizard=False):
+def link_screen(screen, wizard=False, local_name=None):
     '''
-    The screen to link the borne : the QR code of the page and the code in letters, until the
-    code is accepted ('linked'), Retour ('back') or Plus tard in the wizard ('later')
+    The screen to link the borne (local_name : one of its players, to his account) : the QR code
+    of the page and the code in letters, until the code is accepted ('linked'), Retour ('back') or
+    Plus tard in the wizard ('later')
     '''
     import pygame    # pylint: disable=import-outside-toplevel
     from include import cbganim    # pylint: disable=import-outside-toplevel
@@ -265,7 +479,7 @@ def link_screen(screen, wizard=False):
 
     @cbganim.moving
     def shown(screen):
-        pairing = Pairing(version, screen.logs)
+        pairing = Pairing(version, screen.logs, local_name)
         width, height = screen.res['x'], screen.res['y']
         portrait = height > width
         unit_y = height / 16
@@ -278,12 +492,17 @@ def link_screen(screen, wizard=False):
         try:
             while True:
                 if pairing.state == 'ok':
+                    shown.player = pairing.player
                     return 'linked'
                 if pairing.code and picture is None:
                     side = int(min(area.w * (1 if portrait else .42), area.h * (.5 if portrait else .95)))
                     picture = clogsend.qr_picture(pairing.code.get('verification_uri_complete') or 'https://' + TYPED_PAGE, side, False)
                 screen.display_background()
-                screen.menu_header(translate('raspyhub-link-title'), translate('raspyhub-link-sub'))
+                if local_name:
+                    screen.menu_header(translate('raspyhub-player-title').replace('{name}', local_name),
+                                       translate('raspyhub-player-sub'))
+                else:
+                    screen.menu_header(translate('raspyhub-link-title'), translate('raspyhub-link-sub'))
                 texts = area.copy()
                 if picture is not None and pairing.state == 'waiting':
                     if portrait:
@@ -298,7 +517,8 @@ def link_screen(screen, wizard=False):
                 if pairing.state == 'asking':
                     lines.append((translate('raspyhub-link-asking'), font, colors['menu-text-white']))
                 elif pairing.state == 'waiting':
-                    lines.append((translate('raspyhub-link-scan'), font, colors['menu-text-white']))
+                    lines.append((translate('raspyhub-player-scan' if local_name else 'raspyhub-link-scan'), font,
+                                  colors['menu-text-white']))
                     lines.append((translate('raspyhub-link-type').replace('{page}', TYPED_PAGE), font, colors['menu-text-white']))
                     lines.append((pairing.code.get('user_code', ''), big, colors['menu-text-white']))
                     left = max(0, int(pairing.ends - time.monotonic()))
@@ -338,16 +558,25 @@ def link_screen(screen, wizard=False):
                     if pairing.state in ('denied', 'expired', 'error'):
                         # A new code
                         pairing.stop()
-                        pairing = Pairing(version, screen.logs)
+                        pairing = Pairing(version, screen.logs, local_name)
                         picture = None
                     else:
                         return selected
         finally:
             pairing.stop()
 
+    shown.player = None
     result = shown(screen)
-    if result == 'linked':
+    if result == 'linked' and local_name:
+        player = shown.player or {}
+        clogsend.window(screen, [(translate('raspyhub-player-linked'), .08, colors['menu-ok']),
+                                 (local_name, .07, colors['menu-text-white']),
+                                 (translate('raspyhub-player-account').replace('{name}', shown_name(player))
+                                  .replace('{pseudo}', player.get('pseudo') or ''), .055, colors['menu-text-white'])])
+    elif result == 'linked':
         done_window(screen)
+        # (its players already linked if it was linked before : their games sent)
+        send_games_later(version, screen.logs)
     return result
 
 

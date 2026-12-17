@@ -12665,3 +12665,39 @@ msgstr "Kast wordt losgekoppeld…"
 
 msgid "raspyhub-unlinked"
 msgstr "Kast losgekoppeld van RaspyHub"
+
+msgid "player-field-raspyhub"
+msgstr "RaspyHub"
+
+msgid "raspyhub-player-none"
+msgstr "Niet gekoppeld: aan een account koppelen"
+
+msgid "raspyhub-player-validate-first"
+msgstr "Bevestig eerst de nieuwe naam van de speler en koppel hem daarna."
+
+msgid "raspyhub-player-linked-to"
+msgstr "Gekoppeld aan {name} ({pseudo})"
+
+msgid "raspyhub-player-keep"
+msgstr "Behouden"
+
+msgid "raspyhub-player-unlink"
+msgstr "Speler loskoppelen (het account blijft)"
+
+msgid "raspyhub-player-unlinked"
+msgstr "Speler losgekoppeld van het account"
+
+msgid "raspyhub-player-title"
+msgstr "{name} koppelen aan een RaspyHub-account"
+
+msgid "raspyhub-player-sub"
+msgstr "Partijen en statistieken op alle kasten"
+
+msgid "raspyhub-player-scan"
+msgstr "Scan de QR-code met de telefoon van de speler, log in op het account (of maak het aan) en accepteer."
+
+msgid "raspyhub-player-linked"
+msgstr "Speler gekoppeld aan het account"
+
+msgid "raspyhub-player-account"
+msgstr "Account: {name} ({pseudo})"

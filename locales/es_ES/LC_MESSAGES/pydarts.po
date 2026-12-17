@@ -12625,3 +12625,39 @@ msgstr "Desvinculando la máquina…"
 
 msgid "raspyhub-unlinked"
 msgstr "Máquina desvinculada de RaspyHub"
+
+msgid "player-field-raspyhub"
+msgstr "RaspyHub"
+
+msgid "raspyhub-player-none"
+msgstr "No vinculado: vincular a una cuenta"
+
+msgid "raspyhub-player-validate-first"
+msgstr "Valide primero el nuevo nombre del jugador y luego vincúlelo."
+
+msgid "raspyhub-player-linked-to"
+msgstr "Vinculado a {name} ({pseudo})"
+
+msgid "raspyhub-player-keep"
+msgstr "Mantener"
+
+msgid "raspyhub-player-unlink"
+msgstr "Desvincular este jugador (su cuenta se queda)"
+
+msgid "raspyhub-player-unlinked"
+msgstr "Jugador desvinculado de su cuenta"
+
+msgid "raspyhub-player-title"
+msgstr "Vincular a {name} con una cuenta RaspyHub"
+
+msgid "raspyhub-player-sub"
+msgstr "Sus partidas y estadísticas en todas las máquinas"
+
+msgid "raspyhub-player-scan"
+msgstr "Escanee el código QR con el teléfono del jugador, inicie sesión en su cuenta (o créela) y acepte."
+
+msgid "raspyhub-player-linked"
+msgstr "Jugador vinculado a su cuenta"
+
+msgid "raspyhub-player-account"
+msgstr "Cuenta: {name} ({pseudo})"

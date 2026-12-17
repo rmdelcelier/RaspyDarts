@@ -12227,3 +12227,39 @@ msgstr "Déliaison de la borne…"
 
 msgid "raspyhub-unlinked"
 msgstr "Borne déliée de RaspyHub"
+
+msgid "player-field-raspyhub"
+msgstr "RaspyHub"
+
+msgid "raspyhub-player-none"
+msgstr "Non relié : le relier à un compte"
+
+msgid "raspyhub-player-validate-first"
+msgstr "Validez d'abord le nouveau nom du joueur, puis reliez-le."
+
+msgid "raspyhub-player-linked-to"
+msgstr "Relié à {name} ({pseudo})"
+
+msgid "raspyhub-player-keep"
+msgstr "Garder"
+
+msgid "raspyhub-player-unlink"
+msgstr "Délier ce joueur (son compte reste)"
+
+msgid "raspyhub-player-unlinked"
+msgstr "Joueur délié de son compte"
+
+msgid "raspyhub-player-title"
+msgstr "Relier {name} à un compte RaspyHub"
+
+msgid "raspyhub-player-sub"
+msgstr "Ses parties et ses statistiques sur toutes les bornes"
+
+msgid "raspyhub-player-scan"
+msgstr "Scannez le QR code avec le téléphone du joueur, connectez-vous à son compte (ou créez-le) et acceptez."
+
+msgid "raspyhub-player-linked"
+msgstr "Joueur relié à son compte"
+
+msgid "raspyhub-player-account"
+msgstr "Compte : {name} ({pseudo})"

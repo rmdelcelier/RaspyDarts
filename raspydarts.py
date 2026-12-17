@@ -237,6 +237,7 @@ from include import cscores
 from include import ccamera
 from include import cghost
 from include import cjournal
+from include import craspyhub
 from include import cchat
 from include import cspectator
 from include import cgallery
@@ -437,6 +438,10 @@ def send_stats(*args, **kwargs):
     if Config.get_value('SectionGlobals', 'send_stats', False, None) is not False:
         cupdate.send_infos(logs, *args, **kwargs)
 
+
+# The borne linked to RaspyHub : the games of its linked players not sent yet (the network down after
+# the last game), in the background
+craspyhub.send_games_later(version, logs)
 
 # A new version of the theme in use, given with RaspyDarts (Sombre) : asked by the main menu too
 if pending_update is None and cthemecatalog.offer_due(display):
@@ -3586,6 +3591,8 @@ try:
                         summary = online_result.make(players, set_winner, nb_sets)
                         cjournal.add(summary, players, Game, 'online' if net_status is not None else 'borne',
                                      Sets[0][1], display.remote_players, logs)
+                        # The borne linked to RaspyHub : the game of its linked players sent (include/craspyhub.py)
+                        craspyhub.send_games_later(version, logs)
                         if net_status is not None:
                             net_client.send_result(summary)
                 except Exception as error:    # pylint: disable=broad-except

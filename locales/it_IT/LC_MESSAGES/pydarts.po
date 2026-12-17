@@ -12686,3 +12686,39 @@ msgstr "Scollegamento della macchina…"
 
 msgid "raspyhub-unlinked"
 msgstr "Macchina scollegata da RaspyHub"
+
+msgid "player-field-raspyhub"
+msgstr "RaspyHub"
+
+msgid "raspyhub-player-none"
+msgstr "Non collegato: collegare a un account"
+
+msgid "raspyhub-player-validate-first"
+msgstr "Conferma prima il nuovo nome del giocatore, poi collegalo."
+
+msgid "raspyhub-player-linked-to"
+msgstr "Collegato a {name} ({pseudo})"
+
+msgid "raspyhub-player-keep"
+msgstr "Mantieni"
+
+msgid "raspyhub-player-unlink"
+msgstr "Scollegare questo giocatore (l'account resta)"
+
+msgid "raspyhub-player-unlinked"
+msgstr "Giocatore scollegato dall'account"
+
+msgid "raspyhub-player-title"
+msgstr "Collegare {name} a un account RaspyHub"
+
+msgid "raspyhub-player-sub"
+msgstr "Partite e statistiche su tutte le macchine"
+
+msgid "raspyhub-player-scan"
+msgstr "Scansiona il codice QR con il telefono del giocatore, accedi al suo account (o crealo) e accetta."
+
+msgid "raspyhub-player-linked"
+msgstr "Giocatore collegato all'account"
+
+msgid "raspyhub-player-account"
+msgstr "Account: {name} ({pseudo})"

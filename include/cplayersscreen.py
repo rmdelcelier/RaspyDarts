@@ -49,6 +49,8 @@ TILE_RATIO = 1.28
 NAME, COLOUR, KIND, CANCEL, TAKE_OUT, OK, AVATAR = 1, 2, 3, 10, 11, 12, 1000
 # The line Photo of the editor : the webcam of the borne, a phone (QR code of the page Joueurs)
 PHOTO_CAM, PHOTO_PHONE, PHOTO_FILE = 4, 5, 6
+# The line RaspyHub of the editor (the borne linked) : the account of the player (include/craspyhub.py)
+ACCOUNT = 7
 # The button to delete one of his photos or drawings (bottom right of it) : TRASH + its index
 TRASH = 3000
 # The selfie : the webcam read this often (ms), the seconds counted before the photo
@@ -1455,6 +1457,13 @@ class PlayersScreen:
             if robot:
                 fields.append((KIND, 'player-field-level', translate(cavatars.ROBOT_LEVELS[level][1])))
             else:
+                from include import craspyhub    # pylint: disable=import-outside-toplevel
+                if craspyhub.linked():
+                    # His account of RaspyHub (the borne linked to RaspyHub)
+                    account = craspyhub.account_of(cavatars.shown_name(old))
+                    fields.append((ACCOUNT, 'player-field-raspyhub',
+                                   f"{craspyhub.shown_name(account)} ({account.get('pseudo')})" if account
+                                   else translate('raspyhub-player-none')))
                 # A photo : the webcam of the borne (when there is one), a phone
                 fields.append((PHOTO_CAM, 'player-field-photo', translate('player-photo-webcam')))
                 fields.append((PHOTO_PHONE, None, translate('player-photo-phone')))
@@ -1635,6 +1644,8 @@ class PlayersScreen:
                 chosen = self.colour_list(None, index, {})
                 if chosen is not False:
                     colour = chosen
+            elif key in ENTER_KEYS and selected == ACCOUNT and not robot:
+                self.account(cavatars.shown_name(old), name)
             elif key in ENTER_KEYS and selected == PHOTO_CAM and not robot:
                 taken = self.selfie(name)
                 if taken:
@@ -1676,6 +1687,38 @@ class PlayersScreen:
                             self.avatars.choose(old, following)
             elif key in ENTER_KEYS and selected >= AVATAR and selected - AVATAR < len(flat):
                 avatar = flat[selected - AVATAR]
+
+    def account(self, saved, name):
+        '''
+        The line RaspyHub : the player linked to an account (a QR code for his phone), or no more
+        (his account stays). saved : his name kept on the borne (a new name not validated yet :
+        validated first)
+        '''
+        from include import caccount, craspyhub    # pylint: disable=import-outside-toplevel
+        import queue    # pylint: disable=import-outside-toplevel
+        import threading    # pylint: disable=import-outside-toplevel
+        screen = self.screen
+        translate = self.translate
+        if name != saved or not saved:
+            screen.message([translate('raspyhub-player-validate-first')], 3000, screen.colorset['menu-ko'])
+            return
+        found = craspyhub.account_of(saved)
+        if found is None:
+            craspyhub.link_screen(screen, local_name=saved)
+            return
+        answer = self.pick_list(translate('raspyhub-player-linked-to').replace('{name}', craspyhub.shown_name(found))
+                                .replace('{pseudo}', found.get('pseudo') or ''),
+                                [('keep', translate('raspyhub-player-keep'), None),
+                                 ('unlink', translate('raspyhub-player-unlink'), None)], 'keep')
+        if answer != 'unlink':
+            return
+        results = queue.Queue(maxsize=1)
+        version = screen.config.pyDartsVersion
+        threading.Thread(target=lambda: results.put((craspyhub.unlink_player(found['uid'], version), None)), daemon=True).start()
+        done, _error = caccount.wait_screen(screen, ('raspyhub-unlinking',), results)
+        if done is not None:
+            screen.message([translate('raspyhub-player-unlinked' if done else 'raspyhub-unreachable')], 2500,
+                           screen.colorset['menu-ok' if done else 'menu-ko'])
 
     def colour_name(self, colour):
         if colour is None:

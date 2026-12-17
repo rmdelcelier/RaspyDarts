@@ -12620,3 +12620,39 @@ msgstr "Automat wird getrennt…"
 
 msgid "raspyhub-unlinked"
 msgstr "Automat von RaspyHub getrennt"
+
+msgid "player-field-raspyhub"
+msgstr "RaspyHub"
+
+msgid "raspyhub-player-none"
+msgstr "Nicht verbunden: mit einem Konto verbinden"
+
+msgid "raspyhub-player-validate-first"
+msgstr "Zuerst den neuen Namen des Spielers bestätigen, dann verbinden."
+
+msgid "raspyhub-player-linked-to"
+msgstr "Verbunden mit {name} ({pseudo})"
+
+msgid "raspyhub-player-keep"
+msgstr "Behalten"
+
+msgid "raspyhub-player-unlink"
+msgstr "Spieler trennen (das Konto bleibt)"
+
+msgid "raspyhub-player-unlinked"
+msgstr "Spieler vom Konto getrennt"
+
+msgid "raspyhub-player-title"
+msgstr "{name} mit einem RaspyHub-Konto verbinden"
+
+msgid "raspyhub-player-sub"
+msgstr "Spiele und Statistiken auf allen Automaten"
+
+msgid "raspyhub-player-scan"
+msgstr "QR-Code mit dem Handy des Spielers scannen, im Konto anmelden (oder es anlegen) und bestätigen."
+
+msgid "raspyhub-player-linked"
+msgstr "Spieler mit dem Konto verbunden"
+
+msgid "raspyhub-player-account"
+msgstr "Konto: {name} ({pseudo})"

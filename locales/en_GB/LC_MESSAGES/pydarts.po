@@ -12621,3 +12621,39 @@ msgstr "Unlinking the machine…"
 
 msgid "raspyhub-unlinked"
 msgstr "Machine unlinked from RaspyHub"
+
+msgid "player-field-raspyhub"
+msgstr "RaspyHub"
+
+msgid "raspyhub-player-none"
+msgstr "Not linked: link to an account"
+
+msgid "raspyhub-player-validate-first"
+msgstr "Validate the player's new name first, then link him."
+
+msgid "raspyhub-player-linked-to"
+msgstr "Linked to {name} ({pseudo})"
+
+msgid "raspyhub-player-keep"
+msgstr "Keep"
+
+msgid "raspyhub-player-unlink"
+msgstr "Unlink this player (the account stays)"
+
+msgid "raspyhub-player-unlinked"
+msgstr "Player unlinked from the account"
+
+msgid "raspyhub-player-title"
+msgstr "Link {name} to a RaspyHub account"
+
+msgid "raspyhub-player-sub"
+msgstr "Games and statistics on every machine"
+
+msgid "raspyhub-player-scan"
+msgstr "Scan the QR code with the player's phone, log in to the account (or create it) and accept."
+
+msgid "raspyhub-player-linked"
+msgstr "Player linked to the account"
+
+msgid "raspyhub-player-account"
+msgstr "Account: {name} ({pseudo})"
