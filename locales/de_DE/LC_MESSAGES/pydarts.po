@@ -12671,3 +12671,54 @@ msgstr "Name des Kontos geändert"
 
 msgid "raspyhub-player-not-done"
 msgstr "Von RaspyHub abgelehnt oder RaspyHub im Moment nicht erreichbar"
+
+msgid "Niveau RaspyDarts"
+msgstr "RaspyDarts-Niveau"
+
+msgid "Sous le Robot Noob"
+msgstr "Unter dem Noob-Roboter"
+
+msgid "30 fléchettes au moins"
+msgstr "Mindestens 30 Darts"
+
+msgid "Moyenne"
+msgstr "Durchschnitt"
+
+msgid "MPR"
+msgstr "MPR"
+
+msgid "Place"
+msgstr "Platz"
+
+msgid "{0} · meilleur que {1} %"
+msgstr "{0} · besser als {1} %"
+
+msgid "Pas encore classé"
+msgstr "Noch nicht platziert"
+
+msgid "30 derniers jours"
+msgstr "Letzte 30 Tage"
+
+msgid "Pas assez de fléchettes"
+msgstr "Nicht genug Darts"
+
+msgid "Victoires : {0}"
+msgstr "Siege: {0}"
+
+msgid "Lecture de la fiche RaspyHub…"
+msgstr "RaspyHub-Profil wird gelesen…"
+
+msgid "RaspyHub injoignable pour l'instant"
+msgstr "RaspyHub ist im Moment nicht erreichbar"
+
+msgid "Toutes les bornes"
+msgstr "Alle Automaten"
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub"
+msgstr "Esc: zurück  |  Hoch / Runter: blättern  |  Links / Rechts: Alle, Am Automaten, Online, RaspyHub"
+
+msgid "Moyenne 3 fléchettes · jeux 01"
+msgstr "3-Dart-Durchschnitt · 01-Spiele"
+
+msgid "MPR · Cricket"
+msgstr "MPR · Cricket"

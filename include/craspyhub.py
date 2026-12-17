@@ -265,6 +265,36 @@ def renamed(old, new):
     save(kept)
 
 
+def game_version():
+    '''
+    The version of the game (a screen without the configuration : the statistics)
+    '''
+    try:
+        with open(cupdate.VERSION_FILE, encoding='utf-8') as file:
+            return file.readline().strip()
+    except OSError:
+        return ''
+
+
+def card(uid, place=None, version=None):
+    '''
+    GET /card/:uid : the card of a player on all the bornes (place : borne, online, None : all),
+    with his level and his place (standing). None : RaspyHub not reached, or not linked any more
+    '''
+    status, data = call('GET', f'/card/{uid}' + (f'?place={place}' if place else ''), version or game_version())
+    return data if status == 200 and isinstance(data.get('total'), dict) else None
+
+
+def ranking(crit, period, uid, place=None, version=None):
+    '''
+    GET /ranking : the players ranked for a criterion over a period, the place of this one. None :
+    RaspyHub not reached
+    '''
+    query = f'?crit={crit}&period={period}&uid={uid}' + (f'&place={place}' if place else '')
+    status, data = call('GET', '/ranking' + query, version or game_version())
+    return data if status == 200 and isinstance(data.get('top'), list) else None
+
+
 def set_display_name(uid, name, version):
     '''
     PATCH /borne/players/:uid : the name on the bornes of an account (the same everywhere). True :

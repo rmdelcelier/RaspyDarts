@@ -12716,3 +12716,54 @@ msgstr "Naam van het account gewijzigd"
 
 msgid "raspyhub-player-not-done"
 msgstr "Geweigerd door RaspyHub, of RaspyHub is nu niet bereikbaar"
+
+msgid "Niveau RaspyDarts"
+msgstr "RaspyDarts-niveau"
+
+msgid "Sous le Robot Noob"
+msgstr "Onder de Noob-robot"
+
+msgid "30 fléchettes au moins"
+msgstr "Minstens 30 pijlen"
+
+msgid "Moyenne"
+msgstr "Gemiddelde"
+
+msgid "MPR"
+msgstr "MPR"
+
+msgid "Place"
+msgstr "Plaats"
+
+msgid "{0} · meilleur que {1} %"
+msgstr "{0} · beter dan {1} %"
+
+msgid "Pas encore classé"
+msgstr "Nog niet gerangschikt"
+
+msgid "30 derniers jours"
+msgstr "Laatste 30 dagen"
+
+msgid "Pas assez de fléchettes"
+msgstr "Niet genoeg pijlen"
+
+msgid "Victoires : {0}"
+msgstr "Overwinningen: {0}"
+
+msgid "Lecture de la fiche RaspyHub…"
+msgstr "RaspyHub-kaart wordt gelezen…"
+
+msgid "RaspyHub injoignable pour l'instant"
+msgstr "RaspyHub is nu niet bereikbaar"
+
+msgid "Toutes les bornes"
+msgstr "Alle automaten"
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub"
+msgstr "Esc: terug  |  Omhoog / Omlaag: scrollen  |  Links / Rechts: Alles, Op de kast, Online, RaspyHub"
+
+msgid "Moyenne 3 fléchettes · jeux 01"
+msgstr "3-pijlsgemiddelde · 01-spellen"
+
+msgid "MPR · Cricket"
+msgstr "MPR · Cricket"

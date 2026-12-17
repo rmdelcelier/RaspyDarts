@@ -1,12 +1,14 @@
 import json
 import os
 import re
+import threading
 from datetime import datetime
 import pygame
 from include import craspberry
 from include import cfonts
 from include import cpaths
 from include import cjournal
+from include import craspyhub
 from include import ctrophies
 from include.ctrophies import average_ppd, is_current_session, new_session_data
 
@@ -2323,6 +2325,81 @@ class StatisticsScreen:
         places = [(None, "Tout"), ("borne", "À la borne"), ("online", "En ligne")]
         cards = {place: cjournal.card(self.current_player, place) for place, _ in places}
         rows_of = {place: self.game_rows(place, cards, sorted_games) for place, _ in places}
+        # The player linked to an account of RaspyHub (include/craspyhub.py) : his card of all the
+        # bornes, his level and his place among all the players, read when chosen
+        hub_account = None
+        try:
+            if craspyhub.linked():
+                hub_account = craspyhub.account_of(self.current_player)
+        except (OSError, ValueError):
+            hub_account = None
+        hub = {"state": None, "card": None}
+        if hub_account:
+            places.append(("raspyhub", "RaspyHub"))
+            cards["raspyhub"] = {"total": cjournal.empty(), "games": {}}
+            rows_of["raspyhub"] = []
+
+        def hub_fetch():
+            try:
+                found = craspyhub.card(hub_account["uid"])
+            except Exception as error:    # pylint: disable=broad-except
+                if LOGS is not None:
+                    LOGS.error(f"RaspyHub : card of {self.current_player} not read ({error!r})")
+                found = None
+            hub["card"] = found
+            hub["state"] = "ok" if found else "error"
+
+        def hub_tiles(top):
+            """ Niveau, Place, 30 derniers jours, Parties (the card has standing) : the bottom of the tiles """
+            card = hub["card"] or {}
+            standing = card.get("standing")
+            if not isinstance(standing, dict):
+                return top
+            tiles = []
+            level = standing.get("level")
+            if isinstance(level, dict) and level.get("value") is not None:
+                number = {"noob": 1, "beginner": 2, "intermediate": 3, "pro": 4, "expert": 5}.get(level.get("key"))
+                tiles.append((tr("Niveau RaspyDarts"), f"{level['value']:.1f}".replace(".", ",") + " / 5",
+                               tr(f"robot-level-{number}") if number else tr("Sous le Robot Noob"), (0, 220, 255)))
+            else:
+                tiles.append((tr("Niveau RaspyDarts"), "—", tr("30 fléchettes au moins"), (210, 210, 210)))
+            # (the words of compte.raspyhub.fr : the same figures, the same names)
+            names = {"avg3": tr("Moyenne 3 fléchettes · jeux 01"), "mpr": tr("MPR · Cricket"), "win": tr("Victoires")}
+            ranked = [position for position in standing.get("positions") or []
+                      if isinstance(position, dict) and position.get("rank") and position.get("crit") in names]
+            if ranked:
+                position = ranked[0]
+                better = position.get("better_than")
+                tiles.append((tr("Place"), f"{position['rank']} / {position.get('total')}",
+                              tr("{0} · meilleur que {1} %", names[position["crit"]], better) if better is not None
+                              else names[position["crit"]], (255, 200, 50)))
+            else:
+                tiles.append((tr("Place"), "—", tr("Pas encore classé"), (210, 210, 210)))
+            trend = standing.get("trend") or {}
+            for crit, label in (("avg3", names["avg3"]), ("mpr", names["mpr"])):
+                if trend.get(crit) is not None:
+                    value = trend[crit]
+                    tiles.append((tr("30 derniers jours"), f"{value:+.2f}".replace(".", ","), label,
+                                  (0, 220, 120) if value >= 0 else (255, 160, 40)))
+                    break
+            else:
+                tiles.append((tr("30 derniers jours"), "—", tr("Pas assez de fléchettes"), (210, 210, 210)))
+            total = card.get("total") or {}
+            tiles.append((tr("Parties"), str(total.get("games", 0)), tr("Victoires : {0}", total.get("won", 0)), (0, 220, 120)))
+            tile_w = (width - 2 * margin - 3 * gap) // 4
+            tile_h = int(96 * scale)
+            for index, (label, value, sub, colour) in enumerate(tiles):
+                box = pygame.Rect(margin + index * (tile_w + gap), top, tile_w, tile_h)
+                pygame.draw.rect(self.screen, (30, 35, 45), box, border_radius=8)
+                pygame.draw.rect(self.screen, (60, 70, 90), box, 1, border_radius=8)
+                self.screen.blit(shrink(label_font.render(label, True, (180, 180, 180)), tile_w - int(20 * scale)),
+                                 (box.x + int(10 * scale), box.y + int(6 * scale)))
+                value_surf = shrink(value_font.render(value, True, colour), tile_w // 2)
+                self.screen.blit(value_surf, (box.x + int(10 * scale), box.bottom - value_surf.get_height() - int(6 * scale)))
+                sub_surf = shrink(pct_font.render(sub, True, (160, 170, 190)), tile_w - value_surf.get_width() - int(30 * scale))
+                self.screen.blit(sub_surf, (box.right - sub_surf.get_width() - int(10 * scale),
+                                            box.bottom - sub_surf.get_height() - int(10 * scale)))
+            return top + tile_h + gap
         place_rects = []
         running = True
         while running:
@@ -2407,6 +2484,14 @@ class StatisticsScreen:
             buttons_y = height - buttons_h - int(14 * scale)
             # Tout / À la borne / En ligne, and the averages of the games chosen
             place, _ = places[self.place_index]
+            if place == "raspyhub" and hub["state"] is None:
+                hub["state"] = "loading"
+                threading.Thread(target=hub_fetch, daemon=True).start()
+            if place == "raspyhub" and hub["state"] == "ok" and not rows_of["raspyhub"] and hub["card"].get("games"):
+                total = dict(hub["card"]["total"])
+                total["since"] = str(total.get("since") or "")[:10] or None
+                cards["raspyhub"] = {"total": total, "games": hub["card"]["games"]}
+                rows_of["raspyhub"] = self.game_rows("raspyhub", cards, sorted_games)
             filter_y = top_y + top_h + int(14 * scale)
             filter_h = int(40 * scale)
             filter_w = int(190 * scale)
@@ -2424,10 +2509,17 @@ class StatisticsScreen:
                 summary += [("  •  " + tr("Moyenne 01 : "), grey), (f"{total['avg3']:.2f}".replace('.', ','), (0, 220, 255))]
             if total.get("mpr") is not None:
                 summary += [("  •  " + tr("MPR : "), grey), (f"{total['mpr']:.2f}".replace('.', ','), (0, 220, 255))]
+            if place == "raspyhub" and hub["state"] != "ok":
+                summary = [(tr("Lecture de la fiche RaspyHub…") if hub["state"] == "loading"
+                            else tr("RaspyHub injoignable pour l'instant"), grey)]
+            elif place == "raspyhub":
+                summary = [(tr("Toutes les bornes") + "  •  ", (0, 220, 255))] + summary
             summary_x = place_rects[-1].right + int(20 * scale)
             blit_parts(summary, summary_x, filter_y + (filter_h - game_font.get_linesize()) // 2, game_font, width - margin)
 
             area_top = filter_y + filter_h + int(12 * scale)
+            if place == "raspyhub" and hub["state"] == "ok":
+                area_top = hub_tiles(area_top)
             rows = rows_of[place]
             area = pygame.Rect(margin, area_top, width - 2 * margin, buttons_y - int(12 * scale) - area_top)
             cols = 3
@@ -2497,7 +2589,9 @@ class StatisticsScreen:
                 arrow_w = int(110 * scale)
                 down_rect = draw_button(self.screen, (width - margin - arrow_w, buttons_y, arrow_w, buttons_h), "▼", button_font)
                 up_rect = draw_button(self.screen, (down_rect.x - gap - arrow_w, buttons_y, arrow_w, buttons_h), "▲", button_font)
-            hint_surf = pct_font.render(tr("Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"), True, (150, 150, 170))
+            hint_surf = pct_font.render(tr("Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub")
+                                        if hub_account else
+                                        tr("Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"), True, (150, 150, 170))
             room = pygame.Rect(back_rect.right + gap, buttons_y, (up_rect.x if up_rect else width - margin) - gap - back_rect.right - gap, buttons_h)
             hint_rect = fit_text(hint_surf, room, smallest=0.35)
             if hint_rect is not None:
@@ -2528,7 +2622,8 @@ class StatisticsScreen:
 
             if self.rpi and hasattr(self.rpi, "listen_inputs"):
                 try:
-                    inp = self.rpi.listen_inputs()
+                    # (the card of RaspyHub being read : the screen drawn again when it comes, without a key)
+                    inp = self.rpi.listen_inputs(timeout=300) if hub["state"] == "loading" else self.rpi.listen_inputs()
                     position = click_of(inp)
                     if position is not None:
                         chosen = next((index for index, rect in enumerate(place_rects) if rect.collidepoint(position)), None)

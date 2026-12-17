@@ -12737,3 +12737,54 @@ msgstr "Nome dell'account modificato"
 
 msgid "raspyhub-player-not-done"
 msgstr "Rifiutato da RaspyHub, o RaspyHub non raggiungibile per ora"
+
+msgid "Niveau RaspyDarts"
+msgstr "Livello RaspyDarts"
+
+msgid "Sous le Robot Noob"
+msgstr "Sotto il robot Noob"
+
+msgid "30 fléchettes au moins"
+msgstr "Almeno 30 freccette"
+
+msgid "Moyenne"
+msgstr "Media"
+
+msgid "MPR"
+msgstr "MPR"
+
+msgid "Place"
+msgstr "Posizione"
+
+msgid "{0} · meilleur que {1} %"
+msgstr "{0} · meglio del {1} %"
+
+msgid "Pas encore classé"
+msgstr "Non ancora classificato"
+
+msgid "30 derniers jours"
+msgstr "Ultimi 30 giorni"
+
+msgid "Pas assez de fléchettes"
+msgstr "Freccette insufficienti"
+
+msgid "Victoires : {0}"
+msgstr "Vittorie: {0}"
+
+msgid "Lecture de la fiche RaspyHub…"
+msgstr "Lettura della scheda RaspyHub…"
+
+msgid "RaspyHub injoignable pour l'instant"
+msgstr "RaspyHub al momento non raggiungibile"
+
+msgid "Toutes les bornes"
+msgstr "Tutte le macchine"
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub"
+msgstr "Esc: indietro  |  Su / Giù: scorrere  |  Sinistra / Destra: Tutto, Sulla macchina, Online, RaspyHub"
+
+msgid "Moyenne 3 fléchettes · jeux 01"
+msgstr "Media 3 freccette · giochi 01"
+
+msgid "MPR · Cricket"
+msgstr "MPR · Cricket"

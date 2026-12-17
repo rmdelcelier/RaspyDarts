@@ -12676,3 +12676,54 @@ msgstr "Nombre de la cuenta cambiado"
 
 msgid "raspyhub-player-not-done"
 msgstr "Rechazado por RaspyHub, o RaspyHub no disponible por ahora"
+
+msgid "Niveau RaspyDarts"
+msgstr "Nivel RaspyDarts"
+
+msgid "Sous le Robot Noob"
+msgstr "Por debajo del robot Noob"
+
+msgid "30 fléchettes au moins"
+msgstr "30 dardos como mínimo"
+
+msgid "Moyenne"
+msgstr "Media"
+
+msgid "MPR"
+msgstr "MPR"
+
+msgid "Place"
+msgstr "Puesto"
+
+msgid "{0} · meilleur que {1} %"
+msgstr "{0} · mejor que el {1} %"
+
+msgid "Pas encore classé"
+msgstr "Aún sin clasificar"
+
+msgid "30 derniers jours"
+msgstr "Últimos 30 días"
+
+msgid "Pas assez de fléchettes"
+msgstr "No hay suficientes dardos"
+
+msgid "Victoires : {0}"
+msgstr "Victorias: {0}"
+
+msgid "Lecture de la fiche RaspyHub…"
+msgstr "Leyendo la ficha de RaspyHub…"
+
+msgid "RaspyHub injoignable pour l'instant"
+msgstr "RaspyHub no está disponible por ahora"
+
+msgid "Toutes les bornes"
+msgstr "Todas las máquinas"
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub"
+msgstr "Esc: volver  |  Arriba / Abajo: desplazar  |  Izquierda / Derecha: Todo, En la máquina, En línea, RaspyHub"
+
+msgid "Moyenne 3 fléchettes · jeux 01"
+msgstr "Media de 3 dardos · juegos 01"
+
+msgid "MPR · Cricket"
+msgstr "MPR · Cricket"

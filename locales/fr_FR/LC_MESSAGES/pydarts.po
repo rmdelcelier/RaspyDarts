@@ -12278,3 +12278,54 @@ msgstr "Nom du compte changé"
 
 msgid "raspyhub-player-not-done"
 msgstr "Refusé par RaspyHub, ou RaspyHub injoignable pour l'instant"
+
+msgid "Niveau RaspyDarts"
+msgstr "Niveau RaspyDarts"
+
+msgid "Sous le Robot Noob"
+msgstr "Sous le Robot Noob"
+
+msgid "30 fléchettes au moins"
+msgstr "30 fléchettes au moins"
+
+msgid "Moyenne"
+msgstr "Moyenne"
+
+msgid "MPR"
+msgstr "MPR"
+
+msgid "Place"
+msgstr "Place"
+
+msgid "{0} · meilleur que {1} %"
+msgstr "{0} · meilleur que {1} %"
+
+msgid "Pas encore classé"
+msgstr "Pas encore classé"
+
+msgid "30 derniers jours"
+msgstr "30 derniers jours"
+
+msgid "Pas assez de fléchettes"
+msgstr "Pas assez de fléchettes"
+
+msgid "Victoires : {0}"
+msgstr "Victoires : {0}"
+
+msgid "Lecture de la fiche RaspyHub…"
+msgstr "Lecture de la fiche RaspyHub…"
+
+msgid "RaspyHub injoignable pour l'instant"
+msgstr "RaspyHub injoignable pour l'instant"
+
+msgid "Toutes les bornes"
+msgstr "Toutes les bornes"
+
+msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub"
+msgstr "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne, RaspyHub"
+
+msgid "Moyenne 3 fléchettes · jeux 01"
+msgstr "Moyenne 3 fléchettes · jeux 01"
+
+msgid "MPR · Cricket"
+msgstr "MPR · Cricket"
