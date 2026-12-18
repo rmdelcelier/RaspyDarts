@@ -25,9 +25,12 @@ OUTPUTS = ('auto', 'hdmi', 'jack', 'usb')
 # The wanted output, then the others if it is missing (a USB card unplugged : HDMI)
 ORDER = {'auto': ('usb', 'hdmi', 'jack'), 'hdmi': ('hdmi', 'usb', 'jack'),
          'jack': ('jack', 'hdmi', 'usb'), 'usb': ('usb', 'hdmi', 'jack')}
-# USB cards already put at full volume once (one plugged is often very low) ; then the volume of
-# the system is the user's (Volume général of the USB pads, desktop). HDMI and the jack keep
-# theirs (HDMI : set once by raspydarts-audio of the installation)
+# Outputs already put at full volume once ; then the volume of the system is the user's (Volume
+# général of the USB pads, desktop). A USB card plugged is often very low ; HDMI and the jack of
+# the mode Buster (…mailbox…stereo-fallback) start at 40 % (-24 dB), and raspydarts-audio of the
+# installation only finds a name with « hdmi » : the game was hardly heard, the intro loud. The HDMI
+# of the display KMS (a name with « hdmi ») : already set by raspydarts-audio, kept ; a PC (pci-…) :
+# its own volume
 SET_ONCE = os.path.expanduser('~/.config/raspydarts-audio-outputs')
 # PipeWire is started with the session : it can come after the game
 WAIT = 20
@@ -105,8 +108,10 @@ def set_output(setting, logs):
             done = file.read().split()
     except OSError:
         done = []
-    if found_kind == 'usb' and name not in done:
+    pi_output = 'platform-' in name and 'hdmi' not in name.lower()
+    if name not in done and (found_kind == 'usb' or pi_output):
         run('set-sink-volume', name, '100%')
+        logs.info(f"Sound : {found_kind} ({name}) put at 100 % once")
         try:
             os.makedirs(os.path.dirname(SET_ONCE), exist_ok=True)
             with open(SET_ONCE, 'a', encoding='utf-8') as file:
