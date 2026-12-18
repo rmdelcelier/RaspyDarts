@@ -3450,7 +3450,10 @@ try:
                 logs.debug("Memo: 0: nothing special, 1: jump to next player,  2: game over, 3: victory, 4: current player not allowed to play")
 
                 # Is there a winner after this round ?
-                if actual_player + 1 >= players_count and (player_launch >= game.nb_darts or pre_dart == 4):
+                # (also when the game ended the turn before its last dart : a Bull at the first dart of
+                # the Bowling, a total out of reach in Target ; at the last round, a round more was played)
+                if actual_player + 1 >= players_count and (player_launch >= game.nb_darts or pre_dart == 4
+                                                           or post_dart in (1, 4)):
                     # post_round_check return id of winner
                     post_round_handler = game.post_round_check(players, actual_round, actual_player)
                     publish_match()
