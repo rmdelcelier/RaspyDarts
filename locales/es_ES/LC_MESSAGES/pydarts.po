@@ -12934,3 +12934,42 @@ msgstr "Quitando el robot…"
 
 msgid "raspyhub-robot-removed"
 msgstr "Robot quitado de la máquina"
+
+msgid "Rating"
+msgstr "Rating"
+
+msgid "Catégorie"
+msgstr "Categoría"
+
+msgid "Catégorie {0}"
+msgstr "Categoría {0}"
+
+msgid "Plus d'une fléchette sur cinq saisie à la main"
+msgstr "Más de un dardo de cada cinco introducido a mano"
+
+msgid "{0}/{1} parties de 01, {2}/{1} de Cricket"
+msgstr "{0}/{1} partidas de 01, {2}/{1} de Cricket"
+
+msgid "Ordre du mérite"
+msgstr "Orden de Mérito"
+
+msgid "{0} points · {1} tournois"
+msgstr "{0} puntos · {1} torneos"
+
+msgid "Tournois"
+msgstr "Torneos"
+
+msgid "Les {0} dernières parties de 01 et de Cricket contre un adversaire, {1} au moins dans une famille ; recalculé chaque jour."
+msgstr "Las {0} últimas partidas de 01 y de Cricket contra un rival, al menos {1} en una familia; recalculado cada día."
+
+msgid "Points par tournoi : vainqueur {0}, finale {1}, demi-finale {2}, quart {3}, huitième {4}, participation {5} ; sur {6} semaines."
+msgstr "Puntos por torneo: ganador {0}, final {1}, semifinal {2}, cuartos {3}, octavos {4}, participación {5}; durante {6} semanas."
+
+msgid "Pas encore classé : il faut au moins {0} parties de 01 ou de Cricket contre un adversaire."
+msgstr "Aún sin clasificar: hacen falta al menos {0} partidas de 01 o de Cricket contra un rival."
+
+msgid "Pas encore classé : aucun tournoi joué."
+msgstr "Aún sin clasificar: ningún torneo jugado."
+
+msgid "{0} points"
+msgstr "{0} puntos"

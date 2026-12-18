@@ -12974,3 +12974,42 @@ msgstr "Robot wordt verwijderd…"
 
 msgid "raspyhub-robot-removed"
 msgstr "Robot van de kast verwijderd"
+
+msgid "Rating"
+msgstr "Rating"
+
+msgid "Catégorie"
+msgstr "Categorie"
+
+msgid "Catégorie {0}"
+msgstr "Categorie {0}"
+
+msgid "Plus d'une fléchette sur cinq saisie à la main"
+msgstr "Meer dan één pijl op vijf met de hand ingevoerd"
+
+msgid "{0}/{1} parties de 01, {2}/{1} de Cricket"
+msgstr "{0}/{1} 01-spellen, {2}/{1} Cricket"
+
+msgid "Ordre du mérite"
+msgstr "Order of Merit"
+
+msgid "{0} points · {1} tournois"
+msgstr "{0} punten · {1} toernooien"
+
+msgid "Tournois"
+msgstr "Toernooien"
+
+msgid "Les {0} dernières parties de 01 et de Cricket contre un adversaire, {1} au moins dans une famille ; recalculé chaque jour."
+msgstr "De laatste {0} 01- en Cricketspellen tegen een tegenstander, minstens {1} in één familie; elke dag opnieuw berekend."
+
+msgid "Points par tournoi : vainqueur {0}, finale {1}, demi-finale {2}, quart {3}, huitième {4}, participation {5} ; sur {6} semaines."
+msgstr "Punten per toernooi: winnaar {0}, finale {1}, halve finale {2}, kwartfinale {3}, achtste finale {4}, deelname {5}; over {6} weken."
+
+msgid "Pas encore classé : il faut au moins {0} parties de 01 ou de Cricket contre un adversaire."
+msgstr "Nog niet gerangschikt: minstens {0} 01- of Cricketspellen tegen een tegenstander nodig."
+
+msgid "Pas encore classé : aucun tournoi joué."
+msgstr "Nog niet gerangschikt: geen toernooi gespeeld."
+
+msgid "{0} points"
+msgstr "{0} punten"

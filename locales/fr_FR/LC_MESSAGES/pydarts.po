@@ -12536,3 +12536,42 @@ msgstr "Retrait du robot…"
 
 msgid "raspyhub-robot-removed"
 msgstr "Robot retiré de la borne"
+
+msgid "Rating"
+msgstr "Rating"
+
+msgid "Catégorie"
+msgstr "Catégorie"
+
+msgid "Catégorie {0}"
+msgstr "Catégorie {0}"
+
+msgid "Plus d'une fléchette sur cinq saisie à la main"
+msgstr "Plus d'une fléchette sur cinq saisie à la main"
+
+msgid "{0}/{1} parties de 01, {2}/{1} de Cricket"
+msgstr "{0}/{1} parties de 01, {2}/{1} de Cricket"
+
+msgid "Ordre du mérite"
+msgstr "Ordre du mérite"
+
+msgid "{0} points · {1} tournois"
+msgstr "{0} points · {1} tournois"
+
+msgid "Tournois"
+msgstr "Tournois"
+
+msgid "Les {0} dernières parties de 01 et de Cricket contre un adversaire, {1} au moins dans une famille ; recalculé chaque jour."
+msgstr "Les {0} dernières parties de 01 et de Cricket contre un adversaire, {1} au moins dans une famille ; recalculé chaque jour."
+
+msgid "Points par tournoi : vainqueur {0}, finale {1}, demi-finale {2}, quart {3}, huitième {4}, participation {5} ; sur {6} semaines."
+msgstr "Points par tournoi : vainqueur {0}, finale {1}, demi-finale {2}, quart {3}, huitième {4}, participation {5} ; sur {6} semaines."
+
+msgid "Pas encore classé : il faut au moins {0} parties de 01 ou de Cricket contre un adversaire."
+msgstr "Pas encore classé : il faut au moins {0} parties de 01 ou de Cricket contre un adversaire."
+
+msgid "Pas encore classé : aucun tournoi joué."
+msgstr "Pas encore classé : aucun tournoi joué."
+
+msgid "{0} points"
+msgstr "{0} points"

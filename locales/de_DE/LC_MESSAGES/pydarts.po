@@ -12929,3 +12929,42 @@ msgstr "Roboter wird entfernt…"
 
 msgid "raspyhub-robot-removed"
 msgstr "Roboter vom Automaten entfernt"
+
+msgid "Rating"
+msgstr "Rating"
+
+msgid "Catégorie"
+msgstr "Kategorie"
+
+msgid "Catégorie {0}"
+msgstr "Kategorie {0}"
+
+msgid "Plus d'une fléchette sur cinq saisie à la main"
+msgstr "Mehr als jeder fünfte Pfeil von Hand eingegeben"
+
+msgid "{0}/{1} parties de 01, {2}/{1} de Cricket"
+msgstr "{0}/{1} 01-Spiele, {2}/{1} Cricket"
+
+msgid "Ordre du mérite"
+msgstr "Order of Merit"
+
+msgid "{0} points · {1} tournois"
+msgstr "{0} Punkte · {1} Turniere"
+
+msgid "Tournois"
+msgstr "Turniere"
+
+msgid "Les {0} dernières parties de 01 et de Cricket contre un adversaire, {1} au moins dans une famille ; recalculé chaque jour."
+msgstr "Die letzten {0} 01- und Cricket-Spiele gegen einen Gegner, mindestens {1} in einer Familie; täglich neu berechnet."
+
+msgid "Points par tournoi : vainqueur {0}, finale {1}, demi-finale {2}, quart {3}, huitième {4}, participation {5} ; sur {6} semaines."
+msgstr "Punkte pro Turnier: Sieger {0}, Finale {1}, Halbfinale {2}, Viertelfinale {3}, Achtelfinale {4}, Teilnahme {5}; über {6} Wochen."
+
+msgid "Pas encore classé : il faut au moins {0} parties de 01 ou de Cricket contre un adversaire."
+msgstr "Noch nicht platziert: mindestens {0} 01- oder Cricket-Spiele gegen einen Gegner sind nötig."
+
+msgid "Pas encore classé : aucun tournoi joué."
+msgstr "Noch nicht platziert: kein Turnier gespielt."
+
+msgid "{0} points"
+msgstr "{0} Punkte"

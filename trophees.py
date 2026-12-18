@@ -2356,6 +2356,19 @@ class StatisticsScreen:
             if not isinstance(standing, dict):
                 return top
             tiles = []
+            # Rating (1 to 18) and its category (C... SA), from the 30 last games of each family
+            # against an opponent : else where the player is (rating_games)
+            rating = standing.get("rating")
+            if isinstance(rating, dict) and rating.get("value") is not None:
+                tiles.append((tr("Rating"), f"{rating['value']:.1f}".replace(".", ",") + " / 18",
+                              tr("Catégorie {0}", rating.get("flight") or "—"), (255, 120, 200)))
+            else:
+                progress = standing.get("rating_games") or {}
+                least = progress.get("min", 10)
+                tiles.append((tr("Rating"), "—",
+                              tr("Plus d'une fléchette sur cinq saisie à la main") if progress.get("typed") else
+                              tr("{0}/{1} parties de 01, {2}/{1} de Cricket", min(progress.get("x01") or 0, least), least,
+                                 min(progress.get("cricket") or 0, least)), (210, 210, 210)))
             level = standing.get("level")
             if isinstance(level, dict) and level.get("value") is not None:
                 number = {"noob": 1, "beginner": 2, "intermediate": 3, "pro": 4, "expert": 5}.get(level.get("key"))
@@ -2386,10 +2399,17 @@ class StatisticsScreen:
                 tiles.append((tr("30 derniers jours"), "—", tr("Pas assez de fléchettes"), (210, 210, 210)))
             total = card.get("total") or {}
             tiles.append((tr("Parties"), str(total.get("games", 0)), tr("Victoires : {0}", total.get("won", 0)), (0, 220, 120)))
-            tile_w = (width - 2 * margin - 3 * gap) // 4
+            # Ordre du mérite : only for a player who has played a tournament already
+            merit = standing.get("merit")
+            if isinstance(merit, dict):
+                tiles.append((tr("Ordre du mérite"), f"{merit['rank']} / {merit.get('total')}" if merit.get("rank") else "—",
+                              tr("{0} points · {1} tournois", merit.get("points", 0), merit.get("tournaments", 0)), (255, 200, 50)))
+            # (on one line ; the screen upright : 3 a line)
+            per_line = len(tiles) if width >= height else 3
+            tile_w = (width - 2 * margin - (per_line - 1) * gap) // per_line
             tile_h = int(96 * scale)
             for index, (label, value, sub, colour) in enumerate(tiles):
-                box = pygame.Rect(margin + index * (tile_w + gap), top, tile_w, tile_h)
+                box = pygame.Rect(margin + index % per_line * (tile_w + gap), top + index // per_line * (tile_h + gap), tile_w, tile_h)
                 pygame.draw.rect(self.screen, (30, 35, 45), box, border_radius=8)
                 pygame.draw.rect(self.screen, (60, 70, 90), box, 1, border_radius=8)
                 self.screen.blit(shrink(label_font.render(label, True, (180, 180, 180)), tile_w - int(20 * scale)),
@@ -2399,7 +2419,7 @@ class StatisticsScreen:
                 sub_surf = shrink(pct_font.render(sub, True, (160, 170, 190)), tile_w - value_surf.get_width() - int(30 * scale))
                 self.screen.blit(sub_surf, (box.right - sub_surf.get_width() - int(10 * scale),
                                             box.bottom - sub_surf.get_height() - int(10 * scale)))
-            return top + tile_h + gap
+            return top + -(-len(tiles) // per_line) * (tile_h + gap)
         place_rects = []
         running = True
         while running:
@@ -2487,6 +2507,9 @@ class StatisticsScreen:
             if place == "raspyhub" and hub["state"] is None:
                 hub["state"] = "loading"
                 threading.Thread(target=hub_fetch, daemon=True).start()
+            # (being read when this drawing starts : a card come during it is drawn at once after, not at
+            # the next key)
+            drawn_loading = place == "raspyhub" and hub["state"] == "loading"
             if place == "raspyhub" and hub["state"] == "ok" and not rows_of["raspyhub"] and hub["card"].get("games"):
                 total = dict(hub["card"]["total"])
                 total["since"] = str(total.get("since") or "")[:10] or None
@@ -2633,7 +2656,7 @@ class StatisticsScreen:
             if self.rpi and hasattr(self.rpi, "listen_inputs"):
                 try:
                     # (the card of RaspyHub being read : the screen drawn again when it comes, without a key)
-                    inp = self.rpi.listen_inputs(timeout=300) if hub["state"] == "loading" else self.rpi.listen_inputs()
+                    inp = self.rpi.listen_inputs(timeout=300) if drawn_loading or hub["state"] == "loading" else self.rpi.listen_inputs()
                     position = click_of(inp)
                     if position is not None:
                         chosen = next((index for index, rect in enumerate(place_rects) if rect.collidepoint(position)), None)
@@ -2683,19 +2706,24 @@ class StatisticsScreen:
 
 
 # The ranking of RaspyHub (GET /ranking) : the criteria and the periods of compte.raspyhub.fr
-RANKING_CRITS = [("avg3", "Moyenne 01"), ("mpr", "MPR"), ("win", "Victoires"), ("ton80", "180"),
-                 ("checkout", "Checkout"), ("games", "Parties")]
+RANKING_CRITS = [("rating", "Rating"), ("avg3", "Moyenne 01"), ("mpr", "MPR"), ("win", "Victoires"), ("ton80", "180"),
+                 ("checkout", "Checkout"), ("games", "Parties"), ("merit", "Ordre du mérite")]
 RANKING_PERIODS = [("year", "Cette année"), ("30d", "30 jours"), ("all", "Depuis toujours")]
+# (their own periods : the 30 last games of each family, the tournaments of 104 weeks)
+RANKING_NO_PERIOD = ("rating", "merit")
 
 
 def ranking_value(crit, value):
     """
-    A figure of the ranking as on the site : 2 decimals for the averages, a % for the wins
+    A figure of the ranking as on the site : 2 decimals for the averages, a % for the wins, 1 decimal
+    for the Rating
     """
     if value is None:
         return "—"
     if crit == "win":
         return f"{value:.1f} %".replace(".", ",")
+    if crit == "rating":
+        return f"{value:.1f}".replace(".", ",")
     if crit in ("avg3", "mpr"):
         return f"{value:.2f}".replace(".", ",")
     return str(int(value))
@@ -2738,7 +2766,7 @@ class RankingScreen:
 
         while True:
             crit = RANKING_CRITS[crit_index][0]
-            period = RANKING_PERIODS[period_index][0]
+            period = "all" if crit in RANKING_NO_PERIOD else RANKING_PERIODS[period_index][0]
             entry = read.get((crit, period))
             if entry is None:
                 entry = read[(crit, period)] = {"state": "loading", "data": None}
@@ -2753,18 +2781,36 @@ class RankingScreen:
             rects = {}
             row_y = int(90 * scale)
             button_h = int(46 * scale)
-            crit_w = (width - 2 * margin - (len(RANKING_CRITS) - 1) * gap) // len(RANKING_CRITS)
+            # (the screen upright : 2 lines of 4)
+            per_line = len(RANKING_CRITS) if width >= height else 4
+            crit_w = (width - 2 * margin - (per_line - 1) * gap) // per_line
             for index, (_, label) in enumerate(RANKING_CRITS):
-                rects[("crit", index)] = draw_button(self.screen, (margin + index * (crit_w + gap), row_y, crit_w, button_h),
+                rects[("crit", index)] = draw_button(self.screen, (margin + index % per_line * (crit_w + gap),
+                                                                   row_y + index // per_line * (button_h + gap), crit_w, button_h),
                                                      tr(label), button_font, chosen=index == crit_index)
-            row_y += button_h + gap
-            period_w = int(260 * scale)
-            for index, (_, label) in enumerate(RANKING_PERIODS):
-                rects[("period", index)] = draw_button(self.screen, (margin + index * (period_w + gap), row_y, period_w, button_h),
-                                                       tr(label), button_font, chosen=index == period_index)
+            row_y += -(-len(RANKING_CRITS) // per_line) * (button_h + gap)
+            data = entry["data"] or {}
+            if crit in RANKING_NO_PERIOD:
+                # (no period : how they are counted, the scale in service for the Ordre du mérite)
+                if crit == "rating":
+                    how = tr("Les {0} dernières parties de 01 et de Cricket contre un adversaire, {1} au moins dans une famille ; recalculé chaque jour.",
+                             30, data.get("min_games", 10))
+                else:
+                    points = data.get("scale") or {}
+                    how = tr("Points par tournoi : vainqueur {0}, finale {1}, demi-finale {2}, quart {3}, huitième {4}, participation {5} ; sur {6} semaines.",
+                             *(points.get(part, "—") for part in ("win", "final", "semi", "quarter", "last16", "played", "weeks")))
+                if entry["state"] == "ok":
+                    how_surf = small_font.render(how, True, (150, 150, 170))
+                    how_rect = fit_text(how_surf, pygame.Rect(margin, row_y, width - 2 * margin, button_h), smallest=0.35)
+                    if how_rect is not None:
+                        self.screen.blit(pygame.transform.smoothscale(how_surf, how_rect.size), how_rect)
+            else:
+                period_w = int(260 * scale)
+                for index, (_, label) in enumerate(RANKING_PERIODS):
+                    rects[("period", index)] = draw_button(self.screen, (margin + index * (period_w + gap), row_y, period_w, button_h),
+                                                           tr(label), button_font, chosen=index == period_index)
             row_y += button_h + int(20 * scale)
 
-            data = entry["data"] or {}
             grey = (210, 210, 210)
             if entry["state"] == "loading":
                 place_text, place_colour = tr("Lecture du classement…"), grey
@@ -2773,12 +2819,21 @@ class RankingScreen:
             else:
                 me = data.get("me") or {}
                 if me.get("rank"):
-                    place_text = tr("Votre place") + f" : {me['rank']} / {data.get('total')}  •  " + ranking_value(crit, me.get("value"))
+                    place_text = tr("Votre place") + f" : {me['rank']} / {data.get('total')}  •  " + (
+                        tr("{0} points", ranking_value(crit, me.get("value"))) if crit == "merit" else ranking_value(crit, me.get("value")))
+                    flight = (me.get("detail") or {}).get("flight") if crit == "rating" else None
+                    if flight:
+                        place_text += "  •  " + tr("Catégorie {0}", flight)
                     if me.get("better_than") is not None:
                         place_text += "  •  " + tr("meilleur que {0} %", me["better_than"])
                     place_colour = (255, 200, 50)
                 elif me.get("reason") == "typed":
                     place_text, place_colour = tr("Pas classé : plus d'une fléchette sur cinq saisie à la main sur cette période."), grey
+                elif crit == "rating":
+                    place_text, place_colour = tr("Pas encore classé : il faut au moins {0} parties de 01 ou de Cricket contre un adversaire.",
+                                                  data.get("min_games", 10)), grey
+                elif crit == "merit":
+                    place_text, place_colour = tr("Pas encore classé : aucun tournoi joué."), grey
                 else:
                     place_text, place_colour = tr("Pas encore classé : il faut au moins {0} parties sur cette période.",
                                                   data.get("min_games", 10)), grey
@@ -2794,8 +2849,10 @@ class RankingScreen:
             header_y = row_y
             # (ranked by their number of games : the column of the games once only)
             headers = [(tr("Rang"), columns[0], False), (tr("Joueur"), columns[1], False), (tr(RANKING_CRITS[crit_index][1]), columns[2], True)]
+            if crit == "rating":
+                headers.append((tr("Catégorie"), columns[2] + int(130 * scale), True))
             if crit != "games":
-                headers.append((tr("Parties"), columns[3], True))
+                headers.append((tr("Tournois") if crit == "merit" else tr("Parties"), columns[3], True))
             for text, x, right in headers:
                 surf = small_font.render(text, True, (255, 200, 50))
                 self.screen.blit(surf, (x - surf.get_width() if right else x, header_y))
@@ -2818,6 +2875,8 @@ class RankingScreen:
                 who = row.get("display_name") or row.get("pseudo") or "?"
                 self.screen.blit(shrink(line_font.render(who, True, colour), columns[2] - columns[1] - int(200 * scale)), (columns[1], text_y))
                 figures = [(ranking_value(crit, row.get("value")), columns[2])]
+                if crit == "rating":
+                    figures.append((row.get("flight") or "—", columns[2] + int(130 * scale)))
                 if crit != "games":
                     figures.append((str(row.get("games", "")), columns[3]))
                 for text, right in figures:
@@ -2833,7 +2892,7 @@ class RankingScreen:
                 arrow_w = int(110 * scale)
                 rects[("down", 0)] = draw_button(self.screen, (width - margin - arrow_w, buttons_y, arrow_w, buttons_h), "▼", button_font)
                 rects[("up", 0)] = draw_button(self.screen, (width - margin - 2 * arrow_w - gap, buttons_y, arrow_w, buttons_h), "▲", button_font)
-            if entry["state"] == "ok" and crit != "games":
+            if entry["state"] == "ok" and crit not in ("games",) + RANKING_NO_PERIOD:
                 # (RaspyHub : 10 games at least for the averages and the wins, 1 for the others ; the darts typed
                 # count for all but the number of games)
                 rules = small_font.render(tr("Classés : au moins {0} parties sur la période, et pas plus d'une fléchette sur cinq saisie à la main.",
