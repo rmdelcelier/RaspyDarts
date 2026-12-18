@@ -484,8 +484,9 @@ class Game(cgame.Game):
             if egalite > 0:  
                     handler['return_code'] = 2 
                     
+        # (the turn ended before its last dart : a bust, the end of the game too, not a round more)
         elif actual_round == self.max_round and actual_player == self.nb_players - 1 \
-                and player_launch == int(self.nb_darts):
+                and (player_launch == int(self.nb_darts) or handler['return_code'] == 1):
             self.infos += f"Last round reached ({actual_round}){self.lf}"
             handler['return_code'] = 2
             self.winner = self.check_winner(players)

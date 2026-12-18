@@ -200,8 +200,9 @@ class Game(cgame.Game):
 
         # If its the last launch of last round : its end at once (else after the darts taken out,
         # post_round_check) ; a win with this dart stays a win (it was turned into « last round reached »)
-        if actual_round >= self.max_round and actual_player == self.nb_players - 1 and player_launch == self.nb_darts \
-                and handler['return_code'] != 3:
+        # (or the turn ended before its last dart : the end of the game too, not a round more)
+        if actual_round >= self.max_round and actual_player == self.nb_players - 1 \
+                and (player_launch == self.nb_darts or handler['return_code'] == 1) and handler['return_code'] != 3:
             self.infos += "/!\\Last round reached ({})\n".format(actual_round)
             handler['return_code'] = 2
 
