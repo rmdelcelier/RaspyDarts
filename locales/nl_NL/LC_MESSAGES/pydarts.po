@@ -13013,3 +13013,12 @@ msgstr "Nog niet gerangschikt: geen toernooi gespeeld."
 
 msgid "{0} points"
 msgstr "{0} punten"
+
+msgid "Niveau {0} · {1}"
+msgstr "Niveau {0} · {1}"
+
+msgid "pas relié"
+msgstr "niet gekoppeld"
+
+msgid "Lecture…"
+msgstr "Lezen…"

@@ -12575,3 +12575,12 @@ msgstr "Pas encore classé : aucun tournoi joué."
 
 msgid "{0} points"
 msgstr "{0} points"
+
+msgid "Niveau {0} · {1}"
+msgstr "Niveau {0} · {1}"
+
+msgid "pas relié"
+msgstr "pas relié"
+
+msgid "Lecture…"
+msgstr "Lecture…"

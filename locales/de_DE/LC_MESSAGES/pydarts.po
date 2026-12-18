@@ -12968,3 +12968,12 @@ msgstr "Noch nicht platziert: kein Turnier gespielt."
 
 msgid "{0} points"
 msgstr "{0} Punkte"
+
+msgid "Niveau {0} · {1}"
+msgstr "Stufe {0} · {1}"
+
+msgid "pas relié"
+msgstr "nicht verknüpft"
+
+msgid "Lecture…"
+msgstr "Wird gelesen…"

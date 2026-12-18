@@ -12969,3 +12969,12 @@ msgstr "Not ranked yet: no tournament played."
 
 msgid "{0} points"
 msgstr "{0} points"
+
+msgid "Niveau {0} · {1}"
+msgstr "Level {0} · {1}"
+
+msgid "pas relié"
+msgstr "not linked"
+
+msgid "Lecture…"
+msgstr "Reading…"

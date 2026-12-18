@@ -12973,3 +12973,12 @@ msgstr "Aún sin clasificar: ningún torneo jugado."
 
 msgid "{0} points"
 msgstr "{0} puntos"
+
+msgid "Niveau {0} · {1}"
+msgstr "Nivel {0} · {1}"
+
+msgid "pas relié"
+msgstr "sin vincular"
+
+msgid "Lecture…"
+msgstr "Leyendo…"

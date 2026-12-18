@@ -3292,12 +3292,94 @@ def get_player_logo(player_name, scale, game_type="ho-one", all_players_data=Non
         print(f"[DEBUG LOGO] -> Erreur critique : {e}")
         return None
 
+def level_label(level):
+    """ « Niveau 18 · Vétéran III » : the level of the trophies, its name, never alone (not the categories of the Rating) """
+    return tr("Niveau {0} · {1}", level, level_text(NAMES_LEVELS.get(level, "")))
+
+
+# The Rating of the players linked to RaspyHub, for « Choisir un joueur » : {uid: {"at", "state", "rating"}},
+# read in the background, kept 10 minutes
+HUB_RATINGS = {}
+HUB_RATINGS_KEPT = 600
+
+
+def hub_rating(uid):
+    """
+    The Rating of a player linked to RaspyHub (his card read in the background) : {"state": "loading" | "ok" |
+    "error", "rating": standing.rating or None, "games": standing.rating_games or None}
+    """
+    import time    # pylint: disable=import-outside-toplevel
+    entry = HUB_RATINGS.get(uid)
+    if entry is not None and (entry["state"] == "loading" or time.time() - entry["at"] < HUB_RATINGS_KEPT):
+        return entry
+    entry = HUB_RATINGS[uid] = {"at": time.time(), "state": "loading", "rating": None, "games": None}
+
+    def fetch():
+        try:
+            card = craspyhub.card(uid)
+        except Exception as error:    # pylint: disable=broad-except
+            if LOGS is not None:
+                LOGS.error(f"RaspyHub : rating of {uid} not read ({error!r})")
+            card = None
+        standing = (card or {}).get("standing") or {}
+        # (a new dict : the screen sees it whole)
+        HUB_RATINGS[uid] = {"at": time.time(), "state": "ok" if card else "error",
+                            "rating": standing.get("rating") if isinstance(standing.get("rating"), dict) else None,
+                            "games": standing.get("rating_games") if isinstance(standing.get("rating_games"), dict) else None}
+    threading.Thread(target=fetch, daemon=True).start()
+    return entry
+
+
 class PlayerSelectionScreen:
     def __init__(self, screen, rpi=None):
         self.screen = screen
         self.rpi = rpi
         self.selected_index = 0
         self.popup_scroll_offset = 0
+
+    def draw_hub_cell(self, player_name, hub_players, center, col_w, row_y, row_height, scale, bold_font, tiny_font):
+        """
+        The cell RaspyHub of a player : his Rating and its category, what he lacks, or « pas relié ». True :
+        being read
+        """
+        uid = craspyhub.uid_of(player_name, hub_players)
+        grey = (130, 135, 150)
+        if uid is None:
+            lines = [(tiny_font, tr("pas relié"), grey)]
+            pill = None
+        else:
+            entry = hub_rating(uid)
+            rating = entry.get("rating")
+            if entry["state"] == "loading":
+                lines, pill = [(tiny_font, tr("Lecture…"), grey)], None
+            elif entry["state"] == "error":
+                lines, pill = [(tiny_font, tr("RaspyHub injoignable pour l'instant"), grey)], None
+            elif rating and rating.get("value") is not None:
+                pill = tr("Rating") + " " + f"{rating['value']:.1f}".replace(".", ",")
+                lines = [(tiny_font, tr("Catégorie {0}", rating.get("flight") or "—"), (220, 200, 215))]
+            else:
+                games = entry.get("games") or {}
+                least = games.get("min", 10)
+                pill = tr("Rating") + " —"
+                lines = [(tiny_font, tr("Plus d'une fléchette sur cinq saisie à la main") if games.get("typed") else
+                          tr("{0}/{1} parties de 01, {2}/{1} de Cricket", min(games.get("x01") or 0, least), least,
+                             min(games.get("cricket") or 0, least)), grey)]
+        surfaces = []
+        if pill:
+            text = shrink(bold_font.render(pill, True, (255, 120, 200)), col_w - int(30 * scale))
+            box = pygame.Surface((text.get_width() + int(24 * scale), text.get_height() + int(8 * scale)), pygame.SRCALPHA)
+            pygame.draw.rect(box, (70, 30, 60), box.get_rect(), border_radius=box.get_height() // 2)
+            pygame.draw.rect(box, (255, 120, 200), box.get_rect(), max(1, int(2 * scale)), border_radius=box.get_height() // 2)
+            box.blit(text, text.get_rect(center=box.get_rect().center))
+            surfaces.append(box)
+        for font, text, colour in lines:
+            surfaces.append(shrink(font.render(text, True, colour), col_w))
+        gap = int(4 * scale)
+        y = row_y + (row_height - sum(s.get_height() for s in surfaces) - gap * (len(surfaces) - 1)) // 2
+        for surface in surfaces:
+            self.screen.blit(surface, (center - surface.get_width() // 2, y))
+            y += surface.get_height() + gap
+        return uid is not None and hub_rating(uid)["state"] == "loading"
 
     def run(self):
         clock = pygame.time.Clock()
@@ -3352,6 +3434,7 @@ class PlayerSelectionScreen:
             players = load_favorite_names()
             total_players = len(players)
             session_has_data = has_any_stats_day()
+            hub_loading = False
 
             if total_players > 0:
                 self.selected_index = self.selected_index % total_players
@@ -3394,11 +3477,26 @@ class PlayerSelectionScreen:
                 pygame.draw.rect(self.screen, (45, 55, 75), header_rect, border_radius=6)
                 pygame.draw.rect(self.screen, (90, 110, 150), header_rect, 1, border_radius=6)
 
-                col_name_center = table_x + int(110 * scale)
-                col_hoone_center = table_x + int(360 * scale)
-                col_highscore_center = table_x + int(590 * scale)
-                col_cricket_center = table_x + int(820 * scale)
-                col_mickey_center = table_x + int(1010 * scale)
+                # The players linked to RaspyHub : a column of their Rating (read in the background)
+                try:
+                    hub_players = craspyhub.linked_players() if craspyhub.linked() else []
+                except (OSError, ValueError):
+                    hub_players = []
+                if hub_players:
+                    col_name_center = table_x + int(95 * scale)
+                    col_hoone_center = table_x + int(290 * scale)
+                    col_highscore_center = table_x + int(470 * scale)
+                    col_cricket_center = table_x + int(650 * scale)
+                    col_mickey_center = table_x + int(825 * scale)
+                    col_hub_center = table_x + int(995 * scale)
+                    col_w = int(170 * scale)
+                else:
+                    col_name_center = table_x + int(110 * scale)
+                    col_hoone_center = table_x + int(360 * scale)
+                    col_highscore_center = table_x + int(590 * scale)
+                    col_cricket_center = table_x + int(820 * scale)
+                    col_mickey_center = table_x + int(1010 * scale)
+                    col_w = int(200 * scale)
 
                 headers = [
                     (tr("NOM DU JOUEUR"), col_name_center),
@@ -3407,15 +3505,19 @@ class PlayerSelectionScreen:
                     ("MPR (Cricket)", col_cricket_center),
                     ("MPR (Mickey)", col_mickey_center)
                 ]
+                if hub_players:
+                    headers.append(("RASPYHUB", col_hub_center))
 
                 for h_text, h_x in headers:
-                    h_surf = shrink(bold_font.render(h_text, True, (255, 200, 50)), int(180 * scale))
+                    h_surf = shrink(bold_font.render(h_text, True, (255, 200, 50)), col_w - int(10 * scale))
                     self.screen.blit(h_surf, (h_x - h_surf.get_width() // 2, start_y + int(10 * scale)))
 
                 row_y = start_y + int(48 * scale)
                 row_height = int(68 * scale)
 
                 blink_factor = abs((pygame.time.get_ticks() // 300) % 2)
+                # (a Rating being read : the screen drawn again when it comes, without a key)
+                hub_loading = False
 
                 for idx, player_name in enumerate(visible_players):
                     real_index = start_offset + idx
@@ -3442,7 +3544,7 @@ class PlayerSelectionScreen:
                     pygame.draw.rect(self.screen, border_color, r_rect, border_w, border_radius=6)
 
                     name_color = (255, 255, 255) if is_selected_player else (210, 215, 225)
-                    name_surf = shrink(bold_font.render(player_name.upper(), True, name_color), int(200 * scale))
+                    name_surf = shrink(bold_font.render(player_name.upper(), True, name_color), col_w)
                     self.screen.blit(name_surf, (col_name_center - name_surf.get_width() // 2, row_y + (row_height - name_surf.get_height()) // 2))
 
                     p_content = next((v for k, v in all_data.items() if k.strip().lower() == player_name.strip().lower()), {})
@@ -3451,9 +3553,9 @@ class PlayerSelectionScreen:
                     # Ho-One
                     ppd_val = average_ppd(p_st, "ho-one")
                     lvl_num = get_level_from_ppd(ppd_val)
-                    rank_name = level_text(NAMES_LEVELS.get(lvl_num, "Débutant"))
+                    rank_name = level_label(lvl_num)
                     score_hoone_surf = small_font.render(f"{ppd_val:.2f}".replace('.', ','), True, (0, 220, 255))
-                    level_text_surf = tiny_font.render(rank_name, True, (180, 190, 210))
+                    level_text_surf = shrink(tiny_font.render(rank_name, True, (180, 190, 210)), col_w)
                     logo_hoone = get_player_logo(player_name, scale, game_type="ho-one", all_players_data=all_data)
                     if ppd_val == 0.0:
                         logo_hoone = None
@@ -3483,7 +3585,7 @@ class PlayerSelectionScreen:
                     # Highscore
                     ppd_hs_val = average_ppd(p_st, "highscore")
                     score_hs_surf = small_font.render(f"{ppd_hs_val:.2f}".replace('.', ','), True, (0, 220, 255))
-                    level_text_hs_surf = tiny_font.render(level_text(NAMES_LEVELS.get(get_level_from_ppd(ppd_hs_val), "")), True, (180, 190, 210))
+                    level_text_hs_surf = shrink(tiny_font.render(level_label(get_level_from_ppd(ppd_hs_val)), True, (180, 190, 210)), col_w)
                     logo_hs = get_player_logo(player_name, scale, game_type="highscore", all_players_data=all_data)
                     if ppd_hs_val == 0.0:
                         logo_hs = None
@@ -3507,7 +3609,7 @@ class PlayerSelectionScreen:
                     # Cricket
                     mpr_val = p_st.get('moyenne_mpr_cricket', p_st.get('mpr_moyen_cricket', 0.0))
                     score_cricket_surf = small_font.render(f"{mpr_val:.2f}".replace('.', ','), True, (0, 220, 255))
-                    level_text_c_surf = tiny_font.render(level_text(NAMES_LEVELS.get(get_level_from_mpr(mpr_val), "")), True, (180, 190, 210))
+                    level_text_c_surf = shrink(tiny_font.render(level_label(get_level_from_mpr(mpr_val)), True, (180, 190, 210)), col_w)
                     logo_cricket = get_player_logo(player_name, scale, game_type="cricket", all_players_data=all_data)
                     if mpr_val == 0.0:
                         logo_cricket = None
@@ -3531,7 +3633,7 @@ class PlayerSelectionScreen:
                     # Mickey
                     mpr_m_val = p_st.get('moyenne_mpr_mickey', p_st.get('mpr_moyen_mickey', 0.0))
                     score_mickey_surf = small_font.render(f"{mpr_m_val:.2f}".replace('.', ','), True, (0, 220, 255))
-                    level_text_m_surf = tiny_font.render(level_text(NAMES_LEVELS.get(get_level_from_mpr(mpr_m_val), "")), True, (180, 190, 210))
+                    level_text_m_surf = shrink(tiny_font.render(level_label(get_level_from_mpr(mpr_m_val)), True, (180, 190, 210)), col_w)
                     logo_mickey = get_player_logo(player_name, scale, game_type="mickey", all_players_data=all_data)
                     if mpr_m_val == 0.0:
                         logo_mickey = None
@@ -3551,6 +3653,10 @@ class PlayerSelectionScreen:
                         self.screen.blit(level_text_m_surf, (text_x, block_y + top_h + inner_spacing))
                     else:
                         self.screen.blit(score_mickey_surf, (col_mickey_center - score_mickey_surf.get_width() // 2, row_y + (row_height - score_mickey_surf.get_height()) // 2))
+
+                    if hub_players:
+                        hub_loading = self.draw_hub_cell(player_name, hub_players, col_hub_center, col_w, row_y, row_height,
+                                                         scale, bold_font, tiny_font) or hub_loading
 
                     row_y += row_height + int(8 * scale)
 
@@ -3990,7 +4096,7 @@ class PlayerSelectionScreen:
 
             if self.rpi and hasattr(self.rpi, "listen_inputs"):
                 try:
-                    inp = self.rpi.listen_inputs()
+                    inp = self.rpi.listen_inputs(timeout=300) if hub_loading else self.rpi.listen_inputs()
                     if click_of(inp) is not None:
                         clicks.append(click_of(inp))
                     elif inp:
