@@ -802,9 +802,14 @@ def link_screen(screen, wizard=False, local_name=None):
                 for surface, step in rendered:
                     screen.screen.blit(surface, (texts.centerx - surface.get_width() // 2, pos_y + (step - surface.get_height()) // 2))
                     pos_y += step
-                zones = {'back': screen.display_button(selected == 'back', 'back', special='escape')}
                 if wizard:
-                    zones['later'] = screen.display_button(selected == 'later', 'raspyhub-later', special='return')
+                    # The buttons of the other screens of the wizard (Retour, Suivant), not those of
+                    # the theme : a new borne has none yet, they were not seen
+                    from include import cwizard    # pylint: disable=import-outside-toplevel
+                    zones = {'back': cwizard.back_button(screen, focused=selected == 'back'),
+                             'later': cwizard.next_button(screen, focused=selected == 'later')}
+                else:
+                    zones = {'back': screen.display_button(selected == 'back', 'back', special='escape')}
                 screen.update_screen()
 
                 key = screen.rpi.listen_inputs(['arrows'], ['escape', 'enter', 'space', 'single-click', 'PLAYERBUTTON',

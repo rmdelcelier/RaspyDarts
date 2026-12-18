@@ -348,6 +348,18 @@ def back_button(screen, focused=False, label='wizard-back'):
     return rect
 
 
+def next_button(screen, focused=False, label='Next'):
+    '''
+    The Suivant button at the bottom right of the screens of the wizard (the pair of back_button,
+    drawn without the theme : none chosen yet on a new borne) : its rectangle
+    '''
+    rect = pygame.Rect(int(screen.res_x * 0.81), int(screen.res_y * 0.88), int(screen.res_x * 0.16), int(screen.res_y * 0.08))
+    pygame.draw.rect(screen.screen, (60, 62, 68), rect, border_radius=14)
+    pygame.draw.rect(screen.screen, (255, 255, 255) if focused else (110, 112, 120), rect, 5 if focused else 2, border_radius=14)
+    screen.blit_text(screen.lang.translate(label), rect.x, rect.y, rect.width, rect.height, color=(240, 240, 240))
+    return rect
+
+
 def wrap(screen, text, size, width):
     '''
     The lines of a text in this size of the font, none wider than width
@@ -1320,14 +1332,25 @@ def draw_buttons(screen, assigned, detected, selected, found, blink=True):
     return center, radius, zones
 
 
-def read_segment(rpi):
+def read_segment(rpi, seen=None):
     '''
-    A dart of the target ('S20', 'DB'...), None : none
+    A dart of the target ('S20', 'DB'...), None : none. seen : a set, each contact read logged once
+    with its segment (a segment touched which did nothing on the screen : the contact read or not,
+    known to the wiring of the card chosen or not)
     '''
     try:
-        segment = rpi.read_target()
-    except Exception:    # pylint: disable=broad-except
+        code = rpi.read_target(raw=True)
+    except Exception as error:    # pylint: disable=broad-except
+        if seen is not None and 'error' not in seen:
+            seen.add('error')
+            rpi.logs.error(f"Buttons : target not read ({error})")
         return None
+    if not code:
+        return None
+    segment = rpi.keys.get(code)
+    if seen is not None and code not in seen:
+        seen.add(code)
+        rpi.logs.info(f"Buttons : contact {code} of the target = {segment or 'unknown to the card chosen'}")
     return segment if isinstance(segment, str) and segment else None
 
 
@@ -1404,6 +1427,10 @@ def learn_buttons(screen, outputs=(), gpio_pins=None):
     selected = 0
     pressed_before = read_pressed()
     last_blink = True
+    # What the target is read with (a segment touched which did nothing : see read_segment)
+    seen = set()
+    screen.logs.info(f"Buttons : target read on inputs {list(screen.rpi.inputs)}, outputs {list(screen.rpi.outputs)}, "
+                     f"{len(screen.rpi.keys)} contacts known, reader {'on' if screen.rpi.target_reader is not None else 'off'}")
     center, radius, zones = draw_buttons(screen, assigned, detected, selected, found)
 
     def assign(function):
@@ -1425,7 +1452,7 @@ def learn_buttons(screen, outputs=(), gpio_pins=None):
             detected = new[0]
             changed = True
         # A dart : the function of the button detected ; SB / DB : done
-        segment = read_segment(screen.rpi)
+        segment = read_segment(screen.rpi, seen)
         if segment in ('SB', 'DB'):
             return assigned
         if segment and detected is not None:

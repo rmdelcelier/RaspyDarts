@@ -2191,6 +2191,13 @@ class Screen(pygame.Surface):
                     # Retour on the buttons : their question again
                     return 'again'
                 state['buttons'] = buttons
+                # Read at once, as Paramétrage des boutons does : the screens after this one (the
+                # webcam, RaspyHub) answered nothing to the buttons of the borne until the restart
+                try:
+                    self.rpi.set_io(buttons)
+                    self.rpi.apply_gpio_buttons(buttons)
+                except Exception as error:    # pylint: disable=broad-except
+                    self.logs.error(f"Wizard : buttons learnt not read at once ({error})")
             return 'next'
         return 'next'
 
