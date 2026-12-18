@@ -14,6 +14,7 @@ volume (the general volume, desktop or Volume général of the USB pads) are kep
 """
 
 import json
+import re
 import os
 import subprocess
 import threading
@@ -25,13 +26,15 @@ OUTPUTS = ('auto', 'hdmi', 'jack', 'usb')
 # The wanted output, then the others if it is missing (a USB card unplugged : HDMI)
 ORDER = {'auto': ('usb', 'hdmi', 'jack'), 'hdmi': ('hdmi', 'usb', 'jack'),
          'jack': ('jack', 'hdmi', 'usb'), 'usb': ('usb', 'hdmi', 'jack')}
-# Outputs already put at full volume once ; then the volume of the system is the user's (Volume
-# général of the USB pads, desktop). A USB card plugged is often very low ; HDMI and the jack of
-# the mode Buster (…mailbox…stereo-fallback) start at 40 % (-24 dB), and raspydarts-audio of the
-# installation only finds a name with « hdmi » : the game was hardly heard, the intro loud. The HDMI
+# Outputs already set once ; then the volume of the system is the user's (Volume général of the USB
+# pads, desktop). A USB card plugged is often very low : full volume. HDMI and the jack of the mode
+# Buster (…mailbox…stereo-fallback) start at 40 % (-24 dB), and raspydarts-audio of the
+# installation only finds a name with « hdmi » : the game was hardly heard, the intro loud ; 50 %
+# (-18 dB, PI_VOLUME) : louder, without a jump of the bornes used to 40 %. The HDMI
 # of the display KMS (a name with « hdmi ») : already set by raspydarts-audio, kept ; a PC (pci-…) :
 # its own volume
 SET_ONCE = os.path.expanduser('~/.config/raspydarts-audio-outputs')
+PI_VOLUME = '50%'
 # PipeWire is started with the session : it can come after the game
 WAIT = 20
 # The output and its volume, for the intro video (scripts/Intro.sh) ; read again so often (seconds)
@@ -65,6 +68,18 @@ def sinks():
         return [(kind(sink), sink.get('name')) for sink in json.loads(text) if kind(sink)]
     except (OSError, ValueError, subprocess.SubprocessError):
         return []
+
+
+def sink_percent(name):
+    '''
+    The volume of this output now (percent, the first channel), None if not read
+    '''
+    try:
+        text = subprocess.run(['pactl', 'get-sink-volume', name], capture_output=True, text=True,
+                              timeout=10, check=True).stdout
+        return int(re.search(r'(\d+)%', text).group(1))
+    except (OSError, AttributeError, ValueError, subprocess.SubprocessError):
+        return None
 
 
 def choose(setting, found):
@@ -110,8 +125,12 @@ def set_output(setting, logs):
         done = []
     pi_output = 'platform-' in name and 'hdmi' not in name.lower()
     if name not in done and (found_kind == 'usb' or pi_output):
-        run('set-sink-volume', name, '100%')
-        logs.info(f"Sound : {found_kind} ({name}) put at 100 % once")
+        volume = '100%' if found_kind == 'usb' else PI_VOLUME
+        now = sink_percent(name)
+        if now is None or now < int(volume.rstrip('%')):
+            # (only raised : a volume set higher by the owner stays)
+            run('set-sink-volume', name, volume)
+            logs.info(f"Sound : {found_kind} ({name}) put at {volume} once (it was at {now} %)")
         try:
             os.makedirs(os.path.dirname(SET_ONCE), exist_ok=True)
             with open(SET_ONCE, 'a', encoding='utf-8') as file:
