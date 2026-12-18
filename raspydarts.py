@@ -2499,8 +2499,10 @@ try:
                 logs.debug(f"Game Round {actual_round}. Round of player {players[actual_player].name}.\
                                  Dart {player_launch}.")
 
-                # Backup round
+                # Backup round (the backups of the turn before kept first : Retour at the first dart)
                 try :
+                    if hasattr(game, 'backup_turn'):
+                        game.backup_turn((actual_round, actual_player), player_launch)
                     game.backup_round(players, player_launch)
                 except:
                     logs.error("Cannot backup round")
@@ -2961,7 +2963,15 @@ try:
                             pass
 
                         try:
-                            RestoreSession = game.restore_round(1 + (player_launch + 1) % 3)
+                            if player_launch == 1:
+                                # Back to the turn of the player before : its backups put back, his last
+                                # dart to throw again (the last one he reached : a bust, Joueur suivant early)
+                                before = (actual_round - 1, players_count - 1) if actual_player == 0 else (actual_round, actual_player - 1)
+                                reached = game.back_to_turn(before) if hasattr(game, 'back_to_turn') else 0
+                                RestoreSession = game.restore_round(reached or 1 + (player_launch + 1) % 3)
+                            else:
+                                reached = 0
+                                RestoreSession = game.restore_round(player_launch - 1)
                             if RestoreSession is not None:
                                 players = deepcopy(RestoreSession)
                                 game.refresh_stats(players, actual_round)
@@ -2973,8 +2983,10 @@ try:
 
                                 logs.debug("restore_round {}, player_launch={}, actual_player={}, actual_round={}".format(1 + (actual_round + 1) % 3,player_launch,actual_player,actual_round))
                                 if player_launch == 1:
-                                    # Back to last round of previous player
-                                    # player_launch = 3
+                                    # Back to last round of previous player : at the dart restored (was left
+                                    # at 1 : his darts kept counted and shown, Annuler without effect)
+                                    if reached:
+                                        player_launch = reached
                                     if actual_player == 0:
                                         # Back to previous round
                                         actual_round -= 1

@@ -370,6 +370,55 @@ class Game:
             self.backups[actual_round - 1] = deepcopy(players)
             self.stat_backups[actual_round - 1] = saved
 
+    def backup_turn(self, turn, launch):
+        """
+        Called before backup_round at each dart, turn = (round, player) : a new turn keeps the backups of
+        the one before (as many as the darts it reached : a bust, Joueur suivant before the last dart),
+        before its darts write over them ; Retour at the first dart goes back into it (back_to_turn)
+        """
+        if turn != getattr(self, 'backup_key', None):
+            if getattr(self, 'backup_key', None) is not None:
+                reached = getattr(self, 'backup_reached', 0)
+                self.turn_backups = {self.backup_key: (list(self.backups[:reached]),
+                                                       list(getattr(self, 'stat_backups', [])[:reached]))}
+            self.backup_key, self.backup_reached = turn, 0
+            # (a new turn : what the display « Moderne » measured at its beginning, measured again)
+            starts = getattr(self, 'modern_turn_starts', None)
+            if starts:
+                for kept in [kept for kept in starts if kept[1] == turn]:
+                    del starts[kept]
+        self.backup_reached = max(self.backup_reached, launch)
+
+    def modern_turn_start(self, kind, key, make):
+        '''
+        What the display « Moderne » measured at the first drawing of a turn (the scores, the marks :
+        what its volley brought), kept for each turn : a Retour back into the turn before finds it
+        again. Forgotten when a turn really begins (backup_turn : the sets begin at the same turn)
+        '''
+        starts = self.__dict__.setdefault('modern_turn_starts', {})
+        if (kind, key) not in starts:
+            starts[(kind, key)] = make()
+            # (the last turns only)
+            for old in list(starts)[:-8]:
+                del starts[old]
+        return starts[(kind, key)]
+
+    def back_to_turn(self, turn):
+        """
+        Retour at the first dart : the backups of the turn before (backup_turn) put back, so that its
+        darts can be taken back one by one, or all of it (Annuler). The number of its darts thrown
+        before the last one (the dart to throw again), 0 : not kept
+        """
+        kept = getattr(self, 'turn_backups', {}).get(turn)
+        if not kept or not kept[0]:
+            return 0
+        self.backups = list(kept[0])
+        if len(kept[1]) == len(kept[0]):
+            self.stat_backups = list(kept[1])
+        self.backup_key, self.backup_reached = turn, len(self.backups)
+        self.turn_backups = {}
+        return len(self.backups)
+
     def restore_round(self, roundtorestore):
         """
         Restore (the statistics written since too)
@@ -1140,9 +1189,8 @@ class Game:
         halved of Kapital and Bermuda Triangle)
         '''
         key = (actual_round, actual_player)
-        if getattr(self, 'modern_volley_key', None) != key:
-            self.modern_volley_key = key
-            self.modern_volley_scores = {player.ident: player.score for player in players}
+        self.modern_volley_key = key
+        self.modern_volley_scores = self.modern_turn_start('volley', key, lambda: {player.ident: player.score for player in players})
         player = players[actual_player]
         deltas = self.__dict__.setdefault('modern_deltas', {})
         try:
@@ -1197,10 +1245,7 @@ class Game:
             title, shown = lang.translate('modern-cricket-to-close'), to_close
         # What his volley brought : points (cut throat : given), or his marks
         key = (actual_round, actual_player)
-        if getattr(self, 'modern_cricket_key', None) != key:
-            self.modern_cricket_key = key
-            self.modern_cricket_start = {'marks': sum(mine), 'scores': [someone.score for someone in players]}
-        start = self.modern_cricket_start
+        start = self.modern_turn_start('cricket', key, lambda: {'marks': sum(mine), 'scores': [someone.score for someone in players]})
         if scoring and getattr(self, 'cutthroat', False):
             gained = sum(someone.score - before for index, (someone, before) in enumerate(zip(players, start['scores']))
                          if index not in (actual_player, mate))
