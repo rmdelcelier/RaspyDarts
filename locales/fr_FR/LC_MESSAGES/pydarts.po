@@ -12584,3 +12584,24 @@ msgstr "pas relié"
 
 msgid "Lecture…"
 msgstr "Lecture…"
+
+msgid "raspyhub-player-by-phone"
+msgstr "Son compte, avec son téléphone"
+
+msgid "raspyhub-player-managed"
+msgstr "Compte géré par le propriétaire"
+
+msgid "raspyhub-player-keep-local"
+msgstr "Le garder sur la borne seulement"
+
+msgid "raspyhub-player-managing"
+msgstr "Création du compte géré…"
+
+msgid "raspyhub-player-managed-done"
+msgstr "Compte géré créé et relié au joueur"
+
+msgid "raspyhub-player-managed-then"
+msgstr "Ses parties vont sur RaspyHub. Il pourra reprendre son compte avec un code donné sur compte.raspyhub.fr."
+
+msgid "raspyhub-player-managed-no-owner"
+msgstr "La borne n'a pas de propriétaire : reliez-la d'abord à votre compte."

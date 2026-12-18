@@ -1869,7 +1869,32 @@ class PlayersScreen:
             return None
         found = craspyhub.account_of(saved)
         if found is None:
-            craspyhub.link_screen(screen, local_name=saved)
+            # (the borne not linked : its screen says it, a managed account needs its owner)
+            how = 'phone'
+            if craspyhub.linked():
+                how = self.pick_list(translate('raspyhub-player-title').replace('{name}', saved),
+                                     [('phone', translate('raspyhub-player-by-phone'), None),
+                                      ('managed', translate('raspyhub-player-managed'), None),
+                                      ('back', translate('raspyhub-player-keep-local'), None)], 'phone')
+            if how == 'phone':
+                craspyhub.link_screen(screen, local_name=saved)
+            elif how == 'managed':
+                results = queue.Queue(maxsize=1)
+                version = screen.config.pyDartsVersion
+                threading.Thread(target=lambda: results.put((craspyhub.create_managed(saved, version), None)),
+                                 daemon=True).start()
+                done, _error = caccount.wait_screen(screen, ('raspyhub-player-managing',), results)
+                if done is not None:
+                    made, error = done
+                    if made:
+                        screen.logs.info(f"RaspyHub : managed account made for {saved}")
+                        craspyhub.send_games_later(version, screen.logs)
+                        texts = [translate('raspyhub-player-managed-done'), translate('raspyhub-player-managed-then')]
+                    else:
+                        screen.logs.warning(f"RaspyHub : managed account not made for {saved} ({error})")
+                        texts = [translate('raspyhub-player-managed-no-owner' if error == 'no_owner'
+                                           else 'raspyhub-player-not-done')]
+                    screen.message(texts, 3500 if made else 3000, screen.colorset['menu-ok' if made else 'menu-ko'])
             return None
         shown = craspyhub.shown_name(found)
         items = [('keep', translate('raspyhub-player-keep'), None)]

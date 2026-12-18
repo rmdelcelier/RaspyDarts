@@ -13022,3 +13022,24 @@ msgstr "niet gekoppeld"
 
 msgid "Lecture…"
 msgstr "Lezen…"
+
+msgid "raspyhub-player-by-phone"
+msgstr "Eigen account, met zijn telefoon"
+
+msgid "raspyhub-player-managed"
+msgstr "Account beheerd door de eigenaar"
+
+msgid "raspyhub-player-keep-local"
+msgstr "Alleen op de kast houden"
+
+msgid "raspyhub-player-managing"
+msgstr "Beheerd account wordt aangemaakt…"
+
+msgid "raspyhub-player-managed-done"
+msgstr "Beheerd account aangemaakt en aan de speler gekoppeld"
+
+msgid "raspyhub-player-managed-then"
+msgstr "Zijn spellen gaan naar RaspyHub. Hij kan zijn account later overnemen met een code van compte.raspyhub.fr."
+
+msgid "raspyhub-player-managed-no-owner"
+msgstr "De kast heeft geen eigenaar: koppel hem eerst aan uw account."

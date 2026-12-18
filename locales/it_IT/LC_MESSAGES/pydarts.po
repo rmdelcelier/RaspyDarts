@@ -13043,3 +13043,24 @@ msgstr "non collegato"
 
 msgid "Lecture…"
 msgstr "Lettura…"
+
+msgid "raspyhub-player-by-phone"
+msgstr "Il suo account, con il suo telefono"
+
+msgid "raspyhub-player-managed"
+msgstr "Account gestito dal proprietario"
+
+msgid "raspyhub-player-keep-local"
+msgstr "Tenerlo solo sulla macchina"
+
+msgid "raspyhub-player-managing"
+msgstr "Creazione dell'account gestito…"
+
+msgid "raspyhub-player-managed-done"
+msgstr "Account gestito creato e collegato al giocatore"
+
+msgid "raspyhub-player-managed-then"
+msgstr "Le sue partite vanno su RaspyHub. Potrà riprendere il suo account con un codice dato su compte.raspyhub.fr."
+
+msgid "raspyhub-player-managed-no-owner"
+msgstr "La macchina non ha un proprietario: collegatela prima al vostro account."

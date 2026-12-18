@@ -12982,3 +12982,24 @@ msgstr "sin vincular"
 
 msgid "Lecture…"
 msgstr "Leyendo…"
+
+msgid "raspyhub-player-by-phone"
+msgstr "Su propia cuenta, con su teléfono"
+
+msgid "raspyhub-player-managed"
+msgstr "Cuenta gestionada por el propietario"
+
+msgid "raspyhub-player-keep-local"
+msgstr "Dejarlo solo en la máquina"
+
+msgid "raspyhub-player-managing"
+msgstr "Creando la cuenta gestionada…"
+
+msgid "raspyhub-player-managed-done"
+msgstr "Cuenta gestionada creada y vinculada al jugador"
+
+msgid "raspyhub-player-managed-then"
+msgstr "Sus partidas van a RaspyHub. Podrá recuperar su cuenta con un código dado en compte.raspyhub.fr."
+
+msgid "raspyhub-player-managed-no-owner"
+msgstr "La máquina no tiene propietario: vincúlela primero a su cuenta."

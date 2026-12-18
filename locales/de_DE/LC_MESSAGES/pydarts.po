@@ -12977,3 +12977,24 @@ msgstr "nicht verknüpft"
 
 msgid "Lecture…"
 msgstr "Wird gelesen…"
+
+msgid "raspyhub-player-by-phone"
+msgstr "Eigenes Konto, mit seinem Handy"
+
+msgid "raspyhub-player-managed"
+msgstr "Vom Besitzer verwaltetes Konto"
+
+msgid "raspyhub-player-keep-local"
+msgstr "Nur auf dem Automaten behalten"
+
+msgid "raspyhub-player-managing"
+msgstr "Verwaltetes Konto wird erstellt…"
+
+msgid "raspyhub-player-managed-done"
+msgstr "Verwaltetes Konto erstellt und mit dem Spieler verknüpft"
+
+msgid "raspyhub-player-managed-then"
+msgstr "Seine Spiele gehen zu RaspyHub. Er kann sein Konto später mit einem Code von compte.raspyhub.fr übernehmen."
+
+msgid "raspyhub-player-managed-no-owner"
+msgstr "Der Automat hat keinen Besitzer: verknüpfen Sie ihn zuerst mit Ihrem Konto."

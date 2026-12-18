@@ -392,6 +392,25 @@ def set_display_name(uid, name, version):
     return False
 
 
+def create_managed(local_name, version):
+    '''
+    POST /borne/managed : an account managed by the owner of the borne (a child, a player without
+    a phone), linked to this player of the borne ; he can take it later (a code given on
+    compte.raspyhub.fr), his games kept. (True, None) : done ; (False, error) : 'no_owner',
+    'unreachable' or the error of RaspyHub
+    '''
+    status, data = call('POST', '/borne/managed', version, {'local_name': local_name})
+    if status in (200, 201) and isinstance(data.get('player'), dict) and data['player'].get('uid'):
+        # The players of the borne read again (the new one with his consents, his image)
+        if refresh(version) in (None, 'unknown'):
+            kept = load()
+            if kept:
+                kept['players'] = (kept.get('players') or []) + players_kept([data['player']])
+                save(kept)
+        return True, None
+    return False, data.get('error') or ('unreachable' if status is None else str(status))
+
+
 def unlink_player(uid, version):
     '''
     DELETE /borne/players/:uid (his account stays). True : done, False : RaspyHub not reached

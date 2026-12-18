@@ -12978,3 +12978,24 @@ msgstr "not linked"
 
 msgid "Lecture…"
 msgstr "Reading…"
+
+msgid "raspyhub-player-by-phone"
+msgstr "His own account, with his phone"
+
+msgid "raspyhub-player-managed"
+msgstr "Account managed by the owner"
+
+msgid "raspyhub-player-keep-local"
+msgstr "Keep him on the machine only"
+
+msgid "raspyhub-player-managing"
+msgstr "Creating the managed account…"
+
+msgid "raspyhub-player-managed-done"
+msgstr "Managed account created and linked to the player"
+
+msgid "raspyhub-player-managed-then"
+msgstr "His games go to RaspyHub. He can take over his account later with a code given on compte.raspyhub.fr."
+
+msgid "raspyhub-player-managed-no-owner"
+msgstr "The machine has no owner: link it to your account first."
