@@ -103,25 +103,32 @@ gain="`awk -v mb="$millibels" 'BEGIN { printf "%.3f", 10 ^ (mb / 2000) }' 2> /de
 
 # The general volume of the output (desktop, Volume général of the USB pads) : the game and its
 # musics play through PipeWire, which applies it ; omxplayer plays on the card itself, before
-# PipeWire starts : without it, the intro was 15 dB louder than the musics (volume of 40 %). Read
-# where WirePlumber keeps it for the next start : the volume of the route of the default output
-# (alsa_output.<card>.<profile> -> alsa_card.<card>:output:...), linear (0.064 : -23.9 dB). In
-# millibels, 0 if unknown (no PipeWire : a PC, an old system), -6000 if muted
+# PipeWire starts : without it, the intro was 15 dB louder than the musics (volume of 40 %). The
+# game keeps the output it uses and its volume (include/caudio.py : « hdmi -2387 », millibels) :
+# taken only when the intro plays on that output (another one, or not known : 0)
 system_millibels() {
-	state="${USER_HOME:-/home/pi}/.local/state/wireplumber"
-	sink="`sed -n 's/^default\.configured\.audio\.sink=//p' "$state/default-nodes" 2> /dev/null | head -n 1`"
-	card="${sink#alsa_output.}"
-	card="${card%.*}"
-	if [ -z "$sink" ] || [ "$card" = "$sink" ]; then
+	case "$1" in
+		local) kind=jack ;;
+		hdmi) kind=hdmi ;;
+		alsa:*) kind=usb ;;
+		*) kind="" ;;
+	esac
+	read -r kept level < "$PYDARTS_HOME/cache/intro-volume" 2> /dev/null
+	if [ -n "$kind" ] && [ "$kept" = "$kind" ] && [ "$level" -eq "$level" ] 2> /dev/null; then
+		echo "$level"
+	else
 		echo 0
-		return
 	fi
-	grep -F "alsa_card.$card:output:" "$state/default-routes" 2> /dev/null | grep -F channelVolumes | head -n 1 \
-		| awk '{ if ($0 ~ /"mute": *true/) { print -6000; exit }
-			v = $0; sub(/.*"channelVolumes": *\[ */, "", v); sub(/[^0-9.].*/, "", v)
-			if (v == "") { print 0; exit } v += 0
-			if (v <= 0.001) { print -6000; exit } printf "%d\n", log(v) / log(10) * 2000; exit }
-			END { if (NR == 0) print 0 }'
+}
+
+# What the intro did, in the logs of the game (sent by F9 > Envoyer mes journaux) : its output,
+# its volume, what the screen says of its sound at that moment, what omxplayer says
+INTRO_LOG="$RASPYDARTS_DIR/logs/intro.log"
+intro_log() {
+	echo "$*" >> "$INTRO_LOG" 2> /dev/null
+}
+tvservice_path() {
+	command -v tvservice 2> /dev/null || { [ -x /opt/vc/bin/tvservice ] && echo /opt/vc/bin/tvservice; }
 }
 
 # The screen turned by the graphic server (portrait, include/corientation.py) : omxplayer draws on
@@ -179,10 +186,25 @@ last_picture() {
 # omxplayer only exists on Raspbian Buster
 if command -v omxplayer > /dev/null 2>&1; then
 	last_picture
-	system="`system_millibels`"
+	output="`sound_output`"
+	system="`system_millibels "$output"`"
 	millibels="`awk -v a="$millibels" -v b="${system:-0}" 'BEGIN { x = a + b; if (x < -6000) x = -6000; printf "%d", x }'`"
 	echo "Intro at $millibels mB (general volume of the output : ${system:-0} mB)" >&2
-	omxplayer --orientation "$orientation" --vol "$millibels" -o "`sound_output`" "$video"
+	mkdir -p "$RASPYDARTS_DIR/logs" 2> /dev/null
+	: > "$INTRO_LOG" 2> /dev/null
+	[ "$(id -u)" -eq 0 ] && chown "$(stat -c %u:%g "$RASPYDARTS_DIR")" "$INTRO_LOG" 2> /dev/null
+	intro_log "Intro du `date '+%Y-%m-%d %H:%M:%S'` (`cut -d' ' -f1 /proc/uptime` s après l'allumage)"
+	intro_log "Vidéo : $video"
+	intro_log "Sortie : $output (réglage : `setting sound_output`) ; volume du jeu gardé : `cat "$PYDARTS_HOME/cache/intro-volume" 2> /dev/null`"
+	intro_log "Volume : $millibels mB (sons ${volume:-100} %, multiplicateur ${multiplier:-100} %, volume général ${system:-0} mB)"
+	tv="`tvservice_path`"
+	if [ -n "$tv" ]; then
+		intro_log "HDMI : `$tv -s 2>&1`"
+		intro_log "Son déclaré par l'écran : `$tv -a 2>&1 | tr '\n' ' '`"
+	fi
+	intro_log "Cartes son : `cat /proc/asound/cards 2> /dev/null | grep '^ *[0-9]' | tr -s ' ' | tr '\n' ';'`"
+	omxplayer --orientation "$orientation" --vol "$millibels" -o "$output" "$video" >> "$INTRO_LOG" 2>&1
+	intro_log "omxplayer : fin (code $?) à `cut -d' ' -f1 /proc/uptime` s"
 elif command -v cvlc > /dev/null 2>&1; then
 	# The game starts at the same time : it loads behind the video and goes up to its menu
 	# in a hidden window, shown as soon as this script is finished (see intro_is_playing

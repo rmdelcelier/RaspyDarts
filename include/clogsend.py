@@ -117,6 +117,48 @@ def files():
     return found
 
 
+def system_state():
+    '''
+    systeme.txt : the sound and the screen as they are when the logs are sent (to compare with
+    logs/intro.log, written by the intro video at the start) ; nothing personal
+    '''
+    def command(*args):
+        try:
+            done = subprocess.run(list(args), capture_output=True, text=True, timeout=10, check=False)
+            return (done.stdout + done.stderr).strip() or '(rien)'
+        except (OSError, subprocess.SubprocessError) as error:
+            return f"(non disponible : {type(error).__name__})"
+
+    def read(path, keep=None):
+        try:
+            with open(path, encoding='utf-8', errors='replace') as file:
+                lines = file.read().splitlines()
+        except OSError:
+            return '(absent)'
+        if keep is not None:
+            lines = [line for line in lines if keep(line)]
+        return '\n'.join(lines) or '(rien)'
+
+    tvservice = next((path for path in ('/usr/bin/tvservice', '/opt/vc/bin/tvservice') if os.path.exists(path)), 'tvservice')
+    boot = '/boot/firmware/config.txt' if os.path.exists('/boot/firmware/config.txt') else '/boot/config.txt'
+    sound = re.compile(r'^\s*(sound_output|soundvolume|sound_multiplier|videosound_multiplier)\s*:')
+    hdmi = re.compile(r'^\s*[^#].*(hdmi|audio|dtoverlay=vc4|display_|disable_overscan|include)', re.I)
+    parts = [
+        ('Allumé depuis (s)', read('/proc/uptime').split(' ')[0]),
+        ('HDMI', command(tvservice, '-s')),
+        ("Son déclaré par l'écran", command(tvservice, '-a')),
+        ('Cartes son', read('/proc/asound/cards')),
+        ('Sorties de PipeWire', command('pactl', 'list', 'short', 'sinks')),
+        ('Sortie par défaut', command('pactl', 'get-default-sink')),
+        ('Volume de la sortie par défaut', command('pactl', 'get-sink-volume', '@DEFAULT_SINK@')),
+        ('Coupée', command('pactl', 'get-sink-mute', '@DEFAULT_SINK@')),
+        ("Volume gardé pour l'intro", read(os.path.join(cpaths.user_dir(), 'cache', 'intro-volume'))),
+        ('Réglages du son', read(cpaths.config_file() or '', lambda line: sound.match(line) is not None)),
+        (boot, read(boot, lambda line: hdmi.match(line) is not None)),
+    ]
+    return '\n\n'.join(f"== {title}\n{text}" for title, text in parts) + '\n'
+
+
 def archive(version='', infos=''):
     '''
     journaux.tar.gz in memory (bytes) : every file cleaned of its secrets, the biggest cut to their end ;
@@ -130,6 +172,11 @@ def archive(version='', infos=''):
         info.size = len(about)
         info.mtime = int(time.time())
         tar.addfile(info, io.BytesIO(about))
+        state = scrub(system_state()).encode('utf-8')
+        info = tarfile.TarInfo('systeme.txt')
+        info.size = len(state)
+        info.mtime = int(time.time())
+        tar.addfile(info, io.BytesIO(state))
         for name, path in files():
             try:
                 with open(path, 'rb') as source:

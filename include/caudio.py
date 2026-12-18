@@ -7,6 +7,10 @@ The default output of PipeWire is set : the game (pygame), VLC and omxplayer (-o
 it. The intro video, played before PipeWire starts, reads the same setting (scripts/Intro.sh).
 The outputs are told apart by their card : « bcm2835 HDMI 1 », « bcm2835 Headphones », a card
 on the USB bus (their names of PipeWire, mailbox.stereo-fallback..., do not say it).
+
+The intro video plays on the card itself, before PipeWire : the output used by the game and its
+volume (the general volume, desktop or Volume général of the USB pads) are kept for it in
+~/.raspydarts/cache/intro-volume (« hdmi -2387 » : millibels), read again every minute.
 """
 
 import json
@@ -14,6 +18,8 @@ import os
 import subprocess
 import threading
 import time
+
+from include import cpaths
 
 OUTPUTS = ('auto', 'hdmi', 'jack', 'usb')
 # The wanted output, then the others if it is missing (a USB card unplugged : HDMI)
@@ -25,6 +31,10 @@ ORDER = {'auto': ('usb', 'hdmi', 'jack'), 'hdmi': ('hdmi', 'usb', 'jack'),
 SET_ONCE = os.path.expanduser('~/.config/raspydarts-audio-outputs')
 # PipeWire is started with the session : it can come after the game
 WAIT = 20
+# The output and its volume, for the intro video (scripts/Intro.sh) ; read again so often (seconds)
+INTRO_VOLUME = os.path.join(cpaths.user_dir(), 'cache', 'intro-volume')
+INTRO_EVERY = 60
+_intro = {'sink': None, 'watching': False}
 
 
 def kind(sink):
@@ -107,3 +117,71 @@ def set_output(setting, logs):
         logs.warning(f"Sound : no '{setting}' output, sent to {found_kind} ({name})")
     else:
         logs.info(f"Sound : {found_kind} ({name})")
+    _intro['sink'] = (found_kind, name)
+    keep_intro_volume(logs)
+    if not _intro['watching']:
+        _intro['watching'] = True
+        threading.Thread(target=watch_intro_volume, args=(logs,), daemon=True).start()
+
+
+def millibels(name):
+    """
+    The volume of this sink of PipeWire in millibels (its loudest channel ; muted : -6000), None if
+    not known
+    """
+    try:
+        text = subprocess.run(['pactl', '-f', 'json', 'list', 'sinks'], capture_output=True, text=True,
+                              timeout=10, check=True).stdout
+        sink = next((item for item in json.loads(text) if item.get('name') == name), None)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    if sink is None:
+        return None
+    if sink.get('mute'):
+        return -6000
+    levels = []
+    for channel in (sink.get('volume') or {}).values():
+        text = str((channel or {}).get('db', '')).replace('dB', '').strip()
+        try:
+            levels.append(-6000 if text in ('-inf', '-∞') else float(text) * 100)
+        except ValueError:
+            pass
+    if not levels:
+        return None
+    return int(min(max(max(levels), -6000), 1200))
+
+
+def keep_intro_volume(logs):
+    """
+    The output of the game and its volume written for the intro video, when they changed
+    """
+    if _intro['sink'] is None:
+        return
+    found_kind, name = _intro['sink']
+    level = millibels(name)
+    if level is None:
+        return
+    line = f"{found_kind} {level}\n"
+    try:
+        with open(INTRO_VOLUME, encoding='utf-8') as file:
+            if file.read() == line:
+                return
+    except OSError:
+        pass
+    try:
+        os.makedirs(os.path.dirname(INTRO_VOLUME), exist_ok=True)
+        with open(f"{INTRO_VOLUME}.tmp", 'w', encoding='utf-8') as file:
+            file.write(line)
+        os.replace(f"{INTRO_VOLUME}.tmp", INTRO_VOLUME)
+        logs.debug(f"Sound : intro at the volume of {found_kind} ({level} mB)")
+    except OSError:
+        pass
+
+
+def watch_intro_volume(logs):
+    """
+    The volume of the output read again every minute (changed on the desktop, by the USB pads)
+    """
+    while True:
+        time.sleep(INTRO_EVERY)
+        keep_intro_volume(logs)
