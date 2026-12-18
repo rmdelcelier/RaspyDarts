@@ -283,11 +283,13 @@ class Game(cgame.Game):
 
     def pnj_score(self, players, actual_player, level, player_launch):
         levels = [
-                 [30, 10, 1, 2, 10, 45, 60]
-                ,[15, 25, 5, 8, 25, 58, 72]
-                ,[3, 45, 12, 12, 65, 70, 80]
-                ,[1, 70, 25, 16, 80, 85, 95]
-                ,[0, 85, 55, 32, 95, 96, 100]
+                 # [missed, aims the finish, triple, double, bull, neighbour, neighbour 2] (%) ; measured
+                 # (501, 20 rounds) : 3-dart average 21 / 35 / 52 / 71 / 91
+                 [50, 10, 1, 2, 10, 45, 60]     # 1 : Noob
+                ,[40, 25, 3, 8, 25, 58, 72]     # 2 : Débutant
+                ,[35, 45, 5, 12, 65, 70, 80]    # 3 : Intermédiaire
+                ,[28, 70, 12, 16, 80, 85, 95]   # 4 : Pro
+                ,[20, 85, 16, 32, 95, 96, 100]  # 5 : Expert
                 ]
 
         tire_rate      = levels[level - 1][0]

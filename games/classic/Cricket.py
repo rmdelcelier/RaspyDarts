@@ -654,11 +654,12 @@ class Game(cgame.Game):
         # =========================================================================
         # Niveaux progressifs : [tyre, failure, open, close, max, points, triple, double, bull]
         levels = [
-                    [35, 70,  2, 0, 1, 0,  1,  2, 30],  # 1 : Noob (70% échec)
-                    [20, 45, 10, 1, 15, 3,  3,  5, 45],  # 2 : Débutant (45% échec)
-                    [8,  25, 30, 4, 35, 7,  8, 10, 60],  # 3 : Intermédiaire (25% échec)
-                    [2,  10, 60, 8, 65, 15, 18, 20, 80],  # 4 : Pro (10% échec)
-                    [0,   2, 90, 15, 95, 25, 32, 30, 95]   # 5 : Expert (2% échec)
+                    # (MPR measured, 2 robots, 20 rounds : 1,24 / 1,78 / 2,43 / 3,02 / 3,80)
+                    [60, 70,  2, 0, 1, 0,  1,  2, 30],  # 1 : Noob (70% échec)
+                    [45, 45, 10, 1, 15, 3,  2,  5, 45],  # 2 : Débutant (45% échec)
+                    [30, 25, 30, 4, 35, 7,  4, 10, 60],  # 3 : Intermédiaire (25% échec)
+                    [25, 10, 60, 8, 65, 15, 10, 20, 80],  # 4 : Pro (10% échec)
+                    [18,  2, 90, 15, 95, 25, 16, 30, 95]   # 5 : Expert (2% échec)
                 ]
 
         tyre_rate = levels[level - 1][0]
