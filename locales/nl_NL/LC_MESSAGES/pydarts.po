@@ -13043,3 +13043,18 @@ msgstr "Zijn spellen gaan naar RaspyHub. Hij kan zijn account later overnemen me
 
 msgid "raspyhub-player-managed-no-owner"
 msgstr "De kast heeft geen eigenaar: koppel hem eerst aan uw account."
+
+msgid "myplayers-hub-all"
+msgstr "Spelers aan mijn account koppelen"
+
+msgid "myplayers-hub-all-question"
+msgstr "Een beheerd RaspyHub-account maken voor {n} speler(s)?"
+
+msgid "myplayers-hub-all-explanation"
+msgstr "Nog niet gekoppeld: {names}. Al gekoppelde spelers blijven ongewijzigd."
+
+msgid "myplayers-hub-all-done"
+msgstr "{n} beheerd(e) account(s) aangemaakt"
+
+msgid "myplayers-hub-all-failed"
+msgstr "{n} speler(s) niet gekoppeld: probeer het later opnieuw"

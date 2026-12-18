@@ -13064,3 +13064,18 @@ msgstr "Le sue partite vanno su RaspyHub. Potrà riprendere il suo account con u
 
 msgid "raspyhub-player-managed-no-owner"
 msgstr "La macchina non ha un proprietario: collegatela prima al vostro account."
+
+msgid "myplayers-hub-all"
+msgstr "Collegare i giocatori al mio account"
+
+msgid "myplayers-hub-all-question"
+msgstr "Creare un account RaspyHub gestito per {n} giocatore/i?"
+
+msgid "myplayers-hub-all-explanation"
+msgstr "Non ancora collegati: {names}. I giocatori già collegati non cambiano."
+
+msgid "myplayers-hub-all-done"
+msgstr "{n} account gestito/i creato/i"
+
+msgid "myplayers-hub-all-failed"
+msgstr "{n} giocatore/i non collegato/i: riprovate più tardi"

@@ -12999,3 +12999,18 @@ msgstr "His games go to RaspyHub. He can take over his account later with a code
 
 msgid "raspyhub-player-managed-no-owner"
 msgstr "The machine has no owner: link it to your account first."
+
+msgid "myplayers-hub-all"
+msgstr "Link the players to my account"
+
+msgid "myplayers-hub-all-question"
+msgstr "Create a managed RaspyHub account for {n} player(s)?"
+
+msgid "myplayers-hub-all-explanation"
+msgstr "Not linked yet: {names}. Players already linked are not changed."
+
+msgid "myplayers-hub-all-done"
+msgstr "{n} managed account(s) created"
+
+msgid "myplayers-hub-all-failed"
+msgstr "{n} player(s) not linked: try again later"

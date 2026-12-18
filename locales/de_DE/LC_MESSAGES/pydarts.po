@@ -12998,3 +12998,18 @@ msgstr "Seine Spiele gehen zu RaspyHub. Er kann sein Konto später mit einem Cod
 
 msgid "raspyhub-player-managed-no-owner"
 msgstr "Der Automat hat keinen Besitzer: verknüpfen Sie ihn zuerst mit Ihrem Konto."
+
+msgid "myplayers-hub-all"
+msgstr "Spieler mit meinem Konto verknüpfen"
+
+msgid "myplayers-hub-all-question"
+msgstr "Ein verwaltetes RaspyHub-Konto für {n} Spieler erstellen?"
+
+msgid "myplayers-hub-all-explanation"
+msgstr "Noch nicht verknüpft: {names}. Bereits verknüpfte Spieler bleiben unverändert."
+
+msgid "myplayers-hub-all-done"
+msgstr "{n} verwaltete(s) Konto/Konten erstellt"
+
+msgid "myplayers-hub-all-failed"
+msgstr "{n} Spieler nicht verknüpft: später erneut versuchen"

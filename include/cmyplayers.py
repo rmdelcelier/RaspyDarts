@@ -29,6 +29,8 @@ STAR = 2000
 CROSS = 4000
 ADD = 9001
 SCROLL_UP, SCROLL_DOWN = 9101, 9102
+# The button RaspyHub at the bottom : managed accounts for the players not linked yet
+HUB_ALL = 9201
 # Tiles in a row
 COLUMNS = 7
 STAR_GOLD = (255, 196, 32)
@@ -60,11 +62,13 @@ class MyPlayersScreen(PlayersScreen):
         self.config = screen.config
         self.logs = screen.logs
         self.players, self.favorites = [], []
+        self.waiting = []
 
     # ------------------------------------------------------------------ the lists
     def reload(self):
         self.players, self.favorites = cplayersdata.read(self.config)
         self.avatars.refresh()
+        self.waiting = self.not_linked()
 
     def shown(self):
         '''
@@ -75,6 +79,16 @@ class MyPlayersScreen(PlayersScreen):
 
     def is_favorite(self, name):
         return cplayersdata.find(self.favorites, name) is not None
+
+    def not_linked(self):
+        '''
+        The players of the borne without a RaspyHub account, when the borne is linked (else none :
+        no button)
+        '''
+        from include import craspyhub    # pylint: disable=import-outside-toplevel
+        if not craspyhub.linked():
+            return []
+        return [name for name in self.players if craspyhub.account_of(name) is None]
 
     # ------------------------------------------------------------------ drawing
     def star_button(self, tile_rect, selected, favorite):
@@ -218,7 +232,27 @@ class MyPlayersScreen(PlayersScreen):
         if last < len(rows) - 1:
             zones[SCROLL_DOWN] = self.scroll_button(pygame.Rect(area.right + gap, area.bottom - side, side, side), False)
         zones[BACK] = self.footer_button('back', 'back', selected == BACK, self.places()['back'])
+        if self.waiting:
+            zones[HUB_ALL] = pygame.Rect(screen.display_button(selected == HUB_ALL, translate('myplayers-hub-all'),
+                                                               special='refresh', rect=self.hub_place(zones[BACK])))
         return zones, rows, scroll
+
+    def hub_place(self, back):
+        '''
+        The button « Lier les joueurs à mon compte » : beside Retour, on the side where there is
+        room, as wide as its text needs (on a screen standing, the place of Mélanger was too small)
+        '''
+        screen = self.screen
+        margin = int(0.9 * screen.res_x_16)
+        gap = max(10, screen.res_x_16 // 3)
+        width = int(6 * screen.res_x_16) if screen.res_x >= screen.res_y else int(0.55 * screen.res_x)
+        if back.centerx > screen.res_x // 2:
+            right = back.x - gap
+            left = max(margin, right - width)
+        else:
+            left = back.right + gap
+            right = min(screen.res_x - margin, left + width)
+        return pygame.Rect(left, back.y, max(back.width, right - left), back.height)
 
     # ------------------------------------------------------------------ the screen
     def run(self, colors_available=None):
@@ -254,7 +288,8 @@ class MyPlayersScreen(PlayersScreen):
             tile = selected - STAR if STAR <= selected < CROSS else selected - CROSS if CROSS <= selected < ADD else selected
             if key in LEFT_KEYS + RIGHT_KEYS:
                 order = [box for ident in self.idents(rows) for box in
-                         ((ident, STAR + ident, CROSS + ident) if ident != ADD else (ident,))] + [BACK]
+                         ((ident, STAR + ident, CROSS + ident) if ident != ADD else (ident,))] \
+                    + ([HUB_ALL] if HUB_ALL in zones else []) + [BACK]
                 if selected in order:
                     selected = order[(order.index(selected) + (1 if key in RIGHT_KEYS else -1)) % len(order)]
                 continue
@@ -268,6 +303,11 @@ class MyPlayersScreen(PlayersScreen):
 
             if key in ESCAPE_KEYS or (key in ENTER_KEYS and selected == BACK):
                 return
+            if key in ENTER_KEYS and selected == HUB_ALL:
+                self.managed_for_all()
+                self.reload()
+                selected = HUB_ALL if self.waiting else BACK
+                continue
             if key in PLUS_KEYS or (key in ENTER_KEYS and selected == ADD):
                 added = self.add_player()
                 if added:
@@ -308,6 +348,8 @@ class MyPlayersScreen(PlayersScreen):
         under the last row : Retour, above Retour : the last row
         '''
         lines = [value for kind, value in rows if kind == 'tiles']
+        if tile == HUB_ALL:
+            return lines[-1][0] if not down else HUB_ALL
         if tile == BACK:
             return lines[-1][0] if not down else BACK
         line = next((number for number, value in enumerate(lines) if tile in value), None)
@@ -363,6 +405,56 @@ class MyPlayersScreen(PlayersScreen):
             return None
         cplayersdata.add(self.config, typed)
         return typed
+
+    def managed_for_all(self):
+        '''
+        A RaspyHub account managed by the owner for each player not linked yet (asked first) ; the
+        players linked already (managed or with their phone) left as they are
+        '''
+        from include import caccount, craspyhub    # pylint: disable=import-outside-toplevel
+        import queue    # pylint: disable=import-outside-toplevel
+        import threading    # pylint: disable=import-outside-toplevel
+        screen = self.screen
+        translate = self.translate
+        names = list(self.waiting)
+        if not names:
+            return
+        if not screen.ask_yes_no(translate('myplayers-hub-all-question').replace('{n}', str(len(names))),
+                                 translate('myplayers-hub-all-explanation').replace('{names}', ', '.join(names)),
+                                 default_no=True):
+            return
+        version = screen.config.pyDartsVersion
+        results = queue.Queue(maxsize=1)
+
+        def work():
+            made, failed = [], None
+            for name in names:
+                done, error = craspyhub.create_managed(name, version)
+                if done:
+                    made.append(name)
+                else:
+                    failed = error
+                    # (no owner, RaspyHub not reached : the same for the next ones)
+                    if error in ('no_owner', 'unreachable', 'borne_unknown'):
+                        break
+            return made, failed
+
+        threading.Thread(target=lambda: results.put((work(), None)), daemon=True).start()
+        done, _error = caccount.wait_screen(screen, ('raspyhub-player-managing',), results)
+        if done is None:
+            return
+        made, failed = done
+        self.logs.info(f"RaspyHub : managed accounts made for {len(made)} player(s) of {len(names)}"
+                       + (f" ({failed})" if failed else ''))
+        if made:
+            craspyhub.send_games_later(version, self.logs)
+        texts = []
+        if made:
+            texts.append(translate('myplayers-hub-all-done').replace('{n}', str(len(made))))
+        if failed:
+            texts.append(translate('raspyhub-player-managed-no-owner' if failed == 'no_owner'
+                                   else 'myplayers-hub-all-failed').replace('{n}', str(len(names) - len(made))))
+        screen.message(texts, 3000, screen.colorset['menu-ok' if not failed else 'menu-ko'])
 
     def ask_remove(self, name):
         '''

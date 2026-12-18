@@ -12605,3 +12605,18 @@ msgstr "Ses parties vont sur RaspyHub. Il pourra reprendre son compte avec un co
 
 msgid "raspyhub-player-managed-no-owner"
 msgstr "La borne n'a pas de propriétaire : reliez-la d'abord à votre compte."
+
+msgid "myplayers-hub-all"
+msgstr "Lier les joueurs à mon compte"
+
+msgid "myplayers-hub-all-question"
+msgstr "Créer un compte RaspyHub géré pour {n} joueur(s) ?"
+
+msgid "myplayers-hub-all-explanation"
+msgstr "Pas encore reliés : {names}. Les joueurs déjà reliés ne changent pas."
+
+msgid "myplayers-hub-all-done"
+msgstr "{n} compte(s) géré(s) créé(s)"
+
+msgid "myplayers-hub-all-failed"
+msgstr "{n} joueur(s) pas relié(s) : réessayez plus tard"

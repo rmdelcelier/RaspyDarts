@@ -13003,3 +13003,18 @@ msgstr "Sus partidas van a RaspyHub. Podrá recuperar su cuenta con un código d
 
 msgid "raspyhub-player-managed-no-owner"
 msgstr "La máquina no tiene propietario: vincúlela primero a su cuenta."
+
+msgid "myplayers-hub-all"
+msgstr "Vincular los jugadores a mi cuenta"
+
+msgid "myplayers-hub-all-question"
+msgstr "¿Crear una cuenta RaspyHub gestionada para {n} jugador(es)?"
+
+msgid "myplayers-hub-all-explanation"
+msgstr "Aún sin vincular: {names}. Los jugadores ya vinculados no cambian."
+
+msgid "myplayers-hub-all-done"
+msgstr "{n} cuenta(s) gestionada(s) creada(s)"
+
+msgid "myplayers-hub-all-failed"
+msgstr "{n} jugador(es) sin vincular: inténtelo más tarde"
