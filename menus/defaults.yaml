@@ -149,6 +149,12 @@ menus:
         text: granboard
         place_free: true
         look_of: autodarts
+      # ChtiMISS : a piezo sensor counts the darts out of the target (include/cchtimissmenu.py)
+      - id: chtimiss
+        action: chtimiss
+        text: chtimiss
+        place_free: true
+        look_of: autodarts
       # Commande vocale : the game listens to a microphone (include/cvoicemenu.py)
       - id: voice
         action: voice

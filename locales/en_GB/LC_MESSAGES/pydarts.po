@@ -12822,3 +12822,93 @@ msgstr "Which tournament match?"
 
 msgid "tournament-round"
 msgstr "round {n}"
+
+msgid "chtimiss"
+msgstr "ChtiMISS"
+
+msgid "chtimiss-sub"
+msgstr "Darts off the board (piezo sensor)"
+
+msgid "chtimiss-found"
+msgstr "Sensor found (ADS1015 / ADS1115, address 0x48)"
+
+msgid "chtimiss-missing"
+msgstr "No sensor found at address 0x48 of the I2C bus"
+
+msgid "chtimiss-enabled"
+msgstr "Detection during games"
+
+msgid "chtimiss-sensitivity"
+msgstr "Sensitivity"
+
+msgid "chtimiss-takeout"
+msgstr "Time to remove the darts"
+
+msgid "chtimiss-calibrate"
+msgstr "Automatic calibration"
+
+msgid "chtimiss-test-target"
+msgstr "Test the shocks in the board"
+
+msgid "chtimiss-test-wood"
+msgstr "Test the shocks off the board"
+
+msgid "chtimiss-test-sound"
+msgstr "Test the sound of the cabinet"
+
+msgid "chtimiss-defaults"
+msgstr "Default settings"
+
+msgid "chtimiss-defaults-ask"
+msgstr "Restore the default settings of ChtiMISS?"
+
+msgid "chtimiss-help"
+msgstr "A piezo sensor in the cabinet counts the darts that land off the board. The board keeps priority. Green light: detection ready; red: darts being removed, nothing is counted."
+
+msgid "chtimiss-rest"
+msgstr "Measuring the rest: do not touch the cabinet"
+
+msgid "chtimiss-measuring"
+msgstr "Measuring…"
+
+msgid "chtimiss-start-in"
+msgstr "Starting in {n} s"
+
+msgid "chtimiss-throw-target"
+msgstr "Throw a dart into the board"
+
+msgid "chtimiss-throw-wood"
+msgstr "Throw a dart off the board"
+
+msgid "chtimiss-play-sound"
+msgstr "Play the cabinet loud (music, sounds)"
+
+msgid "chtimiss-now"
+msgstr "Now! ({n} s)"
+
+msgid "chtimiss-peak"
+msgstr "Shock: {mv} mV"
+
+msgid "chtimiss-shocks"
+msgstr "Shocks"
+
+msgid "chtimiss-noise"
+msgstr "Noise at rest: {mv} mV"
+
+msgid "chtimiss-threshold"
+msgstr "Threshold: {mv} mV"
+
+msgid "chtimiss-proposed"
+msgstr "Proposed threshold: {mv} mV"
+
+msgid "chtimiss-not-valid"
+msgstr "Calibration not valid: shocks too close to the noise"
+
+msgid "chtimiss-take-out"
+msgstr "Remove the darts"
+
+msgid "chtimiss-save-ask"
+msgstr "Save the threshold of {mv} mV?"
+
+msgid "chtimiss-error"
+msgstr "ChtiMISS: sensor error"

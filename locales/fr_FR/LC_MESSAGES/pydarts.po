@@ -12428,3 +12428,93 @@ msgstr "Quel match de tournoi ?"
 
 msgid "tournament-round"
 msgstr "tour {n}"
+
+msgid "chtimiss"
+msgstr "ChtiMISS"
+
+msgid "chtimiss-sub"
+msgstr "Fléchettes hors cible (capteur piézo)"
+
+msgid "chtimiss-found"
+msgstr "Capteur trouvé (ADS1015 / ADS1115, adresse 0x48)"
+
+msgid "chtimiss-missing"
+msgstr "Aucun capteur trouvé à l'adresse 0x48 du bus I2C"
+
+msgid "chtimiss-enabled"
+msgstr "Détection pendant les parties"
+
+msgid "chtimiss-sensitivity"
+msgstr "Sensibilité"
+
+msgid "chtimiss-takeout"
+msgstr "Délai de retrait des fléchettes"
+
+msgid "chtimiss-calibrate"
+msgstr "Calibration automatique"
+
+msgid "chtimiss-test-target"
+msgstr "Tester les chocs dans la cible"
+
+msgid "chtimiss-test-wood"
+msgstr "Tester les chocs hors cible"
+
+msgid "chtimiss-test-sound"
+msgstr "Tester le son de la borne"
+
+msgid "chtimiss-defaults"
+msgstr "Réglages d'origine"
+
+msgid "chtimiss-defaults-ask"
+msgstr "Remettre les réglages d'origine de ChtiMISS ?"
+
+msgid "chtimiss-help"
+msgstr "Un capteur piézo dans la borne compte les fléchettes tombées hors de la cible. La cible garde la priorité. Voyant vert : détection prête ; rouge : fléchettes en cours de retrait, rien n'est compté."
+
+msgid "chtimiss-rest"
+msgstr "Mesure du repos : ne touchez pas la borne"
+
+msgid "chtimiss-measuring"
+msgstr "Mesure en cours…"
+
+msgid "chtimiss-start-in"
+msgstr "Départ dans {n} s"
+
+msgid "chtimiss-throw-target"
+msgstr "Lancez une fléchette dans la cible"
+
+msgid "chtimiss-throw-wood"
+msgstr "Lancez une fléchette hors de la cible"
+
+msgid "chtimiss-play-sound"
+msgstr "Faites jouer la borne fort (musique, sons)"
+
+msgid "chtimiss-now"
+msgstr "Maintenant ! ({n} s)"
+
+msgid "chtimiss-peak"
+msgstr "Choc : {mv} mV"
+
+msgid "chtimiss-shocks"
+msgstr "Chocs"
+
+msgid "chtimiss-noise"
+msgstr "Bruit au repos : {mv} mV"
+
+msgid "chtimiss-threshold"
+msgstr "Seuil : {mv} mV"
+
+msgid "chtimiss-proposed"
+msgstr "Seuil proposé : {mv} mV"
+
+msgid "chtimiss-not-valid"
+msgstr "Calibration non valable : chocs trop proches du bruit"
+
+msgid "chtimiss-take-out"
+msgstr "Retirez les fléchettes"
+
+msgid "chtimiss-save-ask"
+msgstr "Enregistrer le seuil de {mv} mV ?"
+
+msgid "chtimiss-error"
+msgstr "ChtiMISS : erreur du capteur"

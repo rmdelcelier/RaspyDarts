@@ -14,6 +14,7 @@ from include import cband
 from include import cbuttonleds
 from include import cautodarts
 from include import cvoice
+from include import cchtimiss
 from include import cpaths
 from include import cplatform
 # The pins of the Raspberry ; on another computer (a PC with Linux, see cplatform) a stand-in
@@ -300,6 +301,11 @@ class Craspberry():
         # Coin acceptor (Paramétrage > Monnayeur) ; on_coins : its strip of credits drawn again
         self.coins = ccoins.shared(self.logs, self.gpio)
         self.on_coins = None
+        # ChtiMISS (Paramètres > ChtiMISS) : a piezo sensor counts the darts out of the target ;
+        # on_chtimiss : its state drawn again (the bottom right of the screen of the game)
+        self.chtimiss = cchtimiss.shared(self.logs)
+        self.chtimiss_played = False
+        self.on_chtimiss = None
         # LED of the buttons (Paramétrage > LED des boutons) : their states out of games and in
         # a game, their blinking ; in_game : set by the main loop
         self.button_leds = cbuttonleds.load(self.logs)
@@ -1016,12 +1022,30 @@ class Craspberry():
         self.usb_pads.context = 'menus'
         return self.usb_pads.take()
 
-    def listen_inputs(self, *args, **kwargs):
+    def listen_inputs(self, *args, chtimiss=False, **kwargs):
         """
         Read input (see read_inputs). The time of an input is kept : the screen logs the
         delay until it shows its result (Screen.update_screen, debug level).
         A button of the music player (BTN_MUSIC_..., include/cmusic.py) is done here, in the
-        menus as in a game, and the reading goes on : the screen shown never sees it
+        menus as in a game, and the reading goes on : the screen shown never sees it.
+        chtimiss : the wait for a dart of a game, ChtiMISS counts a shock out of the target (MISS)
+        """
+        if not chtimiss:
+            return self.read_until_key(*args, **kwargs)
+        self.chtimiss_played = False
+        self.chtimiss.watch(True)
+        try:
+            key = self.read_until_key(*args, **kwargs)
+        finally:
+            self.chtimiss.watch(False)
+        if key not in (None, False) and not self.chtimiss_played:
+            # A dart of the target (or a key) : its shock is not a dart missed
+            self.chtimiss.forget(cchtimiss.DEBOUNCE)
+        return key
+
+    def read_until_key(self, *args, **kwargs):
+        """
+        See listen_inputs
         """
         # A key read has no time of contact : only a dart of the target sets it again
         self.dart_time = None
@@ -1178,6 +1202,9 @@ class Craspberry():
             if self.coins.changed and self.on_coins is not None:
                 self.coins.changed = False
                 self.on_coins()
+            # The state of ChtiMISS (the darts being taken out, its seconds left)
+            if self.on_chtimiss is not None and self.chtimiss.changed():
+                self.on_chtimiss()
 
             if self.on_idle is not None and self.on_idle('resize' in specials) and 'resize' in specials:
                 return 'resize'
@@ -1252,6 +1279,16 @@ class Craspberry():
                     self.sleep = True
                 wake_up(video_process, sound_process)
                 return inputs
+
+            # ChtiMISS : a shock the target above did not read in its time, a dart missed
+            if context == 'game' and self.chtimiss.watching:
+                shock = self.chtimiss.missed()
+                if shock is not None:
+                    self.logs.info(f"ChtiMISS : dart missed ({shock[1]} mV)")
+                    self.chtimiss_played = True
+                    self.reset_timers()
+                    wake_up(video_process, sound_process)
+                    return 'MISS'
 
             # If serial returns false, try to read keyboard
             inputs = self.keyboard_mouse(k_type, specials, context, events, firstname)

@@ -12821,3 +12821,93 @@ msgstr "Welches Turnierspiel?"
 
 msgid "tournament-round"
 msgstr "Runde {n}"
+
+msgid "chtimiss"
+msgstr "ChtiMISS"
+
+msgid "chtimiss-sub"
+msgstr "Darts neben der Scheibe (Piezo-Sensor)"
+
+msgid "chtimiss-found"
+msgstr "Sensor gefunden (ADS1015 / ADS1115, Adresse 0x48)"
+
+msgid "chtimiss-missing"
+msgstr "Kein Sensor an Adresse 0x48 des I2C-Busses gefunden"
+
+msgid "chtimiss-enabled"
+msgstr "Erkennung während der Spiele"
+
+msgid "chtimiss-sensitivity"
+msgstr "Empfindlichkeit"
+
+msgid "chtimiss-takeout"
+msgstr "Zeit zum Herausziehen der Darts"
+
+msgid "chtimiss-calibrate"
+msgstr "Automatische Kalibrierung"
+
+msgid "chtimiss-test-target"
+msgstr "Stöße in der Scheibe testen"
+
+msgid "chtimiss-test-wood"
+msgstr "Stöße neben der Scheibe testen"
+
+msgid "chtimiss-test-sound"
+msgstr "Den Ton des Automaten testen"
+
+msgid "chtimiss-defaults"
+msgstr "Werkseinstellungen"
+
+msgid "chtimiss-defaults-ask"
+msgstr "Die Werkseinstellungen von ChtiMISS wiederherstellen?"
+
+msgid "chtimiss-help"
+msgstr "Ein Piezo-Sensor im Automaten zählt die Darts, die neben der Scheibe landen. Die Scheibe hat Vorrang. Grünes Licht: Erkennung bereit; rot: Darts werden herausgezogen, nichts wird gezählt."
+
+msgid "chtimiss-rest"
+msgstr "Ruhemessung: den Automaten nicht berühren"
+
+msgid "chtimiss-measuring"
+msgstr "Messung läuft…"
+
+msgid "chtimiss-start-in"
+msgstr "Start in {n} s"
+
+msgid "chtimiss-throw-target"
+msgstr "Werfen Sie einen Dart in die Scheibe"
+
+msgid "chtimiss-throw-wood"
+msgstr "Werfen Sie einen Dart neben die Scheibe"
+
+msgid "chtimiss-play-sound"
+msgstr "Den Automaten laut spielen lassen (Musik, Töne)"
+
+msgid "chtimiss-now"
+msgstr "Jetzt! ({n} s)"
+
+msgid "chtimiss-peak"
+msgstr "Stoß: {mv} mV"
+
+msgid "chtimiss-shocks"
+msgstr "Stöße"
+
+msgid "chtimiss-noise"
+msgstr "Rauschen in Ruhe: {mv} mV"
+
+msgid "chtimiss-threshold"
+msgstr "Schwelle: {mv} mV"
+
+msgid "chtimiss-proposed"
+msgstr "Vorgeschlagene Schwelle: {mv} mV"
+
+msgid "chtimiss-not-valid"
+msgstr "Kalibrierung ungültig: Stöße zu nah am Rauschen"
+
+msgid "chtimiss-take-out"
+msgstr "Ziehen Sie die Darts heraus"
+
+msgid "chtimiss-save-ask"
+msgstr "Die Schwelle von {mv} mV speichern?"
+
+msgid "chtimiss-error"
+msgstr "ChtiMISS: Sensorfehler"

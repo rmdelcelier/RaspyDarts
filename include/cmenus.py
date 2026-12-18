@@ -62,6 +62,8 @@ ACTIONS = {
     'autodarts': 'autodarts',
     # GranBoard : an electronic board by Bluetooth (include/cgranboardmenu.py, raspydarts_granboard.py)
     'granboard': 'granboard',
+    # ChtiMISS : a piezo sensor counts the darts out of the target (include/cchtimissmenu.py)
+    'chtimiss': 'chtimiss',
     # Commande vocale : the game listens to a microphone (include/cvoicemenu.py)
     'voice': 'voice',
     # What concerns the online games (include/conlinemenu.py)

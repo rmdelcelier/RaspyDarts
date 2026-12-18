@@ -1130,6 +1130,7 @@ try:
         # score stopped
         dmd.player_color = None
         dmd.game_end()
+        rpi.chtimiss.stop()
         # Out of a game : the classic looks (see Screen.set_game_look)
         display.set_game_look(None)
 
@@ -1601,6 +1602,12 @@ try:
                     # THE DMD DISPLAY RASPY2DMD (installed on this machine)
                     dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
                     display.raspy2dmd_menu(dispatcher)
+                    menu = ''
+
+                elif menu == 'chtimiss':
+                    # CHTIMISS : A PIEZO SENSOR COUNTS THE DARTS OUT OF THE TARGET (include/cchtimissmenu.py)
+                    from include import cchtimissmenu
+                    cchtimissmenu.chtimiss_menu(display)
                     menu = ''
 
                 elif menu == 'autodarts':
@@ -2443,6 +2450,8 @@ try:
             # The frames of the animated background prepared in the background : paused
             display.bganim.game(True)
             File.remember(True)
+            # ChtiMISS : its sensor read during the game
+            rpi.chtimiss.start(autodarts=rpi.autodarts.active)
             # The sound of the first next player : chosen and decoded during the first turn, with
             # the ones of the end of the game (a second at least to decode, before the winner)
             display.prepare_sound('next_player', 'winneris', 'winnerare', 'victory', 'set_victory')
@@ -2697,7 +2706,7 @@ try:
                                      ['PLAYERBUTTON', 'GAMEBUTTON', 'BACKUPBUTTON',
                                       'TOGGLEFULLSCREEN', 'resize', 'JOKER', 'CHEAT', 'DEBUG', 'double-click', 'MISS',
                                       'VOLUME-UP', 'VOLUME-DOWN', 'VOLUME-MUTE', 'enter', 'single-click', 'escape', 'space', 'special'],
-                                      context='game',
+                                      context='game', chtimiss=True,
                                       events=[(wait_event_time, 'LIGHT', ['LIGHT_NEXTPLAYER']), \
                                               (wait_event_time * 2, 'SOUND', 'snoring'), \
                                               (wait_event_time * 2, 'DMD', 'insults')],
@@ -3264,6 +3273,9 @@ try:
                         # Go to next_player
                         player_launch = game.nb_darts
 
+                    # ChtiMISS : the darts of a player taken out after his turn, its shocks not counted
+                    if (player_launch >= game.nb_darts or post_dart == 1 or early_player_button == 1) and not players[actual_player].computer:
+                        rpi.chtimiss.takeout()
                     # Autodarts, its darts taken out = Joueur suivant : the game waits for them, not
                     # the time given to take the darts out (the next player would play with the
                     # darts of the last one still in the target)
@@ -3849,6 +3861,7 @@ finally:
     logs.debug("Sending quit signal to external servers")
     # A background of a style of score still shown : stopped
     dmd.game_end()
+    rpi.chtimiss.stop()
     if game_type == 'shutdown':
         # Volontary exit : play leds animation
         goodbye(['TARGET', 'STRIP', 'DMD', 'OTHER'])

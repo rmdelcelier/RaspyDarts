@@ -12866,3 +12866,93 @@ msgstr "Welke toernooiwedstrijd?"
 
 msgid "tournament-round"
 msgstr "ronde {n}"
+
+msgid "chtimiss"
+msgstr "ChtiMISS"
+
+msgid "chtimiss-sub"
+msgstr "Pijlen naast het bord (piëzosensor)"
+
+msgid "chtimiss-found"
+msgstr "Sensor gevonden (ADS1015 / ADS1115, adres 0x48)"
+
+msgid "chtimiss-missing"
+msgstr "Geen sensor gevonden op adres 0x48 van de I2C-bus"
+
+msgid "chtimiss-enabled"
+msgstr "Detectie tijdens de spellen"
+
+msgid "chtimiss-sensitivity"
+msgstr "Gevoeligheid"
+
+msgid "chtimiss-takeout"
+msgstr "Tijd om de pijlen uit te trekken"
+
+msgid "chtimiss-calibrate"
+msgstr "Automatische kalibratie"
+
+msgid "chtimiss-test-target"
+msgstr "Schokken in het bord testen"
+
+msgid "chtimiss-test-wood"
+msgstr "Schokken naast het bord testen"
+
+msgid "chtimiss-test-sound"
+msgstr "Het geluid van de kast testen"
+
+msgid "chtimiss-defaults"
+msgstr "Standaardinstellingen"
+
+msgid "chtimiss-defaults-ask"
+msgstr "De standaardinstellingen van ChtiMISS terugzetten?"
+
+msgid "chtimiss-help"
+msgstr "Een piëzosensor in de kast telt de pijlen die naast het bord terechtkomen. Het bord heeft voorrang. Groen lampje: detectie klaar; rood: pijlen worden uitgetrokken, er wordt niets geteld."
+
+msgid "chtimiss-rest"
+msgstr "Rustmeting: raak de kast niet aan"
+
+msgid "chtimiss-measuring"
+msgstr "Bezig met meten…"
+
+msgid "chtimiss-start-in"
+msgstr "Start over {n} s"
+
+msgid "chtimiss-throw-target"
+msgstr "Gooi een pijl in het bord"
+
+msgid "chtimiss-throw-wood"
+msgstr "Gooi een pijl naast het bord"
+
+msgid "chtimiss-play-sound"
+msgstr "Laat de kast luid spelen (muziek, geluiden)"
+
+msgid "chtimiss-now"
+msgstr "Nu! ({n} s)"
+
+msgid "chtimiss-peak"
+msgstr "Schok: {mv} mV"
+
+msgid "chtimiss-shocks"
+msgstr "Schokken"
+
+msgid "chtimiss-noise"
+msgstr "Ruis in rust: {mv} mV"
+
+msgid "chtimiss-threshold"
+msgstr "Drempel: {mv} mV"
+
+msgid "chtimiss-proposed"
+msgstr "Voorgestelde drempel: {mv} mV"
+
+msgid "chtimiss-not-valid"
+msgstr "Kalibratie ongeldig: schokken te dicht bij de ruis"
+
+msgid "chtimiss-take-out"
+msgstr "Trek de pijlen uit"
+
+msgid "chtimiss-save-ask"
+msgstr "De drempel van {mv} mV opslaan?"
+
+msgid "chtimiss-error"
+msgstr "ChtiMISS: sensorfout"

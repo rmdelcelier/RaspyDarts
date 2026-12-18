@@ -653,6 +653,7 @@ class ModernBoard:
         width = self.display.screen.get_width()
         gap, pad, height = self.size(14), self.size(36), self.size(56)
         left, right = self.touch_buttons(surface, self.size(40), width - self.size(40))
+        right = self.chtimiss_room(right)
         round_text = '' if self.hidden(self.data, 'round') else str(self.data.get('round', '') or '')
         if round_text:
             self.text(surface, round_text, 46, GREY, midright=(right, self.size(54)))
@@ -704,6 +705,24 @@ class ModernBoard:
         self.option_page %= max(1, len(pictures))
         if len(pictures) == 1:
             surface.blit(pictures[0], zone.topleft)
+
+    def chtimiss_room(self, right):
+        '''
+        The state of ChtiMISS (its sensor read during the game) : at the right end of the bar, at the
+        right of the round, its widest place kept (the seconds left in it) ; what is left of the bar
+        '''
+        display = self.display
+        detector = getattr(getattr(display, 'rpi', None), 'chtimiss', None)
+        if detector is None or detector.process is None:
+            display.chtimiss_spot = None
+            return right
+        badge = display.coins_badge()
+        if badge is not None and badge.top < self.size(100) and badge.centerx > display.screen.get_width() * 2 // 3:
+            # (the credits of the coin acceptor there : at their left)
+            right = min(right, badge.left - self.size(20))
+        width, height = display.chtimiss_size(0, self.size(40))
+        display.chtimiss_spot = pygame.Rect(right - width, self.size(54) - height // 2, width, height)
+        return right - width - self.size(20)
 
     def touch_buttons(self, surface, left, right):
         '''
