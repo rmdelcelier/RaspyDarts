@@ -12884,3 +12884,6 @@ msgstr "Partita del torneo"
 
 msgid "tournament-pick"
 msgstr "Quale partita del torneo?"
+
+msgid "tournament-round"
+msgstr "turno {n}"

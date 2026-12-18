@@ -933,8 +933,13 @@ class PlayersScreen:
         matches = craspyhub.matches_here()
         if not matches:
             return False
-        items = [(number, f"{item['player_name']} – {item['opponent_name']} · {item['tournament'].get('name') or ''}",
-                  self.avatars.of(item['opponent_name'])) for number, item in enumerate(matches)]
+        def label(item):
+            # (the round : the two matches of the same players told apart, home and away)
+            text = f"{item['player_name']} – {item['opponent_name']} · {item['tournament'].get('name') or ''}"
+            if isinstance(item.get('round'), int):
+                text += ' · ' + self.translate('tournament-round').replace('{n}', str(item['round']))
+            return text
+        items = [(number, label(item), self.avatars.of(item['opponent_name'])) for number, item in enumerate(matches)]
         chosen = self.pick_list(self.translate('tournament-pick'), items)
         if chosen is None:
             return False

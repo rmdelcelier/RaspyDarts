@@ -12819,3 +12819,6 @@ msgstr "Tournament match"
 
 msgid "tournament-pick"
 msgstr "Which tournament match?"
+
+msgid "tournament-round"
+msgstr "round {n}"

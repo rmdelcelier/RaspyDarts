@@ -12863,3 +12863,6 @@ msgstr "Toernooiwedstrijd"
 
 msgid "tournament-pick"
 msgstr "Welke toernooiwedstrijd?"
+
+msgid "tournament-round"
+msgstr "ronde {n}"

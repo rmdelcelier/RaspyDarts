@@ -324,11 +324,16 @@ def matches_here():
     '''
     names = {uid: name for name, uid in linked_players()}
     here = []
+    seen = set()
     for item in _matches['list']:
+        # (the two players linked here : the match given once for each of them, shown once)
+        if item['match'] in seen:
+            continue
         place = (item['tournament'].get('place') or 'any')
         mine, theirs = names.get(item.get('player')), names.get(item['opponent'].get('uid'))
         if mine and theirs and item['opponent'].get('here') is not False and place in ('any', 'borne'):
             here.append({**item, 'player_name': mine, 'opponent_name': theirs})
+            seen.add(item['match'])
     return here
 
 

@@ -12425,3 +12425,6 @@ msgstr "Match de tournoi"
 
 msgid "tournament-pick"
 msgstr "Quel match de tournoi ?"
+
+msgid "tournament-round"
+msgstr "tour {n}"
