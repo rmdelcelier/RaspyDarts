@@ -1438,7 +1438,7 @@ def learn_buttons(screen, outputs=(), gpio_pins=None):
         for other in [name for name, pin in assigned.items() if pin == detected]:
             del assigned[other]
         assigned[function] = detected
-        screen.play_sound('Blaster')
+        # (no sound : the function written by the button is seen ; the shot of Blaster was harsh)
         screen.logs.info(f"Buttons : {detected} = {function}")
         detected = None
 

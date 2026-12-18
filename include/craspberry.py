@@ -28,6 +28,8 @@ from . import cusbpads
 from . import ccoins
 
 MAX_GPIO = 27
+# An input of the target refused so long (seconds) : left aside (see Raspberry.scan_setup_input)
+INPUT_REFUSED_FOR = 2.0
 # A button on a GPIO of the Raspberry : once per press (it came back every 86 ms while held :
 # Ordinateur switched on and off as many times, its state left to chance). Those which move
 # or set something repeat when held, as a key of a keyboard
@@ -199,6 +201,10 @@ class Craspberry():
         # Inputs/Outputs
         self.inputs = []
         self.outputs = []
+        # The inputs of the target set up for the scan of the game (pull-down), and those refused
+        # since when (see scan_setup_input)
+        self.inputs_ready = set()
+        self.inputs_refused = {}
 
         # For target detection : S12 = 1310 (13 = in / 10 = out)
         self.keys = {}
@@ -580,6 +586,7 @@ class Craspberry():
         """
         # A pin kept by the system (GPIO 2 / 3 with the I2C bus on...) : left aside, the
         # rest of the target read, the game goes on
+        self.inputs_ready.clear()
         for pins, direction in ((self.inputs, gpio.IN), (self.outputs, gpio.OUT)):
             for pin in list(pins):
                 try:
@@ -614,6 +621,7 @@ class Craspberry():
         """
         # The wiring assistant scans the target itself, on the pins it is given
         self.stop_target_reader()
+        self.inputs_ready.clear()
         for pin in pins:
             try:
                 if direction == 'OUT':
@@ -716,6 +724,7 @@ class Craspberry():
         """
         Flush GPIO values
         """
+        self.inputs_ready.clear()
         gpio.cleanup()
 
     def test_target(self):
@@ -790,9 +799,11 @@ class Craspberry():
 
                     self.scan_output(pinout, gpio.LOW)
             else:
-                # Make GPIO readable and value is False / Down / 0
+                # Make GPIO readable and value is False / Down / 0 : once (it was at each pass ;
+                # under Trixie each setup frees the pin a moment, see scan_setup_input)
                 for pinin in list(self.inputs):
-                    self.scan_setup_input(pinin)
+                    if pinin not in self.inputs_ready:
+                        self.scan_setup_input(pinin)
 
                 # Force output to False / Down / 0
                 for pinout in list(self.outputs):
@@ -848,13 +859,26 @@ class Craspberry():
 
     def scan_setup_input(self, pin):
         """
-        An input of the target made readable (pull-down), else left aside. True : done
+        An input of the target made readable (pull-down), else left aside. True : done. A refusal
+        is tried again at the next passes ("GPIO busy" : under Trixie, setup frees the pin then
+        takes it again, another reading of it in between is refused) ; left aside only when it
+        lasts (a pin kept by the system : GPIO 2 / 3 with the I2C bus on...). It was left aside at
+        the first refusal : in the wizard, the target lost its inputs one by one
         """
         try:
             gpio.setup(pin, gpio.IN, pull_up_down=gpio.PUD_DOWN)
+            self.inputs_ready.add(pin)
+            self.inputs_refused.pop(pin, None)
             return True
         except Exception as error: # pylint: disable=broad-except
+            self.inputs_ready.discard(pin)
+            if pin not in self.inputs_refused:
+                self.inputs_refused[pin] = time.monotonic()
+                self.logs.warning(f"GPIO {pin} of the target refused ({error}) : tried again")
+            if time.monotonic() - self.inputs_refused[pin] < INPUT_REFUSED_FOR:
+                return False
             self.logs.error(f"GPIO {pin} of the target not usable as an input, left aside : {error}")
+            self.inputs_refused.pop(pin, None)
             if pin in self.inputs:
                 self.inputs.remove(pin)
             return False
