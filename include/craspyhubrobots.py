@@ -305,11 +305,25 @@ def sync(version, logs):
                        'image': fetch_image(uid, avatar, old)})
     # The robots gone from the list : forgotten
     for uid in set(before) - {robot['uid'] for robot in listed}:
-        for path in (darts_file(uid), os.path.join(hub_dir(), f"{uid}.png")):
-            try:
-                os.remove(path)
-            except OSError:
-                pass
+        forget_files(uid)
+    write_registry(listed)
+    if len(listed) != len(before) or set(before) != {robot['uid'] for robot in listed}:
+        logs.info(f"RaspyHub : {len(listed)} robot(s) added to the borne")
+    return listed
+
+
+def forget_files(uid):
+    ''' The darts and the image of a robot of RaspyHub : deleted from the borne '''
+    for path in (darts_file(uid), os.path.join(hub_dir(), f"{uid}.png")):
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+
+def write_registry(listed):
+    ''' robots.json : the robots of RaspyHub of the borne '''
+    os.makedirs(hub_dir(), exist_ok=True)
     with _lock:
         with open(os.path.join(hub_dir(), f"{REGISTRY}.tmp"), 'w', encoding='utf-8') as file:
             json.dump({'read_at': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'robots': listed}, file, ensure_ascii=False)
@@ -317,6 +331,18 @@ def sync(version, logs):
         # (the list known at once : the date of the file may not change between two writings close together)
         _registry['robots'] = [robot for robot in listed if robot.get('uid') and robot.get('name')]
         _registry['stamp'] = os.stat(os.path.join(hub_dir(), REGISTRY)).st_mtime_ns
-    if len(listed) != len(before) or set(before) != {robot['uid'] for robot in listed}:
-        logs.info(f"RaspyHub : {len(listed)} robot(s) added to the borne")
-    return listed
+
+
+def remove(uid, version, logs):
+    '''
+    DELETE /borne/robots/:uid : a robot of RaspyHub taken off the borne (added again from compte.raspyhub.fr
+    if wanted), its darts and image deleted here. True : done (404 : already gone there too), False :
+    RaspyHub not reached or refused
+    '''
+    status, _data = craspyhub.call('DELETE', f'/borne/robots/{uid}', version)
+    if status not in (200, 404):
+        return False
+    write_registry([robot for robot in robots() if robot['uid'] != uid])
+    forget_files(uid)
+    logs.info("RaspyHub : a robot taken off the borne")
+    return True

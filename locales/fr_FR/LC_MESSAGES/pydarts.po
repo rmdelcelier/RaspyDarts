@@ -12518,3 +12518,21 @@ msgstr "Enregistrer le seuil de {mv} mV ?"
 
 msgid "chtimiss-error"
 msgstr "ChtiMISS : erreur du capteur"
+
+msgid "raspyhub-robot-remove"
+msgstr "Retirer un robot RaspyHub de la borne…"
+
+msgid "raspyhub-robot-remove-pick"
+msgstr "Quel robot retirer de la borne ?"
+
+msgid "raspyhub-robot-remove-ask"
+msgstr "Retirer {name} de la borne ?"
+
+msgid "raspyhub-robot-remove-explain"
+msgstr "Ses fléchettes et son image sont effacées de la borne. Vous pourrez le rajouter depuis compte.raspyhub.fr."
+
+msgid "raspyhub-robot-removing"
+msgstr "Retrait du robot…"
+
+msgid "raspyhub-robot-removed"
+msgstr "Robot retiré de la borne"

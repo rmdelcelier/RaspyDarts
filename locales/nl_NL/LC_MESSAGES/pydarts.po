@@ -12956,3 +12956,21 @@ msgstr "De drempel van {mv} mV opslaan?"
 
 msgid "chtimiss-error"
 msgstr "ChtiMISS: sensorfout"
+
+msgid "raspyhub-robot-remove"
+msgstr "Een RaspyHub-robot van de kast verwijderen…"
+
+msgid "raspyhub-robot-remove-pick"
+msgstr "Welke robot van de kast verwijderen?"
+
+msgid "raspyhub-robot-remove-ask"
+msgstr "{name} van de kast verwijderen?"
+
+msgid "raspyhub-robot-remove-explain"
+msgstr "Zijn pijlen en zijn afbeelding worden van de kast gewist. U kunt hem opnieuw toevoegen via compte.raspyhub.fr."
+
+msgid "raspyhub-robot-removing"
+msgstr "Robot wordt verwijderd…"
+
+msgid "raspyhub-robot-removed"
+msgstr "Robot van de kast verwijderd"

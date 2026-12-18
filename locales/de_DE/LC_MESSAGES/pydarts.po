@@ -12911,3 +12911,21 @@ msgstr "Die Schwelle von {mv} mV speichern?"
 
 msgid "chtimiss-error"
 msgstr "ChtiMISS: Sensorfehler"
+
+msgid "raspyhub-robot-remove"
+msgstr "Einen RaspyHub-Roboter vom Automaten entfernen…"
+
+msgid "raspyhub-robot-remove-pick"
+msgstr "Welchen Roboter vom Automaten entfernen?"
+
+msgid "raspyhub-robot-remove-ask"
+msgstr "{name} vom Automaten entfernen?"
+
+msgid "raspyhub-robot-remove-explain"
+msgstr "Seine Darts und sein Bild werden vom Automaten gelöscht. Sie können ihn über compte.raspyhub.fr wieder hinzufügen."
+
+msgid "raspyhub-robot-removing"
+msgstr "Roboter wird entfernt…"
+
+msgid "raspyhub-robot-removed"
+msgstr "Roboter vom Automaten entfernt"

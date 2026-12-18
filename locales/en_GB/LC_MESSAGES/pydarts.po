@@ -12912,3 +12912,21 @@ msgstr "Save the threshold of {mv} mV?"
 
 msgid "chtimiss-error"
 msgstr "ChtiMISS: sensor error"
+
+msgid "raspyhub-robot-remove"
+msgstr "Remove a RaspyHub robot from the machine…"
+
+msgid "raspyhub-robot-remove-pick"
+msgstr "Which robot to remove from the machine?"
+
+msgid "raspyhub-robot-remove-ask"
+msgstr "Remove {name} from the machine?"
+
+msgid "raspyhub-robot-remove-explain"
+msgstr "Its darts and its picture are deleted from the machine. You can add it again from compte.raspyhub.fr."
+
+msgid "raspyhub-robot-removing"
+msgstr "Removing the robot…"
+
+msgid "raspyhub-robot-removed"
+msgstr "Robot removed from the machine"

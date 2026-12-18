@@ -12916,3 +12916,21 @@ msgstr "¿Guardar el umbral de {mv} mV?"
 
 msgid "chtimiss-error"
 msgstr "ChtiMISS: error del sensor"
+
+msgid "raspyhub-robot-remove"
+msgstr "Quitar un robot RaspyHub de la máquina…"
+
+msgid "raspyhub-robot-remove-pick"
+msgstr "¿Qué robot quitar de la máquina?"
+
+msgid "raspyhub-robot-remove-ask"
+msgstr "¿Quitar a {name} de la máquina?"
+
+msgid "raspyhub-robot-remove-explain"
+msgstr "Sus dardos y su imagen se borran de la máquina. Podrá añadirlo de nuevo desde compte.raspyhub.fr."
+
+msgid "raspyhub-robot-removing"
+msgstr "Quitando el robot…"
+
+msgid "raspyhub-robot-removed"
+msgstr "Robot quitado de la máquina"

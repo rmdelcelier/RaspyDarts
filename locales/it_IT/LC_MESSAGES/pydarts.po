@@ -12977,3 +12977,21 @@ msgstr "Salvare la soglia di {mv} mV?"
 
 msgid "chtimiss-error"
 msgstr "ChtiMISS: errore del sensore"
+
+msgid "raspyhub-robot-remove"
+msgstr "Togliere un robot RaspyHub dalla macchina…"
+
+msgid "raspyhub-robot-remove-pick"
+msgstr "Quale robot togliere dalla macchina?"
+
+msgid "raspyhub-robot-remove-ask"
+msgstr "Togliere {name} dalla macchina?"
+
+msgid "raspyhub-robot-remove-explain"
+msgstr "Le sue freccette e la sua immagine vengono cancellate dalla macchina. Potrà aggiungerlo di nuovo da compte.raspyhub.fr."
+
+msgid "raspyhub-robot-removing"
+msgstr "Rimozione del robot…"
+
+msgid "raspyhub-robot-removed"
+msgstr "Robot tolto dalla macchina"

@@ -1410,14 +1410,55 @@ class PlayersScreen:
             darts = cghost.count(name)
             if darts >= cghost.NEEDED and cghost.ghost_name(name) not in players:
                 items.append((name, f"{name} ({self.translate('ghost-darts').replace('{n}', str(darts))})", self.avatars.of(name)))
-        if not items:
+        # The robots of RaspyHub : one taken off the borne (the list after it)
+        hub_robots = craspyhubrobots.robots() if craspyhub.linked() else []
+        if not items and not hub_robots:
             screen.message([self.translate('ghost-none').replace('{n}', str(cghost.NEEDED))], 8000, 'menu-ko', 'middle', 'big')
             return False
+        if hub_robots:
+            items.append((self.REMOVE_HUB_ROBOT, self.translate('raspyhub-robot-remove'), TRASH_ICON if os.path.isfile(TRASH_ICON) else None))
         chosen = self.pick_list(self.translate('ghost-pick'), items)
         if chosen is None:
             return False
+        if chosen == self.REMOVE_HUB_ROBOT:
+            # (back to the players : their screen drawn again, without the robot taken off)
+            self.remove_hub_robot(players, hub_robots)
+            return False
         players.append(cghost.ghost_name(chosen))
         return True
+
+    # The line of the list of the robots : Retirer un robot RaspyHub de la borne
+    REMOVE_HUB_ROBOT = ('remove-hub-robot',)
+
+    def remove_hub_robot(self, players, hub_robots):
+        '''
+        A robot of RaspyHub taken off the borne (DELETE /borne/robots/:uid) : chosen, asked again (No at
+        first), its darts and image deleted ; in the game being prepared, taken out of it too
+        '''
+        from include import caccount, craspyhub, craspyhubrobots    # pylint: disable=import-outside-toplevel
+        import queue    # pylint: disable=import-outside-toplevel
+        import threading    # pylint: disable=import-outside-toplevel
+        screen = self.screen
+        translate = self.translate
+        uid = self.pick_list(translate('raspyhub-robot-remove-pick'),
+                             [(robot['uid'], f"{robot['name']} · RaspyHub", self.avatars.of(cghost.ghost_name(robot['name'])))
+                              for robot in hub_robots])
+        robot = next((item for item in hub_robots if item['uid'] == uid), None)
+        if robot is None:
+            return
+        if not screen.ask_yes_no(translate('raspyhub-robot-remove-ask').replace('{name}', robot['name']),
+                                 translate('raspyhub-robot-remove-explain'), default_no=True):
+            return
+        results = queue.Queue(maxsize=1)
+        version = craspyhub.game_version()
+        threading.Thread(target=lambda: results.put((craspyhubrobots.remove(uid, version, screen.logs), None)), daemon=True).start()
+        done, _error = caccount.wait_screen(screen, ('raspyhub-robot-removing',), results)
+        if done is None:
+            return
+        if done and cghost.ghost_name(robot['name']) in players:
+            players.remove(cghost.ghost_name(robot['name']))
+        screen.message([translate('raspyhub-robot-removed' if done else 'raspyhub-player-not-done')], 2500,
+                       screen.colorset['menu-ok' if done else 'menu-ko'])
 
     def pick_list(self, title, items, current=None):
         '''
