@@ -666,15 +666,6 @@ class Game(cgame.Game):
 
         return [ClickZones]
 
-    def refresh_stats(self, players, actual_round):
-        """
-        Method to frefresh player.stat - Adapt to the stats you want.
-        They represent mathematical formulas used to calculate stats. Refreshed after every launch
-        """
-        for player in players:
-            player.stats['Score Per Round'] = player.score_per_round(actual_round)
-            
-        
     def early_player_button(self, players, actual_player, actual_round):
         """
         Run when player push PLAYERBUTTON before last dart
