@@ -316,52 +316,6 @@ class Game(cgame.Game):
 
         return ""
 
-    def compute_suggestions(self, remaining_score, darts_left, drill):
-        drill_type = drill.get("type", "score")
-        finish_rule = drill.get("finish", None)
-        
-        if drill_type in ["identical", "diff_doubles", "diff_triples", "custom_11", "custom_12", "triples_sequence", "bull_points"]:
-            return ""
-
-        if darts_left <= 0 or remaining_score <= 0:
-            return ""
-
-        def is_double(hit_name):
-            return hit_name.startswith('D') or hit_name == 'DB'
-            
-        allowed_score_map = self.score_map
-        if finish_rule == "no_bull":
-            allowed_score_map = {k: v for k, v in self.score_map.items() if k not in ['SB', 'DB']}
-
-        if remaining_score > darts_left * 60:
-            return ""
-
-        must_finish_double = (drill.get("finish") == "Double")
-
-        for hit, val in self.score_map.items():
-            if val == remaining_score:
-                if not must_finish_double or is_double(hit):
-                    return hit
-
-        if darts_left >= 2:
-            for h1, v1 in self.score_map.items():
-                if v1 < remaining_score:
-                    rem = remaining_score - v1
-                    for h2, v2 in self.score_map.items():
-                        if v2 == rem:
-                            if not must_finish_double or is_double(h2):
-                                return f"{h1}-{h2}"
-            
-            if must_finish_double:
-                for h1, v1 in self.score_map.items():
-                    if v1 < remaining_score:
-                        rem = remaining_score - v1
-                        for h2, v2 in self.score_map.items():
-                            if v2 == rem:
-                                return f"{h1}-{h2}"
-
-        return ""
-
     def pre_dart_check(self, players, actual_round, actual_player, player_launch):
         return_code = 0
         # Nouvelle volee : les flechettes ratees ajoutees apres un abandon ne concernent plus personne
