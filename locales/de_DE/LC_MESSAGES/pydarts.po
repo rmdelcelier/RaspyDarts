@@ -13013,3 +13013,6 @@ msgstr "{n} verwaltete(s) Konto/Konten erstellt"
 
 msgid "myplayers-hub-all-failed"
 msgstr "{n} Spieler nicht verknüpft: später erneut versuchen"
+
+msgid "intro_volume"
+msgstr "Intro-Lautstärke"

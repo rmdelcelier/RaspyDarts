@@ -13014,3 +13014,6 @@ msgstr "{n} managed account(s) created"
 
 msgid "myplayers-hub-all-failed"
 msgstr "{n} player(s) not linked: try again later"
+
+msgid "intro_volume"
+msgstr "Intro volume"

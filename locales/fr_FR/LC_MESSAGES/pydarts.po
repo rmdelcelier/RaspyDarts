@@ -12620,3 +12620,6 @@ msgstr "{n} compte(s) géré(s) créé(s)"
 
 msgid "myplayers-hub-all-failed"
 msgstr "{n} joueur(s) pas relié(s) : réessayez plus tard"
+
+msgid "intro_volume"
+msgstr "Volume de l'intro"

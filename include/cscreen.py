@@ -8510,6 +8510,12 @@ class Screen(pygame.Surface):
                 max_value = 100
                 option_values = 10
                 zero = 1
+            elif option == 'intro_volume':
+                option_type = 'slider'
+                min_value = 0
+                max_value = 100
+                option_values = 10
+                zero = 1
             elif option in ('pnj_time', 'blinktime', 'releasedartstime', 'waitevent_time', 'nextplayer_sound_duration'):
                 option_type = 'slider'
                 min_value = 500
@@ -8635,6 +8641,12 @@ class Screen(pygame.Surface):
             values, current = modes
             self.screen_mode_current = current
             general_customization.append(['screen_mode', current, 'dropdown', 0, values, 1, False])
+
+        # Volume of the intro never set : the one of the game is shown, and followed until it is set
+        entries = {entry[0]: entry for entry in general_customization}
+        intro_follows = 'intro_volume' in entries and str(entries['intro_volume'][1]) == ''
+        if intro_follows:
+            entries['intro_volume'][1] = str(customization['soundvolume'])
 
         selected_customization = game_customization
         tab = -1
@@ -8762,6 +8774,8 @@ class Screen(pygame.Surface):
                     customization[option[0]] = option[1]
                 for option in avoid:
                     customization[option[0]] = option[1]
+                if intro_follows:
+                    customization['intro_volume'] = ''
 
                 return customization
 
@@ -8804,6 +8818,10 @@ class Screen(pygame.Surface):
                     tmp = self.slider(title, act_value, min_value, max_value, step=step, diviser=diviser, zero_text=zero_text)
                     if tmp != 'escape':
                         selected_customization[selected - 1][1] = str(tmp)
+                        if title == 'intro_volume':
+                            intro_follows = False
+                        elif title == 'soundvolume' and intro_follows:
+                            entries['intro_volume'][1] = str(tmp)
                     # Force refresh off screen : the slider stayed drawn under the list
                     selection = None
                     refresh = True
