@@ -401,8 +401,17 @@ EOF
 
 THEME=/usr/share/plymouth/themes/pix
 PLYMOUTH_CONF=/etc/plymouth/plymouthd.conf
+PLYMOUTH_DEFAULTS=/usr/share/plymouth/plymouthd.defaults
+
+# Un Raspberry Pi 4 dont l'affichage est gere par le firmware (aucun pilote KMS dans config.txt ;
+# pas /dev/dri : a l'installation, le pilote KMS tourne encore)
+pi4_firmware_display () {
+    grep -q 'Raspberry Pi 4' /proc/device-tree/model 2>/dev/null \
+        && ! grep -q -E '^dtoverlay=vc4-f?kms' /boot/firmware/config.txt /boot/config.txt 2>/dev/null
+}
+
 if [ -f "$THEME/pix.script" ] && [ -f "$PYDARTS/images/boot_background.png" ]; then
-    BEFORE=$(cat "$THEME/splash.png" "$THEME/pix.script" "$THEME"/raspydarts_*.png "$PLYMOUTH_CONF" 2>/dev/null | md5sum)
+    BEFORE=$(cat "$THEME/splash.png" "$THEME/pix.script" "$THEME"/raspydarts_*.png "$PLYMOUTH_CONF" "$PLYMOUTH_DEFAULTS" 2>/dev/null | md5sum)
     [ -f "$THEME/splash.png.origine" ] || cp "$THEME/splash.png" "$THEME/splash.png.origine" 2>/dev/null
     install -m 644 "$PYDARTS/images/boot_background.png" "$THEME/splash.png"
     for IMAGE in logo halo; do
@@ -414,9 +423,17 @@ if [ -f "$THEME/pix.script" ] && [ -f "$PYDARTS/images/boot_background.png" ]; t
     # l'image n'apparaissait plus (ecran gris, 05/11). Retire s'il a ete mis par une version
     # precedente de ce script
     [ -f "$PLYMOUTH_CONF" ] && sed -i '/^DeviceTimeout=0.5$/d' "$PLYMOUTH_CONF"
+    # Sans carte DRM, plymouth ne prend /dev/fb0 qu'apres ce delai : les 8 s d'origine finissaient
+    # apres la fin du demarrage, le logo n'etait jamais dessine. 5 s : apres l'arrivee de /dev/fb0
+    # (avant elle, ecran gris) et avant la fin du demarrage, mesure sur un Pi 4 ; les autres
+    # modeles gardent leur valeur. Dans les valeurs par defaut et non dans plymouthd.conf, qui
+    # passerait avant les 0.5 s du message de redemarrage (ci-dessous)
+    if pi4_firmware_display && [ -f "$PLYMOUTH_DEFAULTS" ]; then
+        sed -i 's/^DeviceTimeout=.*/DeviceTimeout=5/' "$PLYMOUTH_DEFAULTS"
+    fi
     # L'image de demarrage est embarquee dans l'initramfs : refait seulement si elle a change
     # (environ une minute sur un Pi 3)
-    if [ "$(cat "$THEME/splash.png" "$THEME/pix.script" "$THEME"/raspydarts_*.png "$PLYMOUTH_CONF" 2>/dev/null | md5sum)" != "$BEFORE" ] \
+    if [ "$(cat "$THEME/splash.png" "$THEME/pix.script" "$THEME"/raspydarts_*.png "$PLYMOUTH_CONF" "$PLYMOUTH_DEFAULTS" 2>/dev/null | md5sum)" != "$BEFORE" ] \
         && command -v update-initramfs >/dev/null; then
         update-initramfs -u >/dev/null 2>&1 || warn "Reconstruction de l'initramfs echouee : image de demarrage precedente gardee"
     fi
