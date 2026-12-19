@@ -319,12 +319,12 @@ except:
 
 try:
     sound_multiplier = float(Config.get_value('SectionGlobals', 'sound_multiplier'))
-    if sound_multiplier < 10 or sound_multiplier > 100:
+    if sound_multiplier < 0 or sound_multiplier > 100:
         raise('not valid multiplier')
     logs.info(f"Sound multiplier is set to {sound_multiplier}")
 except:
     sound_multiplier = 100
-    logs.error(f"{Config.get_value('SectionGlobals', 'sound_multiplier')} is not a valid sound_multiplier(10-100. ex : 75). Back to 100")
+    logs.error(f"{Config.get_value('SectionGlobals', 'sound_multiplier')} is not a valid sound_multiplier(0-100. ex : 75). Back to 100")
 
 video_player = cvideos.Videos(logs, File, level=video_level, volume=volume, multiplier=videosound_multiplier)
 image_player = cimages.Images(logs, File, level=video_level)
@@ -1799,6 +1799,7 @@ try:
                         image_player.set_level(video_level)
                         video_player.set_volume(int(Config.get_value('SectionGlobals', 'soundvolume')))
                         display.sound_volume = int(Config.get_value('SectionGlobals', 'soundvolume'))
+                        display.set_soundmultiplier(float(Config.get_value('SectionGlobals', 'sound_multiplier')))
                         #solo = int(Config.get_value('SectionGlobals', 'solo'))
                         releasedartstime = int(Config.get_value('SectionGlobals', 'releasedartstime'))
                         play_firstname = bool(Config.get_value('SectionGlobals', 'play_firstname'))
