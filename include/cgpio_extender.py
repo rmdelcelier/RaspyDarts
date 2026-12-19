@@ -131,6 +131,8 @@ class Gpio_extender:
         self.logs = logs
         self.chips = []
         self.all_io = None
+        # Last order given to each light by light_toys : (number, state), see blink_toy
+        self.orders = {}
         i2c = None
         if use_i2c:
             try:
@@ -379,22 +381,34 @@ class Gpio_extender:
         '''
         A LED of a button blinking from its state of the moment (each state written, not
         switched) : lit, it goes off off_ms then lit again on_ms (the last time : it stays
-        lit) ; off, it lights on_ms then goes off off_ms. In a thread : returned (or None)
+        lit) ; off, it lights on_ms then goes off off_ms. In a thread : returned (or None).
+        The contrary state ordered meanwhile (light_toys) : the blinking is given up, else its
+        last write undid the order (the arrows stayed lit after Arret, pressed with Valider)
         '''
         element = self.toys_list.get(toy)
         if element is None or cycles <= 0:
             return None
         pin = element[1]
+        launched = self.orders.get(toy, (0, None))[0]
+
+        def write(value, lit):
+            # False : the contrary of the state of the start (lit) ordered since, nothing written
+            with I2C_LOCK:
+                number, ordered = self.orders.get(toy, (0, None))
+                if number != launched and ordered != lit:
+                    return False
+                pin.value = value
+                return True
 
         def blink():
             with I2C_LOCK:
                 lit = bool(pin.value)
             for cycle in range(cycles):
-                with I2C_LOCK:
-                    pin.value = 0 if lit else 1
+                if not write(0 if lit else 1, lit):
+                    return
                 time.sleep((off_ms if lit else on_ms) / 1000)
-                with I2C_LOCK:
-                    pin.value = 1 if lit else 0
+                if not write(1 if lit else 0, lit):
+                    return
                 if cycle + 1 < cycles:
                     time.sleep((on_ms if lit else off_ms) / 1000)
 
@@ -431,11 +445,12 @@ class Gpio_extender:
             try:
                 element = self.toys_list.get(toy, None)
                 if element is not None:
-                    pins.append(element[1])
+                    pins.append((toy, element[1]))
             except Exception as error: # pylint: disable=bare-except
                 self.logs.error(f"Error during light of {toy}")
                 pass
 
-        for pin in pins :
+        for toy, pin in pins :
             with I2C_LOCK:
+                self.orders[toy] = (self.orders.get(toy, (0, None))[0] + 1, bool(light))
                 pin.value = 1 if light else 0
