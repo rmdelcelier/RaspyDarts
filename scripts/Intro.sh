@@ -97,6 +97,13 @@ setting() {
 }
 volume="`setting soundvolume`"
 multiplier="`setting sound_multiplier`"
+# A volume of its own for the intro (Personnalisation du jeu > Volume de l'intro, 0-100) : instead of
+# the one of the game, still under the volume of the system (below)
+intro="`setting intro_volume`"
+case "$intro" in
+	''|*[!0-9]*) ;;
+	*) volume="$intro"; multiplier=100 ;;
+esac
 millibels="`awk -v v="${volume:-100}" -v m="${multiplier:-100}" 'BEGIN { x = v * m / 10000; if (x > 1) x = 1; if (x <= 0.001) { print -6000; exit } printf "%d", log(x) / log(10) * 2000 }' 2> /dev/null`"
 millibels="${millibels:-0}"
 gain="`awk -v mb="$millibels" 'BEGIN { printf "%.3f", 10 ^ (mb / 2000) }' 2> /dev/null`"

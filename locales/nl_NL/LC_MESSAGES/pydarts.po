@@ -13058,3 +13058,6 @@ msgstr "{n} beheerd(e) account(s) aangemaakt"
 
 msgid "myplayers-hub-all-failed"
 msgstr "{n} speler(s) niet gekoppeld: probeer het later opnieuw"
+
+msgid "intro_volume"
+msgstr "Volume van de intro"

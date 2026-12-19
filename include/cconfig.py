@@ -39,6 +39,8 @@ DefaultConfig['SectionGlobals'] = {
     # given here replaced CompactaBT of the theme sombre on every new cabinet)
     'font': '',
     'soundvolume': 100,
+    # Volume of the intro video (scripts/Intro.sh), 0-100 ; empty : never set, the one of the game
+    'intro_volume': '',
     'videos': 2,
     # Durée d'affichage des messages : after each dart, its score is shown this long before
     # the next dart is read (3000 : darts thrown quickly were read one every 3 s)
@@ -1485,6 +1487,8 @@ class Config:
         self.conf += f"nbcol:{Global['nbcol']}\n"
         self.conf += "### Default sound volume (percent)\n"
         self.conf += f"soundvolume:{Global['soundvolume']}\n"
+        self.conf += "### Volume of the intro video (percent), empty : the one of the game\n"
+        self.conf += f"intro_volume:{Global.get('intro_volume', '')}\n"
         self.conf += "### Debug level:  0=Debug|1=Warnings|2=Errors|3=Fatal Errors (Default 2)|4=Informations|5=None\n"
         self.conf += f"debuglevel:{Global['debuglevel']}\n"
         self.conf += "### Localization (en_GB, fr_FR, de_DE, es_ES, ...)\n"
