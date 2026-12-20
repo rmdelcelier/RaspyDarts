@@ -5,6 +5,7 @@ import ast      # Convert string to dict
 import json     #for debug
 
 from include import cpaths
+from include import csounds
 
 # Import library depending of python version
 if sys.version[:1] == '2':
@@ -39,6 +40,10 @@ DefaultConfig['SectionGlobals'] = {
     # given here replaced CompactaBT of the theme sombre on every new cabinet)
     'font': '',
     'soundvolume': 100,
+    # Volume of the intro video (scripts/Intro.sh), 0-100 ; empty : never set, the one of the game
+    'intro_volume': '',
+    # Volume of each family of sounds (include/csounds.py), 0-100 ; empty : never set
+    **{f'sounds_{family}': '' for family in csounds.FAMILIES},
     'videos': 2,
     # Durée d'affichage des messages : after each dart, its score is shown this long before
     # the next dart is read (3000 : darts thrown quickly were read one every 3 s)
@@ -62,6 +67,8 @@ DefaultConfig['SectionGlobals'] = {
     'players_turn_order': False,
     'play_firstname': True,
     'print_dartstroke': True,
+    # The video at the start of a game (its music : the family of sounds « start »)
+    'game_intro_video': True,
     'light_target': False,
     # Allumer les leds de la couleur du joueur : during a game, the strip lit in the colour of the
     # player whose turn it is
@@ -1485,6 +1492,11 @@ class Config:
         self.conf += f"nbcol:{Global['nbcol']}\n"
         self.conf += "### Default sound volume (percent)\n"
         self.conf += f"soundvolume:{Global['soundvolume']}\n"
+        self.conf += "### Volume of the intro video (percent), empty : the one of the game\n"
+        self.conf += f"intro_volume:{Global.get('intro_volume', '')}\n"
+        self.conf += "### Volume of each family of sounds (percent of the volume), 0 : not heard\n"
+        for family in csounds.FAMILIES:
+            self.conf += f"sounds_{family}:{Global.get(f'sounds_{family}', '')}\n"
         self.conf += "### Debug level:  0=Debug|1=Warnings|2=Errors|3=Fatal Errors (Default 2)|4=Informations|5=None\n"
         self.conf += f"debuglevel:{Global['debuglevel']}\n"
         self.conf += "### Localization (en_GB, fr_FR, de_DE, es_ES, ...)\n"
@@ -1511,6 +1523,7 @@ class Config:
         self.conf += f"play_firstname:{Global['play_firstname']}\n"
         self.conf += "### Print touched target, depend on game\n"
         self.conf += f"print_dartstroke:{Global['print_dartstroke']}\n"
+        self.conf += f"game_intro_video:{Global.get('game_intro_video', True)}\n"
         self.conf += "### Light target (for white targets)\n"
         self.conf += f"light_target:{Global['light_target']}\n"
         self.conf += "### Light strip according to players's color\n"

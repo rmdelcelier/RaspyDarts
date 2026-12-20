@@ -115,6 +115,60 @@ SETTINGS_ORDER = ('setup-buttons', 'setup-pinleds', 'setup-leds', 'setup-couleur
                   'coins', 'button-leds', 'test-buttons', 'test-target', 'test-toys', 'reset')
 
 
+# Paramétrage matériel : its tabs and their buttons, in the order shown. A button named in none (added
+# by a theme) goes to the first tab ; those of SETTINGS_ALWAYS and of the bottom are on every tab
+SETTINGS_TABS = (
+    ('tab-devices', ('setup-buttons', 'usb-pads', 'coins')),
+    ('tab-leds', ('setup-pinleds', 'setup-leds', 'button-leds', 'setup-couleurs-segments')),
+    ('tab-camera', ('setup-cam',)),
+    ('tab-tests', ('test-buttons', 'test-target', 'test-toys')),
+)
+SETTINGS_ALWAYS = ('reset',)
+
+
+def settings_tab(buttons, tab):
+    '''
+    The page Paramétrage matériel on the tab number tab : the buttons of the tabs, then those of the
+    tab, centred in lines (the size and the look of each one kept, not its place : the other tabs
+    would leave holes ; one moved on its tab in Modifier les écrans is at its tab_place), then
+    those of every tab, at their place
+    '''
+    named = [name for _, names in SETTINGS_TABS for name in names]
+    always = [button for button in buttons if button.get('footer') or button.get('id') in SETTINGS_ALWAYS]
+    tiles = [button for button in buttons if button not in always
+             and (button.get('id') in SETTINGS_TABS[tab][1] or (tab == 0 and button.get('id') not in named))]
+    tiles.sort(key=lambda button: SETTINGS_TABS[tab][1].index(button['id'])
+               if button.get('id') in SETTINGS_TABS[tab][1] else len(named))
+    shown = []
+    gap, width, left = 0.01, 0.22, 0.041
+    for number, (label, _) in enumerate(SETTINGS_TABS):
+        head = {'id': label, 'action': 'tab', 'text': {'text': label, 'align': 'center'}, 'tab': number, 'shape': 'round',
+                'place': {'x': left + number * (width + (0.918 - 4 * width) / 3), 'y': 0.155, 'width': width,
+                          'height': 0.075}}
+        if number == tab:
+            head['background'] = {'color': 'menu-ok'}
+        else:
+            # Chosen as soon as the selection is on it, as the tabs of Paramétrage du jeu
+            head['follow'] = True
+        shown.append(head)
+    per_line = 2 if len(tiles) in (2, 4) else 3
+    top = 0.29
+    for first in range(0, len(tiles), per_line):
+        line = tiles[first:first + per_line]
+        sizes = [button.get('place') if isinstance(button.get('place'), dict) else {} for button in line]
+        sizes = [(size.get('width', 0.299), size.get('height', 0.156)) for size in sizes]
+        x = 0.5 - (sum(size[0] for size in sizes) + gap * (len(line) - 1)) / 2
+        for button, (wide, high) in zip(line, sizes):
+            moved = button.get('tab_place')
+            shown.append(dict(button, place=moved if isinstance(moved, dict) else
+                              {'x': x, 'y': top, 'width': wide, 'height': high}))
+            x += wide + gap
+        top += max(size[1] for size in sizes) + 2 * gap
+    # Those of every tab without a place (theme without its own) : at the bottom, on the right
+    return shown + [button if button.get('footer') or button.get('place') else
+                    dict(button, place={'x': 0.759, 'y': 0.892, 'width': 0.2, 'height': 0.071}) for button in always]
+
+
 def migrate_settings_page(logs, themes_dir):
     '''
     The page Paramétrage of the themes (themes/<theme>/menu/menus.yaml) still as delivered :

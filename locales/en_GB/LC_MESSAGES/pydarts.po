@@ -208,13 +208,13 @@ msgstr "Loading..."
 ######## VIDEOS #######
 
 msgid "videos"
-msgstr "Videos"
+msgstr "Videos during the game"
 
 msgid "videos-none"
 msgstr "None"
 
 msgid "videos-special"
-msgstr "Special shots"
+msgstr "Main ones"
 
 msgid "videos-all"
 msgstr "All"
@@ -3849,7 +3849,7 @@ msgid "menu-event"
 msgstr "Event setup"
 
 msgid "setup"
-msgstr "Setup"
+msgstr "Hardware setup"
 
 msgid "parameters"
 msgstr "Settings"
@@ -3891,7 +3891,7 @@ msgid "Support menu"
 msgstr "Support menu"
 
 msgid "soundvolume"
-msgstr "Volume"
+msgstr "Master volume"
 
 msgid "light_target"
 msgstr "Light up all segments with original colors"
@@ -3900,13 +3900,13 @@ msgid "light_strip"
 msgstr "Light up LEDs in player color"
 
 msgid "nextplayer_sound_duration"
-msgstr "Sounds and music duration"
+msgstr "Max length: next player and set"
 
 msgid "waitevent_time"
 msgstr "Delay before triggering 'Waiting' event"
 
 msgid "customization"
-msgstr "Game customization"
+msgstr "Game setup"
 
 msgid "bypass-stats"
 msgstr "Hide statistics at game end"
@@ -4742,7 +4742,7 @@ msgid "sound_output"
 msgstr "Audio output"
 
 msgid "sound-output-auto"
-msgstr "Automatic (USB sound card if connected)"
+msgstr "Automatic"
 
 msgid "sound-output-hdmi"
 msgstr "HDMI (screen)"
@@ -13014,3 +13014,81 @@ msgstr "{n} managed account(s) created"
 
 msgid "myplayers-hub-all-failed"
 msgstr "{n} player(s) not linked: try again later"
+
+msgid "tab-play"
+msgstr "Game"
+
+msgid "tab-sound"
+msgstr "Sound"
+
+msgid "tab-display"
+msgstr "Display"
+
+msgid "tab-lights"
+msgstr "Lights"
+
+msgid "tab-start"
+msgstr "Startup"
+
+msgid "tab-system"
+msgstr "System"
+
+msgid "online-set-pseudo-help"
+msgstr "The name under which you create an online game when no account is logged in."
+
+msgid "intro_volume"
+msgstr "Startup video volume"
+
+msgid "tab-devices"
+msgstr "Devices"
+
+msgid "tab-leds"
+msgstr "LED"
+
+msgid "tab-camera"
+msgstr "Camera"
+
+msgid "tab-tests"
+msgstr "Tests"
+
+msgid "sounds_start"
+msgstr "Sound: game start"
+
+msgid "sounds_next"
+msgstr "Sound: between players"
+
+msgid "sounds_player"
+msgstr "Sound: player name"
+
+msgid "sounds_hit"
+msgstr "Sound: hits"
+
+msgid "sounds_miss"
+msgstr "Sound: misses"
+
+msgid "sounds_event"
+msgstr "Sound: game events"
+
+msgid "sounds_speech"
+msgstr "Voice: announcements"
+
+msgid "sounds_victory"
+msgstr "Sound: victory announcement"
+
+msgid "sounds_menu"
+msgstr "Sound: menus"
+
+msgid "sound-off"
+msgstr "Off"
+
+msgid "sound-preview"
+msgstr "This is a test"
+
+msgid "sounds_trophy"
+msgstr "Sound: trophies"
+
+msgid "game_intro_video"
+msgstr "Game start video"
+
+msgid "sounds_victory_music"
+msgstr "Sound: victory music"

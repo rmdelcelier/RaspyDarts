@@ -49,6 +49,21 @@ def switch(screen, name):
     screen.config.write_file()
 
 
+def pseudo(screen):
+    return str(screen.config.get_value('SectionGlobals', 'netgamecreator', False) or '')
+
+
+def change_pseudo(screen):
+    '''
+    The name under which a game is created online (without an account), kept at once
+    '''
+    typed = screen.input_value_item('string', pseudo(screen), 1, 12, text='netgamecreator')
+    if typed in ('', 'escape', None):
+        return
+    screen.config.config['SectionGlobals']['netgamecreator'] = typed
+    screen.config.write_file()
+
+
 def forget_chat(screen):
     '''
     The chat of the account or of the server before stopped
@@ -277,7 +292,8 @@ def online_menu(screen):
                 ('login', tr('online-set-logout' if session else 'online-identify'), None)]
         if session:
             rows += [('games', tr('online-games-title'), None), ('erase', tr('online-set-erase'), None)]
-        rows += [('server', tr('online-set-server'), servers[0] if servers else tr('online-set-none')),
+        rows += [('pseudo', tr('netgamecreator'), pseudo(screen)),
+                 ('server', tr('online-set-server'), servers[0] if servers else tr('online-set-none')),
                  ('webcam', tr('online-set-webcam'), None),
                  ('emotes', tr('online-set-emotes'), None),
                  ('stats', tr('online-set-stats'), tr('yes' if switched(screen, 'stats') else 'no'))]
@@ -336,6 +352,8 @@ def online_menu(screen):
             medias_menu(screen)
         elif selected == 'emotes':
             emotes_menu(screen)
+        elif selected == 'pseudo':
+            change_pseudo(screen)
         elif selected == 'server':
             choose_server(screen)
         elif selected == 'raspyhub':

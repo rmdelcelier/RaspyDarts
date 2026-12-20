@@ -3,6 +3,7 @@ Generic game class
 """
 from copy import deepcopy  # For backupTurn
 import collections
+import math
 import os
 import random
 import sys
@@ -129,8 +130,8 @@ class Game:
                 f"{self.game}_intro", 'sounds')
 
         # (its screen drawn once the video is seen : not before it ; its sound with it)
-        played_video = self.video_player.play_video(video, until_shown=2)
-        return self.display.play_sound(sound), played_video
+        played_video = self.play_start_video(video)
+        return self.display.play_sound(sound, family='start'), played_video
 
     def play_intro_only_video(self):
         """
@@ -140,7 +141,24 @@ class Game:
         video = self.display.file_class.get_full_filename(
             f"intros/intro_{self.game}", 'videos')
 
-        return self.video_player.play_video(video, until_shown=2)
+        return self.play_start_video(video)
+
+    def play_start_video(self, video):
+        """
+        The video of the start of a game, its sound at the volume of this family of sounds ;
+        False : none wanted (option game_intro_video)
+        """
+        # (read as it is kept : get_value gives the default for a False just saved in the settings)
+        if str(self.display.config.config['SectionGlobals'].get('game_intro_video', True)) == 'False':
+            return False
+        volume = self.video_player.volume
+        # (in millibels : 0 is the full volume, -6000 muted)
+        share = self.display.sound_share('start')
+        self.video_player.volume = max(-6000, volume + round(2000 * math.log10(share))) if share else -6000
+        try:
+            return self.video_player.play_video(video, until_shown=2)
+        finally:
+            self.video_player.volume = volume
 
     def get_score_from_hit(self, hit, sb_value=25, db_value=50):
         """

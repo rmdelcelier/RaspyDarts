@@ -24,7 +24,7 @@ from include import cavatars
 cli_request = cdirectplay.parse(sys.argv[1:])
 
 import datetime
-from time import sleep
+from time import monotonic, sleep
 import os, os.path
 
 # A fullscreen window minimizes itself as soon as it loses the focus : the game would
@@ -49,6 +49,7 @@ from threading import Event
 
 try:
     from include import cconfig
+    from include import csounds
     from include import cpaths
     from include import clogs
     from include import cevent
@@ -317,21 +318,30 @@ except:
     videosound_multiplier = 1
     logs.error(f"{Config.get_value('SectionGlobals', 'videosound_multiplier')} is not a valid videosound_multiplier(1-5). Back to 1")
 
-try:
-    sound_multiplier = float(Config.get_value('SectionGlobals', 'sound_multiplier'))
-    if sound_multiplier < 10 or sound_multiplier > 100:
-        raise('not valid multiplier')
-    logs.info(f"Sound multiplier is set to {sound_multiplier}")
-except:
-    sound_multiplier = 100
-    logs.error(f"{Config.get_value('SectionGlobals', 'sound_multiplier')} is not a valid sound_multiplier(10-100. ex : 75). Back to 100")
+# The volumes of the families of sounds : those never set, taken from the settings of before
+# (include/csounds.py)
+def players_have_sounds():
+    """
+    Whether a player of the borne has a sound of his own (sounds/<name>)
+    """
+    try:
+        from include import cplayersdata
+        names = cplayersdata.read(Config)[0] + cplayersdata.trophy_players(Config)
+        return any(File.get_full_filename(name, 'sounds') for name in names)
+    except Exception as error:    # pylint: disable=broad-except
+        logs.error(f"Sounds of the players : not looked for ({error})")
+        return True
+
+
+if csounds.convert(Config, players_have_sounds) and Config.file_exists:
+    logs.info("Sounds : volumes of the families taken from the settings of before")
+    Config.write_file()
 
 video_player = cvideos.Videos(logs, File, level=video_level, volume=volume, multiplier=videosound_multiplier)
 image_player = cimages.Images(logs, File, level=video_level)
 
 #display = cscreen.Screen(Config, logs, File, Lang, rpi, dmd, video_player, Font=font, wait_event_time=wait_event_time, t_event=t_event)
 display = cscreen.Screen(Config, logs, File, Lang, rpi, dmd, video_player, image_player, Font=font, wait_event_time=wait_event_time)
-display.set_soundmultiplier(sound_multiplier)
 
 image_player.set_display(display)
 
@@ -575,9 +585,8 @@ match_qty = 0  # Count number of matches
 
 # Init vars according to Customization, config else
 #solo = int(Config.get_value('SectionGlobals', 'solo'))
-play_firstname = bool(Config.get_value('SectionGlobals', 'play_firstname'))
 # The music at the start of each turn (option nextplayer_music)
-nextplayer_music = bool(Config.get_value('SectionGlobals', 'nextplayer_music'))
+nextplayer_music = display.sound_share('next') > 0
 print_dartstroke = bool(Config.get_value('SectionGlobals', 'print_dartstroke'))
 dmd_player_color = bool(Config.get_value('SectionGlobals', 'dmd_player_color', False))
 light_target = bool(Config.get_value('SectionGlobals', 'light_target'))
@@ -592,7 +601,6 @@ except:
     competition_mode = False
 
 #logs.debug(f"Solo option is set to : {solo}s")
-logs.debug(f"play_firstname option is set to : {play_firstname}")
 logs.debug(f"print_dartstroke option is set to : {print_dartstroke}")
 logs.debug(f"light_target option is set to : {light_target}")
 logs.debug(f"light_strip option is set to : {light_strip}")
@@ -1638,6 +1646,8 @@ try:
                     dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
                     from include import conlinemenu
                     conlinemenu.online_menu(display)
+                    # (the pseudo of the online games may have been changed there)
+                    config_globals = Config.read_file("SectionGlobals")
                     menu = ''
 
                 elif menu == 'setup':
@@ -1801,8 +1811,8 @@ try:
                         display.sound_volume = int(Config.get_value('SectionGlobals', 'soundvolume'))
                         #solo = int(Config.get_value('SectionGlobals', 'solo'))
                         releasedartstime = int(Config.get_value('SectionGlobals', 'releasedartstime'))
-                        play_firstname = bool(Config.get_value('SectionGlobals', 'play_firstname'))
-                        nextplayer_music = bool(Config.get_value('SectionGlobals', 'nextplayer_music'))
+                        nextplayer_music = display.sound_share('next') > 0
+                        sound_duration = int(Config.get_value('SectionGlobals', 'nextplayer_sound_duration'))
                         print_dartstroke = bool(Config.get_value('SectionGlobals', 'print_dartstroke'))
                         dmd_player_color = bool(Config.get_value('SectionGlobals', 'dmd_player_color', False))
                         light_target = bool(Config.get_value('SectionGlobals', 'light_target'))
@@ -2428,6 +2438,7 @@ try:
                 video_player.set_level(0)
                 image_player.set_level(0)
             intro_done = False
+            intro_video = intro_music = None
             played_video = None
             played_sound = None
             next_music = None
@@ -2493,6 +2504,7 @@ try:
                     else:
                         played_sound, played_video = game.play_intro()
                     intro_done = True
+                    intro_video, intro_music = played_video, played_sound
 
                 # Display debug every round
                 logs.debug("###### NEW ROUND #########")
@@ -2565,8 +2577,17 @@ try:
                                 waited += 0.02
                             sleep(NEXT_VOICE_PAUSE)
                     next_voice = None
+                    # A trophy left to show (end of a turn, dart missed) : before the next name
+                    ctrophies.show_pending_trophies()
+                    # The first player announced once the intro is over (its video, its music), not
+                    # over it (30 s at the most : a player of videos which would not end)
+                    waited = monotonic()
+                    while ((hasattr(intro_video, 'poll') and intro_video.poll() is None)
+                           or (intro_music is not None and intro_music.get_busy())) and monotonic() - waited < 30:
+                        sleep(0.05)
+                    intro_video = intro_music = None
                     # Play sound for first dart (playername otherwise default)
-                    display.sound_start_round(players[actual_player].name, play_firstname=play_firstname)
+                    display.sound_start_round(players[actual_player].name)
                     if handler['announcement'] is None:
                         # The segments to hit lit with the name, not after the time to read it
                         # (Practice : a new segment each turn, 1.5 s later) ; a game showing
@@ -3140,28 +3161,10 @@ try:
                             if post_dart in [0, 1, 2] and light_segment and dartStroke != stroke_lit:
                                 threads += dispatcher.publish('stroke', dartStroke, limit=['TARGET', 'STRIP', 'OTHER', 'STROBE', 'LIGHT'])
 
-                        ### AJOUT TROPHEES
-                        if handler.get('trophee') is not None:
-                            logs.log("DEBUG", f"Trophée détecté dans le handler : {handler['trophee']}")
-                            
-                            # Extraction des données et vérification via ctrophies
-                            darts, hit, play_special = handler['trophee']
-                            round_darts = darts[-3:]
-                            
-                            # Traitement unitaire immédiat de la fléchette pour les stats et compteurs
-                            if hit is not None:
-                                ctrophies.process_single_dart(players[actual_player], hit)
-                                
-                            # Vérification des trophées de volée
-                            ctrophies.check_and_unlock_trophies(players[actual_player], round_darts)
-
+                        if handler.get('trophee') is not None and handler['sound'] is not None:
                             # Son optionnel associé au trophée
-                            if handler['sound'] is not None:
-                                logs.log("DEBUG", f"display.play_sound({handler['sound']})")
-                                played_sound = display.play_sound(handler['sound']) 
-                        # (the dart counted in the statistics when the game did not : Color, Tower, Switch...)
-                        ctrophies.record_dart_if_missing(players[actual_player], dart_stroke.upper())
-                        ### FIN TROPHEES
+                            logs.log("DEBUG", f"display.play_sound({handler['sound']})")
+                            played_sound = display.play_sound(handler['sound'])
                         
                         
                         
@@ -3194,6 +3197,28 @@ try:
                                     display.speech(handler['speech'], speed=handler['speech_speed'])
                                 else:
                                     display.speech(handler['speech'])
+
+                        # The trophies once the dart is announced : their window holds the game, and
+                        # their sound waits for the end of the announcement (include/ctrophies.py)
+                        ### AJOUT TROPHEES
+                        if handler.get('trophee') is not None:
+                            logs.log("DEBUG", f"Trophée détecté dans le handler : {handler['trophee']}")
+                            
+                            # Extraction des données et vérification via ctrophies
+                            darts, hit, play_special = handler['trophee']
+                            round_darts = darts[-3:]
+                            
+                            # Traitement unitaire immédiat de la fléchette pour les stats et compteurs
+                            if hit is not None:
+                                ctrophies.process_single_dart(players[actual_player], hit)
+                                
+                            # Vérification des trophées de volée
+                            ctrophies.check_and_unlock_trophies(players[actual_player], round_darts)
+
+                        # (the dart counted in the statistics when the game did not : Color, Tower, Switch...)
+                        ctrophies.record_dart_if_missing(players[actual_player], dart_stroke.upper())
+                        ctrophies.show_pending_trophies()
+                        ### FIN TROPHEES
 
                         if post_dart != 1:
                             # Winner
@@ -3654,6 +3679,7 @@ try:
                     try:
                         drawn = set_winner is None or (isinstance(set_winner, str) and ',' in set_winner)
                         ctrophies.record_game_end_if_missing(players, None if drawn else game.get_player_name(players, set_winner), Game)
+                        ctrophies.show_pending_trophies()
                     except Exception as error:    # pylint: disable=broad-except
                         logs.error(f"Statistics : end of {Game} not recorded ({error})")
                     # The records of the borne (local DB) : written at the end of every game (not only
