@@ -548,7 +548,7 @@ def glow(screen, rect, colour, dark, spread=26, strength=110, radius=24):
     once for each size (blurred), then added in a few ms
     '''
     rect = pygame.Rect(rect)
-    pad = max(2, int(spread))
+    pad = max(2, int(spread * 1.5))
 
     def make():
         # The shape drawn at its real size, in the middle of the glow (nothing shifted), then reduced and
