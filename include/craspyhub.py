@@ -239,6 +239,46 @@ def linked_players():
     return found
 
 
+def online_accounts():
+    '''
+    The accounts of the server of the games (online games) said to be a player of the borne linked to
+    RaspyHub : {their name online : uid}. Only those whose player is still linked
+    '''
+    known = {uid for _name, uid in linked_players()}
+    kept = load().get('online_accounts') or {}
+    return {name: uid for name, uid in kept.items() if isinstance(name, str) and uid in known}
+
+
+def set_online_account(name, uid):
+    '''
+    The account online name is the player of RaspyHub uid (None : nobody). False : the borne not linked
+    '''
+    from include import cjournal    # pylint: disable=import-outside-toplevel
+    kept = load()
+    if not kept or not name:
+        return False
+    accounts = kept.setdefault('online_accounts', {})
+    for key in [key for key in accounts if cjournal.same(key, name)]:
+        accounts.pop(key)
+    if uid:
+        accounts[name] = uid
+    save(kept)
+    return True
+
+
+def players_with_accounts():
+    '''
+    The players linked (linked_players) and the accounts online said to be one of them : their
+    games and their tickets carry his uid (the first player of an online game is the account of the
+    server of the games, named as it, not as the player of the borne)
+    '''
+    from include import cjournal    # pylint: disable=import-outside-toplevel
+    players = linked_players()
+    extra = [(name, uid) for name, uid in online_accounts().items()
+             if not any(cjournal.same(name, local_name) for local_name, _uid in players)]
+    return players + extra
+
+
 def account_of(name):
     '''
     The account a player of the borne is linked to : {'uid', 'pseudo', 'display_name', ...}, None
@@ -357,7 +397,7 @@ def tickets(host, port, names, version=None):
     '''
     if not linked():
         return {}
-    players = linked_players()
+    players = players_with_accounts()
     uids = {}
     for name in names:
         uid = uid_of(name, players)
@@ -637,7 +677,7 @@ def send_games(version, logs):
             tournament_matches(version, logs)
         except Exception as error:    # pylint: disable=broad-except
             logs.error(f"RaspyHub : tournament matches not read ({error})")
-        players = linked_players()
+        players = players_with_accounts()
         if not players:
             return 0
         done = sent_ids()

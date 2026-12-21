@@ -1399,8 +1399,7 @@ try:
                         local_before_network = list(local_players or [])
                     from include.cnetidentity import network_players
                     nb_sets, players_list, competition_mode = network_players(display, players_bank, players_favorite_color,
-                                                                               dispatcher.get_colors())
-                    nb_sets = 1
+                                                                               dispatcher.get_colors(), nb_sets)
                 else:
                     if local_before_network is not None:
                         # Back to a local game : its players again

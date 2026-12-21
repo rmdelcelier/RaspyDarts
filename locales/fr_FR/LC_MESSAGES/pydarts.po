@@ -12629,3 +12629,15 @@ msgstr "imposé"
 
 msgid "tournament-options-imposed"
 msgstr "Options et manches imposées par le tournoi"
+
+msgid "raspyhub-online-is"
+msgstr "Compte de {name}"
+
+msgid "raspyhub-online-title"
+msgstr "Le compte en ligne {name} est :"
+
+msgid "raspyhub-online-nobody"
+msgstr "Personne de cette borne"
+
+msgid "raspyhub-online-no-player"
+msgstr "Reliez d'abord un joueur de la borne à RaspyHub"

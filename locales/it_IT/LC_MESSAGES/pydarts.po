@@ -13088,3 +13088,15 @@ msgstr "imposto"
 
 msgid "tournament-options-imposed"
 msgstr "Opzioni e set imposti dal torneo"
+
+msgid "raspyhub-online-is"
+msgstr "Account di {name}"
+
+msgid "raspyhub-online-title"
+msgstr "L'account online {name} è:"
+
+msgid "raspyhub-online-nobody"
+msgstr "Nessuno di questa macchina"
+
+msgid "raspyhub-online-no-player"
+msgstr "Collegate prima un giocatore della macchina a RaspyHub"

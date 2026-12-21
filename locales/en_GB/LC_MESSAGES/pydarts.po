@@ -13023,3 +13023,15 @@ msgstr "set"
 
 msgid "tournament-options-imposed"
 msgstr "Options and sets set by the tournament"
+
+msgid "raspyhub-online-is"
+msgstr "{name}'s account"
+
+msgid "raspyhub-online-title"
+msgstr "The online account {name} is:"
+
+msgid "raspyhub-online-nobody"
+msgstr "Nobody on this machine"
+
+msgid "raspyhub-online-no-player"
+msgstr "First link a player of this machine to RaspyHub"

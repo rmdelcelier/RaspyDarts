@@ -13067,3 +13067,15 @@ msgstr "opgelegd"
 
 msgid "tournament-options-imposed"
 msgstr "Opties en sets opgelegd door het toernooi"
+
+msgid "raspyhub-online-is"
+msgstr "Account van {name}"
+
+msgid "raspyhub-online-title"
+msgstr "Het online account {name} is:"
+
+msgid "raspyhub-online-nobody"
+msgstr "Niemand van deze machine"
+
+msgid "raspyhub-online-no-player"
+msgstr "Koppel eerst een speler van de machine aan RaspyHub"
