@@ -9118,7 +9118,7 @@ msgid "myplayers-erase-question"
 msgstr "Tout effacer pour {name} ?"
 
 msgid "myplayers-erase-explanation"
-msgstr "Statistiques, trophées, scores, photos et fléchettes de son robot. Ce qui a déjà été envoyé à RaspyStats reste sur le serveur."
+msgstr "Statistiques, trophées, scores, photos et fléchettes de son robot. Ce qui a déjà été envoyé à RaspyHub reste sur le serveur."
 
 msgid "myplayers-merge"
 msgstr "Fusionner avec…"

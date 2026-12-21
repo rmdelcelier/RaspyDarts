@@ -9454,7 +9454,7 @@ msgid "myplayers-erase-question"
 msgstr "Alles von {name} löschen?"
 
 msgid "myplayers-erase-explanation"
-msgstr "Statistiken, Trophäen, Punkte, Fotos und die Darts seines Roboters. Was bereits an RaspyStats gesendet wurde, bleibt auf dem Server."
+msgstr "Statistiken, Trophäen, Punkte, Fotos und die Darts seines Roboters. Was bereits an RaspyHub gesendet wurde, bleibt auf dem Server."
 
 msgid "myplayers-merge"
 msgstr "Zusammenführen mit…"

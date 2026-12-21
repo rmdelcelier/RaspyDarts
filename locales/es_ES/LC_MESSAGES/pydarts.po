@@ -9459,7 +9459,7 @@ msgid "myplayers-erase-question"
 msgstr "¿Borrar todo de {name}?"
 
 msgid "myplayers-erase-explanation"
-msgstr "Estadísticas, trofeos, puntuaciones, fotos y los dardos de su robot. Lo ya enviado a RaspyStats se queda en el servidor."
+msgstr "Estadísticas, trofeos, puntuaciones, fotos y los dardos de su robot. Lo ya enviado a RaspyHub se queda en el servidor."
 
 msgid "myplayers-merge"
 msgstr "Fusionar con…"
