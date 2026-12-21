@@ -7,6 +7,7 @@ import pygame
 from include import craspberry
 from include import cfonts
 from include import cpaths
+from include import cshapes
 from include import cjournal
 from include import craspyhub
 from include import ctrophies
@@ -134,15 +135,15 @@ def draw_button(surface, rect, text, font, chosen=False):
     '''
     rect = pygame.Rect(rect)
     radius = max(4, rect.height // 4)
-    pygame.draw.rect(surface, (55, 70, 105) if chosen else (40, 48, 66), rect, border_radius=radius)
-    pygame.draw.rect(surface, (100, 150, 255) if chosen else (90, 105, 135), rect, 2, border_radius=radius)
+    cshapes.rect(surface, (55, 70, 105) if chosen else (40, 48, 66), rect, border_radius=radius)
+    cshapes.rect(surface, (100, 150, 255) if chosen else (90, 105, 135), rect, 2, border_radius=radius)
     if text in ('▲', '▼'):
         # Dessinées : la police d'un thème n'a pas toujours ces signes (un carré vide à la place)
         half = max(4, rect.height // 5)
         tip = half if text == '▼' else -half
-        pygame.draw.polygon(surface, (255, 255, 255), [(rect.centerx - half, rect.centery - tip // 2),
-                                                       (rect.centerx + half, rect.centery - tip // 2),
-                                                       (rect.centerx, rect.centery + tip - tip // 2)])
+        cshapes.polygon(surface, (255, 255, 255), [(rect.centerx - half, rect.centery - tip // 2),
+                                                   (rect.centerx + half, rect.centery - tip // 2),
+                                                   (rect.centerx, rect.centery + tip - tip // 2)])
         return rect
     label = font.render(text, True, (255, 255, 255))
     if label.get_width() > rect.width - 8:
@@ -934,8 +935,8 @@ def get_pyramid_color(rank_idx):
 
 def draw_evening_general_table(screen, rect, general_rows, scale, title_font, header_font, cell_font):
     """Tableau 1 : Joueur - Parties - Victoires - Défaites - Simples - Doubles - Triples - Bulls - Miss."""
-    pygame.draw.rect(screen, (25, 30, 40), rect, border_radius=8)
-    pygame.draw.rect(screen, (70, 90, 120), rect, 1, border_radius=8)
+    cshapes.rect(screen, (25, 30, 40), rect, border_radius=8)
+    cshapes.rect(screen, (70, 90, 120), rect, 1, border_radius=8)
 
     title = shrink(title_font.render(tr("BILAN GÉNÉRAL DU JOUR"), True, (255, 200, 50)), rect.width - int(16 * scale))
     screen.blit(title, (rect.x + int(12 * scale), rect.y + int(6 * scale)))
@@ -957,8 +958,8 @@ def draw_evening_general_table(screen, rect, general_rows, scale, title_font, he
     head_y = rect.y + title.get_height() + int(12 * scale)
     head_h = int(28 * scale)
 
-    pygame.draw.rect(screen, (45, 55, 75), (rect.x + pad_x, head_y, table_w, head_h), border_radius=5)
-    pygame.draw.rect(screen, (90, 110, 150), (rect.x + pad_x, head_y, table_w, head_h), 1, border_radius=5)
+    cshapes.rect(screen, (45, 55, 75), (rect.x + pad_x, head_y, table_w, head_h), border_radius=5)
+    cshapes.rect(screen, (90, 110, 150), (rect.x + pad_x, head_y, table_w, head_h), 1, border_radius=5)
 
     col_xs = []
     cur_x = rect.x + pad_x
@@ -987,8 +988,8 @@ def draw_evening_general_table(screen, rect, general_rows, scale, title_font, he
         row_bg = (30, 36, 48) if idx % 2 == 0 else (35, 42, 56)
         row_bd = (55, 65, 85)
 
-        pygame.draw.rect(screen, row_bg, (rect.x + pad_x, ry, table_w, row_h - int(2 * scale)), border_radius=4)
-        pygame.draw.rect(screen, row_bd, (rect.x + pad_x, ry, table_w, row_h - int(2 * scale)), 1, border_radius=4)
+        cshapes.rect(screen, row_bg, (rect.x + pad_x, ry, table_w, row_h - int(2 * scale)), border_radius=4)
+        cshapes.rect(screen, row_bd, (rect.x + pad_x, ry, table_w, row_h - int(2 * scale)), 1, border_radius=4)
 
         values_colors = [
             (r["joueur"], (255, 255, 255)),
@@ -1010,8 +1011,8 @@ def draw_evening_general_table(screen, rect, general_rows, scale, title_font, he
 
 def draw_evening_pyramid_podium(screen, rect, general_rows, scale, title_font, small_font):
     """Podium en pyramide adaptatif, départage : victoires -> bulls -> triples -> doubles -> simples."""
-    pygame.draw.rect(screen, (25, 30, 40), rect, border_radius=8)
-    pygame.draw.rect(screen, (70, 90, 120), rect, 1, border_radius=8)
+    cshapes.rect(screen, (25, 30, 40), rect, border_radius=8)
+    cshapes.rect(screen, (70, 90, 120), rect, 1, border_radius=8)
 
     n_players = len(general_rows)
     title_txt = tr("PODIUM DU JOUR ({0})", n_players) if n_players > 0 else tr("PODIUM DU JOUR")
@@ -1127,8 +1128,8 @@ def draw_evening_games_table(screen, area, game_groups, scroll_offset, scale, ti
     bounds : une liste qui reçoit (haut, True pour un jeu) de chaque jeu et de chaque ligne de joueur
     (sauf la première d'un jeu), où une page de l'export peut être coupée
     """
-    pygame.draw.rect(screen, (25, 30, 40), area, border_radius=8)
-    pygame.draw.rect(screen, (70, 90, 120), area, 1, border_radius=8)
+    cshapes.rect(screen, (25, 30, 40), area, border_radius=8)
+    cshapes.rect(screen, (70, 90, 120), area, 1, border_radius=8)
 
     title = shrink(title_font.render(tr("DÉTAIL PAR JEU"), True, (255, 200, 50)), area.width - int(20 * scale))
     screen.blit(title, (area.x + int(12 * scale), area.y + int(6 * scale)))
@@ -1207,8 +1208,8 @@ def draw_evening_games_table(screen, area, game_groups, scroll_offset, scale, ti
             if kind == "GAME":
                 h_cur = game_hdr_h
                 if cur_y + h_cur >= body_rect.y and cur_y <= body_rect.bottom:
-                    pygame.draw.rect(screen, (50, 62, 86), (body_rect.x, cur_y, table_w, h_cur), border_radius=5)
-                    pygame.draw.rect(screen, (110, 130, 175), (body_rect.x, cur_y, table_w, h_cur), 1, border_radius=5)
+                    cshapes.rect(screen, (50, 62, 86), (body_rect.x, cur_y, table_w, h_cur), border_radius=5)
+                    cshapes.rect(screen, (110, 130, 175), (body_rect.x, cur_y, table_w, h_cur), 1, border_radius=5)
                     g_surf = shrink(header_font.render(payload["jeu"], True, (255, 200, 50)), table_w - int(16 * scale))
                     screen.blit(g_surf, (body_rect.x + (table_w - g_surf.get_width()) // 2, cur_y + (h_cur - g_surf.get_height()) // 2))
                 cur_y += h_cur + gap_y
@@ -1216,8 +1217,8 @@ def draw_evening_games_table(screen, area, game_groups, scroll_offset, scale, ti
             elif kind == "COLS":
                 h_cur = col_hdr_h
                 if cur_y + h_cur >= body_rect.y and cur_y <= body_rect.bottom:
-                    pygame.draw.rect(screen, (36, 46, 66), (body_rect.x, cur_y, table_w, h_cur), border_radius=4)
-                    pygame.draw.rect(screen, (65, 85, 120), (body_rect.x, cur_y, table_w, h_cur), 1, border_radius=4)
+                    cshapes.rect(screen, (36, 46, 66), (body_rect.x, cur_y, table_w, h_cur), border_radius=4)
+                    cshapes.rect(screen, (65, 85, 120), (body_rect.x, cur_y, table_w, h_cur), 1, border_radius=4)
                     for label, cx, cw, align in col_xs:
                         c_surf = shrink(cell_font.render(tr(label), True, (145, 175, 210)), cw - int(8 * scale))
                         cx_pos = cx + int(8 * scale) if align == "left" else cx + (cw - c_surf.get_width()) // 2
@@ -1228,8 +1229,8 @@ def draw_evening_games_table(screen, area, game_groups, scroll_offset, scale, ti
                 grp, p_item = payload
                 h_cur = player_row_h
                 if cur_y + h_cur >= body_rect.y and cur_y <= body_rect.bottom:
-                    pygame.draw.rect(screen, (28, 34, 46), (body_rect.x, cur_y, table_w, h_cur), border_radius=4)
-                    pygame.draw.rect(screen, (55, 72, 100), (body_rect.x, cur_y, table_w, h_cur), 1, border_radius=4)
+                    cshapes.rect(screen, (28, 34, 46), (body_rect.x, cur_y, table_w, h_cur), border_radius=4)
+                    cshapes.rect(screen, (55, 72, 100), (body_rect.x, cur_y, table_w, h_cur), 1, border_radius=4)
 
                     is_best = (grp["meilleur"] != "-" and p_item["joueur"].lower() == grp["meilleur"].lower())
                     best_txt = tr("Oui") if is_best else "-"
@@ -1486,8 +1487,8 @@ class EveningStatsScreen:
             box_w = side + int(80 * scale)
             box_h = side + int(170 * scale)
             box = pygame.Rect((width - box_w) // 2, (height - box_h) // 2, box_w, box_h)
-            pygame.draw.rect(self.screen, (35, 42, 60), box, border_radius=12)
-            pygame.draw.rect(self.screen, (120, 160, 220), box, 3, border_radius=12)
+            cshapes.rect(self.screen, (35, 42, 60), box, border_radius=12)
+            cshapes.rect(self.screen, (120, 160, 220), box, 3, border_radius=12)
             head = shrink(fonts['confirm'].render(tr("Scannez avec votre téléphone"), True, (255, 255, 255)),
                           box_w - int(30 * scale))
             self.screen.blit(head, head.get_rect(center=(box.centerx, box.y + int(30 * scale))))
@@ -1502,8 +1503,8 @@ class EveningStatsScreen:
         box_h = int(230 * scale)
         box = pygame.Rect((width - box_w) // 2, (height - box_h) // 2, box_w, box_h)
         border = (220, 80, 80) if modal['kind'] == 'reset' else (120, 160, 220)
-        pygame.draw.rect(self.screen, (35, 42, 60), box, border_radius=12)
-        pygame.draw.rect(self.screen, border, box, 3, border_radius=12)
+        cshapes.rect(self.screen, (35, 42, 60), box, border_radius=12)
+        cshapes.rect(self.screen, border, box, 3, border_radius=12)
         msg = shrink(fonts['confirm'].render(modal['message'], True, (255, 255, 255)), box_w - int(40 * scale))
         self.screen.blit(msg, msg.get_rect(center=(box.centerx, box.y + int(45 * scale))))
         hint = shrink(fonts['small'].render(tr("GAUCHE/DROITE : Choisir  |  ENTRÉE : Valider  |  ÉCHAP : Annuler"),
@@ -1524,8 +1525,8 @@ class EveningStatsScreen:
                 fill, edge = ((200, 60, 60), (255, 120, 120)) if chosen else ((120, 40, 40), (180, 60, 60))
             else:
                 fill, edge = ((70, 85, 110), (120, 160, 220)) if chosen else ((45, 55, 75), (70, 85, 110))
-            pygame.draw.rect(self.screen, fill, rect, border_radius=8)
-            pygame.draw.rect(self.screen, edge, rect, 2, border_radius=8)
+            cshapes.rect(self.screen, fill, rect, border_radius=8)
+            cshapes.rect(self.screen, edge, rect, 2, border_radius=8)
             text = shrink(fonts['bold'].render(label, True, (255, 255, 255)), button_w - int(16 * scale))
             self.screen.blit(text, text.get_rect(center=rect.center))
             modal['rects'].append((ident, rect))
@@ -1815,8 +1816,8 @@ class CategorySelectionScreen:
                 text_color = (255, 255, 255) if is_highlighted else (200, 205, 215)
                 border_width = int(3 * scale) if is_highlighted else int(2 * scale)
 
-                pygame.draw.rect(self.screen, bg_color, b_rect, border_radius=int(8 * scale))
-                pygame.draw.rect(self.screen, border_color, b_rect, border_width, border_radius=int(8 * scale))
+                cshapes.rect(self.screen, bg_color, b_rect, border_radius=int(8 * scale))
+                cshapes.rect(self.screen, border_color, b_rect, border_width, border_radius=int(8 * scale))
 
                 unlocked, total = self.get_trophy_counts_for_category(cat_name)
                 if cat_name == "Statistiques":
@@ -1972,8 +1973,8 @@ class TrophiesScreen:
                     box_bg = (35, 42, 58) if is_unlocked else (25, 28, 35)
                     box_border = (60, 72, 98) if is_unlocked else (40, 45, 55)
 
-                    pygame.draw.rect(self.screen, box_bg, box_rect, border_radius=int(6 * scale))
-                    pygame.draw.rect(self.screen, box_border, box_rect, int(2 * scale), border_radius=int(6 * scale))
+                    cshapes.rect(self.screen, box_bg, box_rect, border_radius=int(6 * scale))
+                    cshapes.rect(self.screen, box_border, box_rect, int(2 * scale), border_radius=int(6 * scale))
 
                     self.screen.set_clip(box_rect)
 
@@ -2410,8 +2411,8 @@ class StatisticsScreen:
             tile_h = int(96 * scale)
             for index, (label, value, sub, colour) in enumerate(tiles):
                 box = pygame.Rect(margin + index % per_line * (tile_w + gap), top + index // per_line * (tile_h + gap), tile_w, tile_h)
-                pygame.draw.rect(self.screen, (30, 35, 45), box, border_radius=8)
-                pygame.draw.rect(self.screen, (60, 70, 90), box, 1, border_radius=8)
+                cshapes.rect(self.screen, (30, 35, 45), box, border_radius=8)
+                cshapes.rect(self.screen, (60, 70, 90), box, 1, border_radius=8)
                 self.screen.blit(shrink(label_font.render(label, True, (180, 180, 180)), tile_w - int(20 * scale)),
                                  (box.x + int(10 * scale), box.y + int(6 * scale)))
                 value_surf = shrink(value_font.render(value, True, colour), tile_w // 2)
@@ -2450,8 +2451,8 @@ class StatisticsScreen:
                     continue
                 bx = margin + (idx % g_cols) * (g_box_w + gap)
                 by = top_y + (idx // g_cols) * (g_box_h + gap)
-                pygame.draw.rect(self.screen, (30, 35, 45), (bx, by, g_box_w, g_box_h), border_radius=8)
-                pygame.draw.rect(self.screen, (60, 70, 90), (bx, by, g_box_w, g_box_h), 1, border_radius=8)
+                cshapes.rect(self.screen, (30, 35, 45), (bx, by, g_box_w, g_box_h), border_radius=8)
+                cshapes.rect(self.screen, (60, 70, 90), (bx, by, g_box_w, g_box_h), 1, border_radius=8)
                 lbl_surf = shrink(label_font.render(tr(label), True, (180, 180, 180)), g_box_w - int(20 * scale))
                 self.screen.blit(lbl_surf, (bx + int(10 * scale), by + int(8 * scale)))
                 val_surf = value_font.render(str(main_val), True, (0, 220, 120))
@@ -2466,8 +2467,8 @@ class StatisticsScreen:
             panel_x = margin + grid_w + int(20 * scale)
             panel_w = width - margin - panel_x
             border_color = (70, 90, 120)
-            pygame.draw.rect(self.screen, (25, 30, 40), (panel_x, top_y, panel_w, top_h), border_radius=8)
-            pygame.draw.rect(self.screen, border_color, (panel_x, top_y, panel_w, top_h), 1, border_radius=8)
+            cshapes.rect(self.screen, (25, 30, 40), (panel_x, top_y, panel_w, top_h), border_radius=8)
+            cshapes.rect(self.screen, border_color, (panel_x, top_y, panel_w, top_h), 1, border_radius=8)
             panel_title = shrink(panel_title_font.render(tr("CLASSEMENTS"), True, (255, 200, 50)), panel_w - int(12 * scale))
             self.screen.blit(panel_title, (panel_x + (panel_w - panel_title.get_width()) // 2, top_y + int(6 * scale)))
             columns_y = top_y + panel_title.get_height() + int(12 * scale)
@@ -2562,8 +2563,8 @@ class StatisticsScreen:
                 box_y = area.y + (index // cols) * (box_h + gap) - self.scroll_offset
                 if box_y + box_h < area.y or box_y > area.bottom:
                     continue
-                pygame.draw.rect(self.screen, (35, 40, 50), (box_x, box_y, box_w, box_h), border_radius=8)
-                pygame.draw.rect(self.screen, (90, 100, 130), (box_x, box_y, box_w, box_h), 2, border_radius=8)
+                cshapes.rect(self.screen, (35, 40, 50), (box_x, box_y, box_w, box_h), border_radius=8)
+                cshapes.rect(self.screen, (90, 100, 130), (box_x, box_y, box_w, box_h), 2, border_radius=8)
                 text_x = box_x + int(12 * scale)
                 line_y = box_y + int(8 * scale)
                 self.screen.blit(shrink(game_title_font.render(row["title"], True, (255, 200, 50)), box_w - int(24 * scale)), (text_x, line_y))
@@ -2868,7 +2869,7 @@ class RankingScreen:
                 if not mine and row.get("uid"):
                     # (another player : his card compared with the one of the player)
                     rects[("row", scroll + index)] = box
-                pygame.draw.rect(self.screen, (60, 52, 20) if mine else (30, 35, 45), box, border_radius=6)
+                cshapes.rect(self.screen, (60, 52, 20) if mine else (30, 35, 45), box, border_radius=6)
                 colour = (255, 200, 50) if mine else (235, 235, 235)
                 text_y = box.y + (box.h - line_font.get_linesize()) // 2
                 self.screen.blit(line_font.render(str(row.get("rank", "")), True, colour), (columns[0], text_y))
@@ -2905,7 +2906,7 @@ class RankingScreen:
                     self.screen.blit(pygame.transform.smoothscale(rules, rules_rect.size), rules_rect)
             if focus not in rects:
                 focus = ("crit", crit_index)
-            pygame.draw.rect(self.screen, (255, 200, 50), rects[focus].inflate(int(8 * scale), int(8 * scale)), 3, border_radius=10)
+            cshapes.rect(self.screen, (255, 200, 50), rects[focus].inflate(int(8 * scale), int(8 * scale)), 3, border_radius=10)
             pygame.display.flip()
 
             key = None
@@ -3039,7 +3040,7 @@ class PickPlayerScreen:
                                              tr("Retour"), button_font)
             if focus not in rects:
                 focus = ("back", 0)
-            pygame.draw.rect(self.screen, (255, 200, 50), rects[focus].inflate(int(8 * scale), int(8 * scale)), 3, border_radius=10)
+            cshapes.rect(self.screen, (255, 200, 50), rects[focus].inflate(int(8 * scale), int(8 * scale)), 3, border_radius=10)
             pygame.display.flip()
 
             key, position, _ = screen_keys(self.rpi, False)
@@ -3167,8 +3168,8 @@ class CompareScreen:
                 tile_h = int(92 * scale)
                 for index, (his, ours) in enumerate(zip(self.figures(other), self.figures(mine))):
                     box = pygame.Rect(margin + (index % 4) * (tile_w + gap), row_y + (index // 4) * (tile_h + gap), tile_w, tile_h)
-                    pygame.draw.rect(self.screen, (30, 35, 45), box, border_radius=8)
-                    pygame.draw.rect(self.screen, (60, 70, 90), box, 1, border_radius=8)
+                    cshapes.rect(self.screen, (30, 35, 45), box, border_radius=8)
+                    cshapes.rect(self.screen, (60, 70, 90), box, 1, border_radius=8)
                     self.screen.blit(shrink(small_font.render(his[0], True, (180, 180, 180)), tile_w - int(20 * scale)),
                                      (box.x + int(10 * scale), box.y + int(6 * scale)))
                     value_surf = shrink(value_font.render(his[2], True, blue), tile_w // 2)
@@ -3192,7 +3193,7 @@ class CompareScreen:
                 scroll = max(0, min(scroll, most))
                 for index, game in enumerate(lines[scroll:scroll + visible]):
                     box = pygame.Rect(margin, row_y + index * line_h, width - 2 * margin, line_h - int(4 * scale))
-                    pygame.draw.rect(self.screen, (30, 35, 45), box, border_radius=6)
+                    cshapes.rect(self.screen, (30, 35, 45), box, border_radius=6)
                     text_y = box.y + (box.h - line_font.get_linesize()) // 2
                     self.screen.blit(line_font.render(game.replace("_", "-").upper(), True, (255, 200, 50)), (columns[0], text_y))
                     his_value, his_text, higher = self.game_figure(his_games.get(game))
@@ -3213,7 +3214,7 @@ class CompareScreen:
                 rects[("up", 0)] = draw_button(self.screen, (width - margin - 2 * arrow_w - gap, buttons_y, arrow_w, buttons_h), "▲", button_font)
             if focus not in rects:
                 focus = ("place", place_index)
-            pygame.draw.rect(self.screen, (255, 200, 50), rects[focus].inflate(int(8 * scale), int(8 * scale)), 3, border_radius=10)
+            cshapes.rect(self.screen, (255, 200, 50), rects[focus].inflate(int(8 * scale), int(8 * scale)), 3, border_radius=10)
             pygame.display.flip()
 
             key, position, wheel = screen_keys(self.rpi, entry["state"] == "loading")
@@ -3368,8 +3369,8 @@ class PlayerSelectionScreen:
         if pill:
             text = shrink(bold_font.render(pill, True, (255, 120, 200)), col_w - int(30 * scale))
             box = pygame.Surface((text.get_width() + int(24 * scale), text.get_height() + int(8 * scale)), pygame.SRCALPHA)
-            pygame.draw.rect(box, (70, 30, 60), box.get_rect(), border_radius=box.get_height() // 2)
-            pygame.draw.rect(box, (255, 120, 200), box.get_rect(), max(1, int(2 * scale)), border_radius=box.get_height() // 2)
+            cshapes.rect(box, (70, 30, 60), box.get_rect(), border_radius=box.get_height() // 2)
+            cshapes.rect(box, (255, 120, 200), box.get_rect(), max(1, int(2 * scale)), border_radius=box.get_height() // 2)
             box.blit(text, text.get_rect(center=box.get_rect().center))
             surfaces.append(box)
         for font, text, colour in lines:
@@ -3474,8 +3475,8 @@ class PlayerSelectionScreen:
                 start_y = int(85 * scale)
 
                 header_rect = pygame.Rect(table_x, start_y, table_width, int(40 * scale))
-                pygame.draw.rect(self.screen, (45, 55, 75), header_rect, border_radius=6)
-                pygame.draw.rect(self.screen, (90, 110, 150), header_rect, 1, border_radius=6)
+                cshapes.rect(self.screen, (45, 55, 75), header_rect, border_radius=6)
+                cshapes.rect(self.screen, (90, 110, 150), header_rect, 1, border_radius=6)
 
                 # The players linked to RaspyHub : a column of their Rating (read in the background)
                 try:
@@ -3540,8 +3541,8 @@ class PlayerSelectionScreen:
                         border_color = (50, 60, 80)
                         border_w = 1
 
-                    pygame.draw.rect(self.screen, bg_color, r_rect, border_radius=6)
-                    pygame.draw.rect(self.screen, border_color, r_rect, border_w, border_radius=6)
+                    cshapes.rect(self.screen, bg_color, r_rect, border_radius=6)
+                    cshapes.rect(self.screen, border_color, r_rect, border_w, border_radius=6)
 
                     name_color = (255, 255, 255) if is_selected_player else (210, 215, 225)
                     name_surf = shrink(bold_font.render(player_name.upper(), True, name_color), col_w)
@@ -3681,8 +3682,8 @@ class PlayerSelectionScreen:
                 box_y = (height - box_h) // 2
                 box_rect = pygame.Rect(box_x, box_y, box_w, box_h)
 
-                pygame.draw.rect(self.screen, (25, 32, 48), box_rect, border_radius=12)
-                pygame.draw.rect(self.screen, (0, 220, 255), box_rect, 3, border_radius=12)
+                cshapes.rect(self.screen, (25, 32, 48), box_rect, border_radius=12)
+                cshapes.rect(self.screen, (0, 220, 255), box_rect, 3, border_radius=12)
 
                 p_content = next((v for k, v in all_data.items() if k.strip().lower() == player_target.strip().lower()), {})
                 p_st = p_content.get("stats", {}) if isinstance(p_content, dict) else {}
@@ -3723,8 +3724,8 @@ class PlayerSelectionScreen:
                 frame_rect1 = pygame.Rect(main_col1_x - frame_padding, frame_y, block_w + (frame_padding * 2), frame_h)
                 frame_rect2 = pygame.Rect(main_col2_x - frame_padding, frame_y, block_w + (frame_padding * 2), frame_h)
 
-                pygame.draw.rect(self.screen, (0, 220, 255), frame_rect1, 2, border_radius=8)
-                pygame.draw.rect(self.screen, (0, 220, 255), frame_rect2, 2, border_radius=8)
+                cshapes.rect(self.screen, (0, 220, 255), frame_rect1, 2, border_radius=8)
+                cshapes.rect(self.screen, (0, 220, 255), frame_rect2, 2, border_radius=8)
 
                 head1 = shrink(sub_title_font.render(tr("Points Par Flèche (PPD)"), True, (0, 220, 255)), block_w)
                 head2 = shrink(sub_title_font.render(tr("Mark Per Round (MPR)"), True, (0, 220, 255)), block_w)
@@ -3774,8 +3775,8 @@ class PlayerSelectionScreen:
                             row_bg = (32, 40, 56) if lvl % 2 == 0 else (28, 35, 48)
                             border_col = (50, 65, 90)
 
-                        pygame.draw.rect(self.screen, row_bg, r_box, border_radius=4)
-                        pygame.draw.rect(self.screen, border_col, r_box, 1, border_radius=4)
+                        cshapes.rect(self.screen, row_bg, r_box, border_radius=4)
+                        cshapes.rect(self.screen, border_col, r_box, 1, border_radius=4)
 
                         lvl_label = f"{tr('Niv')} {lvl:2d} :"
                         seuil_str = thresholds[lvl - 1]
@@ -3820,8 +3821,8 @@ class PlayerSelectionScreen:
                 box_y = (height - box_h) // 2
                 box_rect = pygame.Rect(box_x, box_y, box_w, box_h)
 
-                pygame.draw.rect(self.screen, (30, 38, 54), box_rect, border_radius=12)
-                pygame.draw.rect(self.screen, (0, 220, 255), box_rect, 3, border_radius=12)
+                cshapes.rect(self.screen, (30, 38, 54), box_rect, border_radius=12)
+                cshapes.rect(self.screen, (0, 220, 255), box_rect, 3, border_radius=12)
 
                 m_title = confirm_font.render(tr("FUSIONNER '{player}' AVEC :", player=player_target.upper()), True, (255, 220, 50))
                 self.screen.blit(m_title, m_title.get_rect(center=(box_x + box_w // 2, box_y + int(32 * scale))))
@@ -3849,8 +3850,8 @@ class PlayerSelectionScreen:
 
                         bg_c = (60, 90, 140) if is_sel else (40, 48, 66)
                         bd_c = (0, 220, 255) if is_sel else (70, 85, 110)
-                        pygame.draw.rect(self.screen, bg_c, ir, border_radius=8)
-                        pygame.draw.rect(self.screen, bd_c, ir, int(2.5 * scale) if is_sel else 1, border_radius=8)
+                        cshapes.rect(self.screen, bg_c, ir, border_radius=8)
+                        cshapes.rect(self.screen, bd_c, ir, int(2.5 * scale) if is_sel else 1, border_radius=8)
 
                         c_surf = bold_font.render(cand_name.upper(), True, (255, 255, 255) if is_sel else (200, 210, 225))
                         self.screen.blit(c_surf, c_surf.get_rect(center=ir.center))
@@ -3870,8 +3871,8 @@ class PlayerSelectionScreen:
                 box_y = (height - box_h) // 2
                 box_rect = pygame.Rect(box_x, box_y, box_w, box_h)
 
-                pygame.draw.rect(self.screen, (35, 42, 60), box_rect, border_radius=12)
-                pygame.draw.rect(self.screen, (220, 80, 80), box_rect, 3, border_radius=12)
+                cshapes.rect(self.screen, (35, 42, 60), box_rect, border_radius=12)
+                cshapes.rect(self.screen, (220, 80, 80), box_rect, 3, border_radius=12)
 
                 msg_text = tr("Effacer le joueur '{player}' ?", player=player_target) if player_target else tr("Effacer le joueur ?")
                 msg_surf = confirm_font.render(msg_text, True, (255, 255, 255))
@@ -3887,16 +3888,16 @@ class PlayerSelectionScreen:
                 btn_cancel_rect = pygame.Rect(box_x + int(50 * scale), btn_y, btn_w, btn_h)
                 c_bg = (70, 85, 110) if confirm_choice == 0 else (45, 55, 75)
                 c_border = (120, 160, 220) if confirm_choice == 0 else (70, 85, 110)
-                pygame.draw.rect(self.screen, c_bg, btn_cancel_rect, border_radius=8)
-                pygame.draw.rect(self.screen, c_border, btn_cancel_rect, 2, border_radius=8)
+                cshapes.rect(self.screen, c_bg, btn_cancel_rect, border_radius=8)
+                cshapes.rect(self.screen, c_border, btn_cancel_rect, 2, border_radius=8)
                 txt_cancel = bold_font.render(tr("ANNULER"), True, (255, 255, 255))
                 self.screen.blit(txt_cancel, txt_cancel.get_rect(center=btn_cancel_rect.center))
 
                 btn_conf_rect = pygame.Rect(box_x + box_w - btn_w - int(50 * scale), btn_y, btn_w, btn_h)
                 f_bg = (200, 60, 60) if confirm_choice == 1 else (120, 40, 40)
                 f_border = (255, 120, 120) if confirm_choice == 1 else (180, 60, 60)
-                pygame.draw.rect(self.screen, f_bg, btn_conf_rect, border_radius=8)
-                pygame.draw.rect(self.screen, f_border, btn_conf_rect, 2, border_radius=8)
+                cshapes.rect(self.screen, f_bg, btn_conf_rect, border_radius=8)
+                cshapes.rect(self.screen, f_border, btn_conf_rect, 2, border_radius=8)
                 txt_conf = bold_font.render(tr("EFFACER"), True, (255, 255, 255))
                 self.screen.blit(txt_conf, txt_conf.get_rect(center=btn_conf_rect.center))
 
@@ -3911,8 +3912,8 @@ class PlayerSelectionScreen:
                 box_y = (height - box_h) // 2
                 box_rect = pygame.Rect(box_x, box_y, box_w, box_h)
 
-                pygame.draw.rect(self.screen, (35, 42, 60), box_rect, border_radius=12)
-                pygame.draw.rect(self.screen, (100, 180, 255), box_rect, 3, border_radius=12)
+                cshapes.rect(self.screen, (35, 42, 60), box_rect, border_radius=12)
+                cshapes.rect(self.screen, (100, 180, 255), box_rect, 3, border_radius=12)
 
                 msg_text = tr("pseudo : {player} va être fusionné", player=player_target)
                 msg_surf = confirm_font.render(msg_text, True, (255, 255, 255))
@@ -3929,16 +3930,16 @@ class PlayerSelectionScreen:
                 btn_cancel_rect = pygame.Rect(box_x + int(50 * scale), btn_y, btn_w, btn_h)
                 c_bg = (70, 85, 110) if confirm_choice == 0 else (45, 55, 75)
                 c_border = (120, 160, 220) if confirm_choice == 0 else (70, 85, 110)
-                pygame.draw.rect(self.screen, c_bg, btn_cancel_rect, border_radius=8)
-                pygame.draw.rect(self.screen, c_border, btn_cancel_rect, 2, border_radius=8)
+                cshapes.rect(self.screen, c_bg, btn_cancel_rect, border_radius=8)
+                cshapes.rect(self.screen, c_border, btn_cancel_rect, 2, border_radius=8)
                 txt_cancel = bold_font.render(tr("ANNULER"), True, (255, 255, 255))
                 self.screen.blit(txt_cancel, txt_cancel.get_rect(center=btn_cancel_rect.center))
 
                 btn_conf_rect = pygame.Rect(box_x + box_w - btn_w - int(50 * scale), btn_y, btn_w, btn_h)
                 f_bg = (60, 160, 100) if confirm_choice == 1 else (40, 100, 60)
                 f_border = (120, 220, 160) if confirm_choice == 1 else (60, 140, 90)
-                pygame.draw.rect(self.screen, f_bg, btn_conf_rect, border_radius=8)
-                pygame.draw.rect(self.screen, f_border, btn_conf_rect, 2, border_radius=8)
+                cshapes.rect(self.screen, f_bg, btn_conf_rect, border_radius=8)
+                cshapes.rect(self.screen, f_border, btn_conf_rect, 2, border_radius=8)
                 txt_conf = bold_font.render(tr("FUSIONNER"), True, (255, 255, 255))
                 self.screen.blit(txt_conf, txt_conf.get_rect(center=btn_conf_rect.center))
 

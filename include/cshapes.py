@@ -259,11 +259,40 @@ def rect(surface, color, area, width=0, border_radius=0):
         from include import cmenustyle     # pylint: disable=import-outside-toplevel
         return cmenustyle.smooth_box(box.size, color, radius, thick)
     try:
-        image = make() if box.width * box.height > RECT_KEPT else kept(('rect', box.size, color, radius, thick), make)
-        surface.blit(image, box.topleft)
+        if box.width * box.height <= RECT_KEPT:
+            surface.blit(kept(('rect', box.size, color, radius, thick), make), box.topleft)
+        elif not thick or thick < radius:
+            # A large one : a whole sprite would cost more than the rectangle itself, at each image. The
+            # straight parts are drawn as they are, only the four corners (small, kept) are smooth
+            corners(surface, color, box, radius, thick)
+        else:
+            surface.blit(make(), box.topleft)
     except (OverflowError, TypeError, ValueError, pygame.error):
         return pygame.draw.rect(surface, color, box, width, border_radius=radius)
     return box
+
+
+def corners(surface, color, box, radius, thick):
+    '''
+    A large rounded rectangle (filled, or its outline thinner than the radius) : its straight parts by
+    pygame.draw, its four corners from one small smooth sprite of the radius
+    '''
+    def make():
+        from include import cmenustyle     # pylint: disable=import-outside-toplevel
+        return cmenustyle.smooth_box((2 * radius, 2 * radius), color, radius, thick)
+    sprite = kept(('corners', radius, color, thick), make)
+    left, top, right, bottom = box.left, box.top, box.right, box.bottom
+    if thick:
+        for strip in ((left + radius, top, box.width - 2 * radius, thick), (left + radius, bottom - thick, box.width - 2 * radius, thick),
+                      (left, top + radius, thick, box.height - 2 * radius), (right - thick, top + radius, thick, box.height - 2 * radius)):
+            if strip[2] > 0 and strip[3] > 0:
+                surface.fill(color, strip)
+    else:
+        surface.fill(color, (left + radius, top, box.width - 2 * radius, box.height))
+        surface.fill(color, (left, top + radius, radius, box.height - 2 * radius))
+        surface.fill(color, (right - radius, top + radius, radius, box.height - 2 * radius))
+    for part, place in (((0, 0), (left, top)), ((radius, 0), (right - radius, top)), ((0, radius), (left, bottom - radius)), ((radius, radius), (right - radius, bottom - radius))):
+        surface.blit(sprite, place, (part[0], part[1], radius, radius))
 
 
 def line(surface, color, start, end, width=1):
