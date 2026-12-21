@@ -13034,3 +13034,6 @@ msgstr "Niemand an diesem Automaten"
 
 msgid "raspyhub-online-no-player"
 msgstr "Verbinden Sie zuerst einen Spieler des Automaten mit RaspyHub"
+
+msgid "raspyhub-message-received"
+msgstr "Nachricht von {name} erhalten. Sehen Sie in Ihrem RaspyHub-Konto nach"

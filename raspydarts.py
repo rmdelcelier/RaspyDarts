@@ -242,6 +242,7 @@ from include import craspyhub
 from include import cchat
 from include import cspectator
 from include import clive
+from include import cpresence
 from include import cgallery
 from include import cthemecatalog
 
@@ -354,6 +355,8 @@ if rotation_change is not None:
 
 # Manage Webcam USB
 camera = ccamera.Camera(Config, display, logs)
+# RaspyHub : presence of the players linked and their messages told (a thread of its own)
+cpresence.start(Lang.translate, logs)
 # Gallery of the memories on the local network : its own service, kept when the game stops
 cgallery.ensure_running(logs)
 
@@ -711,6 +714,13 @@ def match_presence(playing=False):
         if not online:
             # RaspyHub (« En direct ») : the game left
             clive.leave()
+        # RaspyHub : the players of this borne at the borne (kept after the game until the next
+        # one) and the game played, for their friends
+        if playing:
+            cpresence.set_players([player.name for player in players if player.name not in display.remote_players])
+            cpresence.set_game(Game, online)
+        else:
+            cpresence.set_game(None)
         if online:
             # (until the room is left : on the screen of the winner too)
             display.medias.play(True)

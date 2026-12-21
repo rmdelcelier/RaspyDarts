@@ -13100,3 +13100,6 @@ msgstr "Nessuno di questa macchina"
 
 msgid "raspyhub-online-no-player"
 msgstr "Collegate prima un giocatore della macchina a RaspyHub"
+
+msgid "raspyhub-message-received"
+msgstr "Messaggio ricevuto da {name}. Consultate il vostro account RaspyHub"

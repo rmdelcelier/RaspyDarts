@@ -12641,3 +12641,6 @@ msgstr "Personne de cette borne"
 
 msgid "raspyhub-online-no-player"
 msgstr "Reliez d'abord un joueur de la borne à RaspyHub"
+
+msgid "raspyhub-message-received"
+msgstr "Message reçu de {name}. Consultez votre compte RaspyHub"

@@ -93,6 +93,35 @@ class PopupManager:
             if self.root:
                 self.root.destroy()
     
+    def show_text_popup(self, title, text, duree=10000):
+        """
+        A message alone (RaspyHub : a message received), on top in the middle, over the game
+        """
+        try:
+            self.root = tk.Tk()
+            self.root.overrideredirect(True)
+            self.root.attributes("-topmost", True)
+            background, border = "#1b1e26", "#d4a017"
+            self.root.configure(bg=border)
+            frame = tk.Frame(self.root, bg=background)
+            frame.pack(expand=True, fill='both', padx=3, pady=3)
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            size = max(12, sh // 45)
+            tk.Label(frame, text=title, font=("Arial", size, "bold"), fg=border, bg=background).pack(padx=24, pady=(14, 4))
+            tk.Label(frame, text=text, font=("Arial", size), fg="#ffffff", bg=background,
+                     wraplength=int(sw * 0.55), justify="center").pack(padx=24, pady=(0, 16))
+            self.root.update_idletasks()
+            w = self.root.winfo_reqwidth()
+            h = self.root.winfo_reqheight()
+            self.root.geometry(f"{w}x{h}+{(sw - w) // 2}+{int(sh * 0.04)}")
+            self.root.after(duree, self.root.destroy)
+            self.root.mainloop()
+        except Exception as ex:
+            print(f"Error in popup_manager show_text_popup(): {ex}")
+            if self.root:
+                self.root.destroy()
+
     def show_qr_popup(self, qr_image_path, duree=30000, text="Vos souvenirs sont disponibles ici"):
         """
         Affiche un QR code en popup
@@ -177,6 +206,11 @@ if __name__ == "__main__":
         duree = int(sys.argv[4]) if len(sys.argv) > 4 else 5000
         manager.show_image_popup(path, fullscreen, duree)
     
+    elif popup_type == "text":
+        # popup_manager.py text <title> <text> [duree]
+        duree = int(sys.argv[4]) if len(sys.argv) > 4 else 10000
+        manager.show_text_popup(path, sys.argv[3] if len(sys.argv) > 3 else '', duree)
+
     elif popup_type == "qr":
         duree = int(sys.argv[3]) if len(sys.argv) > 3 else 30000
         if len(sys.argv) > 4:
