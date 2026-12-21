@@ -20,7 +20,7 @@ import time
 
 import pygame
 
-from include import cavatars, cghost, cimposed, cpaths
+from include import cavatars, cghost, cimposed, cpaths, cshapes
 
 # Keys (the same lists as include/cscreen.py)
 ENTER_KEYS = ['enter', 'BTN_GAMEBUTTON', 'BTN_VALIDATE', 'SB', 'DB', 'BTN_NEXTPLAYER']
@@ -340,7 +340,7 @@ class PlayersScreen:
             ring = look['tile-ring'] or self.game_colour(chosen_colour, position)
             thickness = max(0, min(30, look['tile-ring-size']))
             if thickness and not (len(ring) > 3 and ring[3] == 0):
-                pygame.draw.circle(screen.screen, ring[:3], place.center, int(size * (0.5 + thickness / 100)))
+                cshapes.circle(screen.screen, ring[:3], place.center, int(size * (0.5 + thickness / 100)))
         # A tile to add one : the image chosen in Boutons et raccourcis, shown as it is
         own = getattr(self, 'images_shown', {}).get('add_player' if adding == 'player' else 'add_robot') \
             if adding in ('player', 'robot') else None
@@ -363,7 +363,7 @@ class PlayersScreen:
             # A big + over (or in place of) the avatar (of the colour of the border ; a transparent one :
             # the colour of the theme)
             border = border[:3] if not (len(border) > 3 and border[3] == 0) else self.theme_colour()
-            pygame.draw.circle(screen.screen, border, place.center, max(4, size // 2), max(3, size // 24))
+            cshapes.circle(screen.screen, border, place.center, max(4, size // 2), max(3, size // 24))
             plus, thickness = max(6, size // 4), max(4, size // 14)
             pygame.draw.rect(screen.screen, border, (place.centerx - plus, place.centery - thickness // 2, 2 * plus, thickness))
             pygame.draw.rect(screen.screen, border, (place.centerx - thickness // 2, place.centery - plus, thickness, 2 * plus))
@@ -1039,7 +1039,7 @@ class PlayersScreen:
         # The picture shown round, as the avatar it gives
         mask = pygame.Surface((side, side), pygame.SRCALPHA)
         mask.fill((0, 0, 0, 0))
-        pygame.draw.circle(mask, (255, 255, 255, 255), (side // 2, side // 2), side // 2)
+        cshapes.circle(mask, (255, 255, 255, 255), (side // 2, side // 2), side // 2)
         frame = taken = None
         stamp = None
         count_end = None
@@ -1070,10 +1070,10 @@ class PlayersScreen:
                     round_picture.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
                     screen.screen.blit(round_picture, circle.topleft)
                 else:
-                    pygame.draw.circle(screen.screen, screen.colorset['menu-buttons'], circle.center, side // 2)
+                    cshapes.circle(screen.screen, screen.colorset['menu-buttons'], circle.center, side // 2)
                     screen.blit_text2(translate('player-photo-starting'), circle.inflate(-side // 5, -side // 2),
                                       color=screen.colorset['menu-text-black'])
-                pygame.draw.circle(screen.screen, screen.colorset['menu-border'], circle.center, side // 2, 4)
+                cshapes.circle(screen.screen, screen.colorset['menu-border'], circle.center, side // 2, 4)
                 if count_end is not None:
                     number = str(max(1, int(count_end - time.monotonic()) + 1))
                     screen.blit_text2(number, circle.inflate(-side // 3, -side // 3), color=(255, 255, 255))
@@ -1130,7 +1130,7 @@ class PlayersScreen:
         view = circle.inflate(int(diameter * 0.9), 0).clip(screen.screen.get_rect())
         veil = pygame.Surface(view.size, pygame.SRCALPHA)
         veil.fill((0, 0, 0, 160))
-        pygame.draw.circle(veil, (0, 0, 0, 0), (circle.centerx - view.x, circle.centery - view.y), diameter // 2)
+        cshapes.circle(veil, (0, 0, 0, 0), (circle.centerx - view.x, circle.centery - view.y), diameter // 2)
         state = {'zoom': 1.0, 'x': width / 2, 'y': height / 2}
         selected = OK
 
@@ -1167,7 +1167,7 @@ class PlayersScreen:
                 zoomed = (pygame.transform.scale if fast else pygame.transform.smoothscale)(picture.subsurface(shown), size)
                 screen.screen.blit(zoomed, (view.x + int((shown.x - left) * scale), view.y + int((shown.y - top) * scale)))
             screen.screen.blit(veil, view.topleft)
-            pygame.draw.circle(screen.screen, screen.colorset['menu-border'], circle.center, diameter // 2, 4)
+            cshapes.circle(screen.screen, screen.colorset['menu-border'], circle.center, diameter // 2, 4)
             zones = {CANCEL: pygame.Rect(screen.display_button(selected == CANCEL, 'cancel', special='escape'))}
             middle = pygame.Rect(screen.footer_rect('refresh'))
             gap = screen.res_x_16 // 4
@@ -1677,7 +1677,7 @@ class PlayersScreen:
                     # A list opened with Enter (or a click) : its arrow
                     size = box.height // 4
                     tip = (box.right - 2 * size, box.centery + size // 2)
-                    pygame.draw.polygon(screen.screen, text_color, [(tip[0] - size, tip[1] - size), (tip[0] + size, tip[1] - size), tip])
+                    cshapes.polygon(screen.screen, text_color, [(tip[0] - size, tip[1] - size), (tip[0] + size, tip[1] - size), tip])
                 screen.blit_text2(value, text_box, color=text_color)
                 zones[ident] = box
             # A band : what Auto gives (the colour of the place in the order of the game ; in teams,
@@ -1725,12 +1725,12 @@ class PlayersScreen:
                     rect = pygame.Rect(area.x + column * (cell + gap), y, cell, cell)
                     ident = AVATAR + flat.index(relative)
                     if relative == avatar:
-                        pygame.draw.circle(screen.screen, screen.colorset['menu-selected'], rect.center, cell // 2)
+                        cshapes.circle(screen.screen, screen.colorset['menu-selected'], rect.center, cell // 2)
                     picture = self.image(cavatars.path(relative), int(cell * 0.9))
                     if picture is not None:
                         screen.blit(picture, (rect.x + int(cell * 0.05), rect.y + int(cell * 0.05)))
                     if selected == ident:
-                        pygame.draw.circle(screen.screen, screen.colorset['menu-border'], rect.center, cell // 2, 5)
+                        cshapes.circle(screen.screen, screen.colorset['menu-border'], rect.center, cell // 2, 5)
                     zones[ident] = rect
                     if cavatars.is_own(relative):
                         # His photos and drawings : the button to delete them, bottom right

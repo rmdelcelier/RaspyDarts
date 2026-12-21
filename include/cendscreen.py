@@ -20,7 +20,7 @@ import time
 
 import pygame
 
-from include import cemotes, cmedias, cmodern
+from include import cemotes, cmedias, cmodern, cshapes
 from include.cgamechoice import ENTER_KEYS
 
 WHITE = (255, 255, 255)
@@ -311,7 +311,7 @@ class EndScreen:
         center = board.point(*self.cup_at)
         for step in range(24, 0, -1):
             radius = board.size(self.cup_width * 0.95 * step / 24)
-            pygame.draw.circle(self.back, board.mix(BACK, glow, 0.20 * (1 - step / 24) ** 1.5 + 0.02), center, radius)
+            cshapes.circle(self.back, board.mix(BACK, glow, 0.20 * (1 - step / 24) ** 1.5 + 0.02), center, radius)
         board.text(self.back, self.title, 44, (200, 200, 200), center=board.point(*self.title_at))
         header_y = self.row_top - 22
         for key, index in (('small1', 0), ('small2', 1), ('big', 2)):
@@ -821,8 +821,8 @@ class EndScreen:
     def draw_pulse(self, screen, pulse, center):
         board = self.board
         radius = board.size(self.cup_width * 0.4 * pulse)
-        pygame.draw.circle(screen, (40, 40, 50), center, radius)
-        pygame.draw.circle(screen, (90, 90, 100), center, radius, board.size(6))
+        cshapes.circle(screen, (40, 40, 50), center, radius)
+        cshapes.circle(screen, (90, 90, 100), center, radius, board.size(6))
         board.text(screen, '?', int(220 * pulse), (110, 110, 120), center=center)
 
     def draw_winner(self, screen, t):
@@ -969,7 +969,7 @@ class EndScreen:
             if picture is not None:
                 screen.blit(picture, disc)
             if state[1]:
-                pygame.draw.circle(screen, cmodern.TALKING_COLOR, disc.center, disc.width // 2 + wide, wide)
+                cshapes.circle(screen, cmodern.TALKING_COLOR, disc.center, disc.width // 2 + wide, wide)
             changed.append(zone)
         buttons = display.emotes.media_buttons()
         if self.media_at not in buttons:
@@ -987,7 +987,7 @@ class EndScreen:
                 if name in buttons:
                     cmedias.draw_button(screen, rect, name, buttons[name], display.file_class)
                     if name == self.media_at:
-                        pygame.draw.circle(screen, GOLD, rect.center, side // 2, self.board.size(7))
+                        cshapes.circle(screen, GOLD, rect.center, side // 2, self.board.size(7))
                     self.media_buttons[name] = rect
         return changed
 

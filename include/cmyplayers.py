@@ -18,7 +18,7 @@ import os
 
 import pygame
 
-from include import cavatars, cplayersdata
+from include import cavatars, cplayersdata, cshapes
 from include.cplayersscreen import (PlayersScreen, ENTER_KEYS, ESCAPE_KEYS, MINUS_KEYS, PLUS_KEYS, UP_KEYS, DOWN_KEYS,
                                     LEFT_KEYS, RIGHT_KEYS, EXTRA_KEYS, TARGET_VOLUME_KEYS, TILE_RATIO, IMAGES, BACK,
                                     tile_layout, tile_look)
@@ -103,11 +103,11 @@ class MyPlayersScreen(PlayersScreen):
                              border_radius=side // 4)
         points = star_points(rect.inflate(-side // 10, -side // 10))
         if favorite:
-            pygame.draw.polygon(self.screen.screen, STAR_GOLD, points)
-            pygame.draw.polygon(self.screen.screen, (120, 80, 0), points, max(1, side // 18))
+            cshapes.polygon(self.screen.screen, STAR_GOLD, points)
+            cshapes.polygon(self.screen.screen, (120, 80, 0), points, max(1, side // 18))
         else:
-            pygame.draw.polygon(self.screen.screen, (40, 40, 40), points)
-            pygame.draw.polygon(self.screen.screen, STAR_EMPTY, points, max(2, side // 12))
+            cshapes.polygon(self.screen.screen, (40, 40, 40), points)
+            cshapes.polygon(self.screen.screen, STAR_EMPTY, points, max(2, side // 12))
         return rect
 
     def scroll_button(self, rect, up, selected=False):
@@ -117,7 +117,7 @@ class MyPlayersScreen(PlayersScreen):
         size = rect.width // 4
         tip_y = rect.centery - size if up else rect.centery + size
         base_y = rect.centery + size if up else rect.centery - size
-        pygame.draw.polygon(self.screen.screen, colorset['menu-text-white'],
+        cshapes.polygon(self.screen.screen, colorset['menu-text-white'],
                             [(rect.centerx, tip_y), (rect.centerx - size, base_y), (rect.centerx + size, base_y)])
         return rect
 
@@ -200,8 +200,8 @@ class MyPlayersScreen(PlayersScreen):
                     # Favoris : the star of the tiles before its title
                     star = pygame.Rect(text_rect.x, text_rect.y, text_rect.height, text_rect.height)
                     points = star_points(star)
-                    pygame.draw.polygon(screen.screen, STAR_GOLD, points)
-                    pygame.draw.polygon(screen.screen, (120, 80, 0), points, 2)
+                    cshapes.polygon(screen.screen, STAR_GOLD, points)
+                    cshapes.polygon(screen.screen, (120, 80, 0), points, 2)
                     text_rect = pygame.Rect(star.right + gap, text_rect.y, text_rect.width - star.width - gap, text_rect.height)
                 screen.blit_text2(value, text_rect, color=screen.colorset['menu-text-white'],
                                   align='Left' if kind == 'header' else 'Center', margin=False, divider=1.15)
