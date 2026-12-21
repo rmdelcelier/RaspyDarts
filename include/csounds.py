@@ -6,7 +6,7 @@ a percentage of the volume of the game, 0 : the family is not heard
 import os
 import re
 
-FAMILIES = ('start', 'next', 'player', 'player_name', 'hit', 'miss', 'event', 'trophy', 'speech', 'victory', 'victory_music', 'menu')
+FAMILIES = ('start', 'start_video', 'next', 'player', 'player_name', 'hit', 'miss', 'event', 'trophy', 'speech', 'victory', 'victory_music', 'menu')
 
 MISSES = ('miss', 'penality', 'plouf', 'whatamess', 'errorsound', 'target_rate', 'target_toohigh', 'balle_ratee',
           'incendie_erreur')
@@ -61,6 +61,9 @@ def default(config, family):
     music at each turn was off, and for the announcement of the player (his name said, or the beep
     in its place) if they were not announced
     '''
+    if family == 'start_video':
+        # The sound of the video of the start of a game never followed the multiplier of the sounds
+        return 100
     if family == 'victory_music':
         # Never set : as the victory, whose music it was
         try:

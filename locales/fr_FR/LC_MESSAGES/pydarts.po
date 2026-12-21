@@ -12755,3 +12755,6 @@ msgstr "broche {pin} de la carte MCP"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "sounds_start_video"
+msgstr "Son : vidéo de début de partie"

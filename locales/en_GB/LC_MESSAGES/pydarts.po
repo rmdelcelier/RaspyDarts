@@ -13149,3 +13149,6 @@ msgstr "pin {pin} of the MCP board"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "sounds_start_video"
+msgstr "Sound: game start video"

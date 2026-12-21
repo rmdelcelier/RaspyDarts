@@ -13148,3 +13148,6 @@ msgstr "Pin {pin} der MCP-Platine"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "sounds_start_video"
+msgstr "Ton: Video zum Spielbeginn"

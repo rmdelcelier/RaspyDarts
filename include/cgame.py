@@ -147,15 +147,15 @@ class Game:
 
     def play_start_video(self, video):
         """
-        The video of the start of a game, its sound at the volume of this family of sounds ;
-        False : none wanted (option game_intro_video)
+        The video of the start of a game, its sound at the volume of its own family of sounds (start_video,
+        not the sound of the intro, start) ; False : none wanted (option game_intro_video)
         """
         # (read as it is kept : get_value gives the default for a False just saved in the settings)
         if str(self.display.config.config['SectionGlobals'].get('game_intro_video', True)) == 'False':
             return False
         volume = self.video_player.volume
         # (in millibels : 0 is the full volume, -6000 muted)
-        share = self.display.sound_share('start')
+        share = self.display.sound_share('start_video')
         self.video_player.volume = max(-6000, volume + round(2000 * math.log10(share))) if share else -6000
         try:
             return self.video_player.play_video(video, until_shown=2)

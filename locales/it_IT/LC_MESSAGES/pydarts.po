@@ -13214,3 +13214,6 @@ msgstr "pin {pin} della scheda MCP"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "sounds_start_video"
+msgstr "Audio: video di inizio partita"

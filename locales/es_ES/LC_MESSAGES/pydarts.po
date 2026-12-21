@@ -13153,3 +13153,6 @@ msgstr "pin {pin} de la placa MCP"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "sounds_start_video"
+msgstr "Sonido: vídeo de inicio de partida"

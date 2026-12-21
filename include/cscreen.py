@@ -8473,7 +8473,7 @@ class Screen(pygame.Surface):
     CUSTOMIZATION_TABS = (
         ('tab-play', ('keeporder', 'players_turn_order', 'releasedartstime', 'waitevent_time', 'competition_mode',
                       'onscreenbuttons')),
-        ('tab-sound', ('soundvolume', 'intro_volume', 'sounds_start', 'sounds_next', 'nextplayer_sound_duration',
+        ('tab-sound', ('soundvolume', 'intro_volume', 'sounds_start', 'sounds_start_video', 'sounds_next', 'nextplayer_sound_duration',
                        'sounds_player', 'sounds_player_name', 'sounds_hit', 'sounds_miss', 'sounds_event', 'sounds_trophy',
                        'sounds_speech',
                        'sounds_victory', 'sounds_victory_music', 'sounds_menu', 'sound_output')),
@@ -8486,7 +8486,7 @@ class Screen(pygame.Surface):
     )
 
     # The sound heard when the volume of a family is chosen
-    SOUND_SAMPLES = {'start': 'Bingo_intro', 'next': 'next_player', 'player': 'beep1', 'hit': 'T20', 'miss': 'miss', 'event': 'DiceRoll',
+    SOUND_SAMPLES = {'start': 'Bingo_intro', 'start_video': 'Bingo_intro', 'next': 'next_player', 'player': 'beep1', 'hit': 'T20', 'miss': 'miss', 'event': 'DiceRoll',
                      'victory': 'winneris', 'menu': 'vol+', 'trophy': 'trophees',
                      'victory_music': 'winneris'}
 
