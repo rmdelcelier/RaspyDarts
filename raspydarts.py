@@ -44,6 +44,7 @@ from subprocess import Popen
 from include import ctrophies
 from include import cerrors
 from include import cpower
+from include import cimposed
 
 from threading import Event
 
@@ -2007,6 +2008,8 @@ try:
                     # (the room of this game left : its options as they were chosen)
                     game_options.update(kept_options[1])
                 kept_options = None
+                # A match of a tournament with its options imposed : set, locked on the screen of the options
+                cimposed.apply(display, Game, game_options if game_type == 'local' else None)
 
                 dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER'])
                 # A favorite (list Favoris, button of the main menu) : no screen of options, its
@@ -2023,6 +2026,11 @@ try:
                     logs.info(f"Favorite game {Game} : its options, no screen of options")
                 else:
                     game_options = display.options_menu(game_options, Game.replace(' ', '_'), players_count, versionGame)
+                if isinstance(game_options, dict) and display.locked_options:
+                    # (whatever way they were chosen : those of the tournament)
+                    cimposed.apply(display, Game, game_options)
+                    display.game_options = game_options
+                display.locked_options = set()
                 if game_options == 'escape':
                     # Straight to a game : its list was not shown, back to the players
                     target = display.menu_target if game_type == 'local' else None
@@ -3631,7 +3639,7 @@ try:
                         cjournal.add(summary, players, Game, 'online' if net_status is not None else 'borne',
                                      Sets[0][1], display.remote_players, logs,
                                      getattr(net_client, "remote_uids", None) if net_status is not None else None,
-                                     match_id)
+                                     match_id, cimposed.played(game_options))
                         # The borne linked to RaspyHub : the game of its linked players sent (include/craspyhub.py)
                         craspyhub.send_games_later(version, logs)
                         if net_status is not None:

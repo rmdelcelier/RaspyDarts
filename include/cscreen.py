@@ -50,6 +50,7 @@ from include import cmessageanim
 from include import cmenustyle
 from include import cfavorites
 from include import cbganim
+from include import cimposed
 from include import cactivity
 from include import cemotes
 from include import cmedias
@@ -373,8 +374,10 @@ class Screen(pygame.Surface):
         # ('category', 'favoris') or None (see cmenus.Menus.target)
         self.menu_target = None
         # A match of a tournament of RaspyHub chosen in Qui joue ? (include/cplayersscreen.py choose_match) :
-        # {'match', 'players', 'game', 'family', 'target'}, None
+        # {'match', 'players', 'game', 'family', 'target', 'options', 'sets'}, None ; the options it imposes, locked on
+        # the screens of the options (include/cimposed.py)
         self.tournament_match = None
+        self.locked_options = set()
         # Screen whose look comes from the files (see with_look)
         self.current_look = None
         self.end_of_game_winner = ''
@@ -13797,6 +13800,9 @@ class Screen(pygame.Surface):
             index = 1
             for option_name, option_value in game_options.items():
                 text = self.translate_option(game,option_name)
+                if cimposed.is_locked(self, option_name):
+                    # (imposed by the tournament : not changed)
+                    text = f"{text} · {self.lang.translate('tournament-imposed-short')}"
 
                 if option_name.endswith(('Teaming', 'optionteamscore', 'optionhandicap')) and not teaming:
                     continue
@@ -13874,6 +13880,11 @@ class Screen(pygame.Surface):
                 self.qrlogo = ''
                 return 'escape'
 
+            if not favorite and (key in SAVE_KEYS or (key in ENTER_KEYS and selected == nb_elements + 2)) and self.locked_options:
+                # (the options of a tournament are not those of the borne : not saved)
+                cimposed.refuse(self)
+                refresh = True
+                continue
             if not favorite and (key in SAVE_KEYS or (key in ENTER_KEYS and selected == nb_elements + 2)):
                 self.config.set_game_config(game, game_options)
                 self.config.write_file()
@@ -13892,6 +13903,10 @@ class Screen(pygame.Surface):
                 selected = int(key.replace('F', ''))
                 key = 'enter'
 
+            if (key in ENTER_KEYS or key == 'BTN_NEXTPLAYER') and selected in options and cimposed.is_locked(self, options[selected][2]):
+                cimposed.refuse(self)
+                refresh = True
+                continue
             if key in ENTER_KEYS or key == 'BTN_NEXTPLAYER':
                 # Toggle on edit mode with Fx keys
                 if options[selected][1] == BTN_CHECK:

@@ -13013,3 +13013,12 @@ msgstr "{n} verwaltete(s) Konto/Konten erstellt"
 
 msgid "myplayers-hub-all-failed"
 msgstr "{n} Spieler nicht verknüpft: später erneut versuchen"
+
+msgid "tournament-imposed"
+msgstr "Vom Turnier vorgegeben"
+
+msgid "tournament-imposed-short"
+msgstr "vorgegeben"
+
+msgid "tournament-options-imposed"
+msgstr "Optionen und Sätze vom Turnier vorgegeben"

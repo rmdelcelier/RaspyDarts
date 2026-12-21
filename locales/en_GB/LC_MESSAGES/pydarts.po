@@ -13014,3 +13014,12 @@ msgstr "{n} managed account(s) created"
 
 msgid "myplayers-hub-all-failed"
 msgstr "{n} player(s) not linked: try again later"
+
+msgid "tournament-imposed"
+msgstr "Set by the tournament"
+
+msgid "tournament-imposed-short"
+msgstr "set"
+
+msgid "tournament-options-imposed"
+msgstr "Options and sets set by the tournament"

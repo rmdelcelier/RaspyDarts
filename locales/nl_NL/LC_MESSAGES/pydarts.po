@@ -13058,3 +13058,12 @@ msgstr "{n} beheerd(e) account(s) aangemaakt"
 
 msgid "myplayers-hub-all-failed"
 msgstr "{n} speler(s) niet gekoppeld: probeer het later opnieuw"
+
+msgid "tournament-imposed"
+msgstr "Opgelegd door het toernooi"
+
+msgid "tournament-imposed-short"
+msgstr "opgelegd"
+
+msgid "tournament-options-imposed"
+msgstr "Opties en sets opgelegd door het toernooi"

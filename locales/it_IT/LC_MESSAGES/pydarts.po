@@ -13079,3 +13079,12 @@ msgstr "{n} account gestito/i creato/i"
 
 msgid "myplayers-hub-all-failed"
 msgstr "{n} giocatore/i non collegato/i: riprovate più tardi"
+
+msgid "tournament-imposed"
+msgstr "Imposto dal torneo"
+
+msgid "tournament-imposed-short"
+msgstr "imposto"
+
+msgid "tournament-options-imposed"
+msgstr "Opzioni e set imposti dal torneo"

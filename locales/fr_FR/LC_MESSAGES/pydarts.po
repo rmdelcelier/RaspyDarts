@@ -12620,3 +12620,12 @@ msgstr "{n} compte(s) géré(s) créé(s)"
 
 msgid "myplayers-hub-all-failed"
 msgstr "{n} joueur(s) pas relié(s) : réessayez plus tard"
+
+msgid "tournament-imposed"
+msgstr "Imposé par le tournoi"
+
+msgid "tournament-imposed-short"
+msgstr "imposé"
+
+msgid "tournament-options-imposed"
+msgstr "Options et manches imposées par le tournoi"
