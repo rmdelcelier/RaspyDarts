@@ -428,6 +428,7 @@ def preflight():
 def attach(module, inputs):
     cls = module.Craspberry
     original = cls.listen_inputs
+    original_wait = cls.wait_while
 
     def start_reader(self):
         self.inputs = []
@@ -438,6 +439,15 @@ def attach(module, inputs):
         inputs.begin()
         try:
             return original(self, *args, **kwargs)
+        finally:
+            inputs.end()
+
+    def wait_while(self, *args, **kwargs):
+        # (the darts of GranBoard are kept only while the game listens : an intro or a trophy waited for
+        # is listened to as well, wait_while keeps what it reads)
+        inputs.begin()
+        try:
+            return original_wait(self, *args, **kwargs)
         finally:
             inputs.end()
 
@@ -464,6 +474,7 @@ def attach(module, inputs):
 
     cls.start_target_reader = start_reader
     cls.listen_inputs = listen
+    cls.wait_while = wait_while
     cls.read_target = target
     cls.test_target = diagnostic
     cls.granboard_led_round = granboard_led_round

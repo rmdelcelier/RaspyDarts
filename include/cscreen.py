@@ -16693,12 +16693,16 @@ class Screen(pygame.Surface):
             self.video_player.set_volume(self.sound_volume)
         self.display_volume(backup)
 
-    def sound_start_round(self, player):
+    def sound_start_round(self, player, quiet=False):
         '''
         Play player name at the begining of a round (priority : personnal sound / speech / beep) :
         the sound of the player at its volume, his name said (or the beep) at the one of the
-        announcement of the player (include/csounds.py) ; a volume at 0 : nothing is started
+        announcement of the player (include/csounds.py) ; a volume at 0 : nothing is started.
+        quiet : nothing is played (a dart just thrown is announced), but the round begins all
+        the same for what listens to it (the light of the round of GranBoard)
         '''
+        if quiet:
+            return
         # Try to play User Sound (user.ogg in the .pydarts directory)
         if self.sound_share('player') and self.play_sound(player, False, family='player'):
             return

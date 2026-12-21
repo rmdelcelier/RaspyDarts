@@ -2611,9 +2611,9 @@ try:
                             intro_music.fadeout(200)
                     intro_video = intro_music = None
                     # Play sound for first dart (playername otherwise default) ; not over a dart
-                    # just thrown, which is announced
-                    if cut != 'dart':
-                        display.sound_start_round(players[actual_player].name)
+                    # just thrown, which is announced (quiet : the round begins all the same, GranBoard
+                    # shows its light of the round)
+                    display.sound_start_round(players[actual_player].name, quiet=cut == 'dart')
                     if handler['announcement'] is None:
                         # The segments to hit lit with the name, not after the time to read it
                         # (Practice : a new segment each turn, 1.5 s later) ; a game showing
