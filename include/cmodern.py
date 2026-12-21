@@ -331,9 +331,15 @@ class ModernBoard:
         key = (radius, tuple(color[:3]), alpha, index)
         piece = cls.CORNERS.get(key)
         if piece is None:
-            piece = pygame.Surface((radius, radius), pygame.SRCALPHA)
-            shift = (0 if index in (0, 2) else -radius, 0 if index in (0, 1) else -radius)
-            pygame.draw.rect(piece, tuple(color[:3]) + (alpha,), pygame.Rect(shift[0], shift[1], radius * 2, radius * 2), border_radius=radius)
+            if cshapes.active() and radius >= 3:
+                # (the quarter of a smooth rounded box, translucent : built once, kept here)
+                from include import cmenustyle     # pylint: disable=import-outside-toplevel
+                box = cmenustyle.smooth_box((radius * 2, radius * 2), tuple(color[:3]) + (alpha,), radius)
+                piece = box.subsurface(pygame.Rect(0 if index in (0, 2) else radius, 0 if index in (0, 1) else radius, radius, radius)).copy()
+            else:
+                piece = pygame.Surface((radius, radius), pygame.SRCALPHA)
+                shift = (0 if index in (0, 2) else -radius, 0 if index in (0, 1) else -radius)
+                pygame.draw.rect(piece, tuple(color[:3]) + (alpha,), pygame.Rect(shift[0], shift[1], radius * 2, radius * 2), border_radius=radius)
             if len(cls.CORNERS) > 400:
                 cls.CORNERS.clear()
             cls.CORNERS[key] = piece
