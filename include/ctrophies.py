@@ -342,7 +342,7 @@ def sound_volume():
     """
     display = _DISPLAY_INSTANCE
     try:
-        return max(0.0, min(1.0, int(display.sound_volume) / 100)) 
+        return max(0.0, min(1.0, int(display.sound_volume) / 100))
     except (AttributeError, TypeError, ValueError):
         return 1.0
 

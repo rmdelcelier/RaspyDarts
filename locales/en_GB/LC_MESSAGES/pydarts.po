@@ -13033,9 +13033,6 @@ msgstr "Startup"
 msgid "tab-system"
 msgstr "System"
 
-msgid "online-set-pseudo-help"
-msgstr "The name under which you create an online game when no account is logged in."
-
 msgid "intro_volume"
 msgstr "Startup video volume"
 

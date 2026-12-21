@@ -13032,9 +13032,6 @@ msgstr "Start"
 msgid "tab-system"
 msgstr "System"
 
-msgid "online-set-pseudo-help"
-msgstr "Der Name, unter dem du ohne angemeldetes Konto ein Online-Spiel erstellst."
-
 msgid "intro_volume"
 msgstr "Lautstärke des Startvideos"
 

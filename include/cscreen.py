@@ -8563,7 +8563,7 @@ class Screen(pygame.Surface):
             if option in ('endgamestats', 'bypass-stats', 'onscreenbuttons', 'fullscreen',
                     'keeporder', 'players_turn_order', 'play_firstname', 'nextplayer_music', 'print_dartstroke', 'light_target', 'light_strip', 'idle_light',
                     'competition_mode', 'exhibition_mode', 'illumination_mode', 'fast_games_mode', 'only_favorites_games_mode', 'check_for_updates', 'send_stats',
-                    'dmd_shutdown', 'dmd_player_color', 'direct_play', 'game_intro_video'):  
+                    'dmd_shutdown', 'dmd_player_color', 'direct_play', 'game_intro_video'):
                 option_type = 'check'
                 option_values = []
                 if customization[option] == 'False' or customization[option] is False:

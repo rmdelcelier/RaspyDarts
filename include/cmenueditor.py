@@ -607,7 +607,8 @@ class Editor:
             if self.zone.collidepoint(position):
                 self.drag(position, None)
             return None
-        if 1 <= self.selected <= len(self.items) and self.mode != 'move' and                 not self.items[self.selected - 1].get('head'):
+        if (1 <= self.selected <= len(self.items) and self.mode != 'move'
+                and not self.items[self.selected - 1].get('head')):
             for number, square in enumerate(self.handle_rects(self.items[self.selected - 1]['rect'])):
                 if square.inflate(10, 10).collidepoint(position):
                     self.drag(position, number)
@@ -1684,7 +1685,8 @@ class Editor:
         defaults = cmenus.Menus(self.screen.logs, None, None).menu(self.name).get('buttons') or []
         for button in defaults:
             ident = self.menus.button_id(button)
-            if ident not in present and not button.get('footer') and button.get('visible', True) is not False                     and self.on_tab(ident):
+            if (ident not in present and not button.get('footer') and button.get('visible', True) is not False
+                    and self.on_tab(ident)):
                 choices.append((self.button_name(button), self.clean(button)))
         if self.name == 'main':
             actions = {str(item['button'].get('action')) for item in self.items}

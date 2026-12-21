@@ -12639,9 +12639,6 @@ msgstr "Démarrage"
 msgid "tab-system"
 msgstr "Système"
 
-msgid "online-set-pseudo-help"
-msgstr "Le nom sous lequel tu crées une partie en ligne, quand aucun compte n'est connecté."
-
 msgid "intro_volume"
 msgstr "Volume de la vidéo de démarrage"
 

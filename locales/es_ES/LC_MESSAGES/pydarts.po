@@ -13037,9 +13037,6 @@ msgstr "Inicio"
 msgid "tab-system"
 msgstr "Sistema"
 
-msgid "online-set-pseudo-help"
-msgstr "El nombre con el que creas una partida en línea cuando no hay ninguna cuenta conectada."
-
 msgid "intro_volume"
 msgstr "Volumen del vídeo de arranque"
 

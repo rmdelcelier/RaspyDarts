@@ -3229,15 +3229,15 @@ try:
                         ### AJOUT TROPHEES
                         if handler.get('trophee') is not None:
                             logs.log("DEBUG", f"Trophée détecté dans le handler : {handler['trophee']}")
-                            
+
                             # Extraction des données et vérification via ctrophies
                             darts, hit, play_special = handler['trophee']
                             round_darts = darts[-3:]
-                            
+
                             # Traitement unitaire immédiat de la fléchette pour les stats et compteurs
                             if hit is not None:
                                 ctrophies.process_single_dart(players[actual_player], hit)
-                                
+
                             # Vérification des trophées de volée
                             ctrophies.check_and_unlock_trophies(players[actual_player], round_darts)
 

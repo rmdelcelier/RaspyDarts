@@ -13077,9 +13077,6 @@ msgstr "Opstarten"
 msgid "tab-system"
 msgstr "Systeem"
 
-msgid "online-set-pseudo-help"
-msgstr "De naam waaronder je een online spel aanmaakt als er geen account is aangemeld."
-
 msgid "intro_volume"
 msgstr "Volume van de opstartvideo"
 

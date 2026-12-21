@@ -13098,9 +13098,6 @@ msgstr "Avvio"
 msgid "tab-system"
 msgstr "Sistema"
 
-msgid "online-set-pseudo-help"
-msgstr "Il nome con cui crei una partita online quando nessun account è collegato."
-
 msgid "intro_volume"
 msgstr "Volume del video di avvio"
 
