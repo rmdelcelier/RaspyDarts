@@ -548,15 +548,27 @@ def glow(screen, rect, colour, dark, spread=26, strength=110, radius=24):
     pad = max(2, int(spread))
 
     def make():
+        # The shape drawn at its real size, in the middle of the glow (nothing shifted), then reduced and
+        # enlarged by whole steps (the same scale on both axes) : a blur that follows the shape and fades out
+        # before the edge of the image (no visible box around it)
         width, height = rect.width + 2 * pad, rect.height + 2 * pad
-        small = pygame.Surface((max(4, width // 4), max(4, height // 4)), 0, 32)
-        small.fill((0, 0, 0))
+        step = max(2, pad // 4)
+        multiple = 2 * step
+        full = (-(-width // multiple) * multiple, -(-height // multiple) * multiple)
+        base = pygame.Surface(full, 0, 32)
+        base.fill((0, 0, 0))
         share = strength / 255
         shade = tuple(int(value * share) for value in (colour[:3] if dark else (70, 70, 70)))
-        pygame.draw.rect(small, shade, pygame.Rect(pad // 4, pad // 4, max(1, rect.width // 4), max(1, rect.height // 4)),
-                         border_radius=max(0, radius // 4))
-        small = blur(small, 4)
-        return pygame.transform.smoothscale(small, (width, height)).convert()
+        # (drawn a little up and to the left : the reductions of pygame come back a little down and to the right)
+        lift = step // 2
+        pygame.draw.rect(base, shade, pygame.Rect(pad - lift, pad - lift, rect.width, rect.height), border_radius=max(0, radius))
+        small = pygame.transform.smoothscale(base, (full[0] // step, full[1] // step))
+        small = pygame.transform.smoothscale(small, (small.get_width() // 2, small.get_height() // 2))
+        small = pygame.transform.smoothscale(small, (full[0] // step, full[1] // step))
+        blurred = pygame.transform.smoothscale(small, full)
+        # (what is left at the very edge taken off : the glow ends at zero)
+        blurred.fill((2, 2, 2), special_flags=pygame.BLEND_RGB_SUB)
+        return blurred.subsurface((0, 0, width, height)).copy().convert()
     surface = remembered(GLOWS, (rect.size, tuple(colour[:3]), dark, pad, strength, radius), make, 24)
     screen.screen.blit(surface, (rect.x - pad, rect.y - pad), special_flags=pygame.BLEND_RGB_ADD if dark else pygame.BLEND_RGB_SUB)
 
