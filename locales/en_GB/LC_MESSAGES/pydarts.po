@@ -13038,3 +13038,21 @@ msgstr "First link a player of this machine to RaspyHub"
 
 msgid "raspyhub-message-received"
 msgstr "Message received from {name}. Check your RaspyHub account"
+
+msgid "access-type-password"
+msgstr "Type the password"
+
+msgid "access-show-qr"
+msgstr "Show the QR code of my RaspyHub account"
+
+msgid "access-qr-title"
+msgstr "QR code of your RaspyHub account"
+
+msgid "access-qr-hint"
+msgstr "Show the camera the QR code displayed by compte.raspyhub.fr (My machines)"
+
+msgid "access-qr-wrong"
+msgstr "This QR code does not open this machine, or it has expired"
+
+msgid "access-qr-ok"
+msgstr "Access granted"

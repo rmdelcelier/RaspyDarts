@@ -72,6 +72,42 @@ PASSWORD_ROUNDS = 60000
 SHARED = None
 
 
+def set_password_hash(stored, logs=None):
+    """
+    The hash of its password written as it is ('' : no password), from compte.raspyhub.fr
+    (include/caccess.py) : by the coin acceptor of the game if it is there, else in its file of
+    settings. True : written
+    """
+    if SHARED is not None:
+        with SHARED.lock:
+            settings = dict(SHARED.settings)
+        settings['password'] = stored
+        SHARED.save_settings(settings)
+        return True
+    if not stored and not os.path.exists(SETTINGS):
+        return True
+    try:
+        with open(SETTINGS, encoding='utf-8') as file:
+            settings = json.load(file)
+    except FileNotFoundError:
+        settings = {}
+    except (OSError, ValueError) as error:
+        if logs is not None:
+            logs.error(f"Coin acceptor : {SETTINGS} not read ({error})")
+        return False
+    settings['password'] = stored
+    chattr = lambda flag: subprocess.run(['sudo', '-n', 'chattr', flag, SETTINGS], capture_output=True,
+                                         timeout=10, check=False)
+    if os.path.exists(SETTINGS):
+        chattr('-i')
+    try:
+        with open(SETTINGS, 'w', encoding='utf-8') as file:
+            json.dump(settings, file, indent=1)
+    finally:
+        chattr('+i')
+    return True
+
+
 def shared(logs, extender=None):
     """
     The coin acceptor, one for the game : the Raspberry created again (a first creation

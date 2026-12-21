@@ -356,7 +356,7 @@ if rotation_change is not None:
 # Manage Webcam USB
 camera = ccamera.Camera(Config, display, logs)
 # RaspyHub : presence of the players linked and their messages told (a thread of its own)
-cpresence.start(Lang.translate, logs)
+cpresence.start(Lang.translate, logs, Config)
 # Gallery of the memories on the local network : its own service, kept when the game stops
 cgallery.ensure_running(logs)
 

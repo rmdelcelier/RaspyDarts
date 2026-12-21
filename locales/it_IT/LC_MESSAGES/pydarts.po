@@ -13103,3 +13103,21 @@ msgstr "Collegate prima un giocatore della macchina a RaspyHub"
 
 msgid "raspyhub-message-received"
 msgstr "Messaggio ricevuto da {name}. Consultate il vostro account RaspyHub"
+
+msgid "access-type-password"
+msgstr "Digitare la password"
+
+msgid "access-show-qr"
+msgstr "Mostrare il QR del mio account RaspyHub"
+
+msgid "access-qr-title"
+msgstr "QR del vostro account RaspyHub"
+
+msgid "access-qr-hint"
+msgstr "Mostrate alla telecamera il QR visualizzato da compte.raspyhub.fr (Le mie macchine)"
+
+msgid "access-qr-wrong"
+msgstr "Questo QR non apre questa macchina, oppure è scaduto"
+
+msgid "access-qr-ok"
+msgstr "Accesso consentito"

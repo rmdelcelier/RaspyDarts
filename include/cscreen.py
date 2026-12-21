@@ -11528,6 +11528,22 @@ class Screen(pygame.Surface):
             settings['password'] = coins.hash_password(first)
             coins.save_settings(settings)
             return True
+        from include import caccess    # pylint: disable=import-outside-toplevel
+        if caccess.can_scan(self):
+            # The QR code of access of compte.raspyhub.fr shown to the webcam, or the password typed
+            self.display_background()
+            self.menu_header(translate('coins'))
+            self.update_screen()
+            how = self.dropdown(int(self.res['x'] * 0.3), int(self.res['y'] * 0.4),
+                                [('type', translate('access-type-password')), ('qr', translate('access-show-qr'))],
+                                width=int(self.res['x'] * 0.4))
+            if how in (None, False, 'escape'):
+                return False
+            if how == 'qr':
+                if self.access_qr('coins'):
+                    self.logs.info("Coin acceptor : opened by the QR code of RaspyHub")
+                    return True
+                return False
         typed = self.input_value_item('string', '', 1, 32, text='coins-password', hidden=True)
         if typed in ('', 'escape'):
             return False
@@ -11536,6 +11552,76 @@ class Screen(pygame.Surface):
             self.message([translate('coins-password-wrong')], 2500, self.colorset['menu-ko'], 'middle', 'big')
             return False
         return True
+
+    def access_qr(self, kind):
+        '''
+        The QR code of access of compte.raspyhub.fr (Mes bornes > Accès protégés) shown to the webcam :
+        the picture of the webcam live, its QR codes read in the background (include/caccess.py).
+        True : a good one read, False : Annuler
+        '''
+        from include import caccess    # pylint: disable=import-outside-toplevel
+        import threading    # pylint: disable=import-outside-toplevel
+        translate = self.lang.translate
+        camera = self.camera
+        found = {'ok': False, 'bad': False, 'busy': False, 'stamp': None}
+
+        def read(path):
+            copy = None
+            try:
+                copy = caccess.temporary_copy(path)
+                for text in caccess.read_qr(copy):
+                    if caccess.check_qr(text, kind):
+                        found['ok'] = True
+                    elif text.startswith(caccess.QR_PREFIX):
+                        found['bad'] = True
+            except OSError:
+                pass
+            finally:
+                if copy:
+                    try:
+                        os.remove(copy)
+                    except OSError:
+                        pass
+                found['busy'] = False
+
+        side = int(self.res['y'] * 0.6)
+        box = pygame.Rect((self.res['x'] - side * 4 // 3) // 2, int(self.res['y'] * 0.2), side * 4 // 3, side)
+        picture = None
+        camera.camera_start()
+        try:
+            while not found['ok']:
+                path = ccamera.RECORDER.last_picture()
+                try:
+                    stamp = os.path.getmtime(path) if path else None
+                except OSError:
+                    stamp = None
+                if stamp is not None and stamp != found['stamp']:
+                    found['stamp'] = stamp
+                    try:
+                        picture = pygame.transform.smoothscale(pygame.image.load(path), box.size)
+                    except (pygame.error, OSError):
+                        pass
+                    if not found['busy']:
+                        found['busy'] = True
+                        threading.Thread(target=read, args=(path,), daemon=True).start()
+                self.display_background()
+                self.menu_header(translate('access-qr-title'),
+                                 translate('access-qr-wrong' if found['bad'] else 'access-qr-hint'))
+                if picture is not None:
+                    self.screen.blit(picture, box.topleft)
+                else:
+                    pygame.draw.rect(self.screen, self.colorset['menu-buttons'], box)
+                pygame.draw.rect(self.screen, self.colorset['menu-border'], box, 4)
+                zones = {'escape': self.display_button(True, 'back', special='escape')}
+                self.update_screen()
+                key = self.rpi.listen_inputs([], ['escape', 'enter', 'single-click', 'BACKUPBUTTON'], timeout=150)
+                clicked = self.is_clicked(zones, key)
+                if clicked or key in ESCAPE_KEYS or key in ENTER_KEYS or key == 'escape':
+                    return False
+            self.message([translate('access-qr-ok')], 1500, self.colorset['menu-ok'], 'middle', 'big')
+            return True
+        finally:
+            camera.camera_stop()
 
     def coins_inputs(self, coins, settings, setting):
         '''

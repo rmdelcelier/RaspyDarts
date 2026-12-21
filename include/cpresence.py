@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 
+from include import caccess
 from include import cpaths
 from include import craspyhub
 
@@ -29,11 +30,13 @@ _state = {'names': (), 'game': None, 'version': 0, 'thread': None, 'translate': 
           'ended_at': None}
 
 
-def start(translate=None, logs=None):
+def start(translate=None, logs=None, config=None):
     '''
-    The thread started once (it sends nothing while the borne is not linked to RaspyHub)
+    The thread started once (it sends nothing while the borne is not linked to RaspyHub). config :
+    the configuration of the game (the password of the gallery written in it)
     '''
     with _lock:
+        _state['config'] = config or _state.get('config')
         _state['translate'] = translate or _state['translate']
         _state['logs'] = logs or _state['logs']
         if _state['thread'] is None:
@@ -160,7 +163,7 @@ def _run():
                 _state['names'], _state['ended_at'] = (), None
                 _state['version'] += 1
             version, names, game = _state['version'], _state['names'], _state['game']
-            translate, logs = _state['translate'], _state['logs']
+            translate, logs, config = _state['translate'], _state['logs'], _state.get('config')
         sent_at = time.monotonic()
         sent_version = version
         try:
@@ -178,6 +181,9 @@ def _run():
                 logs.debug(f"RaspyHub : presence not sent ({status} {answer.get('error')})")
             if uids and translate is not None:
                 _notices(uids, len(uids) > 1, translate, logs)
+            # The protected accesses managed on compte.raspyhub.fr (include/caccess.py)
+            caccess.apply_secrets(config, logs)
+            caccess.push_gallery(logs)
         except Exception as error:    # pylint: disable=broad-except
             if logs:
                 logs.warning(f"RaspyHub : presence ({error})")

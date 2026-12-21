@@ -589,6 +589,15 @@ if grep -q -E 'Raspberry Pi 5|Compute Module 5|Raspberry Pi 500' /proc/device-tr
     fi
 fi
 
+# Acces proteges par le QR du compte RaspyHub (include/caccess.py) : le QR lu par zbarimg
+if ! command -v zbarimg >/dev/null; then
+    if DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends zbar-tools >/dev/null 2>&1; then
+        ok 'QR des comptes RaspyHub : lus par zbarimg'
+    else
+        warn 'zbar-tools non installe (connexion Internet ?) : pas de QR pour les acces proteges'
+    fi
+fi
+
 # Webcam : enregistree par GStreamer avec le processeur video du Pi (son decodeur Motion-JPEG,
 # /dev/video10 : Pi 3, Pi 4), un demi-coeur de moins que ffmpeg qui decode par le processeur
 # (include/cgstrecorder.py) ; sans ces paquets, ffmpeg comme avant

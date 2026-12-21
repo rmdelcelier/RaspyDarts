@@ -13037,3 +13037,21 @@ msgstr "Verbinden Sie zuerst einen Spieler des Automaten mit RaspyHub"
 
 msgid "raspyhub-message-received"
 msgstr "Nachricht von {name} erhalten. Sehen Sie in Ihrem RaspyHub-Konto nach"
+
+msgid "access-type-password"
+msgstr "Passwort eingeben"
+
+msgid "access-show-qr"
+msgstr "QR-Code meines RaspyHub-Kontos zeigen"
+
+msgid "access-qr-title"
+msgstr "QR-Code Ihres RaspyHub-Kontos"
+
+msgid "access-qr-hint"
+msgstr "Zeigen Sie der Kamera den QR-Code von compte.raspyhub.fr (Meine Automaten)"
+
+msgid "access-qr-wrong"
+msgstr "Dieser QR-Code öffnet diesen Automaten nicht oder ist abgelaufen"
+
+msgid "access-qr-ok"
+msgstr "Zugang gewährt"
