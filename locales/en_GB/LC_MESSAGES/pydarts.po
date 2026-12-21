@@ -13328,3 +13328,102 @@ msgstr "No picture from the webcam"
 
 msgid "btnwiz-low-pin"
 msgstr "{pin} is low at rest: it is not a button but the piezo / shock sensor. This pin can only be used for it."
+
+msgid "wifi-title"
+msgstr "Wi-Fi"
+
+msgid "wifi-connected"
+msgstr "The machine is connected to the Wi-Fi network “{ssid}”."
+
+msgid "wifi-not-reached"
+msgstr "The Wi-Fi network “{ssid}” is set, but the machine cannot connect to it."
+
+msgid "wifi-none"
+msgstr "No Wi-Fi network is set."
+
+msgid "wifi-cable"
+msgstr "The machine is connected by a cable; no Wi-Fi network is set."
+
+msgid "wifi-keep"
+msgstr "Keep this network"
+
+msgid "wifi-other"
+msgstr "Choose another network"
+
+msgid "wifi-choose"
+msgstr "Choose a network"
+
+msgid "wifi-without"
+msgstr "Continue without Wi-Fi"
+
+msgid "wifi-searching"
+msgstr "Looking for Wi-Fi networks"
+
+msgid "wifi-list-title"
+msgstr "Choose the Wi-Fi network"
+
+msgid "wifi-hidden"
+msgstr "Hidden network: type its name"
+
+msgid "wifi-none-found"
+msgstr "No network found."
+
+msgid "wifi-rescan"
+msgstr "Search again"
+
+msgid "wifi-hidden-name"
+msgstr "Name of the hidden network"
+
+msgid "wifi-password"
+msgstr "Password of “{ssid}”"
+
+msgid "wifi-connecting"
+msgstr "Connecting to “{ssid}”"
+
+msgid "wifi-joined"
+msgstr "Connected to “{ssid}”"
+
+msgid "wifi-refused"
+msgstr "“{ssid}” refused the connection: is the password right?"
+
+msgid "wifi-failed"
+msgstr "The connection to “{ssid}” failed; the machine keeps the previous network."
+
+msgid "hostname-title"
+msgstr "Name of the machine"
+
+msgid "hostname-now"
+msgstr "The machine is called “{name}”: it can be found on the network at {name}.local."
+
+msgid "hostname-keep"
+msgstr "Keep this name"
+
+msgid "hostname-change"
+msgstr "Change the name"
+
+msgid "hostname-type"
+msgstr "New name of the machine"
+
+msgid "hostname-invalid"
+msgstr "This name cannot be used: letters without accents, digits and dashes, 63 characters at most."
+
+msgid "hostname-confirm"
+msgstr "The machine will be called “{name}” and its address will become {name}.local. If Raspy2DMD runs on another machine, change the address of this machine in its settings too."
+
+msgid "hostname-yes"
+msgstr "Change the name"
+
+msgid "hostname-again"
+msgstr "Type the name again"
+
+msgid "hostname-done"
+msgstr "The machine is now called “{name}”"
+
+msgid "hostname-failed"
+msgstr "The name of the machine could not be changed."
+
+msgid "wifi-cancel"
+msgstr "Cancel"
+
+msgid "wifi-cancelling"
+msgstr "Cancelling: back to the previous network"

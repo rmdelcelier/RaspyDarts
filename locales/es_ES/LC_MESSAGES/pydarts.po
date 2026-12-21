@@ -13332,3 +13332,102 @@ msgstr "No hay imagen de la webcam"
 
 msgid "btnwiz-low-pin"
 msgstr "{pin} está en estado bajo en reposo: no es un botón, sino el piezo / sensor de impacto. Este pin solo puede servir para él."
+
+msgid "wifi-title"
+msgstr "Wi-Fi"
+
+msgid "wifi-connected"
+msgstr "La máquina está conectada a la red Wi-Fi «{ssid}»."
+
+msgid "wifi-not-reached"
+msgstr "La red Wi-Fi «{ssid}» está configurada, pero la máquina no consigue conectarse."
+
+msgid "wifi-none"
+msgstr "No hay ninguna red Wi-Fi configurada."
+
+msgid "wifi-cable"
+msgstr "La máquina está conectada por cable; no hay ninguna red Wi-Fi configurada."
+
+msgid "wifi-keep"
+msgstr "Mantener esta red"
+
+msgid "wifi-other"
+msgstr "Elegir otra red"
+
+msgid "wifi-choose"
+msgstr "Elegir una red"
+
+msgid "wifi-without"
+msgstr "Continuar sin Wi-Fi"
+
+msgid "wifi-searching"
+msgstr "Buscando redes Wi-Fi"
+
+msgid "wifi-list-title"
+msgstr "Elegir la red Wi-Fi"
+
+msgid "wifi-hidden"
+msgstr "Red oculta: escribir su nombre"
+
+msgid "wifi-none-found"
+msgstr "No se ha encontrado ninguna red."
+
+msgid "wifi-rescan"
+msgstr "Buscar de nuevo"
+
+msgid "wifi-hidden-name"
+msgstr "Nombre de la red oculta"
+
+msgid "wifi-password"
+msgstr "Contraseña de «{ssid}»"
+
+msgid "wifi-connecting"
+msgstr "Conectando a «{ssid}»"
+
+msgid "wifi-joined"
+msgstr "Conectada a «{ssid}»"
+
+msgid "wifi-refused"
+msgstr "«{ssid}» ha rechazado la conexión: ¿es correcta la contraseña?"
+
+msgid "wifi-failed"
+msgstr "La conexión a «{ssid}» ha fallado; la máquina mantiene la red anterior."
+
+msgid "hostname-title"
+msgstr "Nombre de la máquina"
+
+msgid "hostname-now"
+msgstr "La máquina se llama «{name}»: se encuentra en la red en la dirección {name}.local."
+
+msgid "hostname-keep"
+msgstr "Mantener este nombre"
+
+msgid "hostname-change"
+msgstr "Cambiar el nombre"
+
+msgid "hostname-type"
+msgstr "Nuevo nombre de la máquina"
+
+msgid "hostname-invalid"
+msgstr "Este nombre no sirve: letras sin tilde, cifras y guiones, 63 caracteres como máximo."
+
+msgid "hostname-confirm"
+msgstr "La máquina se llamará «{name}» y su dirección será {name}.local. Si Raspy2DMD está en otra máquina, cambie también la dirección de esta máquina en sus ajustes."
+
+msgid "hostname-yes"
+msgstr "Cambiar el nombre"
+
+msgid "hostname-again"
+msgstr "Volver a escribir el nombre"
+
+msgid "hostname-done"
+msgstr "La máquina se llama ahora «{name}»"
+
+msgid "hostname-failed"
+msgstr "No se ha podido cambiar el nombre de la máquina."
+
+msgid "wifi-cancel"
+msgstr "Cancelar"
+
+msgid "wifi-cancelling"
+msgstr "Cancelando: vuelta a la red anterior"

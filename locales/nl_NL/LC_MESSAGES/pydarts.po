@@ -13336,3 +13336,102 @@ msgstr "Geen beeld van de webcam"
 
 msgid "btnwiz-low-pin"
 msgstr "{pin} is laag in rust: het is geen knop maar de piëzo / schoksensor. Deze pin kan alleen daarvoor dienen."
+
+msgid "wifi-title"
+msgstr "Wifi"
+
+msgid "wifi-connected"
+msgstr "De kast is verbonden met het wifinetwerk ‘{ssid}’."
+
+msgid "wifi-not-reached"
+msgstr "Het wifinetwerk ‘{ssid}’ is ingesteld, maar de kast kan er geen verbinding mee maken."
+
+msgid "wifi-none"
+msgstr "Er is geen wifinetwerk ingesteld."
+
+msgid "wifi-cable"
+msgstr "De kast is met een kabel verbonden; er is geen wifinetwerk ingesteld."
+
+msgid "wifi-keep"
+msgstr "Dit netwerk houden"
+
+msgid "wifi-other"
+msgstr "Ander netwerk kiezen"
+
+msgid "wifi-choose"
+msgstr "Netwerk kiezen"
+
+msgid "wifi-without"
+msgstr "Doorgaan zonder wifi"
+
+msgid "wifi-searching"
+msgstr "Wifinetwerken zoeken"
+
+msgid "wifi-list-title"
+msgstr "Wifinetwerk kiezen"
+
+msgid "wifi-hidden"
+msgstr "Verborgen netwerk: naam typen"
+
+msgid "wifi-none-found"
+msgstr "Geen netwerk gevonden."
+
+msgid "wifi-rescan"
+msgstr "Opnieuw zoeken"
+
+msgid "wifi-hidden-name"
+msgstr "Naam van het verborgen netwerk"
+
+msgid "wifi-password"
+msgstr "Wachtwoord van ‘{ssid}’"
+
+msgid "wifi-connecting"
+msgstr "Verbinden met ‘{ssid}’"
+
+msgid "wifi-joined"
+msgstr "Verbonden met ‘{ssid}’"
+
+msgid "wifi-refused"
+msgstr "‘{ssid}’ weigert de verbinding: klopt het wachtwoord?"
+
+msgid "wifi-failed"
+msgstr "Verbinden met ‘{ssid}’ is mislukt; de kast houdt het vorige netwerk."
+
+msgid "hostname-title"
+msgstr "Naam van de kast"
+
+msgid "hostname-now"
+msgstr "De kast heet ‘{name}’: op het netwerk is hij te vinden op {name}.local."
+
+msgid "hostname-keep"
+msgstr "Deze naam houden"
+
+msgid "hostname-change"
+msgstr "Naam wijzigen"
+
+msgid "hostname-type"
+msgstr "Nieuwe naam van de kast"
+
+msgid "hostname-invalid"
+msgstr "Deze naam kan niet: letters zonder accent, cijfers en streepjes, hoogstens 63 tekens."
+
+msgid "hostname-confirm"
+msgstr "De kast gaat ‘{name}’ heten en zijn adres wordt {name}.local. Draait Raspy2DMD op een ander apparaat, pas dan ook daar het adres van de kast aan in de instellingen."
+
+msgid "hostname-yes"
+msgstr "Naam wijzigen"
+
+msgid "hostname-again"
+msgstr "Naam opnieuw typen"
+
+msgid "hostname-done"
+msgstr "De kast heet nu ‘{name}’"
+
+msgid "hostname-failed"
+msgstr "De naam van de kast kon niet worden gewijzigd."
+
+msgid "wifi-cancel"
+msgstr "Annuleren"
+
+msgid "wifi-cancelling"
+msgstr "Annuleren: terug naar het vorige netwerk"

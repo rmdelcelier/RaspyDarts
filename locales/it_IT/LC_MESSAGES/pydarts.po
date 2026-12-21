@@ -13393,3 +13393,102 @@ msgstr "Nessuna immagine dalla webcam"
 
 msgid "btnwiz-low-pin"
 msgstr "{pin} è a livello basso a riposo: non è un pulsante, ma il piezo / sensore d'urto. Questo pin può servire solo a lui."
+
+msgid "wifi-title"
+msgstr "Wi-Fi"
+
+msgid "wifi-connected"
+msgstr "La postazione è collegata alla rete Wi-Fi «{ssid}»."
+
+msgid "wifi-not-reached"
+msgstr "La rete Wi-Fi «{ssid}» è impostata, ma la postazione non riesce a collegarsi."
+
+msgid "wifi-none"
+msgstr "Nessuna rete Wi-Fi è impostata."
+
+msgid "wifi-cable"
+msgstr "La postazione è collegata via cavo; nessuna rete Wi-Fi è impostata."
+
+msgid "wifi-keep"
+msgstr "Mantieni questa rete"
+
+msgid "wifi-other"
+msgstr "Scegli un'altra rete"
+
+msgid "wifi-choose"
+msgstr "Scegli una rete"
+
+msgid "wifi-without"
+msgstr "Continua senza Wi-Fi"
+
+msgid "wifi-searching"
+msgstr "Ricerca delle reti Wi-Fi"
+
+msgid "wifi-list-title"
+msgstr "Scegli la rete Wi-Fi"
+
+msgid "wifi-hidden"
+msgstr "Rete nascosta: digita il nome"
+
+msgid "wifi-none-found"
+msgstr "Nessuna rete trovata."
+
+msgid "wifi-rescan"
+msgstr "Cerca di nuovo"
+
+msgid "wifi-hidden-name"
+msgstr "Nome della rete nascosta"
+
+msgid "wifi-password"
+msgstr "Password di «{ssid}»"
+
+msgid "wifi-connecting"
+msgstr "Collegamento a «{ssid}»"
+
+msgid "wifi-joined"
+msgstr "Collegata a «{ssid}»"
+
+msgid "wifi-refused"
+msgstr "«{ssid}» ha rifiutato il collegamento: la password è giusta?"
+
+msgid "wifi-failed"
+msgstr "Il collegamento a «{ssid}» non è riuscito; la postazione mantiene la rete precedente."
+
+msgid "hostname-title"
+msgstr "Nome della postazione"
+
+msgid "hostname-now"
+msgstr "La postazione si chiama «{name}»: in rete si trova all'indirizzo {name}.local."
+
+msgid "hostname-keep"
+msgstr "Mantieni questo nome"
+
+msgid "hostname-change"
+msgstr "Cambia il nome"
+
+msgid "hostname-type"
+msgstr "Nuovo nome della postazione"
+
+msgid "hostname-invalid"
+msgstr "Questo nome non va bene: lettere senza accenti, cifre e trattini, 63 caratteri al massimo."
+
+msgid "hostname-confirm"
+msgstr "La postazione si chiamerà «{name}» e il suo indirizzo diventerà {name}.local. Se Raspy2DMD è su un'altra macchina, cambiate anche l'indirizzo della postazione nelle sue impostazioni."
+
+msgid "hostname-yes"
+msgstr "Cambia il nome"
+
+msgid "hostname-again"
+msgstr "Riscrivi il nome"
+
+msgid "hostname-done"
+msgstr "Ora la postazione si chiama «{name}»"
+
+msgid "hostname-failed"
+msgstr "Non è stato possibile cambiare il nome della postazione."
+
+msgid "wifi-cancel"
+msgstr "Annulla"
+
+msgid "wifi-cancelling"
+msgstr "Annullamento: ritorno alla rete precedente"

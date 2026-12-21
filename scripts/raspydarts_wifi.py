@@ -18,13 +18,19 @@ Chaque réseau devient une connexion NetworkManager (prioritaire sur celles qui 
 celle du même nom est remplacée), le pays du Wi-Fi est réglé et le Wi-Fi débloqué. Le fichier
 est ensuite supprimé (il contient le mot de passe) ; wifi-resultat.txt, à sa place, dit ce
 qui a été fait (sans le mot de passe).
+
+--add : un réseau choisi sur l'écran de l'assistant (include/cwifi.py), lu en JSON sur l'entrée
+standard (jamais le mot de passe dans la ligne de commande) ; refusé, la connexion d'avant revient.
 """
 
 import glob
+import json
 import os
 import re
+import signal
 import subprocess
 import sys
+import time
 import uuid
 
 BOOT_DIRS = ('/boot/firmware', '/boot')
@@ -172,7 +178,8 @@ def ssid_of(path):
 def write_connection(network, priority):
     """
     The connection of NetworkManager of a network ; the one of the same name made before (by
-    this script, or by Raspberry Pi Imager / by hand in /etc) is replaced
+    this script, or by Raspberry Pi Imager / by hand in /etc) is replaced. Returns the file
+    written and its uuid
     """
     ssid = network['ssid']
     escaped = keyfile_escape(ssid)
@@ -181,7 +188,8 @@ def write_connection(network, priority):
             os.remove(path)
     name = re.sub(r'[^A-Za-z0-9_.-]+', '_', ssid).strip('_') or 'reseau'
     path = os.path.join(CONNECTIONS, f'{PREFIX}{name}.nmconnection')
-    lines = ['[connection]', f'id={escaped}', f'uuid={uuid.uuid4()}', 'type=wifi', 'autoconnect=true',
+    identifier = str(uuid.uuid4())
+    lines = ['[connection]', f'id={escaped}', f'uuid={identifier}', 'type=wifi', 'autoconnect=true',
              f'autoconnect-priority={priority}', '', '[wifi]', 'mode=infrastructure', f'ssid={ssid_bytes(ssid)}']
     if network.get('hidden'):
         lines.append('hidden=true')
@@ -193,6 +201,7 @@ def write_connection(network, priority):
     with os.fdopen(descriptor, 'w', encoding='utf-8') as handle:
         handle.write('\n'.join(lines))
     os.chmod(path, 0o600)
+    return path, identifier
 
 
 def set_country(country):
@@ -254,7 +263,107 @@ def found_files(boot):
     return files
 
 
+def highest_priority():
+    """
+    The highest priority of the connections written in /etc (the network chosen last : above them)
+    """
+    highest = PRIORITY
+    for path in glob.glob(os.path.join(CONNECTIONS, '*.nmconnection')):
+        try:
+            for line in read_text(path).splitlines():
+                if line.startswith('autoconnect-priority='):
+                    highest = max(highest, int(line.split('=', 1)[1].strip()))
+        except (OSError, ValueError):
+            pass
+    return highest
+
+
+def add_network():
+    """
+    --add : a network chosen on the screen of the game (include/cwifi.py), read as JSON on the
+    standard input (the password never on the command line) : {"ssid", "psk", "hidden",
+    "country"}. Its connection written above the others and started ; refused (a wrong
+    password, out of reach) or cancelled (SIGTERM : Annuler on the screen) : removed, the one of the
+    same name it replaced put back. Prints ok, auth (the password refused), cancel or fail ; the
+    exit code 0 only for ok
+    """
+    try:
+        network = json.loads(sys.stdin.read())
+        network = {'ssid': str(network['ssid']), 'psk': str(network.get('psk') or ''),
+                   'hidden': bool(network.get('hidden')), 'country': str(network.get('country') or '')}
+    except (ValueError, KeyError, TypeError):
+        print('fail')
+        return 2
+    if not network['ssid']:
+        print('fail')
+        return 2
+    # The connections of the same name, kept to be put back if this one is refused
+    replaced = {}
+    for path in glob.glob(os.path.join(CONNECTIONS, '*.nmconnection')):
+        if ssid_of(path) == network['ssid']:
+            try:
+                with open(path, 'rb') as handle:
+                    replaced[path] = handle.read()
+            except OSError:
+                pass
+    if network['country'] and not current_country():
+        set_country(network['country'].strip().upper()[:2])
+    unblock()
+    path, identifier = write_connection(network, highest_priority() + 1)
+    run('nmcli', 'connection', 'reload')
+    cancelled = []
+    # Annuler on the screen (a wrong password typed) : the game stops sudo, which passes it on
+    signal.signal(signal.SIGTERM, lambda *_args: cancelled.append(True))
+    signal.signal(signal.SIGINT, lambda *_args: cancelled.append(True))
+    succeeded, said = False, ''
+    try:
+        process = subprocess.Popen(['nmcli', '--wait', '45', 'connection', 'up', 'uuid', identifier],
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        end = time.monotonic() + 60
+        while process.poll() is None and not cancelled and time.monotonic() < end:
+            time.sleep(0.2)
+        if process.poll() is None:
+            process.terminate()
+            process.wait(timeout=5)
+            run('nmcli', 'connection', 'down', 'uuid', identifier)
+        said = process.stdout.read().decode('utf-8', errors='replace')
+        succeeded = process.returncode == 0 and not cancelled
+    except (OSError, subprocess.TimeoutExpired) as error:
+        said = str(error)
+    if succeeded:
+        print('ok')
+        return 0
+    # Refused : this connection removed, those it replaced back, the Wi-Fi on the best one left
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+    for old, data in replaced.items():
+        descriptor = os.open(old, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(descriptor, 'wb') as handle:
+            handle.write(data)
+    run('nmcli', 'connection', 'reload')
+    run('nmcli', 'device', 'connect', wifi_device() or 'wlan0')
+    lower = said.lower()
+    if cancelled:
+        print('cancel')
+        return 1
+    print('auth' if 'secrets were required' in lower or 'psk' in lower or '802-1x' in lower else 'fail')
+    return 1
+
+
+def wifi_device():
+    try:
+        lines = subprocess.run(['nmcli', '-t', '-f', 'DEVICE,TYPE', 'device'], check=False, stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL).stdout.decode('utf-8', errors='replace').splitlines()
+    except OSError:
+        return None
+    return next((line.split(':')[0] for line in lines if line.endswith(':wifi')), None)
+
+
 def main():
+    if '--add' in sys.argv[1:]:
+        return add_network()
     for boot in BOOT_DIRS:
         files = found_files(boot)
         if not files:
