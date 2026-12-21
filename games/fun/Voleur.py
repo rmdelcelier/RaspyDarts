@@ -847,7 +847,7 @@ class Game(cgame.Game):
             self.display.display_image(self.display.file_class.get_full_filename('voleur/voleur_target', 'images'),rect[0], rect[1], rect[2], rect[3], True, False, False)
 
             #if self.player_launch == 1 and actual_player == 1 and round == 1:
-            self.display.blit_text(self.phrase('VOLEZ LES SEGMENTS DE {name}', name=self.p_name.upper()) , 25, 200 , 300, 60 , color=(255, 255, 0)) 
+            self.display.blit_text(self.phrase('VOLEZ LES SEGMENTS DE {name}', name=self.p_name.upper()) , 25, 200 , 300, 60 , color=self.display.colorset['game-option']) 
                
             if self.actual_round == 1 and self.player_launch == 1 and self.actual_player == 0:        
                 #for s in range (1,21):
@@ -864,7 +864,7 @@ class Game(cgame.Game):
                      self.display.display_image(self.display.file_class.get_full_filename(f'voleur/T{s}', 'images'),rect[0], rect[1], rect[2], rect[3], True, False, False)
             
             
-            self.display.blit_text(f'{players[actual_player].round_points}', right_x + self.margin, right_y  - self.margin ,  150, 150, color=(255,255,255), align='Center')
+            self.display.blit_text(f'{players[actual_player].round_points}', right_x + self.margin, right_y  - self.margin ,  150, 150, color=self.display.colorset['game-text'], align='Center')
                     
             self.display.update_screen()
         else :

@@ -804,7 +804,7 @@ class Game(cgame.Game):
         title_w = int(self.display.res['x'] * 0.4)
         title_x = int((self.display.res['x'] - title_w) / 2)
         title_y = int(self.margin * 2) 
-        self.display.blit_text("DAILY ROUTINE", title_x, title_y, title_w, title_h, color=(255, 255, 255), align='Center', valign='center', margin=False)
+        self.display.blit_text("DAILY ROUTINE", title_x, title_y, title_w, title_h, color=self.display.colorset['game-text'], align='Center', valign='center', margin=False)
 
         drill = ROUTINES_CONFIG.get(real_drill_id, ROUTINES_CONFIG.get(1, {}))
         drill_name = self.phrase(drill.get("name", ""))
@@ -971,7 +971,7 @@ class Game(cgame.Game):
                 text_parts.append(self.phrase("Nb Essais: {n}", n=player.retries_left))
             
             info_str = " | ".join(text_parts)
-            text_surface = font.render(info_str, True, (255, 255, 255))
+            text_surface = font.render(info_str, True, self.display.colorset['game-text'])
             
             if hasattr(self.display, 'screen') and self.display.screen:
                 screen_width = self.display.screen.get_width()
