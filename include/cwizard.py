@@ -48,7 +48,8 @@ LED_BOARDS = {
     'targetled': ('Targetled / Targetled+', 'Julien', 'leds-jt', 204),
     'mm-ed110': ('ED110 / ED110 Basic', 'MM-Workshop', 'leds-mm', 204),
     'mm-vdarts': ('VDarts', 'MM-Workshop', 'leds-mmwvdarts', 164),
-    'raspyleds': ('RaspyLeds', 'Jimmy', None, None),
+    # (its LED from the quarters as those of the ED110, 204 without tire : as Olidarts has it)
+    'raspyleds': ('RaspyLeds', 'Jimmy', None, 204),
 }
 HOME_LEDS = 'maison'
 # The board of LED that goes with an interface card (else RaspyLeds)

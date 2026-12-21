@@ -12,7 +12,7 @@ import time
 
 import pygame
 
-from include import cparcours
+from include import cimposed, cparcours
 from include.cchoice import font, fitted, wrapped
 from include.cgamechoice import setting, orientation
 from include.coptionschoice import OptionsChoice
@@ -172,11 +172,14 @@ class JourneyOptionsChoice(OptionsChoice):
             pygame.draw.rect(screen.screen, colours['tile-selected'], rect, border_radius=px(20))
         colour = colours['tile-text-selected'] if selected else colours['text']
         kind = self.kind(name)
-        arrows = kind in ('switch', 'list', 'number')
+        arrows = kind in ('switch', 'list', 'number') and not self.locked(name)
         value_w = px(104)    # (12 px from each chevron)
         control = pygame.Rect(rect.right - px(180), rect.y + px(8), px(175), rect.height - px(16))
         self.controls[index] = ('switch' if kind == 'switch' else kind, control)
         middle = rect.centery
+        if self.locked(name):
+            # (imposed by the tournament : a padlock in place of the arrows)
+            cimposed.draw_lock(screen.screen, (rect.right - px(162), middle), px(30), colour)
         if arrows:
             cparcours.chevron(screen, (rect.right - px(162), middle), px(22), colour, -1, px(3))
             cparcours.chevron(screen, (rect.right - px(22), middle), px(22), colour, 1, px(3))

@@ -8213,7 +8213,7 @@ msgstr "Robot of {name}"
 
 
 msgid "robot-ghost"
-msgstr "Robot of a player"
+msgstr "A player's robot"
 
 msgid "ghost-darts"
 msgstr "{n} darts"
@@ -9455,7 +9455,7 @@ msgid "myplayers-erase-question"
 msgstr "Erase everything for {name}?"
 
 msgid "myplayers-erase-explanation"
-msgstr "Statistics, trophies, scores, photos and the darts of their robot. What was already sent to RaspyStats stays on the server."
+msgstr "Statistics, trophies, scores, photos and the darts of their robot. What was already sent to RaspyHub stays on the server."
 
 msgid "myplayers-merge"
 msgstr "Merge with…"
@@ -12371,10 +12371,10 @@ msgid "logs-sent-title"
 msgstr "Sent!"
 
 msgid "logs-sent-code"
-msgstr "Code of the sending"
+msgstr "Upload code"
 
 msgid "logs-sent-id"
-msgstr "Identifier of the machine: {id}"
+msgstr "Machine ID: {id}"
 
 msgid "logs-sent-give"
 msgstr "Give this code and this identifier with your message."
@@ -12980,13 +12980,13 @@ msgid "Lecture…"
 msgstr "Reading…"
 
 msgid "raspyhub-player-by-phone"
-msgstr "His own account, with his phone"
+msgstr "Their own account, on their phone"
 
 msgid "raspyhub-player-managed"
 msgstr "Account managed by the owner"
 
 msgid "raspyhub-player-keep-local"
-msgstr "Keep him on the machine only"
+msgstr "Keep them on this machine only"
 
 msgid "raspyhub-player-managing"
 msgstr "Creating the managed account…"
@@ -13092,3 +13092,12 @@ msgstr "Game start video"
 
 msgid "sounds_victory_music"
 msgstr "Sound: victory music"
+
+msgid "tournament-imposed"
+msgstr "Set by the tournament"
+
+msgid "tournament-imposed-short"
+msgstr "set"
+
+msgid "tournament-options-imposed"
+msgstr "Options and sets set by the tournament"

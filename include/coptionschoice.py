@@ -11,7 +11,7 @@ import unicodedata
 
 import pygame
 
-from include import cchoice
+from include import cchoice, cimposed
 from include.cchoice import font, fitted, wrapped, rounded, mix, colours
 from include.cgamechoice import (ENTER_KEYS, ESCAPE_KEYS, UP_KEYS, DOWN_KEYS, LEFT_KEYS, RIGHT_KEYS, INPUTS, orientation,
                                  menu_look, setting, places, look_button, more_below, scrollbar, clamp, game_texts, keep, recall)
@@ -122,6 +122,10 @@ class OptionsChoice:
             return self.screen.lang.translate('colorset')
         return self.screen.translate_option(self.game, name)
 
+    def locked(self, name):
+        ''' Imposed by the match of a tournament chosen : not changed '''
+        return cimposed.is_locked(self.screen, name)
+
     def kind(self, name):
         ''' 'switch', 'list' (its values), 'number' or 'text' '''
         value = self.options[name]
@@ -158,6 +162,10 @@ class OptionsChoice:
 
     def step(self, name, direction):
         ''' ◀ or ▶ : the value before or after (a switch : the other one) '''
+        if self.locked(name):
+            cimposed.refuse(self.screen)
+            self.pristine = None
+            return
         kind = self.kind(name)
         if kind == 'switch':
             self.options[name] = not self.options[name]
@@ -178,6 +186,10 @@ class OptionsChoice:
     def change(self, name):
         ''' Validated : a switch changes, a list opens, a number is typed (as always) '''
         screen = self.screen
+        if self.locked(name):
+            cimposed.refuse(screen)
+            self.pristine = None
+            return
         kind = self.kind(name)
         if kind == 'switch':
             self.options[name] = not self.options[name]
@@ -246,6 +258,9 @@ class OptionsChoice:
         ''' The buttons of the bottom, from the left : (name, text) '''
         if self.favorite:
             return [('back', 'back'), ('launch', 'favorite-save')]
+        if getattr(self.screen, 'locked_options', None):
+            # The options of a tournament : neither those of the borne nor a favorite
+            return [('back', 'back'), ('launch', 'launch-game')]
         return [('back', 'back'), ('keep', 'keep-settings'),
                 ('favorite', 'remove-favorite' if self.is_favorite() else self.ADD_FAVORITE), ('launch', 'launch-game')]
 
@@ -404,10 +419,18 @@ class OptionsChoice:
             value = font(screen, rect.height * 0.42).render(self.value_text(name), True, (text if on else muted)[:3])
             screen.screen.blit(value, (switch.x - pad - value.get_width(), rect.centery - value.get_height() // 2))
             label_room = switch.x - pad * 2 - value.get_width() - (rect.x + pad)
+            if self.locked(name):
+                # (imposed by the tournament : a padlock before its value)
+                lock_x = switch.x - pad - value.get_width() - pad
+                cimposed.draw_lock(screen.screen, (lock_x, rect.centery), control.height * 0.5, muted[:3])
+                label_room -= pad * 2
         else:
             rounded(screen, control, mix(background, (0, 0, 0) if cchoice.light(background) else (255, 255, 255), 0.1),
                     control.height // 2)
-            arrows = kind in ('list', 'number')
+            arrows = kind in ('list', 'number') and not self.locked(name)
+            if self.locked(name):
+                # (imposed by the tournament : a padlock, no arrows)
+                cimposed.draw_lock(screen.screen, (control.x + control.height * 0.5, control.centery), control.height * 0.5, muted[:3])
             size = control.height * 0.22
             if arrows:
                 for direction in (-1, 1):
@@ -726,6 +749,8 @@ class OptionsChoice:
             if key in SAVE_KEYS:
                 if self.favorite:
                     return self.finish(self.options)
+                if getattr(screen, 'locked_options', None):
+                    continue
                 self.keep()
                 continue
             if key == 'continue':

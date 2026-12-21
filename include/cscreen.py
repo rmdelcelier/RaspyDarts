@@ -51,6 +51,7 @@ from include import cmessageanim
 from include import cmenustyle
 from include import cfavorites
 from include import cbganim
+from include import cimposed
 from include import cactivity
 from include import cemotes
 from include import cmedias
@@ -375,8 +376,10 @@ class Screen(pygame.Surface):
         # ('category', 'favoris') or None (see cmenus.Menus.target)
         self.menu_target = None
         # A match of a tournament of RaspyHub chosen in Qui joue ? (include/cplayersscreen.py choose_match) :
-        # {'match', 'players', 'game', 'family', 'target'}, None
+        # {'match', 'players', 'game', 'family', 'target', 'options', 'sets'}, None ; the options it imposes, locked on
+        # the screens of the options (include/cimposed.py)
         self.tournament_match = None
+        self.locked_options = set()
         # Screen whose look comes from the files (see with_look)
         self.current_look = None
         self.end_of_game_winner = ''
@@ -1661,7 +1664,13 @@ class Screen(pygame.Surface):
             bg_color = self.colorset[bg_color]
 
         # For each sentence in list
-        for text in texts:
+        for index, text in enumerate(texts):
+            if refresh and index > 0:
+                # The background again : the strip of a style seen through (its line before stayed under it)
+                if self.game_background is None:
+                    self.display_background()
+                else:
+                    self.blit(self.game_background, (0, 0))
             # Animation des messages : the message arrives with its effect, in a part of the
             # time it stays, its strip twice as high (cmessageanim.SCALE)
             elapsed = 0
@@ -2060,14 +2069,14 @@ class Screen(pygame.Surface):
     def wizard_next(self, step, state):
         '''
         The step after this one (those which do not apply skipped : the board of LED when the
-        target has LED, the tire only for the ED110 and the LED wired by hand, its LED only for those
+        target has LED, the tire only for the ED110, RaspyLeds and the LED wired by hand, its LED only for those
         by hand, the pins and the calibration only for another card), None : the end
         '''
         steps = self.WIZARD_STEPS
         for name in steps[steps.index(step) + 1:]:
             if name in ('led_board', 'tire', 'tire_leds') and state.get('leds_ji') != 'yes':
                 continue
-            if name == 'tire' and state.get('led_board') not in ('mm-ed110', 'maison'):
+            if name == 'tire' and state.get('led_board') not in ('mm-ed110', 'raspyleds', 'maison'):
                 continue
             if name == 'tire_leds' and not (state.get('led_board') == 'maison' and state.get('tire') in ('before', 'after')):
                 continue
@@ -2441,6 +2450,9 @@ class Screen(pygame.Surface):
                 self.config.set_linker_leds_config()
             elif board == 'mm-ed110':
                 self.config.set_dartcab_leds_config(state.get('tire') or 'before')
+            elif board == 'raspyleds':
+                # The same layout as the ED110 (204 LED from the quarters) : its tire none, before or after
+                self.config.set_dartcab_leds_config(state.get('tire') or 'none')
             elif board == 'mm-vdarts':
                 self.config.set_mmworks_leds_config()
             elif board == 'maison':
@@ -8981,7 +8993,7 @@ class Screen(pygame.Surface):
                 Valid = True
             else:
                 Valid = False
-                txt += " ({self.lang.translate('server-unreachable')})"
+                txt += f" ({self.lang.translate('server-unreachable')})"
             List.append((server, Valid, txt))
 
         else :    # You have to make a choice
@@ -13913,6 +13925,9 @@ class Screen(pygame.Surface):
             index = 1
             for option_name, option_value in game_options.items():
                 text = self.translate_option(game,option_name)
+                if cimposed.is_locked(self, option_name):
+                    # (imposed by the tournament : not changed)
+                    text = f"{text} · {self.lang.translate('tournament-imposed-short')}"
 
                 if option_name.endswith(('Teaming', 'optionteamscore', 'optionhandicap')) and not teaming:
                     continue
@@ -13990,6 +14005,11 @@ class Screen(pygame.Surface):
                 self.qrlogo = ''
                 return 'escape'
 
+            if not favorite and (key in SAVE_KEYS or (key in ENTER_KEYS and selected == nb_elements + 2)) and self.locked_options:
+                # (the options of a tournament are not those of the borne : not saved)
+                cimposed.refuse(self)
+                refresh = True
+                continue
             if not favorite and (key in SAVE_KEYS or (key in ENTER_KEYS and selected == nb_elements + 2)):
                 self.config.set_game_config(game, game_options)
                 self.config.write_file()
@@ -14008,6 +14028,10 @@ class Screen(pygame.Surface):
                 selected = int(key.replace('F', ''))
                 key = 'enter'
 
+            if (key in ENTER_KEYS or key == 'BTN_NEXTPLAYER') and selected in options and cimposed.is_locked(self, options[selected][2]):
+                cimposed.refuse(self)
+                refresh = True
+                continue
             if key in ENTER_KEYS or key == 'BTN_NEXTPLAYER':
                 # Toggle on edit mode with Fx keys
                 if options[selected][1] == BTN_CHECK:
@@ -16355,7 +16379,11 @@ class Screen(pygame.Surface):
             # texts were read with a French accent
             voice = 'mb-fr1' if self.lang.lang == 'fr' else self.lang.lang
             # Non-blocking : if the audio output stalls, aplay may hang for ~30s and freeze the game loop
-            subprocess.Popen(f'espeak -a {volume} -s {speed} -v {voice} "{text}" --stdout |aplay 2> /dev/null', shell=True)
+            # Without a shell : the text (names of players, some from the network) never read as a command ($(...))
+            espeak = subprocess.Popen(['espeak', '-a', str(volume), '-s', str(speed), '-v', voice, '--stdout', '--', str(text)],
+                                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            subprocess.Popen(['aplay'], stdin=espeak.stdout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            espeak.stdout.close()
             return True
         except Exception as e:
             self.logs.warning(f"Problem trying to use espeak : {e}")

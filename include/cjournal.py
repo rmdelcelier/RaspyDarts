@@ -57,12 +57,13 @@ def kind_of(player, remote_players=()):
     return 'local'
 
 
-def add(result, players, game, place, start, remote_players=(), logs=None, remote_uids=None, match=None):
+def add(result, players, game, place, start, remote_players=(), logs=None, remote_uids=None, match=None, options=None):
     """
     A game played to its end written in the journal. result : OnlineResult.make() ; players : the players of
     the game (their kind, their darts typed) ; remote_uids : the accounts of RaspyHub of the players of the
     other bornes, as the server of the games proved them (online games) ; match : the match of a tournament of
-    RaspyHub this game was played for. The line written, None if it could not be
+    RaspyHub this game was played for ; options : the options it was played with (RaspyHub : a match whose options
+    are imposed counts only with them). The line written, None if it could not be
     """
     by_name = {player.name: player for player in players}
     rows = []
@@ -83,6 +84,8 @@ def add(result, players, game, place, start, remote_players=(), logs=None, remot
         entry['x01_start'] = int(result['x01_start'])
     if isinstance(match, int):
         entry['match'] = match
+    if isinstance(options, dict) and options:
+        entry['options'] = options
     if not any(row['kind'] == 'local' for row in rows):
         return None
     try:

@@ -9118,7 +9118,7 @@ msgid "myplayers-erase-question"
 msgstr "Tout effacer pour {name} ?"
 
 msgid "myplayers-erase-explanation"
-msgstr "Statistiques, trophées, scores, photos et fléchettes de son robot. Ce qui a déjà été envoyé à RaspyStats reste sur le serveur."
+msgstr "Statistiques, trophées, scores, photos et fléchettes de son robot. Ce qui a déjà été envoyé à RaspyHub reste sur le serveur."
 
 msgid "myplayers-merge"
 msgstr "Fusionner avec…"
@@ -12698,3 +12698,12 @@ msgstr "Vidéo de début de partie"
 
 msgid "sounds_victory_music"
 msgstr "Son : musique de victoire"
+
+msgid "tournament-imposed"
+msgstr "Imposé par le tournoi"
+
+msgid "tournament-imposed-short"
+msgstr "imposé"
+
+msgid "tournament-options-imposed"
+msgstr "Options et manches imposées par le tournoi"
