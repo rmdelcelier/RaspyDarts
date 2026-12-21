@@ -29,12 +29,13 @@ ORDER = {'auto': ('usb', 'hdmi', 'jack'), 'hdmi': ('hdmi', 'usb', 'jack'),
 # Outputs already set once ; then the volume of the system is the user's (Volume général of the USB
 # pads, desktop). A USB card plugged is often very low : full volume. HDMI and the jack of the mode
 # Buster (…mailbox…stereo-fallback) start at 40 % (-24 dB), and raspydarts-audio of the
-# installation only finds a name with « hdmi » : the game was hardly heard, the intro loud ; 50 %
-# (-18 dB, PI_VOLUME) : louder, without a jump of the bornes used to 40 %. The HDMI
-# of the display KMS (a name with « hdmi ») : already set by raspydarts-audio, kept ; a PC (pci-…) :
-# its own volume
+# installation only finds a name with « hdmi » : the game was hardly heard, the intro loud. They
+# are put at 75 % (-7.5 dB, PI_VOLUME) : 50 % was not enough, with the volume of the settings
+# (Volume, Personnalisation du jeu) at 100 % the sound was not loud ; the settings only lower it
+# from the volume of the system. The HDMI of the display KMS (a name with « hdmi ») : already set
+# by raspydarts-audio, kept ; a PC (pci-…) : its own volume
 SET_ONCE = os.path.expanduser('~/.config/raspydarts-audio-outputs')
-PI_VOLUME = '50%'
+PI_VOLUME = '75%'
 # PipeWire is started with the session : it can come after the game
 WAIT = 20
 # The output and its volume, for the intro video (scripts/Intro.sh) ; read again so often (seconds)
