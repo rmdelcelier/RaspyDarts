@@ -12674,3 +12674,6 @@ msgstr "broche {pin} de la carte MCP"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Broche {pin} : si ce bouton se bloque ou se lit mal, branchez-le sur une autre broche"

@@ -13133,3 +13133,6 @@ msgstr "pin {pin} della scheda MCP"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Pin {pin}: se questo pulsante si blocca o viene letto male, collegatelo a un altro pin"

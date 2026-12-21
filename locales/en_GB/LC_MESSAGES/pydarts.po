@@ -13068,3 +13068,6 @@ msgstr "pin {pin} of the MCP board"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Pin {pin}: if this button sticks or is misread, wire it to another pin"

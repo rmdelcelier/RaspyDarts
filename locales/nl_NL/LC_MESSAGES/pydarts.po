@@ -13112,3 +13112,6 @@ msgstr "pin {pin} van de MCP-kaart"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Pin {pin}: als deze knop blijft hangen of verkeerd gelezen wordt, sluit hem op een andere pin aan"

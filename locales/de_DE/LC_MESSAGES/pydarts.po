@@ -13067,3 +13067,6 @@ msgstr "Pin {pin} der MCP-Platine"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Pin {pin}: Wenn diese Taste hängt oder falsch gelesen wird, an einen anderen Pin anschließen"
