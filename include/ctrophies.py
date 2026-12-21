@@ -346,6 +346,13 @@ def sound_volume():
     except (AttributeError, TypeError, ValueError):
         return 1.0
 
+def wait_while(condition, longest):
+    """Attend la fin de condition() (longest secondes au plus) ; une fléchette, une touche ou un clic coupe l'attente."""
+    rpi = getattr(_DISPLAY_INSTANCE, 'rpi', None)
+    if rpi is not None and hasattr(rpi, 'wait_while'):
+        return rpi.wait_while(condition, longest)
+    return None
+
 def play_trophy_sound():
     """Joue l'effet sonore du trophée sans superposition si un son est déjà en cours."""
     try:
@@ -362,10 +369,10 @@ def play_trophy_sound():
             share = _DISPLAY_INSTANCE.sound_share('trophy') if _DISPLAY_INSTANCE is not None else 1.0
             if not share:
                 return
-            # Not over the announcement of the dart : its end waited (3 seconds at the most)
-            waited = pygame.time.get_ticks()
-            while pygame.mixer.get_busy() and pygame.time.get_ticks() - waited < 3000:
-                pygame.time.wait(50)
+            # Not over the announcement of the dart : its end waited (3 seconds at the most) ;
+            # a dart, a key or a click cuts the wait : no sound then, the trophy is shown later
+            if wait_while(pygame.mixer.get_busy, 3):
+                return False
 
             sound = pygame.mixer.Sound(sound_path)
             sound.set_volume(sound_volume() * share)
@@ -457,13 +464,14 @@ def show_pending_trophies():
     """Les trophées gardés : leur son et leur fenêtre, une fois la vidéo de la fléchette finie."""
     if not PENDING:
         return
-    waited = pygame.time.get_ticks()
-    while cvideos.playing() and pygame.time.get_ticks() - waited < 12000:
-        pygame.time.wait(100)
+    if wait_while(cvideos.playing, 12):
+        # A dart, a key or a click : not over the video of the dart, the trophies are shown at the next
+        # chance (they are kept)
+        return
     while PENDING:
-        trophy_id = PENDING.pop(0)
-        play_trophy_sound()
-        show_trophy_popup(trophy_id)
+        if play_trophy_sound() is False:
+            return
+        show_trophy_popup(PENDING.pop(0))
 
 
 def save_unlocked_trophy(player_name, trophy_id):
@@ -920,6 +928,8 @@ def game_started(not_counted=()):
     """
     global GAME_END_RECORDED
     GAME_END_RECORDED = False
+    # (a trophy of a game left before it was shown : not in this one)
+    PENDING.clear()
     GAME_DARTS.clear()
     NOT_COUNTED.clear()
     NOT_COUNTED.update(str(name).strip().lower() for name in not_counted)

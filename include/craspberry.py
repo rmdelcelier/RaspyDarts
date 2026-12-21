@@ -580,6 +580,26 @@ class Craspberry():
             if pygame.event.peek((pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN)):
                 break
 
+    def wait_while(self, condition, longest):
+        """
+        Wait while condition() is true, longest seconds at most : a dart, a key or a click cuts it
+        (like hold). The dart is kept for the game, the key and the click are not read. Without
+        the reader of the target, a key or a click only.
+        'dart' or 'input' (a key, a click) : what cut it ; None : the end of the condition or of the time
+        """
+        end = time.monotonic() + longest
+        while condition() and time.monotonic() < end:
+            if self.pending_dart is not None:
+                return 'dart'
+            if self.target_reader is not None:
+                self.wait_dart(0.05)
+            else:
+                time.sleep(0.05)
+            pygame.event.pump()
+            if pygame.event.peek((pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN)):
+                return 'input'
+        return 'dart' if self.pending_dart is not None and condition() else None
+
     def setup_target_pins(self):
         """
         Pins of the target, when the game scans it

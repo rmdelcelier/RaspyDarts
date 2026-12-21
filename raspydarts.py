@@ -24,7 +24,7 @@ from include import cavatars
 cli_request = cdirectplay.parse(sys.argv[1:])
 
 import datetime
-from time import monotonic, sleep
+from time import sleep
 import os, os.path
 
 # A fullscreen window minimizes itself as soon as it loses the focus : the game would
@@ -2588,14 +2588,24 @@ try:
                     # A trophy left to show (end of a turn, dart missed) : before the next name
                     ctrophies.show_pending_trophies()
                     # The first player announced once the intro is over (its video, its music), not
-                    # over it (30 s at the most : a player of videos which would not end)
-                    waited = monotonic()
-                    while ((hasattr(intro_video, 'poll') and intro_video.poll() is None)
-                           or (intro_music is not None and intro_music.get_busy())) and monotonic() - waited < 30:
-                        sleep(0.05)
+                    # over it (30 s at the most : a player of videos which would not end). A dart, a
+                    # key or a click cuts the wait : the game never waits deaf
+                    cut = rpi.wait_while(lambda: (hasattr(intro_video, 'poll') and intro_video.poll() is None)
+                                         or (intro_music is not None and intro_music.get_busy()), 30)
+                    if cut:
+                        # The intro cut as it is : not a video still seen and sounds mixed once the
+                        # dart is counted and announced
+                        try:
+                            cvideos.stop_player(video_player.player, intro_video)
+                        except Exception as error:    # pylint: disable=broad-except
+                            logs.debug(f"Intro video not stopped : {error}")
+                        if intro_music is not None:
+                            intro_music.fadeout(200)
                     intro_video = intro_music = None
-                    # Play sound for first dart (playername otherwise default)
-                    display.sound_start_round(players[actual_player].name)
+                    # Play sound for first dart (playername otherwise default) ; not over a dart
+                    # just thrown, which is announced
+                    if cut != 'dart':
+                        display.sound_start_round(players[actual_player].name)
                     if handler['announcement'] is None:
                         # The segments to hit lit with the name, not after the time to read it
                         # (Practice : a new segment each turn, 1.5 s later) ; a game showing
