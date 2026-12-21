@@ -117,13 +117,13 @@ def circuit(width, height):
     '''
     surface = pygame.Surface((width, height), pygame.SRCALPHA)
     board = pygame.Rect(int(width * 0.04), int(height * 0.06), int(width * 0.92), int(height * 0.88))
-    pygame.draw.rect(surface, (29, 90, 56), board, border_radius=int(height * 0.07))
+    cshapes.rect(surface, (29, 90, 56), board, border_radius=int(height * 0.07))
     gold = (217, 180, 74)
     for index in range(12):
         x = board.x + int(board.width * (0.08 + index * 0.072))
         pygame.draw.rect(surface, gold, (x, board.y + int(board.height * 0.06), int(board.width * 0.035), int(board.height * 0.09)))
     chip = pygame.Rect(board.x + int(board.width * 0.12), board.y + int(board.height * 0.38), int(board.width * 0.24), int(board.height * 0.36))
-    pygame.draw.rect(surface, (21, 23, 28), chip, border_radius=4)
+    cshapes.rect(surface, (21, 23, 28), chip, border_radius=4)
     for index in range(5):
         x = chip.x + int(chip.width * (0.12 + index * 0.18))
         cshapes.line(surface, gold, (x, chip.y), (x, chip.y - int(height * 0.04)), 2)
@@ -154,19 +154,19 @@ def symbol(width, height, kind):
                     center[1] + int(radius * 1.3 * math.sin(math.radians(angle))))
             body = pygame.Rect(0, 0, int(radius * 0.5), int(radius * 0.34))
             body.center = spot
-            pygame.draw.rect(surface, (210, 210, 215), body, border_radius=max(2, body.height // 4))
+            cshapes.rect(surface, (210, 210, 215), body, border_radius=max(2, body.height // 4))
             cshapes.circle(surface, (30, 30, 34), body.center, max(2, body.height // 3))
             cshapes.circle(surface, (90, 160, 230), body.center, max(1, body.height // 6))
     elif kind == OTHER:
         frame = pygame.Rect(int(width * 0.06), int(height * 0.08), int(width * 0.88), int(height * 0.84))
-        pygame.draw.rect(surface, (200, 200, 200), frame, 3, border_radius=int(height * 0.08))
+        cshapes.rect(surface, (200, 200, 200), frame, 3, border_radius=int(height * 0.08))
         size = int(min(width, height) * 0.16)
         cshapes.line(surface, (200, 200, 200), (frame.centerx - size, frame.centery), (frame.centerx + size, frame.centery), 6)
         cshapes.line(surface, (200, 200, 200), (frame.centerx, frame.centery - size), (frame.centerx, frame.centery + size), 6)
     else:
         for index, alpha in enumerate((110, 180, 255)):
             card = pygame.Rect(int(width * (0.22 - index * 0.06)), int(height * (0.14 + index * 0.1)), int(width * 0.6), int(height * 0.6))
-            pygame.draw.rect(surface, (29, 90, 56, alpha), card, border_radius=int(height * 0.06))
+            cshapes.rect(surface, (29, 90, 56, alpha), card, border_radius=int(height * 0.06))
     return surface
 
 
@@ -219,8 +219,8 @@ class Tiles:
             rect = pygame.Rect(left + column * (width + margin), top + row * (height + margin), width, height)
             zones[index] = rect
             chosen = index == selected
-            pygame.draw.rect(screen.screen, (36, 38, 44), rect, border_radius=int(height * 0.06))
-            pygame.draw.rect(screen.screen, color(screen, 'menu-selected', (112, 156, 118)) if chosen else (70, 72, 80),
+            cshapes.rect(screen.screen, (36, 38, 44), rect, border_radius=int(height * 0.06))
+            cshapes.rect(screen.screen, color(screen, 'menu-selected', (112, 156, 118)) if chosen else (70, 72, 80),
                              rect, 6 if chosen else 2, border_radius=int(height * 0.06))
             visual_h = int(height * 0.62)
             image = self.visual(code, int(width * 0.86), int(visual_h * 0.9))
@@ -343,8 +343,8 @@ def back_button(screen, focused=False, label='wizard-back'):
     wizard : its rectangle
     '''
     rect = pygame.Rect(int(screen.res_x * 0.03), int(screen.res_y * 0.88), int(screen.res_x * 0.16), int(screen.res_y * 0.08))
-    pygame.draw.rect(screen.screen, (60, 62, 68), rect, border_radius=14)
-    pygame.draw.rect(screen.screen, (255, 255, 255) if focused else (110, 112, 120), rect, 5 if focused else 2, border_radius=14)
+    cshapes.rect(screen.screen, (60, 62, 68), rect, border_radius=14)
+    cshapes.rect(screen.screen, (255, 255, 255) if focused else (110, 112, 120), rect, 5 if focused else 2, border_radius=14)
     screen.blit_text(screen.lang.translate(label), rect.x, rect.y, rect.width, rect.height, color=(240, 240, 240))
     return rect
 
@@ -355,8 +355,8 @@ def next_button(screen, focused=False, label='Next'):
     drawn without the theme : none chosen yet on a new borne) : its rectangle
     '''
     rect = pygame.Rect(int(screen.res_x * 0.81), int(screen.res_y * 0.88), int(screen.res_x * 0.16), int(screen.res_y * 0.08))
-    pygame.draw.rect(screen.screen, (60, 62, 68), rect, border_radius=14)
-    pygame.draw.rect(screen.screen, (255, 255, 255) if focused else (110, 112, 120), rect, 5 if focused else 2, border_radius=14)
+    cshapes.rect(screen.screen, (60, 62, 68), rect, border_radius=14)
+    cshapes.rect(screen.screen, (255, 255, 255) if focused else (110, 112, 120), rect, 5 if focused else 2, border_radius=14)
     screen.blit_text(screen.lang.translate(label), rect.x, rect.y, rect.width, rect.height, color=(240, 240, 240))
     return rect
 
@@ -388,7 +388,7 @@ def tire_drawing(kind):
         orange, blue, red, white = (240, 150, 40), (70, 120, 210), (210, 50, 50), (245, 245, 245)
         # The Raspberry on the left
         pi = pygame.Rect(rect.x, rect.centery - rect.height // 6, rect.width // 5, rect.height // 3)
-        pygame.draw.rect(surface, (29, 110, 60), pi, border_radius=8)
+        cshapes.rect(surface, (29, 110, 60), pi, border_radius=8)
         for index in range(6):
             pygame.draw.rect(surface, (217, 180, 74), (pi.x + 6 + index * (pi.width - 12) // 6, pi.y + 4, max(3, pi.width // 12), 6))
         cshapes.circle(surface, (200, 40, 70), (pi.centerx, pi.centery + 4), max(4, pi.height // 6))
@@ -449,8 +449,8 @@ def orientation_drawing(rotation):
         foot = pygame.Rect(0, 0, max(8, width // 3), max(6, rect.height // 22))
         foot.midtop = (screen_rect.centerx, screen_rect.bottom + max(6, rect.height // 30))
         cshapes.line(surface, grey, (screen_rect.centerx, screen_rect.bottom), foot.midtop, max(4, width // 14))
-        pygame.draw.rect(surface, grey, foot, border_radius=foot.height // 2)
-        pygame.draw.rect(surface, frame, screen_rect, border_radius=10)
+        cshapes.rect(surface, grey, foot, border_radius=foot.height // 2)
+        cshapes.rect(surface, frame, screen_rect, border_radius=10)
         inner = screen_rect.inflate(-max(8, width // 12), -max(8, width // 12))
         pygame.draw.rect(surface, (40, 70, 120), inner)
         ground = pygame.Rect(inner.x, inner.y + inner.height * 3 // 4, inner.width, inner.height - inner.height * 3 // 4)
@@ -459,7 +459,7 @@ def orientation_drawing(rotation):
         tip = (inner.centerx, inner.y + max(6, inner.height // 10))
         cshapes.polygon(surface, white, [tip, (tip[0] - size // 2, tip[1] + size // 2), (tip[0] + size // 2, tip[1] + size // 2)])
         pygame.draw.rect(surface, white, (tip[0] - size // 6, tip[1] + size // 2, max(3, size // 3), size))
-        pygame.draw.rect(surface, white, screen_rect, 3, border_radius=10)
+        cshapes.rect(surface, white, screen_rect, 3, border_radius=10)
         if not portrait:
             return
         # The arrow of the turn : an arc over the screen, its point on the side it was turned to
@@ -707,8 +707,8 @@ def ask(screen, title, question, choices, back=True, initial=0, escape=None, lea
             rect = pygame.Rect(left + column * (width + gap), top + row * (height + gap), width, height)
             zones[index] = rect
             chosen = index == selected
-            pygame.draw.rect(screen.screen, (36, 38, 44), rect, border_radius=18)
-            pygame.draw.rect(screen.screen, accent if chosen else (90, 92, 100), rect, 7 if chosen else 2, border_radius=18)
+            cshapes.rect(screen.screen, (36, 38, 44), rect, border_radius=18)
+            cshapes.rect(screen.screen, accent if chosen else (90, 92, 100), rect, 7 if chosen else 2, border_radius=18)
             label_h = int(height * (0.26 if drawing else 1.0))
             if drawing:
                 area = pygame.Rect(rect.x + 16, rect.y + 16, rect.width - 32, rect.height - label_h - 24)
@@ -823,7 +823,7 @@ def pick_pins(screen, title, item, names, others, initial=()):
         # The connector : the board under it, then its 40 pins
         first, last = pin_rect(2), pin_rect(39)
         board = pygame.Rect(first.x - 14, first.y - 14, last.right - first.x + 28, last.bottom - first.y + 28)
-        pygame.draw.rect(screen.screen, (29, 90, 56), board, border_radius=16)
+        cshapes.rect(screen.screen, (29, 90, 56), board, border_radius=16)
         small = screen.font(screen.defaultfontpath, int(screen.res_y * 0.022))
         big = screen.font(screen.defaultfontpath, int(screen.res_y * 0.05))
         for number, what in HEADER.items():
@@ -833,9 +833,9 @@ def pick_pins(screen, title, item, names, others, initial=()):
                 taken = owner(what)
                 mine = str(what) in chosen
                 fill = (52, 76, 62) if mine else ((44, 46, 52) if taken else (36, 38, 44))
-                pygame.draw.rect(screen.screen, fill, rect, border_radius=10)
+                cshapes.rect(screen.screen, fill, rect, border_radius=10)
                 border = (255, 255, 255) if focused else (accent if mine else (90, 92, 100))
-                pygame.draw.rect(screen.screen, border, rect, 6 if focused else 2, border_radius=10)
+                cshapes.rect(screen.screen, border, rect, 6 if focused else 2, border_radius=10)
                 top = small.render('GPIO', True, grey)
                 screen.screen.blit(top, top.get_rect(midtop=(rect.centerx, rect.y + 6)))
                 value = big.render(str(what), True, text if not taken or mine else (130, 132, 140))
@@ -847,8 +847,8 @@ def pick_pins(screen, title, item, names, others, initial=()):
                 zones[('pin', number)] = rect
             else:
                 inner = rect.inflate(-int(rect.width * 0.3), -int(rect.height * 0.45))
-                pygame.draw.rect(screen.screen, POWER_COLORS[what], inner, border_radius=8)
-                pygame.draw.rect(screen.screen, (90, 92, 100), inner, 1, border_radius=8)
+                cshapes.rect(screen.screen, POWER_COLORS[what], inner, border_radius=8)
+                cshapes.rect(screen.screen, (90, 92, 100), inner, 1, border_radius=8)
                 name = small.render(what, True, (230, 230, 230))
                 screen.screen.blit(name, name.get_rect(center=inner.center))
         # The wires and their pins, in rows
@@ -865,8 +865,8 @@ def pick_pins(screen, title, item, names, others, initial=()):
             rect = pygame.Rect(left + column * (chip_w + gap), top + row * (chip_h + gap), chip_w, chip_h)
             current = index == len(chosen)
             done = index < len(chosen)
-            pygame.draw.rect(screen.screen, (52, 76, 62) if done else (36, 38, 44), rect, border_radius=chip_h // 2)
-            pygame.draw.rect(screen.screen, (255, 255, 255) if current else (accent if done else (70, 72, 80)), rect,
+            cshapes.rect(screen.screen, (52, 76, 62) if done else (36, 38, 44), rect, border_radius=chip_h // 2)
+            cshapes.rect(screen.screen, (255, 255, 255) if current else (accent if done else (70, 72, 80)), rect,
                              4 if current else 2, border_radius=chip_h // 2)
             words = f"{label(index)} : {chosen[index]}" if done else label(index)
             rendered = chip_font.render(words, True, text if done or current else (150, 152, 160))
@@ -878,8 +878,8 @@ def pick_pins(screen, title, item, names, others, initial=()):
         rect = pygame.Rect(int(screen.res_x * 0.81), int(screen.res_y * 0.88), int(screen.res_x * 0.16), int(screen.res_y * 0.08))
         enabled = bool(chosen)
         focused = focus == ['finish']
-        pygame.draw.rect(screen.screen, (60, 62, 68) if enabled else (44, 46, 52), rect, border_radius=14)
-        pygame.draw.rect(screen.screen, (255, 255, 255) if focused else (110, 112, 120), rect, 5 if focused else 2, border_radius=14)
+        cshapes.rect(screen.screen, (60, 62, 68) if enabled else (44, 46, 52), rect, border_radius=14)
+        cshapes.rect(screen.screen, (255, 255, 255) if focused else (110, 112, 120), rect, 5 if focused else 2, border_radius=14)
         screen.blit_text(translate('pinwiz-finish'), rect.x, rect.y, rect.width, rect.height,
                          color=(240, 240, 240) if enabled else (120, 122, 130))
         if enabled:
@@ -1099,23 +1099,23 @@ def setup_leds(screen, kind, taken, current):
                 if action == 'bri':
                     # The bar : filled from its left end up to the knob, which carries the value
                     # (a touch puts it there)
-                    pygame.draw.rect(surface, (40, 42, 48), rect, border_radius=height // 2)
+                    cshapes.rect(surface, (40, 42, 48), rect, border_radius=height // 2)
                     track = bar_track(rect)
                     knob_r = track.height // 2
                     knob_x = track.x + int(track.width * values['bri'] / 100)
                     filled = pygame.Rect(track.x - knob_r, track.y, knob_x - track.x + 2 * knob_r, track.height)
-                    pygame.draw.rect(surface, accent if not off else (70, 70, 70), filled, border_radius=knob_r)
+                    cshapes.rect(surface, accent if not off else (70, 70, 70), filled, border_radius=knob_r)
                     cshapes.circle(surface, (255, 255, 255) if not off else (110, 110, 115), (knob_x, track.centery), knob_r)
                     # The value in the knob (it hid it)
                     screen.blit_text(str(values['bri']), knob_x - knob_r, rect.centery - knob_r, knob_r * 2, knob_r * 2,
                                      color=(20, 20, 24))
                     label = ''
                 elif action == 'nbr':
-                    pygame.draw.rect(surface, (40, 42, 48), rect, border_radius=12)
+                    cshapes.rect(surface, (40, 42, 48), rect, border_radius=12)
                     label = str(values['nbr'])
                 else:
-                    pygame.draw.rect(surface, fill, rect, border_radius=12)
-                pygame.draw.rect(surface, (255, 255, 255) if focused else (90, 92, 100), rect, 5 if focused else 2, border_radius=12)
+                    cshapes.rect(surface, fill, rect, border_radius=12)
+                cshapes.rect(surface, (255, 255, 255) if focused else (90, 92, 100), rect, 5 if focused else 2, border_radius=12)
                 screen.blit_text(label, rect.x, rect.y, rect.width, rect.height, color=text if not off else (110, 110, 115))
         zones['back'] = back_button(screen, focused=focus == 'back')
         screen.update_screen()
@@ -1240,7 +1240,7 @@ def pill(screen, text, center_x, center_y, height, fill, text_color, align):
         rect = pygame.Rect(int(center_x - width), int(center_y - height / 2), width, height)
     else:
         rect = pygame.Rect(int(center_x - width / 2), int(center_y - height / 2), width, height)
-    pygame.draw.rect(screen.screen, fill, rect, border_radius=height // 2)
+    cshapes.rect(screen.screen, fill, rect, border_radius=height // 2)
     rendered = font.render(text, True, text_color)
     screen.screen.blit(rendered, rendered.get_rect(center=rect.center))
     return rect
@@ -1324,7 +1324,7 @@ def draw_buttons(screen, assigned, detected, selected, found, blink=True):
     if detected is not None:
         band_h = int(screen.res_y * 0.12)
         band = pygame.Rect(int(screen.res_x * 0.04), int(screen.res_y * 0.035), int(screen.res_x * 0.92), band_h)
-        pygame.draw.rect(surface, accent if blink else (200, 140, 30), band, border_radius=band_h // 2)
+        cshapes.rect(surface, accent if blink else (200, 140, 30), band, border_radius=band_h // 2)
         screen.blit_text(translate('btnwiz-detected').replace('{pin}', detected), band.x, band.y, band.width, band.height,
                          color=(10, 10, 12))
     # Retour : after Terminer in the order of the arrows
