@@ -124,6 +124,11 @@ SETTINGS_TABS = (
     ('tab-tests', ('test-buttons', 'test-target', 'test-toys')),
 )
 SETTINGS_ALWAYS = ('reset',)
+# The heads of the tabs as those of Paramétrage du jeu (Screen.customization_menu) : the same margin, gap and
+# height (parts of the screen), drawn by the same function (Screen.run_styled_menu) with a line under the one
+# shown ; under the title of the page (its band is lower than the one of the page of the game : 10 pixels between)
+TAB_MARGIN, TAB_GAP, TAB_TOP, TAB_HEIGHT = 1 / 32, 0.01, 0.128, 1 / 16
+TAB_SHOWN = {'background': {'color': 'menu-selected'}, 'border': {'width': 3, 'color': 'menu-border'}}
 
 
 def settings_tab(buttons, tab, resolution=None):
@@ -190,12 +195,14 @@ def settings_tab(buttons, tab, resolution=None):
     squeeze = min([1.0] + [(bottom_free - below_tabs - part(own.get('height'), 1, 0.156)) / (part(own['y'], 1, 0.0) - page_top)
                            for own in own_places if part(own['y'], 1, 0.0) > page_top])
     squeeze = max(0.3, squeeze)
-    gap, width, left = 0.01, 0.22, 0.041
+    gap = 0.01
+    # The heads, side by side across the page, always there and at the same place (not changed in Modifier les écrans)
+    head_width = (1 - 2 * TAB_MARGIN - TAB_GAP * (len(SETTINGS_TABS) - 1)) / len(SETTINGS_TABS)
     for number, (label, _) in enumerate(SETTINGS_TABS):
-        head = {'id': label, 'action': 'tab', 'text': {'text': label, 'align': 'center'}, 'tab': number, 'shape': 'round',
-                'place': place(left + number * (width + (0.918 - 4 * width) / 3), 0.155, width, 0.075)}
+        head = {'id': label, 'action': 'tab', 'text': {'text': label, 'align': 'center'}, 'tab': number, 'shape': 'pill',
+                'place': place(TAB_MARGIN + number * (head_width + TAB_GAP), TAB_TOP, head_width, TAB_HEIGHT)}
         if number == tab:
-            head['background'] = {'color': 'menu-ok'}
+            head.update({key: dict(value) for key, value in TAB_SHOWN.items()})
         else:
             # Chosen as soon as the selection is on it, as the tabs of Paramétrage du jeu
             head['follow'] = True

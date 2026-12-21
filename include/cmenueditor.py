@@ -193,9 +193,10 @@ class Editor:
         for item in self.items:
             if item.get('head'):
                 if item['button']['tab'] == self.tab:
-                    item['button']['background'] = {'color': 'menu-ok'}
+                    item['button'].update({key: dict(value) for key, value in cmenus.TAB_SHOWN.items()})
                 else:
                     item['button'].pop('background', None)
+                    item['button'].pop('border', None)
 
     def show_tab(self, number):
         '''

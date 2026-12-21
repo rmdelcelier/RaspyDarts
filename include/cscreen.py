@@ -10553,6 +10553,12 @@ class Screen(pygame.Surface):
                 drawn[index] = self.online_players_panel(rect, index == selected)
                 looks[index] = state(index)
                 return
+            if listed[index - 1].get('action') == 'tab':
+                # The head of a tab (Paramétrage matériel) : drawn as those of Paramétrage du jeu, by the same function
+                drawn[index] = pygame.Rect(self.draw_footer_button(pygame.Rect(rects[index]), index == selected,
+                                                                   self.button_text(listed[index - 1])))
+                looks[index] = state(index)
+                return
             look = state(index)
             rect = pygame.Rect(rects[index])
             target, composite = composed(index, look)
@@ -10617,9 +10623,15 @@ class Screen(pygame.Surface):
                                                         selected=selected if selected <= nb_listed else
                                                         next((i for i, p in page_of.items() if p == page), 1))
                 rects = {index: pygame.Rect(rect) for index, rect in layout.items()}
+                # The head of the tab shown (Paramétrage matériel) : a line under it, as under the tabs of Paramétrage du jeu
+                shown_head = next((rects[index] for index, button in enumerate(listed, 1)
+                                   if button.get('action') == 'tab' and not button.get('follow') and index in rects), None)
+                underline = None if shown_head is None else pygame.Rect(shown_head.x, shown_head.bottom + 2, shown_head.width,
+                                                                         max(3, self.res['y'] // 150))
                 cache_key = (name, 'styled', title, subtitle, repr(menu.get('background')), repr(self.menu_text_look(name, 'title')),
                              repr(self.menu_text_look(name, 'subtitle')), repr(show_version),
-                             repr(info), tuple(self.screen.get_size()), getattr(self.file_class, 'theme_dir', None), self.background)
+                             repr(info), tuple(self.screen.get_size()), getattr(self.file_class, 'theme_dir', None), self.background,
+                             tuple(underline) if underline is not None else None)
                 pristine = self.menu_backgrounds.get(cache_key)
                 if pristine is None:
                     # The animated background drawing on its layer (a drawn effect, an animated
@@ -10641,6 +10653,8 @@ class Screen(pygame.Surface):
                         self.styled_title(name, title, subtitle)
                     # The informations of the band at the top (their places : Boutons et raccourcis)
                     self.draw_info(info)
+                    if underline is not None:
+                        pygame.draw.rect(self.screen, self.colorset['menu-selected'], underline)
                     pristine = self.screen.copy()
                     while len(self.menu_backgrounds) >= MENU_BACKGROUNDS:
                         self.menu_backgrounds.pop(next(iter(self.menu_backgrounds)))
