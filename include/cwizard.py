@@ -16,7 +16,7 @@ import time
 
 import pygame
 
-from include import cpaths
+from include import cpaths, cshapes
 
 IMAGES = os.path.join(cpaths.ROOT_DIR, 'images', 'wizard')
 
@@ -126,8 +126,8 @@ def circuit(width, height):
     pygame.draw.rect(surface, (21, 23, 28), chip, border_radius=4)
     for index in range(5):
         x = chip.x + int(chip.width * (0.12 + index * 0.18))
-        pygame.draw.line(surface, gold, (x, chip.y), (x, chip.y - int(height * 0.04)), 2)
-        pygame.draw.line(surface, gold, (x, chip.bottom), (x, chip.bottom + int(height * 0.04)), 2)
+        cshapes.line(surface, gold, (x, chip.y), (x, chip.y - int(height * 0.04)), 2)
+        cshapes.line(surface, gold, (x, chip.bottom), (x, chip.bottom + int(height * 0.04)), 2)
     for index in range(6):
         y = board.y + int(board.height * (0.3 + index * 0.1))
         pygame.draw.rect(surface, (42, 140, 82), (board.x + int(board.width * 0.72), y, int(board.width * 0.18), int(board.height * 0.05)))
@@ -148,21 +148,21 @@ def symbol(width, height, kind):
         radius = int(min(width, height) * 0.3)
         for ring, shade in ((1.0, (40, 40, 44)), (0.78, (200, 60, 60)), (0.62, (230, 225, 210)), (0.42, (40, 140, 70)),
                             (0.12, (200, 60, 60))):
-            pygame.draw.circle(surface, shade, center, max(2, int(radius * ring)))
+            cshapes.circle(surface, shade, center, max(2, int(radius * ring)))
         for angle in (-90, 30, 150):
             spot = (center[0] + int(radius * 1.45 * math.cos(math.radians(angle))),
                     center[1] + int(radius * 1.3 * math.sin(math.radians(angle))))
             body = pygame.Rect(0, 0, int(radius * 0.5), int(radius * 0.34))
             body.center = spot
             pygame.draw.rect(surface, (210, 210, 215), body, border_radius=max(2, body.height // 4))
-            pygame.draw.circle(surface, (30, 30, 34), body.center, max(2, body.height // 3))
-            pygame.draw.circle(surface, (90, 160, 230), body.center, max(1, body.height // 6))
+            cshapes.circle(surface, (30, 30, 34), body.center, max(2, body.height // 3))
+            cshapes.circle(surface, (90, 160, 230), body.center, max(1, body.height // 6))
     elif kind == OTHER:
         frame = pygame.Rect(int(width * 0.06), int(height * 0.08), int(width * 0.88), int(height * 0.84))
         pygame.draw.rect(surface, (200, 200, 200), frame, 3, border_radius=int(height * 0.08))
         size = int(min(width, height) * 0.16)
-        pygame.draw.line(surface, (200, 200, 200), (frame.centerx - size, frame.centery), (frame.centerx + size, frame.centery), 6)
-        pygame.draw.line(surface, (200, 200, 200), (frame.centerx, frame.centery - size), (frame.centerx, frame.centery + size), 6)
+        cshapes.line(surface, (200, 200, 200), (frame.centerx - size, frame.centery), (frame.centerx + size, frame.centery), 6)
+        cshapes.line(surface, (200, 200, 200), (frame.centerx, frame.centery - size), (frame.centerx, frame.centery + size), 6)
     else:
         for index, alpha in enumerate((110, 180, 255)):
             card = pygame.Rect(int(width * (0.22 - index * 0.06)), int(height * (0.14 + index * 0.1)), int(width * 0.6), int(height * 0.6))
@@ -391,23 +391,23 @@ def tire_drawing(kind):
         pygame.draw.rect(surface, (29, 110, 60), pi, border_radius=8)
         for index in range(6):
             pygame.draw.rect(surface, (217, 180, 74), (pi.x + 6 + index * (pi.width - 12) // 6, pi.y + 4, max(3, pi.width // 12), 6))
-        pygame.draw.circle(surface, (200, 40, 70), (pi.centerx, pi.centery + 4), max(4, pi.height // 6))
+        cshapes.circle(surface, (200, 40, 70), (pi.centerx, pi.centery + 4), max(4, pi.height // 6))
         # The target on the right : the tire (a ring), the quarters, the bull
         center = (rect.x + int(rect.width * 0.66), rect.centery)
         outer = int(min(rect.width * 0.32, rect.height * 0.46))
         has_tire = kind != 'none'
         quarters_r = int(outer * (0.74 if has_tire else 1.0))
         if has_tire:
-            pygame.draw.circle(surface, orange, center, outer)
-            pygame.draw.circle(surface, (25, 26, 30), center, int(outer * 0.8))
+            cshapes.circle(surface, orange, center, outer)
+            cshapes.circle(surface, (25, 26, 30), center, int(outer * 0.8))
         for quarter in range(4):
             start = math.radians(quarter * 90 + 4)
             points = [center] + [(center[0] + quarters_r * math.cos(start + math.radians(82) * step / 8),
                                   center[1] + quarters_r * math.sin(start + math.radians(82) * step / 8)) for step in range(9)]
-            pygame.draw.polygon(surface, blue, points)
+            cshapes.polygon(surface, blue, points)
         bull_r = max(6, quarters_r // 4)
-        pygame.draw.circle(surface, (25, 26, 30), center, bull_r + 5)
-        pygame.draw.circle(surface, red, center, bull_r)
+        cshapes.circle(surface, (25, 26, 30), center, bull_r + 5)
+        cshapes.circle(surface, red, center, bull_r)
         # The order of the wire, and where each part is
         places = {'tire': (center[0] - int(outer * 0.9), center[1]),
                   'quarters': (center[0] - int(quarters_r * 0.5), center[1] - int(quarters_r * 0.5)),
@@ -416,12 +416,12 @@ def tire_drawing(kind):
         previous = (pi.right, pi.centery)
         for number, part in enumerate(order, 1):
             point = places[part]
-            pygame.draw.line(surface, white, previous, point, 4)
+            cshapes.line(surface, white, previous, point, 4)
             previous = point
         font = pygame.font.Font(None, max(18, rect.height // 7))
         for number, part in enumerate(order, 1):
             point = places[part]
-            pygame.draw.circle(surface, white, point, max(11, rect.height // 13))
+            cshapes.circle(surface, white, point, max(11, rect.height // 13))
             label = font.render(str(number), True, (20, 20, 24))
             surface.blit(label, label.get_rect(center=point))
     return draw
@@ -448,7 +448,7 @@ def orientation_drawing(rotation):
         # The foot, then the screen and its picture : a sky over a ground, an arrow upwards (its top)
         foot = pygame.Rect(0, 0, max(8, width // 3), max(6, rect.height // 22))
         foot.midtop = (screen_rect.centerx, screen_rect.bottom + max(6, rect.height // 30))
-        pygame.draw.line(surface, grey, (screen_rect.centerx, screen_rect.bottom), foot.midtop, max(4, width // 14))
+        cshapes.line(surface, grey, (screen_rect.centerx, screen_rect.bottom), foot.midtop, max(4, width // 14))
         pygame.draw.rect(surface, grey, foot, border_radius=foot.height // 2)
         pygame.draw.rect(surface, frame, screen_rect, border_radius=10)
         inner = screen_rect.inflate(-max(8, width // 12), -max(8, width // 12))
@@ -457,7 +457,7 @@ def orientation_drawing(rotation):
         pygame.draw.rect(surface, (40, 120, 70), ground)
         size = max(8, min(inner.width, inner.height) // 4)
         tip = (inner.centerx, inner.y + max(6, inner.height // 10))
-        pygame.draw.polygon(surface, white, [tip, (tip[0] - size // 2, tip[1] + size // 2), (tip[0] + size // 2, tip[1] + size // 2)])
+        cshapes.polygon(surface, white, [tip, (tip[0] - size // 2, tip[1] + size // 2), (tip[0] + size // 2, tip[1] + size // 2)])
         pygame.draw.rect(surface, white, (tip[0] - size // 6, tip[1] + size // 2, max(3, size // 3), size))
         pygame.draw.rect(surface, white, screen_rect, 3, border_radius=10)
         if not portrait:
@@ -479,7 +479,7 @@ def orientation_drawing(rotation):
         tangent = (way * math.sin(angle), way * math.cos(angle))
         normal = (-tangent[1], tangent[0])
         head = (point[0] + tangent[0] * length * 0.6, point[1] + tangent[1] * length * 0.6)
-        pygame.draw.polygon(surface, accent, [head,
+        cshapes.polygon(surface, accent, [head,
                                               (point[0] + normal[0] * length * 0.5, point[1] + normal[1] * length * 0.5),
                                               (point[0] - normal[0] * length * 0.5, point[1] - normal[1] * length * 0.5)])
     return draw
@@ -615,9 +615,9 @@ def flag_drawing(country):
             thick = max(4, height // 5)
             corners = ((0, 0), (width, height)), ((0, height), (width, 0))
             for start, end in corners:
-                pygame.draw.line(canvas, (255, 255, 255), start, end, thick)
+                cshapes.line(canvas, (255, 255, 255), start, end, thick)
             for start, end in corners:
-                pygame.draw.line(canvas, (200, 16, 46), start, end, max(2, thick // 3))
+                cshapes.line(canvas, (200, 16, 46), start, end, max(2, thick // 3))
             pygame.draw.rect(canvas, (255, 255, 255), (width // 2 - thick // 2 - thick // 4, 0, thick + thick // 2, height))
             pygame.draw.rect(canvas, (255, 255, 255), (0, height // 2 - thick // 2 - thick // 4, width, thick + thick // 2))
             pygame.draw.rect(canvas, (200, 16, 46), (width // 2 - thick // 2, 0, thick, height))
@@ -1105,7 +1105,7 @@ def setup_leds(screen, kind, taken, current):
                     knob_x = track.x + int(track.width * values['bri'] / 100)
                     filled = pygame.Rect(track.x - knob_r, track.y, knob_x - track.x + 2 * knob_r, track.height)
                     pygame.draw.rect(surface, accent if not off else (70, 70, 70), filled, border_radius=knob_r)
-                    pygame.draw.circle(surface, (255, 255, 255) if not off else (110, 110, 115), (knob_x, track.centery), knob_r)
+                    cshapes.circle(surface, (255, 255, 255) if not off else (110, 110, 115), (knob_x, track.centery), knob_r)
                     # The value in the knob (it hid it)
                     screen.blit_text(str(values['bri']), knob_x - knob_r, rect.centery - knob_r, knob_r * 2, knob_r * 2,
                                      color=(20, 20, 24))
@@ -1280,10 +1280,10 @@ def draw_buttons(screen, assigned, detected, selected, found, blink=True):
             fill = accent
         else:
             fill = (70, 110, 180)
-        pygame.draw.polygon(surface, fill, points)
-        pygame.draw.polygon(surface, (15, 15, 18), points, 2)
+        cshapes.polygon(surface, fill, points)
+        cshapes.polygon(surface, (15, 15, 18), points, 2)
         if function is not None and selected < len(FUNCTIONS) and FUNCTIONS[selected] == function:
-            pygame.draw.polygon(surface, (255, 255, 255), points, 6)
+            cshapes.polygon(surface, (255, 255, 255), points, 6)
         middle = math.radians(-90 + index * 18)
         # Its number, big (near the outer edge, where the segment is wide)
         size = int(radius * 0.17)
@@ -1303,19 +1303,19 @@ def draw_buttons(screen, assigned, detected, selected, found, blink=True):
             # An arrow from the label to the outer edge of its segment
             line_color = accent if function in assigned else (230, 232, 240)
             tip = (center[0] + radius * 1.01 * math.cos(middle), center[1] + radius * 1.01 * math.sin(middle))
-            pygame.draw.line(surface, line_color, (label_x, label_y), tip, 4)
+            cshapes.line(surface, line_color, (label_x, label_y), tip, 4)
             head = radius * 0.06
             back = (tip[0] + head * math.cos(middle), tip[1] + head * math.sin(middle))
             side = (-math.sin(middle) * head * 0.6, math.cos(middle) * head * 0.6)
-            pygame.draw.polygon(surface, line_color, [tip, (back[0] + side[0], back[1] + side[1]), (back[0] - side[0], back[1] - side[1])])
+            cshapes.polygon(surface, line_color, [tip, (back[0] + side[0], back[1] + side[1]), (back[0] - side[0], back[1] - side[1])])
             rect = pill(screen, label, label_x, label_y, int(screen.res_y * 0.05),
                         accent if function in assigned else (20, 22, 28), text, align)
             zones[FUNCTIONS.index(function)] = rect
     # The bull : Terminer, written big
     bull = int(radius * 0.26)
-    pygame.draw.circle(surface, (190, 40, 40) if selected != len(FUNCTIONS) else (230, 80, 80), center, bull)
+    cshapes.circle(surface, (190, 40, 40) if selected != len(FUNCTIONS) else (230, 80, 80), center, bull)
     if selected == len(FUNCTIONS):
-        pygame.draw.circle(surface, (255, 255, 255), center, bull, 5)
+        cshapes.circle(surface, (255, 255, 255), center, bull, 5)
     screen.blit_text(translate('btnwiz-finish'), center[0] - int(bull * 0.9), center[1] - bull // 2, int(bull * 1.8), bull,
                      color=text)
     screen.blit_text(found, int(screen.res_x * 0.02), top, int(screen.res_x * 0.3), int(screen.res_y * 0.04),

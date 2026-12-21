@@ -19,6 +19,8 @@ import shutil
 
 import pygame
 
+from include import cshapes
+
 PERSO_NAME = 'Colorset_perso.cfg'
 # Frame of the tag chosen
 CHOSEN = (255, 200, 0)
@@ -431,8 +433,8 @@ def fine_color(screen, title, before, panel=None, hover=None):
                 pygame.draw.rect(screen.screen, shade, (bar.x + step, bar.y, 4, bar.height))
             pygame.draw.rect(screen.screen, CHOSEN if index == active else (120, 120, 120), bar, 3 if index == active else 1)
             knob_x = bar.x + int(color[index] / 255 * bar.width)
-            pygame.draw.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
-            pygame.draw.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
+            cshapes.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
+            cshapes.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
             number = font.render(str(color[index]), True, (255, 255, 255))
             screen.screen.blit(number, (bar.right + bar.height + 14, bar.centery - number.get_height() // 2))
         # The colour before (top) and the one given (bottom)
@@ -845,14 +847,14 @@ class ThemeEditor:
             pygame.draw.rect(self.screen.screen, (255, 255, 255), rect, 1)
         elif color is None:
             pygame.draw.rect(self.screen.screen, (30, 30, 30), rect)
-            pygame.draw.line(self.screen.screen, (200, 0, 0), rect.topleft, rect.bottomright, 2)
+            cshapes.line(self.screen.screen, (200, 0, 0), rect.topleft, rect.bottomright, 2)
         else:
             pygame.draw.rect(self.screen.screen, color, rect)
             pygame.draw.rect(self.screen.screen, (255, 255, 255), rect, 1)
 
     def arrow(self, start, end, color, width):
-        pygame.draw.line(self.screen.screen, color, start, end, width)
-        pygame.draw.circle(self.screen.screen, color, end, max(3, width + 2))
+        cshapes.line(self.screen.screen, color, start, end, width)
+        cshapes.circle(self.screen.screen, color, end, max(3, width + 2))
 
     # ------------------------------------------------------------------ mock-ups
     def text(self, text, rect, tag, size=0.6, align='center', valign='center', height=None):
@@ -999,8 +1001,8 @@ class ThemeEditor:
         self.draw_background(mockup)
         for index in range(12):
             logo = self.part(mockup, 0.04 + (index % 3) * 0.13, 0.12 + (index // 3) * 0.2, 0.11, 0.17)
-            pygame.draw.circle(self.screen.screen, (180, 30, 30), logo.center, logo.width // 2)
-            pygame.draw.circle(self.screen.screen, (240, 240, 240), logo.center, logo.width // 4)
+            cshapes.circle(self.screen.screen, (180, 30, 30), logo.center, logo.width // 2)
+            cshapes.circle(self.screen.screen, (240, 240, 240), logo.center, logo.width // 4)
         title = self.part(mockup, 0.45, 0.12, 0.52, 0.12)
         self.box(title, 'description-bg', 12)
         self.text('Cricket', title, 'description-game')
@@ -1047,7 +1049,7 @@ class ThemeEditor:
         color = self.color('game-table')
         if color is not None:
             for row in range(4):
-                pygame.draw.line(screen.screen, color, (table.x, table.y + row * table.height // 3),
+                cshapes.line(screen.screen, color, (table.x, table.y + row * table.height // 3),
                                  (table.right, table.y + row * table.height // 3), 2)
         self.text('20   19   18   17', self.part(mockup, 0.3, 0.77, 0.68, 0.06), 'game-text')
         title = self.part(mockup, 0.3, 0.88, 0.68, 0.1)
@@ -1221,7 +1223,7 @@ class ThemeEditor:
             pygame.draw.rect(surface, border, frame, layout['border'], border_radius=layout['radius'])
         avatar = layout['avatar']
         if kind == 'add':
-            pygame.draw.circle(surface, border, avatar.center, avatar.width // 2, max(2, avatar.width // 24))
+            cshapes.circle(surface, border, avatar.center, avatar.width // 2, max(2, avatar.width // 24))
             plus, thickness = avatar.width // 4, max(3, avatar.width // 14)
             pygame.draw.rect(surface, border, (avatar.centerx - plus, avatar.centery - thickness // 2, 2 * plus, thickness))
             pygame.draw.rect(surface, border, (avatar.centerx - thickness // 2, avatar.centery - plus, thickness, 2 * plus))
@@ -1229,9 +1231,9 @@ class ThemeEditor:
             ring = look['tile-ring'] or player
             thickness = max(0, min(30, look['tile-ring-size']))
             if thickness and not (len(ring) > 3 and ring[3] == 0):
-                pygame.draw.circle(surface, ring[:3], avatar.center, int(avatar.width * (0.5 + thickness / 100)))
-            pygame.draw.circle(surface, (40, 52, 90), avatar.center, avatar.width // 2)
-            pygame.draw.circle(surface, (236, 196, 160), (avatar.centerx, avatar.centery - avatar.width // 10), avatar.width // 5)
+                cshapes.circle(surface, ring[:3], avatar.center, int(avatar.width * (0.5 + thickness / 100)))
+            cshapes.circle(surface, (40, 52, 90), avatar.center, avatar.width // 2)
+            cshapes.circle(surface, (236, 196, 160), (avatar.centerx, avatar.centery - avatar.width // 10), avatar.width // 5)
         if kind != 'add':
             # The button to take the player out, in its corner
             remove = layout['remove']
@@ -1452,11 +1454,11 @@ class ThemeEditor:
             place = self.example_row(prefix, label, sample, values)
             if place is not None:
                 for step in range(place.x, place.right, 8):
-                    pygame.draw.line(screen.screen, CHOSEN, (step, place.y), (min(step + 4, place.right), place.y))
-                    pygame.draw.line(screen.screen, CHOSEN, (step, place.bottom - 1), (min(step + 4, place.right), place.bottom - 1))
+                    cshapes.line(screen.screen, CHOSEN, (step, place.y), (min(step + 4, place.right), place.y))
+                    cshapes.line(screen.screen, CHOSEN, (step, place.bottom - 1), (min(step + 4, place.right), place.bottom - 1))
                 for step in range(place.y, place.bottom, 8):
-                    pygame.draw.line(screen.screen, CHOSEN, (place.x, step), (place.x, min(step + 4, place.bottom)))
-                    pygame.draw.line(screen.screen, CHOSEN, (place.right - 1, step), (place.right - 1, min(step + 4, place.bottom)))
+                    cshapes.line(screen.screen, CHOSEN, (place.x, step), (place.x, min(step + 4, place.bottom)))
+                    cshapes.line(screen.screen, CHOSEN, (place.right - 1, step), (place.right - 1, min(step + 4, place.bottom)))
             for index, bar in enumerate(bars):
                 text = font.render(translate(names[index]), True, (255, 255, 255))
                 screen.screen.blit(text, (panel.x + 20, bar.centery - text.get_height() // 2))
@@ -1466,8 +1468,8 @@ class ThemeEditor:
                 if index == active:
                     pygame.draw.rect(screen.screen, CHOSEN, bar.inflate(6, 6), 2, border_radius=bar.height)
                 knob_x = bar.x + int(values[index] / 90 * bar.width)
-                pygame.draw.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
-                pygame.draw.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
+                cshapes.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
+                cshapes.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
                 number = font.render(f"{values[index]} %", True, (255, 255, 255))
                 screen.screen.blit(number, (bar.right + bar.height + 14, bar.centery - number.get_height() // 2))
             for number, (rect, text) in enumerate(((ok, 'OK'), (cancel, translate('theme-cancel'))), 4):
@@ -1587,8 +1589,8 @@ class ThemeEditor:
                 if index == active:
                     pygame.draw.rect(screen.screen, CHOSEN, bar.inflate(6, 6), 2, border_radius=bar.height)
                 knob_x = bar.x + int(share * bar.width)
-                pygame.draw.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
-                pygame.draw.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
+                cshapes.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
+                cshapes.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
                 number = font.render(f"{values[index]} {unit}", True, (255, 255, 255))
                 screen.screen.blit(number, (bar.right + bar.height + 14, bar.centery - number.get_height() // 2))
             for number, (rect, text) in enumerate(((ok, 'OK'), (cancel, translate('theme-cancel'))), count):
