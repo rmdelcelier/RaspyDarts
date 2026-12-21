@@ -1,5 +1,6 @@
 import subprocess
 import re
+import threading
 import time
 
 
@@ -30,21 +31,42 @@ def power_on():
     return False
 
 
-def scan(duration=10):
+def scan(duration=10, cancel=None):
+    '''
+    The GranBoards seen around for so many seconds : [{'address', 'name'}] ; cancel : called
+    while it searches, True stops it (Échap, Retour : None returned at once)
+    '''
     if not power_on():
         raise RuntimeError("Bluetooth not turned on")
 
-    result = subprocess.run(
+    process = subprocess.Popen(
         ["bluetoothctl", "--timeout", str(duration),
          "scan", "le"],
-        capture_output=True,
-        text=True,
-        timeout=duration + 5
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True
     )
+    # (its output read meanwhile : a full pipe would block it)
+    lines = []
+    reader = threading.Thread(target=lambda: lines.extend(process.stdout), daemon=True)
+    reader.start()
+    end = time.monotonic() + duration + 5
+    while process.poll() is None:
+        if cancel is not None and cancel():
+            process.kill()
+            process.wait()
+            return None
+        if time.monotonic() > end:
+            process.kill()
+            break
+        if cancel is None:
+            time.sleep(0.1)
+    process.wait()
+    reader.join(2)
 
     output = re.sub(
         r"\x1b\[[0-?]*[ -/]*[@-~]",
-        "", result.stdout
+        "", "".join(lines)
     )
 
     visible = set()

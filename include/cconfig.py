@@ -1056,18 +1056,69 @@ DartcabLedsTireAfter = {'S1': '99,98,97,95,94,93,92', 'S2': '29,28,27,25,24,23,2
     'E19': '242,243', 'E20': '224,225', 'SB': '200,201,202', 'DB': '203'}
 DartcabLedsByTire = {'none': DartcabLedsNoTire, 'before': JiLedsConfig, 'after': DartcabLedsTireAfter}
 
-# The order of the segments of a tire from the start of its chain of LED (the one of the DartCab)
-TIRE_ORDER = (3, 17, 2, 15, 10, 6, 13, 4, 18, 1, 20, 5, 12, 9, 14, 11, 8, 16, 7, 19)
+# The numbers of the target clockwise from the top
+CLOCKWISE = (20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5)
+# The parts of a segment from its edge to the bull : the double, the outer simple, the triple,
+# the inner simple
+SEGMENT_PARTS = ('D', 'SO', 'T', 'SI')
+# How the LED of the DartCab are wired (ED110, RaspyLeds) : 2 LED by segment of the tire, 10 by
+# segment (2 + 4 + 1 + 3) from the 3 the other way round, by quarters of 5 segments (each one
+# from the edge : one segment to the bull, the next one back to the edge...), the bull at the end
+# (3 for the simple, 1 for the double). path : 'quarters' (there and back, from the entry again
+# every 5 segments), 'zigzag' (there and back over the whole target), 'same' (every segment the
+# same way) ; inward : the first segment entered by its edge (else by the bull)
+DARTCAB_LAYOUT = {'tire': 2, 'D': 2, 'SO': 4, 'T': 1, 'SI': 3, 'SB': 3, 'DB': 1, 'start': 3,
+                  'clockwise': False, 'path': 'quarters', 'inward': True, 'tire_first': True}
+# The boards of LED of the target whose LED are known (the wizard : cwizard.LED_BOARDS) : as many by
+# part, wired as the DartCab (ChtiLEDs : 5 in the outer simple, 6 in the simple bull ; Targetled :
+# as the DartCab) ; a tire added to them : 2 LED by segment
+BOARD_LAYOUTS = {'mm-ed110': DARTCAB_LAYOUT, 'raspyleds': DARTCAB_LAYOUT, 'targetled': DARTCAB_LAYOUT,
+                 'chtileds': dict(DARTCAB_LAYOUT, SO=5, SB=6)}
+# What a target has : its tire, its quarters (the 20 segments), its bull
+TARGET_PARTS = ('tire', 'quarters', 'bull')
+# The answers of « Pneu de la cible » (the wizard) : the parts with LED
+TIRE_CHOICES = {'none': ('quarters', 'bull'), 'full': TARGET_PARTS, 'only': ('tire',), 'bull': ('tire', 'bull'),
+                'quarters': ('tire', 'quarters')}
 
 
-def tire_leds(per_segment, first=0):
+def segment_order(start, clockwise):
     '''
-    The LED of a tire (E1-E20) : per_segment LED for each segment, in the order of the DartCab,
-    from the LED first (plugged before the quarters : 0 ; after them : the number of LED of the
-    target without the tire)
+    The 20 segments in the order the wire goes through them
     '''
-    return {f'E{segment}': ','.join(str(first + index * per_segment + led) for led in range(per_segment))
-            for index, segment in enumerate(TIRE_ORDER)}
+    order = CLOCKWISE if clockwise else tuple(reversed(CLOCKWISE))
+    index = order.index(start)
+    return order[index:] + order[:index]
+
+
+def led_chain(layout, parts=TARGET_PARTS):
+    '''
+    The LED of a target in the order of the wire : [(part, segment, number of the LED)], part
+    'E' (the tire), 'D', 'SO', 'T', 'SI', 'SB', 'DB' ; segment None for the bull. layout : as
+    DARTCAB_LAYOUT ; parts : those the target has (the others neither lit nor counted)
+    '''
+    order = segment_order(layout['start'], layout['clockwise'])
+    groups = {'tire': [('E', segment) for segment in order for _led in range(layout['tire'])],
+              'quarters': [], 'bull': [(name, None) for name in ('SB', 'DB') for _led in range(layout[name])]}
+    for index, segment in enumerate(order):
+        turn = {'quarters': index % 5, 'zigzag': index, 'same': 0}[layout['path']]
+        inward = layout['inward'] if turn % 2 == 0 else not layout['inward']
+        names = SEGMENT_PARTS if inward else tuple(reversed(SEGMENT_PARTS))
+        groups['quarters'] += [(name, segment) for name in names for _led in range(layout[name])]
+    sequence = ['tire', 'quarters', 'bull'] if layout['tire_first'] else ['quarters', 'bull', 'tire']
+    chain = [item for group in sequence if group in parts for item in groups[group]]
+    return [(part, segment, number) for number, (part, segment) in enumerate(chain)]
+
+
+def target_leds(layout, parts=TARGET_PARTS):
+    '''
+    The section LEDTarget of a target wired as layout says (see led_chain) : the parts it has not
+    left empty
+    '''
+    leds = {key: [] for key in [f'{kind}{segment}' for kind in 'SDTE' for segment in range(1, 21)] + ['SB', 'DB']}
+    for part, segment, number in led_chain(layout, parts):
+        key = part if segment is None else f"{'S' if part in ('SO', 'SI') else part}{segment}"
+        leds[key].append(str(number))
+    return {key: ','.join(numbers) for key, numbers in leds.items()}
 
 # Leds of the target of the Ch'ti Raspycard (ChtiLEDs, 227 LED : 8 by simple, 2 by double, 1 by
 # triple, the bull 220-226), as given by Pascal ; no tire
@@ -1279,6 +1330,37 @@ class Config:
         """
         return os.path.join(self.user_dir, 'raspydarts.cfg.depose')
 
+    def check_file(self):
+        """
+        A configuration put on the SD card, still to check (« Vérifions vos paramètres ») : left by the
+        service raspydarts-boot (see the installation) or by apply_deposit ; in it, the lines checked
+        already (one name a line), kept across the restarts the checks may need
+        """
+        return os.path.join(self.user_dir, 'raspydarts.cfg.a-verifier')
+
+    def checks_done(self):
+        """
+        The lines checked already, None : nothing to check
+        """
+        try:
+            with open(self.check_file(), encoding='utf-8') as source:
+                return [line.strip() for line in source if line.strip()]
+        except OSError:
+            return None
+
+    def keep_checks(self, done):
+        """
+        The lines checked kept ; None : the check over, its file removed
+        """
+        try:
+            if done is None:
+                os.remove(self.check_file())
+            else:
+                with open(self.check_file(), 'w', encoding='utf-8', newline='\n') as target:
+                    target.write(''.join(f'{name}\n' for name in done))
+        except OSError as error:
+            self.logs.error(f"Settings to check : {error}")
+
     @staticmethod
     def file_value(section, value):
         """
@@ -1347,6 +1429,8 @@ class Config:
             self.config[section].update(values)
         self.write_file()
         self.drop_deposit()
+        # Checked after the restart (« Vérifions vos paramètres »)
+        self.keep_checks([])
         self.logs.info(f"Deposited configuration taken : {', '.join(changes)}")
 
     def drop_deposit(self):
@@ -1892,13 +1976,12 @@ class Config:
         """
         self.set_config('LEDTarget', ChtiLedsConfig)
 
-    def set_home_tire_leds_config(self, tire, per_segment=1, first=0):
+    def set_target_leds_config(self, layout, parts=TARGET_PARTS):
         """
-        A target with LED wired by hand : only its tire written (E1-E20), the other LED kept as they
-        are (learnt in « Affectation des leds ») ; none : no tire
+        The LED of a target wired as layout says (see led_chain) : the tire, quarters and bull of
+        the DartCab without some of them, or a target counted part by part
         """
-        leds = tire_leds(per_segment, first) if tire in ('before', 'after') else {f'E{segment}': '' for segment in TIRE_ORDER}
-        self.config['LEDTarget'].update(leds)
+        self.set_config('LEDTarget', target_leds(layout, parts))
 
     def set_mmworks_leds_config(self):
         """

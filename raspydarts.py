@@ -562,6 +562,18 @@ elif (deposit := Config.deposit_changes()) is not None:
             logs.info("Deposited configuration refused : removed")
             Config.drop_deposit()
 
+if game_type != 'restart' and Config.file_exists and Config.checks_done() is not None:
+    # A configuration put on the SD card : each of its settings checked, changed if needed (the game
+    # started again after a change : the screen back, with the lines checked already)
+    logs.info("Configuration put on the SD card : Vérifions vos paramètres")
+    display.show()
+    # (its LED changed : the servers of the LED started again with them, the game goes on)
+    display.led_servers = led_servers
+    if display.check_settings():
+        game_type = 'restart'
+    config_leds = Config.read_file("Raspberry_Leds")
+    config_target_leds = Config.read_file("LEDTarget")
+
 if game_type != 'restart' and Config.file_exists and display.calibration_needed():
     # Configuration made without the target (page of the web site, target of no known
     # model) : only its segments are asked

@@ -661,6 +661,24 @@ EOF
     ok "Fond de l'ouverture de session : derniere image de la video d'introduction"
 fi
 
+# ------------------------------------------------------------
+# Configuration deposee sur la carte : verifiee au lancement du jeu
+# ------------------------------------------------------------
+# raspydarts-boot (scripts/install_on_pi.sh) met a sa place le raspydarts.cfg depose sur la partition
+# de demarrage d'une borne sans configuration ; il laisse maintenant raspydarts.cfg.a-verifier, que le
+# jeu lit pour montrer « Verifions vos parametres ». Les bornes installees avant : leur script complete
+BOOT_SCRIPT=/usr/local/sbin/raspydarts-boot
+if [ -f "$BOOT_SCRIPT" ]; then
+    if grep -q 'raspydarts.cfg.a-verifier' "$BOOT_SCRIPT"; then
+        ok 'Configuration deposee verifiee au lancement (deja en place)'
+    elif grep -q -E '^[[:space:]]*mv "\$BOOT/\$CFG" "\$USER_DIR/raspydarts\.cfg"$' "$BOOT_SCRIPT"; then
+        sed -i -E 's|^([[:space:]]*)mv "\$BOOT/\$CFG" "\$USER_DIR/raspydarts\.cfg"$|&\n\1: > "$USER_DIR/raspydarts.cfg.a-verifier"|' "$BOOT_SCRIPT"
+        ok 'Configuration deposee verifiee au lancement'
+    else
+        warn 'raspydarts-boot : configuration deposee non verifiee au lancement (script inattendu)'
+    fi
+fi
+
 # Version reglee : le jeu ne relance ce script qu'a la version suivante
 mkdir -p "$(dirname "$STATE")"
 head -n 1 "$PYDARTS/VERSION" 2>/dev/null > "$STATE"

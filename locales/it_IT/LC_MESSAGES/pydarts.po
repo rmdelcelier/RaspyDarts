@@ -701,7 +701,7 @@ msgid "config-leds_choice"
 msgstr "LED del bersaglio"
 
 msgid "config-leds_question"
-msgstr "Il tuo bersaglio ha dei LED all'interno (scheda LED del bersaglio)?"
+msgstr "Il vostro bersaglio ha LED che illuminano i suoi segmenti? (Le strisce LED della postazione si regolano più avanti.)"
 
 msgid "config-buttons_choice"
 msgstr "Configurazione pulsanti"
@@ -2142,7 +2142,6 @@ msgstr "Modalità League (squadre da 2: 4, 6 o 8 giocatori)"
 
 msgid "Chti_501-421"
 msgstr "Bonus 421 (-100 punti)"
-
 
 ######## HO ONE ######
 
@@ -4721,7 +4720,6 @@ msgstr "Installazione di Raspy2DMD {version}: controlla i progressi sul DMD"
 msgid "raspy2dmd-updated"
 msgstr "Raspy2DMD {version} installato"
 
-
 msgid "raspy2dmd-install-elapsed"
 msgstr "Tempo trascorso: {time}"
 
@@ -5585,7 +5583,6 @@ msgstr "Orizzontale"
 msgid "ho_one-display-classic"
 msgstr "Classica"
 
-
 msgid "usb-pads-gamepad"
 msgstr "Gamepad"
 
@@ -5604,7 +5601,6 @@ msgstr "Pulsanti imparati: provateli, poi salvate"
 msgid "usb-pads-button"
 msgstr "Pulsante"
 
-
 msgid "error-report-title"
 msgstr "Si è verificato un errore"
 
@@ -5616,7 +5612,6 @@ msgstr "Il gioco ha avuto un problema"
 
 msgid "error-report-scan"
 msgstr "Scansionate il codice QR per segnalarcelo su GitHub"
-
 
 msgid "raspy2dmd-uninstall"
 msgstr "Disinstallare Raspy2DMD"
@@ -5636,13 +5631,11 @@ msgstr "Raspy2DMD è disinstallato"
 msgid "raspy2dmd-uninstall-error"
 msgstr "Disinstallazione non riuscita (vedi logs/raspy2dmd_uninstall.log)"
 
-
 msgid "dmd_shutdown"
 msgstr "Spegnere Raspy2DMD con RaspyDarts"
 
 msgid "dmd_player_color"
 msgstr "Mostrare i testi di Raspy2DMD nel colore del giocatore"
-
 
 msgid "screen_mode"
 msgstr "Risoluzione dello schermo"
@@ -5662,13 +5655,11 @@ msgstr "Al riavvio premere un pulsante: altrimenti torna la risoluzione preceden
 msgid "screen-mode-error"
 msgstr "Risoluzione non applicata (vedi logs/raspydarts.log)"
 
-
 msgid "editor-title-band"
 msgstr "Banda del titolo"
 
 msgid "editor-title-text"
 msgstr "Testo del titolo"
-
 
 msgid "button-leds"
 msgstr "LED dei pulsanti"
@@ -5721,7 +5712,6 @@ msgstr "Quando il gioco attende questo pulsante (fine del turno)"
 msgid "button-leds-sub-press"
 msgstr "Senza sosta o con pausa: finché è acceso; N volte poi fisso: a ogni pressione"
 
-
 msgid "button-leds-mode"
 msgstr "Lampeggio"
 
@@ -5747,24 +5737,16 @@ msgid "config-tire_choice"
 msgstr "Anello del bersaglio"
 
 msgid "config-tire_question"
-msgstr "Il bersaglio ha un anello illuminato, e dove sono collegati i suoi LED?"
+msgstr "Quali parti del bersaglio hanno LED?"
 
 msgid "config-tire-none"
 msgstr "Senza anello"
-
-msgid "config-tire-before"
-msgstr "Con anello, collegato prima dei quarti"
-
-msgid "config-tire-after"
-msgstr "Con anello, collegato dopo i quarti"
-
 
 msgid "usb-pads-hold-help"
 msgstr "Tenere premuto un pulsante del pad o del gamepad 3 secondi per andare a Indietro e Salva"
 
 msgid "usb-pads-hold-done"
 msgstr "Indietro e Salva: la manopola passa dall'uno all'altro, la pressione conferma"
-
 
 msgid "usb-pads-led"
 msgstr "Illuminazione"
@@ -5786,7 +5768,6 @@ msgstr "Illuminazione inviata al pad (Salva per mantenerla)"
 
 msgid "usb-pads-led-error"
 msgstr "Illuminazione non inviata (vedi logs/raspydarts.log)"
-
 
 msgid "theme-customize"
 msgstr "Personalizzare il tema"
@@ -5863,7 +5844,6 @@ msgstr "Al centro"
 msgid "theme-align-right"
 msgstr "A destra"
 
-
 msgid "theme-keyboard-mouse"
 msgstr "Manopola o frecce: scegliere - Convalida: aprire o cambiare - Pressione lunga o Esc: indietro"
 
@@ -5890,7 +5870,6 @@ msgstr "Valore…"
 
 msgid "theme-round-max"
 msgstr "Massimo (pillola)"
-
 
 msgid "theme-origin-value"
 msgstr "Valore del tema"
@@ -5955,13 +5934,11 @@ msgstr "{folders} cartelle · {videos} video"
 msgid "explorer-video-loading"
 msgstr "caricamento dell'anteprima…"
 
-
 msgid "animated-background-auto-short"
 msgstr "Auto ({rate}/s)"
 
 msgid "animated-background-auto-still-short"
 msgstr "Auto (fissa)"
-
 
 msgid "activity_corner"
 msgstr "Popup informativo"
@@ -5993,7 +5970,6 @@ msgstr "Sfondo animato: video illeggibile"
 msgid "activity-raspy2dmd"
 msgstr "Installazione di Raspy2DMD"
 
-
 msgid "update_ready"
 msgstr "Quando è disponibile un aggiornamento"
 
@@ -6023,7 +5999,6 @@ msgstr "Aggiornamento {version} pronto"
 
 msgid "activity-update-failed"
 msgstr "Download dell'aggiornamento non riuscito"
-
 
 msgid "animated-background-effect"
 msgstr "Effetto disegnato"
@@ -6097,7 +6072,6 @@ msgstr "Normale"
 msgid "animated-effect-speed-fast"
 msgstr "Veloce"
 
-
 msgid "netwait-background"
 msgstr "Attendere in background"
 
@@ -6131,10 +6105,8 @@ msgstr "Una partita in rete è in attesa. Abbandonarla?"
 msgid "netwait-abandon-explain"
 msgstr "No: la partita in rete continua ad attendere i giocatori"
 
-
 msgid "activity-sample"
 msgstr "Esempio: preparazione 45 %"
-
 
 msgid "edit-screens-panel-buttons"
 msgstr "Sfondi, pulsanti e scorciatoie"
@@ -6274,14 +6246,11 @@ msgstr "Forme geometriche"
 msgid "animated-effect-hint"
 msgstr "Sinistra / destra: cambiare il valore · Convalidare: l'elenco · Salvare per tenerlo"
 
-
 msgid "animated-background-scenes-hint"
 msgstr "Disegnati dalla macchina, senza video: ognuno nell'anteprima"
 
-
 msgid "explorer-holds-files"
 msgstr "{folders} cartelle · {files} file"
-
 
 msgid "theme-export-where"
 msgstr "Esportare il tema: dove?"
@@ -6295,7 +6264,6 @@ msgstr "Impossibile scrivere in questa cartella"
 msgid "theme-import-hint"
 msgstr "Un file .zip, o una cartella aperta poi « Scegliere questa cartella »"
 
-
 msgid "explorer-theme-videos"
 msgstr "Tema"
 
@@ -6307,7 +6275,6 @@ msgstr "Niente da scegliere in questa cartella"
 
 msgid "explorer-empty-pick"
 msgstr "Nessuna sottocartella: « Scegliere questa cartella » per prenderla"
-
 
 msgid "animated-background-type"
 msgstr "Tipo di sfondo"
@@ -6357,10 +6324,8 @@ msgstr "Lo sfondo disegnato dalla macchina, con le particelle sopra"
 msgid "animated-type-help-video"
 msgstr "Un video (MP4, WebM…) o una GIF animata, preparata una sola volta in background"
 
-
 msgid "animated-background-scene-color"
 msgstr "Colore dello sfondo"
-
 
 msgid "animated-effect-confetti"
 msgstr "Coriandoli"
@@ -6386,7 +6351,6 @@ msgstr "Fuochi d'artificio"
 msgid "animated-scene-soft-lights"
 msgstr "Luci soffuse"
 
-
 msgid "editor-color-normal"
 msgstr "Colore (normale)"
 
@@ -6396,10 +6360,8 @@ msgstr "Colore (selezionato)"
 msgid "editor-color-transparent"
 msgstr "Trasparente"
 
-
 msgid "editor-no-name"
 msgstr "Pulsante senza nome"
-
 
 msgid "editor-name-type"
 msgstr "Digitare un nome"
@@ -6418,7 +6380,6 @@ msgstr "Nessun nome"
 
 msgid "editor-name-nothing"
 msgstr "Nessuna traduzione con questa parola"
-
 
 msgid "raspy2dmd-settings"
 msgstr "Impostazioni"
@@ -6588,7 +6549,6 @@ msgstr "Questo stile: Raspy2DMD 1.6.2.4 o successivo"
 msgid "dmd-version-old-1624"
 msgstr "Questo stile: Raspy2DMD 1.6.2.4 o successivo (installato: {}); al suo posto Moderno"
 
-
 msgid "i2c-off-question"
 msgstr "Il bersaglio o i pulsanti usano i GPIO 2 e 3: il collegamento delle schede di espansione (I2C) è disattivato. Riavviare ora la macchina perché funzionino?"
 
@@ -6604,10 +6564,8 @@ msgstr "Ci sono pulsanti dichiarati su una scheda MCP, ma il collegamento I2C no
 msgid "i2c-restarting"
 msgstr "Riavvio della macchina…"
 
-
 msgid "qr_popup_s"
 msgstr "Durata del codice QR delle foto a fine partita"
-
 
 msgid "intro-video"
 msgstr "Video di introduzione"
@@ -6630,13 +6588,11 @@ msgstr "Video di introduzione del tema salvato: al prossimo avvio"
 msgid "intro-video-failed"
 msgstr "Il video non ha potuto essere preparato"
 
-
 msgid "theme-valign-top"
 msgstr "In alto"
 
 msgid "theme-valign-bottom"
 msgstr "In basso"
-
 
 msgid "theme-position-set"
 msgstr "Definire la posizione…"
@@ -6661,7 +6617,6 @@ msgstr "Immagine (premuto)"
 
 msgid "intro-video-perso"
 msgstr "Quella scelta"
-
 
 msgid "autodarts"
 msgstr "Autodarts"
@@ -7428,7 +7383,6 @@ msgstr "Creazione artistica"
 msgid "Participation à la création artistique : partager un thème sur RaspyHub"
 msgstr "Partecipare alla creazione artistica: condividere un tema su RaspyHub"
 
-
 ######## FIESTA ########
 
 msgid "Description-Fiesta"
@@ -7767,7 +7721,6 @@ msgstr "Una sola freccetta, il più vicino possibile al centro"
 msgid "Fiesta-devil-COUNT_UP_UNE_FLECHE_CENTRE"
 msgstr "Una sola freccetta: contano solo i Bull"
 
-
 ######## ASSISTANT : CARTES ET BOUTONS ########
 
 msgid "wizard-card-title"
@@ -7811,7 +7764,6 @@ msgstr "Annulla (Esc)"
 
 msgid "btnwiz-mcp"
 msgstr "Schede di espansione (MCP) trovate: {count}"
-
 
 ######## ASSISTANT : LED ########
 
@@ -7902,7 +7854,6 @@ msgstr "Fine"
 msgid "pinwiz-taken"
 msgstr "GPIO {}: già occupato da {}"
 
-
 msgid "online-room-public"
 msgstr "Pubblico"
 
@@ -7966,10 +7917,6 @@ msgstr "Aggiungi un giocatore"
 msgid "players-add-robot"
 msgstr "Aggiungi un robot"
 
-
-
-
-
 msgid "player-action-remove"
 msgstr "Togli dalla partita"
 
@@ -7988,19 +7935,14 @@ msgstr "Robot Pro"
 msgid "robot-level-5"
 msgstr "Robot Esperto"
 
-
 msgid "robot-name"
 msgstr "Robot"
-
-
 
 msgid "avatars-humains"
 msgstr "Giocatori"
 
 msgid "avatars-animaux"
 msgstr "Animali"
-
-
 
 msgid "avatars-vehicules"
 msgstr "Veicoli"
@@ -8016,7 +7958,6 @@ msgstr "Nome"
 
 msgid "player-field-colour"
 msgstr "Colore"
-
 
 msgid "player-validate"
 msgstr "Conferma"
@@ -8249,9 +8190,6 @@ msgstr "Rimetti al suo posto"
 msgid "players-editor-reset-all"
 msgstr "Rimetti tutto al suo posto"
 
-
-
-
 msgid "players-editor-put-back"
 msgstr "Rimetti un elemento tolto"
 
@@ -8275,7 +8213,6 @@ msgstr "Sfondo animato"
 
 msgid "ghost-of"
 msgstr "Robot di {name}"
-
 
 msgid "robot-ghost"
 msgstr "Robot di un giocatore"
@@ -12302,7 +12239,6 @@ msgstr "Confermi di nuovo per cambiare il codice"
 msgid "online-room-players"
 msgstr "Numero massimo di giocatori"
 
-
 msgid "online-server-connecting"
 msgstr "Connessione al server…"
 
@@ -12592,16 +12528,10 @@ msgid "wizard-leds-count"
 msgstr "{n} LED"
 
 msgid "wizard-leds-home"
-msgstr "LED fatti in casa"
+msgstr "Scheda fatta in casa"
 
 msgid "wizard-leds-home-sub"
-msgstr "Assegnati poi in Configurazione hardware > LED > Assegnazione LED"
-
-msgid "wizard-tire-per-segment"
-msgstr "Quanti LED per settore dell'anello?"
-
-msgid "wizard-tire-first"
-msgstr "Numero di LED del bersaglio, senza l'anello"
+msgstr "I suoi LED contati parte per parte, subito dopo"
 
 msgid "online-set-raspyhub"
 msgstr "Account RaspyHub della macchina"
@@ -13217,3 +13147,249 @@ msgstr "Audio: video di inizio partita"
 
 msgid "btnwiz-output-pin-sub"
 msgstr "Pin {pin}: se questo pulsante si blocca o viene letto male, collegatelo a un altro pin"
+
+msgid "config-tire-full"
+msgstr "Anello, quarti e centro"
+
+msgid "config-tire-only"
+msgstr "Solo l'anello"
+
+msgid "config-tire-bull"
+msgstr "Anello e centro"
+
+msgid "config-tire-quarters"
+msgstr "Anello e quarti"
+
+msgid "config-tire-order"
+msgstr "L'anello è collegato prima o dopo gli altri LED?"
+
+msgid "config-tire-first"
+msgstr "Prima l'anello"
+
+msgid "config-tire-last"
+msgstr "L'anello per ultimo"
+
+msgid "ledmap-title"
+msgstr "I miei LED del bersaglio"
+
+msgid "ledmap-q-tire"
+msgstr "Quanti LED in ogni segmento dell'anello?"
+
+msgid "ledmap-no-tire"
+msgstr "0: nessun LED nell'anello"
+
+msgid "ledmap-zero"
+msgstr "0: nessun LED in questa zona"
+
+msgid "ledmap-q-tire_first"
+msgstr "L'anello è collegato prima o dopo i quarti e il centro?"
+
+msgid "ledmap-tire-first"
+msgstr "Prima l'anello"
+
+msgid "ledmap-tire-last"
+msgstr "L'anello per ultimo, dopo il centro"
+
+msgid "ledmap-q-D"
+msgstr "Quanti LED nel doppio di ogni segmento?"
+
+msgid "ledmap-q-SO"
+msgstr "Quanti LED nel singolo esterno (tra il doppio e il triplo)?"
+
+msgid "ledmap-q-T"
+msgstr "Quanti LED nel triplo di ogni segmento?"
+
+msgid "ledmap-q-SI"
+msgstr "Quanti LED nel singolo interno (tra il triplo e il centro)?"
+
+msgid "ledmap-q-SB"
+msgstr "Quanti LED nel bull singolo (25)?"
+
+msgid "ledmap-q-DB"
+msgstr "Quanti LED nel bull doppio (50)?"
+
+msgid "ledmap-q-start"
+msgstr "Da quale segmento entra il filo nel bersaglio?"
+
+msgid "ledmap-touch"
+msgstr "Toccate il segmento sul disegno, o cambiatelo con - e +"
+
+msgid "ledmap-q-clockwise"
+msgstr "In quale senso il filo fa il giro del bersaglio?"
+
+msgid "ledmap-cw"
+msgstr "In senso orario"
+
+msgid "ledmap-ccw"
+msgstr "In senso antiorario"
+
+msgid "ledmap-q-path"
+msgstr "Come passa il filo da un segmento al successivo?"
+
+msgid "ledmap-path-quarters"
+msgstr "Andata e ritorno, ripartendo dallo stesso lato ogni 5 segmenti (DartCab)"
+
+msgid "ledmap-path-zigzag"
+msgstr "Andata e ritorno su tutto il bersaglio"
+
+msgid "ledmap-path-same"
+msgstr "Ogni segmento nello stesso senso"
+
+msgid "ledmap-q-inward"
+msgstr "Da dove entra il filo nel primo segmento?"
+
+msgid "ledmap-edge"
+msgstr "Dal bordo (il doppio)"
+
+msgid "ledmap-bull"
+msgstr "Dal lato del centro"
+
+msgid "ledmap-q-summary"
+msgstr "Il vostro bersaglio ha {total} LED. Sul bersaglio, la luce fa il giro come nel disegno?"
+
+msgid "ledmap-part-tire"
+msgstr "Anello"
+
+msgid "ledmap-part-D"
+msgstr "Doppio"
+
+msgid "ledmap-part-SO"
+msgstr "Singolo esterno"
+
+msgid "ledmap-part-T"
+msgstr "Triplo"
+
+msgid "ledmap-part-SI"
+msgstr "Singolo interno"
+
+msgid "ledmap-part-SB"
+msgstr "Bull singolo"
+
+msgid "ledmap-part-DB"
+msgstr "Bull doppio"
+
+msgid "ledmap-total"
+msgstr "Totale: {total} LED (da 0 a {last})"
+
+msgid "wizard-card-granboard"
+msgstr "GranBoard via Bluetooth"
+
+msgid "wizard-card-granboard-sub"
+msgstr "Bersaglio elettronico, senza scheda di interfaccia"
+
+msgid "ledmap-sweep"
+msgstr "Sul vostro bersaglio, la luce deve girare come i punti gialli: dal 20, in senso orario, un segmento dopo l'altro, poi il centro. Altrimenti, cambiate la risposta."
+
+msgid "ledmap-expected"
+msgstr "Ciò che il vostro bersaglio deve fare"
+
+msgid "check-title"
+msgstr "Verifichiamo le vostre impostazioni"
+
+msgid "check-sub"
+msgstr "È stata messa una configurazione sulla scheda SD. Verificate ogni riga: «Modifica» apre la schermata dell'assistente che la imposta."
+
+msgid "check-language"
+msgstr "Lingua"
+
+msgid "check-orientation"
+msgstr "Schermo"
+
+msgid "check-card"
+msgstr "Scheda e bersaglio"
+
+msgid "check-target_leds"
+msgstr "LED del bersaglio"
+
+msgid "check-strip"
+msgstr "Striscia LED"
+
+msgid "check-buttons"
+msgstr "Pulsanti"
+
+msgid "check-webcam"
+msgstr "Webcam"
+
+msgid "check-raspyhub"
+msgstr "RaspyHub"
+
+msgid "check-none"
+msgstr "Nessuna impostazione"
+
+msgid "check-own-card"
+msgstr "Scheda personalizzata"
+
+msgid "check-not-calibrated"
+msgstr "segmenti da calibrare"
+
+msgid "check-leds-value"
+msgstr "GPIO {pin} · {n} LED"
+
+msgid "check-buttons-value"
+msgstr "{n} pulsanti ({where})"
+
+msgid "check-webcam-value"
+msgstr "Foto in {size}"
+
+msgid "check-linked"
+msgstr "Postazione collegata"
+
+msgid "check-not-linked"
+msgstr "Postazione non collegata"
+
+msgid "check-later"
+msgstr "Più tardi"
+
+msgid "check-all-good"
+msgstr "Tutto a posto"
+
+msgid "check-ok"
+msgstr "Va bene"
+
+msgid "check-edit"
+msgstr "Modifica"
+
+msgid "check-test"
+msgstr "Prova"
+
+msgid "check-help-language"
+msgstr "I testi del gioco sono in questa lingua."
+
+msgid "check-help-orientation"
+msgstr "Lo schermo è girato così. Se l'immagine non è dritta, scegliete un altro orientamento."
+
+msgid "check-help-card"
+msgstr "«Prova»: lanciate delle freccette, il segmento colpito viene mostrato. Se non corrisponde, modificate la scheda."
+
+msgid "check-help-target_leds"
+msgstr "Il vostro bersaglio deve accendersi come il disegno: il segmento cerchiato di giallo, dal 20, in senso orario, poi il centro. Altrimenti, modificate i LED."
+
+msgid "check-help-target_leds-none"
+msgstr "Nessun LED del bersaglio è impostato. Se il vostro bersaglio ne ha, modificate questa riga."
+
+msgid "check-help-strip"
+msgstr "La striscia deve accendersi ad arcobaleno su tutta la lunghezza. Altrimenti, modificate il suo pin o il numero di LED."
+
+msgid "check-help-strip-none"
+msgstr "Nessuna striscia LED è impostata. Se la vostra postazione ne ha una, modificate questa riga."
+
+msgid "check-help-buttons"
+msgstr "«Prova»: premete ogni pulsante, la sua funzione viene mostrata. Se non corrisponde, modificate i pulsanti."
+
+msgid "check-help-webcam"
+msgstr "Ecco l'immagine della webcam. Se è capovolta o assente, modificate la webcam."
+
+msgid "check-help-webcam-none"
+msgstr "Nessuna webcam è impostata. Se la vostra postazione ne ha una, modificate questa riga."
+
+msgid "check-help-raspyhub"
+msgstr "Collegata a RaspyHub, la postazione ritrova gli account dei giocatori e le loro statistiche."
+
+msgid "check-no-internet"
+msgstr "RaspyHub non è raggiungibile: verificate la connessione a Internet."
+
+msgid "check-no-picture"
+msgstr "Nessuna immagine dalla webcam"
+
+msgid "btnwiz-low-pin"
+msgstr "{pin} è a livello basso a riposo: non è un pulsante, ma il piezo / sensore d'urto. Questo pin può servire solo a lui."

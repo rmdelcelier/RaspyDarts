@@ -701,7 +701,7 @@ msgid "config-leds_choice"
 msgstr "LED de la cible"
 
 msgid "config-leds_question"
-msgstr "Votre cible a-t-elle des LED à l'intérieur (carte LED de la cible) ?"
+msgstr "Votre cible a-t-elle des LED qui éclairent ses segments ? (Les bandeaux de LED de la borne se règlent plus loin.)"
 
 msgid "config-buttons_choice"
 msgstr "Configuration des boutons"
@@ -1458,7 +1458,6 @@ msgstr "Bonus 'Doublé' obtenu"
 msgid "Bowling-triple-strike"
 msgstr "Bonus 'Triplé' obtenu"
 
-
 ######## BULLS ######
 
 msgid "Description-Bulls"
@@ -1490,7 +1489,6 @@ msgstr "Score pour gagner"
 
 msgid "Bulls-negatif_div2"
 msgstr "Négatif /2"
-
 
 ######## BY FIVE ######
 
@@ -1627,7 +1625,6 @@ msgstr " Le but du jeu est d'obtenir le meilleur score en fin de partie.\n"
 
 msgid "Chaos-max_round"
 msgstr "Nombre de tours"
-
 
 msgid "Chaos-oper1"
 msgstr "Symbole mathématique différent"
@@ -1784,7 +1781,6 @@ msgstr "Afficher le segment touché"
 msgid "Cricket-noscore"
 msgstr "No Score"
 
-
 ######## DRAGON ########
 
 msgid "Description-Dragon"
@@ -1815,8 +1811,6 @@ msgstr "Touchez le dragon pour marquer des points.\n"
 
 msgid "Dragon-max_round"
 msgstr "Nombre de tours"
-
-
 
 ######## DUEL ######
 
@@ -1865,11 +1859,6 @@ msgstr "Pénalité si MISS"
 
 msgid "Duel-speed"
 msgstr "Vitesse Paroles"
-
-
-
-
-
 
 ######## Dungeon ########
 
@@ -1974,8 +1963,6 @@ msgstr "Nombre de vies"
 
 msgid "Fighters-points"
 msgstr "Décompte les points du segment"
-
-
 
 ######## FOOTBALL ######
 
@@ -2105,7 +2092,6 @@ msgstr "Master-Active uniquement le DB"
 msgid "Golf-save"
 msgstr "C'est noté ;)"
 
-
 ######  HIGH SCORE  ######
 msgid "Description-High_Score"
 msgstr "Le plus simple des jeux de fléchettes.\n"
@@ -2196,7 +2182,6 @@ msgstr "Mode League (équipes de 2 : 4, 6 ou 8 joueurs)"
 
 msgid "Chti_501-421"
 msgstr "Bonus 421 (-100 points)"
-
 
 ######## HO ONE ######
 
@@ -2289,7 +2274,6 @@ msgstr "Intermédiaire"
 msgid "Horse-master"
 msgstr "Master"
 
-
 ######## Incendie ########
 
 msgid "Description-Incendie"
@@ -2339,7 +2323,6 @@ msgstr "Nombre de feux au départ"
 
 msgid "Incendie-number_of_lives"
 msgstr "Points de vie du bâtiment"
-
 
 ######## KAPITAL ######
 
@@ -2512,8 +2495,6 @@ msgstr "L'enculette"
 
 msgid "Mickey-noscore"
 msgstr "No Score"
-
-
 
 ######## MORPION ######
 
@@ -3230,7 +3211,6 @@ msgstr "L'horloge avance plus vite avec les doubles et triples"
 msgid "Round_the_clock-Time"
 msgstr "L'objectif change à fréquence régulière (en ms)"
 
-
 ######## ROUTINE ######
 
 msgid "Description-Routine"
@@ -3287,9 +3267,6 @@ msgstr "Tester 1 seul défi"
 
 msgid "Routine-nb_repetition"
 msgstr "Nb max de répétitions"
-
-
-
 
 ######## SABOTAGE #########
 
@@ -3416,7 +3393,6 @@ msgstr "Points"
 msgid "Shanghai-maitre"
 msgstr "Master"
 
-
 ######## SHOOT OUT ######
 
 msgid "Description-Shoot-out"
@@ -3464,7 +3440,6 @@ msgstr "Super shoot out"
 
 msgid "Shoot-out-segment"
 msgstr "Segment"
-
 
 ######## SIMON ######
 
@@ -3613,7 +3588,6 @@ msgstr "Touchez la bille rose"
 msgid "Snooker-noir"
 msgstr "Touchez la bille noire"
 
-
 ######## SWITCH_OFF #########
 msgid "Description-Switch"
 msgstr "Le but du jeu est d 'éteindre toutes les leds en touchant le chiffre associé\n"
@@ -3645,13 +3619,6 @@ msgstr "Le but du jeu est d 'éteindre toutes les leds en touchant le chiffre as
 
 msgid "Switch-numerique"
 msgstr "Ordre numérique"
-
-
-
-
-
-
-
 
 ######## TARGET #########
 
@@ -3750,7 +3717,6 @@ msgid "Tennis-retour"
 msgstr "Retour"
 
 ######## TOWER ######
-
 
 msgid "Description-Tower"
 msgstr "Sauvez votre princesse !\n"
@@ -3891,7 +3857,6 @@ msgstr "Dans ce jeu, volez des segments à votre adversaire\n"
 
 msgid "Voleur-simple50"
 msgstr "Le simple bull vaut 50 pts"
-
 
 ######## 321 ZLIP ######
 
@@ -4143,7 +4108,6 @@ msgstr "Simple bull"
 
 msgid "target-db"
 msgstr "Double bull"
-
 
 ######## Hangman ######
 
@@ -4718,7 +4682,6 @@ msgstr "Pour ce bouton seulement"
 msgid "editor-apply-all"
 msgstr "Pour tous les boutons de l'écran"
 
-
 msgid "usb-pads"
 msgstr "Paramétrage boutons, molettes et manettes USB"
 
@@ -4856,7 +4819,6 @@ msgstr "Installation de Raspy2DMD {version} : progression sur le DMD"
 
 msgid "raspy2dmd-updated"
 msgstr "Raspy2DMD {version} installé"
-
 
 msgid "raspy2dmd-install-elapsed"
 msgstr "Temps écoulé : {time}"
@@ -5452,7 +5414,6 @@ msgstr "Horizontal"
 msgid "ho_one-display-classic"
 msgstr "Classique"
 
-
 msgid "editor-image-none"
 msgstr "Aucune"
 
@@ -5606,7 +5567,6 @@ msgstr "Boutons appris : essayez-les, puis enregistrez"
 msgid "usb-pads-button"
 msgstr "Bouton"
 
-
 msgid "error-report-title"
 msgstr "Une erreur est survenue"
 
@@ -5618,7 +5578,6 @@ msgstr "Le jeu a rencontré un problème"
 
 msgid "error-report-scan"
 msgstr "Scannez le QR code pour nous le signaler sur GitHub"
-
 
 msgid "raspy2dmd-uninstall"
 msgstr "Désinstaller Raspy2DMD"
@@ -5638,13 +5597,11 @@ msgstr "Raspy2DMD est désinstallé"
 msgid "raspy2dmd-uninstall-error"
 msgstr "Désinstallation impossible (voir logs/raspy2dmd_uninstall.log)"
 
-
 msgid "dmd_shutdown"
 msgstr "Éteindre Raspy2DMD avec RaspyDarts"
 
 msgid "dmd_player_color"
 msgstr "Afficher les textes Raspy2DMD à la couleur du joueur"
-
 
 msgid "screen_mode"
 msgstr "Résolution de l'écran"
@@ -5664,13 +5621,11 @@ msgstr "Au redémarrage, appuyez sur un bouton : sans action, l'ancienne résolu
 msgid "screen-mode-error"
 msgstr "Résolution non appliquée (voir logs/raspydarts.log)"
 
-
 msgid "editor-title-band"
 msgstr "Bandeau du titre"
 
 msgid "editor-title-text"
 msgstr "Texte du titre"
-
 
 msgid "button-leds"
 msgstr "LED des boutons"
@@ -5723,7 +5678,6 @@ msgstr "Quand le jeu attend ce bouton (fin de la volée)"
 msgid "button-leds-sub-press"
 msgstr "Sans arrêt ou pause : tant qu'elle est allumée ; N fois puis fixe : à chaque appui"
 
-
 msgid "button-leds-mode"
 msgstr "Clignotement"
 
@@ -5749,24 +5703,16 @@ msgid "config-tire_choice"
 msgstr "Pneu de la cible"
 
 msgid "config-tire_question"
-msgstr "La cible a-t-elle un pneu éclairé, et où ses LED sont-elles branchées ?"
+msgstr "Quelles parties de la cible ont des LED ?"
 
 msgid "config-tire-none"
 msgstr "Sans pneu"
-
-msgid "config-tire-before"
-msgstr "Avec pneu, branché avant les quarts"
-
-msgid "config-tire-after"
-msgstr "Avec pneu, branché après les quarts"
-
 
 msgid "usb-pads-hold-help"
 msgstr "Maintenez un bouton du pavé ou de la manette 3 secondes pour aller sur Retour et Enregistrer"
 
 msgid "usb-pads-hold-done"
 msgstr "Retour et Enregistrer : la molette passe de l'un à l'autre, son appui valide"
-
 
 msgid "usb-pads-led"
 msgstr "Éclairage"
@@ -5788,7 +5734,6 @@ msgstr "Éclairage envoyé au pavé (Enregistrer pour le garder)"
 
 msgid "usb-pads-led-error"
 msgstr "Éclairage non envoyé (voir logs/raspydarts.log)"
-
 
 msgid "theme-customize"
 msgstr "Personnaliser le thème"
@@ -5865,7 +5810,6 @@ msgstr "Au centre"
 msgid "theme-align-right"
 msgstr "À droite"
 
-
 msgid "theme-keyboard-mouse"
 msgstr "Molette ou flèches : choisir - Valider : ouvrir ou changer - Appui long ou Échap : retour"
 
@@ -5892,7 +5836,6 @@ msgstr "Valeur…"
 
 msgid "theme-round-max"
 msgstr "Maximum (pilule)"
-
 
 msgid "theme-origin-value"
 msgstr "Valeur d'origine du thème"
@@ -5957,13 +5900,11 @@ msgstr "{folders} dossiers · {videos} vidéos"
 msgid "explorer-video-loading"
 msgstr "lecture de l'aperçu…"
 
-
 msgid "animated-background-auto-short"
 msgstr "Auto ({rate}/s)"
 
 msgid "animated-background-auto-still-short"
 msgstr "Auto (fixe)"
-
 
 msgid "activity_corner"
 msgstr "Popup d'information"
@@ -5995,7 +5936,6 @@ msgstr "Fond animé : vidéo illisible"
 msgid "activity-raspy2dmd"
 msgstr "Installation de Raspy2DMD"
 
-
 msgid "update_ready"
 msgstr "Quand une mise à jour est disponible"
 
@@ -6025,7 +5965,6 @@ msgstr "Mise à jour {version} prête"
 
 msgid "activity-update-failed"
 msgstr "Échec du téléchargement de la mise à jour"
-
 
 msgid "animated-background-effect"
 msgstr "Effet dessiné"
@@ -6099,7 +6038,6 @@ msgstr "Normale"
 msgid "animated-effect-speed-fast"
 msgstr "Rapide"
 
-
 msgid "netwait-background"
 msgstr "Attendre en tâche de fond"
 
@@ -6133,10 +6071,8 @@ msgstr "Une partie réseau est en attente. L'abandonner ?"
 msgid "netwait-abandon-explain"
 msgstr "Non : la partie réseau continue d'attendre ses joueurs"
 
-
 msgid "activity-sample"
 msgstr "Exemple : préparation 45 %"
-
 
 msgid "edit-screens-panel-buttons"
 msgstr "Fonds, boutons et raccourcis"
@@ -6276,14 +6212,11 @@ msgstr "Formes géométriques"
 msgid "animated-effect-hint"
 msgstr "Gauche / droite : changer la valeur · Valider : la liste · Enregistrer pour garder"
 
-
 msgid "animated-background-scenes-hint"
 msgstr "Dessinés par la borne, sans vidéo : chacun joué dans l'aperçu"
 
-
 msgid "explorer-holds-files"
 msgstr "{folders} dossiers · {files} fichiers"
-
 
 msgid "theme-export-where"
 msgstr "Exporter le thème : où ?"
@@ -6297,7 +6230,6 @@ msgstr "Impossible d'écrire dans ce dossier"
 msgid "theme-import-hint"
 msgstr "Un fichier .zip, ou un dossier ouvert puis « Choisir ce dossier »"
 
-
 msgid "explorer-theme-videos"
 msgstr "Thème"
 
@@ -6309,7 +6241,6 @@ msgstr "Rien à choisir dans ce dossier"
 
 msgid "explorer-empty-pick"
 msgstr "Aucun sous-dossier : « Choisir ce dossier » pour le prendre"
-
 
 msgid "animated-background-type"
 msgstr "Type de fond"
@@ -6359,10 +6290,8 @@ msgstr "Le fond dessiné par la borne, avec les particules par-dessus"
 msgid "animated-type-help-video"
 msgstr "Une vidéo (MP4, WebM…) ou un GIF animé, préparé une seule fois en tâche de fond"
 
-
 msgid "animated-background-scene-color"
 msgstr "Couleur du fond"
-
 
 msgid "animated-effect-confetti"
 msgstr "Confettis"
@@ -6388,7 +6317,6 @@ msgstr "Feu d'artifice"
 msgid "animated-scene-soft-lights"
 msgstr "Lumières douces"
 
-
 msgid "editor-color-normal"
 msgstr "Couleur (normal)"
 
@@ -6398,10 +6326,8 @@ msgstr "Couleur (sélectionné)"
 msgid "editor-color-transparent"
 msgstr "Transparente"
 
-
 msgid "editor-no-name"
 msgstr "Bouton sans nom"
-
 
 msgid "editor-name-type"
 msgstr "Saisir un nom"
@@ -6420,7 +6346,6 @@ msgstr "Aucun nom"
 
 msgid "editor-name-nothing"
 msgstr "Aucune traduction avec ce mot"
-
 
 msgid "raspy2dmd-settings"
 msgstr "Réglages"
@@ -6590,7 +6515,6 @@ msgstr "Ce style : Raspy2DMD 1.6.2.4 ou plus"
 msgid "dmd-version-old-1624"
 msgstr "Ce style : Raspy2DMD 1.6.2.4 ou plus (installé : {}) ; il est remplacé par Moderne"
 
-
 msgid "i2c-off-question"
 msgstr "La cible ou les boutons utilisent les GPIO 2 et 3 : la liaison des cartes d'extension (I2C) est coupée. Redémarrer la borne maintenant pour qu'ils fonctionnent ?"
 
@@ -6606,10 +6530,8 @@ msgstr "Des boutons sont déclarés sur une carte MCP, mais la liaison I2C n'a p
 msgid "i2c-restarting"
 msgstr "Redémarrage de la borne…"
 
-
 msgid "qr_popup_s"
 msgstr "Durée du QR code des photos en fin de partie"
-
 
 msgid "intro-video"
 msgstr "Vidéo d'introduction"
@@ -6632,13 +6554,11 @@ msgstr "Vidéo d'introduction du thème enregistrée : au prochain démarrage"
 msgid "intro-video-failed"
 msgstr "La vidéo n'a pas pu être préparée"
 
-
 msgid "theme-valign-top"
 msgstr "En haut"
 
 msgid "theme-valign-bottom"
 msgstr "En bas"
-
 
 msgid "theme-position-set"
 msgstr "Définir la position…"
@@ -6663,7 +6583,6 @@ msgstr "Image (enfoncé)"
 
 msgid "intro-video-perso"
 msgstr "Celle choisie"
-
 
 msgid "autodarts"
 msgstr "Autodarts"
@@ -7422,7 +7341,6 @@ msgstr "Une seule fléchette, au plus près du centre"
 msgid "Fiesta-devil-COUNT_UP_UNE_FLECHE_CENTRE"
 msgstr "Une seule fléchette : seuls les Bulls comptent"
 
-
 ######## ASSISTANT : CARTES ET BOUTONS ########
 
 msgid "wizard-card-title"
@@ -7466,7 +7384,6 @@ msgstr "Annuler (Échap)"
 
 msgid "btnwiz-mcp"
 msgstr "Cartes d'extension (MCP) trouvées : {count}"
-
 
 ######## ASSISTANT : LED ########
 
@@ -7557,7 +7474,6 @@ msgstr "Terminer"
 msgid "pinwiz-taken"
 msgstr "GPIO {} : déjà pris par {}"
 
-
 msgid "online-room-public"
 msgstr "Public"
 
@@ -7621,10 +7537,6 @@ msgstr "Ajouter un joueur"
 msgid "players-add-robot"
 msgstr "Ajouter un robot"
 
-
-
-
-
 msgid "player-action-remove"
 msgstr "Retirer de la partie"
 
@@ -7643,19 +7555,14 @@ msgstr "Robot Pro"
 msgid "robot-level-5"
 msgstr "Robot Expert"
 
-
 msgid "robot-name"
 msgstr "Robot"
-
-
 
 msgid "avatars-humains"
 msgstr "Joueurs"
 
 msgid "avatars-animaux"
 msgstr "Animaux"
-
-
 
 msgid "avatars-vehicules"
 msgstr "Véhicules"
@@ -7671,7 +7578,6 @@ msgstr "Nom"
 
 msgid "player-field-colour"
 msgstr "Couleur"
-
 
 msgid "player-validate"
 msgstr "Valider"
@@ -7904,9 +7810,6 @@ msgstr "Remettre à sa place"
 msgid "players-editor-reset-all"
 msgstr "Tout remettre à sa place"
 
-
-
-
 msgid "players-editor-put-back"
 msgstr "Remettre un élément retiré"
 
@@ -7930,7 +7833,6 @@ msgstr "Fond animé"
 
 msgid "ghost-of"
 msgstr "Robot de {name}"
-
 
 msgid "robot-ghost"
 msgstr "Robot d'un joueur"
@@ -11843,7 +11745,6 @@ msgstr "Validez une nouvelle fois pour changer le code"
 msgid "online-room-players"
 msgstr "Nombre de joueurs au maximum"
 
-
 msgid "online-server-connecting"
 msgstr "Connexion au serveur…"
 
@@ -12133,16 +12034,10 @@ msgid "wizard-leds-count"
 msgstr "{n} LED"
 
 msgid "wizard-leds-home"
-msgstr "LED faites maison"
+msgstr "Carte faite maison"
 
 msgid "wizard-leds-home-sub"
-msgstr "Affectées ensuite dans Paramétrage matériel > LED > Affectation des leds"
-
-msgid "wizard-tire-per-segment"
-msgstr "Combien de LED par segment du pneu ?"
-
-msgid "wizard-tire-first"
-msgstr "Nombre de LED de la cible, sans le pneu"
+msgstr "Ses LED comptées partie par partie, juste après"
 
 msgid "online-set-raspyhub"
 msgstr "Compte RaspyHub de la borne"
@@ -12758,3 +12653,249 @@ msgstr "Son : vidéo de début de partie"
 
 msgid "btnwiz-output-pin-sub"
 msgstr "Broche {pin} : si ce bouton se bloque ou se lit mal, branchez-le sur une autre broche"
+
+msgid "config-tire-full"
+msgstr "Pneu, quarts et centre"
+
+msgid "config-tire-only"
+msgstr "Pneu uniquement"
+
+msgid "config-tire-bull"
+msgstr "Pneu et centre"
+
+msgid "config-tire-quarters"
+msgstr "Pneu et quarts"
+
+msgid "config-tire-order"
+msgstr "Le pneu est-il branché avant ou après les autres LED ?"
+
+msgid "config-tire-first"
+msgstr "Le pneu en premier"
+
+msgid "config-tire-last"
+msgstr "Le pneu en dernier"
+
+msgid "ledmap-title"
+msgstr "Mes LED de cible"
+
+msgid "ledmap-q-tire"
+msgstr "Combien de LED dans chaque segment du pneu ?"
+
+msgid "ledmap-no-tire"
+msgstr "0 : pas de LED dans le pneu"
+
+msgid "ledmap-zero"
+msgstr "0 : pas de LED à cet endroit"
+
+msgid "ledmap-q-tire_first"
+msgstr "Le pneu est-il branché avant ou après les quarts et le centre ?"
+
+msgid "ledmap-tire-first"
+msgstr "Le pneu en premier"
+
+msgid "ledmap-tire-last"
+msgstr "Le pneu en dernier, après le centre"
+
+msgid "ledmap-q-D"
+msgstr "Combien de LED dans le double de chaque segment ?"
+
+msgid "ledmap-q-SO"
+msgstr "Combien de LED dans le simple extérieur (entre le double et le triple) ?"
+
+msgid "ledmap-q-T"
+msgstr "Combien de LED dans le triple de chaque segment ?"
+
+msgid "ledmap-q-SI"
+msgstr "Combien de LED dans le simple intérieur (entre le triple et le centre) ?"
+
+msgid "ledmap-q-SB"
+msgstr "Combien de LED dans le simple bull (25) ?"
+
+msgid "ledmap-q-DB"
+msgstr "Combien de LED dans le double bull (50) ?"
+
+msgid "ledmap-q-start"
+msgstr "Par quel segment le fil entre-t-il dans la cible ?"
+
+msgid "ledmap-touch"
+msgstr "Touchez le segment sur le dessin, ou changez-le avec - et +"
+
+msgid "ledmap-q-clockwise"
+msgstr "Dans quel sens le fil fait-il le tour de la cible ?"
+
+msgid "ledmap-cw"
+msgstr "Sens des aiguilles d'une montre"
+
+msgid "ledmap-ccw"
+msgstr "Sens inverse des aiguilles d'une montre"
+
+msgid "ledmap-q-path"
+msgstr "Comment le fil passe-t-il d'un segment au suivant ?"
+
+msgid "ledmap-path-quarters"
+msgstr "Allers-retours, en repartant du même côté tous les 5 segments (DartCab)"
+
+msgid "ledmap-path-zigzag"
+msgstr "Allers-retours sur toute la cible"
+
+msgid "ledmap-path-same"
+msgstr "Chaque segment dans le même sens"
+
+msgid "ledmap-q-inward"
+msgstr "Par où le fil entre-t-il dans le premier segment ?"
+
+msgid "ledmap-edge"
+msgstr "Par le bord (le double)"
+
+msgid "ledmap-bull"
+msgstr "Par le côté du centre"
+
+msgid "ledmap-q-summary"
+msgstr "Votre cible a {total} LED. Sur la cible, la lumière fait-elle bien le tour comme sur le dessin ?"
+
+msgid "ledmap-part-tire"
+msgstr "Pneu"
+
+msgid "ledmap-part-D"
+msgstr "Double"
+
+msgid "ledmap-part-SO"
+msgstr "Simple extérieur"
+
+msgid "ledmap-part-T"
+msgstr "Triple"
+
+msgid "ledmap-part-SI"
+msgstr "Simple intérieur"
+
+msgid "ledmap-part-SB"
+msgstr "Simple bull"
+
+msgid "ledmap-part-DB"
+msgstr "Double bull"
+
+msgid "ledmap-total"
+msgstr "Total : {total} LED (0 à {last})"
+
+msgid "wizard-card-granboard"
+msgstr "GranBoard en Bluetooth"
+
+msgid "wizard-card-granboard-sub"
+msgstr "Cible électronique, sans carte d'interface"
+
+msgid "ledmap-sweep"
+msgstr "Sur votre cible, la lumière doit tourner comme les points jaunes : à partir du 20, dans le sens des aiguilles d'une montre, un segment après l'autre, puis le centre. Sinon, changez la réponse."
+
+msgid "ledmap-expected"
+msgstr "Ce que votre cible doit faire"
+
+msgid "check-title"
+msgstr "Vérifions vos paramètres"
+
+msgid "check-sub"
+msgstr "Une configuration a été déposée sur la carte SD. Vérifiez chaque ligne : « Modifier » ouvre l'écran de l'assistant qui la règle."
+
+msgid "check-language"
+msgstr "Langue"
+
+msgid "check-orientation"
+msgstr "Écran"
+
+msgid "check-card"
+msgstr "Carte et cible"
+
+msgid "check-target_leds"
+msgstr "LED de la cible"
+
+msgid "check-strip"
+msgstr "Bandeau de LED"
+
+msgid "check-buttons"
+msgstr "Boutons"
+
+msgid "check-webcam"
+msgstr "Webcam"
+
+msgid "check-raspyhub"
+msgstr "RaspyHub"
+
+msgid "check-none"
+msgstr "Aucun réglage"
+
+msgid "check-own-card"
+msgstr "Carte personnalisée"
+
+msgid "check-not-calibrated"
+msgstr "segments à calibrer"
+
+msgid "check-leds-value"
+msgstr "GPIO {pin} · {n} LED"
+
+msgid "check-buttons-value"
+msgstr "{n} boutons ({where})"
+
+msgid "check-webcam-value"
+msgstr "Photos en {size}"
+
+msgid "check-linked"
+msgstr "Borne reliée"
+
+msgid "check-not-linked"
+msgstr "Borne non reliée"
+
+msgid "check-later"
+msgstr "Plus tard"
+
+msgid "check-all-good"
+msgstr "Tout est bon"
+
+msgid "check-ok"
+msgstr "C'est bon"
+
+msgid "check-edit"
+msgstr "Modifier"
+
+msgid "check-test"
+msgstr "Tester"
+
+msgid "check-help-language"
+msgstr "Les textes du jeu sont dans cette langue."
+
+msgid "check-help-orientation"
+msgstr "L'écran est tourné de cette façon. Si l'image n'est pas droite, choisissez une autre orientation."
+
+msgid "check-help-card"
+msgstr "« Tester » : lancez des fléchettes, le segment touché s'affiche. S'il ne correspond pas, modifiez la carte."
+
+msgid "check-help-target_leds"
+msgstr "Votre cible doit s'allumer comme le dessin : le segment entouré de jaune, à partir du 20, dans le sens des aiguilles d'une montre, puis le centre. Sinon, modifiez les LED."
+
+msgid "check-help-target_leds-none"
+msgstr "Aucune LED de cible n'est réglée. Si votre cible en a, modifiez cette ligne."
+
+msgid "check-help-strip"
+msgstr "Le bandeau doit s'allumer en arc-en-ciel sur toute sa longueur. Sinon, modifiez sa broche ou son nombre de LED."
+
+msgid "check-help-strip-none"
+msgstr "Aucun bandeau de LED n'est réglé. Si votre borne en a un, modifiez cette ligne."
+
+msgid "check-help-buttons"
+msgstr "« Tester » : appuyez sur chaque bouton, sa fonction s'affiche. Si elle ne correspond pas, modifiez les boutons."
+
+msgid "check-help-webcam"
+msgstr "Voici l'image de la webcam. Si elle est à l'envers ou absente, modifiez la webcam."
+
+msgid "check-help-webcam-none"
+msgstr "Aucune webcam n'est réglée. Si votre borne en a une, modifiez cette ligne."
+
+msgid "check-help-raspyhub"
+msgstr "Reliée à RaspyHub, la borne retrouve les comptes des joueurs et leurs statistiques."
+
+msgid "check-no-internet"
+msgstr "RaspyHub n'est pas joignable : vérifiez la connexion à Internet."
+
+msgid "check-no-picture"
+msgstr "Pas d'image de la webcam"
+
+msgid "btnwiz-low-pin"
+msgstr "{pin} est à l'état bas au repos : ce n'est pas un bouton, mais le piezo / capteur de choc. Cette broche ne peut servir qu'à lui."
