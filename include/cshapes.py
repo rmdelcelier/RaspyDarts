@@ -3,19 +3,22 @@
 Shapes with smooth edges (not a staircase), in the place of pygame.draw.circle / polygon / line :
 the same arguments, so that a call changes by its name only.
 
-Drawn straight on the surface by pygame.gfxdraw (the edge pixels get a part of the colour, by
-how much of them the shape covers) : no surface to make, no cache, 2 to 3 times what pygame.draw
-takes, that is a few hundredths of a millisecond for a shape of the screens (measured on a
-Raspberry Pi 4). Nothing is drawn twice : the shapes of the menus are the same at each image.
+Two ways, by where the shape goes :
+The shape is drawn 4 to 8 times larger on a small surface, reduced (the edge pixels get a part of
+the colour, by how much of them the shape covers), then put in its place : on the screen as well
+as on a picture with transparency (SRCALPHA : the pictures kept to be shown again and again). The
+colour is in every pixel of the small surface, transparent ones included, so the edge has no dark
+fringe. The small image is kept for the next image (the shapes of the screens are the same at
+each image) : a shape costs a few hundredths of a millisecond when it is already made (measured on
+a Raspberry Pi 4), a few milliseconds the first time. A thin straight line on the screen comes
+from pygame.draw.aaline.
 
-Where this would be worse than before, the shape is drawn by pygame.draw as it was :
-- a surface with transparency (SRCALPHA) : gfxdraw blends the colour with the transparent pixels,
-  the edge gets a dark fringe and a half transparent colour is divided by two ;
-- a shape too small to have an edge to smooth, a coordinate gfxdraw does not take (it reads
-  16 bits integers), a surface it does not know.
-A colour with transparency on a surface without it : drawn opaque, as pygame.draw does.
+Where this would be worse than before, the shape is drawn by pygame.draw as it was : a shape too
+small to have an edge to smooth, a colour with transparency on a surface with transparency (it
+replaces what is there, an image would add to it), a shape too large for its image to be worth
+it, a coordinate that cannot be drawn (16 bits integers).
 '''
-import functools
+import collections
 import math
 
 import pygame
@@ -23,13 +26,45 @@ from pygame import gfxdraw
 
 # The largest circle (radius) drawn from an image : beyond, the image costs more than it brings
 SPRITE_LARGEST = 160
+# The largest polygon (pixels, one side) drawn from an image : beyond, the image costs more than it brings
+BIG_LARGEST = 400
+SCALE = 4
+# What the images kept for the next image may take (bytes) : the oldest one goes first
+KEPT_BYTES = 24 * 1024 * 1024
+
+KEPT = collections.OrderedDict()
+KEPT_SIZE = [0]
 
 
-def can_smooth(surface):
+def kept(key, make):
     '''
-    Whether gfxdraw can draw smooth on this surface : not on a surface with transparency
+    The image kept for this key, made (and kept) by make() if there is none
     '''
-    return not surface.get_flags() & pygame.SRCALPHA
+    sprite = KEPT.get(key)
+    if sprite is not None:
+        KEPT.move_to_end(key)
+        return sprite
+    sprite = make()
+    KEPT[key] = sprite
+    KEPT_SIZE[0] += sprite.get_width() * sprite.get_height() * 4
+    while KEPT_SIZE[0] > KEPT_BYTES and len(KEPT) > 1:
+        old = KEPT.popitem(last=False)[1]
+        KEPT_SIZE[0] -= old.get_width() * old.get_height() * 4
+    return sprite
+
+
+def transparent(surface):
+    '''
+    Whether the surface has transparency (a picture kept to be shown)
+    '''
+    return bool(surface.get_flags() & pygame.SRCALPHA)
+
+
+def solid(color):
+    '''
+    Whether a colour has no transparency
+    '''
+    return len(color) < 4 or color[3] == 255
 
 
 def opaque(color):
@@ -41,27 +76,60 @@ def opaque(color):
 
 def whole(point):
     '''
-    A point with integer coordinates (gfxdraw takes no other)
+    A point with integer coordinates
     '''
     return int(round(point[0])), int(round(point[1]))
 
 
-@functools.lru_cache(maxsize=64)
+def reduced(big, size, color):
+    '''
+    A surface drawn larger, reduced to its size, its colour back to what it was (the reduction
+    loses a level or two of every component)
+    '''
+    sprite = pygame.transform.smoothscale(big, size)
+    sprite.fill((0, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MULT)
+    sprite.fill(color + (0,), special_flags=pygame.BLEND_RGBA_ADD)
+    return sprite
+
+
 def circle_sprite(radius, width, color):
     '''
-    A disc or a ring as a small image with smooth edges : drawn 4 times larger then reduced (cached : the rings
-    of the screens are the same at each image). The colour is in every pixel, transparent ones
-    included, so that the edge has no dark fringe.
+    A disc or a ring as a small image with smooth edges (kept : see the top of the file)
     '''
-    scale = 8 if radius <= 40 else 4
+    scale = 8 if radius <= 40 else SCALE
     side = 2 * radius + 2
     big = pygame.Surface((side * scale, side * scale), pygame.SRCALPHA, 32)
     big.fill(color + (0,))
     pygame.draw.circle(big, color + (255,), (side * scale // 2, side * scale // 2), radius * scale - scale // 2, width * scale)
-    sprite = pygame.transform.smoothscale(big, (side, side))
-    sprite.fill((0, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MULT)
-    sprite.fill(color + (0,), special_flags=pygame.BLEND_RGBA_ADD)
-    return sprite
+    return reduced(big, (side, side), color)
+
+
+def polygon_sprite(corners, width, color, size):
+    '''
+    A polygon as a small image with smooth edges, its corners in the image (kept : the shapes of
+    the screens are the same at each image)
+    '''
+    big = pygame.Surface((size[0] * SCALE, size[1] * SCALE), pygame.SRCALPHA, 32)
+    big.fill(color + (0,))
+    pygame.draw.polygon(big, color + (255,), [(x * SCALE, y * SCALE) for x, y in corners], width * SCALE)
+    return reduced(big, size, color)
+
+
+def drawn_polygon(surface, color, points, width):
+    '''
+    A polygon put as an image with smooth edges, or None where it is too large for that
+    '''
+    xs, ys = [point[0] for point in points], [point[1] for point in points]
+    margin = width + 2
+    left, top = math.floor(min(xs)) - margin, math.floor(min(ys)) - margin
+    right, bottom = math.ceil(max(xs)) + margin, math.ceil(max(ys)) + margin
+    if right - left > BIG_LARGEST or bottom - top > BIG_LARGEST:
+        return None
+    # (the corners to a quarter of a pixel : a shape which moves slowly is not made again at each step)
+    corners = tuple((round((x - left) * 4) / 4, round((y - top) * 4) / 4) for x, y in points)
+    shown = pygame.Rect(left, top, right - left + 1, bottom - top + 1)
+    surface.blit(kept(('polygon', corners, width, color), lambda: polygon_sprite(corners, int(width), color, shown.size)), shown.topleft)
+    return shown
 
 
 def circle(surface, color, center, radius, width=0):
@@ -70,14 +138,16 @@ def circle(surface, color, center, radius, width=0):
     (inward from radius)
     '''
     radius = int(round(radius))
-    if radius < 3 or not can_smooth(surface):
+    over = transparent(surface)
+    if radius < 3 or (over and not solid(color)):
         return pygame.draw.circle(surface, color, center, radius, width)
     color = opaque(color)
     x, y = whole(center)
     try:
         if radius <= SPRITE_LARGEST:
-            surface.blit(circle_sprite(radius, 0 if width <= 0 or width >= radius else int(width), color), (x - radius - 1, y - radius - 1))
-        elif width <= 0 or width >= radius:
+            thick = 0 if width <= 0 or width >= radius else int(width)
+            surface.blit(kept(('circle', radius, thick, color), lambda: circle_sprite(radius, thick, color)), (x - radius - 1, y - radius - 1))
+        elif not over and (width <= 0 or width >= radius):
             gfxdraw.filled_circle(surface, x, y, radius, color)
             gfxdraw.aacircle(surface, x, y, radius, color)
         else:
@@ -90,37 +160,31 @@ def circle(surface, color, center, radius, width=0):
 
 def polygon(surface, color, points, width=0):
     '''
-    pygame.draw.polygon with smooth edges : filled (width 0), or its outline (width 1 : smooth,
-    thicker : as pygame.draw makes it)
+    pygame.draw.polygon with smooth edges : filled (width 0), or its outline
     '''
-    if len(points) < 3:
+    if len(points) < 3 or (transparent(surface) and not solid(color)):
         return pygame.draw.polygon(surface, color, points, width)
-    if not can_smooth(surface) or width > 1:
-        return pygame.draw.polygon(surface, color, points, width)
-    color = opaque(color)
     try:
-        corners = [whole(point) for point in points]
-        if width <= 0:
-            gfxdraw.filled_polygon(surface, corners, color)
-        gfxdraw.aapolygon(surface, corners, color)
+        shown = drawn_polygon(surface, opaque(color), points, max(0, int(width)))
     except (OverflowError, TypeError, ValueError, pygame.error):
-        return pygame.draw.polygon(surface, color, points, width)
-    xs, ys = [corner[0] for corner in corners], [corner[1] for corner in corners]
-    return pygame.Rect(min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1)
+        shown = None
+    return shown if shown is not None else pygame.draw.polygon(surface, color, points, width)
 
 
 def line(surface, color, start, end, width=1):
     '''
-    pygame.draw.line with smooth edges : a line of one pixel is smooth, a thicker one is a
-    smooth rectangle along it (with square ends, as pygame.draw makes it)
+    pygame.draw.line with smooth edges : a smooth rectangle along it (with square ends, as
+    pygame.draw makes it)
     '''
-    if not can_smooth(surface) or tuple(start) == tuple(end):
+    if tuple(start) == tuple(end) or start[0] == end[0] or start[1] == end[1] or (transparent(surface) and not solid(color)):
+        # (a line along a row or a column of pixels has no staircase to smooth)
         return pygame.draw.line(surface, color, start, end, width)
-    if width <= 1:
+    if width <= 1 and not transparent(surface):
         return pygame.draw.aaline(surface, opaque(color), start, end)
     length = math.hypot(end[0] - start[0], end[1] - start[1])
     # (a quarter of a pixel less on each side : the smooth edges add it back)
-    half = width / 2.0 - 0.25
+    half = max(0.5, width / 2.0 - 0.25)
     shift = ((end[1] - start[1]) / length * half, -(end[0] - start[0]) / length * half)
-    return polygon(surface, color, [(start[0] + shift[0], start[1] + shift[1]), (end[0] + shift[0], end[1] + shift[1]),
-                                    (end[0] - shift[0], end[1] - shift[1]), (start[0] - shift[0], start[1] - shift[1])])
+    shown = polygon(surface, color, [(start[0] + shift[0], start[1] + shift[1]), (end[0] + shift[0], end[1] + shift[1]),
+                                     (end[0] - shift[0], end[1] - shift[1]), (start[0] - shift[0], start[1] - shift[1])])
+    return shown

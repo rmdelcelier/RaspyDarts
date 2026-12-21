@@ -15,7 +15,7 @@ import time
 
 import pygame
 
-from include import cmodern
+from include import cmodern, cshapes
 from include.cmodern import WHITE, GREY, PANEL, GOLD, W
 
 DIM = (60, 60, 70)
@@ -87,9 +87,9 @@ class GameBoard(cmodern.ModernBoard):
     def disc(self, surface, center, radius, fill=None, outline=None, width=2):
         point, radius = self.point(*center), max(1, self.size(radius))
         if fill is not None:
-            pygame.draw.circle(surface, fill, point, radius)
+            cshapes.circle(surface, fill, point, radius)
         if outline is not None:
-            pygame.draw.circle(surface, outline, point, radius, max(1, self.size(width)))
+            cshapes.circle(surface, outline, point, radius, max(1, self.size(width)))
 
     def pill(self, surface, box, label, fill, color=WHITE, size=36, radius=None):
         x, y, w, h = box
@@ -97,11 +97,11 @@ class GameBoard(cmodern.ModernBoard):
         self.say(surface, label, size, color, 'mm', (x + w / 2, y + h / 2), maxw=w - 10)
 
     def hline(self, surface, x1, x2, y, color=LINE, width=1):
-        pygame.draw.line(surface, color, self.point(x1, y), self.point(x2, y), max(1, self.size(width)))
+        cshapes.line(surface, color, self.point(x1, y), self.point(x2, y), max(1, self.size(width)))
 
     def bolt(self, surface, x, y, color):
         points = [(16, 0), (2, 24), (12, 24), (6, 42), (24, 16), (14, 16), (22, 0)]
-        pygame.draw.polygon(surface, color, [self.point(x + a, y + b) for a, b in points])
+        cshapes.polygon(surface, color, [self.point(x + a, y + b) for a, b in points])
 
     @staticmethod
     def dark(color):
@@ -189,9 +189,9 @@ class GameBoard(cmodern.ModernBoard):
         ''' The marks of the Cricket : /, then X, then X in a circle '''
         width = max(2, self.size(max(3, half * 0.27)))
         if count >= 1:
-            pygame.draw.line(surface, color, self.point(cx - half, cy + half), self.point(cx + half, cy - half), width)
+            cshapes.line(surface, color, self.point(cx - half, cy + half), self.point(cx + half, cy - half), width)
         if count >= 2:
-            pygame.draw.line(surface, color, self.point(cx - half, cy - half), self.point(cx + half, cy + half), width)
+            cshapes.line(surface, color, self.point(cx - half, cy - half), self.point(cx + half, cy + half), width)
         if count >= 3:
             self.disc(surface, (cx, cy), half * 1.45, outline=color, width=max(2, half * 0.23))
 
@@ -541,7 +541,7 @@ class GameBoard(cmodern.ModernBoard):
         self.screen.blit(self.base, zone, zone)
         if self.snap is not None:
             self.draw_flash(disc, radius)
-            pygame.draw.circle(self.screen, GOLD, disc.center, radius + self.size(8), self.size(8))
+            cshapes.circle(self.screen, GOLD, disc.center, radius + self.size(8), self.size(8))
             self.snap_label(label.center, label.width)
         return zone
 
@@ -955,13 +955,13 @@ class GameBoard(cmodern.ModernBoard):
         home = (cx, cy + side)
         arc = [self.point(*home)] + [self.point(home[0] + reach * math.cos(math.radians(angle)), home[1] + reach * math.sin(math.radians(angle)))
                                      for angle in range(225, 316, 5)]
-        pygame.draw.polygon(surface, (30, 120, 60), arc)
+        cshapes.polygon(surface, (30, 120, 60), arc)
         surface.set_clip(kept_clip)
         corners = [(cx, cy - side), (cx + side, cy), (cx, cy + side), (cx - side, cy)]
-        pygame.draw.polygon(surface, (170, 120, 70), [self.point(*corner) for corner in corners])
-        pygame.draw.polygon(surface, WHITE, [self.point(*corner) for corner in corners], max(2, self.size(4)))
+        cshapes.polygon(surface, (170, 120, 70), [self.point(*corner) for corner in corners])
+        cshapes.polygon(surface, WHITE, [self.point(*corner) for corner in corners], max(2, self.size(4)))
         inner = [(cx, cy - side + inset), (cx + side - inset, cy), (cx, cy + side - inset), (cx - side + inset, cy)]
-        pygame.draw.polygon(surface, (30, 120, 60), [self.point(*corner) for corner in inner])
+        cshapes.polygon(surface, (30, 120, 60), [self.point(*corner) for corner in inner])
         for number, (bx, by) in zip((1, 2, 3), (corners[1], corners[0], corners[3])):
             pygame.draw.rect(surface, WHITE, self.rect(bx - square / 2, by - square / 2, square, square))
             if number <= current['bases']:
@@ -1126,8 +1126,8 @@ class GameBoard(cmodern.ModernBoard):
             start = -99 + index * 18
             points = [self.point(cx, cy)] + [self.point(cx + radius * math.cos(math.radians(angle)), cy + radius * math.sin(math.radians(angle)))
                                              for angle in range(start, start + 19, 3)]
-            pygame.draw.polygon(surface, colors.get(number, (45, 45, 52)), points)
-            pygame.draw.polygon(surface, (15, 15, 18), points, max(1, self.size(2)))
+            cshapes.polygon(surface, colors.get(number, (45, 45, 52)), points)
+            cshapes.polygon(surface, (15, 15, 18), points, max(1, self.size(2)))
             angle = math.radians(start + 9)
             self.say(surface, number, number_size + 4 if number in lit else number_size, GOLD if number in lit else WHITE, 'mm',
                      (cx + (radius + number_size * 0.9) * math.cos(angle), cy + (radius + number_size * 0.9) * math.sin(angle)))
@@ -1793,7 +1793,7 @@ class GameBoard(cmodern.ModernBoard):
             ly = 170 + lane * (lane_h + 10)
             self.box(surface, (60, ly, 1800, lane_h), (40, 120, 55) if lane % 2 == 0 else (34, 105, 48), entry['color'] if lane == cur else None, 5, 16, 255)
             for column in range(1, cols):
-                pygame.draw.line(surface, (190, 220, 190), self.point(x0 + column * cw, ly + 6), self.point(x0 + column * cw, ly + lane_h - 6), max(1, self.size(2)))
+                cshapes.line(surface, (190, 220, 190), self.point(x0 + column * cw, ly + 6), self.point(x0 + column * cw, ly + lane_h - 6), max(1, self.size(2)))
             # (the finish line : a chequered band)
             fx = x0 + (cols - 1) * cw
             for k in range(int(lane_h // 16) + 1):
@@ -1875,8 +1875,8 @@ class GameBoard(cmodern.ModernBoard):
     def robin_sector(self, surface, center, r0, r1, a0, a1, color, part=None):
         ''' A piece of ring, filled ; part : the part of the target it is (S20, DB...), kept to blink it '''
         points = self.robin_points(center, r0, r1, a0, a1)
-        pygame.draw.polygon(surface, color, points)
-        pygame.draw.polygon(surface, self.ROBIN_LINE, points, max(1, self.size(2)))
+        cshapes.polygon(surface, color, points)
+        cshapes.polygon(surface, self.ROBIN_LINE, points, max(1, self.size(2)))
         if part is not None:
             self.__dict__.setdefault('robin_drawn', {}).setdefault(part, []).append(points)
 
@@ -1888,8 +1888,8 @@ class GameBoard(cmodern.ModernBoard):
         '''
         rect = None
         for points in getattr(self, 'robin_drawn', {}).get(hit, []):
-            drawn = pygame.draw.polygon(self.screen, (8, 8, 10), points)
-            pygame.draw.polygon(self.screen, WHITE, points, max(2, self.size(5)))
+            drawn = cshapes.polygon(self.screen, (8, 8, 10), points)
+            cshapes.polygon(self.screen, WHITE, points, max(2, self.size(5)))
             rect = drawn if rect is None else rect.union(drawn)
         return rect.inflate(6, 6) if rect is not None else None
 
@@ -1929,7 +1929,7 @@ class GameBoard(cmodern.ModernBoard):
             line = max(1, self.size(2))
             for color, ring in ((tuple(pieces[0][:3]), sb), (cmodern.ModernBoard.mix(pieces[0], (0, 0, 0), 0.3), db)):
                 self.disc(surface, center, ring, fill=color)
-                pygame.draw.circle(surface, self.ROBIN_LINE, self.point(cx, cy), max(1, self.size(ring)), line)
+                cshapes.circle(surface, self.ROBIN_LINE, self.point(cx, cy), max(1, self.size(ring)), line)
             if record:
                 self.robin_drawn['SB'] = [self.robin_points(center, db, sb, 0, 360)]
                 self.robin_drawn['DB'] = [self.robin_points(center, 0, db, 0, 360)]
@@ -2057,10 +2057,10 @@ class GameBoard(cmodern.ModernBoard):
             if kind == 'bomb':
                 # (a bomb : its body and its fuse)
                 self.disc(surface, (cx - 4, cy + 6), h * 0.26, fill=(10, 10, 12), outline=(10, 10, 12), width=2)
-                pygame.draw.line(surface, GOLD, self.point(cx + 10, cy - 12), self.point(cx + 20, cy - 24), max(2, self.size(4)))
+                cshapes.line(surface, GOLD, self.point(cx + 10, cy - 12), self.point(cx + 20, cy - 24), max(2, self.size(4)))
             else:
                 for sign in (1, -1):
-                    pygame.draw.line(surface, WHITE, self.point(cx - 18, cy - 18 * sign), self.point(cx + 18, cy + 18 * sign), max(3, self.size(9)))
+                    cshapes.line(surface, WHITE, self.point(cx - 18, cy - 18 * sign), self.point(cx + 18, cy + 18 * sign), max(3, self.size(9)))
 
     def challenge_clock(self, text):
         ''' The countdown of the timing drawn again alone (its place kept by layout_challenge) ; its rectangle '''
@@ -2214,7 +2214,7 @@ class GameBoard(cmodern.ModernBoard):
                     # (an arrow : his castle up, that of an opponent down)
                     up = icon == 'up'
                     tip, base = (y - 15, y + 13) if up else (y + 15, y - 13)
-                    pygame.draw.polygon(surface, (40, 200, 80) if up else RED,
+                    cshapes.polygon(surface, (40, 200, 80) if up else RED,
                                         [self.point(106, tip), self.point(91, base), self.point(121, base)])
                 else:
                     self.disc(surface, (106, y), 15, fill=GOLD if icon == 'bull' else (214, 132, 0))
@@ -2283,9 +2283,9 @@ class GameBoard(cmodern.ModernBoard):
         for k in range(count):
             x, y = left + k * step, center[1]
             points = [(x, y - size / 2), (x + size / 2, y), (x, y + size / 2), (x - size / 2, y)]
-            pygame.draw.polygon(surface, (242, 244, 248), [self.point(*point) for point in points])
-            pygame.draw.polygon(surface, (190, 196, 206), [self.point(*point) for point in points[1:] + [(x, y)]])
-            pygame.draw.polygon(surface, (10, 10, 12), [self.point(*point) for point in points], max(1, self.size(2)))
+            cshapes.polygon(surface, (242, 244, 248), [self.point(*point) for point in points])
+            cshapes.polygon(surface, (190, 196, 206), [self.point(*point) for point in points[1:] + [(x, y)]])
+            cshapes.polygon(surface, (10, 10, 12), [self.point(*point) for point in points], max(1, self.size(2)))
 
     def conquer_cell(self, surface, index, cell, color, reach=None):
         '''
@@ -2300,17 +2300,17 @@ class GameBoard(cmodern.ModernBoard):
             # (the bull : three hexagons in one block, no line between them)
             parts, middle = self.conquer_bull(center)
             for part in parts:
-                pygame.draw.polygon(surface, (0, 0, 0), self.hexagon((part[0] + 4, part[1] + 6), r))
+                cshapes.polygon(surface, (0, 0, 0), self.hexagon((part[0] + 4, part[1] + 6), r))
             for part in parts:
-                pygame.draw.polygon(surface, dark, self.hexagon(part, r))
+                cshapes.polygon(surface, dark, self.hexagon(part, r))
             inner = [self.hexagon(part, r * 0.94) for part in parts]
             for corners in inner:
-                pygame.draw.polygon(surface, color, corners)
+                cshapes.polygon(surface, color, corners)
             # (the sides they share filled : one block)
             top, left, right = inner
             for seam in ([top[2], top[3], left[5], left[0]], [top[1], top[2], right[4], right[5]],
                          [left[0], left[1], right[3], right[4]], [top[2], left[0], right[4]]):
-                pygame.draw.polygon(surface, color, seam)
+                cshapes.polygon(surface, color, seam)
             top = inner[0]
             pygame.draw.lines(surface, light, False, [top[3], top[4], top[5]], max(2, self.size(4)))
             if reach is not None:
@@ -2319,16 +2319,16 @@ class GameBoard(cmodern.ModernBoard):
             self.say(surface, 'B', 64, ink, 'mm', (middle[0], middle[1] - 22))
             self.conquer_shields(surface, (middle[0], middle[1] + 36), cell['strength'])
             return
-        pygame.draw.polygon(surface, (0, 0, 0), self.hexagon((center[0] + 4, center[1] + 6), r))
+        cshapes.polygon(surface, (0, 0, 0), self.hexagon((center[0] + 4, center[1] + 6), r))
         outer = self.hexagon(center, r)
-        pygame.draw.polygon(surface, dark, outer)
+        cshapes.polygon(surface, dark, outer)
         inner = self.hexagon(center, r * 0.85)
         for k in range(6):
             # (the bevel : light at the top, shadow at the bottom)
             facet = [outer[k], outer[(k + 1) % 6], inner[(k + 1) % 6], inner[k]]
-            pygame.draw.polygon(surface, light if k in (2, 3, 4, 5) else dark, facet)
-        pygame.draw.polygon(surface, color, self.hexagon((center[0] - 1.5, center[1] - 1.5), r * 0.85))
-        pygame.draw.polygon(surface, (10, 10, 12), outer, max(2, self.size(3)))
+            cshapes.polygon(surface, light if k in (2, 3, 4, 5) else dark, facet)
+        cshapes.polygon(surface, color, self.hexagon((center[0] - 1.5, center[1] - 1.5), r * 0.85))
+        cshapes.polygon(surface, (10, 10, 12), outer, max(2, self.size(3)))
         if reach is not None:
             self.conquer_reach(surface, index, reach)
         ink = BLACK_TEXT if self.dark(color) else WHITE
@@ -2348,15 +2348,15 @@ class GameBoard(cmodern.ModernBoard):
                 for part, sides in zip(parts, ((3, 4, 5, 0), (1, 2, 3, 4), (5, 0, 1, 2))):
                     corners = self.hexagon(part, r - inset)
                     for k in sides:
-                        pygame.draw.line(surface, ink, corners[k], corners[(k + 1) % 6], max(1, self.size(width)))
+                        cshapes.line(surface, ink, corners[k], corners[(k + 1) % 6], max(1, self.size(width)))
             return
-        pygame.draw.polygon(surface, color, self.hexagon(center, r - 4), max(3, self.size(8)))
-        pygame.draw.polygon(surface, WHITE, self.hexagon(center, r - 11), max(1, self.size(2)))
+        cshapes.polygon(surface, color, self.hexagon(center, r - 4), max(3, self.size(8)))
+        cshapes.polygon(surface, WHITE, self.hexagon(center, r - 11), max(1, self.size(2)))
 
     def conquer_icon(self, surface, center, size, color):
         ''' A small hexagon (the legend) '''
-        pygame.draw.polygon(surface, cmodern.ModernBoard.mix(color, (0, 0, 0), 0.35), self.hexagon(center, size))
-        pygame.draw.polygon(surface, color, self.hexagon(center, size * 0.8))
+        cshapes.polygon(surface, cmodern.ModernBoard.mix(color, (0, 0, 0), 0.35), self.hexagon(center, size))
+        cshapes.polygon(surface, color, self.hexagon(center, size * 0.8))
 
     def layout_conquer(self, surface):
         conquer = self.data['conquer']
@@ -2585,7 +2585,7 @@ class GameBoard(cmodern.ModernBoard):
                 if icon == 'target':
                     self.disc(surface, (1392, y), 14, fill=(200, 30, 30))
                 elif icon == 'trap':
-                    pygame.draw.polygon(surface, (230, 120, 20), [self.point(1392, y - 15), self.point(1378, y + 12), self.point(1406, y + 12)])
+                    cshapes.polygon(surface, (230, 120, 20), [self.point(1392, y - 15), self.point(1378, y + 12), self.point(1406, y + 12)])
                 elif icon == 'bull':
                     self.disc(surface, (1392, y), 14, fill=(40, 190, 70))
                 else:
@@ -2827,7 +2827,7 @@ class GameBoard(cmodern.ModernBoard):
                 if letter:
                     self.say(surface, letter, 110, RED, 'mm', (box[0] + size / 2, 205))
                 else:
-                    pygame.draw.line(surface, WHITE, self.point(box[0] + 24, 262), self.point(box[0] + size - 24, 262), max(2, self.size(6)))
+                    cshapes.line(surface, WHITE, self.point(box[0] + 24, 262), self.point(box[0] + size - 24, 262), max(2, self.size(6)))
         # The letters of the target : a number each, found in green, missed in red
         letters = hangman['letters']
         per_row = 10
@@ -3196,10 +3196,10 @@ class GameBoard(cmodern.ModernBoard):
         for rect in rects:
             pygame.draw.rect(self.screen, WHITE, rect, max(3, self.size(10)), border_radius=self.size(22))
         start, end = rects[0].center, rects[-1].center
-        pygame.draw.line(self.screen, (20, 20, 24), start, end, max(6, self.size(34)))
-        pygame.draw.line(self.screen, tuple(color[:3]), start, end, max(4, self.size(24)))
+        cshapes.line(self.screen, (20, 20, 24), start, end, max(6, self.size(34)))
+        cshapes.line(self.screen, tuple(color[:3]), start, end, max(4, self.size(24)))
         for point in (start, end):
-            pygame.draw.circle(self.screen, tuple(color[:3]), point, max(3, self.size(18)))
+            cshapes.circle(self.screen, tuple(color[:3]), point, max(3, self.size(18)))
         return [rects[0].union(rects[-1]).union(rects[1])]
 
     # ------------------------------------------------------------------ Othello
@@ -3216,8 +3216,8 @@ class GameBoard(cmodern.ModernBoard):
         fill, light, _ = self.OTHELLO_SIDES.get(side, self.OTHELLO_SIDES[1])
         self.disc(surface, (center[0] + radius * 0.08, center[1] + radius * 0.1), radius, fill=(10, 10, 12))
         self.disc(surface, center, radius, fill=fill)
-        pygame.draw.circle(surface, light, self.point(center[0] - radius * 0.25, center[1] - radius * 0.25), max(1, self.size(radius * 0.35)))
-        pygame.draw.circle(surface, fill, self.point(center[0] - radius * 0.12, center[1] - radius * 0.12), max(1, self.size(radius * 0.4)))
+        cshapes.circle(surface, light, self.point(center[0] - radius * 0.25, center[1] - radius * 0.25), max(1, self.size(radius * 0.35)))
+        cshapes.circle(surface, fill, self.point(center[0] - radius * 0.12, center[1] - radius * 0.12), max(1, self.size(radius * 0.4)))
 
     def layout_othello(self, surface):
         game = self.data['othello']
@@ -3346,7 +3346,7 @@ class GameBoard(cmodern.ModernBoard):
             else:
                 mine = tuple(colors[side][:3])
                 self.pill(surface, (x, 120, cell - 20, 84), number, mine, BLACK_TEXT if self.dark(mine) else WHITE, 52, radius=16)
-            pygame.draw.polygon(surface, GREY if full or end else tuple(colors[side][:3]),
+            cshapes.polygon(surface, GREY if full or end else tuple(colors[side][:3]),
                                 [self.point(x + cell / 2 - 26, 212), self.point(x + cell / 2 + 6, 212), self.point(x + cell / 2 - 10, 228)])
         self.box(surface, (bx - 18, by - 14, bw + 36, bh + 32), (20, 60, 170), (10, 30, 100), 6, 26, 250)
         rect = self.box_rect((bx, by, bw, bh))
@@ -3396,8 +3396,8 @@ class GameBoard(cmodern.ModernBoard):
         dark = cmodern.ModernBoard.mix(tuple(color[:3]), (0, 0, 0), 0.35)
         keep = self.screen.get_clip()
         self.screen.set_clip(rect)
-        pygame.draw.circle(self.screen, dark, center, radius)
-        pygame.draw.circle(self.screen, tuple(color[:3]), center, int(radius * 0.78))
+        cshapes.circle(self.screen, dark, center, radius)
+        cshapes.circle(self.screen, tuple(color[:3]), center, int(radius * 0.78))
         self.screen.set_clip(keep)
         return rect
 
@@ -4050,8 +4050,8 @@ class GameBoard(cmodern.ModernBoard):
             if tag:
                 center = (area.x + (px + pw / 2) * fx, area.y + (py - 4) * fy)
                 radius = max(14, int(28 * self.s))
-                pygame.draw.circle(surface, color, center, radius)
-                pygame.draw.circle(surface, WHITE, center, radius, max(2, self.size(3)))
+                cshapes.circle(surface, color, center, radius)
+                cshapes.circle(surface, WHITE, center, radius, max(2, self.size(3)))
                 ink = BLACK_TEXT if self.dark(color) else WHITE
                 font_center = (self.design_x(center[0]), (center[1] - self.oy) / self.sy if self.sy else 0)
                 self.say(surface, tag, 30, ink, 'mm', font_center)
@@ -4247,8 +4247,8 @@ class GameBoard(cmodern.ModernBoard):
         ''' A shield (the box of the grid protected : double or triple) '''
         points = [(cx - size, cy - size * 0.9), (cx + size, cy - size * 0.9), (cx + size, cy - size * 0.1),
                   (cx, cy + size * 1.05), (cx - size, cy - size * 0.1)]
-        pygame.draw.polygon(surface, fill, [self.point(x, y) for x, y in points])
-        pygame.draw.polygon(surface, edge, [self.point(x, y) for x, y in points], max(1, self.size(3)))
+        cshapes.polygon(surface, fill, [self.point(x, y) for x, y in points])
+        cshapes.polygon(surface, edge, [self.point(x, y) for x, y in points], max(1, self.size(3)))
 
     def bingo_star(self, surface, cx, cy, size, fill):
         ''' A star (a box given : it belongs to the one who plays ; grey : to nobody) '''
@@ -4257,7 +4257,7 @@ class GameBoard(cmodern.ModernBoard):
             radius = size if k % 2 == 0 else size * 0.45
             angle = math.radians(-90 + k * 36)
             points.append(self.point(cx + radius * math.cos(angle), cy + radius * math.sin(angle)))
-        pygame.draw.polygon(surface, fill, points)
+        cshapes.polygon(surface, fill, points)
 
     def bingo_cell(self, surface, box, cell, colors):
         ''' A box of the grid : its number ; a token (simple), a shield (double, triple), its locks ; a star '''
@@ -4386,7 +4386,7 @@ class GameBoard(cmodern.ModernBoard):
     def flag(self, surface, center, size):
         ''' A chequered flag on its pole '''
         cx, cy = center
-        pygame.draw.line(surface, (210, 210, 210), self.point(cx - size, cy - size * 0.8), self.point(cx - size, cy + size * 0.8), max(2, self.size(4)))
+        cshapes.line(surface, (210, 210, 210), self.point(cx - size, cy - size * 0.8), self.point(cx - size, cy + size * 0.8), max(2, self.size(4)))
         cell = size * 1.6 / 4
         for row in range(3):
             for column in range(4):
