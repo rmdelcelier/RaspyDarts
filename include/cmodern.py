@@ -415,7 +415,8 @@ class ModernBoard:
         else:
             picture = self.avatar_picture(path, radius * 2)
         surface.blit(picture, picture.get_rect(center=center))
-        cshapes.circle(surface, ring, center, radius + ring_width // 2, max(1, ring_width))
+        # (a ring of an animation : its size changes at each image, a smooth image would be made each time)
+        (pygame.draw if moving else cshapes).circle(surface, ring, center, radius + ring_width // 2, max(1, ring_width))
         if label and not moving and str(path).startswith(GONE):
             chip = pygame.Rect(0, 0, max(int(radius * 1.9), self.size(62)), max(int(radius * 0.62), self.size(26)))
             chip.center = (center[0], center[1] + radius * 2 // 3)
