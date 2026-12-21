@@ -260,7 +260,7 @@ def polygon(surface, color, points, width=0):
 RECT_KEPT = 250000
 
 
-def rect(surface, color, area, width=0, border_radius=0):
+def rect(surface, color, area, width=0, border_radius=0, **each):
     '''
     pygame.draw.rect with smooth rounded corners : the box (filled, or its outline of this thickness) is
     made by cmenustyle.smooth_box and put in its place, kept for the next image. A rectangle with square
@@ -268,6 +268,8 @@ def rect(surface, color, area, width=0, border_radius=0):
     '''
     box = pygame.Rect(area)
     radius = int(border_radius or 0)
+    if each:
+        return unequal_rect(surface, color, box, width, radius, each)
     if not ACTIVE[0] or radius < 3 or box.width < 6 or box.height < 6 or width < 0 or (transparent(surface) and not solid(color)):
         return pygame.draw.rect(surface, color, box, width, border_radius=radius)
     color = opaque(color)
@@ -288,6 +290,28 @@ def rect(surface, color, area, width=0, border_radius=0):
             surface.blit(make(), box.topleft)
     except (OverflowError, TypeError, ValueError, pygame.error):
         return pygame.draw.rect(surface, color, box, width, border_radius=radius)
+    return box
+
+
+def unequal_rect(surface, color, box, width, radius, each):
+    '''
+    A rectangle with a radius for each corner (border_top_left_radius...) : the same box, kept, with smooth
+    corners ; drawn by pygame.draw where it is too large, translucent or of corners under 3 pixels
+    '''
+    names = ('border_top_left_radius', 'border_top_right_radius', 'border_bottom_left_radius', 'border_bottom_right_radius')
+    radii = tuple(int(each.get(name, -1)) if each.get(name, -1) >= 0 else radius for name in names)
+    if not ACTIVE[0] or max(radii) < 3 or box.width < 6 or box.height < 6 or width < 0 or box.width * box.height > RECT_KEPT or (transparent(surface) and not solid(color)):
+        return pygame.draw.rect(surface, color, box, width, border_radius=radius, **each)
+    color = opaque(color)
+    thick = 0 if width <= 0 else int(width)
+
+    def make():
+        from include import cmenustyle     # pylint: disable=import-outside-toplevel
+        return cmenustyle.smooth_box(box.size, color, radii, thick)
+    try:
+        surface.blit(kept(('unequal', box.size, color, radii, thick), make), box.topleft)
+    except (OverflowError, TypeError, ValueError, pygame.error):
+        return pygame.draw.rect(surface, color, box, width, border_radius=radius, **each)
     return box
 
 

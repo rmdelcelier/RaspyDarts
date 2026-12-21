@@ -1088,8 +1088,8 @@ def draw_evening_pyramid_podium(screen, rect, general_rows, scale, title_font, s
 
         step_rect = pygame.Rect(step_x, step_y, col_w, step_h)
         bg_col = (44, 54, 74) if rank_idx == 0 else (34, 41, 56)
-        pygame.draw.rect(screen, bg_col, step_rect, border_top_left_radius=5, border_top_right_radius=5)
-        pygame.draw.rect(screen, color, step_rect, 2 if rank_idx < 3 else 1, border_top_left_radius=5, border_top_right_radius=5)
+        cshapes.rect(screen, bg_col, step_rect, border_top_left_radius=5, border_top_right_radius=5)
+        cshapes.rect(screen, color, step_rect, 2 if rank_idx < 3 else 1, border_top_left_radius=5, border_top_right_radius=5)
 
         name_surf = shrink(small_font.render(player["joueur"].upper(), True, color), col_w + int(2 * scale))
         screen.blit(

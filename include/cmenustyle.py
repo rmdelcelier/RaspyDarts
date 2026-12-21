@@ -399,7 +399,8 @@ def smooth_box(size, color, radius, width=0):
             pygame.draw.circle(tile, color, (big - 1, big - 1), big)
             if width and thick < value:
                 # (an outline as thick as the corner or more : the corner is all of it)
-                pygame.draw.circle(tile, clear, (big - 1, big - 1), (value - thick) * scale)
+                # (one sub-pixel less : the hole ends where the straight bars do, no pale pixel at the join)
+                pygame.draw.circle(tile, clear, (big - 1, big - 1), (value - thick) * scale - 1)
             corner = pygame.transform.smoothscale(tile, (value, value))
             # The colour put back as it is and the opacity the reduction took restored : the corner is
             # the same as the rest of the box, not a paler square

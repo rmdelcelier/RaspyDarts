@@ -6,7 +6,7 @@ and what was chosen on the borne
 '''
 import pygame
 
-from include import cshapes
+from include import cmenustyle, cshapes
 from include.cplayersscreen import tile_look
 
 # The steps of a local game, from the players to the game : texts of the language files
@@ -123,7 +123,11 @@ def rounded(screen, rect, colour, radius, alpha=255, width=0):
         cshapes.rect(screen.screen, colour[:3], rect, width, border_radius=max(0, int(radius)))
         return
     layer = pygame.Surface(rect.size, pygame.SRCALPHA, 32)
-    pygame.draw.rect(layer, tuple(colour[:3]) + (int(alpha),), layer.get_rect(), border_radius=max(0, int(radius)))
+    if cshapes.active() and int(radius) >= 3:
+        # (a new transparent layer, drawn all over : the box with smooth corners)
+        layer.blit(cmenustyle.smooth_box(rect.size, tuple(colour[:3]) + (int(alpha),), max(0, int(radius))), (0, 0), special_flags=pygame.BLEND_RGBA_MAX)
+    else:
+        pygame.draw.rect(layer, tuple(colour[:3]) + (int(alpha),), layer.get_rect(), border_radius=max(0, int(radius)))
     screen.screen.blit(layer, rect.topleft)
 
 
