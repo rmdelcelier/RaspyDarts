@@ -13,6 +13,7 @@ import re
 import shutil
 
 import pygame
+from include import cshapes
 
 from include import cdirectplay
 from include import cexplorer
@@ -175,7 +176,7 @@ def preview(screen, box):
         pygame.draw.rect(screen.screen, (20, 20, 20), box)
         if pictures[value] is not None:
             screen.screen.blit(pictures[value], box.topleft)
-        pygame.draw.rect(screen.screen, (200, 200, 200), box, 3, border_radius=6)
+        cshapes.rect(screen.screen, (200, 200, 200), box, 3, border_radius=6)
         return box
     return draw
 

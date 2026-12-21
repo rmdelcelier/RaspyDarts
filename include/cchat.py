@@ -7,6 +7,7 @@ import time
 from collections import deque
 
 from include import cbganim
+from include import cshapes
 from include import caccount
 from include.cscreen import ENTER_KEYS, ESCAPE_KEYS, UP_KEYS, DOWN_KEYS, LEFT_KEYS, RIGHT_KEYS
 
@@ -487,7 +488,7 @@ def show(display):
                     display.new_blit_rect2(rect, colors['menu-selected'], corners='All', border_radius=radius, alpha=255)
                     if focus == 'player':
                         # The arrows on the list : its frame
-                        pygame.draw.rect(display.screen, colors['menu-text-white'], rect, 3, border_radius=radius)
+                        cshapes.rect(display.screen, colors['menu-text-white'], rect, 3, border_radius=radius)
                 draw_line(display, player['name'], rect.inflate(-12, -8),
                           colors['menu-text-black'] if player['id'] == selected else colors['menu-text'])
             if not players:

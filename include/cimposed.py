@@ -94,6 +94,7 @@ def draw_lock(surface, center, size, colour):
     A small padlock (the place of the arrows of an option imposed) : center (x, y), size its height in pixels
     '''
     import pygame    # pylint: disable=import-outside-toplevel
+    from include import cshapes    # pylint: disable=import-outside-toplevel
     x, y = int(center[0]), int(center[1])
     size = max(8, int(size))
     width = max(2, size // 9)
@@ -104,4 +105,4 @@ def draw_lock(surface, center, size, colour):
     pygame.draw.arc(surface, colour, shackle, 0, 3.1416, width)
     pygame.draw.line(surface, colour, (shackle.x + width // 2, shackle.centery), (shackle.x + width // 2, body.y), width)
     pygame.draw.line(surface, colour, (shackle.right - 1 - width // 2, shackle.centery), (shackle.right - 1 - width // 2, body.y), width)
-    pygame.draw.rect(surface, colour, body, border_radius=max(1, size // 10))
+    cshapes.rect(surface, colour, body, border_radius=max(1, size // 10))

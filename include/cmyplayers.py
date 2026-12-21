@@ -99,7 +99,7 @@ class MyPlayersScreen(PlayersScreen):
         side = remove.width
         rect = pygame.Rect(tile_rect.x + (tile_rect.right - remove.right), remove.y, side, side)
         if selected:
-            pygame.draw.rect(self.screen.screen, self.screen.colorset['menu-border'], rect.inflate(10, 10), 3,
+            cshapes.rect(self.screen.screen, self.screen.colorset['menu-border'], rect.inflate(10, 10), 3,
                              border_radius=side // 4)
         points = star_points(rect.inflate(-side // 10, -side // 10))
         if favorite:
@@ -113,7 +113,7 @@ class MyPlayersScreen(PlayersScreen):
     def scroll_button(self, rect, up, selected=False):
         colorset = self.screen.colorset
         self.screen.new_blit_rect2(rect, colorset['menu-selected'] if selected else colorset['menu-buttons'], corners='All')
-        pygame.draw.rect(self.screen.screen, colorset['menu-border'], rect, 3, border_radius=rect.width // 4)
+        cshapes.rect(self.screen.screen, colorset['menu-border'], rect, 3, border_radius=rect.width // 4)
         size = rect.width // 4
         tip_y = rect.centery - size if up else rect.centery + size
         base_y = rect.centery + size if up else rect.centery - size

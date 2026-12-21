@@ -14,6 +14,7 @@ import socket
 import time
 
 import pygame
+from include import cshapes
 
 from include import cbganim
 from include import cautodarts
@@ -35,7 +36,7 @@ def button(screen, rect, text, chosen, greyed=False):
         back = colorset['menu-selected'] if chosen else colorset['menu-buttons']
     screen.new_blit_rect2(rect, back, corners='All', border_radius=int(rect.height / 4))
     if greyed and chosen:
-        pygame.draw.rect(screen.screen, colorset['menu-selected'], rect, 3, border_radius=int(rect.height / 4))
+        cshapes.rect(screen.screen, colorset['menu-selected'], rect, 3, border_radius=int(rect.height / 4))
     if greyed:
         color = (130, 130, 130)
     else:

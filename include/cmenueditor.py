@@ -17,6 +17,7 @@ import shutil
 import time
 
 import pygame
+from include import cshapes
 
 from include import cexplorer
 from include import cmenus
@@ -255,7 +256,7 @@ class Editor:
         if text.get_width() > room:
             text = pygame.transform.smoothscale(text, (room, text.get_height()))
         screen.screen.blit(text, (8, self.size[1] - height + (height - text.get_height()) // 2))
-        pygame.draw.rect(screen.screen, MOVING, self.menu_rect, border_radius=height // 3)
+        cshapes.rect(screen.screen, MOVING, self.menu_rect, border_radius=height // 3)
         label = font.render(self.translate('editor-menu-button'), True, (0, 0, 0))
         screen.screen.blit(label, label.get_rect(center=self.menu_rect.center))
 
@@ -1973,8 +1974,8 @@ def draw_screens_panels(screen, panels, selected, values, texts, width, height):
         lines = list(SCREENS_PANELS[1][1]) if number == 1 else names
         panel = pygame.Rect(int(width * (1 + number * 7.25) / 16), int(height * 2.4 / 16),
                             int(width * 6.75 / 16), int(height * 10.6 / 16))
-        pygame.draw.rect(screen.screen, (30, 30, 30), panel, border_radius=18)
-        pygame.draw.rect(screen.screen, (140, 140, 140), panel, 2, border_radius=18)
+        cshapes.rect(screen.screen, (30, 30, 30), panel, border_radius=18)
+        cshapes.rect(screen.screen, (140, 140, 140), panel, 2, border_radius=18)
         title = pygame.Rect(panel.x, panel.y + int(height * 0.2 / 16), panel.width, int(height * 0.9 / 16))
         screen.blit_text(translate(SCREENS_PANELS[number][0]), title.x, title.y, title.width, title.height, (255, 200, 0))
         step = min((panel.bottom - title.bottom - int(height * 0.3 / 16)) / max(1, len(lines)), height * 1.6 / 16)

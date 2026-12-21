@@ -22,6 +22,7 @@ import threading
 import time
 
 import pygame
+from include import cshapes
 
 from include import cmedias
 from include import cpaths
@@ -556,7 +557,7 @@ class Emotes:
             tip = side * 0.135
             wide = side * 0.062
             base = side * 0.055
-            pygame.draw.polygon(surface, (255, 255, 255, 255), [
+            cshapes.polygon(surface, (255, 255, 255, 255), [
                 (center + way_x * tip, center + way_y * tip),
                 (center + way_x * base + way_y * wide, center + way_y * base + way_x * wide),
                 (center + way_x * base - way_y * wide, center + way_y * base - way_x * wide)])
