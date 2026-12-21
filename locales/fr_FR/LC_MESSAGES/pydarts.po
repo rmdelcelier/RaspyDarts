@@ -9792,7 +9792,7 @@ msgid "end-points"
 msgstr "Points"
 
 msgid "end-sets"
-msgstr "Sets"
+msgstr "Manches"
 
 msgid "end-memories"
 msgstr "Vos souvenirs"
@@ -12710,3 +12710,15 @@ msgstr "Options et manches imposées par le tournoi"
 
 msgid "sounds_player_name"
 msgstr "Son : annonce du joueur"
+
+msgid "raspyhub-online-is"
+msgstr "Compte de {name}"
+
+msgid "raspyhub-online-title"
+msgstr "Le compte en ligne {name} est :"
+
+msgid "raspyhub-online-nobody"
+msgstr "Personne de cette borne"
+
+msgid "raspyhub-online-no-player"
+msgstr "Reliez d'abord un joueur de la borne à RaspyHub"

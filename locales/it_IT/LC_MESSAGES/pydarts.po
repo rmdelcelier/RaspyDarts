@@ -13169,3 +13169,15 @@ msgstr "Opzioni e set imposti dal torneo"
 
 msgid "sounds_player_name"
 msgstr "Audio: annuncio del giocatore"
+
+msgid "raspyhub-online-is"
+msgstr "Account di {name}"
+
+msgid "raspyhub-online-title"
+msgstr "L'account online {name} è:"
+
+msgid "raspyhub-online-nobody"
+msgstr "Nessuno di questa macchina"
+
+msgid "raspyhub-online-no-player"
+msgstr "Collegate prima un giocatore della macchina a RaspyHub"

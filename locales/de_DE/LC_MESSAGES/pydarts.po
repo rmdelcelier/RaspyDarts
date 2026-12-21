@@ -13103,3 +13103,15 @@ msgstr "Optionen und Sätze vom Turnier vorgegeben"
 
 msgid "sounds_player_name"
 msgstr "Ton: Spieleransage"
+
+msgid "raspyhub-online-is"
+msgstr "Konto von {name}"
+
+msgid "raspyhub-online-title"
+msgstr "Das Online-Konto {name} gehört:"
+
+msgid "raspyhub-online-nobody"
+msgstr "Niemand an diesem Automaten"
+
+msgid "raspyhub-online-no-player"
+msgstr "Verbinden Sie zuerst einen Spieler des Automaten mit RaspyHub"

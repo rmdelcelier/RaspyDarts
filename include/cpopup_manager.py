@@ -93,7 +93,7 @@ class PopupManager:
             if self.root:
                 self.root.destroy()
     
-    def show_qr_popup(self, qr_image_path, duree=30000):
+    def show_qr_popup(self, qr_image_path, duree=30000, text="Vos souvenirs sont disponibles ici"):
         """
         Affiche un QR code en popup
         """
@@ -107,8 +107,9 @@ class PopupManager:
             
             label_text = tk.Label(
                 frame,
-                text="Vos souvenirs sont disponibles ici",
-                font=("Arial", 14)
+                text=text,
+                font=("Arial", 14),
+                wraplength=260
             )
             label_text.pack(pady=(5, 2))
             
@@ -125,8 +126,10 @@ class PopupManager:
             h = self.root.winfo_reqheight()
             sw = self.root.winfo_screenwidth()
             sh = self.root.winfo_screenheight()
-            x = sw - w
-            y = int(sh * 0.05)
+            # Bottom left : the table of the sets (top, middle) and its button Continuer (bottom
+            # right) stay seen
+            x = int(sw * 0.02)
+            y = sh - h - int(sh * 0.03)
             self.root.geometry(f"{w}x{h}+{x}+{y}")
             
             # Animation de couleurs
@@ -176,4 +179,7 @@ if __name__ == "__main__":
     
     elif popup_type == "qr":
         duree = int(sys.argv[3]) if len(sys.argv) > 3 else 30000
-        manager.show_qr_popup(path, duree)
+        if len(sys.argv) > 4:
+            manager.show_qr_popup(path, duree, sys.argv[4])
+        else:
+            manager.show_qr_popup(path, duree)

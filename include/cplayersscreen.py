@@ -1629,7 +1629,13 @@ class PlayersScreen:
                 fields.append((KIND, 'player-field-level', translate(cavatars.ROBOT_LEVELS[level][1])))
             else:
                 from include import craspyhub    # pylint: disable=import-outside-toplevel
-                if craspyhub.linked():
+                if craspyhub.linked() and fixed_name:
+                    # The account online : the player of the borne (linked to RaspyHub) it is
+                    alias = self.online_alias(name)
+                    fields.append((ACCOUNT, 'player-field-raspyhub',
+                                   translate('raspyhub-online-is').replace('{name}', alias) if alias
+                                   else translate('raspyhub-player-none')))
+                elif craspyhub.linked():
                     # His account of RaspyHub (the borne linked to RaspyHub)
                     account = craspyhub.account_of(cavatars.shown_name(old))
                     fields.append((ACCOUNT, 'player-field-raspyhub',
@@ -1815,6 +1821,8 @@ class PlayersScreen:
                 chosen = self.colour_list(None, index, {})
                 if chosen is not False:
                     colour = chosen
+            elif key in ENTER_KEYS and selected == ACCOUNT and not robot and fixed_name:
+                self.online_account(name)
             elif key in ENTER_KEYS and selected == ACCOUNT and not robot:
                 typed = self.account(cavatars.shown_name(old), name)
                 if typed and typed != name:
@@ -1863,6 +1871,35 @@ class PlayersScreen:
                             self.avatars.choose(old, following)
             elif key in ENTER_KEYS and selected >= AVATAR and selected - AVATAR < len(flat):
                 avatar = flat[selected - AVATAR]
+
+    @staticmethod
+    def online_alias(name):
+        '''
+        The player of the borne the account online name is (its games counted for him), None : nobody
+        '''
+        from include import craspyhub    # pylint: disable=import-outside-toplevel
+        uid = craspyhub.online_accounts().get(name)
+        return next((local for local, linked_uid in craspyhub.linked_players() if linked_uid == uid), None) if uid else None
+
+    def online_account(self, name):
+        '''
+        The line RaspyHub of the account online : which player of the borne linked to RaspyHub it is
+        (his games online counted for him on RaspyHub), or nobody. Nothing changed on RaspyHub
+        '''
+        from include import craspyhub    # pylint: disable=import-outside-toplevel
+        translate = self.translate
+        players = craspyhub.linked_players()
+        if not players:
+            self.screen.message([translate('raspyhub-online-no-player')], 3000, self.screen.colorset['menu-ko'])
+            return
+        current = craspyhub.online_accounts().get(name)
+        items = [(uid, local, None) for local, uid in players]
+        items.append(('none', translate('raspyhub-online-nobody'), None))
+        answer = self.pick_list(translate('raspyhub-online-title').replace('{name}', name), items, current or 'none')
+        if answer in (None, False) or answer == current or (answer == 'none' and not current):
+            return
+        craspyhub.set_online_account(name, None if answer == 'none' else answer)
+        self.screen.logs.info(f"RaspyHub : online account {name} -> {answer}")
 
     def account(self, saved, name):
         '''
