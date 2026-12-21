@@ -367,7 +367,8 @@ def play_trophy_sound():
             if channel.get_busy():
                 return
             share = _DISPLAY_INSTANCE.sound_share('trophy') if _DISPLAY_INSTANCE is not None else 1.0
-            if not share:
+            if not share or not sound_volume():
+                # (a family at 0, or the volume of the game at 0 : nothing is started)
                 return
             # Not over the announcement of the dart : its end waited (3 seconds at the most) ;
             # a dart, a key or a click cuts the wait : no sound then, the trophy is shown later

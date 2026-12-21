@@ -16368,6 +16368,9 @@ class Screen(pygame.Surface):
                 # (said as done : no other sound in its place)
                 return True
             volume = round(int(self.sound_volume) * 1.8 * share)
+            if not volume:
+                # (the volume of the game at 0 too)
+                return True
             if speed is not None:
                 pass
             elif self.random_speed:
@@ -16476,7 +16479,8 @@ class Screen(pygame.Surface):
             return
         family = family or csounds.family_of(filename)
         share = self.sound_share(family)
-        if not share:
+        if not share or not int(self.sound_volume):
+            # (a family at 0, or the volume of the game at 0 : nothing is started)
             return
         if self.audio_deferred:
             # Audio output opened at the first sound after the intro video
