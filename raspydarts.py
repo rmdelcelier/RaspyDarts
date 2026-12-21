@@ -241,6 +241,7 @@ from include import cjournal
 from include import craspyhub
 from include import cchat
 from include import cspectator
+from include import clive
 from include import cgallery
 from include import cthemecatalog
 
@@ -707,6 +708,9 @@ def match_presence(playing=False):
                                 server=f'{servername}:{serverport}' if online else '',
                                 players=[player.name for player in players] if online else ())
         display.emotes.play(online)
+        if not online:
+            # RaspyHub (« En direct ») : the game left
+            clive.leave()
         if online:
             # (until the room is left : on the screen of the winner too)
             display.medias.play(True)
@@ -715,14 +719,22 @@ def match_presence(playing=False):
 
 def publish_match():
     '''
-    Online game created by this borne : its state for the spectators (no network here)
+    Online game : its state for the spectators (no network here). The salon of the server of the
+    games : from the borne which created the game ; RaspyHub (« En direct ») : from each borne,
+    with the uid of its own players
     '''
     global spectators_error
-    if net_status != 'YOUAREMASTER' or game_type not in ('netcreate', 'netjoin'):
+    if net_status not in ('YOUAREMASTER', 'YOUARESLAVE') or game_type not in ('netcreate', 'netjoin'):
         return
     try:
-        cspectator.publish(display, game, players, netgamename, f'{servername}:{serverport}',
-                           actual_round, actual_player, Set + 1, nb_sets)
+        state = cspectator.snapshot(game, players, netgamename, f'{servername}:{serverport}',
+                                    actual_round, actual_player, Set + 1, nb_sets)
+        if state is None:
+            return
+        if net_status == 'YOUAREMASTER':
+            cspectator.publish(display, state)
+        clive.publish(dict(state, game=Game), [player.name for player in players
+                                               if player.name not in display.remote_players], logs)
     except Exception as error:
         # Once : this is called at each dart
         if not spectators_error:
