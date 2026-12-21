@@ -230,7 +230,10 @@ def settings_tab(buttons, tab, resolution=None):
                 lowest = max(lowest, y + high)
     free = [button for button in tiles if id(button) not in fixed]
     per_line = 2 if len(free) in (2, 4) else 3
-    top = max(0.29, lowest + 2 * gap) if fixed else 0.29
+    # The first line of a tab arranged here at the height of the first line of the others (a theme that
+    # places tiles : under the heads of the tabs, or where it starts if it is already lower)
+    first_line = (below_tabs if theme_top < below_tabs else theme_top) if theme_top < 1.0 else 0.29
+    top = max(first_line, lowest + 2 * gap) if fixed else first_line
     places = dict(fixed)
     for first in range(0, len(free), per_line):
         line = free[first:first + per_line]
