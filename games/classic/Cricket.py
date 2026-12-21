@@ -397,7 +397,7 @@ class Game(cgame.Game):
                 teams.append((team_id, closed, score))
 
             for team_id in range(0, max_player):
-                if winner_id is not None and score == teams[winner_id][2]:
+                if winner_id is not None and teams[team_id][2] == teams[winner_id][2]:
                     best.append(teams[team_id])
                 elif winner_id is None \
                     or (teams[team_id][2] < teams[winner_id][2] and self.cutthroat) \
