@@ -283,6 +283,8 @@ class Screen(pygame.Surface):
 
         # Create resolution prameters
         self.fullscreen = self.config.get_value('SectionGlobals', 'fullscreen')
+        # Smooth edges of the shapes or not (the setting Bords lisses, include/cshapes.py)
+        cshapes.configure(self.config.get_value('SectionGlobals', 'smooth_edges', False))
 
         # create_screen Init or toggle screen
         self.create_screen()
@@ -3649,7 +3651,7 @@ class Screen(pygame.Surface):
     def rect(self, surface, color, rect, border_size=0, top_left=None, top_right=None, bottom_left=None, bottom_right=None):
         if PYGAME2:
             radii = (top_left or 0, top_right or 0, bottom_left or 0, bottom_right or 0)
-            if max(radii) >= 3 and surface.get_flags() & pygame.SRCALPHA and tuple(rect) == (0, 0) + surface.get_size():
+            if cshapes.active() and max(radii) >= 3 and surface.get_flags() & pygame.SRCALPHA and tuple(rect) == (0, 0) + surface.get_size():
                 # A new surface with transparency, drawn all over : the corners smooth, not a staircase
                 # (include/cmenustyle.py : the same as the menus of the styles)
                 surface.blit(cmenustyle.smooth_box(surface.get_size(), color, radii, border_size), (0, 0),
@@ -8578,6 +8580,11 @@ class Screen(pygame.Surface):
                 option_type = 'dropdown'
                 option_values = cdirectplay.choices(self.lang.translate, self.favorites())
                 customization[option] = customization[option] or ''
+            elif option == 'smooth_edges':
+                # Bords lisses (include/cshapes.py) : read at the start
+                option_type = 'dropdown'
+                option_values = [(value, f'smooth-edges-{value}') for value in ('auto', 'yes', 'no')]
+                customization[option] = customization[option] if customization[option] in ('auto', 'yes', 'no') else 'auto'
             elif option == 'message_background':
                 # Fond des messages : a strip, nothing, the letters outlined
                 option_type = 'dropdown'
@@ -15162,7 +15169,7 @@ class Screen(pygame.Surface):
         broken up as with scale). Made once, the result is kept (display_image). Plain scale where the size is
         the same (nothing to smooth) or where smoothscale cannot (a surface of 8 or 16 bits).
         '''
-        if tuple(size) != image.get_size():
+        if cshapes.active() and tuple(size) != image.get_size():
             try:
                 return pygame.transform.smoothscale(image, size)
             except (ValueError, pygame.error):

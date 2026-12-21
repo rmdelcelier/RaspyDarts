@@ -13039,3 +13039,15 @@ msgstr "Nadie de esta máquina"
 
 msgid "raspyhub-online-no-player"
 msgstr "Primero vincule un jugador de la máquina a RaspyHub"
+
+msgid "smooth_edges"
+msgstr "Bordes suaves (en el próximo inicio)"
+
+msgid "smooth-edges-auto"
+msgstr "Automático"
+
+msgid "smooth-edges-yes"
+msgstr "Sí"
+
+msgid "smooth-edges-no"
+msgstr "No"

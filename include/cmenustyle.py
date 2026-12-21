@@ -351,14 +351,15 @@ def smooth_box(size, color, radius, width=0):
     drawn on : see Painter.keep
     '''
     import pygame
+    from include import cshapes    # pylint: disable=import-outside-toplevel
     box_w, box_h = max(1, int(size[0])), max(1, int(size[1]))
     color = tuple(color) if len(color) == 4 else tuple(color) + (255,)
     radii = list(radius) if isinstance(radius, (list, tuple)) else [radius] * 4
     radii = [max(0, min(int(value or 0), box_w // 2, box_h // 2)) for value in radii]
     width = max(0, int(width))
     surface = pygame.Surface((box_w, box_h), pygame.SRCALPHA, 32)
-    if max(radii) < 3 or color[3] == 0:
-        # Nothing to smooth (corners of less than 3 pixels) : drawn as it is
+    if max(radii) < 3 or color[3] == 0 or not cshapes.active():
+        # Nothing to smooth (corners of less than 3 pixels, or the setting Bords lisses off) : drawn as it is
         pygame.draw.rect(surface, color, surface.get_rect(), width=width, border_top_left_radius=radii[0],
                          border_top_right_radius=radii[1], border_bottom_left_radius=radii[2],
                          border_bottom_right_radius=radii[3])

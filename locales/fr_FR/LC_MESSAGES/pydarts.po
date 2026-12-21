@@ -12641,3 +12641,15 @@ msgstr "Personne de cette borne"
 
 msgid "raspyhub-online-no-player"
 msgstr "Reliez d'abord un joueur de la borne à RaspyHub"
+
+msgid "smooth_edges"
+msgstr "Bords lisses (au prochain démarrage)"
+
+msgid "smooth-edges-auto"
+msgstr "Automatique"
+
+msgid "smooth-edges-yes"
+msgstr "Oui"
+
+msgid "smooth-edges-no"
+msgstr "Non"

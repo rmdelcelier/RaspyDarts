@@ -13034,3 +13034,15 @@ msgstr "Niemand an diesem Automaten"
 
 msgid "raspyhub-online-no-player"
 msgstr "Verbinden Sie zuerst einen Spieler des Automaten mit RaspyHub"
+
+msgid "smooth_edges"
+msgstr "Glatte Kanten (beim nächsten Start)"
+
+msgid "smooth-edges-auto"
+msgstr "Automatisch"
+
+msgid "smooth-edges-yes"
+msgstr "Ja"
+
+msgid "smooth-edges-no"
+msgstr "Nein"

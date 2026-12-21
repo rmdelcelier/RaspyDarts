@@ -13035,3 +13035,15 @@ msgstr "Nobody on this machine"
 
 msgid "raspyhub-online-no-player"
 msgstr "First link a player of this machine to RaspyHub"
+
+msgid "smooth_edges"
+msgstr "Smooth edges (next start)"
+
+msgid "smooth-edges-auto"
+msgstr "Automatic"
+
+msgid "smooth-edges-yes"
+msgstr "Yes"
+
+msgid "smooth-edges-no"
+msgstr "No"

@@ -13079,3 +13079,15 @@ msgstr "Niemand van deze machine"
 
 msgid "raspyhub-online-no-player"
 msgstr "Koppel eerst een speler van de machine aan RaspyHub"
+
+msgid "smooth_edges"
+msgstr "Gladde randen (bij de volgende start)"
+
+msgid "smooth-edges-auto"
+msgstr "Automatisch"
+
+msgid "smooth-edges-yes"
+msgstr "Ja"
+
+msgid "smooth-edges-no"
+msgstr "Nee"

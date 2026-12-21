@@ -567,6 +567,10 @@ def glow(screen, rect, colour, dark, spread=26, strength=110, radius=24):
         small = pygame.transform.smoothscale(small, (small.get_width() // 2, small.get_height() // 2))
         small = pygame.transform.smoothscale(small, (full[0] // step, full[1] // step))
         blurred = pygame.transform.smoothscale(small, full)
+        if not cshapes.active():
+            # (Bords lisses off : the light in one step, without the finer rounding below : a few ms)
+            blurred.fill(tuple(int(value * strength / 255) for value in (colour[:3] if dark else (70, 70, 70))), special_flags=pygame.BLEND_RGB_MULT)
+            return blurred.subsurface((0, 0, width, height)).copy().convert()
         # The light of each point : its share of the blur (falling softly to nothing, not cut), times the
         # colour, a little noise added before the rounding : no stripes where the light is faint (a dark
         # screen shows the least step), and nothing at the very edge

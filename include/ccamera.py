@@ -22,6 +22,7 @@ import random
 from time import sleep
 
 from include import cpaths
+from include import cshapes
 from include import cvideos
 
 #resolution_width_ex = [ 320, 320, 640, 720, 854, 768, 800, 1024, 1280, 1280, 1280, 1400, 1680, 1600, 1920, 1920, 2048, 2048, 2560, 2560, 2560, 2560, 3440, 3840, 4096, 7680 ]
@@ -1064,7 +1065,9 @@ class Camera:
         key = (path, os.path.getmtime(path), int(size[0]), int(size[1]))
         layer = self._filter_layers.get(key)
         if layer is None:
-            layer = pygame.transform.smoothscale(pygame.image.load(path).convert_alpha(), (key[2], key[3]))
+            # (smooth where the setting Bords lisses is on)
+            scale_layer = pygame.transform.smoothscale if cshapes.active() else pygame.transform.scale
+            layer = scale_layer(pygame.image.load(path).convert_alpha(), (key[2], key[3]))
             if len(self._filter_layers) >= 8:
                 self._filter_layers.clear()
             self._filter_layers[key] = layer

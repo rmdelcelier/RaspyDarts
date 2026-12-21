@@ -24,6 +24,8 @@ import math
 import pygame
 from pygame import gfxdraw
 
+from include import cplatform
+
 # The largest circle (radius) drawn from an image : beyond, the image costs more than it brings
 # (above 160 it is drawn only twice as large, so as not to take the memory of a Pi Zero)
 SPRITE_LARGEST = 400
@@ -35,6 +37,67 @@ KEPT_BYTES = 24 * 1024 * 1024
 
 KEPT = collections.OrderedDict()
 KEPT_SIZE = [0]
+
+
+# The setting « Bords lisses » (smooth_edges) : auto (smooth, except on a machine too slow for it), yes, no.
+# Read once at the start (configure) : what is off is drawn by pygame.draw, as it was before
+MODE = ['auto']
+ACTIVE = [True]
+FASTER = ('Pi 4', 'Pi 400', 'Compute Module 4', 'Pi 5', 'Pi 500', 'Compute Module 5')
+
+
+def memory_mb():
+    '''
+    The memory of the machine (MB), 0 if unknown
+    '''
+    try:
+        with open('/proc/meminfo', encoding='utf-8') as meminfo:
+            for line in meminfo:
+                if line.startswith('MemTotal:'):
+                    return int(line.split()[1]) // 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return 0
+
+
+def limited(model=None, memory=None):
+    '''
+    A machine too slow to smooth every shape by itself : a Raspberry Pi older than the 4 (the Zero 2 W and
+    the 3 : about 3 times slower than a 4, by what was measured), or any machine with less than 700 MB
+    '''
+    model = cplatform.model() if model is None else model
+    memory = memory_mb() if memory is None else memory
+    if 'Raspberry' in model and not any(name in model for name in FASTER):
+        return True
+    return bool(memory and memory < 700)
+
+
+def wanted(setting, model=None, memory=None):
+    '''
+    Whether the shapes are smooth for this setting : yes / no, or auto (not on a machine which is limited)
+    '''
+    setting = str(setting if setting is not None else 'auto').strip().lower()
+    if setting in ('yes', 'true', '1', 'on'):
+        return True
+    if setting in ('no', 'false', '0', 'off'):
+        return False
+    return not limited(model, memory)
+
+
+def configure(setting):
+    '''
+    The setting read at the start : smooth shapes or not
+    '''
+    MODE[0] = str(setting if setting is not None else 'auto')
+    ACTIVE[0] = wanted(setting)
+    return ACTIVE[0]
+
+
+def active():
+    '''
+    Whether the shapes are drawn smooth
+    '''
+    return ACTIVE[0]
 
 
 def kept(key, make):
@@ -138,6 +201,8 @@ def circle(surface, color, center, radius, width=0):
     pygame.draw.circle with smooth edges : a disc (width 0) or a ring of this thickness
     (inward from radius)
     '''
+    if not ACTIVE[0]:
+        return pygame.draw.circle(surface, color, center, radius, width)
     radius = int(round(radius))
     over = transparent(surface)
     if radius < 3 or (over and not solid(color)):
@@ -163,7 +228,7 @@ def polygon(surface, color, points, width=0):
     '''
     pygame.draw.polygon with smooth edges : filled (width 0), or its outline
     '''
-    if len(points) < 3 or (transparent(surface) and not solid(color)):
+    if not ACTIVE[0] or len(points) < 3 or (transparent(surface) and not solid(color)):
         return pygame.draw.polygon(surface, color, points, width)
     try:
         shown = drawn_polygon(surface, opaque(color), points, max(0, int(width)))
@@ -184,7 +249,7 @@ def rect(surface, color, area, width=0, border_radius=0):
     '''
     box = pygame.Rect(area)
     radius = int(border_radius or 0)
-    if radius < 3 or box.width < 6 or box.height < 6 or width < 0 or (transparent(surface) and not solid(color)):
+    if not ACTIVE[0] or radius < 3 or box.width < 6 or box.height < 6 or width < 0 or (transparent(surface) and not solid(color)):
         return pygame.draw.rect(surface, color, box, width, border_radius=radius)
     color = opaque(color)
     radius = min(radius, box.width // 2, box.height // 2)
@@ -206,7 +271,7 @@ def line(surface, color, start, end, width=1):
     pygame.draw.line with smooth edges : a smooth rectangle along it (with square ends, as
     pygame.draw makes it)
     '''
-    if tuple(start) == tuple(end) or start[0] == end[0] or start[1] == end[1] or (transparent(surface) and not solid(color)):
+    if not ACTIVE[0] or tuple(start) == tuple(end) or start[0] == end[0] or start[1] == end[1] or (transparent(surface) and not solid(color)):
         # (a line along a row or a column of pixels has no staircase to smooth)
         return pygame.draw.line(surface, color, start, end, width)
     if width <= 1 and not transparent(surface):
