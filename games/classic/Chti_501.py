@@ -70,6 +70,10 @@ class Game(cgame.Game):
     '''
     Ho One game class
     '''
+    def end_ranking(self, players, winners):
+        ''' On the screen of the end of the game : the score left the closest to 0 first, then the darts, the average '''
+        return self.end_ranking_closest(players, winners)
+
     def __init__(self, display, game, nb_players, options, config, logs, rpi, dmd, video_player):
         super().__init__(display, game, nb_players, options, config, logs, rpi, dmd, video_player)
         # game_records is the dictionnary of stats (see above)

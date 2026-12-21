@@ -56,6 +56,9 @@ class Game(cgame.Game):
     """
     Cricket game class
     """
+    # The average on the screen of the end of the game : the MPR (no points a dart here)
+    END_MPR = True
+
     def __init__(self, display, game, nb_players, options, config, logs, rpi, dmd, video_player):
         super().__init__(display, game, nb_players, options, config, logs, rpi, dmd, video_player)
         self.game_records = GAME_RECORDS

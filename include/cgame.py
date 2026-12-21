@@ -27,6 +27,8 @@ class Game:
     """
     Generic game class
     """
+    # The average on the screen of the end of the game : the MPR (games counting marks), else the points a dart
+    END_MPR = False
 
     def __init__(self, display, game, nb_players, options, config, logs, rpi, dmd, video_player, free_launch=False, game_is_ok_for_color = True):   
         self.logs = logs
@@ -787,14 +789,16 @@ class Game:
     def end_columns(self, player):
         '''
         The three figures of a player on the screen of the end of the game (include/cendscreen.py) :
-        (label, value), the last one the big one. By default : his points a dart, his darts, his score
+        (label, value), the last one the big one. By default : his points a dart (his marks a volley, the MPR,
+        where the game counts marks : END_MPR), his darts, his score
         '''
         lang = self.display.lang
         try:
-            average = self.modern_number(player.show_ppd())
+            average = self.modern_number(player.show_mpr() if self.END_MPR else player.show_ppd())
         except Exception:    # pylint: disable=broad-except
             average = '0'
-        return [(lang.translate('end-ppd'), average), (lang.translate('end-darts'), str(player.stat_darts)),
+        return [(lang.translate('modern-mpr' if self.END_MPR else 'end-ppd'), average),
+                (lang.translate('end-darts'), str(player.stat_darts)),
                 (lang.translate('end-points'), str(player.score))]
 
     def end_ranking(self, players, winners):
@@ -803,6 +807,20 @@ class Game:
         then by score (the lowest first where it wins)
         '''
         return None
+
+    def end_ranking_closest(self, players, winners):
+        '''
+        The order of end_ranking where the score goes down to 0 ('01) : the winners, the most sets, the score left
+        the closest to 0, the fewest darts, the best points a dart
+        '''
+        def key(player):
+            score = player.score if isinstance(player.score, (int, float)) else 0
+            try:
+                average = float(player.show_ppd())
+            except Exception:    # pylint: disable=broad-except
+                average = 0.0
+            return (player not in winners, -(getattr(player, 'sets', 0) or 0), abs(score), player.stat_darts, -average)
+        return sorted(players, key=key)
 
     def modern_low_wins(self):
         ''' The lowest score is the best (Low Score, Golf) '''
