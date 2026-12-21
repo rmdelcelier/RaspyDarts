@@ -7742,7 +7742,7 @@ class Screen(pygame.Surface):
         initial = getattr(self, 'setup_last', None)
         while True:
             tab = getattr(self, 'setup_tab', 0)
-            button = self.run_menu('settings', cmenus.settings_tab(buttons, tab), menus.buttons('settings'),
+            button = self.run_menu('settings', cmenus.settings_tab(buttons, tab, menus.data.get('resolution')), menus.buttons('settings'),
                                    initial=initial or cmenus.SETTINGS_TABS[tab][0])
             if button.get('action') != 'tab':
                 # (Retour is not kept : the page opens again on the button last used)

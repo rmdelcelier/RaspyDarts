@@ -126,13 +126,29 @@ SETTINGS_TABS = (
 SETTINGS_ALWAYS = ('reset',)
 
 
-def settings_tab(buttons, tab):
+def settings_tab(buttons, tab, resolution=None):
     '''
     The page Paramétrage matériel on the tab number tab : the buttons of the tabs, then those of the
-    tab, centred in lines (the size and the look of each one kept, not its place : the other tabs
-    would leave holes ; one moved on its tab in Modifier les écrans is at its tab_place), then
-    those of every tab, at their place
+    tab, centred in lines (the size and the look of each one kept, and its place when the theme gives
+    one ; one moved on its tab in Modifier les écrans is at its tab_place), then those of every tab,
+    at their place. resolution : the one of the file of the menus (pixels of a reference screen) ;
+    the places made here are percentages, the same whatever the unit of the file
     '''
+    reference = resolution if isinstance(resolution, (list, tuple)) and len(resolution) == 2 else None
+
+    def part(value, axis, default):
+        '''A length of the file (a fraction, pixels of the reference, '25%') as a part of the screen'''
+        try:
+            if isinstance(value, str) and value.strip().endswith('%'):
+                return float(value.strip()[:-1]) / 100
+            value = float(value)
+        except (TypeError, ValueError):
+            return default
+        return value / float(reference[axis]) if reference else value
+
+    def place(x, y, width, height):
+        return {key: f'{value * 100:.3f}%' for key, value in (('x', x), ('y', y), ('width', width), ('height', height))}
+
     named = [name for _, names in SETTINGS_TABS for name in names]
     always = [button for button in buttons if button.get('footer') or button.get('id') in SETTINGS_ALWAYS]
     tiles = [button for button in buttons if button not in always
@@ -143,8 +159,7 @@ def settings_tab(buttons, tab):
     gap, width, left = 0.01, 0.22, 0.041
     for number, (label, _) in enumerate(SETTINGS_TABS):
         head = {'id': label, 'action': 'tab', 'text': {'text': label, 'align': 'center'}, 'tab': number, 'shape': 'round',
-                'place': {'x': left + number * (width + (0.918 - 4 * width) / 3), 'y': 0.155, 'width': width,
-                          'height': 0.075}}
+                'place': place(left + number * (width + (0.918 - 4 * width) / 3), 0.155, width, 0.075)}
         if number == tab:
             head['background'] = {'color': 'menu-ok'}
         else:
@@ -156,17 +171,23 @@ def settings_tab(buttons, tab):
     for first in range(0, len(tiles), per_line):
         line = tiles[first:first + per_line]
         sizes = [button.get('place') if isinstance(button.get('place'), dict) else {} for button in line]
-        sizes = [(size.get('width', 0.299), size.get('height', 0.156)) for size in sizes]
+        sizes = [(part(size.get('width'), 0, 0.299), part(size.get('height'), 1, 0.156)) for size in sizes]
         x = 0.5 - (sum(size[0] for size in sizes) + gap * (len(line) - 1)) / 2
         for button, (wide, high) in zip(line, sizes):
             moved = button.get('tab_place')
-            shown.append(dict(button, place=moved if isinstance(moved, dict) else
-                              {'x': x, 'y': top, 'width': wide, 'height': high}))
+            own = button.get('place')
+            if isinstance(moved, dict):
+                shown.append(dict(button, place=moved))
+            elif isinstance(own, dict) and 'x' in own and 'y' in own:
+                # Placed by the theme : where it put it
+                shown.append(button)
+            else:
+                shown.append(dict(button, place=place(x, top, wide, high)))
             x += wide + gap
         top += max(size[1] for size in sizes) + 2 * gap
     # Those of every tab without a place (theme without its own) : at the bottom, on the right
     return shown + [button if button.get('footer') or button.get('place') else
-                    dict(button, place={'x': 0.759, 'y': 0.892, 'width': 0.2, 'height': 0.071}) for button in always]
+                    dict(button, place=place(0.759, 0.892, 0.2, 0.071)) for button in always]
 
 
 def migrate_settings_page(logs, themes_dir):

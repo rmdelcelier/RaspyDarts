@@ -163,7 +163,7 @@ class Editor:
         self.tabs = []
         self.tab = getattr(self.screen, 'setup_tab', 0)
         for number in range(len(cmenus.SETTINGS_TABS)):
-            shown = cmenus.settings_tab(buttons, number)
+            shown = cmenus.settings_tab(buttons, number, self.resolution)
             rects = cmenustyle.layout(self.menu, shown, self.size, self.resolution)[0]
             tiles = []
             for index, button in enumerate(shown, 1):
@@ -179,7 +179,7 @@ class Editor:
                     item.update(tile=True, start=pygame.Rect(rects[index]))
                     tiles.append(item)
             self.tabs.append(tiles)
-        shown = cmenus.settings_tab(buttons, self.tab)
+        shown = cmenus.settings_tab(buttons, self.tab, self.resolution)
         rects = cmenustyle.layout(self.menu, shown, self.size, self.resolution)[0]
         heads = [{'button': button, 'rect': pygame.Rect(rects[index]), 'head': True}
                  for index, button in enumerate(shown, 1) if button.get('action') == 'tab']
