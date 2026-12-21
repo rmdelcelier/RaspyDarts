@@ -12707,3 +12707,114 @@ msgstr "Sur votre cible, la lumière doit tourner comme les points jaunes : à p
 
 msgid "ledmap-expected"
 msgstr "Ce que votre cible doit faire"
+
+msgid "check-title"
+msgstr "Vérifions vos paramètres"
+
+msgid "check-sub"
+msgstr "Une configuration a été déposée sur la carte SD. Vérifiez chaque ligne : « Modifier » ouvre l'écran de l'assistant qui la règle."
+
+msgid "check-language"
+msgstr "Langue"
+
+msgid "check-orientation"
+msgstr "Écran"
+
+msgid "check-card"
+msgstr "Carte et cible"
+
+msgid "check-target_leds"
+msgstr "LED de la cible"
+
+msgid "check-strip"
+msgstr "Bandeau de LED"
+
+msgid "check-buttons"
+msgstr "Boutons"
+
+msgid "check-webcam"
+msgstr "Webcam"
+
+msgid "check-raspyhub"
+msgstr "RaspyHub"
+
+msgid "check-none"
+msgstr "Aucun réglage"
+
+msgid "check-own-card"
+msgstr "Carte personnalisée"
+
+msgid "check-not-calibrated"
+msgstr "segments à calibrer"
+
+msgid "check-leds-value"
+msgstr "GPIO {pin} · {n} LED"
+
+msgid "check-buttons-value"
+msgstr "{n} boutons ({where})"
+
+msgid "check-webcam-value"
+msgstr "Photos en {size}"
+
+msgid "check-linked"
+msgstr "Borne reliée"
+
+msgid "check-not-linked"
+msgstr "Borne non reliée"
+
+msgid "check-later"
+msgstr "Plus tard"
+
+msgid "check-all-good"
+msgstr "Tout est bon"
+
+msgid "check-ok"
+msgstr "C'est bon"
+
+msgid "check-edit"
+msgstr "Modifier"
+
+msgid "check-test"
+msgstr "Tester"
+
+msgid "check-help-language"
+msgstr "Les textes du jeu sont dans cette langue."
+
+msgid "check-help-orientation"
+msgstr "L'écran est tourné de cette façon. Si l'image n'est pas droite, choisissez une autre orientation."
+
+msgid "check-help-card"
+msgstr "« Tester » : lancez des fléchettes, le segment touché s'affiche. S'il ne correspond pas, modifiez la carte."
+
+msgid "check-help-target_leds"
+msgstr "Votre cible doit s'allumer comme le dessin : le segment entouré de jaune, à partir du 20, dans le sens des aiguilles d'une montre, puis le centre. Sinon, modifiez les LED."
+
+msgid "check-help-target_leds-none"
+msgstr "Aucune LED de cible n'est réglée. Si votre cible en a, modifiez cette ligne."
+
+msgid "check-help-strip"
+msgstr "Le bandeau doit s'allumer en arc-en-ciel sur toute sa longueur. Sinon, modifiez sa broche ou son nombre de LED."
+
+msgid "check-help-strip-none"
+msgstr "Aucun bandeau de LED n'est réglé. Si votre borne en a un, modifiez cette ligne."
+
+msgid "check-help-buttons"
+msgstr "« Tester » : appuyez sur chaque bouton, sa fonction s'affiche. Si elle ne correspond pas, modifiez les boutons."
+
+msgid "check-help-webcam"
+msgstr "Voici l'image de la webcam. Si elle est à l'envers ou absente, modifiez la webcam."
+
+msgid "check-help-webcam-none"
+msgstr "Aucune webcam n'est réglée. Si votre borne en a une, modifiez cette ligne."
+
+msgid "check-help-raspyhub"
+msgstr "Reliée à RaspyHub, la borne retrouve les comptes des joueurs et leurs statistiques."
+
+msgid "check-no-internet"
+msgstr "RaspyHub n'est pas joignable : vérifiez la connexion à Internet."
+
+msgid "check-no-picture"
+msgstr "Pas d'image de la webcam"
+
+msgid "btnwiz-low-pin"
+msgstr "{pin} est à l'état bas au repos : ce n'est pas un bouton, mais le piezo / capteur de choc. Cette broche ne peut servir qu'à lui."

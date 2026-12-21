@@ -1928,6 +1928,19 @@ class Screen(pygame.Surface):
         finally:
             self.blur_background = False
 
+    def check_settings(self):
+        '''
+        A configuration put on the SD card : « Vérifions vos paramètres » (include/ccheck.py), its
+        background blurred as the wizard. True : the game to start again (a setting changed)
+        '''
+        from include import ccheck    # pylint: disable=import-outside-toplevel
+        self.blur_background = True
+        try:
+            # (the look of the wizard, whose screens it opens)
+            return self.on_desktop(lambda: self.run_with_look('wizard', ccheck.check))
+        finally:
+            self.blur_background = False
+
     # Names of the sections of the configuration, for the deposited file
     DEPOSIT_SECTIONS = ('SectionGlobals', 'SectionAdvanced', 'SectionKeys', 'Raspberry', 'Raspberry_Leds',
                         'Raspberry_BoardPinsIns', 'Raspberry_BoardPinsOuts', 'LEDTarget', 'Camera', 'Gallery',
@@ -2046,26 +2059,49 @@ class Screen(pygame.Surface):
         from include import cwizard    # pylint: disable=import-outside-toplevel
         from include import corientation    # pylint: disable=import-outside-toplevel
         state = {}
-        history = []
         # First the language (the rest of the wizard written in it), then the orientation of the
         # screen (where it can turn) : the rest of the wizard drawn the way the screen stands
-        first = 'language'
-        state['first'] = first
+        state['first'] = 'language'
         state['orientation'] = corientation.supported()
+        self.wizard_run(state)
+        self.wizard_finish(state)
+        return True
+
+    def wizard_run(self, state, steps=None):
+        '''
+        The steps of the wizard one after the other (steps : only those, in their order, else all of
+        them, from the language) ; their answers in state. With steps, Retour on the first one :
+        cwizard.BACK (nothing chosen), else True
+        '''
+        from include import cwizard    # pylint: disable=import-outside-toplevel
+        history = []
+        first = steps[0] if steps else 'language'
+        state['steps'] = steps
         step = first
         while step is not None:
             result = self.wizard_step(step, state)
             # (a step shown again by Retour on the next one : on its last screen when it has several)
             state['back'] = result == cwizard.BACK
             if result == cwizard.BACK:
+                if not history and steps:
+                    return cwizard.BACK
                 step = history.pop() if history else first
                 continue
             if result == 'again':
                 continue
             history.append(step)
             step = self.wizard_next(step, state)
-        self.wizard_finish(state)
         return True
+
+    # The settings of each interface card (include/cconfig.py) ; Ad (Autodarts reads the darts, its screen
+    # right after) and Gbt (a GranBoard) : no card
+    CARD_SETTERS = {'Jo': 'set_jo_card_config', 'Re': 'set_jo_card_config', 'Jo416': 'set_jo_416_card_config',
+                    'Ji': 'set_ji_card_config', 'Mm': 'set_ji_card_config', 'Ji2': 'set_ji2_card_config',
+                    'Ji3': 'set_ji2_card_config', 'MMWVdarts': 'set_mmworks_vdartscard_config', 'GB': 'set_gb_card_config',
+                    'ED': 'set_ed900_card_config', 'Lk': 'set_linker_card_config', 'Lk+': 'set_linker_card_config',
+                    'Jt': 'set_jt_card_config', 'Jt2': 'set_jt2_card_config',
+                    'Jiz': 'set_jiz_card_config', 'Ch': 'set_clk_card_config',
+                    'Ad': 'set_no_card_config', 'Gbt': 'set_no_card_config'}
 
     WIZARD_STEPS = ('language', 'orientation', 'card', 'autodarts', 'granboard', 'au_pins', 'leds_ji', 'led_board',
                     'leds_target', 'tire', 'tire_order', 'led_map', 'leds',
@@ -2080,6 +2116,9 @@ class Screen(pygame.Surface):
         from include import cwizard    # pylint: disable=import-outside-toplevel
         steps = self.WIZARD_STEPS
         for name in steps[steps.index(step) + 1:]:
+            if state.get('steps') and name not in state['steps']:
+                # (some steps only : « Vérifions vos paramètres », include/ccheck.py)
+                continue
             if name in ('led_board', 'leds_target', 'tire', 'tire_order', 'led_map') and state.get('leds_ji') != 'yes':
                 continue
             # The tire of the boards whose LED are known (the parts with LED, their order) ; a board
@@ -2150,16 +2189,8 @@ class Screen(pygame.Surface):
                     settings['enabled'] = False
                     cgranboardconfig.save(settings)
                     self.logs.info("Wizard : another card than the GranBoard, its mode off")
-            setters = {'Jo': 'set_jo_card_config', 'Re': 'set_jo_card_config', 'Jo416': 'set_jo_416_card_config',
-                       'Ji': 'set_ji_card_config', 'Mm': 'set_ji_card_config', 'Ji2': 'set_ji2_card_config',
-                       'Ji3': 'set_ji2_card_config', 'MMWVdarts': 'set_mmworks_vdartscard_config', 'GB': 'set_gb_card_config',
-                       'ED': 'set_ed900_card_config', 'Lk': 'set_linker_card_config', 'Lk+': 'set_linker_card_config',
-                       'Jt': 'set_jt_card_config', 'Jt2': 'set_jt2_card_config',
-                       'Jiz': 'set_jiz_card_config', 'Ch': 'set_clk_card_config',
-                       # No card : Autodarts reads the darts (its screen right after), or a GranBoard
-                       cwizard.AUTODARTS: 'set_no_card_config', cwizard.GRANBOARD: 'set_no_card_config'}
-            if card in setters:
-                getattr(self.config, setters[card])()
+            if card in self.CARD_SETTERS:
+                getattr(self.config, self.CARD_SETTERS[card])()
                 # The target read with the wiring of this card from now on (the buttons are
                 # learnt with its segments)
                 self.apply_card_target()
@@ -2478,6 +2509,14 @@ class Screen(pygame.Surface):
         '''
         The end of the wizard : what was chosen kept, the configuration written
         '''
+        self.wizard_keep(state)
+        self.config.write_file()
+        self.message([f"{self.lang.translate('config-restart')}"], 2500, None, 'middle', 'big')
+
+    def wizard_keep(self, state):
+        '''
+        What the steps of the wizard chose (state) put in the configuration, not written yet
+        '''
         card = state.get('card')
         if card == 'Au':
             new_outputs, new_inputs, new_buttons, _used = state['au']
@@ -2494,8 +2533,9 @@ class Screen(pygame.Surface):
             if new_buttons:
                 self.rpi.set_buttons_conf(new_buttons)
             self.rpi.set_keys_conf(new_keys)
-        if state.get('leds_ji') == 'yes':
-            # The LED follow the board of LED of the target, not the interface card
+        if state.get('leds_ji') == 'yes' and state.get('led_board'):
+            # The LED follow the board of LED of the target, not the interface card (its board not
+            # chosen : only the strip set again, « Vérifions vos paramètres »)
             board = state.get('led_board')
             from include import cconfig    # pylint: disable=import-outside-toplevel
             if board == 'maison':
@@ -2531,8 +2571,6 @@ class Screen(pygame.Surface):
             camera = dict(self.config.config.get('Camera') or {})
             camera.update(state['webcam'])
             self.config.set_config('Camera', camera)
-        self.config.write_file()
-        self.message([f"{self.lang.translate('config-restart')}"], 2500, None, 'middle', 'big')
 
     def apply_card_target(self):
         '''

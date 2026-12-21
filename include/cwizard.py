@@ -1475,6 +1475,11 @@ def setup_leds(screen, kind, taken, current):
     '''
     from include import cscreen    # pylint: disable=import-outside-toplevel
     translate = screen.lang.translate
+    # The buttons on a GPIO of the Raspberry (Raspberry.busy_gpio leaves them aside) : taken too, never
+    # offered for the LED nor put low as the other GPIO of the generator (PWM0 : 12 and 18) ; a button on
+    # GPIO 18 was read pressed as soon as the strip was tried on GPIO 12, and banned
+    buttons = [str(pin) for key, pin in (getattr(screen.rpi, 'pins', None) or {}).items() if str(key).startswith('PIN_')]
+    taken = list(taken) + [pin for pin in buttons if pin not in taken]
     values = {'pin': str(current.get('pin') or NO_LED), 'bri': max(1, min(100, number(current.get('bri'), 50))),
               'typ': current.get('typ') if current.get('typ') in ('rgb', 'grb') else 'grb',
               'nbr': number(current.get('nbr'), 60)}
@@ -1630,6 +1635,9 @@ def setup_leds(screen, kind, taken, current):
 
     zones = draw()
     try:
+        # The GPIO already set lit at once (its rainbow seen without touching it again)
+        if values['pin'] != NO_LED:
+            try_pin()
         while True:
             key = screen.rpi.listen_inputs(['arrows'], ['escape', 'enter', 'space', 'single-click', 'resize'])
             if isinstance(key, tuple):
@@ -1881,6 +1889,8 @@ def gpio_reader(screen, pins):
             except Exception:    # pylint: disable=broad-except
                 pass
         return found
+    # (the pins low at rest, known to learn_buttons : the shock sensor only)
+    pressed.low = {f'GPIO{pin}' for pin in low}
     return pressed, kept
 
 
@@ -1934,6 +1944,10 @@ def learn_buttons(screen, outputs=(), gpio_pins=None):
     else:
         read_pressed, kept = gpio_reader(screen, gpio_pins)
         found = translate('btnwiz-gpio-free').replace('{count}', str(len(kept)))
+    # The pins low at rest (a shock sensor : high at a knock) : a button there would be read as held
+    # all the time in the game, which reads the buttons low when pressed ; they are only for the
+    # dart missed (PIN_MISSDART, read the other way round)
+    low_at_rest = set(outputs) if gpio_pins is None else set(getattr(read_pressed, 'low', ()))
     assigned = {}
     detected = None
     selected = 0
@@ -1947,6 +1961,12 @@ def learn_buttons(screen, outputs=(), gpio_pins=None):
 
     def assign(function):
         nonlocal detected
+        if detected in low_at_rest and function != 'PIN_MISSDART':
+            screen.logs.warning(f"Buttons : {detected} low at rest (a shock sensor), not {function}")
+            screen.message([translate('btnwiz-low-pin').replace('{pin}', str(detected))], 3500,
+                           screen.colorset.get('menu-ko'), 'middle', 'big')
+            detected = None
+            return
         for other in [name for name, pin in assigned.items() if pin == detected]:
             del assigned[other]
         assigned[function] = detected
@@ -1960,7 +1980,10 @@ def learn_buttons(screen, outputs=(), gpio_pins=None):
         pressed = read_pressed()
         new = sorted(pressed - pressed_before)
         pressed_before = pressed
-        if new:
+        # (a real button first : the knock a press gives the cabinet does not take its place on the
+        # shock sensor, low at rest)
+        new = sorted(new, key=lambda pin: pin in low_at_rest)
+        if new and not (new[0] in low_at_rest and detected is not None and detected not in low_at_rest):
             detected = new[0]
             changed = True
         # A dart : the function of the button detected ; SB / DB : done

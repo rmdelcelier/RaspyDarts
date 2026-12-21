@@ -226,6 +226,8 @@ for BOOT in /boot/firmware /boot; do
 			else
 				rm -f "\$USER_DIR/pydarts.cfg"
 				mv "\$BOOT/\$CFG" "\$USER_DIR/raspydarts.cfg"
+				# Verifiee au lancement du jeu (Verifions vos parametres)
+				: > "\$USER_DIR/raspydarts.cfg.a-verifier"
 			fi
 			CHANGED=1
 		fi

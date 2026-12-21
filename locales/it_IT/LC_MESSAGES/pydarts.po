@@ -13201,3 +13201,114 @@ msgstr "Sul vostro bersaglio, la luce deve girare come i punti gialli: dal 20, i
 
 msgid "ledmap-expected"
 msgstr "Ciò che il vostro bersaglio deve fare"
+
+msgid "check-title"
+msgstr "Verifichiamo le vostre impostazioni"
+
+msgid "check-sub"
+msgstr "È stata messa una configurazione sulla scheda SD. Verificate ogni riga: «Modifica» apre la schermata dell'assistente che la imposta."
+
+msgid "check-language"
+msgstr "Lingua"
+
+msgid "check-orientation"
+msgstr "Schermo"
+
+msgid "check-card"
+msgstr "Scheda e bersaglio"
+
+msgid "check-target_leds"
+msgstr "LED del bersaglio"
+
+msgid "check-strip"
+msgstr "Striscia LED"
+
+msgid "check-buttons"
+msgstr "Pulsanti"
+
+msgid "check-webcam"
+msgstr "Webcam"
+
+msgid "check-raspyhub"
+msgstr "RaspyHub"
+
+msgid "check-none"
+msgstr "Nessuna impostazione"
+
+msgid "check-own-card"
+msgstr "Scheda personalizzata"
+
+msgid "check-not-calibrated"
+msgstr "segmenti da calibrare"
+
+msgid "check-leds-value"
+msgstr "GPIO {pin} · {n} LED"
+
+msgid "check-buttons-value"
+msgstr "{n} pulsanti ({where})"
+
+msgid "check-webcam-value"
+msgstr "Foto in {size}"
+
+msgid "check-linked"
+msgstr "Postazione collegata"
+
+msgid "check-not-linked"
+msgstr "Postazione non collegata"
+
+msgid "check-later"
+msgstr "Più tardi"
+
+msgid "check-all-good"
+msgstr "Tutto a posto"
+
+msgid "check-ok"
+msgstr "Va bene"
+
+msgid "check-edit"
+msgstr "Modifica"
+
+msgid "check-test"
+msgstr "Prova"
+
+msgid "check-help-language"
+msgstr "I testi del gioco sono in questa lingua."
+
+msgid "check-help-orientation"
+msgstr "Lo schermo è girato così. Se l'immagine non è dritta, scegliete un altro orientamento."
+
+msgid "check-help-card"
+msgstr "«Prova»: lanciate delle freccette, il segmento colpito viene mostrato. Se non corrisponde, modificate la scheda."
+
+msgid "check-help-target_leds"
+msgstr "Il vostro bersaglio deve accendersi come il disegno: il segmento cerchiato di giallo, dal 20, in senso orario, poi il centro. Altrimenti, modificate i LED."
+
+msgid "check-help-target_leds-none"
+msgstr "Nessun LED del bersaglio è impostato. Se il vostro bersaglio ne ha, modificate questa riga."
+
+msgid "check-help-strip"
+msgstr "La striscia deve accendersi ad arcobaleno su tutta la lunghezza. Altrimenti, modificate il suo pin o il numero di LED."
+
+msgid "check-help-strip-none"
+msgstr "Nessuna striscia LED è impostata. Se la vostra postazione ne ha una, modificate questa riga."
+
+msgid "check-help-buttons"
+msgstr "«Prova»: premete ogni pulsante, la sua funzione viene mostrata. Se non corrisponde, modificate i pulsanti."
+
+msgid "check-help-webcam"
+msgstr "Ecco l'immagine della webcam. Se è capovolta o assente, modificate la webcam."
+
+msgid "check-help-webcam-none"
+msgstr "Nessuna webcam è impostata. Se la vostra postazione ne ha una, modificate questa riga."
+
+msgid "check-help-raspyhub"
+msgstr "Collegata a RaspyHub, la postazione ritrova gli account dei giocatori e le loro statistiche."
+
+msgid "check-no-internet"
+msgstr "RaspyHub non è raggiungibile: verificate la connessione a Internet."
+
+msgid "check-no-picture"
+msgstr "Nessuna immagine dalla webcam"
+
+msgid "btnwiz-low-pin"
+msgstr "{pin} è a livello basso a riposo: non è un pulsante, ma il piezo / sensore d'urto. Questo pin può servire solo a lui."

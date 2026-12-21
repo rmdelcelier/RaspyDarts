@@ -13136,3 +13136,114 @@ msgstr "On your target, the light must go round as the yellow dots: from the 20,
 
 msgid "ledmap-expected"
 msgstr "What your target must do"
+
+msgid "check-title"
+msgstr "Let's check your settings"
+
+msgid "check-sub"
+msgstr "A configuration was put on the SD card. Check each line: \"Change\" opens the screen of the wizard that sets it."
+
+msgid "check-language"
+msgstr "Language"
+
+msgid "check-orientation"
+msgstr "Screen"
+
+msgid "check-card"
+msgstr "Card and target"
+
+msgid "check-target_leds"
+msgstr "LED of the target"
+
+msgid "check-strip"
+msgstr "LED strip"
+
+msgid "check-buttons"
+msgstr "Buttons"
+
+msgid "check-webcam"
+msgstr "Webcam"
+
+msgid "check-raspyhub"
+msgstr "RaspyHub"
+
+msgid "check-none"
+msgstr "Not set"
+
+msgid "check-own-card"
+msgstr "Custom card"
+
+msgid "check-not-calibrated"
+msgstr "segments to calibrate"
+
+msgid "check-leds-value"
+msgstr "GPIO {pin} · {n} LED"
+
+msgid "check-buttons-value"
+msgstr "{n} buttons ({where})"
+
+msgid "check-webcam-value"
+msgstr "Photos in {size}"
+
+msgid "check-linked"
+msgstr "Machine linked"
+
+msgid "check-not-linked"
+msgstr "Machine not linked"
+
+msgid "check-later"
+msgstr "Later"
+
+msgid "check-all-good"
+msgstr "All good"
+
+msgid "check-ok"
+msgstr "It's right"
+
+msgid "check-edit"
+msgstr "Change"
+
+msgid "check-test"
+msgstr "Test"
+
+msgid "check-help-language"
+msgstr "The texts of the game are in this language."
+
+msgid "check-help-orientation"
+msgstr "The screen is turned this way. If the picture is not upright, choose another orientation."
+
+msgid "check-help-card"
+msgstr "\"Test\": throw darts, the segment hit is shown. If it does not match, change the card."
+
+msgid "check-help-target_leds"
+msgstr "Your target must light up as the drawing: the segment circled in yellow, from the 20, clockwise, then the bull. If not, change the LED."
+
+msgid "check-help-target_leds-none"
+msgstr "No LED of the target is set. If your target has some, change this line."
+
+msgid "check-help-strip"
+msgstr "The strip must light up in a rainbow along its whole length. If not, change its pin or its number of LED."
+
+msgid "check-help-strip-none"
+msgstr "No LED strip is set. If your machine has one, change this line."
+
+msgid "check-help-buttons"
+msgstr "\"Test\": press each button, its function is shown. If it does not match, change the buttons."
+
+msgid "check-help-webcam"
+msgstr "Here is the picture of the webcam. If it is upside down or missing, change the webcam."
+
+msgid "check-help-webcam-none"
+msgstr "No webcam is set. If your machine has one, change this line."
+
+msgid "check-help-raspyhub"
+msgstr "Linked to RaspyHub, the machine finds the accounts of the players and their statistics."
+
+msgid "check-no-internet"
+msgstr "RaspyHub cannot be reached: check the connection to the Internet."
+
+msgid "check-no-picture"
+msgstr "No picture from the webcam"
+
+msgid "btnwiz-low-pin"
+msgstr "{pin} is low at rest: it is not a button but the piezo / shock sensor. This pin can only be used for it."

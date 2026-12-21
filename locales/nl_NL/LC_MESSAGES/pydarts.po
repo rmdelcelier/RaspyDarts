@@ -13144,3 +13144,114 @@ msgstr "Op uw bord moet het licht rondgaan zoals de gele punten: vanaf de 20, me
 
 msgid "ledmap-expected"
 msgstr "Wat uw bord moet doen"
+
+msgid "check-title"
+msgstr "Laten we uw instellingen controleren"
+
+msgid "check-sub"
+msgstr "Er is een configuratie op de SD-kaart gezet. Controleer elke regel: \"Wijzigen\" opent het scherm van de assistent dat hem instelt."
+
+msgid "check-language"
+msgstr "Taal"
+
+msgid "check-orientation"
+msgstr "Scherm"
+
+msgid "check-card"
+msgstr "Kaart en bord"
+
+msgid "check-target_leds"
+msgstr "LED van het bord"
+
+msgid "check-strip"
+msgstr "LED-strip"
+
+msgid "check-buttons"
+msgstr "Knoppen"
+
+msgid "check-webcam"
+msgstr "Webcam"
+
+msgid "check-raspyhub"
+msgstr "RaspyHub"
+
+msgid "check-none"
+msgstr "Niet ingesteld"
+
+msgid "check-own-card"
+msgstr "Eigen kaart"
+
+msgid "check-not-calibrated"
+msgstr "segmenten te kalibreren"
+
+msgid "check-leds-value"
+msgstr "GPIO {pin} · {n} LED"
+
+msgid "check-buttons-value"
+msgstr "{n} knoppen ({where})"
+
+msgid "check-webcam-value"
+msgstr "Foto's in {size}"
+
+msgid "check-linked"
+msgstr "Kast gekoppeld"
+
+msgid "check-not-linked"
+msgstr "Kast niet gekoppeld"
+
+msgid "check-later"
+msgstr "Later"
+
+msgid "check-all-good"
+msgstr "Alles goed"
+
+msgid "check-ok"
+msgstr "Klopt"
+
+msgid "check-edit"
+msgstr "Wijzigen"
+
+msgid "check-test"
+msgstr "Testen"
+
+msgid "check-help-language"
+msgstr "De teksten van het spel zijn in deze taal."
+
+msgid "check-help-orientation"
+msgstr "Het scherm is zo gedraaid. Staat het beeld niet recht, kies dan een andere stand."
+
+msgid "check-help-card"
+msgstr "\"Testen\": gooi pijlen, het geraakte segment wordt getoond. Klopt het niet, wijzig dan de kaart."
+
+msgid "check-help-target_leds"
+msgstr "Uw bord moet oplichten zoals de tekening: het geel omcirkelde segment, vanaf de 20, met de klok mee, dan de bull. Zo niet, wijzig dan de LED."
+
+msgid "check-help-target_leds-none"
+msgstr "Er zijn geen LED van het bord ingesteld. Heeft uw bord ze wel, wijzig dan deze regel."
+
+msgid "check-help-strip"
+msgstr "De strip moet over zijn hele lengte in regenboogkleuren oplichten. Zo niet, wijzig dan zijn pin of zijn aantal LED."
+
+msgid "check-help-strip-none"
+msgstr "Er is geen LED-strip ingesteld. Heeft uw kast er een, wijzig dan deze regel."
+
+msgid "check-help-buttons"
+msgstr "\"Testen\": druk op elke knop, zijn functie wordt getoond. Klopt het niet, wijzig dan de knoppen."
+
+msgid "check-help-webcam"
+msgstr "Dit is het beeld van de webcam. Staat het op zijn kop of ontbreekt het, wijzig dan de webcam."
+
+msgid "check-help-webcam-none"
+msgstr "Er is geen webcam ingesteld. Heeft uw kast er een, wijzig dan deze regel."
+
+msgid "check-help-raspyhub"
+msgstr "Gekoppeld aan RaspyHub vindt de kast de accounts van de spelers en hun statistieken."
+
+msgid "check-no-internet"
+msgstr "RaspyHub is niet bereikbaar: controleer de internetverbinding."
+
+msgid "check-no-picture"
+msgstr "Geen beeld van de webcam"
+
+msgid "btnwiz-low-pin"
+msgstr "{pin} is laag in rust: het is geen knop maar de piëzo / schoksensor. Deze pin kan alleen daarvoor dienen."

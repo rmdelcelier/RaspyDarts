@@ -13135,3 +13135,114 @@ msgstr "Auf Ihrer Scheibe muss das Licht wie die gelben Punkte herumlaufen: ab d
 
 msgid "ledmap-expected"
 msgstr "Was Ihre Scheibe tun muss"
+
+msgid "check-title"
+msgstr "Prüfen wir Ihre Einstellungen"
+
+msgid "check-sub"
+msgstr "Auf die SD-Karte wurde eine Konfiguration gelegt. Prüfen Sie jede Zeile: „Ändern“ öffnet den Bildschirm des Assistenten, der sie einstellt."
+
+msgid "check-language"
+msgstr "Sprache"
+
+msgid "check-orientation"
+msgstr "Bildschirm"
+
+msgid "check-card"
+msgstr "Karte und Scheibe"
+
+msgid "check-target_leds"
+msgstr "LED der Scheibe"
+
+msgid "check-strip"
+msgstr "LED-Streifen"
+
+msgid "check-buttons"
+msgstr "Tasten"
+
+msgid "check-webcam"
+msgstr "Webcam"
+
+msgid "check-raspyhub"
+msgstr "RaspyHub"
+
+msgid "check-none"
+msgstr "Nicht eingestellt"
+
+msgid "check-own-card"
+msgstr "Eigene Karte"
+
+msgid "check-not-calibrated"
+msgstr "Segmente zu kalibrieren"
+
+msgid "check-leds-value"
+msgstr "GPIO {pin} · {n} LED"
+
+msgid "check-buttons-value"
+msgstr "{n} Tasten ({where})"
+
+msgid "check-webcam-value"
+msgstr "Fotos in {size}"
+
+msgid "check-linked"
+msgstr "Automat verbunden"
+
+msgid "check-not-linked"
+msgstr "Automat nicht verbunden"
+
+msgid "check-later"
+msgstr "Später"
+
+msgid "check-all-good"
+msgstr "Alles gut"
+
+msgid "check-ok"
+msgstr "Stimmt"
+
+msgid "check-edit"
+msgstr "Ändern"
+
+msgid "check-test"
+msgstr "Testen"
+
+msgid "check-help-language"
+msgstr "Die Texte des Spiels sind in dieser Sprache."
+
+msgid "check-help-orientation"
+msgstr "Der Bildschirm ist so gedreht. Steht das Bild nicht gerade, wählen Sie eine andere Ausrichtung."
+
+msgid "check-help-card"
+msgstr "„Testen“: Werfen Sie Darts, das getroffene Segment wird angezeigt. Stimmt es nicht, ändern Sie die Karte."
+
+msgid "check-help-target_leds"
+msgstr "Ihre Scheibe muss wie die Zeichnung leuchten: das gelb umrandete Segment, ab der 20 im Uhrzeigersinn, dann das Bull. Sonst ändern Sie die LED."
+
+msgid "check-help-target_leds-none"
+msgstr "Keine LED der Scheibe ist eingestellt. Hat Ihre Scheibe welche, ändern Sie diese Zeile."
+
+msgid "check-help-strip"
+msgstr "Der Streifen muss auf ganzer Länge im Regenbogen leuchten. Sonst ändern Sie seinen Pin oder seine Anzahl LED."
+
+msgid "check-help-strip-none"
+msgstr "Kein LED-Streifen ist eingestellt. Hat Ihr Automat einen, ändern Sie diese Zeile."
+
+msgid "check-help-buttons"
+msgstr "„Testen“: Drücken Sie jede Taste, ihre Funktion wird angezeigt. Stimmt sie nicht, ändern Sie die Tasten."
+
+msgid "check-help-webcam"
+msgstr "Hier ist das Bild der Webcam. Steht es auf dem Kopf oder fehlt es, ändern Sie die Webcam."
+
+msgid "check-help-webcam-none"
+msgstr "Keine Webcam ist eingestellt. Hat Ihr Automat eine, ändern Sie diese Zeile."
+
+msgid "check-help-raspyhub"
+msgstr "Mit RaspyHub verbunden, findet der Automat die Konten der Spieler und ihre Statistiken."
+
+msgid "check-no-internet"
+msgstr "RaspyHub ist nicht erreichbar: Prüfen Sie die Internetverbindung."
+
+msgid "check-no-picture"
+msgstr "Kein Bild der Webcam"
+
+msgid "btnwiz-low-pin"
+msgstr "{pin} ist in Ruhe auf Low: Das ist keine Taste, sondern der Piezo / Erschütterungssensor. Dieser Pin kann nur für ihn dienen."

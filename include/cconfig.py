@@ -1323,6 +1323,37 @@ class Config:
         """
         return os.path.join(self.user_dir, 'raspydarts.cfg.depose')
 
+    def check_file(self):
+        """
+        A configuration put on the SD card, still to check (« Vérifions vos paramètres ») : left by the
+        service raspydarts-boot (see the installation) or by apply_deposit ; in it, the lines checked
+        already (one name a line), kept across the restarts the checks may need
+        """
+        return os.path.join(self.user_dir, 'raspydarts.cfg.a-verifier')
+
+    def checks_done(self):
+        """
+        The lines checked already, None : nothing to check
+        """
+        try:
+            with open(self.check_file(), encoding='utf-8') as source:
+                return [line.strip() for line in source if line.strip()]
+        except OSError:
+            return None
+
+    def keep_checks(self, done):
+        """
+        The lines checked kept ; None : the check over, its file removed
+        """
+        try:
+            if done is None:
+                os.remove(self.check_file())
+            else:
+                with open(self.check_file(), 'w', encoding='utf-8', newline='\n') as target:
+                    target.write(''.join(f'{name}\n' for name in done))
+        except OSError as error:
+            self.logs.error(f"Settings to check : {error}")
+
     @staticmethod
     def file_value(section, value):
         """
@@ -1391,6 +1422,8 @@ class Config:
             self.config[section].update(values)
         self.write_file()
         self.drop_deposit()
+        # Checked after the restart (« Vérifions vos paramètres »)
+        self.keep_checks([])
         self.logs.info(f"Deposited configuration taken : {', '.join(changes)}")
 
     def drop_deposit(self):
