@@ -13246,3 +13246,102 @@ msgstr "Kein Bild der Webcam"
 
 msgid "btnwiz-low-pin"
 msgstr "{pin} ist in Ruhe auf Low: Das ist keine Taste, sondern der Piezo / Erschütterungssensor. Dieser Pin kann nur für ihn dienen."
+
+msgid "wifi-title"
+msgstr "WLAN"
+
+msgid "wifi-connected"
+msgstr "Der Automat ist mit dem WLAN „{ssid}“ verbunden."
+
+msgid "wifi-not-reached"
+msgstr "Das WLAN „{ssid}“ ist eingestellt, aber der Automat kann sich nicht damit verbinden."
+
+msgid "wifi-none"
+msgstr "Es ist kein WLAN eingestellt."
+
+msgid "wifi-cable"
+msgstr "Der Automat ist per Kabel verbunden; es ist kein WLAN eingestellt."
+
+msgid "wifi-keep"
+msgstr "Dieses Netz behalten"
+
+msgid "wifi-other"
+msgstr "Anderes Netz wählen"
+
+msgid "wifi-choose"
+msgstr "Netz wählen"
+
+msgid "wifi-without"
+msgstr "Ohne WLAN fortfahren"
+
+msgid "wifi-searching"
+msgstr "WLANs werden gesucht"
+
+msgid "wifi-list-title"
+msgstr "WLAN wählen"
+
+msgid "wifi-hidden"
+msgstr "Verstecktes Netz: Namen eingeben"
+
+msgid "wifi-none-found"
+msgstr "Kein Netz gefunden."
+
+msgid "wifi-rescan"
+msgstr "Erneut suchen"
+
+msgid "wifi-hidden-name"
+msgstr "Name des versteckten Netzes"
+
+msgid "wifi-password"
+msgstr "Passwort von „{ssid}“"
+
+msgid "wifi-connecting"
+msgstr "Verbindung mit „{ssid}“"
+
+msgid "wifi-joined"
+msgstr "Mit „{ssid}“ verbunden"
+
+msgid "wifi-refused"
+msgstr "„{ssid}“ hat die Verbindung abgelehnt: Stimmt das Passwort?"
+
+msgid "wifi-failed"
+msgstr "Die Verbindung mit „{ssid}“ ist fehlgeschlagen; der Automat behält das bisherige Netz."
+
+msgid "hostname-title"
+msgstr "Name des Automaten"
+
+msgid "hostname-now"
+msgstr "Der Automat heißt „{name}“: Im Netzwerk ist er unter {name}.local erreichbar."
+
+msgid "hostname-keep"
+msgstr "Diesen Namen behalten"
+
+msgid "hostname-change"
+msgstr "Namen ändern"
+
+msgid "hostname-type"
+msgstr "Neuer Name des Automaten"
+
+msgid "hostname-invalid"
+msgstr "Dieser Name geht nicht: Buchstaben ohne Akzent, Ziffern und Bindestriche, höchstens 63 Zeichen."
+
+msgid "hostname-confirm"
+msgstr "Der Automat wird „{name}“ heißen und seine Adresse wird {name}.local. Läuft Raspy2DMD auf einem anderen Gerät, ändern Sie auch dort die Adresse des Automaten in den Einstellungen."
+
+msgid "hostname-yes"
+msgstr "Namen ändern"
+
+msgid "hostname-again"
+msgstr "Namen neu eingeben"
+
+msgid "hostname-done"
+msgstr "Der Automat heißt jetzt „{name}“"
+
+msgid "hostname-failed"
+msgstr "Der Name des Automaten konnte nicht geändert werden."
+
+msgid "wifi-cancel"
+msgstr "Abbrechen"
+
+msgid "wifi-cancelling"
+msgstr "Abbruch: zurück zum bisherigen Netz"

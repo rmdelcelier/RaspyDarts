@@ -12818,3 +12818,102 @@ msgstr "Pas d'image de la webcam"
 
 msgid "btnwiz-low-pin"
 msgstr "{pin} est à l'état bas au repos : ce n'est pas un bouton, mais le piezo / capteur de choc. Cette broche ne peut servir qu'à lui."
+
+msgid "wifi-title"
+msgstr "Wi-Fi"
+
+msgid "wifi-connected"
+msgstr "La borne est connectée au réseau Wi-Fi « {ssid} »."
+
+msgid "wifi-not-reached"
+msgstr "Le réseau Wi-Fi « {ssid} » est réglé, mais la borne n'arrive pas à s'y connecter."
+
+msgid "wifi-none"
+msgstr "Aucun réseau Wi-Fi n'est réglé."
+
+msgid "wifi-cable"
+msgstr "La borne est reliée par un câble ; aucun réseau Wi-Fi n'est réglé."
+
+msgid "wifi-keep"
+msgstr "Garder ce réseau"
+
+msgid "wifi-other"
+msgstr "Choisir un autre réseau"
+
+msgid "wifi-choose"
+msgstr "Choisir un réseau"
+
+msgid "wifi-without"
+msgstr "Continuer sans Wi-Fi"
+
+msgid "wifi-searching"
+msgstr "Recherche des réseaux Wi-Fi"
+
+msgid "wifi-list-title"
+msgstr "Choisir le réseau Wi-Fi"
+
+msgid "wifi-hidden"
+msgstr "Réseau masqué : taper son nom"
+
+msgid "wifi-none-found"
+msgstr "Aucun réseau trouvé."
+
+msgid "wifi-rescan"
+msgstr "Rechercher à nouveau"
+
+msgid "wifi-hidden-name"
+msgstr "Nom du réseau masqué"
+
+msgid "wifi-password"
+msgstr "Mot de passe de « {ssid} »"
+
+msgid "wifi-connecting"
+msgstr "Connexion au réseau « {ssid} »"
+
+msgid "wifi-joined"
+msgstr "Connectée à « {ssid} »"
+
+msgid "wifi-refused"
+msgstr "« {ssid} » a refusé la connexion : le mot de passe est-il le bon ?"
+
+msgid "wifi-failed"
+msgstr "La connexion à « {ssid} » a échoué ; la borne garde le réseau d'avant."
+
+msgid "hostname-title"
+msgstr "Nom de la borne"
+
+msgid "hostname-now"
+msgstr "La borne s'appelle « {name} » : on la trouve sur le réseau à l'adresse {name}.local."
+
+msgid "hostname-keep"
+msgstr "Garder ce nom"
+
+msgid "hostname-change"
+msgstr "Changer le nom"
+
+msgid "hostname-type"
+msgstr "Nouveau nom de la borne"
+
+msgid "hostname-invalid"
+msgstr "Ce nom ne convient pas : des lettres sans accent, des chiffres et des tirets, 63 caractères au plus."
+
+msgid "hostname-confirm"
+msgstr "La borne s'appellera « {name} » et son adresse deviendra {name}.local. Si Raspy2DMD est sur une autre machine, changez aussi l'adresse de la borne dans ses réglages."
+
+msgid "hostname-yes"
+msgstr "Changer le nom"
+
+msgid "hostname-again"
+msgstr "Retaper le nom"
+
+msgid "hostname-done"
+msgstr "La borne s'appelle maintenant « {name} »"
+
+msgid "hostname-failed"
+msgstr "Le nom de la borne n'a pas pu être changé."
+
+msgid "wifi-cancel"
+msgstr "Annuler"
+
+msgid "wifi-cancelling"
+msgstr "Annulation : retour au réseau d'avant"

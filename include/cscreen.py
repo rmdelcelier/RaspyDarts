@@ -2103,7 +2103,7 @@ class Screen(pygame.Surface):
                     'Jiz': 'set_jiz_card_config', 'Ch': 'set_clk_card_config',
                     'Ad': 'set_no_card_config', 'Gbt': 'set_no_card_config'}
 
-    WIZARD_STEPS = ('language', 'orientation', 'card', 'autodarts', 'granboard', 'au_pins', 'leds_ji', 'led_board',
+    WIZARD_STEPS = ('language', 'orientation', 'wifi', 'hostname', 'card', 'autodarts', 'granboard', 'au_pins', 'leds_ji', 'led_board',
                     'leds_target', 'tire', 'tire_order', 'led_map', 'leds',
                     'calibrate', 'buttons', 'webcam', 'raspyhub')
 
@@ -2137,6 +2137,11 @@ class Screen(pygame.Surface):
                 continue
             if name == 'orientation' and not state.get('orientation'):
                 continue
+            if name == 'wifi':
+                # (a borne without Wi-Fi, or not managed by NetworkManager : nothing to ask)
+                from include import cwifi    # pylint: disable=import-outside-toplevel
+                if not cwifi.device():
+                    continue
             if name == 'raspyhub':
                 # The borne linked to RaspyHub already (the wizard started again) : nothing to ask
                 from include import craspyhub    # pylint: disable=import-outside-toplevel
@@ -2154,6 +2159,14 @@ class Screen(pygame.Surface):
             return self.wizard_language(state)
         if step == 'orientation':
             return self.wizard_orientation(state)
+        if step == 'wifi':
+            # The network of the borne : the one chosen in Raspberry Pi Imager kept, or another one
+            from include import cwifi    # pylint: disable=import-outside-toplevel
+            return cwifi.step(self)
+        if step == 'hostname':
+            # The name of the borne on the network (its address <name>.local) kept, or another one
+            from include import chostname    # pylint: disable=import-outside-toplevel
+            return chostname.step(self)
         if step == 'autodarts':
             # No card : the reading of Autodarts turned on, then its screen (its address, its account,
             # its installation here) ; out of it, the wizard goes on
@@ -6301,6 +6314,20 @@ class Screen(pygame.Surface):
         counter = small.render(f"{count} / {most}", True, color)
         self.screen.blit(counter, (v_rect.right - 2 * margin - counter.get_width(), v_rect.bottom - margin - counter.get_height()))
 
+    def draw_eye(self, rect, reveal):
+        '''
+        The eye of a password (typed_value) : open when the password is shown, crossed out when hidden
+        '''
+        color = self.colorset['menu-text-black']
+        self.new_blit_rect2(rect, self.colorset['menu-buttons'], corners='All', border_radius=int(rect.h / 3), alpha=255)
+        width = max(2, int(rect.h / 12))
+        almond = pygame.Rect(0, 0, int(rect.w * 0.72), int(rect.h * 0.56))
+        almond.center = rect.center
+        pygame.draw.ellipse(self.screen, color, almond, width)
+        pygame.draw.circle(self.screen, color, rect.center, max(2, int(almond.h * 0.3)))
+        if not reveal:
+            pygame.draw.line(self.screen, color, (almond.x, almond.bottom + width), (almond.right, almond.y - width), width + 1)
+
     def knob_wheel(self, v_type):
         '''
         Characters of the wheel of a knob for a text (the order of up and down), then delete
@@ -6387,6 +6414,16 @@ class Screen(pygame.Surface):
         else:
             border_radius = int(self.colorset['border-radius'])
 
+        # A password : an eye on the right of the field shows it as typed or hides it again
+        # (touched, clicked, or Tab)
+        reveal = False
+        eye = None
+        text_rect = v_rect
+        if hidden:
+            eye = pygame.Rect(0, 0, int(v_rect.h * 0.9), int(v_rect.h * 0.62))
+            eye.midright = (v_rect.right - int(v_rect.h * 0.18), v_rect.centery)
+            text_rect = pygame.Rect(v_rect.x, v_rect.y, eye.x - v_rect.x - int(v_rect.h * 0.1), v_rect.h)
+
         key = ''
         # Keyboard on the screen (field reached by a finger) : drawn under the field
         keyboard = self.keyboard_wanted()
@@ -6409,12 +6446,14 @@ class Screen(pygame.Surface):
                 self.new_blit_rect2(v_rect, self.colorset['menu-selected'], corners='All', border_radius=inside_border_radius, alpha=255)
 
             # The choice of the wheel after the text, between brackets : not written yet
-            shown = '*' * len(value) if hidden else value
+            shown = '*' * len(value) if hidden and not reveal else value
             shown = shown if wheel_at is None else f"{shown}[{wheel[wheel_at]}]"
             if long:
                 self.draw_long_value(shown, len(value), v_max, v_rect)
             else:
-                self.blit_text2(shown, v_rect, self.colorset['menu-text-black'], align=align)
+                self.blit_text2(shown, text_rect, self.colorset['menu-text-black'], align=align)
+            if eye is not None:
+                self.draw_eye(eye, reveal)
 
             self.update_screen(rect_array=[rect] + ([panel] if keyboard else []))
 
@@ -6424,6 +6463,9 @@ class Screen(pygame.Surface):
                     'escape', 'enter', 'backspace', 'tab', 'TOGGLEFULLSCREEN',
                     'space', 'single-click'], wait_for=limited, context='editing')
 
+            if eye is not None and (key == 'tab' or (isinstance(key, tuple) and eye.collidepoint(key))):
+                reveal = not reveal
+                continue
             if isinstance(key, tuple):
                 # A touch : a key of the keyboard on the screen, or the field (opens it)
                 zone, pressed = next(((zone, name) for zone, name in keyboard_keys.items()
