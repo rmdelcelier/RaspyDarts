@@ -15155,6 +15155,20 @@ class Screen(pygame.Surface):
         if veil:
             self.blit_rect(0, 0, self.res_x, self.res_y, veil)
 
+    @staticmethod
+    def resized(image, size):
+        '''
+        An image made to this size, smooth (smoothscale : the edges and thin lines of a logo reduced are not
+        broken up as with scale). Made once, the result is kept (display_image). Plain scale where the size is
+        the same (nothing to smooth) or where smoothscale cannot (a surface of 8 or 16 bits).
+        '''
+        if tuple(size) != image.get_size():
+            try:
+                return pygame.transform.smoothscale(image, size)
+            except (ValueError, pygame.error):
+                pass
+        return pygame.transform.scale(image, size)
+
     def scale_image(self, image, scale=True, width=0, height=0):
         '''
         Method to scale an image to fit on given size
@@ -15167,7 +15181,7 @@ class Screen(pygame.Surface):
                 # A landscape image on a portrait screen (or the opposite) : enlarged to cover it,
                 # its middle kept, never stretched
                 ratio = max(width / image_size[0], height / image_size[1])
-                big = pygame.transform.scale(image, (max(width, int(image_size[0] * ratio + 0.5)), max(height, int(image_size[1] * ratio + 0.5))))
+                big = self.resized(image, (max(width, int(image_size[0] * ratio + 0.5)), max(height, int(image_size[1] * ratio + 0.5))))
                 crop = pygame.Rect(0, 0, width, height)
                 crop.center = big.get_rect().center
                 return (big.subsurface(crop).copy(), (width, height))
@@ -15189,7 +15203,7 @@ class Screen(pygame.Surface):
             image_height = height
 
         # Scale to correct size
-        return (pygame.transform.scale(image, (image_width, image_height)), (image_width, image_height))
+        return (self.resized(image, (image_width, image_height)), (image_width, image_height))
 
     def opaque_to_screen_format(self, image):
         '''

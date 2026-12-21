@@ -1064,7 +1064,7 @@ class Camera:
         key = (path, os.path.getmtime(path), int(size[0]), int(size[1]))
         layer = self._filter_layers.get(key)
         if layer is None:
-            layer = pygame.transform.scale(pygame.image.load(path).convert_alpha(), (key[2], key[3]))
+            layer = pygame.transform.smoothscale(pygame.image.load(path).convert_alpha(), (key[2], key[3]))
             if len(self._filter_layers) >= 8:
                 self._filter_layers.clear()
             self._filter_layers[key] = layer
