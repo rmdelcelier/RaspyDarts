@@ -4227,6 +4227,23 @@ class Screen(pygame.Surface):
             return self.draw_footer_button(pygame.Rect(rect), selected, text)
         return self.draw_footer_button(pygame.Rect(self.footer_rect(special)), selected, text)
 
+    def display_page_tabs(self, labels, ids, selected, shown, click_zones, shortcuts):
+        '''
+        The tabs at the top of a page, side by side across it (those of Paramétrage du jeu, Jeux favoris...) :
+        the one under the selection coloured, a line under the one shown. labels : their texts, ids : their
+        zones (F-2...), shown : the id of the one whose page is shown
+        '''
+        margin, gap = self.res['x'] // 32, self.res['x'] // 100
+        width = (self.res['x'] - 2 * margin - gap * (len(ids) - 1)) // len(ids)
+        top = self.footer_rect('tab1')[1]
+        for number, (ident, label) in enumerate(zip(ids, labels)):
+            rect = (margin + number * (width + gap), top, width, self.res_y_16)
+            click_zones[f'F{ident}'] = self.display_button(ident == selected, label, special='tab1', rect=rect)
+            shortcuts.append(f'F{ident}')
+            if ident == shown:
+                pygame.draw.rect(self.screen, self.colorset['menu-selected'],
+                                 (rect[0], rect[1] + rect[3] + 2, width, max(3, self.res['y'] // 150)))
+
     def footer_rect(self, special):
         '''
         The place of a button at the bottom of the menus of always (escape : left, refresh : middle,
@@ -5388,12 +5405,7 @@ class Screen(pygame.Surface):
             self.menu_header('favorites-games')
 
             #Tabs
-            click_zones['F-2'] = self.display_button(-2 == selected, 'category-classic', special='tab1')
-            shortcuts.append(f'F-2')
-            click_zones['F-1'] = self.display_button(-1 == selected, 'category-fun', special='tab2')
-            shortcuts.append(f'F-1')
-            click_zones['F0'] = self.display_button(0 == selected, 'category-sport', special='tab3')
-            shortcuts.append(f'F0')
+            self.display_page_tabs(['category-classic', 'category-fun', 'category-sport'], (-2, -1, 0), selected, tab, click_zones, shortcuts)
 
             for game in game_list:
                 index += 1
@@ -7656,10 +7668,8 @@ class Screen(pygame.Surface):
             self.menu_header('setup-buttons')
 
             #Tabs
-            click_zones['F-1'] = self.display_button(-1 == selected, 'extension1', special='tab1')
-            shortcuts.append(f'F-1')
-            click_zones['F0'] = self.display_button(0 == selected, 'extension2', special='tab3')
-            shortcuts.append(f'F0')
+            self.display_page_tabs(['extension1', 'extension2'], (-1, 0), selected, -1 if selected_buttons is ext1_buttons else 0,
+                                   click_zones, shortcuts)
 
 
             nb_elements = len(selected_buttons)
@@ -8837,16 +8847,7 @@ class Screen(pygame.Surface):
             self.menu_header('customization')
 
             # Tabs, side by side ; the one shown underlined
-            margin, gap = self.res['x'] // 32, self.res['x'] // 100
-            width = (self.res['x'] - 2 * margin - gap * (len(tabs) - 1)) // len(tabs)
-            top = self.footer_rect('tab1')[1]
-            for number, (ident, (label, _)) in enumerate(zip(tab_ids, self.CUSTOMIZATION_TABS)):
-                rect = (margin + number * (width + gap), top, width, self.res_y_16)
-                click_zones[f'F{ident}'] = self.display_button(ident == selected, label, special='tab1', rect=rect)
-                shortcuts.append(f'F{ident}')
-                if ident == tab:
-                    pygame.draw.rect(self.screen, self.colorset['menu-selected'],
-                                     (rect[0], rect[1] + rect[3] + 2, width, max(3, self.res['y'] // 150)))
+            self.display_page_tabs([label for label, _ in self.CUSTOMIZATION_TABS], tab_ids, selected, tab, click_zones, shortcuts)
 
             index = 0
             rows = (nb_elements + 1) // 2
@@ -12293,8 +12294,7 @@ class Screen(pygame.Surface):
             # No subtitle : the tabs are under the title (Prix du type says where a price comes from)
             self.menu_header(translate('coins-price-games'))
             click_zones = {}
-            for number, (text, special) in enumerate(tabs, -2):
-                click_zones[f'F{number}'] = self.display_button(number == selected, text, special=special)
+            self.display_page_tabs([text for text, _ in tabs], (-2, -1, 0), selected, tab, click_zones, [])
             half = (nb_elements + 1) // 2
             for index, name in enumerate(names, 1):
                 column = (0, half, index) if index <= half else (1, half, index - half)
