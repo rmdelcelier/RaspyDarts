@@ -156,6 +156,16 @@ def settings_tab(buttons, tab, resolution=None):
     tiles.sort(key=lambda button: SETTINGS_TABS[tab][1].index(button['id'])
                if button.get('id') in SETTINGS_TABS[tab][1] else len(named))
     shown = []
+    # The tiles a theme places itself were made for a page without tabs (its first line at y 0.1546) :
+    # all of them, those of every tab, are moved down together under the heads of the tabs, their lines
+    # drawn closer if the last would go below the bottom of the page
+    own_places = [button['place'] for button in buttons if button not in always and not isinstance(button.get('tab_place'), dict)
+                  and isinstance(button.get('place'), dict) and 'x' in button['place'] and 'y' in button['place']]
+    page_top = min((part(own['y'], 1, 1.0) for own in own_places), default=1.0)
+    below_tabs, bottom_free = 0.245, 0.87
+    squeeze = min([1.0] + [(bottom_free - below_tabs - part(own.get('height'), 1, 0.156)) / (part(own['y'], 1, 0.0) - page_top)
+                           for own in own_places if part(own['y'], 1, 0.0) > page_top])
+    squeeze = max(0.3, squeeze)
     gap, width, left = 0.01, 0.22, 0.041
     for number, (label, _) in enumerate(SETTINGS_TABS):
         head = {'id': label, 'action': 'tab', 'text': {'text': label, 'align': 'center'}, 'tab': number, 'shape': 'round',
@@ -179,8 +189,11 @@ def settings_tab(buttons, tab, resolution=None):
             if isinstance(moved, dict):
                 shown.append(dict(button, place=moved))
             elif isinstance(own, dict) and 'x' in own and 'y' in own:
-                # Placed by the theme : where it put it
-                shown.append(button)
+                # Placed by the theme : where it put it, under the tabs (see above)
+                y = part(own['y'], 1, 0.0)
+                if page_top < below_tabs:
+                    y = below_tabs + (y - page_top) * squeeze
+                shown.append(dict(button, place=dict(own, **place(part(own['x'], 0, 0.0), y, wide, high))))
             else:
                 shown.append(dict(button, place=place(x, top, wide, high)))
             x += wide + gap
