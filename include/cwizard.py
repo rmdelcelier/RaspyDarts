@@ -461,7 +461,8 @@ def draw_target(surface, rect, parts, focus=None, numbers=False):
             if part in ('SB', 'DB'):
                 continue
             if part in ('D', 'T'):
-                colour = (205, 45, 50) if index % 2 == 0 else (236, 230, 214)
+                # (ED110 : double and treble white where the single is blue, red where it is white)
+                colour = (236, 230, 214) if index % 2 == 0 else (205, 45, 50)
             else:
                 colour = (35, 125, 205) if index % 2 == 0 else (214, 208, 190)
             polygon = ring_polygon(center, radius * inner, radius * outer, angle - 9, angle + 9)
