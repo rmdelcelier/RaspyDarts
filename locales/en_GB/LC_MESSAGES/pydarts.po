@@ -13149,3 +13149,6 @@ msgstr "GPIO {pin}"
 
 msgid "sounds_start_video"
 msgstr "Sound: game start video"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Pin {pin}: if this button sticks or is misread, wire it to another pin"

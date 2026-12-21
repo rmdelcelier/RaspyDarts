@@ -13214,3 +13214,6 @@ msgstr "GPIO {pin}"
 
 msgid "sounds_start_video"
 msgstr "Audio: video di inizio partita"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Pin {pin}: se questo pulsante si blocca o viene letto male, collegatelo a un altro pin"

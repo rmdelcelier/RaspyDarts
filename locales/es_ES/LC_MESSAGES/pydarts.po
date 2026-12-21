@@ -13153,3 +13153,6 @@ msgstr "GPIO {pin}"
 
 msgid "sounds_start_video"
 msgstr "Sonido: vídeo de inicio de partida"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Pin {pin}: si este botón se bloquea o se lee mal, conéctelo a otro pin"

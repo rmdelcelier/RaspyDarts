@@ -12755,3 +12755,6 @@ msgstr "GPIO {pin}"
 
 msgid "sounds_start_video"
 msgstr "Son : vidéo de début de partie"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Broche {pin} : si ce bouton se bloque ou se lit mal, branchez-le sur une autre broche"

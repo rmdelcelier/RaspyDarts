@@ -1250,7 +1250,8 @@ def draw_buttons(screen, assigned, detected, selected, found, blink=True):
     '''
     The screen of the buttons : the target in the middle, as big as the screen allows, each
     function on its segment in a big label (with the pin of its button once set) ; the button
-    detected in a band over the header. found : what is read (« 2 MCP boards », « 12 free GPIO »)
+    detected in a band over the header. found : what is read (« 2 MCP boards », « 12 free GPIO »).
+    A button on A7 / B7 : taken, with a warning (output_only_pin)
     '''
     translate = screen.lang.translate
     screen.display_background()
@@ -1327,6 +1328,25 @@ def draw_buttons(screen, assigned, detected, selected, found, blink=True):
         pygame.draw.rect(surface, accent if blink else (200, 140, 30), band, border_radius=band_h // 2)
         screen.blit_text(translate('btnwiz-detected').replace('{pin}', detected), band.x, band.y, band.width, band.height,
                          color=(10, 10, 12))
+        # On A7 / B7 : taken, the advice to move it if it goes wrong, under the band
+        # On A7 / B7 : taken, the advice to move it if it goes wrong, in the free corner at the
+        # top right (under the band : over the labels of the target)
+        if output_only_pin(detected):
+            # (portrait : the whole width under the band, the target fills the width)
+            unit = min(screen.res_x, screen.res_y)
+            portrait = screen.res_y > screen.res_x
+            width = band.width if portrait else int(screen.res_x * 0.29)
+            pad = int(unit * 0.012)
+            font, lines = wrap(screen, translate('btnwiz-output-pin-sub').replace('{pin}', detected),
+                               int(unit * 0.03), width - 2 * pad)
+            line_h = font.get_linesize()
+            advice = pygame.Rect(band.x if portrait else screen.res_x - width - int(screen.res_x * 0.012),
+                                 band.bottom + pad if portrait else top, width, line_h * len(lines) + 2 * pad)
+            pygame.draw.rect(surface, (22, 22, 26), advice, border_radius=pad)
+            pygame.draw.rect(surface, (255, 186, 32), advice, 2, border_radius=pad)
+            for index, line in enumerate(lines):
+                rendered = font.render(line, True, (255, 186, 32))
+                surface.blit(rendered, (advice.x + pad, advice.y + pad + index * line_h))
     # Retour : after Terminer in the order of the arrows
     zones['back'] = back_button(screen, focused=selected == len(FUNCTIONS) + 1)
     screen.update_screen()
@@ -1384,6 +1404,17 @@ def gpio_reader(screen, pins):
                 pass
         return found
     return pressed, kept
+
+
+def output_only_pin(name):
+    '''
+    A7, B7 (C7, D7... of the other MCP boards) : outputs only on the MCP23017 made since 2022
+    (Microchip datasheet) ; as inputs, a change while the board is read can disturb its I2C bus,
+    a button there read wrongly (pressed all the time...). Most boards read them well : a button
+    there is taken, the screen says to move it if it goes wrong
+    '''
+    name = str(name or '').upper()
+    return len(name) == 2 and name[0].isalpha() and name[1] == '7'
 
 
 def mcp_reader(screen, outputs):
