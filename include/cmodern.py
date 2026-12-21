@@ -688,10 +688,10 @@ class ModernBoard:
         if title:
             # In the middle of the screen if the pills leave it room, else between them and the round
             if not values or left + total + self.size(24) <= (width - title_width) // 2:
-                self.fit_text(surface, title, 50, self.display.colorset['game-title2'][:3], int(width * 0.36), center=(width // 2, self.size(54)))
+                self.fit_text(surface, title, 50, WHITE, int(width * 0.36), center=(width // 2, self.size(54)))
             else:
                 free = pygame.Rect(end + self.size(24), 0, max(self.size(80), right - end - 2 * self.size(24)), 0)
-                self.fit_text(surface, title, 50, self.display.colorset['game-title2'][:3], free.width, center=(free.centerx, self.size(54)))
+                self.fit_text(surface, title, 50, WHITE, free.width, center=(free.centerx, self.size(54)))
         # The pictures of the groups : drawn in the base if one, else one after the other (draw_pages)
         zone = pygame.Rect(left, self.size(26), max(1, end - left), height)
         pictures = []
