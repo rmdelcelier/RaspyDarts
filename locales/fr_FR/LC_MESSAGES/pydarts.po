@@ -9792,7 +9792,7 @@ msgid "end-points"
 msgstr "Points"
 
 msgid "end-sets"
-msgstr "Sets"
+msgstr "Manches"
 
 msgid "end-memories"
 msgstr "Vos souvenirs"

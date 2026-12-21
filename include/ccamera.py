@@ -1576,6 +1576,15 @@ class Camera:
         except Exception as ex:
             self.logs.error(f"Error in ccamera close_qr_popup() : {ex}")
 
+    def memories_text(self):
+        '''
+        The text over the QR code of the memories, in the language of the game
+        '''
+        try:
+            return f"{self.display.lang.translate('end-memories')} : {self.display.lang.translate('end-scan')}"
+        except Exception:    # pylint: disable=broad-except
+            return 'Vos souvenirs'
+
     def show_qr_popup(self, qr_img):
         """
         Affiche le QR code en popup via subprocess
@@ -1611,7 +1620,8 @@ class Camera:
                 popup_script,
                 'qr',
                 tmp_path,
-                str(getattr(self, 'qr_seconds', 30) * 1000)
+                str(getattr(self, 'qr_seconds', 30) * 1000),
+                self.memories_text()
             ]
             
             # Lancer en arrière-plan (non-bloquant)
