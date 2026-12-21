@@ -16235,7 +16235,11 @@ class Screen(pygame.Surface):
             # texts were read with a French accent
             voice = 'mb-fr1' if self.lang.lang == 'fr' else self.lang.lang
             # Non-blocking : if the audio output stalls, aplay may hang for ~30s and freeze the game loop
-            subprocess.Popen(f'espeak -a {volume} -s {speed} -v {voice} "{text}" --stdout |aplay 2> /dev/null', shell=True)
+            # Without a shell : the text (names of players, some from the network) never read as a command ($(...))
+            espeak = subprocess.Popen(['espeak', '-a', str(volume), '-s', str(speed), '-v', voice, '--stdout', '--', str(text)],
+                                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            subprocess.Popen(['aplay'], stdin=espeak.stdout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            espeak.stdout.close()
             return True
         except Exception as e:
             self.logs.warning(f"Problem trying to use espeak : {e}")
