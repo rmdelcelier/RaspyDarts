@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
-Shapes with smooth edges (not a staircase), in the place of pygame.draw.circle / polygon / line :
+Shapes with smooth edges (not a staircase), in the place of pygame.draw.circle / polygon / line / rect (rounded) :
 the same arguments, so that a call changes by its name only.
 
 Two ways, by where the shape goes :
@@ -170,6 +170,35 @@ def polygon(surface, color, points, width=0):
     except (OverflowError, TypeError, ValueError, pygame.error):
         shown = None
     return shown if shown is not None else pygame.draw.polygon(surface, color, points, width)
+
+
+# The largest rounded rectangle kept as an image (in pixels) : a larger one is made when drawn, not kept
+RECT_KEPT = 250000
+
+
+def rect(surface, color, area, width=0, border_radius=0):
+    '''
+    pygame.draw.rect with smooth rounded corners : the box (filled, or its outline of this thickness) is
+    made by cmenustyle.smooth_box and put in its place, kept for the next image. A rectangle with square
+    corners, or of a few pixels, is drawn by pygame.draw as it was
+    '''
+    box = pygame.Rect(area)
+    radius = int(border_radius or 0)
+    if radius < 3 or box.width < 6 or box.height < 6 or width < 0 or (transparent(surface) and not solid(color)):
+        return pygame.draw.rect(surface, color, box, width, border_radius=radius)
+    color = opaque(color)
+    radius = min(radius, box.width // 2, box.height // 2)
+    thick = 0 if width <= 0 else int(width)
+
+    def make():
+        from include import cmenustyle     # pylint: disable=import-outside-toplevel
+        return cmenustyle.smooth_box(box.size, color, radius, thick)
+    try:
+        image = make() if box.width * box.height > RECT_KEPT else kept(('rect', box.size, color, radius, thick), make)
+        surface.blit(image, box.topleft)
+    except (OverflowError, TypeError, ValueError, pygame.error):
+        return pygame.draw.rect(surface, color, box, width, border_radius=radius)
+    return box
 
 
 def line(surface, color, start, end, width=1):

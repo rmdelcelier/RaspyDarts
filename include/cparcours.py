@@ -21,7 +21,7 @@ import time
 
 import pygame
 
-from include import cchoice
+from include import cchoice, cshapes
 from include.cchoice import font, fitted, mix, light, visible
 
 # ----------------------------------------------------------------------------------------- kept drawings
@@ -491,7 +491,7 @@ def round_image(path, diameter):
             return None
         image = pygame.transform.smoothscale(picture.convert_alpha(), (diameter, diameter))
         mask = pygame.Surface((diameter, diameter), pygame.SRCALPHA, 32)
-        pygame.draw.circle(mask, (255, 255, 255, 255), (diameter // 2, diameter // 2), diameter // 2)
+        cshapes.circle(mask, (255, 255, 255, 255), (diameter // 2, diameter // 2), diameter // 2)
         image.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
         return image
     return remembered(IMAGES, ('round', path, diameter), make, IMAGES_MAX)
@@ -713,8 +713,8 @@ def decor_work(screen, source, colours, places, panels=()):
                              (0, 0, places.column.width, places.column.height))
         for rect in panels:
             radius = places.px(30)
-            pygame.draw.rect(surface, mix(source[1], colours['glass'], colours['glass-alpha'] / 255), rect, border_radius=radius)
-            pygame.draw.rect(surface, colours['glass-line'], rect, max(1, places.px(2)), border_radius=radius)
+            cshapes.rect(surface, mix(source[1], colours['glass'], colours['glass-alpha'] / 255), rect, border_radius=radius)
+            cshapes.rect(surface, colours['glass-line'], rect, max(1, places.px(2)), border_radius=radius)
         yield
         return surface
     size = (max(16, width // 4), max(16, height // 4))
@@ -737,7 +737,7 @@ def decor_work(screen, source, colours, places, panels=()):
     half = pygame.transform.smoothscale(small, (max(1, width // 2), max(1, height // 2)))
     surface = pygame.transform.scale(half, (width, height))
     for rect in panels:
-        pygame.draw.rect(surface, colours['glass-line'], rect, max(1, places.px(2)), border_radius=places.px(30))
+        cshapes.rect(surface, colours['glass-line'], rect, max(1, places.px(2)), border_radius=places.px(30))
     return surface
 
 
@@ -1124,7 +1124,7 @@ def step_card(screen, colours, places, rect, index, label, value, icons, state, 
     radius = px(16) if small else px(18)
     if state == 'current':
         glow(screen, rect, colours['accent'], colours['dark'], spread=px(20), strength=90, radius=radius)
-        pygame.draw.rect(target, colours['accent'], rect, border_radius=radius)
+        cshapes.rect(target, colours['accent'], rect, border_radius=radius)
         head = font(screen, px(18) if small else px(20)).render(step_text.replace('{number}', str(index + 1)).upper(), True,
                                                               colours['step-sub'])
         target.blit(head, (rect.x + pad, rect.y + px(12) if small else rect.y + px(14)))
@@ -1132,12 +1132,12 @@ def step_card(screen, colours, places, rect, index, label, value, icons, state, 
         target.blit(name, name.get_rect(midleft=(rect.x + pad, rect.y + (px(74) if small else px(66)))))
         return
     if state == 'todo':
-        pygame.draw.rect(target, colours['todo'], rect, max(1, px(2)), border_radius=radius)
+        cshapes.rect(target, colours['todo'], rect, max(1, px(2)), border_radius=radius)
         name = fitted(screen, label, px(30) if small else px(32), rect.width - 2 * pad, colours['todo-text'])
         target.blit(name, name.get_rect(midleft=(rect.x + pad, rect.centery)))
         return
     # Done (or filled by a favorite) : its name small, its icons, what was chosen
-    pygame.draw.rect(target, colours['done'], rect, border_radius=radius)
+    cshapes.rect(target, colours['done'], rect, border_radius=radius)
     head = font(screen, px(18) if small else px(20)).render(label.upper(), True, colours['muted'])
     target.blit(head, (rect.x + pad, rect.y + (px(12) if small else px(14))))
     middle = rect.y + (px(76) if small else px(68))
@@ -1147,7 +1147,7 @@ def step_card(screen, colours, places, rect, index, label, value, icons, state, 
     for icon in icons[:3]:
         disc = round_image(icon, 2 * radius_icon) if icon else None
         if disc is not None:
-            pygame.draw.circle(target, colours['done'], (x, middle), radius_icon + max(1, px(2)))
+            cshapes.circle(target, colours['done'], (x, middle), radius_icon + max(1, px(2)))
             target.blit(disc, (x - radius_icon, middle - radius_icon))
         x += step
     left = x - step + radius_icon + px(8) if icons else rect.x + pad
@@ -1168,7 +1168,7 @@ def star(screen, centre, radius, colour):
         angle = math.pi / 2 + index * math.pi / 5
         length = radius if index % 2 == 0 else radius * 0.42
         points.append((centre[0] + length * math.cos(angle), centre[1] - length * math.sin(angle)))
-    pygame.draw.polygon(screen.screen, tuple(colour)[:3], points)
+    cshapes.polygon(screen.screen, tuple(colour)[:3], points)
 
 
 def save_icon(screen, centre, size, colour):
@@ -1176,7 +1176,7 @@ def save_icon(screen, centre, size, colour):
     x, y = centre
     body = pygame.Rect(0, 0, size, int(size * 1.05))
     body.center = (x, y)
-    pygame.draw.rect(screen.screen, colour, body, max(2, size // 8), border_radius=max(1, size // 6))
+    cshapes.rect(screen.screen, colour, body, max(2, size // 8), border_radius=max(1, size // 6))
     pygame.draw.rect(screen.screen, colour, (body.x + size // 4, body.y, size // 2, int(size * 0.36)))
 
 
@@ -1184,13 +1184,17 @@ def chevron(screen, centre, size, colour, direction=1, width=3):
     x, y = centre
     half = size / 2
     points = [(x - half / 2 * direction, y - half), (x + half / 2 * direction, y), (x - half / 2 * direction, y + half)]
-    pygame.draw.lines(screen.screen, colour, False, points, max(2, int(width)))
+    thick = max(2, int(width))
+    for start, end in zip(points, points[1:]):
+        cshapes.line(screen.screen, colour, start, end, thick)
+    # (the elbow : the two segments leave a notch, filled by a disc as thick as they are)
+    cshapes.circle(screen.screen, colour, (round(points[1][0]), round(points[1][1])), max(2, thick // 2))
 
 
 def pill(screen, rect, colour, text, text_colour, size):
     ''' A rounded label (a count, +N...) '''
     rect = pygame.Rect(rect)
-    pygame.draw.rect(screen.screen, colour, rect, border_radius=rect.height // 2)
+    cshapes.rect(screen.screen, colour, rect, border_radius=rect.height // 2)
     label = fitted(screen, text, size, rect.width - rect.height // 2, text_colour)
     screen.screen.blit(label, label.get_rect(center=rect.center))
     return rect
@@ -1209,12 +1213,12 @@ def button(screen, colours, places, rect, text, primary=False, focus=False, icon
         background, colour = colours['accent'], colours['accent-text']
     else:
         background, colour = colours['button'], colours['button-text']
-    pygame.draw.rect(target, background, rect, border_radius=radius)
+    cshapes.rect(target, background, rect, border_radius=radius)
     if primary and not focus:
-        pygame.draw.rect(target, colours['accent'], rect, max(2, places.px(4)), border_radius=radius)
+        cshapes.rect(target, colours['accent'], rect, max(2, places.px(4)), border_radius=radius)
     if focus:
         ring = places.px(5)
-        pygame.draw.rect(target, colours['text'], rect.inflate(2 * ring, 2 * ring), max(2, places.px(3)), border_radius=radius + ring)
+        cshapes.rect(target, colours['text'], rect.inflate(2 * ring, 2 * ring), max(2, places.px(3)), border_radius=radius + ring)
     room = rect.width - rect.height // 2 - (places.px(46) if icon else 0)
     label = fitted(screen, text, places.px(36), room, colour)
     shift = places.px(18) if icon else 0
