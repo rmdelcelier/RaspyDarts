@@ -25,7 +25,8 @@ import pygame
 from pygame import gfxdraw
 
 # The largest circle (radius) drawn from an image : beyond, the image costs more than it brings
-SPRITE_LARGEST = 160
+# (above 160 it is drawn only twice as large, so as not to take the memory of a Pi Zero)
+SPRITE_LARGEST = 400
 # The largest polygon (pixels, one side) drawn from an image : beyond, the image costs more than it brings
 BIG_LARGEST = 400
 SCALE = 4
@@ -96,7 +97,7 @@ def circle_sprite(radius, width, color):
     '''
     A disc or a ring as a small image with smooth edges (kept : see the top of the file)
     '''
-    scale = 8 if radius <= 40 else SCALE
+    scale = 8 if radius <= 40 else SCALE if radius <= 160 else 2
     side = 2 * radius + 2
     big = pygame.Surface((side * scale, side * scale), pygame.SRCALPHA, 32)
     big.fill(color + (0,))
