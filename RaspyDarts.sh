@@ -55,6 +55,9 @@ do
 	    python3 raspydarts.py "$@" > logs/raspydarts.log 2>&1
 	fi
 	status=$?
+	# The computer switching off or restarting closes the screen while the game still runs, which
+	# ends it with an error : not a crash (its log not kept over a real one, the game not started)
+	[ "$(systemctl is-system-running 2> /dev/null)" = stopping ] && break
 	# Its arguments (a game launched at once : include/cdirectplay.py) for the first start only
 	set --
 	# Stopped by an error : the end of its log here too (everything else goes to the log only)
