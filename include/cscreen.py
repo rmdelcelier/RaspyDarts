@@ -8887,7 +8887,7 @@ class Screen(pygame.Surface):
                 Valid = True
             else:
                 Valid = False
-                txt += " ({self.lang.translate('server-unreachable')})"
+                txt += f" ({self.lang.translate('server-unreachable')})"
             List.append((server, Valid, txt))
 
         else :    # You have to make a choice
