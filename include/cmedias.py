@@ -126,22 +126,22 @@ def paint_button(surface, rect, name, state):
         cshapes.polygon(surface, white, [at(63, 47), at(78, 36), at(78, 64), at(63, 53)])
     elif name == 'mic':
         cshapes.rect(surface, white, box(40, 20, 20, 36), border_radius=int(10 * s))
-        pygame.draw.arc(surface, white, box(30, 28, 40, 40), 3.25, 6.17, thick)
+        cshapes.arc(surface, white, box(30, 28, 40, 40), 3.25, 6.17, thick)
         pygame.draw.line(surface, white, at(50, 67), at(50, 79), thick)
         pygame.draw.line(surface, white, at(38, 79), at(62, 79), thick)
     elif name == 'voices':
         cshapes.polygon(surface, white, [at(22, 42), at(34, 42), at(50, 28), at(50, 72), at(34, 58), at(22, 58)])
         if state:
-            pygame.draw.arc(surface, white, box(44, 36, 22, 28), -1.0, 1.0, thick)
-            pygame.draw.arc(surface, white, box(44, 24, 36, 52), -1.0, 1.0, thick)
+            cshapes.arc(surface, white, box(44, 36, 22, 28), -1.0, 1.0, thick)
+            cshapes.arc(surface, white, box(44, 24, 36, 52), -1.0, 1.0, thick)
     elif name == 'phrases':
         cshapes.rect(surface, white, box(24, 28, 52, 34), border_radius=int(9 * s))
         cshapes.polygon(surface, white, [at(34, 58), at(50, 58), at(34, 76)])
         for x in (38, 50, 62):
             cshapes.circle(surface, (18, 18, 22, 255), at(x, 45), max(1, int(4 * s)))
     if not state:
-        pygame.draw.line(surface, (18, 18, 22, 255), at(24, 22), at(80, 78), thick * 2)
-        pygame.draw.line(surface, white, at(22, 24), at(76, 78), thick)
+        cshapes.line(surface, (18, 18, 22, 255), at(24, 22), at(80, 78), thick * 2)
+        cshapes.line(surface, white, at(22, 24), at(76, 78), thick)
 
 
 # The pictures of the theme for an online game : images/online/<name>.png

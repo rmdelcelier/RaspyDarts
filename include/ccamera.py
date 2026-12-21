@@ -1145,8 +1145,8 @@ class Camera:
                 return
 
             pygame.draw.rect(screen, pygame.Color(100, 100, 100), camera_picture)
-            pygame.draw.line(screen, (255, 255, 255), (posX, posY), (posX + resW, posY + resH), 10)
-            pygame.draw.line(screen, (255, 255, 255), (posX , posY + resH), (posX + resW, posY), 10)
+            cshapes.line(screen, (255, 255, 255), (posX, posY), (posX + resW, posY + resH), 10)
+            cshapes.line(screen, (255, 255, 255), (posX , posY + resH), (posX + resW, posY), 10)
             if load:
                 pygame.display.update(camera_picture)
 

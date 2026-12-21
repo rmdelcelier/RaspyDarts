@@ -102,7 +102,7 @@ def draw_lock(surface, center, size, colour):
     body.midbottom = (x, y + size // 2)
     shackle = pygame.Rect(0, 0, int(size * 0.48), int(size * 0.62))
     shackle.midbottom = (x, body.y + int(size * 0.18))
-    pygame.draw.arc(surface, colour, shackle, 0, 3.1416, width)
+    cshapes.arc(surface, colour, shackle, 0, 3.1416, width)
     pygame.draw.line(surface, colour, (shackle.x + width // 2, shackle.centery), (shackle.x + width // 2, body.y), width)
     pygame.draw.line(surface, colour, (shackle.right - 1 - width // 2, shackle.centery), (shackle.right - 1 - width // 2, body.y), width)
     cshapes.rect(surface, colour, body, border_radius=max(1, size // 10))

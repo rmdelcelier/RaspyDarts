@@ -111,7 +111,7 @@ class RoomChoice:
         arc = pygame.Rect(0, 0, int(size * 0.46), int(size * 0.56))
         arc.midbottom = (centre[0] if closed else centre[0] + int(size * 0.36), body.y + int(size * 0.2))
         legs = body.y + line
-        pygame.draw.arc(target, colour, arc, 0, 3.1416, line)
+        cshapes.arc(target, colour, arc, 0, 3.1416, line)
         pygame.draw.line(target, colour, (arc.x + line // 2, arc.centery), (arc.x + line // 2, legs), line)
         if closed:
             pygame.draw.line(target, colour, (arc.right - line // 2 - 1, arc.centery), (arc.right - line // 2 - 1, legs), line)

@@ -786,7 +786,7 @@ class ModernBoard:
         half = rect.height // 5
         for shift in (-half // 2 - self.size(3), half // 2 + self.size(3)):
             middle = rect.centerx + shift
-            pygame.draw.lines(surface, WHITE, False, [(middle - way * half // 2, rect.centery - half),
+            cshapes.lines(surface, WHITE, False, [(middle - way * half // 2, rect.centery - half),
                                                       (middle + way * half // 2, rect.centery),
                                                       (middle - way * half // 2, rect.centery + half)], self.size(7))
 
@@ -886,7 +886,7 @@ class ModernBoard:
         x, y = center
         width = max(3, half // 3)
         if good:
-            pygame.draw.lines(surface, (40, 210, 90), False, [(x - half, y), (x - half // 3, y + half * 2 // 3), (x + half, y - half * 2 // 3)], width)
+            cshapes.lines(surface, (40, 210, 90), False, [(x - half, y), (x - half // 3, y + half * 2 // 3), (x + half, y - half * 2 // 3)], width)
         else:
             cshapes.line(surface, (230, 50, 50), (x - half * 3 // 4, y - half * 3 // 4), (x + half * 3 // 4, y + half * 3 // 4), width)
             cshapes.line(surface, (230, 50, 50), (x - half * 3 // 4, y + half * 3 // 4), (x + half * 3 // 4, y - half * 3 // 4), width)

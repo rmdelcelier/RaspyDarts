@@ -314,6 +314,35 @@ def corners(surface, color, box, radius, thick):
         surface.blit(sprite, place, (part[0], part[1], radius, radius))
 
 
+def arc(surface, color, area, start, stop, width=1):
+    '''
+    pygame.draw.arc with smooth edges : the band of the arc (its width inward from the ellipse of the
+    rectangle, angles in radians, counterclockwise) is a polygon, drawn by polygon. A full turn is a ring
+    '''
+    box = pygame.Rect(area)
+    width = max(1, int(width))
+    if not ACTIVE[0] or box.width < 6 or box.height < 6 or (transparent(surface) and not solid(color)):
+        return pygame.draw.arc(surface, color, box, start, stop, width)
+    if stop < start:
+        stop += 2 * math.pi * (1 + int((start - stop) / (2 * math.pi)))
+    if stop - start >= 2 * math.pi:
+        if box.width == box.height:
+            return circle(surface, color, box.center, box.width // 2, width)
+        return pygame.draw.arc(surface, color, box, start, stop, width)
+    center_x, center_y = box.left + box.width / 2, box.top + box.height / 2
+    outer = (box.width / 2, box.height / 2)
+    inner = (max(0.5, outer[0] - width), max(0.5, outer[1] - width))
+    steps = max(6, min(90, int((stop - start) * max(outer) / 2)))
+    angles = [start + (stop - start) * step / steps for step in range(steps + 1)]
+    points = [(center_x + outer[0] * math.cos(angle), center_y - outer[1] * math.sin(angle)) for angle in angles]
+    points += [(center_x + inner[0] * math.cos(angle), center_y - inner[1] * math.sin(angle)) for angle in reversed(angles)]
+    try:
+        shown = drawn_polygon(surface, opaque(color), points, 0)
+    except (OverflowError, TypeError, ValueError, pygame.error):
+        shown = None
+    return shown if shown is not None else pygame.draw.arc(surface, color, box, start, stop, width)
+
+
 def line(surface, color, start, end, width=1):
     '''
     pygame.draw.line with smooth edges : a smooth rectangle along it (with square ends, as
@@ -331,3 +360,38 @@ def line(surface, color, start, end, width=1):
     shown = polygon(surface, color, [(start[0] + shift[0], start[1] + shift[1]), (end[0] + shift[0], end[1] + shift[1]),
                                      (end[0] - shift[0], end[1] - shift[1]), (start[0] - shift[0], start[1] - shift[1])])
     return shown
+
+
+def lines(surface, color, closed, points, width=1):
+    '''
+    pygame.draw.lines with smooth edges : each stroke by line, a round joint (a disc) where two meet
+    (a check mark, an arrow). The thin ones and the translucent ones are left to pygame.draw
+    '''
+    if not ACTIVE[0] or len(points) < 2 or width < 2 or (transparent(surface) and not solid(color)):
+        return pygame.draw.lines(surface, color, closed, points, width)
+    path = list(points) + ([points[0]] if closed else [])
+    for start, end in zip(path, path[1:]):
+        line(surface, color, start, end, width)
+    if width >= 3:
+        for point in (path if closed else path[1:-1]):
+            circle(surface, color, point, int(width // 2))
+    return pygame.Rect(min(p[0] for p in path) - width, min(p[1] for p in path) - width,
+                       max(p[0] for p in path) - min(p[0] for p in path) + 2 * width, max(p[1] for p in path) - min(p[1] for p in path) + 2 * width)
+
+
+def ellipse(surface, color, area, width=0):
+    '''
+    pygame.draw.ellipse with smooth edges (filled : the outline is left to pygame.draw) : a polygon on
+    the ellipse
+    '''
+    box = pygame.Rect(area)
+    if not ACTIVE[0] or width or box.width < 6 or box.height < 6 or (transparent(surface) and not solid(color)):
+        return pygame.draw.ellipse(surface, color, box, width)
+    center_x, center_y = box.left + box.width / 2, box.top + box.height / 2
+    steps = max(16, min(120, (box.width + box.height) // 2))
+    points = [(center_x + box.width / 2 * math.cos(math.tau * step / steps), center_y + box.height / 2 * math.sin(math.tau * step / steps)) for step in range(steps)]
+    try:
+        shown = drawn_polygon(surface, opaque(color), points, 0)
+    except (OverflowError, TypeError, ValueError, pygame.error):
+        shown = None
+    return shown if shown is not None else pygame.draw.ellipse(surface, color, box, width)

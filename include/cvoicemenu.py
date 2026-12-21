@@ -123,7 +123,7 @@ def draw_level(screen, rect, level):
     width = rect.width * max(0, min(100, level)) // 100
     if width > 0:
         color = colorset['menu-ko'] if level >= 99 else colorset['menu-ok']
-        pygame.draw.rect(screen.screen, color, (rect.x, rect.y, max(width, rect.height), rect.height), border_radius=radius)
+        cshapes.rect(screen.screen, color, (rect.x, rect.y, max(width, rect.height), rect.height), border_radius=radius)
 
 
 def phrase_shown(voice, command):

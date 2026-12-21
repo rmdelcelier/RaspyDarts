@@ -10836,7 +10836,7 @@ class Screen(pygame.Surface):
                         size = max(8, min(text_zone.h, 28))
                         x, y = text_zone.x, text_zone.centery - size // 2
                         ink = colors['menu-text-black']
-                        pygame.draw.arc(self.screen, ink, pygame.Rect(x+size//4,y,size//2,size*2//3), 0, 3.14159, max(1,size//9))
+                        cshapes.arc(self.screen, ink, pygame.Rect(x+size//4,y,size//2,size*2//3), 0, 3.14159, max(1,size//9))
                         pygame.draw.rect(self.screen, ink, pygame.Rect(x+size//8,y+size//2,size*3//4,size//2), border_radius=2)
                         text_zone.x += size+5
                         text_zone.w -= size+5
@@ -15575,10 +15575,10 @@ class Screen(pygame.Surface):
             color = self.colorset[color]
         BB = int(self.res['y'] / 130)
         if nb_leds == 1:
-            pygame.draw.line(self.screen, color, [pos_x, pos_y + self.margin], [end_x, end_y], BB)
+            cshapes.line(self.screen, color, [pos_x, pos_y + self.margin], [end_x, end_y], BB)
         elif nb_leds == 2:
-            pygame.draw.line(self.screen, color, [pos_x, pos_y + self.margin], [end_x, end_y], BB)
-            pygame.draw.line(self.screen, color, [pos_x, end_y], [end_x, pos_y + self.margin], BB)
+            cshapes.line(self.screen, color, [pos_x, pos_y + self.margin], [end_x, end_y], BB)
+            cshapes.line(self.screen, color, [pos_x, end_y], [end_x, pos_y + self.margin], BB)
         elif nb_leds == 3:
             self.blit_rect(self.margin + self.pn_size + self.box_width * column, pos_y, self.box_width - self.margin,
                           self.line_height - self.margin, color)
@@ -16232,7 +16232,7 @@ class Screen(pygame.Surface):
         colors = self.colorset
         rect = self.chtimiss_place(seconds)
         self.chtimiss_under = (rect, self.screen.subsurface(rect).copy())
-        pygame.draw.rect(self.screen, colors['menu-item-black'], rect, border_radius=rect.height // 2)
+        cshapes.rect(self.screen, colors['menu-item-black'], rect, border_radius=rect.height // 2)
         cshapes.circle(self.screen, self.CHTIMISS_LIGHTS[kind], (rect.x + rect.height // 2, rect.centery),
                            max(4, int(rect.height * 0.32)))
         if seconds is not None:
@@ -16687,7 +16687,7 @@ class Screen(pygame.Surface):
         arc_rect = (self.res['x'] / div - radius_missed_out, self.res['y'] / 2 - radius_missed_out,
                 radius_missed_out * 2, radius_missed_out * 2)
 
-        pygame.draw.arc(self.screen, color, arc_rect, math.radians(0), math.radians(361), width_missed)
+        cshapes.arc(self.screen, color, arc_rect, math.radians(0), math.radians(361), width_missed)
 
     def draw_double(self, angle_index, color=None, center=True):
         '''

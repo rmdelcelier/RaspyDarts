@@ -270,13 +270,13 @@ class Panel:
         ''' The seconds left in a ring which empties '''
         board, screen = self.board, self.display.screen
         radius, width = board.size(70), max(2, board.size(12))
-        pygame.draw.circle(screen, (62, 62, 70), center, radius, width)
+        cshapes.circle(screen, (62, 62, 70), center, radius, width)
         # (small discs along the arc : pygame's thick arcs have holes)
         steps = int(120 * min(1.0, left / ACCEPT_AFTER))
         for step in range(steps + 1 if steps else 0):
             angle = math.radians(-90 + step * 3)
             spot = (center[0] + (radius - width / 2) * math.cos(angle), center[1] + (radius - width / 2) * math.sin(angle))
-            pygame.draw.circle(screen, cendscreen.GOLD, spot, width / 2)
+            cshapes.circle(screen, cendscreen.GOLD, spot, width / 2)
         board.fit_text(screen, str(left), 76, cendscreen.WHITE, radius * 2 - board.size(40), center=center)
 
     def restore(self):

@@ -802,7 +802,7 @@ class GameBoard(cmodern.ModernBoard):
                 py = cy - 1.5 * size * 1.9 + row * size * 1.9
                 fallen = number <= down
                 body = self.rect(px - size * 0.55, py - size * 0.8, size * 1.1, size * 1.6)
-                pygame.draw.ellipse(surface, (70, 70, 78) if fallen else WHITE, body)
+                cshapes.ellipse(surface, (70, 70, 78) if fallen else WHITE, body)
                 if not fallen:
                     pygame.draw.rect(surface, (220, 30, 30), self.rect(px - size * 0.45, py - size * 0.3, size * 0.9, size * 0.18))
 
@@ -2048,7 +2048,7 @@ class GameBoard(cmodern.ModernBoard):
             self.say(surface, text, h * 0.55, BLACK_TEXT if self.dark(color) else WHITE, 'mm', (cx, cy), maxw=w - 12)
         elif kind == 'ok':
             self.box(surface, box, (40, 170, 70), radius=14, alpha=235)
-            pygame.draw.lines(surface, WHITE, False, [self.point(cx - 22, cy + 2), self.point(cx - 6, cy + 18), self.point(cx + 24, cy - 16)], max(3, self.size(9)))
+            cshapes.lines(surface, WHITE, False, [self.point(cx - 22, cy + 2), self.point(cx - 6, cy + 18), self.point(cx + 24, cy - 16)], max(3, self.size(9)))
         elif kind == 'animal':
             self.box(surface, box, GOLD, radius=14, alpha=235)
             self.bingo_star(surface, cx, cy, h * 0.34, WHITE)
@@ -2312,7 +2312,7 @@ class GameBoard(cmodern.ModernBoard):
                          [left[0], left[1], right[3], right[4]], [top[2], left[0], right[4]]):
                 cshapes.polygon(surface, color, seam)
             top = inner[0]
-            pygame.draw.lines(surface, light, False, [top[3], top[4], top[5]], max(2, self.size(4)))
+            cshapes.lines(surface, light, False, [top[3], top[4], top[5]], max(2, self.size(4)))
             if reach is not None:
                 self.conquer_reach(surface, index, reach)
             ink = BLACK_TEXT if self.dark(color) else WHITE
@@ -2704,7 +2704,7 @@ class GameBoard(cmodern.ModernBoard):
         picture = self.goose_picture(goose['board'], board.width, board.height)
         if picture is not None:
             surface.blit(picture, picture.get_rect(center=board.center))
-        pygame.draw.rect(surface, color, board.inflate(self.size(6), self.size(6)), max(2, self.size(6)), border_radius=self.size(14))
+        cshapes.rect(surface, color, board.inflate(self.size(6), self.size(6)), max(2, self.size(6)), border_radius=self.size(14))
         k = bw / 1920
         at_square = {}
         order = [index for index in range(len(players)) if index != cur] + [cur]
@@ -3183,8 +3183,8 @@ class GameBoard(cmodern.ModernBoard):
             return None
         self.screen.blit(self.base, rect, rect)
         if color is not None:
-            pygame.draw.rect(self.screen, tuple(color[:3]), rect, border_radius=self.size(22))
-            pygame.draw.rect(self.screen, WHITE, rect, max(2, self.size(6)), border_radius=self.size(22))
+            cshapes.rect(self.screen, tuple(color[:3]), rect, border_radius=self.size(22))
+            cshapes.rect(self.screen, WHITE, rect, max(2, self.size(6)), border_radius=self.size(22))
         return rect
 
     def morpion_win(self, cases, color):
@@ -3194,7 +3194,7 @@ class GameBoard(cmodern.ModernBoard):
         if len(rects) != len(cases) or not rects:
             return rects
         for rect in rects:
-            pygame.draw.rect(self.screen, WHITE, rect, max(3, self.size(10)), border_radius=self.size(22))
+            cshapes.rect(self.screen, WHITE, rect, max(3, self.size(10)), border_radius=self.size(22))
         start, end = rects[0].center, rects[-1].center
         cshapes.line(self.screen, (20, 20, 24), start, end, max(6, self.size(34)))
         cshapes.line(self.screen, tuple(color[:3]), start, end, max(4, self.size(24)))
@@ -3673,7 +3673,7 @@ class GameBoard(cmodern.ModernBoard):
             x, y = center[0] + size * 0.32, center[1] + size * 0.32
             r = size * 0.24
             self.disc(surface, (x, y), r, fill=GREEN, outline=WHITE, width=2)
-            pygame.draw.lines(surface, WHITE, False, [self.point(x - r * 0.5, y), self.point(x - r * 0.1, y + r * 0.4),
+            cshapes.lines(surface, WHITE, False, [self.point(x - r * 0.5, y), self.point(x - r * 0.1, y + r * 0.4),
                                                        self.point(x + r * 0.55, y - r * 0.45)], max(2, self.size(r * 0.22)))
 
     def layout_tower(self, surface):

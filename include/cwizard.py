@@ -469,7 +469,7 @@ def orientation_drawing(rotation):
         arc.center = (screen_rect.centerx, screen_rect.y + int(radius * 0.88))
         thickness = max(5, rect.height // 40)
         start, end = math.radians(55), math.radians(125)
-        pygame.draw.arc(surface, accent, arc, start, end, thickness)
+        cshapes.arc(surface, accent, arc, start, end, thickness)
         # (the point : at the left end for a screen turned to the left, else at the right end)
         angle = end if rotation == 90 else start
         point = (arc.centerx + radius * math.cos(angle), arc.centery - radius * math.sin(angle))
