@@ -1666,7 +1666,13 @@ class Screen(pygame.Surface):
             bg_color = self.colorset[bg_color]
 
         # For each sentence in list
-        for text in texts:
+        for index, text in enumerate(texts):
+            if refresh and index > 0:
+                # The background again : the strip of a style seen through (its line before stayed under it)
+                if self.game_background is None:
+                    self.display_background()
+                else:
+                    self.blit(self.game_background, (0, 0))
             # Animation des messages : the message arrives with its effect, in a part of the
             # time it stays, its strip twice as high (cmessageanim.SCALE)
             elapsed = 0
