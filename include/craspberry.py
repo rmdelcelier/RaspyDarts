@@ -920,9 +920,11 @@ class Craspberry():
                 self.logs.error(f"GPIO {self.pins[key]} ({key}) not readable, button left aside : {error}")
                 del self.pins[key]
                 continue
-            if ((level == gpio.LOW and key != 'SHOCKSENSOR')
+            # (the shock sensor : SHOCKSENSOR of old, PIN_MISSDART as the wizard learns it)
+            shock = key in ('SHOCKSENSOR', 'PIN_MISSDART')
+            if ((level == gpio.LOW and not shock)
                 or
-                (key == 'SHOCKSENSOR' and level == gpio.HIGH)):
+                (shock and level == gpio.HIGH)):
                 # NO Button pressed (connected between GPIO and GND)
                 # NC Piezzo case (connected between GPIO and +5V)
                 if key != self.banned_gpio:
@@ -1187,7 +1189,7 @@ class Craspberry():
                 self.logs.debug(f"Input debug (GPIO) : {inputs}")
                 self.reset_timers()
                 wake_up(video_process, sound_process)
-                if inputs in ('MISSDART', 'SHOCKSENSOR'):
+                if inputs in ('MISSDART', 'SHOCKSENSOR', 'BTN_MISSDART'):
                     miss = 1
                 else:
                     return inputs

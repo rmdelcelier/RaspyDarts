@@ -7,6 +7,10 @@ LED server runs. Launched with sudo, it reads its orders on stdin, one per line 
     count <n>               number of LED (the strip : the first n lit, the others off)
     type <rgb|grb>          order of the colours
     off                     all off
+    lit <r> <g> <b> <i,j,...>  only these LED lit, in this colour (the parts of the target counted
+                            by the wizard : cwizard.led_layout)
+    steps <seconds> <r> <g> <b> <i,j;k,l;...>  these groups of LED lit one after the other, each
+                            one so many seconds (a part of the target, segment after segment)
     quit                    all off, the end
 Usage : sudo python3 Leds_Test.py <pin> <count> <brightness 1-100> <rgb|grb> <dma> [<pins to release>]
 pins to release : GPIO sharing the generator of this pin (PWM0 : 12 and 18), left on it by a former
@@ -33,7 +37,9 @@ class Tester:
     def __init__(self, pin, count, brightness, kind, dma):
         self.pin, self.count, self.brightness, self.kind, self.dma = pin, count, brightness, kind, dma
         self.mode = 'rainbow'
+        self.steps = ([], 1.0, 0, 0.0)
         self.strip = None
+        self.shown = None
         self.lock = threading.Lock()
         self.clear_all()
         self.build()
@@ -106,7 +112,27 @@ class Tester:
                         self.strip.setPixelColor(index, self.wheel(int(index * 256 / max(count, 1)) + step))
                     self.strip.show()
                     step = (step + 4) % 256
+                elif self.mode == 'steps':
+                    self.show_step()
             time.sleep(0.03)
+
+    def show_step(self):
+        '''
+        The group of LED lit now (the others off), when it changes
+        '''
+        groups, period, color, started = self.steps
+        if not groups:
+            return
+        current = int((time.monotonic() - started) / period) % len(groups)
+        if current == self.shown:
+            return
+        self.shown = current
+        for index in range(self.strip.numPixels()):
+            self.strip.setPixelColor(index, Color(0, 0, 0))
+        for index in groups[current]:
+            if index < self.strip.numPixels():
+                self.strip.setPixelColor(index, color)
+        self.strip.show()
 
     def order(self, line):
         words = line.split()
@@ -118,6 +144,19 @@ class Tester:
             elif words[0] == 'red':
                 self.mode = 'red'
                 self.fill(Color(255, 0, 0))
+            elif words[0] == 'lit' and len(words) > 3:
+                self.mode = 'lit'
+                color = Color(int(words[1]), int(words[2]), int(words[3]))
+                wanted = {int(value) for value in words[4].split(',') if value.strip().isdigit()} if len(words) > 4 else set()
+                for index in range(self.strip.numPixels()):
+                    self.strip.setPixelColor(index, color if index in wanted else Color(0, 0, 0))
+                self.strip.show()
+            elif words[0] == 'steps' and len(words) > 5:
+                self.mode = 'steps'
+                groups = [[int(value) for value in group.split(',') if value.strip().isdigit()] for group in words[5].split(';')]
+                self.steps = ([group for group in groups if group], max(0.1, float(words[1])),
+                              Color(int(words[2]), int(words[3]), int(words[4])), time.monotonic())
+                self.shown = None
             elif words[0] == 'off':
                 self.mode = 'off'
                 self.fill(Color(0, 0, 0))

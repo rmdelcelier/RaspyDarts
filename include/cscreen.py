@@ -2055,6 +2055,8 @@ class Screen(pygame.Surface):
         step = first
         while step is not None:
             result = self.wizard_step(step, state)
+            # (a step shown again by Retour on the next one : on its last screen when it has several)
+            state['back'] = result == cwizard.BACK
             if result == cwizard.BACK:
                 step = history.pop() if history else first
                 continue
@@ -2065,7 +2067,8 @@ class Screen(pygame.Surface):
         self.wizard_finish(state)
         return True
 
-    WIZARD_STEPS = ('language', 'orientation', 'card', 'autodarts', 'au_pins', 'leds_ji', 'led_board', 'tire', 'tire_leds', 'leds',
+    WIZARD_STEPS = ('language', 'orientation', 'card', 'autodarts', 'granboard', 'au_pins', 'leds_ji', 'led_board',
+                    'leds_target', 'tire', 'tire_order', 'led_map', 'leds',
                     'calibrate', 'buttons', 'webcam', 'raspyhub')
 
     def wizard_next(self, step, state):
@@ -2074,17 +2077,24 @@ class Screen(pygame.Surface):
         target has LED, the tire only for the ED110, RaspyLeds and the LED wired by hand, its LED only for those
         by hand, the pins and the calibration only for another card), None : the end
         '''
+        from include import cwizard    # pylint: disable=import-outside-toplevel
         steps = self.WIZARD_STEPS
         for name in steps[steps.index(step) + 1:]:
-            if name in ('led_board', 'tire', 'tire_leds') and state.get('leds_ji') != 'yes':
+            if name in ('led_board', 'leds_target', 'tire', 'tire_order', 'led_map') and state.get('leds_ji') != 'yes':
                 continue
-            if name == 'tire' and state.get('led_board') not in ('mm-ed110', 'raspyleds', 'maison'):
+            # The tire of the boards whose LED are known (the parts with LED, their order) ; a board
+            # made at home : its LED counted part by part
+            if name in ('tire', 'tire_order') and state.get('led_board') not in ('mm-ed110', 'raspyleds', 'targetled', 'chtileds'):
                 continue
-            if name == 'tire_leds' and not (state.get('led_board') == 'maison' and state.get('tire') in ('before', 'after')):
+            if name == 'tire_order' and state.get('tire_parts') not in ('full', 'bull', 'quarters'):
+                continue
+            if name == 'led_map' and state.get('led_board') != 'maison':
                 continue
             if name in ('au_pins', 'calibrate') and state.get('card') != 'Au':
                 continue
             if name == 'autodarts' and state.get('card') != 'Ad':
+                continue
+            if name == 'granboard' and state.get('card') != cwizard.GRANBOARD:
                 continue
             if name == 'orientation' and not state.get('orientation'):
                 continue
@@ -2115,19 +2125,39 @@ class Screen(pygame.Surface):
                 cautodarts.save(settings, self.logs)
             cautodartsmenu.autodarts_menu(self)
             return 'next'
+        if step == 'granboard':
+            # A GranBoard by Bluetooth : searched and chosen now ; the game started again with it at
+            # the end of the wizard (RaspyDarts.sh). Retour : the cards again
+            from include import cgranboardconfig, cgranboardmenu    # pylint: disable=import-outside-toplevel
+            address = cgranboardmenu.select_granboard(self)
+            if not address:
+                return cwizard.BACK
+            settings = cgranboardconfig.load()
+            settings.update(address=address, enabled=True)
+            cgranboardconfig.save(settings)
+            self.logs.info(f"Wizard : GranBoard {address} chosen, its mode on")
+            return 'next'
         if step == 'card':
             card = cwizard.choose_card(self, back=True)
             if card == cwizard.BACK:
                 return card
             state['card'] = card
+            if card != cwizard.GRANBOARD:
+                # Another card than a GranBoard : its mode off (the target of the card read)
+                from include import cgranboardconfig    # pylint: disable=import-outside-toplevel
+                if cgranboardconfig.enabled():
+                    settings = cgranboardconfig.load()
+                    settings['enabled'] = False
+                    cgranboardconfig.save(settings)
+                    self.logs.info("Wizard : another card than the GranBoard, its mode off")
             setters = {'Jo': 'set_jo_card_config', 'Re': 'set_jo_card_config', 'Jo416': 'set_jo_416_card_config',
                        'Ji': 'set_ji_card_config', 'Mm': 'set_ji_card_config', 'Ji2': 'set_ji2_card_config',
                        'Ji3': 'set_ji2_card_config', 'MMWVdarts': 'set_mmworks_vdartscard_config', 'GB': 'set_gb_card_config',
                        'ED': 'set_ed900_card_config', 'Lk': 'set_linker_card_config', 'Lk+': 'set_linker_card_config',
                        'Jt': 'set_jt_card_config', 'Jt2': 'set_jt2_card_config',
                        'Jiz': 'set_jiz_card_config', 'Ch': 'set_clk_card_config',
-                       # No card : Autodarts reads the darts (its screen right after)
-                       cwizard.AUTODARTS: 'set_no_card_config'}
+                       # No card : Autodarts reads the darts (its screen right after), or a GranBoard
+                       cwizard.AUTODARTS: 'set_no_card_config', cwizard.GRANBOARD: 'set_no_card_config'}
             if card in setters:
                 getattr(self.config, setters[card])()
                 # The target read with the wiring of this card from now on (the buttons are
@@ -2147,20 +2177,52 @@ class Screen(pygame.Surface):
                 return board
             state['led_board'] = board
             return 'next'
-        if step == 'tire_leds':
-            return self.wizard_tire_leds(state)
         if step == 'tire':
+            # The parts of the target with LED (the tire, the quarters, the bull : the numbers of
+            # LED of the board), or the LED counted part by part
+            kinds = ('none', 'full', 'only', 'bull', 'quarters')
             answer = cwizard.ask(self, 'config-tire_choice', 'config-tire_question',
-                                 [(kind, f'config-tire-{kind}', cwizard.tire_drawing(kind)) for kind in ('none', 'before', 'after')])
+                                 [(kind, f'config-tire-{kind}', cwizard.tire_drawing(kind)) for kind in kinds],
+                                 columns=3 if self.res_x >= self.res_y else 2,
+                                 initial=kinds.index(state['tire_parts']) if state.get('tire_parts') in kinds else 0)
+            if answer == cwizard.BACK:
+                return answer
+            state['tire_parts'] = answer
+            if answer == 'none':
+                state['tire'] = 'none'
+            elif answer == 'only':
+                state['tire'] = 'before'
+            return 'next'
+        if step == 'tire_order':
+            kind = state.get('tire_parts')
+            answer = cwizard.ask(self, 'config-tire_choice', 'config-tire-order',
+                                 [('before', 'config-tire-first', cwizard.tire_drawing(kind, True)),
+                                  ('after', 'config-tire-last', cwizard.tire_drawing(kind, False))],
+                                 initial=1 if state.get('tire') == 'after' else 0)
             if answer == cwizard.BACK:
                 return answer
             state['tire'] = answer
+            return 'next'
+        if step == 'led_map':
+            layout = cwizard.led_layout(self, state.get('led_layout'), state.get('led_target'),
+                                        last=bool(state.get('back') and state.get('led_layout')))
+            if layout == cwizard.BACK:
+                return layout
+            state['led_layout'] = layout
+            state['tire'] = 'none' if not layout['tire'] else 'before' if layout['tire_first'] else 'after'
             return 'next'
         if step == 'au_pins':
             pins = self.wizard_au_pins()
             if pins is None:
                 return cwizard.BACK
             state['au'] = pins
+            return 'next'
+        if step == 'leds_target':
+            # The GPIO of the LED of the target : before its tire, which lights them
+            target = self.wizard_target_leds(state)
+            if target is None:
+                return cwizard.BACK
+            state['led_target'] = target
             return 'next'
         if step == 'leds':
             leds = self.wizard_leds(state)
@@ -2210,54 +2272,43 @@ class Screen(pygame.Surface):
             return 'next'
         return 'next'
 
-    def wizard_tire_leds(self, state):
+    def wizard_led_pins(self, state):
         '''
-        The tire of a target with LED wired by hand : its LED by segment, and plugged after the
-        quarters, the number of LED of the target before it ; 'next' or cwizard.BACK
+        The GPIO used elsewhere (the pins of the card, of another card), and the LED set now
         '''
-        from include import cwizard    # pylint: disable=import-outside-toplevel
-        answer = cwizard.ask(self, 'config-tire_choice', 'wizard-tire-per-segment',
-                             [(str(count), str(count), None) for count in range(1, 11)], columns=5, translated=False)
-        if answer == cwizard.BACK:
-            return answer
-        first = 0
-        if state.get('tire') == 'after':
-            # (on a clean screen : the answers of the question before not left under it)
-            self.display_background()
-            self.menu_header(self.lang.translate('config-tire_choice'))
-            self.update_screen()
-            typed = self.input_value_item('number', '', 1, 5000, text=self.lang.translate('wizard-tire-first'))
-            if typed in (None, False, 'escape', ''):
-                return 'again'
-            first = int(typed)
-        state['tire_leds'] = (int(answer), first)
-        return 'next'
-
-    def wizard_leds(self, state):
-        '''
-        The LED : a screen for the target, then one for the strip (Retour on the strip : the
-        target again ; on the target : None, the step before)
-        '''
-        from include import cwizard    # pylint: disable=import-outside-toplevel
         section = self.config.config
         taken = [str(value).strip() for name in ('Raspberry_BoardPinsIns', 'Raspberry_BoardPinsOuts')
                  for value in dict(section.get(name, {})).values() if str(value).strip()]
         if state.get('card') == 'Au' and state.get('au'):
             taken += [str(pin) for pin in state['au'][3]]
-        leds_now = dict(section.get('Raspberry_Leds', {}))
-        target = {'pin': leds_now.get('PIN_TARGETLED'), 'bri': leds_now.get('BRI_TARGETLED'), 'typ': leds_now.get('TYP_TARGETLED')}
+        return taken, dict(section.get('Raspberry_Leds', {}))
+
+    def wizard_target_leds(self, state):
+        '''
+        The LED of the target (its GPIO, colours, brightness) : {'pin', 'bri', 'typ'}, None : Retour
+        '''
+        from include import cwizard    # pylint: disable=import-outside-toplevel
+        taken, leds_now = self.wizard_led_pins(state)
+        target = state.get('led_target') or {'pin': leds_now.get('PIN_TARGETLED'), 'bri': leds_now.get('BRI_TARGETLED'),
+                                             'typ': leds_now.get('TYP_TARGETLED')}
+        return cwizard.setup_leds(self, 'target', taken, target)
+
+    def wizard_leds(self, state):
+        '''
+        The LED of the strip (those of the target set before, when it has some : none else) ;
+        None : Retour, the step before
+        '''
+        from include import cwizard    # pylint: disable=import-outside-toplevel
+        taken, leds_now = self.wizard_led_pins(state)
+        target = state.get('led_target') if state.get('leds_ji') == 'yes' else None
+        if not target:
+            target = {'pin': cwizard.NO_LED, 'bri': 0, 'typ': 'grb'}
         strip = {'pin': leds_now.get('PIN_STRIPLED'), 'bri': leds_now.get('BRI_STRIPLED'), 'typ': leds_now.get('TYP_STRIPLED'),
                  'nbr': leds_now.get('NBR_STRIPLED')}
-        while True:
-            chosen_target = cwizard.setup_leds(self, 'target', taken, target)
-            if chosen_target is None:
-                return None
-            target = chosen_target
-            others = taken + ([target['pin']] if target['pin'] != cwizard.NO_LED else [])
-            chosen_strip = cwizard.setup_leds(self, 'strip', others, strip)
-            if chosen_strip is not None:
-                strip = chosen_strip
-                break
+        others = taken + ([target['pin']] if target['pin'] != cwizard.NO_LED else [])
+        strip = cwizard.setup_leds(self, 'strip', others, strip)
+        if strip is None:
+            return None
         return {'PIN_TARGETLED': target['pin'], 'BRI_TARGETLED': target['bri'], 'TYP_TARGETLED': target['typ'],
                 'PIN_STRIPLED': strip['pin'], 'NBR_STRIPLED': strip['nbr'], 'BRI_STRIPLED': strip['bri'],
                 'TYP_STRIPLED': strip['typ']}
@@ -2446,20 +2497,21 @@ class Screen(pygame.Surface):
         if state.get('leds_ji') == 'yes':
             # The LED follow the board of LED of the target, not the interface card
             board = state.get('led_board')
-            if board == 'chtileds':
-                self.config.set_chtileds_leds_config()
-            elif board == 'targetled':
-                self.config.set_linker_leds_config()
-            elif board == 'mm-ed110':
-                self.config.set_dartcab_leds_config(state.get('tire') or 'before')
-            elif board == 'raspyleds':
-                # The same layout as the ED110 (204 LED from the quarters) : its tire none, before or after
-                self.config.set_dartcab_leds_config(state.get('tire') or 'none')
+            from include import cconfig    # pylint: disable=import-outside-toplevel
+            if board == 'maison':
+                # Made at home, counted part by part : the whole target written
+                if state.get('led_layout'):
+                    self.config.set_target_leds_config(state['led_layout'])
+            elif board in cconfig.BOARD_LAYOUTS:
+                # A board whose LED are known (ED110, RaspyLeds, Targetled, ChtiLEDs) : the parts with
+                # LED chosen (the tire added : 2 LED by segment), in the order chosen (without a tire :
+                # the same LED as the board has them)
+                choice = state.get('tire_parts') or ('full' if board == 'mm-ed110' else 'none')
+                tire = state.get('tire') or 'before'
+                self.config.set_target_leds_config(dict(cconfig.BOARD_LAYOUTS[board], tire_first=tire != 'after'),
+                                                   cconfig.TIRE_CHOICES[choice])
             elif board == 'mm-vdarts':
                 self.config.set_mmworks_leds_config()
-            elif board == 'maison':
-                # Wired by hand : its LED learnt in « Affectation des leds », its tire written here
-                self.config.set_home_tire_leds_config(state.get('tire') or 'none', *(state.get('tire_leds') or (1, 0)))
             else:
                 self.config.set_ji_leds_config()
         if state.get('buttons') is not None:
@@ -2570,7 +2622,8 @@ class Screen(pygame.Surface):
             # Then the toy on each output found (lights, toys : not detected by a press).
             # Escape : the step before (its choice proposed again) ; on the first one, no toy.
             # "Skip" : nothing on this pin
-            steps = [('toy', pin) for pin in outputs]
+            # (a pin low at rest learnt as a button : the shock sensor, not a toy)
+            steps = [('toy', pin) for pin in outputs if pin not in learned.values()]
             chosen = {}
             index = 0
             while index < len(steps):

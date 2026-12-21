@@ -197,19 +197,32 @@ def select_granboard(screen):
     The search of the GranBoards around : the address of the one chosen, None : given up
     '''
     from include.cgranboardscan import scan    # pylint: disable=import-outside-toplevel
+    from include.cscreen import ENTER_KEYS, ESCAPE_KEYS    # pylint: disable=import-outside-toplevel
     tr = screen.lang.translate
     while True:
         screen.display_background()
         screen.menu_header(tr('granboard'), tr('granboard-search'))
         Column(screen, 1).text(tr('granboard-searching'), screen.colorset['menu-text-white'], height=1.0)
+        # Retour while it searches (Échap too) : a wrong choice not waited for
+        back = {'back': screen.display_button(True, 'back', special='escape')}
         screen.update_screen()
+
+        def given_up():
+            key = screen.rpi.listen_inputs(['arrows', 'fx'], VALIDATE, timeout=100)
+            if key is False or from_board(key):
+                return False
+            return key in ('escape', 'enter', 'space') or key in ESCAPE_KEYS + ENTER_KEYS or screen.is_clicked(back, key) == 'back'
+
         error = False
         try:
-            devices = scan(10)
+            devices = scan(10, given_up)
         except Exception as problem:    # pylint: disable=broad-except
             screen.logs.error(f"GranBoard : search failed ({problem})")
             devices = []
             error = True
+        if devices is None:
+            screen.logs.info("GranBoard : search given up")
+            return None
         # What was touched during the search : not for the answers
         pygame.event.clear()
 

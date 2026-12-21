@@ -701,7 +701,7 @@ msgid "config-leds_choice"
 msgstr "LED de la diana"
 
 msgid "config-leds_question"
-msgstr "¿Su diana tiene LED en su interior (placa LED de la diana)?"
+msgstr "¿Tiene su diana LED que iluminan sus segmentos? (Las tiras de LED de la máquina se ajustan más adelante.)"
 
 msgid "config-buttons_choice"
 msgstr "Configuración de botones"
@@ -2142,7 +2142,6 @@ msgstr "Modo Liga (equipos de 2: 4, 6 u 8 jugadores)"
 
 msgid "Chti_501-421"
 msgstr "Bono 421 (-100 puntos)"
-
 
 ######## HO ONE ######
 
@@ -4726,7 +4725,6 @@ msgstr "Instalando Raspy2DMD {version}: compruebe el progreso en el DMD"
 msgid "raspy2dmd-updated"
 msgstr "Raspy2DMD {version} instalado"
 
-
 msgid "raspy2dmd-install-elapsed"
 msgstr "Tiempo transcurrido: {time}"
 
@@ -5524,7 +5522,6 @@ msgstr "Horizontal"
 msgid "ho_one-display-classic"
 msgstr "Clásica"
 
-
 msgid "usb-pads-gamepad"
 msgstr "Gamepad"
 
@@ -5543,7 +5540,6 @@ msgstr "Botones aprendidos: pruébelos y luego guarde"
 msgid "usb-pads-button"
 msgstr "Botón"
 
-
 msgid "error-report-title"
 msgstr "Se ha producido un error"
 
@@ -5555,7 +5551,6 @@ msgstr "El juego tuvo un problema"
 
 msgid "error-report-scan"
 msgstr "Escanee el código QR para informarnos en GitHub"
-
 
 msgid "raspy2dmd-uninstall"
 msgstr "Desinstalar Raspy2DMD"
@@ -5575,13 +5570,11 @@ msgstr "Raspy2DMD está desinstalado"
 msgid "raspy2dmd-uninstall-error"
 msgstr "Desinstalación imposible (ver logs/raspy2dmd_uninstall.log)"
 
-
 msgid "dmd_shutdown"
 msgstr "Apagar Raspy2DMD con RaspyDarts"
 
 msgid "dmd_player_color"
 msgstr "Mostrar los textos de Raspy2DMD con el color del jugador"
-
 
 msgid "screen_mode"
 msgstr "Resolución de la pantalla"
@@ -5601,13 +5594,11 @@ msgstr "Tras el reinicio, pulse un botón: si no, vuelve la resolución anterior
 msgid "screen-mode-error"
 msgstr "Resolución no aplicada (ver logs/raspydarts.log)"
 
-
 msgid "editor-title-band"
 msgstr "Banda del título"
 
 msgid "editor-title-text"
 msgstr "Texto del título"
-
 
 msgid "button-leds"
 msgstr "LED de los botones"
@@ -5660,7 +5651,6 @@ msgstr "Cuando el juego espera este botón (fin del turno)"
 msgid "button-leds-sub-press"
 msgstr "Sin parar o con pausa: mientras esté encendido; N veces y fijo: en cada pulsación"
 
-
 msgid "button-leds-mode"
 msgstr "Parpadeo"
 
@@ -5686,24 +5676,16 @@ msgid "config-tire_choice"
 msgstr "Anillo de la diana"
 
 msgid "config-tire_question"
-msgstr "¿Tiene la diana un anillo iluminado, y dónde están conectados sus LED?"
+msgstr "¿Qué partes de la diana tienen LED?"
 
 msgid "config-tire-none"
 msgstr "Sin anillo"
-
-msgid "config-tire-before"
-msgstr "Con anillo, conectado antes de los cuartos"
-
-msgid "config-tire-after"
-msgstr "Con anillo, conectado después de los cuartos"
-
 
 msgid "usb-pads-hold-help"
 msgstr "Mantenga un botón del teclado o del mando 3 segundos para ir a Volver y Guardar"
 
 msgid "usb-pads-hold-done"
 msgstr "Volver y Guardar: la rueda pasa de uno a otro, su pulsación valida"
-
 
 msgid "usb-pads-led"
 msgstr "Iluminación"
@@ -5725,7 +5707,6 @@ msgstr "Iluminación enviada al teclado (Guardar para conservarla)"
 
 msgid "usb-pads-led-error"
 msgstr "Iluminación no enviada (ver logs/raspydarts.log)"
-
 
 msgid "theme-customize"
 msgstr "Personalizar el tema"
@@ -5802,7 +5783,6 @@ msgstr "Al centro"
 msgid "theme-align-right"
 msgstr "A la derecha"
 
-
 msgid "theme-keyboard-mouse"
 msgstr "Rueda o flechas: elegir - Validar: abrir o cambiar - Pulsación larga o Esc: volver"
 
@@ -5829,7 +5809,6 @@ msgstr "Valor…"
 
 msgid "theme-round-max"
 msgstr "Máximo (píldora)"
-
 
 msgid "theme-origin-value"
 msgstr "Valor del tema"
@@ -5894,13 +5873,11 @@ msgstr "{folders} carpetas · {videos} vídeos"
 msgid "explorer-video-loading"
 msgstr "cargando la vista previa…"
 
-
 msgid "animated-background-auto-short"
 msgstr "Auto ({rate}/s)"
 
 msgid "animated-background-auto-still-short"
 msgstr "Auto (fija)"
-
 
 msgid "activity_corner"
 msgstr "Ventana emergente de información"
@@ -5932,7 +5909,6 @@ msgstr "Fondo animado: vídeo ilegible"
 msgid "activity-raspy2dmd"
 msgstr "Instalando Raspy2DMD"
 
-
 msgid "update_ready"
 msgstr "Cuando hay una actualización disponible"
 
@@ -5962,7 +5938,6 @@ msgstr "Actualización {version} lista"
 
 msgid "activity-update-failed"
 msgstr "Fallo de la descarga de la actualización"
-
 
 msgid "animated-background-effect"
 msgstr "Efecto dibujado"
@@ -6036,7 +6011,6 @@ msgstr "Normal"
 msgid "animated-effect-speed-fast"
 msgstr "Rápida"
 
-
 msgid "netwait-background"
 msgstr "Esperar en segundo plano"
 
@@ -6070,10 +6044,8 @@ msgstr "Una partida en red está en espera. ¿Abandonarla?"
 msgid "netwait-abandon-explain"
 msgstr "No: la partida en red sigue esperando a sus jugadores"
 
-
 msgid "activity-sample"
 msgstr "Ejemplo: preparación 45 %"
-
 
 msgid "edit-screens-panel-buttons"
 msgstr "Fondos, botones y atajos"
@@ -6213,14 +6185,11 @@ msgstr "Formas geométricas"
 msgid "animated-effect-hint"
 msgstr "Izquierda / derecha: cambiar el valor · Validar: la lista · Guardar para conservar"
 
-
 msgid "animated-background-scenes-hint"
 msgstr "Dibujados por la máquina, sin vídeo: cada uno en la vista previa"
 
-
 msgid "explorer-holds-files"
 msgstr "{folders} carpetas · {files} archivos"
-
 
 msgid "theme-export-where"
 msgstr "Exportar el tema: ¿dónde?"
@@ -6234,7 +6203,6 @@ msgstr "No se puede escribir en esta carpeta"
 msgid "theme-import-hint"
 msgstr "Un archivo .zip, o una carpeta abierta y luego « Elegir esta carpeta »"
 
-
 msgid "explorer-theme-videos"
 msgstr "Tema"
 
@@ -6246,7 +6214,6 @@ msgstr "Nada que elegir en esta carpeta"
 
 msgid "explorer-empty-pick"
 msgstr "Ninguna subcarpeta: « Elegir esta carpeta » para tomarla"
-
 
 msgid "animated-background-type"
 msgstr "Tipo de fondo"
@@ -6296,10 +6263,8 @@ msgstr "El fondo dibujado por la máquina, con las partículas encima"
 msgid "animated-type-help-video"
 msgstr "Un vídeo (MP4, WebM…) o un GIF animado, preparado una sola vez en segundo plano"
 
-
 msgid "animated-background-scene-color"
 msgstr "Color del fondo"
-
 
 msgid "animated-effect-confetti"
 msgstr "Confeti"
@@ -6325,7 +6290,6 @@ msgstr "Fuegos artificiales"
 msgid "animated-scene-soft-lights"
 msgstr "Luces suaves"
 
-
 msgid "editor-color-normal"
 msgstr "Color (normal)"
 
@@ -6335,10 +6299,8 @@ msgstr "Color (seleccionado)"
 msgid "editor-color-transparent"
 msgstr "Transparente"
 
-
 msgid "editor-no-name"
 msgstr "Botón sin nombre"
-
 
 msgid "editor-name-type"
 msgstr "Escribir un nombre"
@@ -6357,7 +6319,6 @@ msgstr "Sin nombre"
 
 msgid "editor-name-nothing"
 msgstr "Ninguna traducción con esta palabra"
-
 
 msgid "raspy2dmd-settings"
 msgstr "Ajustes"
@@ -6527,7 +6488,6 @@ msgstr "Este estilo: Raspy2DMD 1.6.2.4 o posterior"
 msgid "dmd-version-old-1624"
 msgstr "Este estilo: Raspy2DMD 1.6.2.4 o posterior (instalado: {}); se usa Moderno"
 
-
 msgid "i2c-off-question"
 msgstr "La diana o los botones usan los GPIO 2 y 3: el enlace de las tarjetas de extensión (I2C) está desactivado. ¿Reiniciar la máquina ahora para que funcionen?"
 
@@ -6543,10 +6503,8 @@ msgstr "Hay botones declarados en una tarjeta MCP, pero el enlace I2C no se pudo
 msgid "i2c-restarting"
 msgstr "Reiniciando la máquina…"
 
-
 msgid "qr_popup_s"
 msgstr "Duración del código QR de las fotos al final de la partida"
-
 
 msgid "intro-video"
 msgstr "Vídeo de introducción"
@@ -6569,13 +6527,11 @@ msgstr "Vídeo de introducción del tema guardado: en el próximo inicio"
 msgid "intro-video-failed"
 msgstr "No se pudo preparar el vídeo"
 
-
 msgid "theme-valign-top"
 msgstr "Arriba"
 
 msgid "theme-valign-bottom"
 msgstr "Abajo"
-
 
 msgid "theme-position-set"
 msgstr "Definir la posición…"
@@ -6600,7 +6556,6 @@ msgstr "Imagen (pulsado)"
 
 msgid "intro-video-perso"
 msgstr "La elegida"
-
 
 msgid "autodarts"
 msgstr "Autodarts"
@@ -7367,7 +7322,6 @@ msgstr "Creación artística"
 msgid "Participation à la création artistique : partager un thème sur RaspyHub"
 msgstr "Participar en la creación artística: compartir un tema en RaspyHub"
 
-
 ######## FIESTA ########
 
 msgid "Description-Fiesta"
@@ -7706,7 +7660,6 @@ msgstr "Un solo dardo, lo más cerca del centro"
 msgid "Fiesta-devil-COUNT_UP_UNE_FLECHE_CENTRE"
 msgstr "Un solo dardo: solo cuentan los Bulls"
 
-
 ######## ASSISTANT : CARTES ET BOUTONS ########
 
 msgid "wizard-card-title"
@@ -7750,7 +7703,6 @@ msgstr "Cancelar (Esc)"
 
 msgid "btnwiz-mcp"
 msgstr "Placas de extensión (MCP) encontradas: {count}"
-
 
 ######## ASSISTANT : LED ########
 
@@ -7841,7 +7793,6 @@ msgstr "Terminar"
 msgid "pinwiz-taken"
 msgstr "GPIO {}: ya ocupado por {}"
 
-
 msgid "online-room-public"
 msgstr "Público"
 
@@ -7905,10 +7856,6 @@ msgstr "Añadir un jugador"
 msgid "players-add-robot"
 msgstr "Añadir un robot"
 
-
-
-
-
 msgid "player-action-remove"
 msgstr "Sacar de la partida"
 
@@ -7927,19 +7874,14 @@ msgstr "Robot Pro"
 msgid "robot-level-5"
 msgstr "Robot Experto"
 
-
 msgid "robot-name"
 msgstr "Robot"
-
-
 
 msgid "avatars-humains"
 msgstr "Jugadores"
 
 msgid "avatars-animaux"
 msgstr "Animales"
-
-
 
 msgid "avatars-vehicules"
 msgstr "Vehículos"
@@ -7955,7 +7897,6 @@ msgstr "Nombre"
 
 msgid "player-field-colour"
 msgstr "Color"
-
 
 msgid "player-validate"
 msgstr "Confirmar"
@@ -8188,9 +8129,6 @@ msgstr "Volver a su sitio"
 msgid "players-editor-reset-all"
 msgstr "Todo a su sitio"
 
-
-
-
 msgid "players-editor-put-back"
 msgstr "Volver a poner un elemento quitado"
 
@@ -8214,7 +8152,6 @@ msgstr "Fondo animado"
 
 msgid "ghost-of"
 msgstr "Robot de {name}"
-
 
 msgid "robot-ghost"
 msgstr "Robot de un jugador"
@@ -12241,7 +12178,6 @@ msgstr "Valide de nuevo para cambiar el código"
 msgid "online-room-players"
 msgstr "Número máximo de jugadores"
 
-
 msgid "online-server-connecting"
 msgstr "Conexión al servidor…"
 
@@ -12531,16 +12467,10 @@ msgid "wizard-leds-count"
 msgstr "{n} LED"
 
 msgid "wizard-leds-home"
-msgstr "LED caseros"
+msgstr "Placa casera"
 
 msgid "wizard-leds-home-sub"
-msgstr "Asignados después en Configuración > Asignación de LEDs"
-
-msgid "wizard-tire-per-segment"
-msgstr "¿Cuántos LED por segmento del anillo?"
-
-msgid "wizard-tire-first"
-msgstr "Número de LED de la diana, sin el anillo"
+msgstr "Sus LED se cuentan parte por parte, justo después"
 
 msgid "online-set-raspyhub"
 msgstr "Cuenta RaspyHub de la máquina"
@@ -13075,3 +13005,138 @@ msgstr "GPIO {pin}"
 
 msgid "btnwiz-output-pin-sub"
 msgstr "Pin {pin}: si este botón se bloquea o se lee mal, conéctelo a otro pin"
+
+msgid "config-tire-full"
+msgstr "Anillo, cuartos y centro"
+
+msgid "config-tire-only"
+msgstr "Solo el anillo"
+
+msgid "config-tire-bull"
+msgstr "Anillo y centro"
+
+msgid "config-tire-quarters"
+msgstr "Anillo y cuartos"
+
+msgid "config-tire-order"
+msgstr "¿El anillo está conectado antes o después de los demás LED?"
+
+msgid "config-tire-first"
+msgstr "El anillo primero"
+
+msgid "config-tire-last"
+msgstr "El anillo al final"
+
+msgid "ledmap-title"
+msgstr "Mis LED de diana"
+
+msgid "ledmap-q-tire"
+msgstr "¿Cuántos LED en cada segmento del anillo?"
+
+msgid "ledmap-no-tire"
+msgstr "0: sin LED en el anillo"
+
+msgid "ledmap-zero"
+msgstr "0: sin LED en esta zona"
+
+msgid "ledmap-q-tire_first"
+msgstr "¿El anillo está conectado antes o después de los cuartos y el centro?"
+
+msgid "ledmap-tire-first"
+msgstr "El anillo primero"
+
+msgid "ledmap-tire-last"
+msgstr "El anillo al final, después del centro"
+
+msgid "ledmap-q-D"
+msgstr "¿Cuántos LED en el doble de cada segmento?"
+
+msgid "ledmap-q-SO"
+msgstr "¿Cuántos LED en el simple exterior (entre el doble y el triple)?"
+
+msgid "ledmap-q-T"
+msgstr "¿Cuántos LED en el triple de cada segmento?"
+
+msgid "ledmap-q-SI"
+msgstr "¿Cuántos LED en el simple interior (entre el triple y el centro)?"
+
+msgid "ledmap-q-SB"
+msgstr "¿Cuántos LED en el bull simple (25)?"
+
+msgid "ledmap-q-DB"
+msgstr "¿Cuántos LED en el bull doble (50)?"
+
+msgid "ledmap-q-start"
+msgstr "¿Por qué segmento entra el cable en la diana?"
+
+msgid "ledmap-touch"
+msgstr "Toque el segmento en el dibujo, o cámbielo con - y +"
+
+msgid "ledmap-q-clockwise"
+msgstr "¿En qué sentido da el cable la vuelta a la diana?"
+
+msgid "ledmap-cw"
+msgstr "En el sentido de las agujas del reloj"
+
+msgid "ledmap-ccw"
+msgstr "En sentido contrario a las agujas del reloj"
+
+msgid "ledmap-q-path"
+msgstr "¿Cómo pasa el cable de un segmento al siguiente?"
+
+msgid "ledmap-path-quarters"
+msgstr "Ida y vuelta, volviendo a empezar por el mismo lado cada 5 segmentos (DartCab)"
+
+msgid "ledmap-path-zigzag"
+msgstr "Ida y vuelta en toda la diana"
+
+msgid "ledmap-path-same"
+msgstr "Cada segmento en el mismo sentido"
+
+msgid "ledmap-q-inward"
+msgstr "¿Por dónde entra el cable en el primer segmento?"
+
+msgid "ledmap-edge"
+msgstr "Por el borde (el doble)"
+
+msgid "ledmap-bull"
+msgstr "Por el lado del centro"
+
+msgid "ledmap-q-summary"
+msgstr "Su diana tiene {total} LED. En la diana, ¿da la luz la vuelta como en el dibujo?"
+
+msgid "ledmap-part-tire"
+msgstr "Anillo"
+
+msgid "ledmap-part-D"
+msgstr "Doble"
+
+msgid "ledmap-part-SO"
+msgstr "Simple exterior"
+
+msgid "ledmap-part-T"
+msgstr "Triple"
+
+msgid "ledmap-part-SI"
+msgstr "Simple interior"
+
+msgid "ledmap-part-SB"
+msgstr "Bull simple"
+
+msgid "ledmap-part-DB"
+msgstr "Bull doble"
+
+msgid "ledmap-total"
+msgstr "Total: {total} LED (0 a {last})"
+
+msgid "wizard-card-granboard"
+msgstr "GranBoard por Bluetooth"
+
+msgid "wizard-card-granboard-sub"
+msgstr "Diana electrónica, sin tarjeta de interfaz"
+
+msgid "ledmap-sweep"
+msgstr "En su diana, la luz debe dar la vuelta como los puntos amarillos: desde el 20, en el sentido de las agujas del reloj, un segmento tras otro, y luego el centro. Si no, cambie la respuesta."
+
+msgid "ledmap-expected"
+msgstr "Lo que debe hacer su diana"
