@@ -77,8 +77,14 @@ class LedServers:
         self.dispatcher.target_leds = self.target is not None
 
     def stop(self):
-        ''' Told to stop, and waited for (they free their GPIO) '''
-        self.dispatcher.publish('quit', limit=['TARGET', 'STRIP'])
+        '''
+        Told to stop, and waited for (they free their GPIO) : put out, then quit at once (not the event quit, whose
+        animation is the long rainbow of the end of the game, played before they stop)
+        '''
+        for process, topic in ((self.target, self.dispatcher.target_topic), (self.strip, self.dispatcher.strip_topic)):
+            if process is not None and process.poll() is None:
+                self.dispatcher.mqtt_publish(topic, 'off')
+                self.dispatcher.mqtt_publish(topic, 'quit')
         for name, process in (('strip', self.strip), ('target', self.target)):
             if process is None:
                 continue
