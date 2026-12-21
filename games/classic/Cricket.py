@@ -8,6 +8,7 @@ import collections
 import pygame
 from copy import deepcopy
 from include import cgame
+from include import cshapes
 from include import cplayer
 from include import chandicap
 from math import sqrt
@@ -1745,26 +1746,27 @@ class Game(cgame.Game):
         pos_x = int(center_x - size / 2)
         pos_y = int(center_y - size / 2)
         if ratio is None:
-            for index in range(0, size + 1):
-                if score > 0:
-                    pygame.draw.circle(self.display.screen, color, (pos_x + index, pos_y + index), thickness, 0)
-                if score > 1:
-                    pygame.draw.circle(self.display.screen, color, (pos_x + index, pos_y + size - index), thickness, 0)
-                if score < 0:
-                    pygame.draw.circle(self.display.screen, color, (pos_x + index, center_y), thickness, 0)
+            # (each stroke in one go : smooth with the setting Bords lisses, else the discs one by one)
+            if score > 0:
+                cshapes.capsule(self.display.screen, color, (pos_x, pos_y), (pos_x + size, pos_y + size), thickness)
+            if score > 1:
+                cshapes.capsule(self.display.screen, color, (pos_x, pos_y + size), (pos_x + size, pos_y), thickness)
+            if score < 0:
+                cshapes.capsule(self.display.screen, color, (pos_x, center_y), (pos_x + size, center_y), thickness)
             if score > 2:
-                 pygame.draw.circle(self.display.screen, color, (center_x, center_y), int(size / sqrt(2)), int(thickness * sqrt(2)))
+                 cshapes.circle(self.display.screen, color, (center_x, center_y), int(size / sqrt(2)), int(thickness * sqrt(2)))
         else:
+            # (being drawn : the disc at the end of the stroke ; the ring changes width at each image)
             index = int(size * ratio)
             width = int(ratio * thickness * sqrt(2))
             if score > 0:
-                pygame.draw.circle(self.display.screen, color, (pos_x + index, pos_y + index), thickness, 0)
+                cshapes.circle(self.display.screen, color, (pos_x + index, pos_y + index), thickness)
             if score > 1:
-                pygame.draw.circle(self.display.screen, color, (pos_x + index, pos_y + size - index), thickness, 0)
+                cshapes.circle(self.display.screen, color, (pos_x + index, pos_y + size - index), thickness)
             if score > 2 and width > 0:
                 pygame.draw.circle(self.display.screen, color, (center_x, center_y), int(size / sqrt(2)), width)
             if score < 0:
-                pygame.draw.circle(self.display.screen, color, (pos_x + index, center_y), thickness, 0)
+                cshapes.circle(self.display.screen, color, (pos_x + index, center_y), thickness)
 
     def draw_rect(self, rect, thickness, color):
         pos_x = rect[0]

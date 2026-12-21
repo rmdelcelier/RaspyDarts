@@ -84,6 +84,25 @@ def wanted(setting, model=None, memory=None):
     return not limited(model, memory)
 
 
+def capsule(surface, color, start, end, radius):
+    '''
+    A thick stroke with round ends, from start to end (a diagonal or a horizontal one) : what the games'
+    marks (the crosses and rings of Cricket and Mickey) were made of, a disc put at each pixel of the path.
+    Smooth : one smooth line and its two end discs ; not smooth (or a small radius) : the discs one by one,
+    as it was
+    '''
+    x0, y0 = int(start[0]), int(start[1])
+    x1, y1 = int(end[0]), int(end[1])
+    steps = max(abs(x1 - x0), abs(y1 - y0))
+    if not ACTIVE[0] or steps == 0 or radius < 3 or (transparent(surface) and not solid(color)):
+        for index in range(steps + 1):
+            pygame.draw.circle(surface, color, (x0 + (x1 - x0) * index // steps if steps else x0, y0 + (y1 - y0) * index // steps if steps else y0), radius, 0)
+        return
+    line(surface, color, (x0, y0), (x1, y1), 2 * radius)
+    circle(surface, color, (x0, y0), radius)
+    circle(surface, color, (x1, y1), radius)
+
+
 def configure(setting):
     '''
     The setting read at the start : smooth shapes or not
