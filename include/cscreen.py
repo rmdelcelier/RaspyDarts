@@ -3647,6 +3647,13 @@ class Screen(pygame.Surface):
 
     def rect(self, surface, color, rect, border_size=0, top_left=None, top_right=None, bottom_left=None, bottom_right=None):
         if PYGAME2:
+            radii = (top_left or 0, top_right or 0, bottom_left or 0, bottom_right or 0)
+            if max(radii) >= 3 and surface.get_flags() & pygame.SRCALPHA and tuple(rect) == (0, 0) + surface.get_size():
+                # A new surface with transparency, drawn all over : the corners smooth, not a staircase
+                # (include/cmenustyle.py : the same as the menus of the styles)
+                surface.blit(cmenustyle.smooth_box(surface.get_size(), color, radii, border_size), (0, 0),
+                             special_flags=pygame.BLEND_RGBA_MAX)
+                return
             pygame.draw.rect(surface
                 , color
                 , rect
