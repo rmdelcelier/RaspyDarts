@@ -98,7 +98,20 @@ def convert(config):
     True : something was written in config
     '''
     values = config.config['SectionGlobals']
+    first = values.get(option('start')) in (None, '', False)
     missing = [family for family in FAMILIES if values.get(option(family)) in (None, '', False)]
     for family in missing:
         values[option(family)] = str(default(config, family))
-    return bool(missing)
+    changed = bool(missing)
+    if first and values.get('intro_volume') in (None, '', False):
+        # The intro of the Raspberry (scripts/Intro.sh) played at the volume times the multiplier of the sounds,
+        # which is in no menu now : its volume is written, where it can be seen and changed
+        try:
+            multiplier = float(values.get('sound_multiplier', 100))
+            general = float(values.get('soundvolume', 100))
+        except (TypeError, ValueError):
+            multiplier = 100
+        if 0 <= multiplier < 100:
+            values['intro_volume'] = str(round(max(0, min(100, general)) * multiplier / 100))
+            changed = True
+    return changed
