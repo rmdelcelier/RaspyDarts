@@ -149,6 +149,23 @@ def settings_tab(buttons, tab, resolution=None):
     def place(x, y, width, height):
         return {key: f'{value * 100:.3f}%' for key, value in (('x', x), ('y', y), ('width', width), ('height', height))}
 
+    def tidy_lines(rects, tolerance=0.02):
+        '''Whether the rectangles (x, y, width, height, ...) make tidy lines, see below'''
+        if any(x < -0.001 or x + wide > 1.001 or y + high > 1.001 for x, y, wide, high, _ in rects):
+            return False
+        for number, (x, y, wide, high, _) in enumerate(rects):
+            for x2, y2, wide2, high2, _ in rects[number + 1:]:
+                if x < x2 + wide2 and x2 < x + wide and y < y2 + high2 and y2 < y + high:
+                    return False
+        lines = []
+        for rect in sorted(rects, key=lambda rect: rect[1]):
+            if lines and abs(lines[-1][0][1] - rect[1]) <= tolerance:
+                lines[-1].append(rect)
+            else:
+                lines.append([rect])
+        # A tile alone in its line must be centred (else the lines are a staircase)
+        return all(len(line) > 1 or abs(line[0][0] + line[0][2] / 2 - 0.5) <= 0.03 for line in lines)
+
     named = [name for _, names in SETTINGS_TABS for name in names]
     always = [button for button in buttons if button.get('footer') or button.get('id') in SETTINGS_ALWAYS]
     tiles = [button for button in buttons if button not in always
@@ -187,6 +204,7 @@ def settings_tab(buttons, tab, resolution=None):
     # of them tells where the others (no place : added after the theme) go, under them
     fixed = {}
     lowest = 0.0
+    theme = {}
     for button in tiles:
         own = button.get('place')
         size = own if isinstance(own, dict) else {}
@@ -199,8 +217,17 @@ def settings_tab(buttons, tab, resolution=None):
             y = part(own['y'], 1, 0.0)
             if theme_top < below_tabs:
                 y = below_tabs + (y - page_top) * squeeze
-            fixed[id(button)] = dict(own, **place(part(own['x'], 0, 0.0), y, wide, high))
-            lowest = max(lowest, y + high)
+            theme[id(button)] = (part(own['x'], 0, 0.0), y, wide, high, own)
+    # The places of the theme were made for a page of all the tiles : on a tab, a few of them may be left
+    # in a staircase or with holes. They are kept only if they make tidy lines (tiles of a line at the same
+    # height, a tile alone in its line centred, none over another, all inside the page) ; if not, the
+    # tiles of the tab are arranged here, centred in lines, as for a theme without places
+    if tidy_lines(list(theme.values())):
+        for button in tiles:
+            if id(button) in theme:
+                x, y, wide, high, own = theme[id(button)]
+                fixed[id(button)] = dict(own, **place(x, y, wide, high))
+                lowest = max(lowest, y + high)
     free = [button for button in tiles if id(button) not in fixed]
     per_line = 2 if len(free) in (2, 4) else 3
     top = max(0.29, lowest + 2 * gap) if fixed else 0.29
