@@ -12370,7 +12370,7 @@ msgid "logs-sent-title"
 msgstr "Gesendet!"
 
 msgid "logs-sent-code"
-msgstr "Code der Sendung"
+msgstr "Übertragungscode"
 
 msgid "logs-sent-id"
 msgstr "Kennung des Automaten: {id}"
@@ -12979,7 +12979,7 @@ msgid "Lecture…"
 msgstr "Wird gelesen…"
 
 msgid "raspyhub-player-by-phone"
-msgstr "Eigenes Konto, mit seinem Handy"
+msgstr "Eigenes Konto, mit dem eigenen Handy"
 
 msgid "raspyhub-player-managed"
 msgstr "Vom Besitzer verwaltetes Konto"

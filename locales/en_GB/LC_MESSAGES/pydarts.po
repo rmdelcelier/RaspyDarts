@@ -8213,7 +8213,7 @@ msgstr "Robot of {name}"
 
 
 msgid "robot-ghost"
-msgstr "Robot of a player"
+msgstr "A player's robot"
 
 msgid "ghost-darts"
 msgstr "{n} darts"
@@ -12371,10 +12371,10 @@ msgid "logs-sent-title"
 msgstr "Sent!"
 
 msgid "logs-sent-code"
-msgstr "Code of the sending"
+msgstr "Upload code"
 
 msgid "logs-sent-id"
-msgstr "Identifier of the machine: {id}"
+msgstr "Machine ID: {id}"
 
 msgid "logs-sent-give"
 msgstr "Give this code and this identifier with your message."
@@ -12980,13 +12980,13 @@ msgid "Lecture…"
 msgstr "Reading…"
 
 msgid "raspyhub-player-by-phone"
-msgstr "His own account, with his phone"
+msgstr "Their own account, on their phone"
 
 msgid "raspyhub-player-managed"
 msgstr "Account managed by the owner"
 
 msgid "raspyhub-player-keep-local"
-msgstr "Keep him on the machine only"
+msgstr "Keep them on this machine only"
 
 msgid "raspyhub-player-managing"
 msgstr "Creating the managed account…"

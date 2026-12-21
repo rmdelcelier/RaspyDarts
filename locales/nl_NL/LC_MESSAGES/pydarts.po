@@ -12415,7 +12415,7 @@ msgid "logs-sent-title"
 msgstr "Verstuurd!"
 
 msgid "logs-sent-code"
-msgstr "Code van de zending"
+msgstr "Verzendcode"
 
 msgid "logs-sent-id"
 msgstr "ID van de kast: {id}"
@@ -13024,7 +13024,7 @@ msgid "Lecture…"
 msgstr "Lezen…"
 
 msgid "raspyhub-player-by-phone"
-msgstr "Eigen account, met zijn telefoon"
+msgstr "Eigen account, met de eigen telefoon"
 
 msgid "raspyhub-player-managed"
 msgstr "Account beheerd door de eigenaar"
