@@ -47,7 +47,7 @@ bluez libbluetooth-dev python3-dbus python3-gi mosquitto mosquitto-clients"
 # Paquets systeme facultatifs (un echec n'arrete pas l'installation)
 #   afficheur DMD MAX7219, telecommande Bluetooth, camera, curseur masque
 # fonts-noto-color-emoji : les emojis des textes du jeu (coupes des trophees) ; sans elle, ils sont omis
-APT_OPTIONAL="python3-luma.led-matrix python3-bluez python3-picamera2 unclutter fonts-noto-color-emoji"
+APT_OPTIONAL="python3-luma.led-matrix python3-bluez python3-picamera2 unclutter fonts-noto-color-emoji zbar-tools"
 
 # Moteur de la voix francaise : absent de Raspberry Pi OS, present chez Debian
 MBROLA_URL=https://deb.debian.org/debian/pool/contrib/m/mbrola/

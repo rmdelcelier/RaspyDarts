@@ -2771,12 +2771,19 @@ class Game(cgame.Game):
                                      and player_launch == 1 and len(self.resolved) > 0):
             self.build_programme(players)
 
+        # A tick of the chrono : the LED of the target changed here (zone moved, bombs switched off),
+        # where the game compares them before and after to send them to the target (sent later, in
+        # refresh_game_screen, they were not : the zone stayed lit where it began, issue 35)
         if self.overlay is not None and self.last_pre_dart == (actual_round, actual_player, player_launch):
             self.tick = True
+            if isinstance(self.overlay, SpeedOverlay):
+                self.update_speed_zone(actual_round, players[actual_player])
+            self.update_bomb_leds(actual_round)
             return 0
         if self.mini_game(actual_round) == 'CHALLENGE_BOMBE' \
                 and self.last_pre_dart == (actual_round, actual_player, player_launch):
             self.tick = True
+            self.update_bomb_leds(actual_round)
             return 0
 
         if actual_round > 1:

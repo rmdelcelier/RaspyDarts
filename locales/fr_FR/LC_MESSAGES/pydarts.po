@@ -12722,3 +12722,36 @@ msgstr "Personne de cette borne"
 
 msgid "raspyhub-online-no-player"
 msgstr "Reliez d'abord un joueur de la borne à RaspyHub"
+
+msgid "raspyhub-message-received"
+msgstr "Message reçu de {name}. Consultez votre compte RaspyHub"
+
+msgid "access-type-password"
+msgstr "Taper le mot de passe"
+
+msgid "access-show-qr"
+msgstr "Montrer le QR de mon compte RaspyHub"
+
+msgid "access-qr-title"
+msgstr "QR de votre compte RaspyHub"
+
+msgid "access-qr-hint"
+msgstr "Montrez le QR de compte.raspyhub.fr (Mes bornes) à 40 cm de la caméra environ, en grand"
+
+msgid "access-qr-wrong"
+msgstr "Ce QR n'ouvre pas cette borne, ou il a expiré"
+
+msgid "access-qr-ok"
+msgstr "Accès accordé"
+
+msgid "button-stuck"
+msgstr "Le bouton {button} ({pin}) semble appuyé en permanence : il est ignoré"
+
+msgid "button-stuck-check"
+msgstr "Vérifiez qu'il n'est pas coincé, qu'il est câblé en NO (pas en NC) et que son fil ne touche pas la masse"
+
+msgid "button-stuck-mcp"
+msgstr "broche {pin} de la carte MCP"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"

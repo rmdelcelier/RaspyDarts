@@ -13120,3 +13120,36 @@ msgstr "Nadie de esta máquina"
 
 msgid "raspyhub-online-no-player"
 msgstr "Primero vincule un jugador de la máquina a RaspyHub"
+
+msgid "raspyhub-message-received"
+msgstr "Mensaje recibido de {name}. Consulte su cuenta RaspyHub"
+
+msgid "access-type-password"
+msgstr "Escribir la contraseña"
+
+msgid "access-show-qr"
+msgstr "Mostrar el QR de mi cuenta RaspyHub"
+
+msgid "access-qr-title"
+msgstr "QR de su cuenta RaspyHub"
+
+msgid "access-qr-hint"
+msgstr "Muestre el QR de compte.raspyhub.fr (Mis máquinas) en grande, a unos 40 cm de la cámara"
+
+msgid "access-qr-wrong"
+msgstr "Este QR no abre esta máquina o ha caducado"
+
+msgid "access-qr-ok"
+msgstr "Acceso concedido"
+
+msgid "button-stuck"
+msgstr "El botón {button} ({pin}) parece estar pulsado todo el tiempo: se ignora"
+
+msgid "button-stuck-check"
+msgstr "Compruebe que no esté atascado, que esté cableado en NA (no en NC) y que su cable no toque la masa"
+
+msgid "button-stuck-mcp"
+msgstr "pin {pin} de la placa MCP"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"

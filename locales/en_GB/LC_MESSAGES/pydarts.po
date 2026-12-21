@@ -13116,3 +13116,36 @@ msgstr "Nobody on this machine"
 
 msgid "raspyhub-online-no-player"
 msgstr "First link a player of this machine to RaspyHub"
+
+msgid "raspyhub-message-received"
+msgstr "Message received from {name}. Check your RaspyHub account"
+
+msgid "access-type-password"
+msgstr "Type the password"
+
+msgid "access-show-qr"
+msgstr "Show the QR code of my RaspyHub account"
+
+msgid "access-qr-title"
+msgstr "QR code of your RaspyHub account"
+
+msgid "access-qr-hint"
+msgstr "Show the QR code of compte.raspyhub.fr (My machines) about 40 cm from the camera, enlarged"
+
+msgid "access-qr-wrong"
+msgstr "This QR code does not open this machine, or it has expired"
+
+msgid "access-qr-ok"
+msgstr "Access granted"
+
+msgid "button-stuck"
+msgstr "The {button} button ({pin}) seems to be pressed all the time: it is ignored"
+
+msgid "button-stuck-check"
+msgstr "Check that it is not stuck, that it is wired NO (not NC) and that its wire does not touch ground"
+
+msgid "button-stuck-mcp"
+msgstr "pin {pin} of the MCP board"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"
