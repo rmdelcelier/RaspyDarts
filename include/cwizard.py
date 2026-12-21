@@ -1228,11 +1228,16 @@ def segment_at(center, radius, position):
     return ORDER[int(angle // 18)]
 
 
-def pill(screen, text, center_x, center_y, height, fill, text_color, align):
+def pill(screen, text, center_x, center_y, height, fill, text_color, align, max_width=None):
     '''
-    A label on a dark rounded box (readable on any background) ; its rectangle
+    A label on a dark rounded box (readable on any background) ; its rectangle. max_width : its
+    text smaller to stay within (the edge of a screen in portrait)
     '''
-    font = screen.font(screen.defaultfontpath, int(height * 0.8))
+    size = int(height * 0.8)
+    font = screen.font(screen.defaultfontpath, size)
+    if max_width is not None and font.size(text)[0] + height > max_width:
+        size = max(int(size * (max_width - height) / max(font.size(text)[0], 1)), int(height * 0.35))
+        font = screen.font(screen.defaultfontpath, size)
     width = font.size(text)[0] + height
     if align == 'Left':
         rect = pygame.Rect(int(center_x), int(center_y - height / 2), width, height)
@@ -1255,18 +1260,21 @@ def draw_buttons(screen, assigned, detected, selected, found, blink=True):
     '''
     translate = screen.lang.translate
     screen.display_background()
+    # (a button detected : its band alone, the header under it showed at its edges in portrait)
     if detected is None:
         screen.menu_header(translate('btnwiz-press'), translate('btnwiz-press-sub'))
-    else:
-        screen.menu_header(translate('btnwiz-detected').replace('{pin}', detected), translate('btnwiz-detected-sub'))
     surface = screen.screen
     accent = color(screen, 'menu-selected', (112, 156, 118))
     text = (245, 247, 250)
     top = int(screen.res_y * 0.19)
     area_h = int(screen.res_y * 0.985) - top
     center = (screen.res_x // 2, top + area_h // 2)
-    # The outer labels (1.4 times the radius) just inside the area
-    radius = int(area_h * 0.355)
+    # The outer labels (1.4 times the radius) just inside the area ; in portrait, the target as
+    # wide as leaves room to the labels on its sides (from the height only, they went off the
+    # screen). The sizes from the small side of the screen
+    unit = min(screen.res_x, screen.res_y)
+    radius = int(min(area_h * 0.355, screen.res_x * 0.225))
+    margin = int(screen.res_x * 0.01)
     zones = {}
     # The target : the numbers' segments, those of the functions coloured, the bull (done)
     for index, number in enumerate(ORDER):
@@ -1309,8 +1317,14 @@ def draw_buttons(screen, assigned, detected, selected, found, blink=True):
             back = (tip[0] + head * math.cos(middle), tip[1] + head * math.sin(middle))
             side = (-math.sin(middle) * head * 0.6, math.cos(middle) * head * 0.6)
             pygame.draw.polygon(surface, line_color, [tip, (back[0] + side[0], back[1] + side[1]), (back[0] - side[0], back[1] - side[1])])
-            rect = pill(screen, label, label_x, label_y, int(screen.res_y * 0.05),
-                        accent if function in assigned else (20, 22, 28), text, align)
+            if align == 'Left':
+                room = screen.res_x - margin - label_x
+            elif align == 'Right':
+                room = label_x - margin
+            else:
+                room = 2 * min(label_x - margin, screen.res_x - margin - label_x)
+            rect = pill(screen, label, label_x, label_y, int(unit * 0.05),
+                        accent if function in assigned else (20, 22, 28), text, align, int(room))
             zones[FUNCTIONS.index(function)] = rect
     # The bull : Terminer, written big
     bull = int(radius * 0.26)
@@ -1323,11 +1337,14 @@ def draw_buttons(screen, assigned, detected, selected, found, blink=True):
                      color=(200, 202, 210), align='Left')
     # The button detected : a band over the header, blinking
     if detected is not None:
-        band_h = int(screen.res_y * 0.12)
+        band_h = int(unit * 0.12)
         band = pygame.Rect(int(screen.res_x * 0.04), int(screen.res_y * 0.035), int(screen.res_x * 0.92), band_h)
         pygame.draw.rect(surface, accent if blink else (200, 140, 30), band, border_radius=band_h // 2)
         screen.blit_text(translate('btnwiz-detected').replace('{pin}', detected), band.x, band.y, band.width, band.height,
                          color=(10, 10, 12))
+        # What else can be done, small, under it
+        hint = pygame.Rect(band.x, band.bottom, band.width, max(min(int(unit * 0.05), top - band.bottom - 4), 12))
+        screen.blit_text(translate('btnwiz-detected-sub'), hint.x, hint.y, hint.width, hint.height, color=(200, 202, 210))
         # On A7 / B7 : taken, the advice to move it if it goes wrong, under the band
         # On A7 / B7 : taken, the advice to move it if it goes wrong, in the free corner at the
         # top right (under the band : over the labels of the target)
@@ -1341,7 +1358,7 @@ def draw_buttons(screen, assigned, detected, selected, found, blink=True):
                                int(unit * 0.03), width - 2 * pad)
             line_h = font.get_linesize()
             advice = pygame.Rect(band.x if portrait else screen.res_x - width - int(screen.res_x * 0.012),
-                                 band.bottom + pad if portrait else top, width, line_h * len(lines) + 2 * pad)
+                                 hint.bottom + pad if portrait else top, width, line_h * len(lines) + 2 * pad)
             pygame.draw.rect(surface, (22, 22, 26), advice, border_radius=pad)
             pygame.draw.rect(surface, (255, 186, 32), advice, 2, border_radius=pad)
             for index, line in enumerate(lines):
