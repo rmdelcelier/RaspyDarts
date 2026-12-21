@@ -16,6 +16,7 @@ only copy what is kept and draw what changes.
 import concurrent.futures
 import contextlib
 import math
+import random
 import time
 
 import pygame
@@ -537,6 +538,8 @@ def blur(surface, share=32):
 
 
 GLOWS = {}
+# (the noise of the glows : the same each time, the rounding of the light dithered)
+GLOW_NOISE = [random.Random(7).random() for _ in range(4096)]
 
 
 def glow(screen, rect, colour, dark, spread=26, strength=110, radius=24):
@@ -557,18 +560,30 @@ def glow(screen, rect, colour, dark, spread=26, strength=110, radius=24):
         full = (-(-width // multiple) * multiple, -(-height // multiple) * multiple)
         base = pygame.Surface(full, 0, 32)
         base.fill((0, 0, 0))
-        share = strength / 255
-        shade = tuple(int(value * share) for value in (colour[:3] if dark else (70, 70, 70)))
         # (drawn a little up and to the left : the reductions of pygame come back a little down and to the right)
         lift = step // 2
-        pygame.draw.rect(base, shade, pygame.Rect(pad - lift, pad - lift, rect.width, rect.height), border_radius=max(0, radius))
+        pygame.draw.rect(base, (255, 255, 255), pygame.Rect(pad - lift, pad - lift, rect.width, rect.height), border_radius=max(0, radius))
         small = pygame.transform.smoothscale(base, (full[0] // step, full[1] // step))
         small = pygame.transform.smoothscale(small, (small.get_width() // 2, small.get_height() // 2))
         small = pygame.transform.smoothscale(small, (full[0] // step, full[1] // step))
         blurred = pygame.transform.smoothscale(small, full)
-        # (what is left at the very edge taken off : the glow ends at zero)
-        blurred.fill((2, 2, 2), special_flags=pygame.BLEND_RGB_SUB)
-        return blurred.subsurface((0, 0, width, height)).copy().convert()
+        # The light of each point : its share of the blur (falling softly to nothing, not cut), times the
+        # colour, a little noise added before the rounding : no stripes where the light is faint (a dark
+        # screen shows the least step), and nothing at the very edge
+        share = strength / 255
+        shade = [value * share for value in (colour[:3] if dark else (70, 70, 70))]
+        raw = pygame.image.tobytes(blurred, 'RGB') if hasattr(pygame.image, 'tobytes') else pygame.image.tostring(blurred, 'RGB')
+        curve = [(level / 255) ** 1.6 for level in range(256)]
+        noise = GLOW_NOISE
+        out = bytearray(len(raw))
+        for index, level in enumerate(raw[0::3]):
+            if level:
+                light, grain = curve[level], noise[index & 4095]
+                out[3 * index] = min(255, int(shade[0] * light + grain))
+                out[3 * index + 1] = min(255, int(shade[1] * light + grain))
+                out[3 * index + 2] = min(255, int(shade[2] * light + grain))
+        made = pygame.image.frombytes(bytes(out), full, 'RGB') if hasattr(pygame.image, 'frombytes') else pygame.image.fromstring(bytes(out), full, 'RGB')
+        return made.subsurface((0, 0, width, height)).copy().convert()
     surface = remembered(GLOWS, (rect.size, tuple(colour[:3]), dark, pad, strength, radius), make, 24)
     screen.screen.blit(surface, (rect.x - pad, rect.y - pad), special_flags=pygame.BLEND_RGB_ADD if dark else pygame.BLEND_RGB_SUB)
 
