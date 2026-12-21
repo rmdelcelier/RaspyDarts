@@ -17,6 +17,8 @@ import time
 
 import pygame
 
+from include import cshapes
+
 CORNERS = ('top-right', 'top-left', 'bottom-right', 'bottom-left')
 # A final state (« installed ») shown this long
 FINAL_TIME = 6
@@ -178,15 +180,15 @@ class Activities:
         font = self.owner.font(self.owner.defaultfontpath, size)
         radius = int(line / 5)
         item = pygame.Rect(rect.x, rect.y, rect.width, line - 4)
-        pygame.draw.rect(surface, (25, 25, 25), item, border_radius=radius)
-        pygame.draw.rect(surface, (255, 220, 0), item, max(3, int(line * 0.06)), border_radius=radius)
+        cshapes.rect(surface, (25, 25, 25), item, border_radius=radius)
+        cshapes.rect(surface, (255, 220, 0), item, max(3, int(line * 0.06)), border_radius=radius)
         rendered = font.render(self.owner.lang.translate('activity-sample'), True, (255, 255, 255))
         if rendered.get_width() > item.width - 2 * radius:
             rendered = pygame.transform.smoothscale(rendered, (item.width - 2 * radius, rendered.get_height()))
         surface.blit(rendered, (item.x + radius, item.y + int(line * 0.08)))
         bar = pygame.Rect(item.x + radius, item.bottom - int(line * 0.32), item.width - 2 * radius, int(line * 0.16))
-        pygame.draw.rect(surface, (70, 70, 70), bar, border_radius=bar.height // 2)
-        pygame.draw.rect(surface, (255, 220, 0), (bar.x, bar.y, int(bar.width * 0.45), bar.height),
+        cshapes.rect(surface, (70, 70, 70), bar, border_radius=bar.height // 2)
+        cshapes.rect(surface, (255, 220, 0), (bar.x, bar.y, int(bar.width * 0.45), bar.height),
                          border_radius=bar.height // 2)
         return item
 
@@ -241,7 +243,7 @@ class Activities:
             height = int(line * self.lines([key]))
             item = pygame.Rect(rect.x, top, rect.width, height - 4)
             top += height
-            pygame.draw.rect(surface, background, item, border_radius=radius)
+            cshapes.rect(surface, background, item, border_radius=radius)
             framed = self.focused and self.selectable()
             frame = (bad if state.get('failed') else good) if state.get('final') else accent
             pygame.draw.rect(surface, frame, item, max(2, int(line * 0.08)) if framed else 2,
@@ -265,7 +267,7 @@ class Activities:
             surface.blit(rendered, (item.x + radius, item.y + int(line * 0.08)))
             bar = pygame.Rect(item.x + radius, item.bottom - int(line * 0.32), item.width - 2 * radius, int(line * 0.16))
             fraction = state.get('fraction')
-            pygame.draw.rect(surface, (70, 70, 70), bar, border_radius=bar.height // 2)
+            cshapes.rect(surface, (70, 70, 70), bar, border_radius=bar.height // 2)
             if fraction is not None:
                 done = pygame.Rect(bar.x, bar.y, max(bar.height, int(bar.width * max(0.0, min(1.0, fraction)))), bar.height)
                 pygame.draw.rect(surface, accent, done, border_radius=bar.height // 2)

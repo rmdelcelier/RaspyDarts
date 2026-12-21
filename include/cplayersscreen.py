@@ -327,7 +327,7 @@ class PlayersScreen:
         else:
             border = tuple(chosen_colour)[:3] if chosen_colour is not None and adding is None else self.theme_colour()
         if width and not (len(border) > 3 and border[3] == 0):
-            pygame.draw.rect(screen.screen, border[:3], frame, width, border_radius=radius)
+            cshapes.rect(screen.screen, border[:3], frame, width, border_radius=radius)
         text_color = (look['tile-text-selected'] if selected else look['tile-text']) or screen.colorset['menu-text-black']
         # (Transparente : no text)
         hidden_text = len(text_color) > 3 and text_color[3] == 0
@@ -388,12 +388,12 @@ class PlayersScreen:
         icon = self.image(icon_file, side, height) if os.path.isfile(icon_file) else None
         if selected:
             # Chosen : a thin frame close around the icon
-            pygame.draw.rect(self.screen.screen, self.screen.colorset['menu-border'], rect.inflate(10, 10), 3,
+            cshapes.rect(self.screen.screen, self.screen.colorset['menu-border'], rect.inflate(10, 10), 3,
                              border_radius=side // 4)
         if icon is not None:
             self.screen.blit(icon, rect.topleft)
         else:
-            pygame.draw.rect(self.screen.screen, (200, 30, 30), rect, border_radius=side // 4)
+            cshapes.rect(self.screen.screen, (200, 30, 30), rect, border_radius=side // 4)
             self.screen.blit_text2('-', rect, color=(255, 255, 255))
         return rect
 
@@ -1494,7 +1494,7 @@ class PlayersScreen:
                 radius = screen.get_radius(line // 3)
                 # The colours of the boxes Manches and Mode (a title on them)
                 screen.new_blit_rect2(panel, colorset['menu-alternate'], alpha=255, corners='All', border_radius=radius)
-                pygame.draw.rect(screen.screen, colorset['menu-border'], panel, 3, border_radius=radius)
+                cshapes.rect(screen.screen, colorset['menu-border'], panel, 3, border_radius=radius)
                 screen.blit_text2(title, pygame.Rect(panel.x + 8, panel.y + 8, panel.width - 16, line), color=colorset['menu-text'])
                 zones = {}
                 for row, number in enumerate(range(first, min(len(items), first + shown))):
@@ -1503,7 +1503,7 @@ class PlayersScreen:
                     active = number == selected
                     screen.new_blit_rect2(rect, colorset['menu-selected'] if active else colorset['menu-buttons'], corners='All')
                     if active:
-                        pygame.draw.rect(screen.screen, colorset['menu-border'], rect, 3, border_radius=8)
+                        cshapes.rect(screen.screen, colorset['menu-border'], rect, 3, border_radius=8)
                     side = rect.height - 8
                     picture = self.image(image, side) if image else None
                     if picture is not None:
@@ -1663,12 +1663,12 @@ class PlayersScreen:
                 active = selected == ident
                 screen.new_blit_rect2(box, screen.colorset['menu-selected'] if active else screen.colorset['menu-buttons'], corners='All')
                 if active:
-                    pygame.draw.rect(screen.screen, screen.colorset['menu-border'], box, 4, border_radius=8)
+                    cshapes.rect(screen.screen, screen.colorset['menu-border'], box, 4, border_radius=8)
                 text_color = screen.colorset['menu-text-white' if active else 'menu-text-black']
                 if ident == COLOUR:
                     swatch = pygame.Rect(box.x + 12, box.y + 6, box.height - 12, box.height - 12)
-                    pygame.draw.rect(screen.screen, self.game_colour(colour, self.place_in_game(index)), swatch, border_radius=6)
-                    pygame.draw.rect(screen.screen, (255, 255, 255), swatch, 2, border_radius=6)
+                    cshapes.rect(screen.screen, self.game_colour(colour, self.place_in_game(index)), swatch, border_radius=6)
+                    cshapes.rect(screen.screen, (255, 255, 255), swatch, 2, border_radius=6)
                     value = self.colour_name(colour)
                     text_box = pygame.Rect(swatch.right + 12, box.y, box.width - swatch.width - 24, box.height)
                 else:
@@ -1984,13 +1984,13 @@ class PlayersScreen:
         side = max(20, int(rect.width * 0.3))
         button = pygame.Rect(rect.right - side, rect.bottom - side, side, side)
         if selected:
-            pygame.draw.rect(self.screen.screen, self.screen.colorset['menu-border'], button.inflate(10, 10), 3,
+            cshapes.rect(self.screen.screen, self.screen.colorset['menu-border'], button.inflate(10, 10), 3,
                              border_radius=side // 4)
         icon = self.image(TRASH_ICON, side) if os.path.isfile(TRASH_ICON) else None
         if icon is not None:
             self.screen.blit(icon, button.topleft)
         else:
-            pygame.draw.rect(self.screen.screen, (200, 30, 30), button, border_radius=side // 4)
+            cshapes.rect(self.screen.screen, (200, 30, 30), button, border_radius=side // 4)
         return button
 
     # The button in the middle at the bottom of the editor : Retirer de la partie (Mes joueurs :

@@ -422,8 +422,8 @@ class EndScreen:
         surface.fill(BACK)
         fill = LINE_FIRST if row['first'] else LINE
         radius = max(6, int(board.size(22) * self.scale))
-        pygame.draw.rect(surface, fill, surface.get_rect(), border_radius=radius)
-        pygame.draw.rect(surface, row['color'], surface.get_rect(), board.size(4 if row['first'] else 3), border_radius=radius)
+        cshapes.rect(surface, fill, surface.get_rect(), border_radius=radius)
+        cshapes.rect(surface, row['color'], surface.get_rect(), board.size(4 if row['first'] else 3), border_radius=radius)
         cup_size, _ = self.row_cup_place(height)
         key = (row['cup'], cup_size, fill)
         if key not in self.small_cups:
@@ -448,8 +448,8 @@ class EndScreen:
         surface = pygame.Surface(size).convert()
         surface.fill(BACK)
         radius = max(6, int(board.size(22) * self.scale))
-        pygame.draw.rect(surface, HIDDEN, surface.get_rect(), border_radius=radius)
-        pygame.draw.rect(surface, HIDDEN_EDGE, surface.get_rect(), board.size(3), border_radius=radius)
+        cshapes.rect(surface, HIDDEN, surface.get_rect(), border_radius=radius)
+        cshapes.rect(surface, HIDDEN_EDGE, surface.get_rect(), board.size(3), border_radius=radius)
         board.text(surface, board.rank_label(row['rank']), self.fs(50), (130, 130, 140), midleft=(board.size(30), height // 2))
         board.text(surface, '?', self.fs(60), (110, 110, 120), midright=(width - board.size(30), height // 2))
         return surface
@@ -553,8 +553,8 @@ class EndScreen:
         card = self.back.subsurface(rect).copy()
         inside = card.get_rect()
         radius = board.size(20)
-        pygame.draw.rect(card, (40, 40, 48), inside, border_radius=radius)
-        pygame.draw.rect(card, GOLD, inside, board.size(3), border_radius=radius)
+        cshapes.rect(card, (40, 40, 48), inside, border_radius=radius)
+        cshapes.rect(card, GOLD, inside, board.size(3), border_radius=radius)
         image = image.convert('RGB')
         picture = pygame.image.fromstring(image.tobytes(), image.size, 'RGB').convert()
         pad = board.size(12)
@@ -856,9 +856,9 @@ class EndScreen:
                     continue
                 x = self.cup_at[0] - 200 + index * 200
                 chip = board.rect(x - 90, self.chips_y, 180, 120)
-                pygame.draw.rect(screen, (40, 40, 48), chip, border_radius=board.size(20))
+                cshapes.rect(screen, (40, 40, 48), chip, border_radius=board.size(20))
                 if index == 2:
-                    pygame.draw.rect(screen, row['color'], chip, board.size(4), border_radius=board.size(20))
+                    cshapes.rect(screen, row['color'], chip, board.size(4), border_radius=board.size(20))
                 board.fit_text(screen, value, 60, WHITE, chip.width - board.size(12), center=(chip.centerx, chip.y + board.size(45)))
                 board.fit_text(screen, label, 28, GREY, chip.width - board.size(12), center=(chip.centerx, chip.y + board.size(95)))
         elif self.winners:
@@ -909,9 +909,9 @@ class EndScreen:
             if chosen:
                 pulse = 0.03 * math.sin(t * 4)
                 rect = rect.inflate(int(rect.width * pulse), int(rect.height * pulse))
-            pygame.draw.rect(screen, fill, rect, border_radius=rect.height // 2)
+            cshapes.rect(screen, fill, rect, border_radius=rect.height // 2)
             if chosen:
-                pygame.draw.rect(screen, GOLD, rect, board.size(5), border_radius=rect.height // 2)
+                cshapes.rect(screen, GOLD, rect, board.size(5), border_radius=rect.height // 2)
             board.text(screen, text, size, WHITE, center=rect.center)
 
     def tick_still(self, t):

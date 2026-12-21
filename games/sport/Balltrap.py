@@ -6,6 +6,7 @@ Game by LaDite
 import random
 import pygame
 from include import cplayer
+from include import cshapes
 from include import cgame
 
 #
@@ -781,8 +782,8 @@ class Game(cgame.Game):
             box_y = int(res_y * 0.02)
             
             if hasattr(self.display, 'screen') and self.display.screen:
-                pygame.draw.rect(self.display.screen, (20, 20, 40), (box_x, box_y, box_w, box_h), border_radius=10)
-                pygame.draw.rect(self.display.screen, (200, 200, 200), (box_x, box_y, box_w, box_h), 2, border_radius=10)
+                cshapes.rect(self.display.screen, (20, 20, 40), (box_x, box_y, box_w, box_h), border_radius=10)
+                cshapes.rect(self.display.screen, (200, 200, 200), (box_x, box_y, box_w, box_h), 2, border_radius=10)
 
             self.display.blit_text(self.phrase('VISE : {target}', target=current_target_text), box_x + 10, box_y + 10, box_w - 20, box_h - 20, color=self.display.colorset.get('fighters-actual-player', (255, 255, 255)))
             
@@ -794,8 +795,8 @@ class Game(cgame.Game):
             round_y = int(res_y * 0.02)
 
             if hasattr(self.display, 'screen') and self.display.screen:
-                pygame.draw.rect(self.display.screen, (20, 20, 40), (round_x, round_y, round_w, round_h), border_radius=10)
-                pygame.draw.rect(self.display.screen, (200, 200, 200), (round_x, round_y, round_w, round_h), 2, border_radius=10)
+                cshapes.rect(self.display.screen, (20, 20, 40), (round_x, round_y, round_w, round_h), border_radius=10)
+                cshapes.rect(self.display.screen, (200, 200, 200), (round_x, round_y, round_w, round_h), 2, border_radius=10)
 
             self.display.blit_text(self.phrase('ROUND : {n} / {max}', n=actual_round, max=max_round), round_x + 10, round_y + 10, round_w - 20, round_h - 20, color=(255, 255, 255))
             
@@ -806,8 +807,8 @@ class Game(cgame.Game):
             box_score_y = res_y - box_score_h - 120
 
             if hasattr(self.display, 'screen') and self.display.screen:
-                pygame.draw.rect(self.display.screen, (20, 20, 40), (box_score_x, box_score_y, box_score_w, box_score_h), border_radius=10)
-                pygame.draw.rect(self.display.screen, (200, 200, 200), (box_score_x, box_score_y, box_score_w, box_score_h), 2, border_radius=10)
+                cshapes.rect(self.display.screen, (20, 20, 40), (box_score_x, box_score_y, box_score_w, box_score_h), border_radius=10)
+                cshapes.rect(self.display.screen, (200, 200, 200), (box_score_x, box_score_y, box_score_w, box_score_h), 2, border_radius=10)
 
             self.display.blit_text("SCORES", box_score_x + 10, box_score_y + 5, box_score_w - 20, 30, color=(255, 255, 0))
 
@@ -912,8 +913,8 @@ class Game(cgame.Game):
                 cur_y = dbg_start_y + i * (dbg_h + 20)
                 
                 if hasattr(self.display, 'screen') and self.display.screen:
-                    pygame.draw.rect(self.display.screen, (0, 0, 0), (dbg_x, cur_y, dbg_w, dbg_h), border_radius=12)
-                    pygame.draw.rect(self.display.screen, (255, 255, 255), (dbg_x, cur_y, dbg_w, dbg_h), 3, border_radius=12)
+                    cshapes.rect(self.display.screen, (0, 0, 0), (dbg_x, cur_y, dbg_w, dbg_h), border_radius=12)
+                    cshapes.rect(self.display.screen, (255, 255, 255), (dbg_x, cur_y, dbg_w, dbg_h), 3, border_radius=12)
     
                 line_h = dbg_h / len(lines)
                 for j, line_text in enumerate(lines):
