@@ -14,7 +14,7 @@ import time
 
 import pygame
 
-from include import cparcours
+from include import cparcours, cshapes
 from include.cexplorer import slide
 from include.cchoice import font, fitted
 from include.cgamechoice import GameChoice, ENTER_KEYS, ESCAPE_KEYS, UP_KEYS, DOWN_KEYS, LEFT_KEYS, RIGHT_KEYS, INPUTS
@@ -198,14 +198,14 @@ class JourneyGameChoice(GameChoice):
         target.blit(name, (name_x, head.y - raised))
         if slot and slot.startswith('fav'):
             centre = (name_x + name.get_width() + hp(44), head.y + name.get_height() // 2)
-            pygame.draw.circle(target, colours['favorite'], centre, hp(30))
+            cshapes.circle(target, colours['favorite'], centre, hp(30))
             number = font(screen, hp(40)).render(slot[3:], True, cparcours.INK)
             target.blit(number, number.get_rect(center=centre))
         # Playable with these players, how many play it
         text = self.playable_text(ok)
         label = font(screen, hp(30)).render(text, True, (255, 255, 255))
         chip = pygame.Rect(name_x + hp(6), chip_y, label.get_width() + hp(44), hp(48))
-        pygame.draw.rect(target, colours['ok'] if ok else colours['ko'], chip, border_radius=chip.height // 2)
+        cshapes.rect(target, colours['ok'] if ok else colours['ko'], chip, border_radius=chip.height // 2)
         target.blit(label, label.get_rect(center=chip.center))
         low, high, pairs = self.limits_of(game)
         if high:

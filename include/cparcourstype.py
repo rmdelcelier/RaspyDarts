@@ -11,7 +11,7 @@ import time
 
 import pygame
 
-from include import cmenus, cparcours
+from include import cmenus, cparcours, cshapes
 from include.cchoice import font, fitted, mix
 
 # The image of each kind of games when its button gives none (image: in the files) : drawn for these
@@ -269,7 +269,7 @@ class TypeChoice:
             label = font(screen, px(30)).render(count_text, True, cparcours.INK if chosen else white)
             box = pygame.Rect(0, y, max(px(150), label.get_width() + px(40)), pill_h)
             box.centerx = rect.centerx
-            pygame.draw.rect(target, white if chosen else mix(DARK, white, 0.25), box, border_radius=pill_h // 2)
+            cshapes.rect(target, white if chosen else mix(DARK, white, 0.25), box, border_radius=pill_h // 2)
             target.blit(label, label.get_rect(center=box.center))
         # The edge between two panels
         if places.portrait:

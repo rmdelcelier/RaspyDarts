@@ -6,6 +6,7 @@ and what was chosen on the borne
 '''
 import pygame
 
+from include import cshapes
 from include.cplayersscreen import tile_look
 
 # The steps of a local game, from the players to the game : texts of the language files
@@ -119,7 +120,7 @@ def rounded(screen, rect, colour, radius, alpha=255, width=0):
         return
     rect = pygame.Rect(rect)
     if alpha >= 255 or width:
-        pygame.draw.rect(screen.screen, colour[:3], rect, width, border_radius=max(0, int(radius)))
+        cshapes.rect(screen.screen, colour[:3], rect, width, border_radius=max(0, int(radius)))
         return
     layer = pygame.Surface(rect.size, pygame.SRCALPHA, 32)
     pygame.draw.rect(layer, tuple(colour[:3]) + (int(alpha),), layer.get_rect(), border_radius=max(0, int(radius)))
@@ -148,7 +149,11 @@ def tick(screen, centre, size, colour):
     ''' A tick (✓) drawn : the fonts of the themes rarely have it '''
     x, y = centre
     points = [(x - size * 0.45, y), (x - size * 0.12, y + size * 0.33), (x + size * 0.5, y - size * 0.35)]
-    pygame.draw.lines(screen.screen, colour[:3], False, points, max(2, int(size * 0.2)))
+    thick = max(2, int(size * 0.2))
+    for start, end in zip(points, points[1:]):
+        cshapes.line(screen.screen, colour[:3], start, end, thick)
+    # (the elbow : the two segments leave a notch, filled by a disc as thick as they are)
+    cshapes.circle(screen.screen, colour[:3], (round(points[1][0]), round(points[1][1])), max(2, thick // 2))
 
 
 def steps_bar(screen, current):
@@ -191,7 +196,7 @@ def steps_bar(screen, current):
     for index, label in enumerate(labels, 1):
         done, now = index < current, index == current
         circle = look['done'] if done else look['accent'] if now else look['muted']
-        pygame.draw.circle(screen.screen, circle[:3], (x + radius, middle), radius)
+        cshapes.circle(screen.screen, circle[:3], (x + radius, middle), radius)
         if done:
             tick(screen, (x + radius, middle), radius * 1.1, (255, 255, 255))
         else:
