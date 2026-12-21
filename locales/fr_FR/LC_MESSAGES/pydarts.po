@@ -12136,7 +12136,7 @@ msgid "wizard-leds-home"
 msgstr "LED faites maison"
 
 msgid "wizard-leds-home-sub"
-msgstr "Affectées ensuite dans Paramétrage > Affectation des leds"
+msgstr "Affectées ensuite dans Paramétrage matériel > LED > Affectation des leds"
 
 msgid "wizard-tire-per-segment"
 msgstr "Combien de LED par segment du pneu ?"

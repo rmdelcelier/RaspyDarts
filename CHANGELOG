@@ -16,6 +16,7 @@ Améliorations :
     #370 : L'affichage des photos de la cam en jeu est revu (affichage popup en haut à droite avec 1/3 maximum de la taille de l'écran)
     #385 : Ajout d'un bouton pour vérifier les mises à jour dans le menu de paramétrage
     #### : Ajout configuration carte MMWorkshop VDarts Led/Card et Julien Toty V2
+    #### : Paramétrage du jeu et Paramétrage matériel rangés en onglets ; un volume par famille de sons (0 : désactivé) ; vidéo de début de partie désactivable
 
 Régressions :
     #357 : "Le gagnant est" n'est plus prononcé en fin de partie

@@ -12529,7 +12529,7 @@ msgid "wizard-leds-home"
 msgstr "Selbstgebaute LEDs"
 
 msgid "wizard-leds-home-sub"
-msgstr "Danach zugeordnet unter Einrichtung > LED-Zuweisung"
+msgstr "Danach zugeordnet unter Hardware-Einstellungen > LED > LED-Zuweisung"
 
 msgid "wizard-tire-per-segment"
 msgstr "Wie viele LEDs pro Ringsegment?"

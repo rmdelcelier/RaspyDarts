@@ -12534,7 +12534,7 @@ msgid "wizard-leds-home"
 msgstr "LED caseros"
 
 msgid "wizard-leds-home-sub"
-msgstr "Asignados después en Configuración > Asignación de LEDs"
+msgstr "Asignados después en Configuración del material > LED > Asignación de LEDs"
 
 msgid "wizard-tire-per-segment"
 msgstr "¿Cuántos LED por segmento del anillo?"

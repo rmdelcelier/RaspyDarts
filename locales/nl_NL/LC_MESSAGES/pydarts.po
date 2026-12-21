@@ -12574,7 +12574,7 @@ msgid "wizard-leds-home"
 msgstr "Zelfgemaakte leds"
 
 msgid "wizard-leds-home-sub"
-msgstr "Daarna toegewezen in Instellingen > Led-toewijzing"
+msgstr "Daarna toegewezen in Hardware-instellingen > LED > Led-toewijzing"
 
 msgid "wizard-tire-per-segment"
 msgstr "Hoeveel leds per ringsegment?"

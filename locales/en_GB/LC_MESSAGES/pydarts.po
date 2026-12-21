@@ -12530,7 +12530,7 @@ msgid "wizard-leds-home"
 msgstr "Home-made LEDs"
 
 msgid "wizard-leds-home-sub"
-msgstr "Assigned afterwards in Setup > LED assignment"
+msgstr "Assigned afterwards in Hardware setup > LED > LED assignment"
 
 msgid "wizard-tire-per-segment"
 msgstr "How many LEDs per ring segment?"
