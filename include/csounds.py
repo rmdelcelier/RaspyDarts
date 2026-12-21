@@ -6,7 +6,7 @@ a percentage of the volume of the game, 0 : the family is not heard
 import os
 import re
 
-FAMILIES = ('start', 'next', 'player', 'hit', 'miss', 'event', 'trophy', 'speech', 'victory', 'victory_music', 'menu')
+FAMILIES = ('start', 'next', 'player', 'player_name', 'hit', 'miss', 'event', 'trophy', 'speech', 'victory', 'victory_music', 'menu')
 
 MISSES = ('miss', 'penality', 'plouf', 'whatamess', 'errorsound', 'target_rate', 'target_toohigh', 'balle_ratee',
           'incendie_erreur')
@@ -58,7 +58,8 @@ def default(config, family):
     '''
     The volume of a family never set, as the settings of before made it sound : the multiplier
     of the sounds (they were all as loud as the volume times it) ; 0 between the players if the
-    music at each turn was off, and for the name of the player if they were not announced
+    music at each turn was off, and for the announcement of the player (his name said, or the beep
+    in its place) if they were not announced
     '''
     if family == 'victory_music':
         # Never set : as the victory, whose music it was
@@ -66,7 +67,7 @@ def default(config, family):
             return max(0, min(100, int(float(config.config['SectionGlobals'].get(option('victory'))))))
         except (TypeError, ValueError):
             family = 'victory'
-    if (family == 'next' and off(config, 'nextplayer_music')) or (family == 'player' and off(config, 'play_firstname')):
+    if (family == 'next' and off(config, 'nextplayer_music')) or (family == 'player_name' and off(config, 'play_firstname')):
         return 0
     try:
         multiplier = float(config.config['SectionGlobals'].get('sound_multiplier', 100))
@@ -87,18 +88,14 @@ def volume(config, family):
         return default(config, family)
 
 
-def convert(config, own_sounds=lambda: False):
+def convert(config):
     '''
     The families never set given the volume the settings of before made : nothing sounds
     different (the old settings are left in the file, not read any more once converted).
-    True : something was written in config. own_sounds : whether a player has a sound of his own
-    (heard even with the players not announced : their name then kept on, only asked if needed)
+    True : something was written in config
     '''
     values = config.config['SectionGlobals']
     missing = [family for family in FAMILIES if values.get(option(family)) in (None, '', False)]
     for family in missing:
-        value = default(config, family)
-        if family == 'player' and off(config, 'play_firstname') and own_sounds():
-            value = default(config, 'hit')
-        values[option(family)] = str(value)
+        values[option(family)] = str(default(config, family))
     return bool(missing)

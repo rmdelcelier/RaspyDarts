@@ -12664,7 +12664,7 @@ msgid "sounds_next"
 msgstr "Son : entre les joueurs"
 
 msgid "sounds_player"
-msgstr "Son : nom du joueur"
+msgstr "Son : son du joueur"
 
 msgid "sounds_hit"
 msgstr "Son : fléchettes touchées"
@@ -12707,3 +12707,6 @@ msgstr "imposé"
 
 msgid "tournament-options-imposed"
 msgstr "Options et manches imposées par le tournoi"
+
+msgid "sounds_player_name"
+msgstr "Son : annonce du joueur"

@@ -8474,7 +8474,7 @@ class Screen(pygame.Surface):
         ('tab-play', ('keeporder', 'players_turn_order', 'releasedartstime', 'waitevent_time', 'competition_mode',
                       'onscreenbuttons')),
         ('tab-sound', ('soundvolume', 'intro_volume', 'sounds_start', 'sounds_next', 'nextplayer_sound_duration',
-                       'sounds_player', 'sounds_hit', 'sounds_miss', 'sounds_event', 'sounds_trophy',
+                       'sounds_player', 'sounds_player_name', 'sounds_hit', 'sounds_miss', 'sounds_event', 'sounds_trophy',
                        'sounds_speech',
                        'sounds_victory', 'sounds_victory_music', 'sounds_menu', 'sound_output')),
         ('tab-display', ('fullscreen', 'screen_rotation', 'screen_mode', 'videos', 'game_intro_video',
@@ -8486,7 +8486,7 @@ class Screen(pygame.Surface):
     )
 
     # The sound heard when the volume of a family is chosen
-    SOUND_SAMPLES = {'start': 'Bingo_intro', 'next': 'next_player', 'hit': 'T20', 'miss': 'miss', 'event': 'DiceRoll',
+    SOUND_SAMPLES = {'start': 'Bingo_intro', 'next': 'next_player', 'player': 'beep1', 'hit': 'T20', 'miss': 'miss', 'event': 'DiceRoll',
                      'victory': 'winneris', 'menu': 'vol+', 'trophy': 'trophees',
                      'victory_music': 'winneris'}
 
@@ -8548,7 +8548,7 @@ class Screen(pygame.Surface):
                     'dmd_shutdown', 'dmd_player_color',
                     # Online games : in Paramètres > Réglages jeux en ligne (include/conlinemenu.py)
                     'netgamecreator',
-                    # Replaced by the volumes of the families of sounds (sounds_next, sounds_player)
+                    # Replaced by the volumes of the families of sounds (sounds_next, sounds_player_name)
                     'play_firstname', 'nextplayer_music', 'sound_multiplier',
                     'online_webcam', 'online_emotes', 'emote_pictures', 'online_share_webcam', 'online_share_mic', 'online_voices'):
                 avoid.append([option, customization[option], '', 0, []])
@@ -16593,14 +16593,16 @@ class Screen(pygame.Surface):
 
     def sound_start_round(self, player):
         '''
-        Play player name at the begining of a round (priority : personnal sound / speech / beep),
-        at the volume of the names of the players (include/csounds.py)
+        Play player name at the begining of a round (priority : personnal sound / speech / beep) :
+        the sound of the player at its volume, his name said (or the beep) at the one of the
+        announcement of the player (include/csounds.py) ; a volume at 0 : nothing is started
         '''
         # Try to play User Sound (user.ogg in the .pydarts directory)
-        user_sound = self.play_sound(player, False, family='player')
+        if self.sound_share('player') and self.play_sound(player, False, family='player'):
+            return
         # If it fail, try to generate sound with text-to-speech
-        if not user_sound and not self.speech(str(player), family='player'):
-            self.play_sound(family='player')
+        if self.sound_share('player_name') and not self.speech(str(player), family='player_name'):
+            self.play_sound(family='player_name')
 
     def take_end_winner(self):
         '''

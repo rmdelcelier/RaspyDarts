@@ -13057,7 +13057,7 @@ msgid "sounds_next"
 msgstr "Ton: Spielerwechsel"
 
 msgid "sounds_player"
-msgstr "Ton: Spielername"
+msgstr "Ton: Spielerton"
 
 msgid "sounds_hit"
 msgstr "Ton: Treffer"
@@ -13100,3 +13100,6 @@ msgstr "vorgegeben"
 
 msgid "tournament-options-imposed"
 msgstr "Optionen und Sätze vom Turnier vorgegeben"
+
+msgid "sounds_player_name"
+msgstr "Ton: Spieleransage"

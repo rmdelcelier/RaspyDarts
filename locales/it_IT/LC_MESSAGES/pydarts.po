@@ -13123,7 +13123,7 @@ msgid "sounds_next"
 msgstr "Audio: tra i giocatori"
 
 msgid "sounds_player"
-msgstr "Audio: nome del giocatore"
+msgstr "Audio: suono del giocatore"
 
 msgid "sounds_hit"
 msgstr "Audio: centri"
@@ -13166,3 +13166,6 @@ msgstr "imposto"
 
 msgid "tournament-options-imposed"
 msgstr "Opzioni e set imposti dal torneo"
+
+msgid "sounds_player_name"
+msgstr "Audio: annuncio del giocatore"

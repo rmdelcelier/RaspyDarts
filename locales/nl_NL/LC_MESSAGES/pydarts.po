@@ -13102,7 +13102,7 @@ msgid "sounds_next"
 msgstr "Geluid: tussen spelers"
 
 msgid "sounds_player"
-msgstr "Geluid: spelersnaam"
+msgstr "Geluid: geluid van de speler"
 
 msgid "sounds_hit"
 msgstr "Geluid: raak"
@@ -13145,3 +13145,6 @@ msgstr "opgelegd"
 
 msgid "tournament-options-imposed"
 msgstr "Opties en sets opgelegd door het toernooi"
+
+msgid "sounds_player_name"
+msgstr "Geluid: aankondiging van de speler"

@@ -321,20 +321,7 @@ except:
 
 # The volumes of the families of sounds : those never set, taken from the settings of before
 # (include/csounds.py)
-def players_have_sounds():
-    """
-    Whether a player of the borne has a sound of his own (sounds/<name>)
-    """
-    try:
-        from include import cplayersdata
-        names = cplayersdata.read(Config)[0] + cplayersdata.trophy_players(Config)
-        return any(File.get_full_filename(name, 'sounds') for name in names)
-    except Exception as error:    # pylint: disable=broad-except
-        logs.error(f"Sounds of the players : not looked for ({error})")
-        return True
-
-
-if csounds.convert(Config, players_have_sounds) and Config.file_exists:
+if csounds.convert(Config) and Config.file_exists:
     logs.info("Sounds : volumes of the families taken from the settings of before")
     Config.write_file()
 

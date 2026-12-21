@@ -13058,7 +13058,7 @@ msgid "sounds_next"
 msgstr "Sound: between players"
 
 msgid "sounds_player"
-msgstr "Sound: player name"
+msgstr "Sound: player's sound"
 
 msgid "sounds_hit"
 msgstr "Sound: hits"
@@ -13101,3 +13101,6 @@ msgstr "set"
 
 msgid "tournament-options-imposed"
 msgstr "Options and sets set by the tournament"
+
+msgid "sounds_player_name"
+msgstr "Sound: player announcement"
