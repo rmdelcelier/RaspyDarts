@@ -13055,3 +13055,15 @@ msgstr "Dieser QR-Code öffnet diesen Automaten nicht oder ist abgelaufen"
 
 msgid "access-qr-ok"
 msgstr "Zugang gewährt"
+
+msgid "button-stuck"
+msgstr "Die Taste {button} ({pin}) scheint dauernd gedrückt zu sein: sie wird ignoriert"
+
+msgid "button-stuck-check"
+msgstr "Prüfen Sie, dass sie nicht klemmt, als Schließer (NO, nicht NC) verdrahtet ist und ihr Kabel nicht die Masse berührt"
+
+msgid "button-stuck-mcp"
+msgstr "Pin {pin} der MCP-Platine"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"

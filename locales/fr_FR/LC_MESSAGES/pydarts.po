@@ -12662,3 +12662,15 @@ msgstr "Ce QR n'ouvre pas cette borne, ou il a expiré"
 
 msgid "access-qr-ok"
 msgstr "Accès accordé"
+
+msgid "button-stuck"
+msgstr "Le bouton {button} ({pin}) semble appuyé en permanence : il est ignoré"
+
+msgid "button-stuck-check"
+msgstr "Vérifiez qu'il n'est pas coincé, qu'il est câblé en NO (pas en NC) et que son fil ne touche pas la masse"
+
+msgid "button-stuck-mcp"
+msgstr "broche {pin} de la carte MCP"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"

@@ -13100,3 +13100,15 @@ msgstr "Deze QR-code opent deze automaat niet, of is verlopen"
 
 msgid "access-qr-ok"
 msgstr "Toegang verleend"
+
+msgid "button-stuck"
+msgstr "De knop {button} ({pin}) lijkt steeds ingedrukt: hij wordt genegeerd"
+
+msgid "button-stuck-check"
+msgstr "Controleer of hij niet klemt, of hij als NO (niet NC) is aangesloten en of zijn draad de massa niet raakt"
+
+msgid "button-stuck-mcp"
+msgstr "pin {pin} van de MCP-kaart"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"

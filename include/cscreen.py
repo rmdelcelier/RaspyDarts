@@ -11089,14 +11089,26 @@ class Screen(pygame.Surface):
         menus = self.menus()
 
         def banned():
-            shown = False
+            # A button seen pressed more than 10 s : left aside until released. Its name as in
+            # Paramétrage des boutons, its pin, and what to check (a button stuck, wired NC, a wire on GND)
+            translate = self.lang.translate
+            stuck = []
             if self.rpi.banned_gpio is not None:
-                self.message([self.lang.translate('Button {button} ({kind}) is banned.').format(button=self.rpi.banned_gpio, kind='GPIO')], color=(189, 108, 109), size='big')
-                shown = True
-            if self.rpi.gpio is not None and self.rpi.gpio.banned_button is not None:
-                self.message([self.lang.translate('Button {button} ({kind}) is banned.').format(button=self.rpi.gpio.banned_button, kind='MCP')], color=(189, 108, 109), size='big')
-                shown = True
-            return shown
+                pin = translate('button-stuck-gpio').format(pin=self.rpi.pins.get(self.rpi.banned_gpio, '?'))
+                stuck.append((self.rpi.banned_gpio, pin))
+            extender = self.rpi.gpio
+            if extender is not None and extender.banned_button is not None:
+                pin = (extender.buttons_list.get(extender.banned_button) or ('?',))[0]
+                stuck.append((extender.banned_button, translate('button-stuck-mcp').format(pin=pin)))
+            # Told once for each time it is left aside (the menu called this at each turn : the
+            # message came back without end, the menu hardly usable with the other buttons)
+            told = getattr(self, 'stuck_told', set())
+            new = [(button, pin) for button, pin in stuck if (button, pin) not in told]
+            self.stuck_told = set(stuck)
+            for button, pin in new:
+                self.message([translate('button-stuck').format(button=translate(button), pin=pin),
+                              translate('button-stuck-check')], 3500, color=(189, 108, 109), size='big')
+            return bool(new)
 
         def hook():
             if self.update_check_due():

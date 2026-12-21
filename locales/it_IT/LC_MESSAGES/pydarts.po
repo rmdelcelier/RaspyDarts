@@ -13121,3 +13121,15 @@ msgstr "Questo QR non apre questa macchina, oppure è scaduto"
 
 msgid "access-qr-ok"
 msgstr "Accesso consentito"
+
+msgid "button-stuck"
+msgstr "Il pulsante {button} ({pin}) sembra sempre premuto: viene ignorato"
+
+msgid "button-stuck-check"
+msgstr "Verificate che non sia bloccato, che sia cablato NA (non NC) e che il suo filo non tocchi la massa"
+
+msgid "button-stuck-mcp"
+msgstr "pin {pin} della scheda MCP"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"

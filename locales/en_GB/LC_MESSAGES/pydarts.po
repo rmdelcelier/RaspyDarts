@@ -13056,3 +13056,15 @@ msgstr "This QR code does not open this machine, or it has expired"
 
 msgid "access-qr-ok"
 msgstr "Access granted"
+
+msgid "button-stuck"
+msgstr "The {button} button ({pin}) seems to be pressed all the time: it is ignored"
+
+msgid "button-stuck-check"
+msgstr "Check that it is not stuck, that it is wired NO (not NC) and that its wire does not touch ground"
+
+msgid "button-stuck-mcp"
+msgstr "pin {pin} of the MCP board"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"
