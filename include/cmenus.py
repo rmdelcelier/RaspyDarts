@@ -157,12 +157,19 @@ def settings_tab(buttons, tab, resolution=None):
                if button.get('id') in SETTINGS_TABS[tab][1] else len(named))
     shown = []
     # The tiles a theme places itself were made for a page without tabs (its first line at y 0.1546) :
-    # all of them, those of every tab, are moved down together under the heads of the tabs, their lines
-    # drawn closer if the last would go below the bottom of the page
-    own_places = [button['place'] for button in buttons if button not in always and not isinstance(button.get('tab_place'), dict)
-                  and isinstance(button.get('place'), dict) and 'x' in button['place'] and 'y' in button['place']]
+    # those of this tab are moved up together to the first line under the heads of the tabs (each tab
+    # on its own : its first line at y 0.245), their lines drawn closer if the last would go below the
+    # bottom of the page
+    def own_place(button):
+        return not isinstance(button.get('tab_place'), dict) and isinstance(button.get('place'), dict) \
+            and 'x' in button['place'] and 'y' in button['place']
+
+    own_places = [button['place'] for button in tiles if own_place(button)]
     page_top = min((part(own['y'], 1, 1.0) for own in own_places), default=1.0)
     below_tabs, bottom_free = 0.245, 0.87
+    # A theme that already starts under the heads of the tabs (every tab together) is left as it is
+    theme_top = min((part(button['place']['y'], 1, 1.0) for button in buttons if button not in always and own_place(button)),
+                    default=1.0)
     squeeze = min([1.0] + [(bottom_free - below_tabs - part(own.get('height'), 1, 0.156)) / (part(own['y'], 1, 0.0) - page_top)
                            for own in own_places if part(own['y'], 1, 0.0) > page_top])
     squeeze = max(0.3, squeeze)
@@ -176,28 +183,38 @@ def settings_tab(buttons, tab, resolution=None):
             # Chosen as soon as the selection is on it, as the tabs of Paramétrage du jeu
             head['follow'] = True
         shown.append(head)
-    per_line = 2 if len(tiles) in (2, 4) else 3
-    top = 0.29
-    for first in range(0, len(tiles), per_line):
-        line = tiles[first:first + per_line]
+    # First the tiles with a place (moved in Modifier les écrans, or put by the theme) : the lowest bottom
+    # of them tells where the others (no place : added after the theme) go, under them
+    fixed = {}
+    lowest = 0.0
+    for button in tiles:
+        own = button.get('place')
+        size = own if isinstance(own, dict) else {}
+        wide, high = part(size.get('width'), 0, 0.299), part(size.get('height'), 1, 0.156)
+        if isinstance(button.get('tab_place'), dict):
+            moved = button['tab_place']
+            fixed[id(button)] = moved
+            lowest = max(lowest, part(moved.get('y'), 1, 0.0) + part(moved.get('height'), 1, high))
+        elif own_place(button):
+            y = part(own['y'], 1, 0.0)
+            if theme_top < below_tabs:
+                y = below_tabs + (y - page_top) * squeeze
+            fixed[id(button)] = dict(own, **place(part(own['x'], 0, 0.0), y, wide, high))
+            lowest = max(lowest, y + high)
+    free = [button for button in tiles if id(button) not in fixed]
+    per_line = 2 if len(free) in (2, 4) else 3
+    top = max(0.29, lowest + 2 * gap) if fixed else 0.29
+    places = dict(fixed)
+    for first in range(0, len(free), per_line):
+        line = free[first:first + per_line]
         sizes = [button.get('place') if isinstance(button.get('place'), dict) else {} for button in line]
         sizes = [(part(size.get('width'), 0, 0.299), part(size.get('height'), 1, 0.156)) for size in sizes]
         x = 0.5 - (sum(size[0] for size in sizes) + gap * (len(line) - 1)) / 2
         for button, (wide, high) in zip(line, sizes):
-            moved = button.get('tab_place')
-            own = button.get('place')
-            if isinstance(moved, dict):
-                shown.append(dict(button, place=moved))
-            elif isinstance(own, dict) and 'x' in own and 'y' in own:
-                # Placed by the theme : where it put it, under the tabs (see above)
-                y = part(own['y'], 1, 0.0)
-                if page_top < below_tabs:
-                    y = below_tabs + (y - page_top) * squeeze
-                shown.append(dict(button, place=dict(own, **place(part(own['x'], 0, 0.0), y, wide, high))))
-            else:
-                shown.append(dict(button, place=place(x, top, wide, high)))
+            places[id(button)] = place(x, top, wide, high)
             x += wide + gap
         top += max(size[1] for size in sizes) + 2 * gap
+    shown += [dict(button, place=places[id(button)]) for button in tiles]
     # Those of every tab without a place (theme without its own) : at the bottom, on the right
     return shown + [button if button.get('footer') or button.get('place') else
                     dict(button, place=place(0.759, 0.892, 0.2, 0.071)) for button in always]
