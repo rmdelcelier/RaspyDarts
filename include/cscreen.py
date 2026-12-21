@@ -2062,14 +2062,14 @@ class Screen(pygame.Surface):
     def wizard_next(self, step, state):
         '''
         The step after this one (those which do not apply skipped : the board of LED when the
-        target has LED, the tire only for the ED110 and the LED wired by hand, its LED only for those
+        target has LED, the tire only for the ED110, RaspyLeds and the LED wired by hand, its LED only for those
         by hand, the pins and the calibration only for another card), None : the end
         '''
         steps = self.WIZARD_STEPS
         for name in steps[steps.index(step) + 1:]:
             if name in ('led_board', 'tire', 'tire_leds') and state.get('leds_ji') != 'yes':
                 continue
-            if name == 'tire' and state.get('led_board') not in ('mm-ed110', 'maison'):
+            if name == 'tire' and state.get('led_board') not in ('mm-ed110', 'raspyleds', 'maison'):
                 continue
             if name == 'tire_leds' and not (state.get('led_board') == 'maison' and state.get('tire') in ('before', 'after')):
                 continue
@@ -2443,6 +2443,9 @@ class Screen(pygame.Surface):
                 self.config.set_linker_leds_config()
             elif board == 'mm-ed110':
                 self.config.set_dartcab_leds_config(state.get('tire') or 'before')
+            elif board == 'raspyleds':
+                # The same layout as the ED110 (204 LED from the quarters) : its tire none, before or after
+                self.config.set_dartcab_leds_config(state.get('tire') or 'none')
             elif board == 'mm-vdarts':
                 self.config.set_mmworks_leds_config()
             elif board == 'maison':
