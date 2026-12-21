@@ -215,7 +215,7 @@ def drawn_polygon(surface, color, points, width):
     return shown
 
 
-def circle(surface, color, center, radius, width=0):
+def circle(surface, color, center, radius, width=0, fresh=False):
     '''
     pygame.draw.circle with smooth edges : a disc (width 0) or a ring of this thickness
     (inward from radius)
@@ -224,6 +224,8 @@ def circle(surface, color, center, radius, width=0):
         return pygame.draw.circle(surface, color, center, radius, width)
     radius = int(round(radius))
     over = transparent(surface)
+    if fresh and over and not solid(color) and 3 <= radius <= SPRITE_LARGEST:
+        return fresh_circle(surface, color, center, radius, width)
     if radius < 3 or (over and not solid(color)):
         return pygame.draw.circle(surface, color, center, radius, width)
     color = opaque(color)
@@ -238,6 +240,25 @@ def circle(surface, color, center, radius, width=0):
         else:
             # Too large for an image to be worth it : as pygame.draw makes it
             return pygame.draw.circle(surface, color, center, radius, width)
+    except (OverflowError, TypeError, ValueError, pygame.error):
+        return pygame.draw.circle(surface, color, center, radius, width)
+    return pygame.Rect(x - radius, y - radius, 2 * radius + 1, 2 * radius + 1)
+
+
+def fresh_circle(surface, color, center, radius, width):
+    '''
+    A translucent disc or ring on a transparent surface with nothing there yet : see fresh_rect
+    '''
+    rgb, alpha = opaque(color), max(0, min(255, int(color[3])))
+    thick = 0 if width <= 0 or width >= radius else int(width)
+
+    def make():
+        sprite = circle_sprite(radius, thick, rgb)
+        sprite.fill((255, 255, 255, alpha), special_flags=pygame.BLEND_RGBA_MULT)
+        return bare(sprite)
+    x, y = whole(center)
+    try:
+        surface.blit(kept(('circle-fresh', radius, thick, rgb, alpha), make), (x - radius - 1, y - radius - 1), special_flags=pygame.BLEND_RGBA_MAX)
     except (OverflowError, TypeError, ValueError, pygame.error):
         return pygame.draw.circle(surface, color, center, radius, width)
     return pygame.Rect(x - radius, y - radius, 2 * radius + 1, 2 * radius + 1)
@@ -260,7 +281,7 @@ def polygon(surface, color, points, width=0):
 RECT_KEPT = 250000
 
 
-def rect(surface, color, area, width=0, border_radius=0, **each):
+def rect(surface, color, area, width=0, border_radius=0, fresh=False, **each):
     '''
     pygame.draw.rect with smooth rounded corners : the box (filled, or its outline of this thickness) is
     made by cmenustyle.smooth_box and put in its place, kept for the next image. A rectangle with square
@@ -270,6 +291,9 @@ def rect(surface, color, area, width=0, border_radius=0, **each):
     radius = int(border_radius or 0)
     if each:
         return unequal_rect(surface, color, box, width, radius, each)
+    if fresh and transparent(surface) and not solid(color) and ACTIVE[0] and radius >= 3 and box.width >= 6 and box.height >= 6 \
+            and width >= 0 and box.width * box.height <= RECT_KEPT:
+        return fresh_rect(surface, color, box, width, radius)
     if not ACTIVE[0] or radius < 3 or box.width < 6 or box.height < 6 or width < 0 or (transparent(surface) and not solid(color)):
         return pygame.draw.rect(surface, color, box, width, border_radius=radius)
     color = opaque(color)
@@ -288,6 +312,35 @@ def rect(surface, color, area, width=0, border_radius=0, **each):
             corners(surface, color, box, radius, thick)
         else:
             surface.blit(make(), box.topleft)
+    except (OverflowError, TypeError, ValueError, pygame.error):
+        return pygame.draw.rect(surface, color, box, width, border_radius=radius)
+    return box
+
+
+def bare(sprite):
+    '''
+    A sprite whose transparent pixels have no colour (black) : put with the strongest of both, it leaves
+    what is under it untouched where it is transparent
+    '''
+    cover = pygame.mask.from_surface(sprite, 0).to_surface(setcolor=(255, 255, 255, 255), unsetcolor=(0, 0, 0, 255))
+    sprite.blit(cover, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+    return sprite
+
+
+def fresh_rect(surface, color, box, width, radius):
+    '''
+    A translucent rectangle on a transparent surface which has nothing there yet (a new layer, a picture
+    made to be kept) : its smooth box is put there by taking the strongest of both (what is there stays)
+    '''
+    color = tuple(int(part) for part in color[:4])
+    thick = 0 if width <= 0 else int(width)
+    radius = min(radius, box.width // 2, box.height // 2)
+
+    def make():
+        from include import cmenustyle     # pylint: disable=import-outside-toplevel
+        return bare(cmenustyle.smooth_box(box.size, color, radius, thick))
+    try:
+        surface.blit(kept(('rect-fresh', box.size, color, radius, thick), make), box.topleft, special_flags=pygame.BLEND_RGBA_MAX)
     except (OverflowError, TypeError, ValueError, pygame.error):
         return pygame.draw.rect(surface, color, box, width, border_radius=radius)
     return box

@@ -360,7 +360,7 @@ class Emotes:
         high = picture.get_height()
         surface = pygame.Surface((picture.get_width() + high, int(high * 1.45)), pygame.SRCALPHA)
         body = pygame.Rect(0, 0, surface.get_width(), int(high * 1.15))
-        pygame.draw.rect(surface, (255, 255, 255, 245), body, border_radius=body.height // 2)
+        cshapes.rect(surface, (255, 255, 255, 245), body, border_radius=body.height // 2, fresh=True)
         pygame.draw.polygon(surface, (255, 255, 255, 245), [(high, body.bottom - 2), (high * 2, body.bottom - 2), (int(high * 1.1), surface.get_height())])
         surface.blit(picture, (high // 2, (body.height - high) // 2))
         return surface
@@ -512,8 +512,8 @@ class Emotes:
             line = size[1] // PHRASES
             for index in range(PHRASES):
                 row = pygame.Rect(0, index * line, size[0], line - 4)
-                pygame.draw.rect(surface, (*self.owner.colorset['menu-selected'][:3], 245) if index + 1 == self.row else (18, 18, 22, 240), row, border_radius=row.height // 3)
-                pygame.draw.rect(surface, (255, 255, 255, 200), row, 2, border_radius=row.height // 3)
+                cshapes.rect(surface, (*self.owner.colorset['menu-selected'][:3], 245) if index + 1 == self.row else (18, 18, 22, 240), row, border_radius=row.height // 3, fresh=True)
+                cshapes.rect(surface, (255, 255, 255, 200), row, 2, border_radius=row.height // 3, fresh=True)
                 text = self.owner.get_font(int(row.height * 0.62)).render(self.owner.lang.translate(f'phrase-{index + 1}'), True,
                                                                         self.owner.colorset['menu-text-white'] if index + 1 == self.row else (255, 255, 255))
                 most = row.width - row.height // 2
@@ -544,8 +544,8 @@ class Emotes:
             if disc is not None:
                 surface.blit(pygame.transform.smoothscale(disc, cell.size), cell)
             else:
-                pygame.draw.circle(surface, (18, 18, 22, 235), cell.center, cell.width // 2)
-                pygame.draw.circle(surface, (255, 255, 255, 200), cell.center, cell.width // 2, max(2, side // 90))
+                cshapes.circle(surface, (18, 18, 22, 235), cell.center, cell.width // 2, fresh=True)
+                cshapes.circle(surface, (255, 255, 255, 200), cell.center, cell.width // 2, max(2, side // 90), fresh=True)
             picture = self.load(path_of(self.names[slot], self.owner.file_class))
             if picture is not None:
                 inside = int(cell.width * 0.74)
@@ -626,7 +626,7 @@ class Emotes:
             if text.get_width() > most:
                 text = pygame.transform.smoothscale(text, (most, max(1, text.get_height() * most // text.get_width())))
             label = pygame.Surface((text.get_width() + height, height), pygame.SRCALPHA)
-            pygame.draw.rect(label, (18, 18, 22, 225), label.get_rect(), border_radius=height // 2)
+            cshapes.rect(label, (18, 18, 22, 225), label.get_rect(), border_radius=height // 2, fresh=True)
             label.blit(text, (height // 2, (height - text.get_height()) // 2))
             item['label'] = label
         return item['label']
