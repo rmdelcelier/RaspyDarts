@@ -13048,7 +13048,7 @@ msgid "access-qr-title"
 msgstr "QR-Code Ihres RaspyHub-Kontos"
 
 msgid "access-qr-hint"
-msgstr "Zeigen Sie der Kamera den QR-Code von compte.raspyhub.fr (Meine Automaten)"
+msgstr "Zeigen Sie den QR-Code von compte.raspyhub.fr (Meine Automaten) groß, etwa 40 cm vor der Kamera"
 
 msgid "access-qr-wrong"
 msgstr "Dieser QR-Code öffnet diesen Automaten nicht oder ist abgelaufen"

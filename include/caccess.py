@@ -158,16 +158,57 @@ def can_scan(screen):
     return bool(craspyhub.linked() and camera is not None and camera.is_connected() and shutil.which('zbarimg'))
 
 
-def read_qr(path):
-    '''
-    The texts of the QR codes of a picture (zbarimg), [] : none
-    '''
+def _zbarimg(path):
     try:
         result = subprocess.run(['zbarimg', '--quiet', '--raw', '-Sdisable', '-Sqrcode.enable', path],
                                 capture_output=True, text=True, timeout=5, check=False)
     except (OSError, subprocess.SubprocessError):
         return []
     return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+
+def _boosted(path):
+    '''
+    The middle of the picture, twice bigger, its contrast and its edges raised : a webcam with a
+    fixed focus (Logitech C270...) sees the phone sharp from about 40 cm only, its QR code small
+    there (measured on a Pi 3 : read from 75 px instead of 90-110 px, 1.3 s). None : no Pillow
+    '''
+    try:
+        from PIL import Image, ImageFilter, ImageOps    # pylint: disable=import-outside-toplevel
+    except ImportError:
+        return None
+    picture = Image.open(path).convert('L')
+    width, height = picture.size
+    picture = picture.crop((width // 6, height // 6, width - width // 6, height - height // 6))
+    picture = ImageOps.autocontrast(picture, cutoff=1).resize((picture.width * 2, picture.height * 2),
+                                                               Image.LANCZOS)
+    picture = picture.filter(ImageFilter.UnsharpMask(radius=3, percent=200, threshold=0))
+    handle, boosted = tempfile.mkstemp(suffix='.png')
+    os.close(handle)
+    picture.save(boosted)
+    return boosted
+
+
+def read_qr(path):
+    '''
+    The texts of the QR codes of a picture (zbarimg), [] : none. Not found : tried again on the
+    picture made sharper (_boosted)
+    '''
+    found = _zbarimg(path)
+    if found:
+        return found
+    boosted = None
+    try:
+        boosted = _boosted(path)
+        return _zbarimg(boosted) if boosted else []
+    except (OSError, ValueError):
+        return []
+    finally:
+        if boosted:
+            try:
+                os.remove(boosted)
+            except OSError:
+                pass
 
 
 def temporary_copy(path):

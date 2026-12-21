@@ -13093,7 +13093,7 @@ msgid "access-qr-title"
 msgstr "QR-code van uw RaspyHub-account"
 
 msgid "access-qr-hint"
-msgstr "Toon de camera de QR-code van compte.raspyhub.fr (Mijn automaten)"
+msgstr "Toon de QR-code van compte.raspyhub.fr (Mijn automaten) groot, op ongeveer 40 cm van de camera"
 
 msgid "access-qr-wrong"
 msgstr "Deze QR-code opent deze automaat niet, of is verlopen"

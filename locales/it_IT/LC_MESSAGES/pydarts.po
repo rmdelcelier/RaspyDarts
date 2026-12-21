@@ -13114,7 +13114,7 @@ msgid "access-qr-title"
 msgstr "QR del vostro account RaspyHub"
 
 msgid "access-qr-hint"
-msgstr "Mostrate alla telecamera il QR visualizzato da compte.raspyhub.fr (Le mie macchine)"
+msgstr "Mostrate il QR di compte.raspyhub.fr (Le mie macchine) ingrandito, a circa 40 cm dalla telecamera"
 
 msgid "access-qr-wrong"
 msgstr "Questo QR non apre questa macchina, oppure è scaduto"
