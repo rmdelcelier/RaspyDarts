@@ -1252,7 +1252,7 @@ class Game(cgame.Game):
         title_w = int(self.display.res['x'] * 0.4)
         title_x = int((self.display.res['x'] - title_w) / 2)
         title_y = int(self.margin)
-        self.display.blit_text("Ho One", title_x, title_y, title_w, title_h, color=(255, 255, 255), dafont='Impact', align='Center', valign='center', margin=False)
+        self.display.blit_text("Ho One", title_x, title_y, title_w, title_h, color=self.display.colorset['game-text'], dafont='Impact', align='Center', valign='center', margin=False)
 
         left_x = self.margin
         left_y = self.margin + title_h  
@@ -1263,7 +1263,7 @@ class Game(cgame.Game):
         ppd_val = players[actual_player].show_ppd()
         ppr_val = players[actual_player].show_ppr()
         stats_text = f"PPD: {ppd_val} | PPR: {ppr_val}"
-        self.display.blit_text(stats_text, left_x, left_y + right_height, left_width, right_height, color=(255, 255, 255), dafont='Impact', align='Left', valign='top', margin=False)
+        self.display.blit_text(stats_text, left_x, left_y + right_height, left_width, right_height, color=self.display.colorset['game-text'], dafont='Impact', align='Left', valign='top', margin=False)
         
         game_width = int(self.display.res['x'] / 16)
         game_x = int(self.display.res['x'] / 2) - game_width
@@ -1382,7 +1382,7 @@ class Game(cgame.Game):
             pred_x = table_x + int((table_w - pred_width) / 2)
             pred_y = table_y - right_height - self.margin  
             full_text = f"Finish : {text}"
-            self.display.blit_text(full_text, pred_x, pred_y, pred_width, right_height, color=(255, 255, 255), dafont='Impact', align='Center', margin=False, Alpha=255)
+            self.display.blit_text(full_text, pred_x, pred_y, pred_width, right_height, color=self.display.colorset['game-text'], dafont='Impact', align='Center', margin=False, Alpha=255)
 
         right_x_opt = int(self.display.res['x'] * 13 / 16)
         small_box_w = int(right_width_opt / 2.7)

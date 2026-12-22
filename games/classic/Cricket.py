@@ -1152,7 +1152,7 @@ class Game(cgame.Game):
             title_w = int(self.display.res_x * 0.4)
             title_x = int((self.display.res_x - title_w) / 2)
             title_y = int(self.margin)
-            self.display.blit_text("Cricket", title_x, title_y, title_w, title_h, color=(255, 255, 255), align='Center', valign='center', margin=False)
+            self.display.blit_text("Cricket", title_x, title_y, title_w, title_h, color=self.display.colorset['game-text'], align='Center', valign='center', margin=False)
 
             left_x = self.margin
             left_y = self.margin + title_h  # On décale le reste pour ne pas chevaucher le titre
