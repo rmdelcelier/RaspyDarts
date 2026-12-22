@@ -13477,3 +13477,6 @@ msgstr "Geen speler van de kast is gekoppeld aan een RaspyHub-account: koppel er
 
 msgid "online-error-blocked"
 msgstr "Dit account is geblokkeerd op de server van de online spellen"
+
+msgid "online-set-no-account"
+msgstr "Geen"

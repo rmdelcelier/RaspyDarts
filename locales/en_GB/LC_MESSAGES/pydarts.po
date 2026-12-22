@@ -13469,3 +13469,6 @@ msgstr "No player of the machine is linked to a RaspyHub account: link one in My
 
 msgid "online-error-blocked"
 msgstr "This account is blocked on the online games server"
+
+msgid "online-set-no-account"
+msgstr "None"

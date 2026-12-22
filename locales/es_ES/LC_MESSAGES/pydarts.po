@@ -12044,7 +12044,7 @@ msgid "online-set-account"
 msgstr "Cuenta de la máquina"
 
 msgid "online-set-none"
-msgstr "Sin definir"
+msgstr "Ninguno"
 
 msgid "online-set-logout"
 msgstr "Cerrar sesión"
@@ -13473,3 +13473,6 @@ msgstr "Ningún jugador de la máquina está vinculado a una cuenta RaspyHub: vi
 
 msgid "online-error-blocked"
 msgstr "Esta cuenta está bloqueada en el servidor de partidas en línea"
+
+msgid "online-set-no-account"
+msgstr "Ninguna"

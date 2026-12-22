@@ -12039,7 +12039,7 @@ msgid "online-set-account"
 msgstr "Konto des Automaten"
 
 msgid "online-set-none"
-msgstr "Keine Angabe"
+msgstr "Keiner"
 
 msgid "online-set-logout"
 msgstr "Abmelden"
@@ -13468,3 +13468,6 @@ msgstr "Kein Spieler des Automaten ist mit einem RaspyHub-Konto verbunden: Verbi
 
 msgid "online-error-blocked"
 msgstr "Dieses Konto ist auf dem Server der Online-Spiele gesperrt"
+
+msgid "online-set-no-account"
+msgstr "Keins"

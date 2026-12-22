@@ -13040,3 +13040,6 @@ msgstr "Aucun joueur de la borne n'est relié à un compte RaspyHub : reliez-en 
 
 msgid "online-error-blocked"
 msgstr "Ce compte est bloqué sur le serveur des parties en ligne"
+
+msgid "online-set-no-account"
+msgstr "Aucun"

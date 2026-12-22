@@ -12102,10 +12102,10 @@ msgid "online-settings-sub"
 msgstr "Account, server, webcam, emote e statistiche"
 
 msgid "online-set-account"
-msgstr "Account della postazione"
+msgstr "Account della macchina"
 
 msgid "online-set-none"
-msgstr "Non impostato"
+msgstr "Nessuno"
 
 msgid "online-set-logout"
 msgstr "Esci dall'account"
@@ -12126,7 +12126,7 @@ msgid "online-set-stats"
 msgstr "Invia le statistiche"
 
 msgid "online-set-account-help"
-msgstr "Per giocare contro altre postazioni, la postazione entra con l'account RaspyHub di uno dei suoi giocatori collegati (I miei giocatori): nessuna password da digitare. Scansioni questo codice QR con il telefono per creare un account o gestirlo su compte.raspyhub.fr."
+msgstr "Per giocare contro altre macchine, la macchina entra con l'account RaspyHub di uno dei suoi giocatori collegati (I miei giocatori): nessuna password da digitare. Scansioni questo codice QR con il telefono per creare un account o gestirlo su compte.raspyhub.fr."
 
 msgid "online-set-games-help"
 msgstr "La sua scheda (partite vinte, medie, migliori volée) e l'elenco delle sue partite online."
@@ -13530,7 +13530,10 @@ msgid "online-hub-choose"
 msgstr "Quale giocatore gioca online?"
 
 msgid "online-hub-no-player"
-msgstr "Nessun giocatore della postazione è collegato a un account RaspyHub: ne colleghi uno in I miei giocatori"
+msgstr "Nessun giocatore della macchina è collegato a un account RaspyHub: ne colleghi uno in I miei giocatori"
 
 msgid "online-error-blocked"
 msgstr "Questo account è bloccato sul server delle partite online"
+
+msgid "online-set-no-account"
+msgstr "Nessuno"

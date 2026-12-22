@@ -249,7 +249,7 @@ def online_menu(screen):
         servers = screen.online_servers()
         screen.display_background()
         screen.menu_header(tr('online-settings'), tr('online-settings-sub'))
-        rows = [('account', tr('online-set-account'), session['user']['username'] if session else tr('online-set-none')),
+        rows = [('account', tr('online-set-account'), session['user']['username'] if session else tr('online-set-no-account')),
                 ('login', tr('online-set-logout' if session else 'online-identify'), None)]
         rows += [('pseudo', tr('netgamecreator'), pseudo(screen)),
                  ('server', tr('online-set-server'), servers[0] if servers else tr('online-set-none')),
