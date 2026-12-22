@@ -141,7 +141,7 @@ def system_state():
 
     tvservice = next((path for path in ('/usr/bin/tvservice', '/opt/vc/bin/tvservice') if os.path.exists(path)), 'tvservice')
     boot = '/boot/firmware/config.txt' if os.path.exists('/boot/firmware/config.txt') else '/boot/config.txt'
-    sound = re.compile(r'^\s*(sound_output|soundvolume|sound_multiplier|videosound_multiplier)\s*:')
+    sound = re.compile(r'^\s*(sound_output|soundvolume|sound_multiplier|videosound_multiplier|intro_volume|game_intro_video|sounds_[a-z_]+)\s*:')
     hdmi = re.compile(r'^\s*[^#].*(hdmi|audio|dtoverlay=vc4|display_|disable_overscan|include)', re.I)
     parts = [
         ('Allumé depuis (s)', read('/proc/uptime').split(' ')[0]),

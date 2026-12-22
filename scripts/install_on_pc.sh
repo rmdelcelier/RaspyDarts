@@ -31,7 +31,7 @@ mpv vlc ffmpeg v4l-utils espeak mpg123 alsa-utils pulseaudio-utils xdotool x11-u
 bluez python3-dbus python3-gi mosquitto mosquitto-clients"
 
 # Facultatifs (un echec n'arrete pas l'installation) : emojis des textes, curseur masque, voix francaise
-APT_OPTIONAL="fonts-noto-color-emoji unclutter mbrola mbrola-fr1"
+APT_OPTIONAL="fonts-noto-color-emoji unclutter mbrola mbrola-fr1 zbar-tools"
 
 # Modules Python verifies en fin d'installation
 PY_CHECK="pygame paho.mqtt.client netifaces qrcode websocket evdev usb serial googleapiclient

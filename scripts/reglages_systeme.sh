@@ -589,6 +589,15 @@ if grep -q -E 'Raspberry Pi 5|Compute Module 5|Raspberry Pi 500' /proc/device-tr
     fi
 fi
 
+# Acces proteges par le QR du compte RaspyHub (include/caccess.py) : le QR lu par zbarimg
+if ! command -v zbarimg >/dev/null; then
+    if DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends zbar-tools >/dev/null 2>&1; then
+        ok 'QR des comptes RaspyHub : lus par zbarimg'
+    else
+        warn 'zbar-tools non installe (connexion Internet ?) : pas de QR pour les acces proteges'
+    fi
+fi
+
 # Webcam : enregistree par GStreamer avec le processeur video du Pi (son decodeur Motion-JPEG,
 # /dev/video10 : Pi 3, Pi 4), un demi-coeur de moins que ffmpeg qui decode par le processeur
 # (include/cgstrecorder.py) ; sans ces paquets, ffmpeg comme avant
@@ -650,6 +659,24 @@ exit 0
 EOF
     chmod 755 "$DISPLAY_SETUP"
     ok "Fond de l'ouverture de session : derniere image de la video d'introduction"
+fi
+
+# ------------------------------------------------------------
+# Configuration deposee sur la carte : verifiee au lancement du jeu
+# ------------------------------------------------------------
+# raspydarts-boot (scripts/install_on_pi.sh) met a sa place le raspydarts.cfg depose sur la partition
+# de demarrage d'une borne sans configuration ; il laisse maintenant raspydarts.cfg.a-verifier, que le
+# jeu lit pour montrer « Verifions vos parametres ». Les bornes installees avant : leur script complete
+BOOT_SCRIPT=/usr/local/sbin/raspydarts-boot
+if [ -f "$BOOT_SCRIPT" ]; then
+    if grep -q 'raspydarts.cfg.a-verifier' "$BOOT_SCRIPT"; then
+        ok 'Configuration deposee verifiee au lancement (deja en place)'
+    elif grep -q -E '^[[:space:]]*mv "\$BOOT/\$CFG" "\$USER_DIR/raspydarts\.cfg"$' "$BOOT_SCRIPT"; then
+        sed -i -E 's|^([[:space:]]*)mv "\$BOOT/\$CFG" "\$USER_DIR/raspydarts\.cfg"$|&\n\1: > "$USER_DIR/raspydarts.cfg.a-verifier"|' "$BOOT_SCRIPT"
+        ok 'Configuration deposee verifiee au lancement'
+    else
+        warn 'raspydarts-boot : configuration deposee non verifiee au lancement (script inattendu)'
+    fi
 fi
 
 # Version reglee : le jeu ne relance ce script qu'a la version suivante

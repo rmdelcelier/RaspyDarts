@@ -228,6 +228,9 @@ class Craspberry():
         self.input_source = None
         self.target_darts = queue.Queue()
         self.pending_dart = None
+        # The segment (or button) read by wait_while where the target has no reader (GranBoard, the
+        # matrix of the Raspberry scanned), with the time of its contact : given first to read_inputs
+        self.pending_target = None
         # Time of the contact of the last dart read (time.monotonic, None : unknown, a key), and
         # of the last move of the segments to hit (games played against time, see targets_changed)
         self.dart_time = None
@@ -545,6 +548,9 @@ class Craspberry():
         if self.pending_dart is not None:
             dropped.append(self.pending_dart[0])
             self.pending_dart = None
+        if self.pending_target is not None:
+            dropped.append(self.pending_target[0])
+            self.pending_target = None
         while True:
             try:
                 dropped.append(self.target_darts.get_nowait()[0])
@@ -579,6 +585,35 @@ class Craspberry():
             pygame.event.pump()
             if pygame.event.peek((pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN)):
                 break
+
+    def wait_while(self, condition, longest):
+        """
+        Wait while condition() is true, longest seconds at most : a dart, a key or a click cuts it
+        (like hold). The dart is kept for the game, the key and the click are not read. Without
+        the reader of the target (GranBoard, the matrix of the Raspberry scanned), the target is
+        read here, at each pass : its dart is kept the same (pending_target), a button of
+        GranBoard (BTN_...) is an input.
+        'dart' or 'input' (a key, a click) : what cut it ; None : the end of the condition or of the time
+        """
+        end = time.monotonic() + longest
+        while condition() and time.monotonic() < end:
+            if self.pending_dart is not None or self.pending_target is not None:
+                return 'dart'
+            if self.target_reader is not None:
+                self.wait_dart(0.05)
+            elif self.target_enabled:
+                self.dart_time = None
+                value = self.read_target()
+                if value:
+                    self.pending_target = (value, self.dart_time)
+                    return 'input' if str(value).startswith('BTN_') else 'dart'
+                time.sleep(0.02)
+            else:
+                time.sleep(0.05)
+            pygame.event.pump()
+            if pygame.event.peek((pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN)):
+                return 'input'
+        return 'dart' if (self.pending_dart is not None or self.pending_target is not None) and condition() else None
 
     def setup_target_pins(self):
         """
@@ -920,9 +955,11 @@ class Craspberry():
                 self.logs.error(f"GPIO {self.pins[key]} ({key}) not readable, button left aside : {error}")
                 del self.pins[key]
                 continue
-            if ((level == gpio.LOW and key != 'SHOCKSENSOR')
+            # (the shock sensor : SHOCKSENSOR of old, PIN_MISSDART as the wizard learns it)
+            shock = key in ('SHOCKSENSOR', 'PIN_MISSDART')
+            if ((level == gpio.LOW and not shock)
                 or
-                (key == 'SHOCKSENSOR' and level == gpio.HIGH)):
+                (shock and level == gpio.HIGH)):
                 # NO Button pressed (connected between GPIO and GND)
                 # NC Piezzo case (connected between GPIO and +5V)
                 if key != self.banned_gpio:
@@ -1187,7 +1224,7 @@ class Craspberry():
                 self.logs.debug(f"Input debug (GPIO) : {inputs}")
                 self.reset_timers()
                 wake_up(video_process, sound_process)
-                if inputs in ('MISSDART', 'SHOCKSENSOR'):
+                if inputs in ('MISSDART', 'SHOCKSENSOR', 'BTN_MISSDART'):
                     miss = 1
                 else:
                     return inputs
@@ -1283,7 +1320,11 @@ class Craspberry():
                     return inputs
 
             # Read target
-            if not self.target_enabled:
+            if self.pending_target is not None:
+                # A dart read while the game waited (wait_while) : given before the next ones
+                inputs, self.dart_time = self.pending_target
+                self.pending_target = None
+            elif not self.target_enabled:
                 # Darts thrown during the intro video are not played afterwards
                 if self.target_reader is not None:
                     self.take_dart()

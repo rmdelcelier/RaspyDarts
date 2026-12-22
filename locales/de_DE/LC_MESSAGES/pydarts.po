@@ -208,13 +208,13 @@ msgstr "Laden..."
 ######## VIDEOS #######
 
 msgid "videos"
-msgstr "Videos"
+msgstr "Videos während des Spiels"
 
 msgid "videos-none"
 msgstr "Keine"
 
 msgid "videos-special"
-msgstr "Spezialwürfe"
+msgstr "Die wichtigsten"
 
 msgid "videos-all"
 msgstr "Alle"
@@ -701,7 +701,7 @@ msgid "config-leds_choice"
 msgstr "LEDs der Scheibe"
 
 msgid "config-leds_question"
-msgstr "Hat Ihre Scheibe LEDs im Inneren (LED-Platine der Scheibe)?"
+msgstr "Hat Ihre Scheibe LEDs, die ihre Segmente beleuchten? (Die LED-Streifen des Automaten werden später eingestellt.)"
 
 msgid "config-buttons_choice"
 msgstr "Tastenkonfiguration"
@@ -2141,7 +2141,6 @@ msgstr "League-Modus (2er-Teams: 4, 6 oder 8 Spieler)"
 
 msgid "Chti_501-421"
 msgstr "421-Bonus (-100 Punkte)"
-
 
 ######## HO ONE ######
 
@@ -3846,7 +3845,7 @@ msgid "menu-event"
 msgstr "Ereigniskonfiguration"
 
 msgid "setup"
-msgstr "Einrichtung"
+msgstr "Hardware-Einstellungen"
 
 msgid "parameters"
 msgstr "Parameter"
@@ -3888,7 +3887,7 @@ msgid "Support menu"
 msgstr "Support-Menü"
 
 msgid "soundvolume"
-msgstr "Lautstärke"
+msgstr "Gesamtlautstärke"
 
 msgid "light_target"
 msgstr "Alle Segmente in Originalfarben beleuchten"
@@ -3897,13 +3896,13 @@ msgid "light_strip"
 msgstr "LEDs in Spielerfarbe beleuchten"
 
 msgid "nextplayer_sound_duration"
-msgstr "Sound- und Musikdauer"
+msgstr "Max. Dauer: Spielerwechsel und Satz"
 
 msgid "waitevent_time"
 msgstr "Verzögerung vor 'Warten'-Ereignis"
 
 msgid "customization"
-msgstr "Spielanpassung"
+msgstr "Spieleinstellungen"
 
 msgid "bypass-stats"
 msgstr "Statistiken am Spielende ausblenden"
@@ -4721,7 +4720,6 @@ msgstr "Installiere Raspy2DMD {version}: Fortschritt auf dem DMD prüfen"
 msgid "raspy2dmd-updated"
 msgstr "Raspy2DMD {version} installiert"
 
-
 msgid "raspy2dmd-install-elapsed"
 msgstr "Verstrichene Zeit: {time}"
 
@@ -4738,7 +4736,7 @@ msgid "sound_output"
 msgstr "Tonausgabe"
 
 msgid "sound-output-auto"
-msgstr "Automatisch (USB-Soundkarte falls angeschlossen)"
+msgstr "Automatisch"
 
 msgid "sound-output-hdmi"
 msgstr "HDMI (Bildschirm)"
@@ -5519,7 +5517,6 @@ msgstr "Horizontal"
 msgid "ho_one-display-classic"
 msgstr "Klassisch"
 
-
 msgid "usb-pads-gamepad"
 msgstr "Gamepad"
 
@@ -5538,7 +5535,6 @@ msgstr "Tasten angelernt: ausprobieren, dann speichern"
 msgid "usb-pads-button"
 msgstr "Taste"
 
-
 msgid "error-report-title"
 msgstr "Ein Fehler ist aufgetreten"
 
@@ -5550,7 +5546,6 @@ msgstr "Das Spiel hatte ein Problem"
 
 msgid "error-report-scan"
 msgstr "Scannen Sie den QR-Code, um es uns auf GitHub zu melden"
-
 
 msgid "raspy2dmd-uninstall"
 msgstr "Raspy2DMD deinstallieren"
@@ -5570,13 +5565,11 @@ msgstr "Raspy2DMD ist deinstalliert"
 msgid "raspy2dmd-uninstall-error"
 msgstr "Deinstallation fehlgeschlagen (siehe logs/raspy2dmd_uninstall.log)"
 
-
 msgid "dmd_shutdown"
 msgstr "Raspy2DMD mit RaspyDarts ausschalten"
 
 msgid "dmd_player_color"
 msgstr "Raspy2DMD-Texte in der Farbe des Spielers anzeigen"
-
 
 msgid "screen_mode"
 msgstr "Bildschirmauflösung"
@@ -5596,13 +5589,11 @@ msgstr "Nach dem Neustart eine Taste drücken: sonst kehrt die alte Auflösung z
 msgid "screen-mode-error"
 msgstr "Auflösung nicht übernommen (siehe logs/raspydarts.log)"
 
-
 msgid "editor-title-band"
 msgstr "Titelleiste"
 
 msgid "editor-title-text"
 msgstr "Titeltext"
-
 
 msgid "button-leds"
 msgstr "Tasten-LEDs"
@@ -5655,7 +5646,6 @@ msgstr "Wenn das Spiel auf diese Taste wartet (Ende der Runde)"
 msgid "button-leds-sub-press"
 msgstr "Ohne Pause oder mit Pause: solange sie an ist; N Mal dann an: bei jedem Druck"
 
-
 msgid "button-leds-mode"
 msgstr "Blinken"
 
@@ -5681,24 +5671,16 @@ msgid "config-tire_choice"
 msgstr "Ring der Scheibe"
 
 msgid "config-tire_question"
-msgstr "Hat die Scheibe einen beleuchteten Ring, und wo sind seine LEDs angeschlossen?"
+msgstr "Welche Teile der Scheibe haben LEDs?"
 
 msgid "config-tire-none"
 msgstr "Kein Ring"
-
-msgid "config-tire-before"
-msgstr "Mit Ring, vor den Vierteln angeschlossen"
-
-msgid "config-tire-after"
-msgstr "Mit Ring, nach den Vierteln angeschlossen"
-
 
 msgid "usb-pads-hold-help"
 msgstr "Eine Taste des Pads oder Gamepads 3 Sekunden halten, um Zurück und Speichern zu erreichen"
 
 msgid "usb-pads-hold-done"
 msgstr "Zurück und Speichern: der Drehknopf wechselt, sein Druck bestätigt"
-
 
 msgid "usb-pads-led"
 msgstr "Beleuchtung"
@@ -5720,7 +5702,6 @@ msgstr "Beleuchtung an das Pad gesendet (Speichern, um sie zu behalten)"
 
 msgid "usb-pads-led-error"
 msgstr "Beleuchtung nicht gesendet (siehe logs/raspydarts.log)"
-
 
 msgid "theme-customize"
 msgstr "Thema anpassen"
@@ -5797,7 +5778,6 @@ msgstr "Mitte"
 msgid "theme-align-right"
 msgstr "Rechts"
 
-
 msgid "theme-keyboard-mouse"
 msgstr "Drehknopf oder Pfeile: wählen - Bestätigen: öffnen oder ändern - Lang drücken oder Esc: zurück"
 
@@ -5824,7 +5804,6 @@ msgstr "Wert…"
 
 msgid "theme-round-max"
 msgstr "Maximum (Pille)"
-
 
 msgid "theme-origin-value"
 msgstr "Wert des Themas"
@@ -5889,13 +5868,11 @@ msgstr "{folders} Ordner · {videos} Videos"
 msgid "explorer-video-loading"
 msgstr "Vorschau wird geladen…"
 
-
 msgid "animated-background-auto-short"
 msgstr "Auto ({rate}/s)"
 
 msgid "animated-background-auto-still-short"
 msgstr "Auto (Standbild)"
-
 
 msgid "activity_corner"
 msgstr "Info-Popup"
@@ -5927,7 +5904,6 @@ msgstr "Animierter Hintergrund: Video nicht lesbar"
 msgid "activity-raspy2dmd"
 msgstr "Raspy2DMD wird installiert"
 
-
 msgid "update_ready"
 msgstr "Wenn ein Update verfügbar ist"
 
@@ -5957,7 +5933,6 @@ msgstr "Update {version} bereit"
 
 msgid "activity-update-failed"
 msgstr "Download des Updates fehlgeschlagen"
-
 
 msgid "animated-background-effect"
 msgstr "Gezeichneter Effekt"
@@ -6031,7 +6006,6 @@ msgstr "Normal"
 msgid "animated-effect-speed-fast"
 msgstr "Schnell"
 
-
 msgid "netwait-background"
 msgstr "Im Hintergrund warten"
 
@@ -6065,10 +6039,8 @@ msgstr "Ein Netzwerkspiel wartet. Abbrechen?"
 msgid "netwait-abandon-explain"
 msgstr "Nein: das Netzwerkspiel wartet weiter auf seine Spieler"
 
-
 msgid "activity-sample"
 msgstr "Beispiel: Vorbereitung 45 %"
-
 
 msgid "edit-screens-panel-buttons"
 msgstr "Hintergründe, Tasten und Tastenkürzel"
@@ -6208,14 +6180,11 @@ msgstr "Geometrische Formen"
 msgid "animated-effect-hint"
 msgstr "Links / rechts: Wert ändern · Bestätigen: die Liste · Speichern zum Behalten"
 
-
 msgid "animated-background-scenes-hint"
 msgstr "Vom Automaten gezeichnet, ohne Video: jeder in der Vorschau abgespielt"
 
-
 msgid "explorer-holds-files"
 msgstr "{folders} Ordner · {files} Dateien"
-
 
 msgid "theme-export-where"
 msgstr "Thema exportieren: wohin?"
@@ -6229,7 +6198,6 @@ msgstr "In diesen Ordner kann nicht geschrieben werden"
 msgid "theme-import-hint"
 msgstr "Eine .zip-Datei, oder einen Ordner öffnen und dann « Diesen Ordner wählen »"
 
-
 msgid "explorer-theme-videos"
 msgstr "Thema"
 
@@ -6241,7 +6209,6 @@ msgstr "Nichts zu wählen in diesem Ordner"
 
 msgid "explorer-empty-pick"
 msgstr "Kein Unterordner: « Diesen Ordner wählen », um ihn zu nehmen"
-
 
 msgid "animated-background-type"
 msgstr "Art des Hintergrunds"
@@ -6291,10 +6258,8 @@ msgstr "Der vom Automaten gezeichnete Hintergrund, mit den Partikeln darüber"
 msgid "animated-type-help-video"
 msgstr "Ein Video (MP4, WebM…) oder ein animiertes GIF, einmal im Hintergrund vorbereitet"
 
-
 msgid "animated-background-scene-color"
 msgstr "Farbe des Hintergrunds"
-
 
 msgid "animated-effect-confetti"
 msgstr "Konfetti"
@@ -6320,7 +6285,6 @@ msgstr "Feuerwerk"
 msgid "animated-scene-soft-lights"
 msgstr "Sanfte Lichter"
 
-
 msgid "editor-color-normal"
 msgstr "Farbe (normal)"
 
@@ -6330,10 +6294,8 @@ msgstr "Farbe (ausgewählt)"
 msgid "editor-color-transparent"
 msgstr "Transparent"
 
-
 msgid "editor-no-name"
 msgstr "Schaltfläche ohne Namen"
-
 
 msgid "editor-name-type"
 msgstr "Einen Namen eingeben"
@@ -6352,7 +6314,6 @@ msgstr "Kein Name"
 
 msgid "editor-name-nothing"
 msgstr "Keine Übersetzung mit diesem Wort"
-
 
 msgid "raspy2dmd-settings"
 msgstr "Einstellungen"
@@ -6522,7 +6483,6 @@ msgstr "Dieser Stil: Raspy2DMD 1.6.2.4 oder neuer"
 msgid "dmd-version-old-1624"
 msgstr "Dieser Stil: Raspy2DMD 1.6.2.4 oder neuer (installiert: {}); stattdessen Modern"
 
-
 msgid "i2c-off-question"
 msgstr "Die Scheibe oder die Tasten nutzen GPIO 2 und 3: die Verbindung der Erweiterungskarten (I2C) ist abgeschaltet. Den Automaten jetzt neu starten, damit sie funktionieren?"
 
@@ -6538,10 +6498,8 @@ msgstr "Tasten sind auf einer MCP-Karte angegeben, aber die I2C-Verbindung konnt
 msgid "i2c-restarting"
 msgstr "Neustart des Automaten…"
 
-
 msgid "qr_popup_s"
 msgstr "Dauer des QR-Codes der Fotos am Spielende"
-
 
 msgid "intro-video"
 msgstr "Intro-Video"
@@ -6564,13 +6522,11 @@ msgstr "Intro-Video des Themas gespeichert: beim nächsten Start"
 msgid "intro-video-failed"
 msgstr "Das Video konnte nicht vorbereitet werden"
 
-
 msgid "theme-valign-top"
 msgstr "Oben"
 
 msgid "theme-valign-bottom"
 msgstr "Unten"
-
 
 msgid "theme-position-set"
 msgstr "Position festlegen…"
@@ -6595,7 +6551,6 @@ msgstr "Bild (gedrückt)"
 
 msgid "intro-video-perso"
 msgstr "Die gewählte"
-
 
 msgid "autodarts"
 msgstr "Autodarts"
@@ -7362,7 +7317,6 @@ msgstr "Künstlerisches Schaffen"
 msgid "Participation à la création artistique : partager un thème sur RaspyHub"
 msgstr "Teilnahme am künstlerischen Schaffen: ein Thema auf RaspyHub teilen"
 
-
 ######## FIESTA ########
 
 msgid "Description-Fiesta"
@@ -7701,7 +7655,6 @@ msgstr "Ein einziger Pfeil, so nah wie möglich an der Mitte"
 msgid "Fiesta-devil-COUNT_UP_UNE_FLECHE_CENTRE"
 msgstr "Ein einziger Pfeil: nur die Bulls zählen"
 
-
 ######## ASSISTANT : CARTES ET BOUTONS ########
 
 msgid "wizard-card-title"
@@ -7745,7 +7698,6 @@ msgstr "Abbrechen (Esc)"
 
 msgid "btnwiz-mcp"
 msgstr "Gefundene Erweiterungsplatinen (MCP): {count}"
-
 
 ######## ASSISTANT : LED ########
 
@@ -7836,7 +7788,6 @@ msgstr "Fertig"
 msgid "pinwiz-taken"
 msgstr "GPIO {}: schon belegt von {}"
 
-
 msgid "online-room-public"
 msgstr "Öffentlich"
 
@@ -7900,10 +7851,6 @@ msgstr "Spieler hinzufügen"
 msgid "players-add-robot"
 msgstr "Roboter hinzufügen"
 
-
-
-
-
 msgid "player-action-remove"
 msgstr "Aus dem Spiel nehmen"
 
@@ -7922,19 +7869,14 @@ msgstr "Roboter Profi"
 msgid "robot-level-5"
 msgstr "Roboter Experte"
 
-
 msgid "robot-name"
 msgstr "Roboter"
-
-
 
 msgid "avatars-humains"
 msgstr "Spieler"
 
 msgid "avatars-animaux"
 msgstr "Tiere"
-
-
 
 msgid "avatars-vehicules"
 msgstr "Fahrzeuge"
@@ -7950,7 +7892,6 @@ msgstr "Name"
 
 msgid "player-field-colour"
 msgstr "Farbe"
-
 
 msgid "player-validate"
 msgstr "Bestätigen"
@@ -8183,9 +8124,6 @@ msgstr "Zurück an seinen Platz"
 msgid "players-editor-reset-all"
 msgstr "Alles zurück an seinen Platz"
 
-
-
-
 msgid "players-editor-put-back"
 msgstr "Entferntes Element zurücksetzen"
 
@@ -8209,7 +8147,6 @@ msgstr "Animierter Hintergrund"
 
 msgid "ghost-of"
 msgstr "Roboter von {name}"
-
 
 msgid "robot-ghost"
 msgstr "Roboter eines Spielers"
@@ -12236,7 +12173,6 @@ msgstr "Zum Ändern des Codes erneut bestätigen"
 msgid "online-room-players"
 msgstr "Höchstzahl der Spieler"
 
-
 msgid "online-server-connecting"
 msgstr "Verbindung zum Server…"
 
@@ -12526,16 +12462,10 @@ msgid "wizard-leds-count"
 msgstr "{n} LEDs"
 
 msgid "wizard-leds-home"
-msgstr "Selbstgebaute LEDs"
+msgstr "Selbstgebaute Platine"
 
 msgid "wizard-leds-home-sub"
-msgstr "Danach zugeordnet unter Einrichtung > LED-Zuweisung"
-
-msgid "wizard-tire-per-segment"
-msgstr "Wie viele LEDs pro Ringsegment?"
-
-msgid "wizard-tire-first"
-msgstr "Anzahl der Scheiben-LEDs, ohne den Ring"
+msgstr "Ihre LEDs werden gleich danach Teil für Teil gezählt"
 
 msgid "online-set-raspyhub"
 msgstr "RaspyHub-Konto des Automaten"
@@ -13014,6 +12944,81 @@ msgstr "{n} verwaltete(s) Konto/Konten erstellt"
 msgid "myplayers-hub-all-failed"
 msgstr "{n} Spieler nicht verknüpft: später erneut versuchen"
 
+msgid "tab-play"
+msgstr "Spiel"
+
+msgid "tab-sound"
+msgstr "Ton"
+
+msgid "tab-display"
+msgstr "Anzeige"
+
+msgid "tab-lights"
+msgstr "Licht"
+
+msgid "tab-start"
+msgstr "Start"
+
+msgid "tab-system"
+msgstr "System"
+
+msgid "intro_volume"
+msgstr "Lautstärke des Startvideos"
+
+msgid "tab-devices"
+msgstr "Geräte"
+
+msgid "tab-leds"
+msgstr "LED"
+
+msgid "tab-camera"
+msgstr "Kamera"
+
+msgid "tab-tests"
+msgstr "Tests"
+
+msgid "sounds_start"
+msgstr "Ton: Spielbeginn"
+
+msgid "sounds_next"
+msgstr "Ton: Spielerwechsel"
+
+msgid "sounds_player"
+msgstr "Ton: Spielerton"
+
+msgid "sounds_hit"
+msgstr "Ton: Treffer"
+
+msgid "sounds_miss"
+msgstr "Ton: Fehlwürfe"
+
+msgid "sounds_event"
+msgstr "Ton: Spielereignisse"
+
+msgid "sounds_speech"
+msgstr "Stimme: Ansagen"
+
+msgid "sounds_victory"
+msgstr "Ton: Siegeransage"
+
+msgid "sounds_menu"
+msgstr "Ton: Menüs"
+
+msgid "sound-off"
+msgstr "Aus"
+
+msgid "sound-preview"
+msgstr "Dies ist ein Test"
+
+msgid "sounds_trophy"
+msgstr "Ton: Trophäen"
+
+msgid "game_intro_video"
+msgstr "Video bei Spielbeginn"
+
+msgid "sounds_victory_music"
+msgstr "Ton: Siegesmusik"
+
 msgid "tournament-imposed"
 msgstr "Vom Turnier vorgegeben"
 
@@ -13022,6 +13027,9 @@ msgstr "vorgegeben"
 
 msgid "tournament-options-imposed"
 msgstr "Optionen und Sätze vom Turnier vorgegeben"
+
+msgid "sounds_player_name"
+msgstr "Ton: Spieleransage"
 
 msgid "raspyhub-online-is"
 msgstr "Konto von {name}"
@@ -13034,6 +13042,390 @@ msgstr "Niemand an diesem Automaten"
 
 msgid "raspyhub-online-no-player"
 msgstr "Verbinden Sie zuerst einen Spieler des Automaten mit RaspyHub"
+
+msgid "raspyhub-message-received"
+msgstr "Nachricht von {name} erhalten. Sehen Sie in Ihrem RaspyHub-Konto nach"
+
+msgid "access-type-password"
+msgstr "Passwort eingeben"
+
+msgid "access-show-qr"
+msgstr "QR-Code meines RaspyHub-Kontos zeigen"
+
+msgid "access-qr-title"
+msgstr "QR-Code Ihres RaspyHub-Kontos"
+
+msgid "access-qr-hint"
+msgstr "Zeigen Sie den QR-Code von compte.raspyhub.fr (Meine Automaten) groß, etwa 40 cm vor der Kamera"
+
+msgid "access-qr-wrong"
+msgstr "Dieser QR-Code öffnet diesen Automaten nicht oder ist abgelaufen"
+
+msgid "access-qr-ok"
+msgstr "Zugang gewährt"
+
+msgid "button-stuck"
+msgstr "Die Taste {button} ({pin}) scheint dauernd gedrückt zu sein: sie wird ignoriert"
+
+msgid "button-stuck-check"
+msgstr "Prüfen Sie, dass sie nicht klemmt, als Schließer (NO, nicht NC) verdrahtet ist und ihr Kabel nicht die Masse berührt"
+
+msgid "button-stuck-mcp"
+msgstr "Pin {pin} der MCP-Platine"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"
+
+msgid "sounds_start_video"
+msgstr "Ton: Video zum Spielbeginn"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Pin {pin}: Wenn diese Taste hängt oder falsch gelesen wird, an einen anderen Pin anschließen"
+
+msgid "config-tire-full"
+msgstr "Ring, Viertel und Bull"
+
+msgid "config-tire-only"
+msgstr "Nur der Ring"
+
+msgid "config-tire-bull"
+msgstr "Ring und Bull"
+
+msgid "config-tire-quarters"
+msgstr "Ring und Viertel"
+
+msgid "config-tire-order"
+msgstr "Ist der Ring vor oder nach den anderen LEDs angeschlossen?"
+
+msgid "config-tire-first"
+msgstr "Der Ring zuerst"
+
+msgid "config-tire-last"
+msgstr "Der Ring zuletzt"
+
+msgid "ledmap-title"
+msgstr "Meine Scheiben-LEDs"
+
+msgid "ledmap-q-tire"
+msgstr "Wie viele LEDs in jedem Segment des Rings?"
+
+msgid "ledmap-no-tire"
+msgstr "0: keine LEDs im Ring"
+
+msgid "ledmap-zero"
+msgstr "0: dort keine LEDs"
+
+msgid "ledmap-q-tire_first"
+msgstr "Ist der Ring vor oder nach den Vierteln und dem Bull angeschlossen?"
+
+msgid "ledmap-tire-first"
+msgstr "Der Ring zuerst"
+
+msgid "ledmap-tire-last"
+msgstr "Der Ring zuletzt, nach dem Bull"
+
+msgid "ledmap-q-D"
+msgstr "Wie viele LEDs im Double jedes Segments?"
+
+msgid "ledmap-q-SO"
+msgstr "Wie viele LEDs im äußeren Single (zwischen Double und Triple)?"
+
+msgid "ledmap-q-T"
+msgstr "Wie viele LEDs im Triple jedes Segments?"
+
+msgid "ledmap-q-SI"
+msgstr "Wie viele LEDs im inneren Single (zwischen Triple und Bull)?"
+
+msgid "ledmap-q-SB"
+msgstr "Wie viele LEDs im Single Bull (25)?"
+
+msgid "ledmap-q-DB"
+msgstr "Wie viele LEDs im Double Bull (50)?"
+
+msgid "ledmap-q-start"
+msgstr "Durch welches Segment kommt das Kabel in die Scheibe?"
+
+msgid "ledmap-touch"
+msgstr "Tippen Sie auf das Segment in der Zeichnung oder ändern Sie es mit - und +"
+
+msgid "ledmap-q-clockwise"
+msgstr "In welche Richtung läuft das Kabel um die Scheibe?"
+
+msgid "ledmap-cw"
+msgstr "Im Uhrzeigersinn"
+
+msgid "ledmap-ccw"
+msgstr "Gegen den Uhrzeigersinn"
+
+msgid "ledmap-q-path"
+msgstr "Wie läuft das Kabel von einem Segment zum nächsten?"
+
+msgid "ledmap-path-quarters"
+msgstr "Hin und zurück, alle 5 Segmente wieder von derselben Seite (DartCab)"
+
+msgid "ledmap-path-zigzag"
+msgstr "Hin und zurück über die ganze Scheibe"
+
+msgid "ledmap-path-same"
+msgstr "Jedes Segment in derselben Richtung"
+
+msgid "ledmap-q-inward"
+msgstr "Wo kommt das Kabel in das erste Segment?"
+
+msgid "ledmap-edge"
+msgstr "Vom Rand (Double)"
+
+msgid "ledmap-bull"
+msgstr "Von der Seite des Bulls"
+
+msgid "ledmap-q-summary"
+msgstr "Ihre Scheibe hat {total} LEDs. Läuft das Licht auf der Scheibe wie in der Zeichnung herum?"
+
+msgid "ledmap-part-tire"
+msgstr "Ring"
+
+msgid "ledmap-part-D"
+msgstr "Double"
+
+msgid "ledmap-part-SO"
+msgstr "Äußeres Single"
+
+msgid "ledmap-part-T"
+msgstr "Triple"
+
+msgid "ledmap-part-SI"
+msgstr "Inneres Single"
+
+msgid "ledmap-part-SB"
+msgstr "Single Bull"
+
+msgid "ledmap-part-DB"
+msgstr "Double Bull"
+
+msgid "ledmap-total"
+msgstr "Gesamt: {total} LEDs (0 bis {last})"
+
+msgid "wizard-card-granboard"
+msgstr "GranBoard über Bluetooth"
+
+msgid "wizard-card-granboard-sub"
+msgstr "Elektronische Scheibe, ohne Interface-Karte"
+
+msgid "ledmap-sweep"
+msgstr "Auf Ihrer Scheibe muss das Licht wie die gelben Punkte herumlaufen: ab der 20 im Uhrzeigersinn, ein Segment nach dem anderen, dann das Bull. Sonst ändern Sie die Antwort."
+
+msgid "ledmap-expected"
+msgstr "Was Ihre Scheibe tun muss"
+
+msgid "check-title"
+msgstr "Prüfen wir Ihre Einstellungen"
+
+msgid "check-sub"
+msgstr "Auf die SD-Karte wurde eine Konfiguration gelegt. Prüfen Sie jede Zeile: „Ändern“ öffnet den Bildschirm des Assistenten, der sie einstellt."
+
+msgid "check-language"
+msgstr "Sprache"
+
+msgid "check-orientation"
+msgstr "Bildschirm"
+
+msgid "check-card"
+msgstr "Karte und Scheibe"
+
+msgid "check-target_leds"
+msgstr "LED der Scheibe"
+
+msgid "check-strip"
+msgstr "LED-Streifen"
+
+msgid "check-buttons"
+msgstr "Tasten"
+
+msgid "check-webcam"
+msgstr "Webcam"
+
+msgid "check-raspyhub"
+msgstr "RaspyHub"
+
+msgid "check-none"
+msgstr "Nicht eingestellt"
+
+msgid "check-own-card"
+msgstr "Eigene Karte"
+
+msgid "check-not-calibrated"
+msgstr "Segmente zu kalibrieren"
+
+msgid "check-leds-value"
+msgstr "GPIO {pin} · {n} LED"
+
+msgid "check-buttons-value"
+msgstr "{n} Tasten ({where})"
+
+msgid "check-webcam-value"
+msgstr "Fotos in {size}"
+
+msgid "check-linked"
+msgstr "Automat verbunden"
+
+msgid "check-not-linked"
+msgstr "Automat nicht verbunden"
+
+msgid "check-later"
+msgstr "Später"
+
+msgid "check-all-good"
+msgstr "Alles gut"
+
+msgid "check-ok"
+msgstr "Stimmt"
+
+msgid "check-edit"
+msgstr "Ändern"
+
+msgid "check-test"
+msgstr "Testen"
+
+msgid "check-help-language"
+msgstr "Die Texte des Spiels sind in dieser Sprache."
+
+msgid "check-help-orientation"
+msgstr "Der Bildschirm ist so gedreht. Steht das Bild nicht gerade, wählen Sie eine andere Ausrichtung."
+
+msgid "check-help-card"
+msgstr "„Testen“: Werfen Sie Darts, das getroffene Segment wird angezeigt. Stimmt es nicht, ändern Sie die Karte."
+
+msgid "check-help-target_leds"
+msgstr "Ihre Scheibe muss wie die Zeichnung leuchten: das gelb umrandete Segment, ab der 20 im Uhrzeigersinn, dann das Bull. Sonst ändern Sie die LED."
+
+msgid "check-help-target_leds-none"
+msgstr "Keine LED der Scheibe ist eingestellt. Hat Ihre Scheibe welche, ändern Sie diese Zeile."
+
+msgid "check-help-strip"
+msgstr "Der Streifen muss auf ganzer Länge im Regenbogen leuchten. Sonst ändern Sie seinen Pin oder seine Anzahl LED."
+
+msgid "check-help-strip-none"
+msgstr "Kein LED-Streifen ist eingestellt. Hat Ihr Automat einen, ändern Sie diese Zeile."
+
+msgid "check-help-buttons"
+msgstr "„Testen“: Drücken Sie jede Taste, ihre Funktion wird angezeigt. Stimmt sie nicht, ändern Sie die Tasten."
+
+msgid "check-help-webcam"
+msgstr "Hier ist das Bild der Webcam. Steht es auf dem Kopf oder fehlt es, ändern Sie die Webcam."
+
+msgid "check-help-webcam-none"
+msgstr "Keine Webcam ist eingestellt. Hat Ihr Automat eine, ändern Sie diese Zeile."
+
+msgid "check-help-raspyhub"
+msgstr "Mit RaspyHub verbunden, findet der Automat die Konten der Spieler und ihre Statistiken."
+
+msgid "check-no-internet"
+msgstr "RaspyHub ist nicht erreichbar: Prüfen Sie die Internetverbindung."
+
+msgid "check-no-picture"
+msgstr "Kein Bild der Webcam"
+
+msgid "btnwiz-low-pin"
+msgstr "{pin} ist in Ruhe auf Low: Das ist keine Taste, sondern der Piezo / Erschütterungssensor. Dieser Pin kann nur für ihn dienen."
+
+msgid "wifi-title"
+msgstr "WLAN"
+
+msgid "wifi-connected"
+msgstr "Der Automat ist mit dem WLAN „{ssid}“ verbunden."
+
+msgid "wifi-not-reached"
+msgstr "Das WLAN „{ssid}“ ist eingestellt, aber der Automat kann sich nicht damit verbinden."
+
+msgid "wifi-none"
+msgstr "Es ist kein WLAN eingestellt."
+
+msgid "wifi-cable"
+msgstr "Der Automat ist per Kabel verbunden; es ist kein WLAN eingestellt."
+
+msgid "wifi-keep"
+msgstr "Dieses Netz behalten"
+
+msgid "wifi-other"
+msgstr "Anderes Netz wählen"
+
+msgid "wifi-choose"
+msgstr "Netz wählen"
+
+msgid "wifi-without"
+msgstr "Ohne WLAN fortfahren"
+
+msgid "wifi-searching"
+msgstr "WLANs werden gesucht"
+
+msgid "wifi-list-title"
+msgstr "WLAN wählen"
+
+msgid "wifi-hidden"
+msgstr "Verstecktes Netz: Namen eingeben"
+
+msgid "wifi-none-found"
+msgstr "Kein Netz gefunden."
+
+msgid "wifi-rescan"
+msgstr "Erneut suchen"
+
+msgid "wifi-hidden-name"
+msgstr "Name des versteckten Netzes"
+
+msgid "wifi-password"
+msgstr "Passwort von „{ssid}“"
+
+msgid "wifi-connecting"
+msgstr "Verbindung mit „{ssid}“"
+
+msgid "wifi-joined"
+msgstr "Mit „{ssid}“ verbunden"
+
+msgid "wifi-refused"
+msgstr "„{ssid}“ hat die Verbindung abgelehnt: Stimmt das Passwort?"
+
+msgid "wifi-failed"
+msgstr "Die Verbindung mit „{ssid}“ ist fehlgeschlagen; der Automat behält das bisherige Netz."
+
+msgid "hostname-title"
+msgstr "Name des Automaten"
+
+msgid "hostname-now"
+msgstr "Der Automat heißt „{name}“: Im Netzwerk ist er unter {name}.local erreichbar."
+
+msgid "hostname-keep"
+msgstr "Diesen Namen behalten"
+
+msgid "hostname-change"
+msgstr "Namen ändern"
+
+msgid "hostname-type"
+msgstr "Neuer Name des Automaten"
+
+msgid "hostname-invalid"
+msgstr "Dieser Name geht nicht: Buchstaben ohne Akzent, Ziffern und Bindestriche, höchstens 63 Zeichen."
+
+msgid "hostname-confirm"
+msgstr "Der Automat wird „{name}“ heißen und seine Adresse wird {name}.local. Läuft Raspy2DMD auf einem anderen Gerät, ändern Sie auch dort die Adresse des Automaten in den Einstellungen."
+
+msgid "hostname-yes"
+msgstr "Namen ändern"
+
+msgid "hostname-again"
+msgstr "Namen neu eingeben"
+
+msgid "hostname-done"
+msgstr "Der Automat heißt jetzt „{name}“"
+
+msgid "hostname-failed"
+msgstr "Der Name des Automaten konnte nicht geändert werden."
+
+msgid "wifi-cancel"
+msgstr "Abbrechen"
+
+msgid "wifi-cancelling"
+msgstr "Abbruch: zurück zum bisherigen Netz"
 
 msgid "smooth_edges"
 msgstr "Glatte Kanten (beim nächsten Start)"

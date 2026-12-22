@@ -371,9 +371,8 @@ def score_games_menu(screen):
         shortcuts = []
         screen.display_background()
         screen.menu_header(f"{translate(screen, 'dmd-score')} : {translate(screen, 'dmd-score-by-game').lower()}")
-        for number, (tab_category, special) in enumerate((('classic', 'tab1'), ('fun', 'tab2'), ('sport', 'tab3'))):
-            click_zones[f'F{number - 2}'] = screen.display_button(number - 2 == selected, f'category-{tab_category}', special=special)
-            shortcuts.append(f'F{number - 2}')
+        screen.display_page_tabs(['category-classic', 'category-fun', 'category-sport'], (-2, -1, 0), selected, tab, click_zones,
+                                 shortcuts)
         for index, (level, name, text) in enumerate(entries, 1):
             click_zones[f'F{index}'] = screen.game_item((index, nb_elements, selected),
                                                         (f'F{index}', text, cdmdscore.has_own(level, name, data)))

@@ -208,13 +208,13 @@ msgstr "Loading..."
 ######## VIDEOS #######
 
 msgid "videos"
-msgstr "Videos"
+msgstr "Videos during the game"
 
 msgid "videos-none"
 msgstr "None"
 
 msgid "videos-special"
-msgstr "Special shots"
+msgstr "Main ones"
 
 msgid "videos-all"
 msgstr "All"
@@ -701,7 +701,7 @@ msgid "config-leds_choice"
 msgstr "Target LEDs"
 
 msgid "config-leds_question"
-msgstr "Does your target have LEDs inside it (target LED board)?"
+msgstr "Does your target have LEDs lighting its segments? (The LED strips of the cabinet are set further on.)"
 
 msgid "config-buttons_choice"
 msgstr "Buttons configuration"
@@ -2142,7 +2142,6 @@ msgstr "League Mode (teams of 2: 4, 6 or 8 players)"
 
 msgid "Chti_501-421"
 msgstr "421 bonus (-100 points)"
-
 
 ######## HO ONE ######
 
@@ -3849,7 +3848,7 @@ msgid "menu-event"
 msgstr "Event setup"
 
 msgid "setup"
-msgstr "Setup"
+msgstr "Hardware setup"
 
 msgid "parameters"
 msgstr "Settings"
@@ -3891,7 +3890,7 @@ msgid "Support menu"
 msgstr "Support menu"
 
 msgid "soundvolume"
-msgstr "Volume"
+msgstr "Master volume"
 
 msgid "light_target"
 msgstr "Light up all segments with original colors"
@@ -3900,13 +3899,13 @@ msgid "light_strip"
 msgstr "Light up LEDs in player color"
 
 msgid "nextplayer_sound_duration"
-msgstr "Sounds and music duration"
+msgstr "Max length: next player and set"
 
 msgid "waitevent_time"
 msgstr "Delay before triggering 'Waiting' event"
 
 msgid "customization"
-msgstr "Game customization"
+msgstr "Game setup"
 
 msgid "bypass-stats"
 msgstr "Hide statistics at game end"
@@ -4725,7 +4724,6 @@ msgstr "Installing Raspy2DMD {version}: check progress on DMD"
 msgid "raspy2dmd-updated"
 msgstr "Raspy2DMD {version} installed"
 
-
 msgid "raspy2dmd-install-elapsed"
 msgstr "Elapsed time: {time}"
 
@@ -4742,7 +4740,7 @@ msgid "sound_output"
 msgstr "Audio output"
 
 msgid "sound-output-auto"
-msgstr "Automatic (USB sound card if connected)"
+msgstr "Automatic"
 
 msgid "sound-output-hdmi"
 msgstr "HDMI (screen)"
@@ -5520,7 +5518,6 @@ msgstr "Horizontal"
 msgid "ho_one-display-classic"
 msgstr "Classic"
 
-
 msgid "usb-pads-gamepad"
 msgstr "Gamepad"
 
@@ -5539,7 +5536,6 @@ msgstr "Buttons learnt: try them, then save"
 msgid "usb-pads-button"
 msgstr "Button"
 
-
 msgid "error-report-title"
 msgstr "An error occurred"
 
@@ -5551,7 +5547,6 @@ msgstr "The game ran into a problem"
 
 msgid "error-report-scan"
 msgstr "Scan the QR code to report it to us on GitHub"
-
 
 msgid "raspy2dmd-uninstall"
 msgstr "Uninstall Raspy2DMD"
@@ -5571,13 +5566,11 @@ msgstr "Raspy2DMD is uninstalled"
 msgid "raspy2dmd-uninstall-error"
 msgstr "Uninstall failed (see logs/raspy2dmd_uninstall.log)"
 
-
 msgid "dmd_shutdown"
 msgstr "Power off Raspy2DMD with RaspyDarts"
 
 msgid "dmd_player_color"
 msgstr "Show Raspy2DMD texts in the player's colour"
-
 
 msgid "screen_mode"
 msgstr "Screen resolution"
@@ -5597,13 +5590,11 @@ msgstr "After the restart, press a button: without it, the previous resolution c
 msgid "screen-mode-error"
 msgstr "Resolution not applied (see logs/raspydarts.log)"
 
-
 msgid "editor-title-band"
 msgstr "Title band"
 
 msgid "editor-title-text"
 msgstr "Title text"
-
 
 msgid "button-leds"
 msgstr "Button LEDs"
@@ -5656,7 +5647,6 @@ msgstr "When the game waits for this button (end of the turn)"
 msgid "button-leds-sub-press"
 msgstr "Without stopping or pause: as long as it is lit; N times then lit: at each press"
 
-
 msgid "button-leds-mode"
 msgstr "Blinking"
 
@@ -5682,24 +5672,16 @@ msgid "config-tire_choice"
 msgstr "Ring of the target"
 
 msgid "config-tire_question"
-msgstr "Has the target a lit outer ring, and where are its LEDs plugged?"
+msgstr "Which parts of the target have LEDs?"
 
 msgid "config-tire-none"
 msgstr "No ring"
-
-msgid "config-tire-before"
-msgstr "With ring, plugged before the quarters"
-
-msgid "config-tire-after"
-msgstr "With ring, plugged after the quarters"
-
 
 msgid "usb-pads-hold-help"
 msgstr "Hold a button of the pad or gamepad 3 seconds to reach Back and Save"
 
 msgid "usb-pads-hold-done"
 msgstr "Back and Save: the knob goes from one to the other, its press validates"
-
 
 msgid "usb-pads-led"
 msgstr "Lighting"
@@ -5721,7 +5703,6 @@ msgstr "Lighting sent to the pad (Save to keep it)"
 
 msgid "usb-pads-led-error"
 msgstr "Lighting not sent (see logs/raspydarts.log)"
-
 
 msgid "theme-customize"
 msgstr "Customise the theme"
@@ -5798,7 +5779,6 @@ msgstr "Centre"
 msgid "theme-align-right"
 msgstr "Right"
 
-
 msgid "theme-keyboard-mouse"
 msgstr "Knob or arrows: choose - Validate: open or change - Long press or Esc: back"
 
@@ -5825,7 +5805,6 @@ msgstr "Value…"
 
 msgid "theme-round-max"
 msgstr "Maximum (pill)"
-
 
 msgid "theme-origin-value"
 msgstr "Value of the theme"
@@ -5890,13 +5869,11 @@ msgstr "{folders} folders · {videos} videos"
 msgid "explorer-video-loading"
 msgstr "loading the preview…"
 
-
 msgid "animated-background-auto-short"
 msgstr "Auto ({rate}/s)"
 
 msgid "animated-background-auto-still-short"
 msgstr "Auto (still)"
-
 
 msgid "activity_corner"
 msgstr "Information popup"
@@ -5928,7 +5905,6 @@ msgstr "Animated background: unreadable video"
 msgid "activity-raspy2dmd"
 msgstr "Installing Raspy2DMD"
 
-
 msgid "update_ready"
 msgstr "When an update is available"
 
@@ -5958,7 +5934,6 @@ msgstr "Update {version} ready"
 
 msgid "activity-update-failed"
 msgstr "Download of the update failed"
-
 
 msgid "animated-background-effect"
 msgstr "Drawn effect"
@@ -6032,7 +6007,6 @@ msgstr "Normal"
 msgid "animated-effect-speed-fast"
 msgstr "Fast"
 
-
 msgid "netwait-background"
 msgstr "Wait in the background"
 
@@ -6066,10 +6040,8 @@ msgstr "A network game is waiting. Give it up?"
 msgid "netwait-abandon-explain"
 msgstr "No: the network game goes on waiting for its players"
 
-
 msgid "activity-sample"
 msgstr "Example: preparing 45 %"
-
 
 msgid "edit-screens-panel-buttons"
 msgstr "Backgrounds, buttons and shortcuts"
@@ -6209,14 +6181,11 @@ msgstr "Geometric shapes"
 msgid "animated-effect-hint"
 msgstr "Left / right: change the value · Validate: the list · Save to keep it"
 
-
 msgid "animated-background-scenes-hint"
 msgstr "Drawn by the cabinet, no video: each played in the preview"
 
-
 msgid "explorer-holds-files"
 msgstr "{folders} folders · {files} files"
-
 
 msgid "theme-export-where"
 msgstr "Export the theme: where?"
@@ -6230,7 +6199,6 @@ msgstr "This folder cannot be written"
 msgid "theme-import-hint"
 msgstr "A .zip file, or a folder opened then « Choose this folder »"
 
-
 msgid "explorer-theme-videos"
 msgstr "Theme"
 
@@ -6242,7 +6210,6 @@ msgstr "Nothing to choose in this folder"
 
 msgid "explorer-empty-pick"
 msgstr "No folder inside: « Choose this folder » to take it"
-
 
 msgid "animated-background-type"
 msgstr "Kind of background"
@@ -6292,10 +6259,8 @@ msgstr "The background drawn by the cabinet, with the particles over it"
 msgid "animated-type-help-video"
 msgstr "A video (MP4, WebM…) or an animated GIF, prepared once in the background"
 
-
 msgid "animated-background-scene-color"
 msgstr "Colour of the background"
-
 
 msgid "animated-effect-confetti"
 msgstr "Confetti"
@@ -6321,7 +6286,6 @@ msgstr "Fireworks"
 msgid "animated-scene-soft-lights"
 msgstr "Soft lights"
 
-
 msgid "editor-color-normal"
 msgstr "Colour (normal)"
 
@@ -6331,10 +6295,8 @@ msgstr "Colour (selected)"
 msgid "editor-color-transparent"
 msgstr "Transparent"
 
-
 msgid "editor-no-name"
 msgstr "Button without a name"
-
 
 msgid "editor-name-type"
 msgstr "Type a name"
@@ -6353,7 +6315,6 @@ msgstr "No name"
 
 msgid "editor-name-nothing"
 msgstr "No translation with this word"
-
 
 msgid "raspy2dmd-settings"
 msgstr "Settings"
@@ -6523,7 +6484,6 @@ msgstr "This style: Raspy2DMD 1.6.2.4 or later"
 msgid "dmd-version-old-1624"
 msgstr "This style: Raspy2DMD 1.6.2.4 or later (installed: {}); Modern is used instead"
 
-
 msgid "i2c-off-question"
 msgstr "The target or the buttons use GPIO 2 and 3: the link of the extension cards (I2C) is turned off. Restart the cabinet now so that they work?"
 
@@ -6539,10 +6499,8 @@ msgstr "Buttons are declared on a MCP card, but the I2C link could not be turned
 msgid "i2c-restarting"
 msgstr "Restarting the cabinet…"
 
-
 msgid "qr_popup_s"
 msgstr "Time of the QR code of the photos at the end of the game"
-
 
 msgid "intro-video"
 msgstr "Intro video"
@@ -6565,13 +6523,11 @@ msgstr "Intro video of the theme saved: at the next start"
 msgid "intro-video-failed"
 msgstr "The video could not be prepared"
 
-
 msgid "theme-valign-top"
 msgstr "Top"
 
 msgid "theme-valign-bottom"
 msgstr "Bottom"
-
 
 msgid "theme-position-set"
 msgstr "Set the position…"
@@ -6596,7 +6552,6 @@ msgstr "Image (pressed)"
 
 msgid "intro-video-perso"
 msgstr "The one chosen"
-
 
 msgid "autodarts"
 msgstr "Autodarts"
@@ -7363,7 +7318,6 @@ msgstr "Artistic creation"
 msgid "Participation à la création artistique : partager un thème sur RaspyHub"
 msgstr "Taking part in the artistic creation: share a theme on RaspyHub"
 
-
 ######## FIESTA ########
 
 msgid "Description-Fiesta"
@@ -7702,7 +7656,6 @@ msgstr "A single dart, as close to the centre as you can"
 msgid "Fiesta-devil-COUNT_UP_UNE_FLECHE_CENTRE"
 msgstr "A single dart: only the Bulls count"
 
-
 ######## ASSISTANT : CARTES ET BOUTONS ########
 
 msgid "wizard-card-title"
@@ -7746,7 +7699,6 @@ msgstr "Cancel (Escape)"
 
 msgid "btnwiz-mcp"
 msgstr "Extension boards (MCP) found: {count}"
-
 
 ######## ASSISTANT : LED ########
 
@@ -7837,7 +7789,6 @@ msgstr "Finish"
 msgid "pinwiz-taken"
 msgstr "GPIO {}: already taken by {}"
 
-
 msgid "online-room-public"
 msgstr "Public"
 
@@ -7901,10 +7852,6 @@ msgstr "Add a player"
 msgid "players-add-robot"
 msgstr "Add a robot"
 
-
-
-
-
 msgid "player-action-remove"
 msgstr "Take out of the game"
 
@@ -7923,19 +7870,14 @@ msgstr "Pro robot"
 msgid "robot-level-5"
 msgstr "Expert robot"
 
-
 msgid "robot-name"
 msgstr "Robot"
-
-
 
 msgid "avatars-humains"
 msgstr "Players"
 
 msgid "avatars-animaux"
 msgstr "Animals"
-
-
 
 msgid "avatars-vehicules"
 msgstr "Vehicles"
@@ -7951,7 +7893,6 @@ msgstr "Name"
 
 msgid "player-field-colour"
 msgstr "Colour"
-
 
 msgid "player-validate"
 msgstr "Confirm"
@@ -8184,9 +8125,6 @@ msgstr "Back to its place"
 msgid "players-editor-reset-all"
 msgstr "Everything back to its place"
 
-
-
-
 msgid "players-editor-put-back"
 msgstr "Put back an element taken off"
 
@@ -8210,7 +8148,6 @@ msgstr "Animated background"
 
 msgid "ghost-of"
 msgstr "Robot of {name}"
-
 
 msgid "robot-ghost"
 msgstr "A player's robot"
@@ -12237,7 +12174,6 @@ msgstr "Validate once more to change the code"
 msgid "online-room-players"
 msgstr "Maximum number of players"
 
-
 msgid "online-server-connecting"
 msgstr "Connecting to the server…"
 
@@ -12527,16 +12463,10 @@ msgid "wizard-leds-count"
 msgstr "{n} LEDs"
 
 msgid "wizard-leds-home"
-msgstr "Home-made LEDs"
+msgstr "Home-made board"
 
 msgid "wizard-leds-home-sub"
-msgstr "Assigned afterwards in Setup > LED assignment"
-
-msgid "wizard-tire-per-segment"
-msgstr "How many LEDs per ring segment?"
-
-msgid "wizard-tire-first"
-msgstr "Number of target LEDs, without the ring"
+msgstr "Its LEDs counted part by part, right after"
 
 msgid "online-set-raspyhub"
 msgstr "RaspyHub account of the machine"
@@ -13015,6 +12945,81 @@ msgstr "{n} managed account(s) created"
 msgid "myplayers-hub-all-failed"
 msgstr "{n} player(s) not linked: try again later"
 
+msgid "tab-play"
+msgstr "Game"
+
+msgid "tab-sound"
+msgstr "Sound"
+
+msgid "tab-display"
+msgstr "Display"
+
+msgid "tab-lights"
+msgstr "Lights"
+
+msgid "tab-start"
+msgstr "Startup"
+
+msgid "tab-system"
+msgstr "System"
+
+msgid "intro_volume"
+msgstr "Startup video volume"
+
+msgid "tab-devices"
+msgstr "Devices"
+
+msgid "tab-leds"
+msgstr "LED"
+
+msgid "tab-camera"
+msgstr "Camera"
+
+msgid "tab-tests"
+msgstr "Tests"
+
+msgid "sounds_start"
+msgstr "Sound: game start"
+
+msgid "sounds_next"
+msgstr "Sound: between players"
+
+msgid "sounds_player"
+msgstr "Sound: player's sound"
+
+msgid "sounds_hit"
+msgstr "Sound: hits"
+
+msgid "sounds_miss"
+msgstr "Sound: misses"
+
+msgid "sounds_event"
+msgstr "Sound: game events"
+
+msgid "sounds_speech"
+msgstr "Voice: announcements"
+
+msgid "sounds_victory"
+msgstr "Sound: victory announcement"
+
+msgid "sounds_menu"
+msgstr "Sound: menus"
+
+msgid "sound-off"
+msgstr "Off"
+
+msgid "sound-preview"
+msgstr "This is a test"
+
+msgid "sounds_trophy"
+msgstr "Sound: trophies"
+
+msgid "game_intro_video"
+msgstr "Game start video"
+
+msgid "sounds_victory_music"
+msgstr "Sound: victory music"
+
 msgid "tournament-imposed"
 msgstr "Set by the tournament"
 
@@ -13023,6 +13028,9 @@ msgstr "set"
 
 msgid "tournament-options-imposed"
 msgstr "Options and sets set by the tournament"
+
+msgid "sounds_player_name"
+msgstr "Sound: player announcement"
 
 msgid "raspyhub-online-is"
 msgstr "{name}'s account"
@@ -13035,6 +13043,390 @@ msgstr "Nobody on this machine"
 
 msgid "raspyhub-online-no-player"
 msgstr "First link a player of this machine to RaspyHub"
+
+msgid "raspyhub-message-received"
+msgstr "Message received from {name}. Check your RaspyHub account"
+
+msgid "access-type-password"
+msgstr "Type the password"
+
+msgid "access-show-qr"
+msgstr "Show the QR code of my RaspyHub account"
+
+msgid "access-qr-title"
+msgstr "QR code of your RaspyHub account"
+
+msgid "access-qr-hint"
+msgstr "Show the QR code of compte.raspyhub.fr (My machines) about 40 cm from the camera, enlarged"
+
+msgid "access-qr-wrong"
+msgstr "This QR code does not open this machine, or it has expired"
+
+msgid "access-qr-ok"
+msgstr "Access granted"
+
+msgid "button-stuck"
+msgstr "The {button} button ({pin}) seems to be pressed all the time: it is ignored"
+
+msgid "button-stuck-check"
+msgstr "Check that it is not stuck, that it is wired NO (not NC) and that its wire does not touch ground"
+
+msgid "button-stuck-mcp"
+msgstr "pin {pin} of the MCP board"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"
+
+msgid "sounds_start_video"
+msgstr "Sound: game start video"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Pin {pin}: if this button sticks or is misread, wire it to another pin"
+
+msgid "config-tire-full"
+msgstr "Ring, quarters and bull"
+
+msgid "config-tire-only"
+msgstr "Ring only"
+
+msgid "config-tire-bull"
+msgstr "Ring and bull"
+
+msgid "config-tire-quarters"
+msgstr "Ring and quarters"
+
+msgid "config-tire-order"
+msgstr "Is the ring plugged before or after the other LEDs?"
+
+msgid "config-tire-first"
+msgstr "The ring first"
+
+msgid "config-tire-last"
+msgstr "The ring last"
+
+msgid "ledmap-title"
+msgstr "My target LEDs"
+
+msgid "ledmap-q-tire"
+msgstr "How many LEDs in each segment of the ring?"
+
+msgid "ledmap-no-tire"
+msgstr "0: no LEDs in the ring"
+
+msgid "ledmap-zero"
+msgstr "0: no LEDs there"
+
+msgid "ledmap-q-tire_first"
+msgstr "Is the ring plugged before or after the quarters and the bull?"
+
+msgid "ledmap-tire-first"
+msgstr "The ring first"
+
+msgid "ledmap-tire-last"
+msgstr "The ring last, after the bull"
+
+msgid "ledmap-q-D"
+msgstr "How many LEDs in the double of each segment?"
+
+msgid "ledmap-q-SO"
+msgstr "How many LEDs in the outer single (between the double and the treble)?"
+
+msgid "ledmap-q-T"
+msgstr "How many LEDs in the treble of each segment?"
+
+msgid "ledmap-q-SI"
+msgstr "How many LEDs in the inner single (between the treble and the bull)?"
+
+msgid "ledmap-q-SB"
+msgstr "How many LEDs in the single bull (25)?"
+
+msgid "ledmap-q-DB"
+msgstr "How many LEDs in the double bull (50)?"
+
+msgid "ledmap-q-start"
+msgstr "Through which segment does the wire enter the target?"
+
+msgid "ledmap-touch"
+msgstr "Touch the segment on the drawing, or change it with - and +"
+
+msgid "ledmap-q-clockwise"
+msgstr "Which way does the wire go round the target?"
+
+msgid "ledmap-cw"
+msgstr "Clockwise"
+
+msgid "ledmap-ccw"
+msgstr "Anticlockwise"
+
+msgid "ledmap-q-path"
+msgstr "How does the wire go from one segment to the next?"
+
+msgid "ledmap-path-quarters"
+msgstr "There and back, starting again from the same side every 5 segments (DartCab)"
+
+msgid "ledmap-path-zigzag"
+msgstr "There and back over the whole target"
+
+msgid "ledmap-path-same"
+msgstr "Every segment the same way"
+
+msgid "ledmap-q-inward"
+msgstr "Where does the wire enter the first segment?"
+
+msgid "ledmap-edge"
+msgstr "By the edge (the double)"
+
+msgid "ledmap-bull"
+msgstr "By the side of the bull"
+
+msgid "ledmap-q-summary"
+msgstr "Your target has {total} LEDs. On the target, does the light go round as on the drawing?"
+
+msgid "ledmap-part-tire"
+msgstr "Ring"
+
+msgid "ledmap-part-D"
+msgstr "Double"
+
+msgid "ledmap-part-SO"
+msgstr "Outer single"
+
+msgid "ledmap-part-T"
+msgstr "Treble"
+
+msgid "ledmap-part-SI"
+msgstr "Inner single"
+
+msgid "ledmap-part-SB"
+msgstr "Single bull"
+
+msgid "ledmap-part-DB"
+msgstr "Double bull"
+
+msgid "ledmap-total"
+msgstr "Total: {total} LEDs (0 to {last})"
+
+msgid "wizard-card-granboard"
+msgstr "GranBoard by Bluetooth"
+
+msgid "wizard-card-granboard-sub"
+msgstr "Electronic board, no interface card"
+
+msgid "ledmap-sweep"
+msgstr "On your target, the light must go round as the yellow dots: from the 20, clockwise, one segment after the other, then the bull. If not, change the answer."
+
+msgid "ledmap-expected"
+msgstr "What your target must do"
+
+msgid "check-title"
+msgstr "Let's check your settings"
+
+msgid "check-sub"
+msgstr "A configuration was put on the SD card. Check each line: \"Change\" opens the screen of the wizard that sets it."
+
+msgid "check-language"
+msgstr "Language"
+
+msgid "check-orientation"
+msgstr "Screen"
+
+msgid "check-card"
+msgstr "Card and target"
+
+msgid "check-target_leds"
+msgstr "LED of the target"
+
+msgid "check-strip"
+msgstr "LED strip"
+
+msgid "check-buttons"
+msgstr "Buttons"
+
+msgid "check-webcam"
+msgstr "Webcam"
+
+msgid "check-raspyhub"
+msgstr "RaspyHub"
+
+msgid "check-none"
+msgstr "Not set"
+
+msgid "check-own-card"
+msgstr "Custom card"
+
+msgid "check-not-calibrated"
+msgstr "segments to calibrate"
+
+msgid "check-leds-value"
+msgstr "GPIO {pin} · {n} LED"
+
+msgid "check-buttons-value"
+msgstr "{n} buttons ({where})"
+
+msgid "check-webcam-value"
+msgstr "Photos in {size}"
+
+msgid "check-linked"
+msgstr "Machine linked"
+
+msgid "check-not-linked"
+msgstr "Machine not linked"
+
+msgid "check-later"
+msgstr "Later"
+
+msgid "check-all-good"
+msgstr "All good"
+
+msgid "check-ok"
+msgstr "It's right"
+
+msgid "check-edit"
+msgstr "Change"
+
+msgid "check-test"
+msgstr "Test"
+
+msgid "check-help-language"
+msgstr "The texts of the game are in this language."
+
+msgid "check-help-orientation"
+msgstr "The screen is turned this way. If the picture is not upright, choose another orientation."
+
+msgid "check-help-card"
+msgstr "\"Test\": throw darts, the segment hit is shown. If it does not match, change the card."
+
+msgid "check-help-target_leds"
+msgstr "Your target must light up as the drawing: the segment circled in yellow, from the 20, clockwise, then the bull. If not, change the LED."
+
+msgid "check-help-target_leds-none"
+msgstr "No LED of the target is set. If your target has some, change this line."
+
+msgid "check-help-strip"
+msgstr "The strip must light up in a rainbow along its whole length. If not, change its pin or its number of LED."
+
+msgid "check-help-strip-none"
+msgstr "No LED strip is set. If your machine has one, change this line."
+
+msgid "check-help-buttons"
+msgstr "\"Test\": press each button, its function is shown. If it does not match, change the buttons."
+
+msgid "check-help-webcam"
+msgstr "Here is the picture of the webcam. If it is upside down or missing, change the webcam."
+
+msgid "check-help-webcam-none"
+msgstr "No webcam is set. If your machine has one, change this line."
+
+msgid "check-help-raspyhub"
+msgstr "Linked to RaspyHub, the machine finds the accounts of the players and their statistics."
+
+msgid "check-no-internet"
+msgstr "RaspyHub cannot be reached: check the connection to the Internet."
+
+msgid "check-no-picture"
+msgstr "No picture from the webcam"
+
+msgid "btnwiz-low-pin"
+msgstr "{pin} is low at rest: it is not a button but the piezo / shock sensor. This pin can only be used for it."
+
+msgid "wifi-title"
+msgstr "Wi-Fi"
+
+msgid "wifi-connected"
+msgstr "The machine is connected to the Wi-Fi network “{ssid}”."
+
+msgid "wifi-not-reached"
+msgstr "The Wi-Fi network “{ssid}” is set, but the machine cannot connect to it."
+
+msgid "wifi-none"
+msgstr "No Wi-Fi network is set."
+
+msgid "wifi-cable"
+msgstr "The machine is connected by a cable; no Wi-Fi network is set."
+
+msgid "wifi-keep"
+msgstr "Keep this network"
+
+msgid "wifi-other"
+msgstr "Choose another network"
+
+msgid "wifi-choose"
+msgstr "Choose a network"
+
+msgid "wifi-without"
+msgstr "Continue without Wi-Fi"
+
+msgid "wifi-searching"
+msgstr "Looking for Wi-Fi networks"
+
+msgid "wifi-list-title"
+msgstr "Choose the Wi-Fi network"
+
+msgid "wifi-hidden"
+msgstr "Hidden network: type its name"
+
+msgid "wifi-none-found"
+msgstr "No network found."
+
+msgid "wifi-rescan"
+msgstr "Search again"
+
+msgid "wifi-hidden-name"
+msgstr "Name of the hidden network"
+
+msgid "wifi-password"
+msgstr "Password of “{ssid}”"
+
+msgid "wifi-connecting"
+msgstr "Connecting to “{ssid}”"
+
+msgid "wifi-joined"
+msgstr "Connected to “{ssid}”"
+
+msgid "wifi-refused"
+msgstr "“{ssid}” refused the connection: is the password right?"
+
+msgid "wifi-failed"
+msgstr "The connection to “{ssid}” failed; the machine keeps the previous network."
+
+msgid "hostname-title"
+msgstr "Name of the machine"
+
+msgid "hostname-now"
+msgstr "The machine is called “{name}”: it can be found on the network at {name}.local."
+
+msgid "hostname-keep"
+msgstr "Keep this name"
+
+msgid "hostname-change"
+msgstr "Change the name"
+
+msgid "hostname-type"
+msgstr "New name of the machine"
+
+msgid "hostname-invalid"
+msgstr "This name cannot be used: letters without accents, digits and dashes, 63 characters at most."
+
+msgid "hostname-confirm"
+msgstr "The machine will be called “{name}” and its address will become {name}.local. If Raspy2DMD runs on another machine, change the address of this machine in its settings too."
+
+msgid "hostname-yes"
+msgstr "Change the name"
+
+msgid "hostname-again"
+msgstr "Type the name again"
+
+msgid "hostname-done"
+msgstr "The machine is now called “{name}”"
+
+msgid "hostname-failed"
+msgstr "The name of the machine could not be changed."
+
+msgid "wifi-cancel"
+msgstr "Cancel"
+
+msgid "wifi-cancelling"
+msgstr "Cancelling: back to the previous network"
 
 msgid "smooth_edges"
 msgstr "Smooth edges (next start)"

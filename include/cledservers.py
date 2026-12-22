@@ -4,7 +4,7 @@ to the messages of the dispatcher) : started with the configuration of the LED, 
 Paramétrage > Paramétrage des leds (both cannot use the same GPIO), started again with the new configuration.
 '''
 import time
-from subprocess import Popen, TimeoutExpired
+from subprocess import Popen, TimeoutExpired, run
 
 from include import cpaths
 
@@ -91,7 +91,14 @@ class LedServers:
             try:
                 process.wait(timeout=STOP_WAIT)
             except TimeoutExpired:
-                self.logs.error(f"LED server of the {name} : still running")
+                # Busy, not reading its messages : stopped all the same (left, it lit the GPIO with what comes next,
+                # the wizard trying the LED or the server started again)
+                self.logs.error(f"LED server of the {name} : still running, stopped")
+                run(['sudo', '-n', 'pkill', '-TERM', '-P', str(process.pid)], check=False)
+                try:
+                    process.wait(timeout=2)
+                except TimeoutExpired:
+                    run(['sudo', '-n', 'pkill', '-KILL', '-P', str(process.pid)], check=False)
         self.strip = self.target = None
         self.dispatcher.strip_leds = self.dispatcher.target_leds = False
 

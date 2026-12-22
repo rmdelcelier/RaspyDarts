@@ -7,6 +7,7 @@ import pygame
 from include import cemoji
 from include import cfonts
 from include import cpaths
+from include import cvideos
 
 # Dans le dossier du joueur (~/.raspydarts), avec ses scores et sa configuration
 DATA_FILE = cpaths.trophies_file()
@@ -341,9 +342,16 @@ def sound_volume():
     """
     display = _DISPLAY_INSTANCE
     try:
-        return max(0.0, min(1.0, round(int(display.sound_volume) * display.sound_multiplier / 100, 1)))
+        return max(0.0, min(1.0, int(display.sound_volume) / 100))
     except (AttributeError, TypeError, ValueError):
         return 1.0
+
+def wait_while(condition, longest):
+    """Attend la fin de condition() (longest secondes au plus) ; une fléchette, une touche ou un clic coupe l'attente."""
+    rpi = getattr(_DISPLAY_INSTANCE, 'rpi', None)
+    if rpi is not None and hasattr(rpi, 'wait_while'):
+        return rpi.wait_while(condition, longest)
+    return None
 
 def play_trophy_sound():
     """Joue l'effet sonore du trophée sans superposition si un son est déjà en cours."""
@@ -358,9 +366,17 @@ def play_trophy_sound():
             channel = pygame.mixer.Channel(7)
             if channel.get_busy():
                 return
+            share = _DISPLAY_INSTANCE.sound_share('trophy') if _DISPLAY_INSTANCE is not None else 1.0
+            if not share or not sound_volume():
+                # (a family at 0, or the volume of the game at 0 : nothing is started)
+                return
+            # Not over the announcement of the dart : its end waited (3 seconds at the most) ;
+            # a dart, a key or a click cuts the wait : no sound then, the trophy is shown later
+            if wait_while(pygame.mixer.get_busy, 3):
+                return False
 
             sound = pygame.mixer.Sound(sound_path)
-            sound.set_volume(sound_volume())
+            sound.set_volume(sound_volume() * share)
             channel.play(sound)
         else:
             print(f"[AVERTISSEMENT] Fichier audio introuvable : {sound_path}")
@@ -434,6 +450,31 @@ def show_trophy_popup(trophy_id):
     except Exception as e:
         print(f"[ERREUR] Affichage du pop-up trophée : {e}")
 
+# The trophies unlocked, not shown yet : the rules of the games unlock them while they count a dart,
+# before it is announced
+PENDING = []
+
+
+def announce_trophy(trophy_id):
+    """Le trophée gardé pour après l'annonce de la fléchette (show_pending_trophies)."""
+    if trophy_id not in PENDING:
+        PENDING.append(trophy_id)
+
+
+def show_pending_trophies():
+    """Les trophées gardés : leur son et leur fenêtre, une fois la vidéo de la fléchette finie."""
+    if not PENDING:
+        return
+    if wait_while(cvideos.playing, 12):
+        # A dart, a key or a click : not over the video of the dart, the trophies are shown at the next
+        # chance (they are kept)
+        return
+    while PENDING:
+        if play_trophy_sound() is False:
+            return
+        show_trophy_popup(PENDING.pop(0))
+
+
 def save_unlocked_trophy(player_name, trophy_id):
     """Enregistre un trophée pour un joueur dans players_data.json s'il ne l'a pas déjà."""
     if not counted(player_name):
@@ -455,8 +496,7 @@ def save_unlocked_trophy(player_name, trophy_id):
             with open(DATA_FILE, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=4, ensure_ascii=False)
                 
-            play_trophy_sound()
-            show_trophy_popup(trophy_id) # Affichage visuel du pop-up
+            announce_trophy(trophy_id)
             print(f"[TROPHÉE] Nouveau trophée débloqué pour {player_name} : {trophy_id}")
         except Exception as e:
             print(f"[ERREUR] Impossible d'enregistrer le trophée : {e}")
@@ -600,8 +640,7 @@ def check_cricket_mickey_mark(player, darts, game):
                 print(f"[TROPHÉES] Nouveaux trophées enregistrés pour {p_name} : {trophies_to_unlock}")
                 
                 for trophy_id in trophies_to_unlock:
-                    play_trophy_sound()
-                    show_trophy_popup(trophy_id)
+                    announce_trophy(trophy_id)
             except Exception as e:
                 print(f"[ERREUR] Impossible d'enregistrer les trophées de marques : {e}")
 
@@ -715,8 +754,7 @@ def check_cricket_mickey_mark(player, darts, game):
                 print(f"[TROPHÉES] Nouveaux trophées enregistrés pour {p_name} : {trophies_to_unlock}")
                 
                 for trophy_id in trophies_to_unlock:
-                    play_trophy_sound()
-                    show_trophy_popup(trophy_id)
+                    announce_trophy(trophy_id)
             except Exception as e:
                 print(f"[ERREUR] Impossible d'enregistrer les trophées de marques : {e}")
 
@@ -891,6 +929,8 @@ def game_started(not_counted=()):
     """
     global GAME_END_RECORDED
     GAME_END_RECORDED = False
+    # (a trophy of a game left before it was shown : not in this one)
+    PENDING.clear()
     GAME_DARTS.clear()
     NOT_COUNTED.clear()
     NOT_COUNTED.update(str(name).strip().lower() for name in not_counted)
@@ -976,8 +1016,7 @@ def check_game_end_stats(players, winner, game_name):
                 if new_wins >= limit:
                     if trophy_id not in entry["trophies"]:
                         entry["trophies"].append(trophy_id)
-                        play_trophy_sound()
-                        show_trophy_popup(trophy_id)
+                        announce_trophy(trophy_id)
                         print(f"[TROPHÉE] Nouveau trophée débloqué pour {p_name} : {trophy_id}")
         else:
             p_stats['losses'] = p_stats.get('losses', 0) + 1
@@ -1066,8 +1105,7 @@ def check_team_game_end_stats(players, winning_players, game_name):
                 if new_wins >= limit:
                     if trophy_id not in entry["trophies"]:
                         entry["trophies"].append(trophy_id)
-                        play_trophy_sound()
-                        show_trophy_popup(trophy_id)
+                        announce_trophy(trophy_id)
                         print(f"[TROPHÉE] Nouveau trophée débloqué pour {p_name} : {trophy_id}")
         else:
             p_stats['losses'] = p_stats.get('losses', 0) + 1

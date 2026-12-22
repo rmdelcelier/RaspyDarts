@@ -208,13 +208,13 @@ msgstr "Laden ..."
 ######## VIDEOS #######
 
 msgid "videos"
-msgstr "Video's"
+msgstr "Video’s tijdens het spel"
 
 msgid "videos-none"
 msgstr "Geen"
 
 msgid "videos-special"
-msgstr "Speciale worpen"
+msgstr "Belangrijkste"
 
 msgid "videos-all"
 msgstr "Alle"
@@ -701,7 +701,7 @@ msgid "config-leds_choice"
 msgstr "Led-verlichting van het bord"
 
 msgid "config-leds_question"
-msgstr "Heeft uw bord leds aan de binnenkant (ledkaart van het bord)?"
+msgstr "Heeft uw bord leds die de segmenten verlichten? (De ledstrips van de kast stelt u verderop in.)"
 
 msgid "config-buttons_choice"
 msgstr "Knoppenconfiguratie"
@@ -1457,7 +1457,6 @@ msgstr "'Double' bonus behaald"
 msgid "Bowling-triple-strike"
 msgstr "'Turkey' bonus behaald"
 
-
 ######## BULLS ######
 
 msgid "Description-Bulls"
@@ -1489,7 +1488,6 @@ msgstr "Winnende score"
 
 msgid "Bulls-negatif_div2"
 msgstr "Negatief /2"
-
 
 ######## BY FIVE ######
 
@@ -1623,7 +1621,6 @@ msgstr " Het doel van het spel is om aan het einde de hoogste score te behalen.\
 
 msgid "Chaos-max_round"
 msgstr "Aantal rondes"
-
 
 msgid "Chaos-oper1"
 msgstr "Verschillend wiskundig symbool"
@@ -1778,7 +1775,6 @@ msgstr "Geraakt segment tonen"
 msgid "Cricket-noscore"
 msgstr "No Score"
 
-
 ######## DRAGON ########
 
 msgid "Description-Dragon"
@@ -1809,8 +1805,6 @@ msgstr "Raak de draak om punten te scoren.\n"
 
 msgid "Dragon-max_round"
 msgstr "Aantal rondes"
-
-
 
 ######## DUEL ######
 
@@ -1859,11 +1853,6 @@ msgstr "Straf bij MISS"
 
 msgid "Duel-speed"
 msgstr "Spraaksnelheid"
-
-
-
-
-
 
 ######## Dungeon ########
 
@@ -1964,8 +1953,6 @@ msgstr "Aantal levens"
 
 msgid "Fighters-points"
 msgstr "Trek segmentpunten af van levens"
-
-
 
 ######## FOOTBALL ######
 
@@ -2095,7 +2082,6 @@ msgstr "Master-Activeer alleen DB"
 msgid "Golf-save"
 msgstr "Staat genoteerd ;)"
 
-
 ######  HIGH SCORE  ######
 msgid "Description-High_Score"
 msgstr "Het meest eenvoudige dartspel.\n"
@@ -2186,7 +2172,6 @@ msgstr "League-modus (teams van 2: 4, 6 of 8 spelers)"
 
 msgid "Chti_501-421"
 msgstr "421-bonus (-100 punten)"
-
 
 ######## HO ONE ######
 
@@ -2279,7 +2264,6 @@ msgstr "Medium"
 msgid "Horse-master"
 msgstr "Master"
 
-
 ######## Incendie ########
 
 msgid "Description-Incendie"
@@ -2328,7 +2312,6 @@ msgstr "Aantal branden bij start"
 
 msgid "Incendie-number_of_lives"
 msgstr "Levenspunten van het gebouw"
-
 
 ######## KAPITAL ######
 
@@ -2499,8 +2482,6 @@ msgstr "Vaste volgorde"
 
 msgid "Mickey-noscore"
 msgstr "No Score"
-
-
 
 ######## MORPION ######
 
@@ -3215,7 +3196,6 @@ msgstr "De klok gaat sneller met dubbels en tripels"
 msgid "Round_the_clock-Time"
 msgstr "Doel verandert regelmatig (in ms)"
 
-
 ######## ROUTINE ######
 
 msgid "Description-Routine"
@@ -3271,9 +3251,6 @@ msgstr "Slechts 1 uitdaging testen"
 
 msgid "Routine-nb_repetition"
 msgstr "Max aantal herhalingen"
-
-
-
 
 ######## SABOTAGE #########
 
@@ -3398,7 +3375,6 @@ msgstr "Punten"
 msgid "Shanghai-maitre"
 msgstr "Master"
 
-
 ######## SHOOT OUT ######
 
 msgid "Description-Shoot-out"
@@ -3446,7 +3422,6 @@ msgstr "Super shoot out"
 
 msgid "Shoot-out-segment"
 msgstr "Segment"
-
 
 ######## SIMON ######
 
@@ -3594,7 +3569,6 @@ msgstr "Raak de roze bal"
 msgid "Snooker-noir"
 msgstr "Raak de zwarte bal"
 
-
 ######## SWITCH_OFF #########
 msgid "Description-Switch"
 msgstr "Het doel van het spel is om alle leds uit te schakelen door het geassocieerde getal te raken,\n"
@@ -3624,13 +3598,6 @@ msgstr "Het doel van het spel is om alle leds uit te schakelen door het geassoci
 
 msgid "Switch-numerique"
 msgstr "Numerieke volgorde"
-
-
-
-
-
-
-
 
 ######## TARGET #########
 
@@ -3729,7 +3696,6 @@ msgid "Tennis-retour"
 msgstr "Retour"
 
 ######## TOWER ######
-
 
 msgid "Description-Tower"
 msgstr "Red uw prinses!\n"
@@ -3870,7 +3836,6 @@ msgstr "Steel in dit spel segmenten van uw tegenstander\n"
 msgid "Voleur-simple50"
 msgstr "Enkele bull is 50 ptn waard"
 
-
 ######## 321 ZLIP ######
 
 msgid "Description-321_Zlip"
@@ -3955,7 +3920,7 @@ msgid "menu-event"
 msgstr "Instellen van gebeurtenis"
 
 msgid "setup"
-msgstr "Instellingen"
+msgstr "Hardware-instellingen"
 
 msgid "parameters"
 msgstr "Parameters"
@@ -3997,7 +3962,7 @@ msgid "Support menu"
 msgstr "Supportmenu"
 
 msgid "soundvolume"
-msgstr "Volume"
+msgstr "Hoofdvolume"
 
 msgid "light_target"
 msgstr "Alle segmenten verlichten met originele kleuren"
@@ -4006,13 +3971,13 @@ msgid "light_strip"
 msgstr "Leds verlichten in kleur van de speler"
 
 msgid "nextplayer_sound_duration"
-msgstr "Duur van geluiden en muziek"
+msgstr "Max. duur: volgende speler en set"
 
 msgid "waitevent_time"
 msgstr "Wachttijd voor het activeren van 'Wachten' gebeurtenis"
 
 msgid "customization"
-msgstr "Spelaanpassing"
+msgstr "Spelinstellingen"
 
 msgid "bypass-stats"
 msgstr "Geen statistieken tonen aan einde van het spel"
@@ -4121,7 +4086,6 @@ msgstr "Enkele bull"
 
 msgid "target-db"
 msgstr "Dubbele bull"
-
 
 ######## Hangman ######
 
@@ -4695,7 +4659,6 @@ msgstr "Alleen voor deze knop"
 msgid "editor-apply-all"
 msgstr "Voor alle knoppen van het scherm"
 
-
 msgid "usb-pads"
 msgstr "Instellingen USB-knoppen, draaiknoppen en gamepads"
 
@@ -4834,7 +4797,6 @@ msgstr "Installatie van Raspy2DMD {version}: voortgang op het DMD"
 msgid "raspy2dmd-updated"
 msgstr "Raspy2DMD {version} geïnstalleerd"
 
-
 msgid "raspy2dmd-install-elapsed"
 msgstr "Verstreken tijd: {time}"
 
@@ -4851,7 +4813,7 @@ msgid "sound_output"
 msgstr "Geluidsuitvoer"
 
 msgid "sound-output-auto"
-msgstr "Automatisch (USB-kaart indien aangesloten)"
+msgstr "Automatisch"
 
 msgid "sound-output-hdmi"
 msgstr "HDMI (scherm)"
@@ -5564,7 +5526,6 @@ msgstr "Horizontaal"
 msgid "ho_one-display-classic"
 msgstr "Klassiek"
 
-
 msgid "usb-pads-gamepad"
 msgstr "Gamepad"
 
@@ -5583,7 +5544,6 @@ msgstr "Knoppen aangeleerd: probeer ze en sla dan op"
 msgid "usb-pads-button"
 msgstr "Knop"
 
-
 msgid "error-report-title"
 msgstr "Er is een fout opgetreden"
 
@@ -5595,7 +5555,6 @@ msgstr "Het spel liep tegen een probleem aan"
 
 msgid "error-report-scan"
 msgstr "Scan de QR-code om het ons op GitHub te melden"
-
 
 msgid "raspy2dmd-uninstall"
 msgstr "Raspy2DMD verwijderen"
@@ -5615,13 +5574,11 @@ msgstr "Raspy2DMD is verwijderd"
 msgid "raspy2dmd-uninstall-error"
 msgstr "Verwijderen mislukt (zie logs/raspy2dmd_uninstall.log)"
 
-
 msgid "dmd_shutdown"
 msgstr "Raspy2DMD uitschakelen met RaspyDarts"
 
 msgid "dmd_player_color"
 msgstr "Raspy2DMD-teksten in de kleur van de speler tonen"
-
 
 msgid "screen_mode"
 msgstr "Schermresolutie"
@@ -5641,13 +5598,11 @@ msgstr "Druk na de herstart op een knop: anders komt de vorige resolutie terug"
 msgid "screen-mode-error"
 msgstr "Resolutie niet toegepast (zie logs/raspydarts.log)"
 
-
 msgid "editor-title-band"
 msgstr "Titelbalk"
 
 msgid "editor-title-text"
 msgstr "Titeltekst"
-
 
 msgid "button-leds"
 msgstr "Knop-leds"
@@ -5700,7 +5655,6 @@ msgstr "Als het spel op deze knop wacht (einde van de beurt)"
 msgid "button-leds-sub-press"
 msgstr "Zonder stoppen of met pauze: zolang hij aan is; N keer dan vast: bij elke druk"
 
-
 msgid "button-leds-mode"
 msgstr "Knipperen"
 
@@ -5726,24 +5680,16 @@ msgid "config-tire_choice"
 msgstr "Ring van het bord"
 
 msgid "config-tire_question"
-msgstr "Heeft het bord een verlichte ring, en waar zijn de leds aangesloten?"
+msgstr "Welke delen van het bord hebben leds?"
 
 msgid "config-tire-none"
 msgstr "Geen ring"
-
-msgid "config-tire-before"
-msgstr "Met ring, aangesloten vóór de kwarten"
-
-msgid "config-tire-after"
-msgstr "Met ring, aangesloten na de kwarten"
-
 
 msgid "usb-pads-hold-help"
 msgstr "Houd een knop van het paneel of de gamepad 3 seconden ingedrukt voor Terug en Opslaan"
 
 msgid "usb-pads-hold-done"
 msgstr "Terug en Opslaan: de draaiknop wisselt, zijn druk bevestigt"
-
 
 msgid "usb-pads-led"
 msgstr "Verlichting"
@@ -5765,7 +5711,6 @@ msgstr "Verlichting naar het paneel gestuurd (Opslaan om ze te bewaren)"
 
 msgid "usb-pads-led-error"
 msgstr "Verlichting niet verstuurd (zie logs/raspydarts.log)"
-
 
 msgid "theme-customize"
 msgstr "Thema aanpassen"
@@ -5842,7 +5787,6 @@ msgstr "Midden"
 msgid "theme-align-right"
 msgstr "Rechts"
 
-
 msgid "theme-keyboard-mouse"
 msgstr "Draaiknop of pijlen: kiezen - Bevestigen: openen of wijzigen - Lang drukken of Esc: terug"
 
@@ -5869,7 +5813,6 @@ msgstr "Waarde…"
 
 msgid "theme-round-max"
 msgstr "Maximaal (pil)"
-
 
 msgid "theme-origin-value"
 msgstr "Waarde van het thema"
@@ -5934,13 +5877,11 @@ msgstr "{folders} mappen · {videos} video's"
 msgid "explorer-video-loading"
 msgstr "voorbeeld wordt geladen…"
 
-
 msgid "animated-background-auto-short"
 msgstr "Auto ({rate}/s)"
 
 msgid "animated-background-auto-still-short"
 msgstr "Auto (stilstaand)"
-
 
 msgid "activity_corner"
 msgstr "Informatiepop-up"
@@ -5972,7 +5913,6 @@ msgstr "Geanimeerde achtergrond: onleesbare video"
 msgid "activity-raspy2dmd"
 msgstr "Raspy2DMD wordt geïnstalleerd"
 
-
 msgid "update_ready"
 msgstr "Als er een update beschikbaar is"
 
@@ -6002,7 +5942,6 @@ msgstr "Update {version} klaar"
 
 msgid "activity-update-failed"
 msgstr "Downloaden van de update mislukt"
-
 
 msgid "animated-background-effect"
 msgstr "Getekend effect"
@@ -6076,7 +6015,6 @@ msgstr "Normaal"
 msgid "animated-effect-speed-fast"
 msgstr "Snel"
 
-
 msgid "netwait-background"
 msgstr "Op de achtergrond wachten"
 
@@ -6110,10 +6048,8 @@ msgstr "Er wacht een netwerkspel. Opgeven?"
 msgid "netwait-abandon-explain"
 msgstr "Nee: het netwerkspel blijft op zijn spelers wachten"
 
-
 msgid "activity-sample"
 msgstr "Voorbeeld: voorbereiding 45 %"
-
 
 msgid "edit-screens-panel-buttons"
 msgstr "Achtergronden, knoppen en sneltoetsen"
@@ -6253,14 +6189,11 @@ msgstr "Geometrische vormen"
 msgid "animated-effect-hint"
 msgstr "Links / rechts: waarde wijzigen · Bevestigen: de lijst · Opslaan om te bewaren"
 
-
 msgid "animated-background-scenes-hint"
 msgstr "Getekend door de kast, zonder video: elk afgespeeld in het voorbeeld"
 
-
 msgid "explorer-holds-files"
 msgstr "{folders} mappen · {files} bestanden"
-
 
 msgid "theme-export-where"
 msgstr "Thema exporteren: waar?"
@@ -6274,7 +6207,6 @@ msgstr "Kan niet in deze map schrijven"
 msgid "theme-import-hint"
 msgstr "Een .zip-bestand, of een geopende map en dan « Deze map kiezen »"
 
-
 msgid "explorer-theme-videos"
 msgstr "Thema"
 
@@ -6286,7 +6218,6 @@ msgstr "Niets te kiezen in deze map"
 
 msgid "explorer-empty-pick"
 msgstr "Geen submap: « Deze map kiezen » om hem te nemen"
-
 
 msgid "animated-background-type"
 msgstr "Soort achtergrond"
@@ -6336,10 +6267,8 @@ msgstr "De achtergrond getekend door de kast, met de deeltjes erover"
 msgid "animated-type-help-video"
 msgstr "Een video (MP4, WebM…) of een geanimeerde GIF, één keer op de achtergrond voorbereid"
 
-
 msgid "animated-background-scene-color"
 msgstr "Kleur van de achtergrond"
-
 
 msgid "animated-effect-confetti"
 msgstr "Confetti"
@@ -6365,7 +6294,6 @@ msgstr "Vuurwerk"
 msgid "animated-scene-soft-lights"
 msgstr "Zachte lichtjes"
 
-
 msgid "editor-color-normal"
 msgstr "Kleur (normaal)"
 
@@ -6375,10 +6303,8 @@ msgstr "Kleur (geselecteerd)"
 msgid "editor-color-transparent"
 msgstr "Transparant"
 
-
 msgid "editor-no-name"
 msgstr "Knop zonder naam"
-
 
 msgid "editor-name-type"
 msgstr "Een naam typen"
@@ -6397,7 +6323,6 @@ msgstr "Geen naam"
 
 msgid "editor-name-nothing"
 msgstr "Geen vertaling met dit woord"
-
 
 msgid "raspy2dmd-settings"
 msgstr "Instellingen"
@@ -6567,7 +6492,6 @@ msgstr "Deze stijl: Raspy2DMD 1.6.2.4 of nieuwer"
 msgid "dmd-version-old-1624"
 msgstr "Deze stijl: Raspy2DMD 1.6.2.4 of nieuwer (geïnstalleerd: {}); in plaats daarvan Modern"
 
-
 msgid "i2c-off-question"
 msgstr "Het bord of de knoppen gebruiken GPIO 2 en 3: de verbinding van de uitbreidingskaarten (I2C) is uitgeschakeld. De kast nu herstarten zodat ze werken?"
 
@@ -6583,10 +6507,8 @@ msgstr "Er zijn knoppen opgegeven op een MCP-kaart, maar de I2C-verbinding kon n
 msgid "i2c-restarting"
 msgstr "De kast wordt herstart…"
 
-
 msgid "qr_popup_s"
 msgstr "Duur van de QR-code van de foto's aan het einde van het spel"
-
 
 msgid "intro-video"
 msgstr "Introvideo"
@@ -6609,13 +6531,11 @@ msgstr "Introvideo van het thema opgeslagen: bij de volgende start"
 msgid "intro-video-failed"
 msgstr "De video kon niet worden voorbereid"
 
-
 msgid "theme-valign-top"
 msgstr "Boven"
 
 msgid "theme-valign-bottom"
 msgstr "Onder"
-
 
 msgid "theme-position-set"
 msgstr "Positie instellen…"
@@ -6640,7 +6560,6 @@ msgstr "Afbeelding (ingedrukt)"
 
 msgid "intro-video-perso"
 msgstr "De gekozen video"
-
 
 msgid "autodarts"
 msgstr "Autodarts"
@@ -7407,7 +7326,6 @@ msgstr "Artistieke creatie"
 msgid "Participation à la création artistique : partager un thème sur RaspyHub"
 msgstr "Meedoen aan de artistieke creatie: een thema delen op RaspyHub"
 
-
 ######## FIESTA ########
 
 msgid "Description-Fiesta"
@@ -7746,7 +7664,6 @@ msgstr "Eén enkele pijl, zo dicht mogelijk bij het midden"
 msgid "Fiesta-devil-COUNT_UP_UNE_FLECHE_CENTRE"
 msgstr "Eén enkele pijl: alleen de Bulls tellen"
 
-
 ######## ASSISTANT : CARTES ET BOUTONS ########
 
 msgid "wizard-card-title"
@@ -7790,7 +7707,6 @@ msgstr "Annuleren (Esc)"
 
 msgid "btnwiz-mcp"
 msgstr "Gevonden uitbreidingskaarten (MCP): {count}"
-
 
 ######## ASSISTANT : LED ########
 
@@ -7881,7 +7797,6 @@ msgstr "Klaar"
 msgid "pinwiz-taken"
 msgstr "GPIO {}: al bezet door {}"
 
-
 msgid "online-room-public"
 msgstr "Openbaar"
 
@@ -7945,10 +7860,6 @@ msgstr "Speler toevoegen"
 msgid "players-add-robot"
 msgstr "Robot toevoegen"
 
-
-
-
-
 msgid "player-action-remove"
 msgstr "Uit het spel halen"
 
@@ -7967,19 +7878,14 @@ msgstr "Robot Pro"
 msgid "robot-level-5"
 msgstr "Robot Expert"
 
-
 msgid "robot-name"
 msgstr "Robot"
-
-
 
 msgid "avatars-humains"
 msgstr "Spelers"
 
 msgid "avatars-animaux"
 msgstr "Dieren"
-
-
 
 msgid "avatars-vehicules"
 msgstr "Voertuigen"
@@ -7995,7 +7901,6 @@ msgstr "Naam"
 
 msgid "player-field-colour"
 msgstr "Kleur"
-
 
 msgid "player-validate"
 msgstr "Bevestigen"
@@ -8228,9 +8133,6 @@ msgstr "Terug op zijn plaats"
 msgid "players-editor-reset-all"
 msgstr "Alles terug op zijn plaats"
 
-
-
-
 msgid "players-editor-put-back"
 msgstr "Verwijderd element terugzetten"
 
@@ -8254,7 +8156,6 @@ msgstr "Geanimeerde achtergrond"
 
 msgid "ghost-of"
 msgstr "Robot van {name}"
-
 
 msgid "robot-ghost"
 msgstr "Robot van een speler"
@@ -12281,7 +12182,6 @@ msgstr "Bevestig nogmaals om de code te wijzigen"
 msgid "online-room-players"
 msgstr "Maximaal aantal spelers"
 
-
 msgid "online-server-connecting"
 msgstr "Verbinden met de server…"
 
@@ -12571,16 +12471,10 @@ msgid "wizard-leds-count"
 msgstr "{n} leds"
 
 msgid "wizard-leds-home"
-msgstr "Zelfgemaakte leds"
+msgstr "Zelfgemaakte kaart"
 
 msgid "wizard-leds-home-sub"
-msgstr "Daarna toegewezen in Instellingen > Led-toewijzing"
-
-msgid "wizard-tire-per-segment"
-msgstr "Hoeveel leds per ringsegment?"
-
-msgid "wizard-tire-first"
-msgstr "Aantal leds van het bord, zonder de ring"
+msgstr "De leds worden meteen daarna deel per deel geteld"
 
 msgid "online-set-raspyhub"
 msgstr "RaspyHub-account van de kast"
@@ -13059,6 +12953,81 @@ msgstr "{n} beheerd(e) account(s) aangemaakt"
 msgid "myplayers-hub-all-failed"
 msgstr "{n} speler(s) niet gekoppeld: probeer het later opnieuw"
 
+msgid "tab-play"
+msgstr "Spel"
+
+msgid "tab-sound"
+msgstr "Geluid"
+
+msgid "tab-display"
+msgstr "Weergave"
+
+msgid "tab-lights"
+msgstr "Lampen"
+
+msgid "tab-start"
+msgstr "Opstarten"
+
+msgid "tab-system"
+msgstr "Systeem"
+
+msgid "intro_volume"
+msgstr "Volume van de opstartvideo"
+
+msgid "tab-devices"
+msgstr "Apparaten"
+
+msgid "tab-leds"
+msgstr "LED"
+
+msgid "tab-camera"
+msgstr "Camera"
+
+msgid "tab-tests"
+msgstr "Tests"
+
+msgid "sounds_start"
+msgstr "Geluid: begin van het spel"
+
+msgid "sounds_next"
+msgstr "Geluid: tussen spelers"
+
+msgid "sounds_player"
+msgstr "Geluid: geluid van de speler"
+
+msgid "sounds_hit"
+msgstr "Geluid: raak"
+
+msgid "sounds_miss"
+msgstr "Geluid: mis"
+
+msgid "sounds_event"
+msgstr "Geluid: spelgebeurtenissen"
+
+msgid "sounds_speech"
+msgstr "Stem: aankondigingen"
+
+msgid "sounds_victory"
+msgstr "Geluid: aankondiging winnaar"
+
+msgid "sounds_menu"
+msgstr "Geluid: menu's"
+
+msgid "sound-off"
+msgstr "Uit"
+
+msgid "sound-preview"
+msgstr "Dit is een test"
+
+msgid "sounds_trophy"
+msgstr "Geluid: trofeeën"
+
+msgid "game_intro_video"
+msgstr "Video bij begin van het spel"
+
+msgid "sounds_victory_music"
+msgstr "Geluid: overwinningsmuziek"
+
 msgid "tournament-imposed"
 msgstr "Opgelegd door het toernooi"
 
@@ -13067,6 +13036,9 @@ msgstr "opgelegd"
 
 msgid "tournament-options-imposed"
 msgstr "Opties en sets opgelegd door het toernooi"
+
+msgid "sounds_player_name"
+msgstr "Geluid: aankondiging van de speler"
 
 msgid "raspyhub-online-is"
 msgstr "Account van {name}"
@@ -13079,6 +13051,390 @@ msgstr "Niemand van deze machine"
 
 msgid "raspyhub-online-no-player"
 msgstr "Koppel eerst een speler van de machine aan RaspyHub"
+
+msgid "raspyhub-message-received"
+msgstr "Bericht ontvangen van {name}. Bekijk uw RaspyHub-account"
+
+msgid "access-type-password"
+msgstr "Wachtwoord typen"
+
+msgid "access-show-qr"
+msgstr "QR-code van mijn RaspyHub-account tonen"
+
+msgid "access-qr-title"
+msgstr "QR-code van uw RaspyHub-account"
+
+msgid "access-qr-hint"
+msgstr "Toon de QR-code van compte.raspyhub.fr (Mijn automaten) groot, op ongeveer 40 cm van de camera"
+
+msgid "access-qr-wrong"
+msgstr "Deze QR-code opent deze automaat niet, of is verlopen"
+
+msgid "access-qr-ok"
+msgstr "Toegang verleend"
+
+msgid "button-stuck"
+msgstr "De knop {button} ({pin}) lijkt steeds ingedrukt: hij wordt genegeerd"
+
+msgid "button-stuck-check"
+msgstr "Controleer of hij niet klemt, of hij als NO (niet NC) is aangesloten en of zijn draad de massa niet raakt"
+
+msgid "button-stuck-mcp"
+msgstr "pin {pin} van de MCP-kaart"
+
+msgid "button-stuck-gpio"
+msgstr "GPIO {pin}"
+
+msgid "sounds_start_video"
+msgstr "Geluid: video bij het begin van het spel"
+
+msgid "btnwiz-output-pin-sub"
+msgstr "Pin {pin}: als deze knop blijft hangen of verkeerd gelezen wordt, sluit hem op een andere pin aan"
+
+msgid "config-tire-full"
+msgstr "Ring, kwarten en bull"
+
+msgid "config-tire-only"
+msgstr "Alleen de ring"
+
+msgid "config-tire-bull"
+msgstr "Ring en bull"
+
+msgid "config-tire-quarters"
+msgstr "Ring en kwarten"
+
+msgid "config-tire-order"
+msgstr "Is de ring vóór of na de andere leds aangesloten?"
+
+msgid "config-tire-first"
+msgstr "Eerst de ring"
+
+msgid "config-tire-last"
+msgstr "De ring als laatste"
+
+msgid "ledmap-title"
+msgstr "Mijn bordleds"
+
+msgid "ledmap-q-tire"
+msgstr "Hoeveel leds in elk segment van de ring?"
+
+msgid "ledmap-no-tire"
+msgstr "0: geen leds in de ring"
+
+msgid "ledmap-zero"
+msgstr "0: daar geen leds"
+
+msgid "ledmap-q-tire_first"
+msgstr "Is de ring vóór of na de kwarten en de bull aangesloten?"
+
+msgid "ledmap-tire-first"
+msgstr "Eerst de ring"
+
+msgid "ledmap-tire-last"
+msgstr "De ring als laatste, na de bull"
+
+msgid "ledmap-q-D"
+msgstr "Hoeveel leds in de double van elk segment?"
+
+msgid "ledmap-q-SO"
+msgstr "Hoeveel leds in de buitenste single (tussen double en triple)?"
+
+msgid "ledmap-q-T"
+msgstr "Hoeveel leds in de triple van elk segment?"
+
+msgid "ledmap-q-SI"
+msgstr "Hoeveel leds in de binnenste single (tussen triple en bull)?"
+
+msgid "ledmap-q-SB"
+msgstr "Hoeveel leds in de single bull (25)?"
+
+msgid "ledmap-q-DB"
+msgstr "Hoeveel leds in de double bull (50)?"
+
+msgid "ledmap-q-start"
+msgstr "Via welk segment komt de draad het bord in?"
+
+msgid "ledmap-touch"
+msgstr "Tik op het segment in de tekening, of wijzig het met - en +"
+
+msgid "ledmap-q-clockwise"
+msgstr "In welke richting gaat de draad rond het bord?"
+
+msgid "ledmap-cw"
+msgstr "Met de klok mee"
+
+msgid "ledmap-ccw"
+msgstr "Tegen de klok in"
+
+msgid "ledmap-q-path"
+msgstr "Hoe gaat de draad van het ene segment naar het volgende?"
+
+msgid "ledmap-path-quarters"
+msgstr "Heen en terug, elke 5 segmenten weer vanaf dezelfde kant (DartCab)"
+
+msgid "ledmap-path-zigzag"
+msgstr "Heen en terug over het hele bord"
+
+msgid "ledmap-path-same"
+msgstr "Elk segment in dezelfde richting"
+
+msgid "ledmap-q-inward"
+msgstr "Waar komt de draad het eerste segment in?"
+
+msgid "ledmap-edge"
+msgstr "Langs de rand (de double)"
+
+msgid "ledmap-bull"
+msgstr "Langs de kant van de bull"
+
+msgid "ledmap-q-summary"
+msgstr "Uw bord heeft {total} leds. Gaat het licht op het bord rond zoals in de tekening?"
+
+msgid "ledmap-part-tire"
+msgstr "Ring"
+
+msgid "ledmap-part-D"
+msgstr "Double"
+
+msgid "ledmap-part-SO"
+msgstr "Buitenste single"
+
+msgid "ledmap-part-T"
+msgstr "Triple"
+
+msgid "ledmap-part-SI"
+msgstr "Binnenste single"
+
+msgid "ledmap-part-SB"
+msgstr "Single bull"
+
+msgid "ledmap-part-DB"
+msgstr "Double bull"
+
+msgid "ledmap-total"
+msgstr "Totaal: {total} leds (0 tot {last})"
+
+msgid "wizard-card-granboard"
+msgstr "GranBoard via Bluetooth"
+
+msgid "wizard-card-granboard-sub"
+msgstr "Elektronisch bord, zonder interfacekaart"
+
+msgid "ledmap-sweep"
+msgstr "Op uw bord moet het licht rondgaan zoals de gele punten: vanaf de 20, met de klok mee, het ene segment na het andere, dan de bull. Zo niet, wijzig dan het antwoord."
+
+msgid "ledmap-expected"
+msgstr "Wat uw bord moet doen"
+
+msgid "check-title"
+msgstr "Laten we uw instellingen controleren"
+
+msgid "check-sub"
+msgstr "Er is een configuratie op de SD-kaart gezet. Controleer elke regel: \"Wijzigen\" opent het scherm van de assistent dat hem instelt."
+
+msgid "check-language"
+msgstr "Taal"
+
+msgid "check-orientation"
+msgstr "Scherm"
+
+msgid "check-card"
+msgstr "Kaart en bord"
+
+msgid "check-target_leds"
+msgstr "LED van het bord"
+
+msgid "check-strip"
+msgstr "LED-strip"
+
+msgid "check-buttons"
+msgstr "Knoppen"
+
+msgid "check-webcam"
+msgstr "Webcam"
+
+msgid "check-raspyhub"
+msgstr "RaspyHub"
+
+msgid "check-none"
+msgstr "Niet ingesteld"
+
+msgid "check-own-card"
+msgstr "Eigen kaart"
+
+msgid "check-not-calibrated"
+msgstr "segmenten te kalibreren"
+
+msgid "check-leds-value"
+msgstr "GPIO {pin} · {n} LED"
+
+msgid "check-buttons-value"
+msgstr "{n} knoppen ({where})"
+
+msgid "check-webcam-value"
+msgstr "Foto's in {size}"
+
+msgid "check-linked"
+msgstr "Kast gekoppeld"
+
+msgid "check-not-linked"
+msgstr "Kast niet gekoppeld"
+
+msgid "check-later"
+msgstr "Later"
+
+msgid "check-all-good"
+msgstr "Alles goed"
+
+msgid "check-ok"
+msgstr "Klopt"
+
+msgid "check-edit"
+msgstr "Wijzigen"
+
+msgid "check-test"
+msgstr "Testen"
+
+msgid "check-help-language"
+msgstr "De teksten van het spel zijn in deze taal."
+
+msgid "check-help-orientation"
+msgstr "Het scherm is zo gedraaid. Staat het beeld niet recht, kies dan een andere stand."
+
+msgid "check-help-card"
+msgstr "\"Testen\": gooi pijlen, het geraakte segment wordt getoond. Klopt het niet, wijzig dan de kaart."
+
+msgid "check-help-target_leds"
+msgstr "Uw bord moet oplichten zoals de tekening: het geel omcirkelde segment, vanaf de 20, met de klok mee, dan de bull. Zo niet, wijzig dan de LED."
+
+msgid "check-help-target_leds-none"
+msgstr "Er zijn geen LED van het bord ingesteld. Heeft uw bord ze wel, wijzig dan deze regel."
+
+msgid "check-help-strip"
+msgstr "De strip moet over zijn hele lengte in regenboogkleuren oplichten. Zo niet, wijzig dan zijn pin of zijn aantal LED."
+
+msgid "check-help-strip-none"
+msgstr "Er is geen LED-strip ingesteld. Heeft uw kast er een, wijzig dan deze regel."
+
+msgid "check-help-buttons"
+msgstr "\"Testen\": druk op elke knop, zijn functie wordt getoond. Klopt het niet, wijzig dan de knoppen."
+
+msgid "check-help-webcam"
+msgstr "Dit is het beeld van de webcam. Staat het op zijn kop of ontbreekt het, wijzig dan de webcam."
+
+msgid "check-help-webcam-none"
+msgstr "Er is geen webcam ingesteld. Heeft uw kast er een, wijzig dan deze regel."
+
+msgid "check-help-raspyhub"
+msgstr "Gekoppeld aan RaspyHub vindt de kast de accounts van de spelers en hun statistieken."
+
+msgid "check-no-internet"
+msgstr "RaspyHub is niet bereikbaar: controleer de internetverbinding."
+
+msgid "check-no-picture"
+msgstr "Geen beeld van de webcam"
+
+msgid "btnwiz-low-pin"
+msgstr "{pin} is laag in rust: het is geen knop maar de piëzo / schoksensor. Deze pin kan alleen daarvoor dienen."
+
+msgid "wifi-title"
+msgstr "Wifi"
+
+msgid "wifi-connected"
+msgstr "De kast is verbonden met het wifinetwerk ‘{ssid}’."
+
+msgid "wifi-not-reached"
+msgstr "Het wifinetwerk ‘{ssid}’ is ingesteld, maar de kast kan er geen verbinding mee maken."
+
+msgid "wifi-none"
+msgstr "Er is geen wifinetwerk ingesteld."
+
+msgid "wifi-cable"
+msgstr "De kast is met een kabel verbonden; er is geen wifinetwerk ingesteld."
+
+msgid "wifi-keep"
+msgstr "Dit netwerk houden"
+
+msgid "wifi-other"
+msgstr "Ander netwerk kiezen"
+
+msgid "wifi-choose"
+msgstr "Netwerk kiezen"
+
+msgid "wifi-without"
+msgstr "Doorgaan zonder wifi"
+
+msgid "wifi-searching"
+msgstr "Wifinetwerken zoeken"
+
+msgid "wifi-list-title"
+msgstr "Wifinetwerk kiezen"
+
+msgid "wifi-hidden"
+msgstr "Verborgen netwerk: naam typen"
+
+msgid "wifi-none-found"
+msgstr "Geen netwerk gevonden."
+
+msgid "wifi-rescan"
+msgstr "Opnieuw zoeken"
+
+msgid "wifi-hidden-name"
+msgstr "Naam van het verborgen netwerk"
+
+msgid "wifi-password"
+msgstr "Wachtwoord van ‘{ssid}’"
+
+msgid "wifi-connecting"
+msgstr "Verbinden met ‘{ssid}’"
+
+msgid "wifi-joined"
+msgstr "Verbonden met ‘{ssid}’"
+
+msgid "wifi-refused"
+msgstr "‘{ssid}’ weigert de verbinding: klopt het wachtwoord?"
+
+msgid "wifi-failed"
+msgstr "Verbinden met ‘{ssid}’ is mislukt; de kast houdt het vorige netwerk."
+
+msgid "hostname-title"
+msgstr "Naam van de kast"
+
+msgid "hostname-now"
+msgstr "De kast heet ‘{name}’: op het netwerk is hij te vinden op {name}.local."
+
+msgid "hostname-keep"
+msgstr "Deze naam houden"
+
+msgid "hostname-change"
+msgstr "Naam wijzigen"
+
+msgid "hostname-type"
+msgstr "Nieuwe naam van de kast"
+
+msgid "hostname-invalid"
+msgstr "Deze naam kan niet: letters zonder accent, cijfers en streepjes, hoogstens 63 tekens."
+
+msgid "hostname-confirm"
+msgstr "De kast gaat ‘{name}’ heten en zijn adres wordt {name}.local. Draait Raspy2DMD op een ander apparaat, pas dan ook daar het adres van de kast aan in de instellingen."
+
+msgid "hostname-yes"
+msgstr "Naam wijzigen"
+
+msgid "hostname-again"
+msgstr "Naam opnieuw typen"
+
+msgid "hostname-done"
+msgstr "De kast heet nu ‘{name}’"
+
+msgid "hostname-failed"
+msgstr "De naam van de kast kon niet worden gewijzigd."
+
+msgid "wifi-cancel"
+msgstr "Annuleren"
+
+msgid "wifi-cancelling"
+msgstr "Annuleren: terug naar het vorige netwerk"
 
 msgid "smooth_edges"
 msgstr "Gladde randen (bij de volgende start)"
