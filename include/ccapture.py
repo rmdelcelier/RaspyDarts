@@ -75,7 +75,12 @@ def page_items(screen, name):
     if name == 'main':
         return screen.main_menu_items(), [screen.favorite_button(button) for button in menus.buttons('main')]
     everything = menus.buttons(name)
-    return [button for button in everything if button.get('visible', True) is not False], everything
+    shown = [button for button in everything if button.get('visible', True) is not False]
+    if name == 'settings':
+        # Paramétrage matériel : on its first tab, as the game shows it (Screen.setup_menu)
+        from include import cmenus    # pylint: disable=import-outside-toplevel
+        shown = cmenus.settings_tab(shown, 0, menus.data.get('resolution'))
+    return shown, everything
 
 
 def generate(screen, folder, logs, progress=None):
