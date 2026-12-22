@@ -12060,7 +12060,7 @@ msgid "online-set-stats"
 msgstr "Statistiken senden"
 
 msgid "online-set-account-help"
-msgstr "Mit diesem Konto spielen Sie gegen andere Automaten. Scannen Sie diesen QR-Code mit dem Handy, um ein Konto zu erstellen, das Passwort zu ändern, Ihre Daten anzusehen oder das Konto zu löschen."
+msgstr "Um gegen andere Automaten zu spielen, meldet sich der Automat mit dem RaspyHub-Konto eines seiner verbundenen Spieler an (Meine Spieler): kein Passwort einzugeben. Scannen Sie diesen QR-Code mit Ihrem Telefon, um auf compte.raspyhub.fr ein Konto zu erstellen oder zu verwalten."
 
 msgid "online-set-games-help"
 msgstr "Ihre Karte (gewonnene Spiele, Durchschnitte, beste Aufnahmen) und die Liste Ihrer Online-Spiele."
@@ -13459,3 +13459,12 @@ msgstr "LED der Scheibe"
 
 msgid "players-stats"
 msgstr "Statistik"
+
+msgid "online-hub-choose"
+msgstr "Welcher Spieler spielt online?"
+
+msgid "online-hub-no-player"
+msgstr "Kein Spieler des Automaten ist mit einem RaspyHub-Konto verbunden: Verbinden Sie einen unter Meine Spieler"
+
+msgid "online-error-blocked"
+msgstr "Dieses Konto ist auf dem Server der Online-Spiele gesperrt"

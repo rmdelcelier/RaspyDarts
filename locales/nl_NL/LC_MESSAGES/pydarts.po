@@ -12069,7 +12069,7 @@ msgid "online-set-stats"
 msgstr "Statistieken versturen"
 
 msgid "online-set-account-help"
-msgstr "Met dit account speel je tegen andere kasten. Scan deze QR-code met je telefoon om er een te maken, je wachtwoord te wijzigen, je gegevens te bekijken of je account te verwijderen."
+msgstr "Om tegen andere kasten te spelen, meldt de kast zich aan met het RaspyHub-account van een van haar gekoppelde spelers (Mijn spelers): geen wachtwoord te typen. Scan deze QR-code met je telefoon om een account aan te maken of te beheren op compte.raspyhub.fr."
 
 msgid "online-set-games-help"
 msgstr "Je kaart (gewonnen spellen, gemiddelden, beste beurten) en de lijst van je onlinespellen."
@@ -13468,3 +13468,12 @@ msgstr "LED van het bord"
 
 msgid "players-stats"
 msgstr "Statistieken"
+
+msgid "online-hub-choose"
+msgstr "Welke speler speelt online?"
+
+msgid "online-hub-no-player"
+msgstr "Geen speler van de kast is gekoppeld aan een RaspyHub-account: koppel er een in Mijn spelers"
+
+msgid "online-error-blocked"
+msgstr "Dit account is geblokkeerd op de server van de online spellen"

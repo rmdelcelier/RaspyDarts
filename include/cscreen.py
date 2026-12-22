@@ -11225,41 +11225,6 @@ class Screen(pygame.Surface):
         from include.cchat import show
         return show(self)
 
-    @cbganim.moving
-    def online_account_screen(self, url):
-        '''
-        Account of the online games required : a QR code to create one with a phone, then log
-        in. True : log in, False : back
-        '''
-        import qrcode
-        picture = qrcode.make(url)
-        picture = (picture.get_image() if hasattr(picture, 'get_image') else picture).convert('RGB')
-        side = int(self.res['y'] * 0.45)
-        code = pygame.transform.scale(pygame.image.fromstring(picture.tobytes(), picture.size, 'RGB'), (side, side))
-        selected = 2
-        while True:
-            self.display_background()
-            self.menu_header(self.lang.translate('online-account'), self.lang.translate('online-account-scan'))
-            pos_y = int(self.res['y'] / 5)
-            self.blit(code, (int((self.res['x'] - side) / 2), pos_y))
-            line = int(self.res['y'] / 20)
-            self.blit_text(url, 0, pos_y + side + self.margin * 2, self.res['x'], line, self.colorset['menu-text-white'])
-            click_zones = {'escape': self.display_button(selected == 1, 'back', special='escape'),
-                           'login': self.display_button(selected == 2, 'online-login', special='return')}
-            self.update_screen()
-            key = self.rpi.listen_inputs(['arrows', 'fx'], ['escape', 'enter', 'space', 'single-click'])
-            clicked = self.is_clicked(click_zones, key)
-            if clicked:
-                key = clicked
-            if key in LEFT_KEYS + UP_KEYS:
-                selected = 1
-            elif key in RIGHT_KEYS + DOWN_KEYS:
-                selected = 2
-            elif key == 'login' or (key in ENTER_KEYS and selected == 2):
-                return True
-            elif key in ESCAPE_KEYS or key == 'escape' or key in ENTER_KEYS:
-                return False
-
     def online_servers(self):
         '''
         Favorite servers (Divers > Favoris > Serveurs) : the first one is the server of the
@@ -11347,7 +11312,7 @@ class Screen(pygame.Surface):
 
         translate = self.lang.translate
         buttons = shortcuts(self, 'online_lobby')
-        order = [name for name in ('create', 'chat', 'games', 'server', 'account', 'back') if name in buttons]
+        order = [name for name in ('create', 'chat', 'server', 'account', 'back') if name in buttons]
         keys = {buttons[name][0]: name for name in order if buttons[name][0]}
         self.lobby_game = None
         port = 25006
@@ -11514,10 +11479,6 @@ class Screen(pygame.Surface):
                     again = getattr(self, '_lobby_account_session', None) is None
                 elif key == 'create':
                     return 'netcreate'
-                elif key == 'games':
-                    # « Ma fiche » and « Mes parties » of the account
-                    from include.ccard import Card
-                    Card(self, session).run()
                 elif key == 'server':
                     # Another server : its rooms, and the account of the borne on it
                     again = self.online_server_choice()
@@ -11636,7 +11597,7 @@ class Screen(pygame.Surface):
         if not session:
             # No account : a QR code to create one with a phone, and the button to log in
             side = min(rect.height - 2 * margin, int(rect.width * .4))
-            self.blit(self.online_qrcode(caccount.BASE + '/joueurs', side), (rect.x + margin, rect.y + margin))
+            self.blit(self.online_qrcode(caccount.ACCOUNT_PAGE, side), (rect.x + margin, rect.y + margin))
             left = rect.x + 2 * margin + side
             width = rect.right - margin - left
             draw_line(self, translate('online-account-required'), pygame.Rect(left, rect.y + margin, width, line), text_color)

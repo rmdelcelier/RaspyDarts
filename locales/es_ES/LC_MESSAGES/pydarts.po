@@ -12065,7 +12065,7 @@ msgid "online-set-stats"
 msgstr "Enviar las estadísticas"
 
 msgid "online-set-account-help"
-msgstr "Esta cuenta sirve para jugar contra otras máquinas. Escanee este código QR con el teléfono para crear una, cambiar la contraseña, ver sus datos o eliminar la cuenta."
+msgstr "Para jugar contra otras máquinas, la máquina entra con la cuenta RaspyHub de uno de sus jugadores vinculados (Mis jugadores): ninguna contraseña que escribir. Escanee este código QR con su teléfono para crear una cuenta o gestionarla en compte.raspyhub.fr."
 
 msgid "online-set-games-help"
 msgstr "Su ficha (partidas ganadas, promedios, mejores tandas) y la lista de sus partidas en línea."
@@ -13464,3 +13464,12 @@ msgstr "LED de la diana"
 
 msgid "players-stats"
 msgstr "Estadísticas"
+
+msgid "online-hub-choose"
+msgstr "¿Qué jugador juega en línea?"
+
+msgid "online-hub-no-player"
+msgstr "Ningún jugador de la máquina está vinculado a una cuenta RaspyHub: vincule uno en Mis jugadores"
+
+msgid "online-error-blocked"
+msgstr "Esta cuenta está bloqueada en el servidor de partidas en línea"

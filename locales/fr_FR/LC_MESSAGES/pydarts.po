@@ -11632,7 +11632,7 @@ msgid "online-set-stats"
 msgstr "Envoyer les statistiques"
 
 msgid "online-set-account-help"
-msgstr "Ce compte sert à jouer contre d'autres bornes. Scannez ce QR code avec votre téléphone pour en créer un, changer de mot de passe, voir vos données ou supprimer votre compte."
+msgstr "Pour jouer contre d'autres bornes, la borne entre avec le compte RaspyHub d'un de ses joueurs reliés (Mes joueurs) : aucun mot de passe à taper. Scannez ce QR code avec votre téléphone pour créer un compte ou le gérer sur compte.raspyhub.fr."
 
 msgid "online-set-games-help"
 msgstr "Votre fiche (parties gagnées, moyennes, meilleures volées) et la liste de vos parties en ligne."
@@ -13031,3 +13031,12 @@ msgstr "LED de la cible"
 
 msgid "players-stats"
 msgstr "Statistiques"
+
+msgid "online-hub-choose"
+msgstr "Quel joueur joue en ligne ?"
+
+msgid "online-hub-no-player"
+msgstr "Aucun joueur de la borne n'est relié à un compte RaspyHub : reliez-en un dans Mes joueurs"
+
+msgid "online-error-blocked"
+msgstr "Ce compte est bloqué sur le serveur des parties en ligne"

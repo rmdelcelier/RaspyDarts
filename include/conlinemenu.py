@@ -2,21 +2,15 @@
 Paramètres > Réglages jeux en ligne : what concerns the online games, in one screen (it replaces Serveurs
 favoris).
 
-- The account of the borne on the server of the online games : logged in or out, its page on a
-  phone (QR code : password, data, deletion).
-- « Ma fiche » and « Mes parties » of this account (include/ccard.py), its statistics erased.
+- The account of the borne on the server of the online games : one of its players linked to RaspyHub
+  (include/caccount.py), logged in or out ; compte.raspyhub.fr on a phone (QR code).
 - The server, one of the favorite ones, their list changed.
 - The webcams and the microphone (include/cmedias.py), the emotes (include/cemotes.py), the statistics of the games.
 
 On the right (under the lines on a portrait screen) : what the line chosen does.
 """
 
-import json
 import os
-import queue
-import ssl
-import threading
-import urllib.request
 
 import pygame
 from include import cshapes
@@ -106,40 +100,6 @@ def change_account(screen, session):
         screen.online_session()
     elif screen.wait_validation('online-set-logout-question'):
         caccount.logout(screen)
-
-
-def erase_statistics(screen, session):
-    '''
-    The statistics of the account (Ma fiche, Mes parties) erased on the server, asked first : as on its
-    page on a phone, kept no more (which erases them), then kept again (the next games)
-    '''
-    if not screen.wait_validation('online-set-erase-question'):
-        return
-    results = queue.Queue(maxsize=1)
-
-    def work():
-        from include.ccard import fetch    # pylint: disable=import-outside-toplevel
-        card = fetch(session, 'fiche')
-        if isinstance(card, dict) and not card.get('keep', True):
-            # (refused on the page of the account : there is nothing, and it stays refused)
-            results.put((True, None))
-            return
-        try:
-            for keep in (False, True):
-                request = urllib.request.Request(
-                    caccount.BASE + '/joueurs-parties/statistiques', data=json.dumps({'garder': keep}).encode('utf-8'),
-                    headers={'Content-Type': 'application/json', 'Origin': caccount.BASE,
-                             'Cookie': caccount.COOKIE + '=' + session['token']}, method='POST')
-                urllib.request.urlopen(request, timeout=10, context=ssl.create_default_context()).close()
-            results.put((True, None))
-        except (OSError, ValueError) as error:
-            screen.logs.error(f"Online statistics not erased ({error})")
-            results.put((False, error))
-    threading.Thread(target=work, daemon=True).start()
-    done, _error = caccount.wait_screen(screen, ('online-set-erasing',), results)
-    if done is not None:
-        screen.message([screen.lang.translate('online-set-erased' if done else 'online-games-unavailable')], 2500,
-                       screen.colorset['menu-ok' if done else 'menu-ko'])
 
 
 def choose_emote(screen, names, slot):
@@ -291,8 +251,6 @@ def online_menu(screen):
         screen.menu_header(tr('online-settings'), tr('online-settings-sub'))
         rows = [('account', tr('online-set-account'), session['user']['username'] if session else tr('online-set-none')),
                 ('login', tr('online-set-logout' if session else 'online-identify'), None)]
-        if session:
-            rows += [('games', tr('online-games-title'), None), ('erase', tr('online-set-erase'), None)]
         rows += [('pseudo', tr('netgamecreator'), pseudo(screen)),
                  ('server', tr('online-set-server'), servers[0] if servers else tr('online-set-none')),
                  ('webcam', tr('online-set-webcam'), None),
@@ -323,7 +281,7 @@ def online_menu(screen):
         about = {'login': 'account', 'back': 'account'}.get(selected, selected)
         if about == 'account':
             side = int(min(inside.height * (0.85 if portrait else 0.5), inside.width * (0.42 if portrait else 0.8)))
-            code = screen.online_qrcode(caccount.BASE + '/joueurs', side)
+            code = screen.online_qrcode(caccount.ACCOUNT_PAGE, side)
             if portrait:
                 screen.blit(code, (inside.x, inside.centery - side // 2))
                 inside = pygame.Rect(inside.x + side + line // 2, inside.y, inside.width - side - line // 2, inside.height)
@@ -344,11 +302,6 @@ def online_menu(screen):
             continue
         if selected in ('account', 'login'):
             change_account(screen, session)
-        elif selected == 'games':
-            from include.ccard import Card    # pylint: disable=import-outside-toplevel
-            Card(screen, session).run()
-        elif selected == 'erase':
-            erase_statistics(screen, session)
         elif selected == 'webcam':
             medias_menu(screen)
         elif selected == 'emotes':

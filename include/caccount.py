@@ -1,4 +1,8 @@
-"""Compte du joueur en ligne de la borne : TLS, mot de passe masqué, session privée."""
+"""
+Account of the borne on the server of the online games : one of its players linked to RaspyHub
+(include/craspyhub.py). RaspyHub gives the borne a ticket for this server, which asks RaspyHub whose
+it is and opens a session (no password typed on the borne) ; the session kept private.
+"""
 import json
 import os
 import queue
@@ -18,6 +22,8 @@ from include import cpaths
 SERVER = 'video.chtiraspycard.fr'
 BASE = 'https://' + SERVER
 COOKIE = '__Host-chti_session'
+# Where the players create and manage their account (QR codes of the screens)
+ACCOUNT_PAGE = 'https://compte.raspyhub.fr'
 
 
 def set_server(host):
@@ -47,17 +53,25 @@ def forget_session():
         pass
 
 
-def load_session():
+def read_session():
     try:
         data = json.loads(session_file().read_text(encoding='utf-8'))
-        if (isinstance(data, dict) and isinstance(data.get('token'), str)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def load_session():
+    try:
+        data = read_session()
+        if (isinstance(data.get('hub_uid'), str) and isinstance(data.get('token'), str)
                 and 30 <= len(data['token']) <= 128
                 and all(c.isalnum() or c in '_-' for c in data['token'])
                 and isinstance(data.get('user'), dict)
                 and isinstance(data['user'].get('id'), int)
                 and isinstance(data['user'].get('username'), str)
                 and data.get('expires', 0) > time.time()
-                # An account of this server (sessions of before : asked again)
+                # An account of this server, entered by RaspyHub (sessions of before : asked again)
                 and data.get('server') == SERVER):
             return data
     except (OSError, ValueError, TypeError):
@@ -82,28 +96,36 @@ def save_session(data):
             pass
 
 
-def authenticate(username, password, remember=False):
-    """Le mot de passe n'est ni enregistré ni inclus dans les journaux."""
-    payload = json.dumps({'username':username, 'password':password,
-                          'remember':bool(remember)}).encode('utf-8')
-    request = urllib.request.Request(BASE+'/joueurs-auth/login', data=payload,
+def hub_authenticate(uid, version):
+    """
+    The player uid of the borne (linked to RaspyHub) as the account of the borne on the server : a
+    ticket of RaspyHub for this server, given to it. The session, ValueError : the key of the text
+    """
+    from include import craspyhub    # pylint: disable=import-outside-toplevel
+    status, data = craspyhub.call('POST', '/tickets', version, {'server': SERVER, 'uids': [uid]})
+    if status is None:
+        raise ValueError('online-error-unreachable')
+    given = [item.get('ticket') for item in data.get('tickets') or []
+             if isinstance(item, dict) and item.get('uid') == uid] if status == 200 else []
+    if not given or not isinstance(given[0], str):
+        raise ValueError('online-error-unavailable')
+    payload = json.dumps({'ticket': given[0], 'remember': True}).encode('utf-8')
+    request = urllib.request.Request(BASE+'/joueurs-auth/raspyhub', data=payload,
         headers={'Content-Type':'application/json', 'Origin':BASE}, method='POST')
     try:
-        with urllib.request.urlopen(request, timeout=10, context=ssl.create_default_context()) as response:
+        with urllib.request.urlopen(request, timeout=15, context=ssl.create_default_context()) as response:
             data = json.loads(response.read(8192).decode('utf-8'))
             cookie = SimpleCookie()
             for value in response.headers.get_all('Set-Cookie', []):
                 cookie.load(value)
             token = cookie[COOKIE].value
-        return {'token':token, 'user':data['user'], 'server':SERVER,
-                'expires':time.time()+(30*86400 if remember else 12*3600)}
+        return {'token':token, 'user':data['user'], 'server':SERVER, 'hub_uid':uid,
+                'expires':time.time()+30*86400}
     except urllib.error.HTTPError as error:
-        if error.code == 401:
-            raise ValueError('online-error-credentials')
+        if error.code == 403:
+            raise ValueError('online-error-blocked')
         if error.code == 429:
             raise ValueError('online-error-attempts')
-        if error.code == 400:
-            raise ValueError('online-error-rules')
         raise ValueError('online-error-unavailable')
     except (OSError, ValueError, KeyError):
         raise ValueError('online-error-unreachable')
@@ -152,56 +174,65 @@ def wait_screen(display, texts, results):
             return None, None
 
 
+def choose_player(display, players):
+    """
+    The player of the borne who plays online, among those linked to RaspyHub [(name, uid)] : the
+    one of the last time if still linked, the only one, else chosen. None : given up
+    """
+    last = read_session().get('hub_uid')
+    if len(players) == 1 or last in [uid for _name, uid in players]:
+        return next(uid for _name, uid in players if len(players) == 1 or uid == last)
+    items = [{'id': f'player{index}', 'action': 'player', 'text': name, 'shortcut': f'F{index + 1}' if index < 12 else None}
+             for index, (name, _uid) in enumerate(players)]
+    back = {'id': 'back', 'action': 'back', 'text': 'back', 'footer': 'left', 'shortcut': 'escape'}
+    choice = display.run_menu('online_players_choice', items + [back], items + [back],
+                              title=display.lang.translate('online-hub-choose')).get('id')
+    if not isinstance(choice, str) or not choice.startswith('player'):
+        return None
+    return players[int(choice[6:])][1]
+
+
 def login_dialog(display):
     """
-    Account of the borne asked by the input of the game (keyboard, keyboard on the screen,
-    knob of a USB pad, buttons) : pseudo, password (hidden), kept or not on the borne.
-    The session, None : given up
+    Account of the borne : one of its players linked to RaspyHub (the borne linked first if it is
+    not). The session, None : given up
     """
+    from include import craspyhub    # pylint: disable=import-outside-toplevel
     translate = display.lang.translate
-    # Account required : a QR code to create one with a phone
-    if not display.online_account_screen(BASE + '/joueurs'):
+    if not craspyhub.linked() and craspyhub.link_screen(display) != 'linked':
         return None
-    name = ''
-    while True:
-        name = display.input_value_item('string', name, 3, 18, text='online-username')
-        if name in (None, False, 'escape'):
-            return None
-        if not all(c.isascii() and (c.isalnum() or c in '_-') for c in name):
-            display.message([translate('online-username-rules')], 2500, display.colorset['menu-ko'])
-            continue
-        password = display.input_value_item('string', '', 10, 128, text='online-password', hidden=True)
-        if password in (None, False, 'escape'):
-            return None
-        remember = display.ask_yes_no(translate('online-remember'), cancel=True)
-        if remember is None:
-            return None
-        results = queue.Queue(maxsize=1)
+    players = craspyhub.linked_players()
+    if not players:
+        display.message([translate('online-hub-no-player')], 4000, display.colorset['menu-ko'])
+        return None
+    uid = choose_player(display, players)
+    if uid is None:
+        return None
+    results = queue.Queue(maxsize=1)
+    version = display.config.pyDartsVersion
 
-        def worker(name=name, password=password, remember=remember):
-            try:
-                results.put((authenticate(name, password, remember), None))
-            except Exception as error:
-                results.put((None, str(error)))
-        threading.Thread(target=worker, daemon=True).start()
-        password = ''
-        result, error = wait_screen(display, ('online-checking-account', 'online-escape-back'), results)
-        if result:
-            try:
-                if remember:
-                    save_session(result)
-                else:
-                    forget_session()
-            except OSError:
-                # Connexion valide, conservation limitée à la mémoire.
-                pass
-            user = result.get('user') or {}
-            display.message([translate('online-logged-in').format(name=user.get('username', name))],
-                            2000, display.colorset['menu-ok'])
-            return result
-        if error is None:
-            return None
+    def worker():
+        try:
+            results.put((hub_authenticate(uid, version), None))
+        except Exception as error:    # pylint: disable=broad-except
+            results.put((None, str(error)))
+    threading.Thread(target=worker, daemon=True).start()
+    result, error = wait_screen(display, ('online-checking-account', 'online-escape-back'), results)
+    if result:
+        try:
+            save_session(result)
+        except OSError:
+            # (the session kept in memory only)
+            pass
+        # Its games and tickets carry the uid of the player (the first player of an online game is
+        # named as the account)
+        craspyhub.set_online_account(result['user'].get('username'), uid)
+        display.message([translate('online-logged-in').format(name=result['user'].get('username', ''))],
+                        2000, display.colorset['menu-ok'])
+        return result
+    if error is not None:
         display.message([translate(error)], 2500, display.colorset['menu-ko'])
+    return None
 
 
 def logout(display):

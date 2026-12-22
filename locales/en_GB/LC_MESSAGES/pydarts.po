@@ -12061,7 +12061,7 @@ msgid "online-set-stats"
 msgstr "Send the statistics"
 
 msgid "online-set-account-help"
-msgstr "This account is used to play against other machines. Scan this QR code with your phone to create one, change your password, see your data or delete your account."
+msgstr "To play against other machines, the machine enters with the RaspyHub account of one of its linked players (My players): no password to type. Scan this QR code with your phone to create an account or manage it on compte.raspyhub.fr."
 
 msgid "online-set-games-help"
 msgstr "Your card (games won, averages, best visits) and the list of your online games."
@@ -13460,3 +13460,12 @@ msgstr "LED of the target"
 
 msgid "players-stats"
 msgstr "Statistics"
+
+msgid "online-hub-choose"
+msgstr "Which player plays online?"
+
+msgid "online-hub-no-player"
+msgstr "No player of the machine is linked to a RaspyHub account: link one in My players"
+
+msgid "online-error-blocked"
+msgstr "This account is blocked on the online games server"
