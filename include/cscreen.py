@@ -4231,13 +4231,13 @@ class Screen(pygame.Surface):
             self.blit_text2(label if isinstance(label, str) else value, rect, text_color)
         return (rect.x, rect.y, rect.w, rect.h)
 
-    def display_button(self, selected, text, special, rect=None, inset=False):
+    def display_button(self, selected, text, special, rect=None, inset=False, divider=None):
         '''
         Display buttons at bottom of menus : escape, save, continue, ... rect : drawn there (a place
-        chosen in Boutons et raccourcis, the screen of the players) ; inset : see draw_footer_button
+        chosen in Boutons et raccourcis, the screen of the players) ; inset, divider : see draw_footer_button
         '''
         if rect is not None:
-            return self.draw_footer_button(pygame.Rect(rect), selected, text, inset=inset)
+            return self.draw_footer_button(pygame.Rect(rect), selected, text, inset=inset, divider=divider)
         return self.draw_footer_button(pygame.Rect(self.footer_rect(special)), selected, text)
 
     def display_page_tabs(self, labels, ids, selected, shown, click_zones, shortcuts):
@@ -4249,9 +4249,12 @@ class Screen(pygame.Surface):
         margin, gap = self.res['x'] // 32, self.res['x'] // 100
         width = (self.res['x'] - 2 * margin - gap * (len(ids) - 1)) // len(ids)
         top = self.footer_rect('tab1')[1]
-        for number, (ident, label) in enumerate(zip(ids, labels)):
-            rect = (margin + number * (width + gap), top, width, self.tab_height())
-            click_zones[f'F{ident}'] = self.display_button(ident == selected, label, special='tab1', rect=rect, inset=True)
+        rects = [pygame.Rect(margin + number * (width + gap), top, width, self.tab_height()) for number in range(len(ids))]
+        # (the same size of text in every tab : the one the longest word needs)
+        divider = self.tabs_divider(list(zip(labels, rects)))
+        for ident, label, rect in zip(ids, labels, rects):
+            click_zones[f'F{ident}'] = self.display_button(ident == selected, label, special='tab1', rect=rect, inset=True,
+                                                           divider=divider)
             shortcuts.append(f'F{ident}')
             if ident == shown:
                 pygame.draw.rect(self.screen, self.colorset['menu-selected'], self.tab_underline(pygame.Rect(rect)))
@@ -4262,6 +4265,30 @@ class Screen(pygame.Surface):
         16th of the height of a portrait screen made them too high for their narrow width)
         '''
         return int(min(self.res_x, self.res_y) / 16)
+
+    def tabs_divider(self, tabs):
+        '''
+        The divider of blit_text (the size of the text : the height of its box divided by it) which gives
+        the texts of these tabs [(text, rect)] one size, the largest that fits in each of them (else each
+        text has its own size : Son bigger than Démarrage)
+        '''
+        key = tuple((str(text), tuple(pygame.Rect(rect))) for text, rect in tabs)
+        cache = self.__dict__.setdefault('tabs_dividers', {})
+        if key in cache:
+            return cache[key]
+        sizes, height = [], None
+        for text, rect in tabs:
+            inner = self.footer_text_rect(pygame.Rect(rect), True)
+            height = inner.height - 2 * self.margin
+            scaled = self.scale_text(self.lang.translate(str(text)), inner.width - 2 * self.margin, height)
+            if scaled:
+                sizes.append(scaled[0])
+        # (between two dividers giving the same whole size : blit_text takes int(height / divider))
+        divider = height / (min(sizes) + 0.5) if sizes and height else None
+        if len(cache) > 64:
+            cache.clear()
+        cache[key] = divider
+        return divider
 
     def tab_head(self, rect):
         '''
@@ -4331,10 +4358,25 @@ class Screen(pygame.Surface):
             return (rect.x, rect.y, rect.width, rect.height)
         return self.draw_footer_button(rect, selected, text)
 
-    def draw_footer_button(self, rect, selected, text, inset=False):
+    def footer_radius(self, height):
+        if self.colorset['button-radius'] == 'max':
+            return int(height / 2)
+        return min(int(height / 2), int(self.colorset['button-radius']))
+
+    def footer_text_rect(self, rect, inset):
+        '''
+        Where the text of a button of draw_footer_button goes (inset : inside its rounded ends)
+        '''
+        if not inset:
+            return rect
+        side = min(int(rect.width / 4), int(self.footer_radius(rect.height) * 0.6) + max(2, rect.height // 10))
+        return rect.inflate(-2 * side, 0)
+
+    def draw_footer_button(self, rect, selected, text, inset=False, divider=None):
         '''
         A button of the bottom of the menus drawn in rect : its rect (x, y, w, h). inset : the text
-        kept inside the rounded ends (a tab : narrow in portrait, its text made smaller)
+        kept inside the rounded ends (a tab : narrow in portrait, its text made smaller) ; divider : the
+        size of the text given (the tabs of a page : tabs_divider)
         '''
         height = rect.height
         if selected:
@@ -4350,17 +4392,10 @@ class Screen(pygame.Surface):
             border_size = 0
             padding = 0
 
-        if self.colorset['button-radius'] == 'max':
-            border_radius = int(height / 2)
-        else:
-            border_radius = min(int(height / 2), int(self.colorset['button-radius']))
+        border_radius = self.footer_radius(height)
 
         self.new_blit_rect2(rect, background_color, padding, border_color, border_size, corners='All', border_radius=border_radius)
-        if inset:
-            side = min(int(rect.width / 4), int(border_radius * 0.6) + max(2, rect.height // 10))
-            self.blit_text2(text, rect.inflate(-2 * side, 0), color=text_color)
-        else:
-            self.blit_text2(text, rect, color=text_color)
+        self.blit_text2(text, self.footer_text_rect(rect, inset), color=text_color, divider=divider or 1.5)
 
         return (rect[0], rect[1], rect[2], rect[3])
 
@@ -10623,8 +10658,11 @@ class Screen(pygame.Surface):
                 return
             if listed[index - 1].get('action') == 'tab':
                 # The head of a tab (Paramétrage matériel) : drawn as those of Paramétrage du jeu, by the same function
+                heads = [(self.button_text(button), self.tab_head(rects[number])) for number, button in enumerate(listed, 1)
+                         if button.get('action') == 'tab' and number in rects]
                 drawn[index] = pygame.Rect(self.draw_footer_button(self.tab_head(rects[index]), index == selected,
-                                                                   self.button_text(listed[index - 1]), inset=True))
+                                                                   self.button_text(listed[index - 1]), inset=True,
+                                                                   divider=self.tabs_divider(heads)))
                 looks[index] = state(index)
                 return
             look = state(index)
