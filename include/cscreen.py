@@ -4231,13 +4231,13 @@ class Screen(pygame.Surface):
             self.blit_text2(label if isinstance(label, str) else value, rect, text_color)
         return (rect.x, rect.y, rect.w, rect.h)
 
-    def display_button(self, selected, text, special, rect=None):
+    def display_button(self, selected, text, special, rect=None, inset=False):
         '''
         Display buttons at bottom of menus : escape, save, continue, ... rect : drawn there (a place
-        chosen in Boutons et raccourcis, the screen of the players)
+        chosen in Boutons et raccourcis, the screen of the players) ; inset : see draw_footer_button
         '''
         if rect is not None:
-            return self.draw_footer_button(pygame.Rect(rect), selected, text)
+            return self.draw_footer_button(pygame.Rect(rect), selected, text, inset=inset)
         return self.draw_footer_button(pygame.Rect(self.footer_rect(special)), selected, text)
 
     def display_page_tabs(self, labels, ids, selected, shown, click_zones, shortcuts):
@@ -4250,12 +4250,32 @@ class Screen(pygame.Surface):
         width = (self.res['x'] - 2 * margin - gap * (len(ids) - 1)) // len(ids)
         top = self.footer_rect('tab1')[1]
         for number, (ident, label) in enumerate(zip(ids, labels)):
-            rect = (margin + number * (width + gap), top, width, self.res_y_16)
-            click_zones[f'F{ident}'] = self.display_button(ident == selected, label, special='tab1', rect=rect)
+            rect = (margin + number * (width + gap), top, width, self.tab_height())
+            click_zones[f'F{ident}'] = self.display_button(ident == selected, label, special='tab1', rect=rect, inset=True)
             shortcuts.append(f'F{ident}')
             if ident == shown:
-                pygame.draw.rect(self.screen, self.colorset['menu-selected'],
-                                 (rect[0], rect[1] + rect[3] + 2, width, max(3, self.res['y'] // 150)))
+                pygame.draw.rect(self.screen, self.colorset['menu-selected'], self.tab_underline(pygame.Rect(rect)))
+
+    def tab_height(self):
+        '''
+        The height of the tabs of a page : a 16th of the smaller side (in portrait as in landscape ; a
+        16th of the height of a portrait screen made them too high for their narrow width)
+        '''
+        return int(min(self.res_x, self.res_y) / 16)
+
+    def tab_head(self, rect):
+        '''
+        The head of a tab of Paramétrage matériel (placed in parts of the screen) : as high as the tabs of
+        the other pages (tab_height), from its top
+        '''
+        rect = pygame.Rect(rect)
+        return pygame.Rect(rect.x, rect.y, rect.width, min(rect.height, self.tab_height()))
+
+    def tab_underline(self, rect):
+        '''
+        The line under the tab shown (rect : the tab)
+        '''
+        return pygame.Rect(rect.x, rect.bottom + 2, rect.width, max(3, min(self.res_x, self.res_y) // 150))
 
     def footer_rect(self, special):
         '''
@@ -4311,9 +4331,10 @@ class Screen(pygame.Surface):
             return (rect.x, rect.y, rect.width, rect.height)
         return self.draw_footer_button(rect, selected, text)
 
-    def draw_footer_button(self, rect, selected, text):
+    def draw_footer_button(self, rect, selected, text, inset=False):
         '''
-        A button of the bottom of the menus drawn in rect : its rect (x, y, w, h)
+        A button of the bottom of the menus drawn in rect : its rect (x, y, w, h). inset : the text
+        kept inside the rounded ends (a tab : narrow in portrait, its text made smaller)
         '''
         height = rect.height
         if selected:
@@ -4335,7 +4356,11 @@ class Screen(pygame.Surface):
             border_radius = min(int(height / 2), int(self.colorset['button-radius']))
 
         self.new_blit_rect2(rect, background_color, padding, border_color, border_size, corners='All', border_radius=border_radius)
-        self.blit_text2(text, rect, color=text_color)
+        if inset:
+            side = min(int(rect.width / 4), int(border_radius * 0.6) + max(2, rect.height // 10))
+            self.blit_text2(text, rect.inflate(-2 * side, 0), color=text_color)
+        else:
+            self.blit_text2(text, rect, color=text_color)
 
         return (rect[0], rect[1], rect[2], rect[3])
 
@@ -10598,8 +10623,8 @@ class Screen(pygame.Surface):
                 return
             if listed[index - 1].get('action') == 'tab':
                 # The head of a tab (Paramétrage matériel) : drawn as those of Paramétrage du jeu, by the same function
-                drawn[index] = pygame.Rect(self.draw_footer_button(pygame.Rect(rects[index]), index == selected,
-                                                                   self.button_text(listed[index - 1])))
+                drawn[index] = pygame.Rect(self.draw_footer_button(self.tab_head(rects[index]), index == selected,
+                                                                   self.button_text(listed[index - 1]), inset=True))
                 looks[index] = state(index)
                 return
             look = state(index)
@@ -10669,8 +10694,7 @@ class Screen(pygame.Surface):
                 # The head of the tab shown (Paramétrage matériel) : a line under it, as under the tabs of Paramétrage du jeu
                 shown_head = next((rects[index] for index, button in enumerate(listed, 1)
                                    if button.get('action') == 'tab' and not button.get('follow') and index in rects), None)
-                underline = None if shown_head is None else pygame.Rect(shown_head.x, shown_head.bottom + 2, shown_head.width,
-                                                                         max(3, self.res['y'] // 150))
+                underline = None if shown_head is None else self.tab_underline(self.tab_head(shown_head))
                 cache_key = (name, 'styled', title, subtitle, repr(menu.get('background')), repr(self.menu_text_look(name, 'title')),
                              repr(self.menu_text_look(name, 'subtitle')), repr(show_version),
                              repr(info), tuple(self.screen.get_size()), getattr(self.file_class, 'theme_dir', None), self.background,
