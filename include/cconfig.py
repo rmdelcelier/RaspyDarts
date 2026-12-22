@@ -1070,14 +1070,17 @@ SEGMENT_PARTS = ('D', 'SO', 'T', 'SI')
 # from the edge : one segment to the bull, the next one back to the edge...), the bull at the end
 # (3 for the simple, 1 for the double). path : 'quarters' (there and back, from the entry again
 # every 5 segments), 'zigzag' (there and back over the whole target), 'same' (every segment the
-# same way) ; inward : the first segment entered by its edge (else by the bull)
+# same way) ; inward : the first segment entered by its edge (else by the bull) ; swap_out : in a
+# segment entered by the bull, the 2nd and 3rd LED of the outer simple the other way round (as on
+# the boards of the DartCab : JiLedsConfig, a cabinet in use)
 DARTCAB_LAYOUT = {'tire': 2, 'D': 2, 'SO': 4, 'T': 1, 'SI': 3, 'SB': 3, 'DB': 1, 'start': 3,
-                  'clockwise': False, 'path': 'quarters', 'inward': True, 'tire_first': True}
+                  'clockwise': False, 'path': 'quarters', 'inward': True, 'tire_first': True,
+                  'swap_out': True}
 # The boards of LED of the target whose LED are known (the wizard : cwizard.LED_BOARDS) : as many by
 # part, wired as the DartCab (ChtiLEDs : 5 in the outer simple, 6 in the simple bull ; Targetled :
 # as the DartCab) ; a tire added to them : 2 LED by segment
 BOARD_LAYOUTS = {'mm-ed110': DARTCAB_LAYOUT, 'raspyleds': DARTCAB_LAYOUT, 'targetled': DARTCAB_LAYOUT,
-                 'chtileds': dict(DARTCAB_LAYOUT, SO=5, SB=6)}
+                 'chtileds': dict(DARTCAB_LAYOUT, SO=5, SB=6, swap_out=False)}
 # What a target has : its tire, its quarters (the 20 segments), its bull
 TARGET_PARTS = ('tire', 'quarters', 'bull')
 # The answers of « Pneu de la cible » (the wizard) : the parts with LED
@@ -1119,9 +1122,24 @@ def target_leds(layout, parts=TARGET_PARTS):
     left empty
     '''
     leds = {key: [] for key in [f'{kind}{segment}' for kind in 'SDTE' for segment in range(1, 21)] + ['SB', 'DB']}
+    segments = {}
     for part, segment, number in led_chain(layout, parts):
-        key = part if segment is None else f"{'S' if part in ('SO', 'SI') else part}{segment}"
-        leds[key].append(str(number))
+        if segment is None or part == 'E':
+            leds[part if segment is None else f'E{segment}'].append(str(number))
+        else:
+            segments.setdefault(segment, []).append((part, str(number)))
+    # A segment as the animations read it (CStrip : the circles) : its simple from the bull to the
+    # edge (the inner simple, then the outer one), the double the other way round from the wire,
+    # as the sections written by hand
+    for segment, wired in segments.items():
+        leds[f'D{segment}'] = [number for part, number in reversed(wired) if part == 'D']
+        outward = wired if wired[0][0] != 'D' else wired[::-1]
+        leds[f'S{segment}'] = [number for part, number in outward if part in ('SI', 'SO')]
+        if outward is wired and layout.get('swap_out') and layout['SO'] >= 3:
+            first = layout['SI'] if 'SI' in [part for part, _number in wired] else 0
+            simple = leds[f'S{segment}']
+            simple[first + 1], simple[first + 2] = simple[first + 2], simple[first + 1]
+        leds[f'T{segment}'] = [number for part, number in outward if part == 'T']
     return {key: ','.join(numbers) for key, numbers in leds.items()}
 
 # Leds of the target of the Ch'ti Raspycard (ChtiLEDs, 227 LED : 8 by simple, 2 by double, 1 by
@@ -1192,7 +1210,9 @@ MMWorksVDartsCardConfig = {
 
 # Themes renamed : remi is now sombre. A configuration naming one of them uses the folder which
 # exists (an installation of before keeps its theme, a new one finds sombre)
-RENAMED_THEMES = {'remi': 'sombre', 'sombre': 'remi'}
+# clear : the old light theme (a Colorset.cfg only), clair in its place since the 4.6.13 ; a folder
+# clear kept from before is still used (not the other way)
+RENAMED_THEMES = {'remi': 'sombre', 'sombre': 'remi', 'clear': 'clair'}
 
 
 def theme_folder_name(user_dir, name):
@@ -2210,20 +2230,15 @@ class Config:
         '''
         Init and get the ColorSet
         '''
-        try:         
-            colorset = self.read_colorset(f"{personnal_dir}/themes/{colorset}/other/Colorset.cfg")
-        except:
+        # (then the light theme : clair, or clear kept from before the 4.6.13)
+        error = None
+        for path in (f"{colorset}/other", colorset, "clair/other", "clear/other", "clear"):
             try:
-                colorset = self.read_colorset(f"{personnal_dir}/themes/{colorset}/Colorset.cfg")
-            except:
-                try:                
-                    colorset = self.read_colorset(f"{personnal_dir}/themes/clear/other/Colorset.cfg")
-                except:
-                    try:                
-                        colorset = self.read_colorset(f"{personnal_dir}/themes/clear/Colorset.cfg")                
-                    except Exception as e:
-                        self.logs.warning("Error during load of custom colorset")
-                        self.logs.warning(f"Error was {e}")
+                return self.read_colorset(f"{personnal_dir}/themes/{path}/Colorset.cfg")
+            except Exception as e:    # pylint: disable=broad-except
+                error = e
+        self.logs.warning("Error during load of custom colorset")
+        self.logs.warning(f"Error was {error}")
         return colorset
     
     def set_value_colorset(self, colorset_path, list_of_key_and_value):

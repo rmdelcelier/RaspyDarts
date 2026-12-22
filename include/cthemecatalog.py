@@ -48,11 +48,24 @@ def version_tuple(text):
     return tuple(int(part) for part in re.findall(r'\d+', str(text or '')))
 
 
-# The author of the themes given with RaspyDarts (clear, sombre) in the catalogue
+# The author of the themes given with RaspyDarts (clair, sombre ; clear before) in the catalogue
 DELIVERED_AUTHOR = 'RaspyDarts'
-# Their last version given without HUB_FILE (the example files of the 4.6.10 and before) : a
-# newer one in the catalogue is an update
-DELIVERED_VERSIONS = {'clear': 1, 'sombre': 2}
+# Their last version given without HUB_FILE (the example files of the 4.6.10 and before ; clair
+# since the 4.6.13) : a newer one in the catalogue is an update
+DELIVERED_VERSIONS = {'clear': 1, 'clair': 1, 'sombre': 2}
+# A theme given with RaspyDarts in the folder of the one it replaces : clair, where clear (a
+# Colorset.cfg only) was ; that one is its version 0, the new one installed beside it
+REPLACED = {'clair': 'clear'}
+
+
+def delivered_folder(theme, folder):
+    '''
+    The folder where a theme of the catalogue goes : its own (clair), not the one it replaces (clear)
+    '''
+    name = str(theme.get('name') or '').casefold()
+    if folder and str(theme.get('author') or '') == DELIVERED_AUTHOR and REPLACED.get(name) == folder.casefold():
+        return name
+    return folder
 # The versions of a theme already proposed at the start : {"<id>": version}
 OFFERS_FILE = os.path.join(cpaths.user_dir(), 'raspyhub', 'theme_offers.json')
 # In it : the version of RaspyDarts which looked for them last
@@ -85,10 +98,14 @@ def installed(screen, themes=None):
     for theme in themes or []:
         if theme.get('id') in found or str(theme.get('author') or '') != DELIVERED_AUTHOR:
             continue
-        name = folders.get(str(theme.get('name') or '').casefold())
+        wanted = str(theme.get('name') or '').casefold()
+        name = folders.get(wanted)
         if name is not None:
             version = int(theme.get('version') or 0)
             found[theme['id']] = (min(version, DELIVERED_VERSIONS.get(name.casefold(), version)), name)
+        elif folders.get(REPLACED.get(wanted, '')) is not None:
+            # (the old one it replaces : any version of the new one is newer)
+            found[theme['id']] = (0, folders[REPLACED[wanted]])
     return found
 
 
@@ -333,7 +350,9 @@ def offer(screen):
         return False
     _version, folder = installed(screen, [theme])[theme['id']]
     try:
-        name = cthemefiles.install(screen, zip_path, origin=origin_of(theme), name=folder, replace=True)
+        # (clair beside clear : the old one stays, its own colours kept)
+        name = cthemefiles.install(screen, zip_path, origin=origin_of(theme), name=delivered_folder(theme, folder),
+                                   replace=True)
     finally:
         shutil.rmtree(os.path.dirname(zip_path), ignore_errors=True)
     if name is None:
@@ -397,7 +416,7 @@ def take(screen, theme):
     if zip_path is None:
         return
     # (installed here : in its folder, « sombre » and not « Sombre » beside it)
-    name = installed(screen, [theme]).get(theme['id'], (0, None))[1] \
+    name = delivered_folder(theme, installed(screen, [theme]).get(theme['id'], (0, None))[1]) \
         or re.sub(r'[^\w.-]+', '_', str(theme.get('name') or '')).strip('._') or None
     try:
         cthemefiles.install(screen, zip_path, origin=origin_of(theme), name=name)

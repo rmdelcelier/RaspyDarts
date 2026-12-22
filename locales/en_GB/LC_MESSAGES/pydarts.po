@@ -13448,3 +13448,12 @@ msgstr "Yes"
 
 msgid "smooth-edges-no"
 msgstr "No"
+
+msgid "tab-target"
+msgstr "Target"
+
+msgid "setup-card"
+msgstr "Card and reading of the darts"
+
+msgid "setup-target-leds"
+msgstr "LED of the target"

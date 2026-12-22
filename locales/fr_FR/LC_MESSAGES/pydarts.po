@@ -13019,3 +13019,12 @@ msgstr "Oui"
 
 msgid "smooth-edges-no"
 msgstr "Non"
+
+msgid "tab-target"
+msgstr "Cible"
+
+msgid "setup-card"
+msgstr "Carte et lecture des fléchettes"
+
+msgid "setup-target-leds"
+msgstr "LED de la cible"

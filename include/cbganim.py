@@ -168,11 +168,13 @@ def wanted_rate(setting, machine):
 
 def source_key(path):
     '''
-    Name of the files prepared from a video : changes with the video (its place, size, date)
+    Name of the files prepared from a video : changes with the video (the file, its size, date) ;
+    the same for its links (a theme completed from its base, include/cthemebase.py : the video of
+    sombre in clair, prepared once for both)
     '''
     try:
         stat = os.stat(path)
-        text = f"{os.path.realpath(path)}|{stat.st_size}|{int(stat.st_mtime)}"
+        text = f"{stat.st_dev}:{stat.st_ino}|{stat.st_size}|{int(stat.st_mtime)}"
     except OSError:
         text = os.path.realpath(path)
     return hashlib.sha1(text.encode('utf-8')).hexdigest()[:12]
@@ -204,7 +206,9 @@ def keep_source(path, logs=None):
 def clean_cache(path=None, rate=0):
     '''
     The frames prepared from other videos or at another rate removed (about 100 MB each) ;
-    path, rate : the video chosen and its rate (its still picture kept), None : all removed
+    path, rate : the video chosen and its rate (its still picture kept), and the files of the
+    video shown before it (another theme chosen, then the one of before again : not prepared
+    again) ; None : all removed
     '''
     try:
         names = os.listdir(cache_dir())
@@ -213,6 +217,11 @@ def clean_cache(path=None, rate=0):
     kept = ()
     if path:
         kept = (os.path.basename(still_path(path)),) + tuple(os.path.basename(name) for name in frames_paths(path, rate))
+        # (the names begin with the key of their video : source_key)
+        others = [name for name in names if name.endswith('.pal8') and name[:12] != kept[0][:12]]
+        if others:
+            last = max(others, key=lambda name: os.path.getmtime(os.path.join(cache_dir(), name)))
+            kept += tuple(name for name in names if name.startswith(last[:12]))
     for name in names:
         if name not in kept:
             try:
@@ -801,7 +810,8 @@ class AnimatedBackground:
         ''' The animated background of this screen shown '''
         # The settings of this screen (its own animated background, else the one of all the screens)
         work = self.work_for(name)
-        if work != self.work:
+        # (the same settings in another theme : its own video, at the same place in it)
+        if work != self.work or (self.settings()[0] or None) != self.source:
             self.work = work
             self.apply_settings()
         self.shade = self.shade_of(name)

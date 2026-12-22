@@ -46,6 +46,7 @@ from include import cerrors
 from include import cpower
 from include import cimposed
 
+import threading
 from threading import Event
 
 try:
@@ -93,7 +94,10 @@ try:
     ####
     # LOAD colorset
     ####
-    # Through get_value : the name of a renamed theme (remi, sombre) gives the folder which exists
+    # A theme made on another one (clair, made on sombre) : the files it does not have, taken from it
+    from include import cthemebase
+    cthemebase.complete_all(Config.themes_dir, logs)
+    # Through get_value : the name of a renamed theme (remi, sombre ; clear, clair) gives the folder which exists
     colorset_theme = Config.get_value('SectionGlobals', 'colorset')
     # For random files
     File = cfiles.Cfile(Config, logs, theme=colorset_theme)
@@ -336,6 +340,19 @@ image_player = cimages.Images(logs, File, level=video_level)
 display = cscreen.Screen(Config, logs, File, Lang, rpi, dmd, video_player, image_player, Font=font, wait_event_time=wait_event_time)
 
 image_player.set_display(display)
+
+def settings_ahead():
+    '''
+    What Paramétrage du jeu asks the system (the modes of the screen, the Wi-Fi), asked once
+    while the menu shows : the screen opens at once
+    '''
+    try:
+        display.screen_modes()
+        from include import cwifi   # pylint: disable=import-outside-toplevel
+        cwifi.device()
+    except Exception as error:     # pylint: disable=broad-except
+        logs.log('WARNING', f"Settings asked ahead : {error}")
+threading.Thread(target=settings_ahead, daemon=True).start()
 
 rpi.set_play_sound(display.play_sound)
 rpi.set_send_insult(dmd.send_insult)
@@ -1708,6 +1725,16 @@ try:
 
                         elif setup == 'test-toys':
                             display.test_toys_menu()
+
+                        elif setup in ('setup-card', 'setup-target-leds'):
+                            # THE CARD AND THE READING OF THE DARTS, THE LED OF THE TARGET : the screens of the wizard
+                            display.led_servers = led_servers
+                            changed = display.wizard_part('card' if setup == 'setup-card' else 'target_leds')
+                            config_leds = Config.read_file("Raspberry_Leds")
+                            config_target_leds = Config.read_file("LEDTarget")
+                            if changed == 'restart':
+                                game_type = 'restart'
+                                break
 
                         elif setup == 'reset':
                             response = display.wait_validation("reinit-question")

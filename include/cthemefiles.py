@@ -442,6 +442,9 @@ def install(screen, source, origin=None, name=None, replace=False):
             if kept:
                 os.rename(kept, target)
             raise
+        # (a theme made on another one : the files it does not have, taken from it)
+        from include import cthemebase    # pylint: disable=import-outside-toplevel
+        cthemebase.complete(target, screen.logs)
         if kept:
             screen.logs.info(f"Theme {name} replaced : the old one kept in {kept}")
         screen.logs.info(f"Theme {name} imported from {source}")

@@ -1930,6 +1930,30 @@ class Screen(pygame.Surface):
         finally:
             self.blur_background = False
 
+    def wizard_part(self, name):
+        '''
+        A part of the wizard opened from Paramétrage du jeu or Paramétrage matériel, with its look and its
+        background : the lines of « Vérifions vos paramètres » (card, target_leds, raspyhub : include/ccheck.py
+        edit) or a step alone (wifi, hostname : applied at once). 'restart' : the game to start again
+        '''
+        from include import ccheck    # pylint: disable=import-outside-toplevel
+
+        def run(screen):
+            if name == 'wifi':
+                from include import cwifi    # pylint: disable=import-outside-toplevel
+                return cwifi.step(screen)
+            if name == 'hostname':
+                from include import chostname    # pylint: disable=import-outside-toplevel
+                return chostname.step(screen)
+            return ccheck.edit(screen, name, keep_buttons=name == 'card')
+
+        self.blur_background = True
+        try:
+            return self.on_desktop(lambda: self.run_with_look('wizard', run))
+        finally:
+            self.blur_background = False
+            self.reset_background()
+
     def check_settings(self):
         '''
         A configuration put on the SD card : « Vérifions vos paramètres » (include/ccheck.py), its
@@ -2192,7 +2216,7 @@ class Screen(pygame.Surface):
             self.logs.info(f"Wizard : GranBoard {address} chosen, its mode on")
             return 'next'
         if step == 'card':
-            card = cwizard.choose_card(self, back=True)
+            card = cwizard.choose_card(self, back=True, current=state.get('card_now'))
             if card == cwizard.BACK:
                 return card
             state['card'] = card
@@ -8663,11 +8687,16 @@ class Screen(pygame.Surface):
         '''
         if os.path.exists('/dev/dri/card0') or not os.path.exists(self.SCREEN_MODE_TOOL):
             return None
-        try:
-            lines = subprocess.run(['sudo', '-n', self.SCREEN_MODE_TOOL, '--modes'], capture_output=True,
-                                   text=True, timeout=15, check=False).stdout.splitlines()
-        except (OSError, subprocess.SubprocessError):
-            return None
+        # (asked once : 0,3 s on a Pi 3 at each opening of Paramétrage du jeu ; a mode chosen is
+        # taken by the system at the next start only)
+        lines = getattr(self, 'screen_mode_lines', None)
+        if lines is None:
+            try:
+                lines = subprocess.run(['sudo', '-n', self.SCREEN_MODE_TOOL, '--modes'], capture_output=True,
+                                       text=True, timeout=15, check=False).stdout.splitlines()
+            except (OSError, subprocess.SubprocessError):
+                return None
+            self.screen_mode_lines = lines
         try:
             with open(self.SCREEN_MODE_STATE, encoding='utf-8') as state:
                 manual = state.read().split()[1:2] in (['choix'], ['choix-essai'], ['choix-vu'])
@@ -8705,6 +8734,7 @@ class Screen(pygame.Surface):
             return False
         command = [self.SCREEN_MODE_TOOL, '--choisir'] + wanted.split()
         result = subprocess.run(['sudo', '-n'] + command, capture_output=True, text=True, timeout=30, check=False)
+        self.screen_mode_lines = None
         if result.returncode != 0:
             self.logs.error(f"Screen mode {wanted} not applied : {result.stdout.strip()} {result.stderr.strip()}")
             self.message([self.lang.translate('screen-mode-error')], 2500, self.colorset['menu-ko'], 'middle', 'big')
@@ -8729,8 +8759,13 @@ class Screen(pygame.Surface):
                          'message_animation', 'message_background', 'activity_corner', 'smooth_edges')),
         ('tab-lights', ('light_target', 'light_strip', 'idle_light', 'idle_strip_color', 'idle_target_color')),
         ('tab-start', ('fast_games_mode', 'only_favorites_games_mode', 'direct_play', 'direct_play_game')),
-        ('tab-system', ('locale', 'check_for_updates', 'update_ready', 'send_stats', 'stats_days_kept', 'debuglevel')),
+        ('tab-system', ('locale', 'check_for_updates', 'update_ready', 'send_stats', 'stats_days_kept', 'debuglevel',
+                        'wifi-title', 'hostname-title', 'technical-informations', 'logs-send-button', 'raspyhub-link-title')),
     )
+    # Système : lines which open a screen of the wizard (their value : what is there now), then buttons in
+    # a row under them (the technical informations of F9, Envoyer mes journaux, Relier la borne à RaspyHub) :
+    # Screen.system_actions
+    SYSTEM_ACTIONS = ('wifi-title', 'hostname-title', 'technical-informations', 'logs-send-button', 'raspyhub-link-title')
 
     # Son > Réglage fin des sons : the share of each family of sounds in the volume of the game,
     # unfolded under its line when it is validated (folded : the tab Son shows the volume of the
@@ -8739,7 +8774,7 @@ class Screen(pygame.Surface):
                   'sounds_player', 'sounds_player_name', 'sounds_hit', 'sounds_miss', 'sounds_event', 'sounds_trophy',
                   'sounds_speech', 'sounds_victory', 'sounds_victory_music', 'sounds_menu')
     # Lines of the screen which are not settings of the game (not saved in its file)
-    NOT_SAVED = ('screen_mode', 'system_volume', 'sounds_fine')
+    NOT_SAVED = ('screen_mode', 'system_volume', 'sounds_fine') + SYSTEM_ACTIONS
 
     # The sound heard when the volume of a family is chosen
     SOUND_SAMPLES = {'start': 'Bingo_intro', 'start_video': 'Bingo_intro', 'next': 'next_player', 'player': 'beep1', 'hit': 'T20', 'miss': 'miss', 'event': 'DiceRoll',
@@ -8784,6 +8819,52 @@ class Screen(pygame.Surface):
                 self.speech(self.lang.translate('sound-preview'), family=family)
         finally:
             self.sound_preview = None
+
+    def system_actions(self):
+        '''
+        The lines of Système which open a screen : [name, what is there now, 'action' or 'button', ...] ; the
+        Wi-Fi and the name of the borne on a Raspberry Pi only (on a computer : its own settings), Relier la
+        borne à RaspyHub while it is not (linked : Réglages jeux en ligne shows it, and unlinks it)
+        '''
+        from include import cplatform, craspyhub    # pylint: disable=import-outside-toplevel
+        rows = []
+        if cplatform.is_raspberry():
+            from include import chostname, cwifi    # pylint: disable=import-outside-toplevel
+            if cwifi.device():
+                now = cwifi.state()
+                rows.append(['wifi-title', now['ssid'] or ('Ethernet' if now['cable'] else '-'), 'action'])
+            rows.append(['hostname-title', chostname.current(), 'action'])
+        rows += [['technical-informations', '', 'button'], ['logs-send-button', '', 'button']]
+        if not craspyhub.linked():
+            rows.append(['raspyhub-link-title', '', 'button'])
+        return [row + [0, [], 0, False] for row in rows]
+
+    def system_action(self, name):
+        '''
+        A line or a button of Système validated : its screen
+        '''
+        if name in ('technical-informations', 'logs-send-button'):
+            from include import cinfos    # pylint: disable=import-outside-toplevel
+            if name == 'technical-informations':
+                self.infos_menu(self.config)
+                return
+            from include import clogsend    # pylint: disable=import-outside-toplevel
+            version = self.config.pyDartsFullVersion
+            fields = cinfos.infos(self.config, self.rpi, version, self.config.rpi_version, (self.res_x, self.res_y))
+            clogsend.run(self, version, cinfos.text(fields))
+            return
+        self.wizard_part({'wifi-title': 'wifi', 'hostname-title': 'hostname', 'raspyhub-link-title': 'raspyhub'}[name])
+
+    def button_row(self, top, count):
+        '''
+        The buttons of a tab (Système) side by side across the screen, under its lines (top : their bottom) :
+        their Rects
+        '''
+        gap_x = int(self.res_x_16 / 2)
+        width = int((14 * self.res_x_16 - (count - 1) * gap_x) / max(1, count))
+        height = int(self.res_y_15 * 0.9)
+        top += int(self.res_y_16 / 2)
+        return [pygame.Rect(int(self.res_x_16) + number * (width + gap_x), top, width, height) for number in range(count)]
 
     def customization_tabs(self, rows):
         '''
@@ -9084,6 +9165,7 @@ class Screen(pygame.Surface):
         if system_before is not None:
             shown.append(['system_volume', str(min(100, system_before)), 'slider', 100, 5, 0, 1])
         shown.append(['sounds_fine', '+', 'fold', 0, [], 0, False])
+        shown += self.system_actions()
 
         # Volume of the intro never set : the one of the game is shown, and followed until it is set
         entries = {entry[0]: entry for entry in shown}
@@ -9136,8 +9218,11 @@ class Screen(pygame.Surface):
             # Son : the lines above Réglage fin des sons in two columns, then its bar across the
             # screen, open : a frame with its lines in two columns (see fold_layout)
             fold_at = next((number for number, row in enumerate(selected_customization, 1) if row[2] == 'fold'), None)
-            main_count = fold_at - 1 if fold_at else nb_elements
+            # Système : its buttons in a row under the lines
+            button_at = next((number for number, row in enumerate(selected_customization, 1) if row[2] == 'button'), None)
+            main_count = (fold_at or button_at or nb_elements + 1) - 1
             fold_layout = None
+            button_rects = None
             rows = (main_count + 1) // 2
             for option in selected_customization:
                 index += 1
@@ -9178,7 +9263,14 @@ class Screen(pygame.Surface):
                                      'nextplayer_sound_duration') and not isinstance(value, str):
                         value = f'{value} s'
                 item = (f'F{index}', labels.get(option[0], option[0]), Cbtn, value)
-                if fold_at and index >= fold_at:
+                if button_at and index >= button_at:
+                    if button_rects is None:
+                        top = max(zone[1] + zone[3] for name, zone in click_zones.items()
+                                  if name.lstrip('F').isdigit() and int(name[1:]) >= 1)
+                        button_rects = self.button_row(top, nb_elements - button_at + 1)
+                    click_zones[f'F{index}'] = self.display_button(index == selected, option[0], 'return',
+                                                                   rect=button_rects[index - button_at])
+                elif fold_at and index >= fold_at:
                     if fold_layout is None:
                         top = max(zone[1] + zone[3] for name, zone in click_zones.items()
                                   if name.lstrip('F').isdigit() and int(name[1:]) >= 1)
@@ -9293,6 +9385,17 @@ class Screen(pygame.Surface):
                     row[1] = '-' if unfold else '+'
                     tabs[sound_tab] = sound_main + (fine_rows if unfold else [])
                     selected_customization = tabs[sound_tab]
+                    selection = None
+                    refresh = True
+                elif selected_customization[selected - 1][2] in ('action', 'button'):
+                    # Système : the Wi-Fi, the name of the borne (the wizard), the technical informations, the logs,
+                    # RaspyHub ; then what is there now (the borne linked : its button gone)
+                    self.system_action(selected_customization[selected - 1][0])
+                    shown_tab = selected_customization is tabs[-1]
+                    tabs[-1] = [row for row in tabs[-1] if row[0] not in self.SYSTEM_ACTIONS] + self.system_actions()
+                    if shown_tab:
+                        selected_customization = tabs[-1]
+                        selected = min(selected, len(selected_customization))
                     selection = None
                     refresh = True
                 elif selected_customization[selected - 1][2] == 'check':
@@ -15959,13 +16062,16 @@ class Screen(pygame.Surface):
 
     def theme_choices(self):
         '''
-        The themes : clear, and the folders of ~/.raspydarts/themes
+        The themes : the folders of ~/.raspydarts/themes (clair, sombre…) ; clear (the colours
+        built in the game) only when there is no light theme
         '''
         try:
-            themes = sorted(entry.name for entry in os.scandir(self.config.themes_dir) if entry.is_dir())
+            themes = sorted(entry.name for entry in os.scandir(self.config.themes_dir)
+                            if entry.is_dir() and not entry.name.startswith('.') and '.avant-import-' not in entry.name)
         except OSError:
             themes = []
-        return [('clear', 'clear')] + [(theme, theme) for theme in themes if theme != 'clear']
+        built_in = [] if {'clear', 'clair'} & set(themes) else [('clear', 'clear')]
+        return built_in + [(theme, theme) for theme in themes]
 
     def font_choices(self):
         '''
@@ -16008,6 +16114,10 @@ class Screen(pygame.Surface):
             self.init_colorset()
         self.menus_read = None
         self.apply_font()
+        # The animated background of the theme now (its video, read or prepared) on the screen shown
+        bganim = getattr(self, 'bganim', None)
+        if theme is not None and bganim is not None and bganim.entered:
+            bganim.activate(bganim.entered[-1][0])
 
     def apply_font(self):
         '''

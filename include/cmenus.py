@@ -81,6 +81,10 @@ ACTIONS = {
     'setup_leds': 'setup-leds',
     'setup_segment_colors': 'setup-couleurs-segments',
     'setup_camera': 'setup-cam',
+    # The card and the reading of the darts, the LED of the target : the screens of the wizard
+    # (include/ccheck.py edit, Screen.wizard_part)
+    'setup_card': 'setup-card',
+    'setup_target_leds': 'setup-target-leds',
     'test_buttons': 'test-buttons',
     'test_target': 'test-target',
     'test_toys': 'test-toys',
@@ -112,14 +116,15 @@ SHIPPED_SETTINGS_PLACES = {
     'test-buttons': (0.6229, 0.5213), 'test-target': (0.1427, 0.5213), 'test-toys': (0.3828, 0.5213),
     'reset': (0.8531, 0.8787), 'coins': (0.3828, 0.7046)}
 SETTINGS_ORDER = ('setup-buttons', 'setup-pinleds', 'setup-leds', 'setup-couleurs-segments', 'setup-cam', 'usb-pads',
-                  'coins', 'button-leds', 'test-buttons', 'test-target', 'test-toys', 'reset')
+                  'coins', 'button-leds', 'test-buttons', 'test-target', 'test-toys', 'setup-card', 'setup-target-leds', 'reset')
 
 
 # Paramétrage matériel : its tabs and their buttons, in the order shown. A button named in none (added
 # by a theme) goes to the first tab ; those of SETTINGS_ALWAYS and of the bottom are on every tab
 SETTINGS_TABS = (
     ('tab-devices', ('setup-buttons', 'usb-pads', 'coins')),
-    ('tab-leds', ('setup-pinleds', 'setup-leds', 'button-leds', 'setup-couleurs-segments')),
+    ('tab-target', ('setup-card',)),
+    ('tab-leds', ('setup-target-leds', 'setup-pinleds', 'setup-leds', 'button-leds', 'setup-couleurs-segments')),
     ('tab-camera', ('setup-cam',)),
     ('tab-tests', ('test-buttons', 'test-target', 'test-toys')),
 )

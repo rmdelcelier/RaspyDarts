@@ -13452,3 +13452,12 @@ msgstr "Sí"
 
 msgid "smooth-edges-no"
 msgstr "No"
+
+msgid "tab-target"
+msgstr "Diana"
+
+msgid "setup-card"
+msgstr "Tarjeta y lectura de los dardos"
+
+msgid "setup-target-leds"
+msgstr "LED de la diana"

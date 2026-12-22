@@ -181,6 +181,22 @@ def card_name(screen):
     return ' / '.join(found[:2]) if found else None
 
 
+def card_code(screen):
+    '''
+    The code of the card of the file, as the wizard knows them (Mm, Ch...), GRANBOARD, AUTODARTS, OTHER (a
+    wiring of its own), None : nothing set
+    '''
+    name = card_name(screen)
+    if name is None:
+        wired = any(str(value).strip() for kind in ('Raspberry_BoardPinsIns', 'Raspberry_BoardPinsOuts')
+                    for value in section(screen, kind).values())
+        return cwizard.OTHER if wired else None
+    if name == 'Autodarts':
+        return cwizard.AUTODARTS
+    label = name.split(' / ')[0]
+    return next((code for code in cwizard.CURRENT + cwizard.OLD + [cwizard.GRANBOARD] if cwizard.CARDS.get(code, ('',))[0] == label), None)
+
+
 def buttons_of(screen):
     '''
     The buttons learnt : (number, where : MCP or GPIO)
@@ -531,10 +547,22 @@ class Test:
 
 
 # ---------------------------------------------------------------------------- Modifier
-def edit(screen, name):
+# What the setting of a card writes (Config.set_..._card_config) : the wiring of the target, its segments, the buttons
+CARD_SECTIONS = ('Raspberry_BoardPinsIns', 'Raspberry_BoardPinsOuts', 'SectionKeys', 'Raspberry')
+
+
+def put_back(screen, sections):
+    ''' Sections of the configuration as they were (in memory) '''
+    for name, values in sections.items():
+        screen.config.set_config(name, values)
+
+
+def edit(screen, name, keep_buttons=False):
     '''
     The screens which change a line : 'restart' (written, the game to start again), True (written,
-    no restart), None : nothing changed (Retour)
+    no restart), None : nothing changed (Retour). keep_buttons (the card, from Paramétrage matériel : its
+    buttons set in Périphériques, not checked again after it) : the buttons of the borne kept, and the
+    same card chosen again : its wiring and its segments too
     '''
     steps = dict((line, steps) for line, steps, _restart in LINES)[name]
     restart = dict((line, restart) for line, _steps, restart in LINES)[name]
@@ -553,11 +581,23 @@ def edit(screen, name):
     # same GPIO), started again with what was chosen
     servers = getattr(screen, 'led_servers', None) if name in ('target_leds', 'strip') else None
     buttons_before = section(screen, 'Raspberry')
+    # (the setting of a card changes them as soon as it is chosen : put back on Retour)
+    card_before = {kind: section(screen, kind) for kind in CARD_SECTIONS} if name == 'card' else {}
     if servers is not None:
         servers.stop()
     try:
         if screen.wizard_run(state, list(steps)) == cwizard.BACK:
+            if card_before:
+                put_back(screen, card_before)
+                screen.apply_card_target()
             return None
+        if card_before and keep_buttons:
+            # (another card or wiring of its own : its pins typed again, they are kept)
+            same = state.get('card') == state.get('card_now') and state.get('card') != cwizard.OTHER
+            put_back(screen, card_before if same else {'Raspberry': card_before['Raspberry']})
+            if same:
+                screen.apply_card_target()
+                restart = False
         if name == 'target_leds':
             keep_target_pin(screen, state)
         if name == 'buttons' and state.get('buttons'):
@@ -625,6 +665,9 @@ def prepared_state(screen, name):
     if target:
         state['leds_ji'] = 'yes'
         state['led_target'] = {'pin': target[0], 'bri': leds.get('BRI_TARGETLED'), 'typ': leds.get('TYP_TARGETLED')}
+    if name == 'card':
+        # (the card of the file shown first)
+        state['card_now'] = card_code(screen)
     if name == 'target_leds':
         # (the parts with LED offered : those of the file)
         parts = target_parts(screen)

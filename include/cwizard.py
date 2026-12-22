@@ -275,11 +275,11 @@ class Tiles:
             zones, _columns = self.draw(selected, title, subtitle, back)
 
 
-def choose_card(screen, back=False):
+def choose_card(screen, back=False, current=None):
     '''
     The interface card : its code (as the wizard knows them : Ch, Lk, Ji...), 'Au' for another
     card ; BACK (back : after the orientation of the screen), else the first screen of the
-    wizard : Quitter instead of Retour
+    wizard : Quitter instead of Retour. current : the card set now, shown first
     '''
     translate = screen.lang.translate
     main = [(code, CARDS[code][0], CARDS[code][1]) for code in CURRENT]
@@ -288,7 +288,9 @@ def choose_card(screen, back=False):
     main.append((OTHER, translate('wizard-card-other'), translate('wizard-card-other-sub')))
     main.append((OLD_TILE, translate('wizard-card-old'), translate('wizard-card-old-sub')))
     old = [(code, CARDS[code][0], CARDS[code][1]) for code in OLD]
-    initial = 0
+    # (an old card : on its tile, then on it)
+    initial = next((index for index, entry in enumerate(main) if entry[0] == (OLD_TILE if current in OLD else current)), 0)
+    old_initial = next((index for index, entry in enumerate(old) if entry[0] == current), 0)
     while True:
         code = Tiles(screen, main).choose(translate('wizard-card-title'), translate('wizard-card-sub'), initial, back=back)
         if code == BACK:
@@ -299,7 +301,7 @@ def choose_card(screen, back=False):
         if code != OLD_TILE:
             return code
         initial = len(main) - 1
-        code = Tiles(screen, old).choose(translate('wizard-card-old'), translate('wizard-card-old-sub'), back=True)
+        code = Tiles(screen, old).choose(translate('wizard-card-old'), translate('wizard-card-old-sub'), old_initial, back=True)
         if code != BACK:
             return code
 

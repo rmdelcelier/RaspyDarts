@@ -2187,7 +2187,7 @@ def intro_dir(screen):
     '''
     The videos of the theme shown : its intro video there (scripts/Intro.sh)
     '''
-    theme = str(screen.config.get_value('SectionGlobals', 'colorset', False, '') or 'clear')
+    theme = str(screen.config.get_value('SectionGlobals', 'colorset', False, '') or screen.config.theme_name('clear'))
     return os.path.join(cpaths.user_dir(), 'themes', theme, 'videos')
 
 

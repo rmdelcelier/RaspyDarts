@@ -13447,3 +13447,12 @@ msgstr "Ja"
 
 msgid "smooth-edges-no"
 msgstr "Nein"
+
+msgid "tab-target"
+msgstr "Scheibe"
+
+msgid "setup-card"
+msgstr "Karte und Erkennung der Pfeile"
+
+msgid "setup-target-leds"
+msgstr "LED der Scheibe"

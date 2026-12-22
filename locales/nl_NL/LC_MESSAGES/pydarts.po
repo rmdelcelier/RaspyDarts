@@ -13456,3 +13456,12 @@ msgstr "Ja"
 
 msgid "smooth-edges-no"
 msgstr "Nee"
+
+msgid "tab-target"
+msgstr "Bord"
+
+msgid "setup-card"
+msgstr "Kaart en uitlezen van de pijlen"
+
+msgid "setup-target-leds"
+msgstr "LED van het bord"

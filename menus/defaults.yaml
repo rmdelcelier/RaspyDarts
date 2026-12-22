@@ -230,6 +230,19 @@ menus:
         action: test_toys
         text: test-toys
         shortcut: F11
+      # The card of the target and the reading of the darts (Autodarts, GranBoard), its calibration :
+      # the screens of the wizard (include/ccheck.py)
+      - id: setup-card
+        action: setup_card
+        text: setup-card
+        # (a theme which does not describe it : drawn as test-target)
+        look_of: test-target
+      # The LED of the target : their GPIO, their board, the parts lit, the tire (the wizard)
+      - id: setup-target-leds
+        action: setup_target_leds
+        text: setup-target-leds
+        # (a theme which does not describe it : drawn as setup-pinleds)
+        look_of: setup-pinleds
       - id: reset
         action: reset
         text: reset

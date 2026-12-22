@@ -53,12 +53,18 @@ def fields(line):
     return [re.sub(r'\\(.)', r'\1', field) for field in re.split(r'(?<!\\):', line)]
 
 
+FOUND = []
+
+
 def device():
     '''
-    The Wi-Fi of this borne managed by NetworkManager (wlan0), else None
+    The Wi-Fi of this borne managed by NetworkManager (wlan0), else None ; once found, kept (nmcli :
+    0,3 s on a Pi 3 at each opening of Paramétrage du jeu)
     '''
-    return next((values[0] for values in map(fields, nmcli('-t', '-f', 'DEVICE,TYPE', 'device'))
-                 if len(values) >= 2 and values[1] == 'wifi'), None)
+    if not FOUND:
+        FOUND.extend(values[0] for values in map(fields, nmcli('-t', '-f', 'DEVICE,TYPE', 'device'))
+                     if len(values) >= 2 and values[1] == 'wifi')
+    return FOUND[0] if FOUND else None
 
 
 def state():
@@ -72,7 +78,9 @@ def state():
             continue
         if values[1] == 'ethernet' and values[2] == 'connected':
             found['cable'] = True
-    for values in map(fields, nmcli('-t', '-f', 'ACTIVE,SSID', 'device', 'wifi')):
+    # (the networks seen last : without --rescan no, nmcli searches them again when its list is
+    # older than 30 s, 4 s on a Pi 3)
+    for values in map(fields, nmcli('-t', '-f', 'ACTIVE,SSID', 'device', 'wifi', 'list', '--rescan', 'no')):
         if len(values) >= 2 and values[0] == 'yes' and values[1]:
             found['ssid'], found['connected'] = values[1], True
             return found

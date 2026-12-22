@@ -13513,3 +13513,12 @@ msgstr "Sì"
 
 msgid "smooth-edges-no"
 msgstr "No"
+
+msgid "tab-target"
+msgstr "Bersaglio"
+
+msgid "setup-card"
+msgstr "Scheda e lettura delle freccette"
+
+msgid "setup-target-leds"
+msgstr "LED del bersaglio"
