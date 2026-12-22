@@ -82,12 +82,12 @@ def change(screen, now):
             continue
         if name == now:
             return True
+        # (a question : Oui renames, Non goes back to the name typed)
         question = translate('hostname-confirm').replace('{name}', name)
-        answer = cwizard.ask(screen, 'hostname-title', question,
-                             [('yes', 'hostname-yes', None), ('again', 'hostname-again', None)])
+        answer = cwizard.ask(screen, 'hostname-title', question, [('yes', 'yes', None), ('no', 'no', None)])
         if answer == cwizard.BACK:
             return False
-        if answer == 'again':
+        if answer == 'no':
             typed = name
             continue
         result = rename(name)

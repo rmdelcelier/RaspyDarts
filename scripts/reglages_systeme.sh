@@ -575,6 +575,21 @@ if grep -q '^show_hidden=' "$PCMANFM_CONF"; then
 else
     sed -i '0,/^\[ui\]/s//[ui]\nshow_hidden=1/' "$PCMANFM_CONF"
 fi
+# Un seul agent d'authentification (polkit) dans le bureau X : lxpolkit (bureau LXDE) et celui de
+# MATE (installe par Trixie pour son bureau Wayland, pas exclu de LXDE) demarraient tous les deux ;
+# celui qui arrivait second ouvrait une fenetre « An authentication agent already exists for the
+# given subject » (constate le 22/12/2026). Celui de MATE est exclu de LXDE par une copie de son
+# lanceur dans ~/.config/autostart (prioritaire sur celle du systeme) : il reste pour Wayland
+MATE_AGENT=/etc/xdg/autostart/polkit-mate-authentication-agent-1.desktop
+if [ -f "$MATE_AGENT" ] && command -v lxpolkit >/dev/null 2>&1; then
+    mkdir -p "$TARGET_HOME/.config/autostart"
+    MATE_COPY="$TARGET_HOME/.config/autostart/polkit-mate-authentication-agent-1.desktop"
+    if grep -q '^NotShowIn=' "$MATE_AGENT"; then
+        sed 's/^NotShowIn=.*/NotShowIn=GNOME;KDE;LXDE;/' "$MATE_AGENT" > "$MATE_COPY"
+    else
+        { cat "$MATE_AGENT"; echo 'NotShowIn=LXDE;'; } > "$MATE_COPY"
+    fi
+fi
 chown -R "$TARGET_USER:$TARGET_USER" "$TARGET_HOME/.config"
 ok 'Bureau : barre en bas, menu RaspyDarts / Chromium / Thonny / Parametres, fichiers caches visibles'
 

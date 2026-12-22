@@ -12979,13 +12979,7 @@ msgid "hostname-invalid"
 msgstr "Ce nom ne convient pas : des lettres sans accent, des chiffres et des tirets, 63 caractères au plus."
 
 msgid "hostname-confirm"
-msgstr "La borne s'appellera « {name} » et son adresse deviendra {name}.local. Si Raspy2DMD est sur une autre machine, changez aussi l'adresse de la borne dans ses réglages."
-
-msgid "hostname-yes"
-msgstr "Changer le nom"
-
-msgid "hostname-again"
-msgstr "Retaper le nom"
+msgstr "Renommer la borne « {name} » ? Son adresse deviendra {name}.local. Si Raspy2DMD est sur une autre machine, changez aussi l'adresse de la borne dans ses réglages."
 
 msgid "hostname-done"
 msgstr "La borne s'appelle maintenant « {name} »"

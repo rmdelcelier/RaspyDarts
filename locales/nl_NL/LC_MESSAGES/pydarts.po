@@ -13416,13 +13416,7 @@ msgid "hostname-invalid"
 msgstr "Deze naam kan niet: letters zonder accent, cijfers en streepjes, hoogstens 63 tekens."
 
 msgid "hostname-confirm"
-msgstr "De kast gaat ‘{name}’ heten en zijn adres wordt {name}.local. Draait Raspy2DMD op een ander apparaat, pas dan ook daar het adres van de kast aan in de instellingen."
-
-msgid "hostname-yes"
-msgstr "Naam wijzigen"
-
-msgid "hostname-again"
-msgstr "Naam opnieuw typen"
+msgstr "De kast hernoemen naar ‘{name}’? Zijn adres wordt {name}.local. Draait Raspy2DMD op een ander apparaat, pas dan ook daar het adres van de kast aan in de instellingen."
 
 msgid "hostname-done"
 msgstr "De kast heet nu ‘{name}’"

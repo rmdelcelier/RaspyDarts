@@ -13473,13 +13473,7 @@ msgid "hostname-invalid"
 msgstr "Questo nome non va bene: lettere senza accenti, cifre e trattini, 63 caratteri al massimo."
 
 msgid "hostname-confirm"
-msgstr "La postazione si chiamerà «{name}» e il suo indirizzo diventerà {name}.local. Se Raspy2DMD è su un'altra macchina, cambiate anche l'indirizzo della postazione nelle sue impostazioni."
-
-msgid "hostname-yes"
-msgstr "Cambia il nome"
-
-msgid "hostname-again"
-msgstr "Riscrivi il nome"
+msgstr "Rinominare la postazione «{name}»? Il suo indirizzo diventerà {name}.local. Se Raspy2DMD è su un'altra macchina, cambiate anche l'indirizzo della postazione nelle sue impostazioni."
 
 msgid "hostname-done"
 msgstr "Ora la postazione si chiama «{name}»"

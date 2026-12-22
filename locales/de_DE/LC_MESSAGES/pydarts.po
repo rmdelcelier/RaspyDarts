@@ -13407,13 +13407,7 @@ msgid "hostname-invalid"
 msgstr "Dieser Name geht nicht: Buchstaben ohne Akzent, Ziffern und Bindestriche, höchstens 63 Zeichen."
 
 msgid "hostname-confirm"
-msgstr "Der Automat wird „{name}“ heißen und seine Adresse wird {name}.local. Läuft Raspy2DMD auf einem anderen Gerät, ändern Sie auch dort die Adresse des Automaten in den Einstellungen."
-
-msgid "hostname-yes"
-msgstr "Namen ändern"
-
-msgid "hostname-again"
-msgstr "Namen neu eingeben"
+msgstr "Den Automaten in „{name}“ umbenennen? Seine Adresse wird {name}.local. Läuft Raspy2DMD auf einem anderen Gerät, ändern Sie auch dort die Adresse des Automaten in den Einstellungen."
 
 msgid "hostname-done"
 msgstr "Der Automat heißt jetzt „{name}“"

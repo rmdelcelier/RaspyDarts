@@ -13408,13 +13408,7 @@ msgid "hostname-invalid"
 msgstr "This name cannot be used: letters without accents, digits and dashes, 63 characters at most."
 
 msgid "hostname-confirm"
-msgstr "The machine will be called “{name}” and its address will become {name}.local. If Raspy2DMD runs on another machine, change the address of this machine in its settings too."
-
-msgid "hostname-yes"
-msgstr "Change the name"
-
-msgid "hostname-again"
-msgstr "Type the name again"
+msgstr "Rename the machine “{name}”? Its address will become {name}.local. If Raspy2DMD runs on another machine, change the address of this machine in its settings too."
 
 msgid "hostname-done"
 msgstr "The machine is now called “{name}”"

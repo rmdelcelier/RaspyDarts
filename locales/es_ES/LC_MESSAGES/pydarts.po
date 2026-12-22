@@ -13412,13 +13412,7 @@ msgid "hostname-invalid"
 msgstr "Este nombre no sirve: letras sin tilde, cifras y guiones, 63 caracteres como máximo."
 
 msgid "hostname-confirm"
-msgstr "La máquina se llamará «{name}» y su dirección será {name}.local. Si Raspy2DMD está en otra máquina, cambie también la dirección de esta máquina en sus ajustes."
-
-msgid "hostname-yes"
-msgstr "Cambiar el nombre"
-
-msgid "hostname-again"
-msgstr "Volver a escribir el nombre"
+msgstr "¿Cambiar el nombre de la máquina a «{name}»? Su dirección será {name}.local. Si Raspy2DMD está en otra máquina, cambie también la dirección de esta máquina en sus ajustes."
 
 msgid "hostname-done"
 msgstr "La máquina se llama ahora «{name}»"
