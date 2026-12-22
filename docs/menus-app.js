@@ -3166,10 +3166,11 @@ function buildStart() {
 }
 function buildThemes() {
   const select = $('theme');
-  // (remi : l'ancien nom du theme sombre)
-  const keep = select.value || (stored('theme') === 'remi' ? 'sombre' : stored('theme')) || 'sombre';
+  // (remi : l'ancien nom du theme sombre ; clear : remplace par clair, fait sur sombre, en 4.6.13)
+  const old = stored('theme');
+  const keep = select.value || (old === 'remi' ? 'sombre' : old === 'clear' ? 'clair' : old) || 'sombre';
   select.innerHTML = '';
-  [['sombre', 'sombre'], ['clear', 'clear'], ['own', t('theme-own')]].forEach(([v, text]) => select.appendChild(el('option', { value: v, text: text })));
+  [['sombre', 'sombre'], ['clair', 'clair'], ['own', t('theme-own')]].forEach(([v, text]) => select.appendChild(el('option', { value: v, text: text })));
   select.value = keep;
   $('own-theme').classList.toggle('hidden', select.value !== 'own');
 }

@@ -335,6 +335,18 @@ const MENUS_DATA = {
       "shortcut": "F11"
      },
      {
+      "id": "setup-card",
+      "action": "setup_card",
+      "text": "setup-card",
+      "look_of": "test-target"
+     },
+     {
+      "id": "setup-target-leds",
+      "action": "setup_target_leds",
+      "text": "setup-target-leds",
+      "look_of": "setup-pinleds"
+     },
+     {
       "id": "reset",
       "action": "reset",
       "text": "reset",
@@ -560,9 +572,11 @@ const MENUS_DATA = {
   "restart",
   "setup_buttons",
   "setup_camera",
+  "setup_card",
   "setup_leds",
   "setup_pins_leds",
   "setup_segment_colors",
+  "setup_target_leds",
   "shutdown",
   "test_buttons",
   "test_target",
@@ -4289,6 +4303,3125 @@ const MENUS_DATA = {
      }
     }
    }
+  },
+  "clair": {
+   "colors": {
+    "border-radius": 10,
+    "button-radius": "max",
+    "border-size": 0,
+    "padding": 2,
+    "info-version": null,
+    "info-model": null,
+    "info-ips": null,
+    "tile-bg": null,
+    "tile-selected": null,
+    "tile-text": null,
+    "tile-text-selected": null,
+    "tile-border": null,
+    "tile-radius": null,
+    "tile-border-size": 12,
+    "tile-avatar": 74,
+    "tile-name": "Bottom",
+    "tile-name-size": 20,
+    "tile-name-width": 100,
+    "tile-name-x": 0,
+    "tile-name-y": 0,
+    "tile-remove": "TopRight",
+    "tile-remove-x": 0,
+    "tile-remove-y": 0,
+    "tile-remove-size": 20,
+    "tile-round-x": 0,
+    "tile-round-y": 0,
+    "tile-ring": null,
+    "tile-ring-size": 6,
+    "color-black": [
+     0,
+     0,
+     0
+    ],
+    "bg-global": false,
+    "bg-round-nb": [
+     255,
+     255,
+     255
+    ],
+    "bg-round-nb-header": [
+     107,
+     134,
+     176
+    ],
+    "bg-LOGO": [
+     0,
+     0,
+     0
+    ],
+    "bg-darts-nb": [
+     255,
+     255,
+     255
+    ],
+    "bg-darts-nb-header": [
+     107,
+     134,
+     176
+    ],
+    "bg-optionslist-header": [
+     107,
+     134,
+     176
+    ],
+    "bg-optionslist": [
+     255,
+     255,
+     255
+    ],
+    "player1": [
+     255,
+     0,
+     0
+    ],
+    "player2": [
+     0,
+     255,
+     0
+    ],
+    "player3": [
+     0,
+     0,
+     255
+    ],
+    "player4": [
+     255,
+     255,
+     0
+    ],
+    "player5": [
+     255,
+     0,
+     255
+    ],
+    "player6": [
+     0,
+     255,
+     255
+    ],
+    "player7": [
+     128,
+     255,
+     0
+    ],
+    "player8": [
+     128,
+     0,
+     255
+    ],
+    "player9": [
+     0,
+     128,
+     255
+    ],
+    "player10": [
+     255,
+     128,
+     0
+    ],
+    "player11": [
+     255,
+     0,
+     128
+    ],
+    "player12": [
+     0,
+     255,
+     128
+    ],
+    "menu-header": [
+     232,
+     233,
+     237
+    ],
+    "menu-text": [
+     21,
+     22,
+     26
+    ],
+    "menu-selected": [
+     205,
+     55,
+     70
+    ],
+    "menu-shortcut": [
+     190,
+     18,
+     42
+    ],
+    "menu-alternate": [
+     190,
+     18,
+     42
+    ],
+    "menu-ok": [
+     46,
+     125,
+     70
+    ],
+    "menu-warning": [
+     190,
+     105,
+     40
+    ],
+    "menu-ko": [
+     176,
+     48,
+     56
+    ],
+    "menu-item-white": [
+     0,
+     0,
+     0
+    ],
+    "menu-item-black": [
+     0,
+     0,
+     0
+    ],
+    "menu-text-black": [
+     21,
+     22,
+     26
+    ],
+    "menu-text-white": [
+     21,
+     22,
+     26
+    ],
+    "menu-buttons": [
+     222,
+     223,
+     228
+    ],
+    "menu-favorite": [
+     176,
+     120,
+     0
+    ],
+    "menu-border": [
+     21,
+     22,
+     26
+    ],
+    "menu-inactive": [
+     128,
+     128,
+     128
+    ],
+    "description-bg": [
+     213,
+     206,
+     186
+    ],
+    "description-text": [
+     0,
+     0,
+     0
+    ],
+    "description-game": [
+     0,
+     0,
+     0
+    ],
+    "game-bg": [
+     250,
+     250,
+     252
+    ],
+    "game-score": [
+     21,
+     22,
+     26
+    ],
+    "game-headers": [
+     21,
+     22,
+     26
+    ],
+    "game-player": [
+     119,
+     119,
+     118
+    ],
+    "game-player-name": [
+     21,
+     22,
+     26
+    ],
+    "game-alt-headers": [
+     48,
+     48,
+     48
+    ],
+    "game-round": [
+     107,
+     134,
+     176
+    ],
+    "game-title1": [
+     208,
+     209,
+     214
+    ],
+    "game-title2": [
+     21,
+     22,
+     26
+    ],
+    "game-type": [
+     255,
+     0,
+     0
+    ],
+    "game-table": [
+     160,
+     160,
+     160
+    ],
+    "game-text": [
+     21,
+     22,
+     26
+    ],
+    "game-option": [
+     160,
+     110,
+     0
+    ],
+    "game-darts": [
+     160,
+     160,
+     160
+    ],
+    "game-inactive": [
+     119,
+     119,
+     118
+    ],
+    "game-dead": [
+     208,
+     209,
+     214
+    ],
+    "game-grey": [
+     110,
+     106,
+     94
+    ],
+    "game-grey2": [
+     181,
+     181,
+     186
+    ],
+    "game-purple": [
+     140,
+     108,
+     161
+    ],
+    "game-red": [
+     255,
+     0,
+     0
+    ],
+    "game-green": [
+     0,
+     150,
+     60
+    ],
+    "game-blue": [
+     0,
+     0,
+     255
+    ],
+    "game-gold": [
+     176,
+     125,
+     0
+    ],
+    "game-silver": [
+     120,
+     124,
+     134
+    ],
+    "game-bronze": [
+     205,
+     127,
+     50
+    ],
+    "message-bg": [
+     255,
+     255,
+     255
+    ],
+    "message-text": [
+     0,
+     0,
+     0
+    ],
+    "target-sb": [
+     255,
+     0,
+     0
+    ],
+    "target-db": [
+     255,
+     0,
+     0
+    ],
+    "target-double1": [
+     0,
+     0,
+     255
+    ],
+    "target-double2": [
+     255,
+     0,
+     0
+    ],
+    "target-triple1": [
+     0,
+     0,
+     255
+    ],
+    "target-triple2": [
+     255,
+     0,
+     0
+    ],
+    "target-simple1": [
+     255,
+     255,
+     255
+    ],
+    "target-simple2": [
+     255,
+     255,
+     255
+    ],
+    "bob27-bg": [
+     45,
+     78,
+     99
+    ],
+    "bob27-blue": [
+     46,
+     64,
+     76
+    ],
+    "bob27-green": [
+     45,
+     108,
+     85
+    ],
+    "bob27-red": [
+     124,
+     84,
+     87
+    ],
+    "bob27-hit": [
+     57,
+     209,
+     129
+    ],
+    "bob27-miss": [
+     232,
+     21,
+     37
+    ],
+    "bob27-text": [
+     255,
+     255,
+     255
+    ],
+    "fighters-medic": [
+     0,
+     240,
+     0
+    ],
+    "fighters-actual-player": [
+     21,
+     22,
+     26
+    ],
+    "fighters-alive-player": [
+     150,
+     0,
+     0
+    ],
+    "fighters-dead-player": [
+     21,
+     22,
+     26
+    ],
+    "fighters-targets": [
+     21,
+     22,
+     26
+    ],
+    "fighters-scores": [
+     21,
+     22,
+     26
+    ],
+    "fighters-round": [
+     21,
+     22,
+     26
+    ],
+    "fighters-darts": [
+     21,
+     22,
+     26
+    ],
+    "suggestion-color-allplayer": null,
+    "main-sub-menu-shortcuts": null,
+    "main-sub-menu-text-align": "Center",
+    "main-sub-menu-text-position": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "main-sub-menu-text-valign": "Center",
+    "parametrage-menu-shortcuts": null,
+    "parametrage-menu-text-align": "Center",
+    "parametrage-menu-text-position": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "parametrage-menu-text-valign": "Center",
+    "players-menu-shortcuts": null,
+    "players-menu-text-align": "Center",
+    "players-menu-text-position": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "players-menu-text-valign": "Center",
+    "game-options-menu-shortcuts": null,
+    "game-options-menu-text-align": "Center",
+    "target-bgcolor1": [
+     0,
+     255,
+     0
+    ],
+    "target-bgcolor2": [
+     255,
+     0,
+     0
+    ],
+    "target-bgcolor3": [
+     255,
+     255,
+     255
+    ],
+    "journey-tile": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "font": "NotoSansDisplay_SemiCondensed-BoldItalic.ttf",
+   "background": "images/background/background.png",
+   "menus": {
+    "version": 1,
+    "resolution": "auto",
+    "defaults": {
+     "background": {
+      "animated": {
+       "type": "video",
+       "video": "images/background/arena.mp4",
+       "rate": "15"
+      }
+     }
+    },
+    "styles": {
+     "main": {
+      "background": {
+       "color": "menu-buttons*1.5"
+      },
+      "text": {
+       "size": "auto",
+       "color": "menu-text-black",
+       "align": "theme"
+      },
+      "shape": "rectangle"
+     },
+     "miscellaneous": {
+      "background": {
+       "color": "menu-buttons*1.5"
+      },
+      "text": {
+       "size": "auto",
+       "color": "menu-text-black",
+       "align": "theme"
+      },
+      "shape": "rectangle"
+     },
+     "settings": {
+      "background": {
+       "color": "menu-buttons*1.5"
+      },
+      "text": {
+       "size": "auto",
+       "color": "menu-text-black",
+       "align": "theme"
+      },
+      "shape": "rectangle"
+     }
+    },
+    "menus": {
+     "main": {
+      "layout": "tiles",
+      "title": false,
+      "style": "main",
+      "shortcuts": {
+       "show": false
+      },
+      "buttons": [
+       {
+        "id": "local",
+        "action": "local_game",
+        "text": {
+         "text": "game-type-local",
+         "color": "#15161A",
+         "box": [
+          0.1211,
+          0.16,
+          0.4927,
+          0.72
+         ],
+         "size": 0.31,
+         "lines": 2,
+         "upper": true
+        },
+        "shortcut": "F1",
+        "exhibition": true,
+        "place": {
+         "x": 0.02604,
+         "y": 0.12963,
+         "width": 0.46875,
+         "height": 0.36667
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/local.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/local_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/local_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "network",
+        "action": "network",
+        "text": {
+         "text": "online-title",
+         "color": "#15161A",
+         "box": [
+          0.1211,
+          0.16,
+          0.4705,
+          0.72
+         ],
+         "size": 0.31,
+         "lines": 2,
+         "upper": true
+        },
+        "shortcut": "F2",
+        "place": {
+         "x": 0.50521,
+         "y": 0.12963,
+         "width": 0.46875,
+         "height": 0.36667
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/network.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/network_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/network_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "button1",
+        "action": "game:Ho_One",
+        "text": {
+         "text": "’01",
+         "color": "#15161A",
+         "box": [
+          0.1276,
+          0.16,
+          0.4329,
+          0.72
+         ],
+         "size": 0.46,
+         "lines": 1,
+         "upper": true
+        },
+        "place": {
+         "x": 0.02604,
+         "y": 0.5463,
+         "width": 0.22917,
+         "height": 0.18889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/button1.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/button1_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/button1_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "button4",
+        "action": "game:High_Score",
+        "text": {
+         "text": "High Score",
+         "color": "#15161A",
+         "box": [
+          0.1276,
+          0.16,
+          0.4397,
+          0.72
+         ],
+         "size": 0.3,
+         "lines": 2,
+         "upper": true
+        },
+        "place": {
+         "x": 0.26562,
+         "y": 0.5463,
+         "width": 0.22917,
+         "height": 0.18889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/button4.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/button4_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/button4_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "button2",
+        "action": "game:Cricket",
+        "text": {
+         "text": "Cricket",
+         "color": "#15161A",
+         "box": [
+          0.1276,
+          0.16,
+          0.4783,
+          0.72
+         ],
+         "size": 0.3,
+         "lines": 2,
+         "upper": true
+        },
+        "place": {
+         "x": 0.50521,
+         "y": 0.5463,
+         "width": 0.22917,
+         "height": 0.18889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/button2.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/button2_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/button2_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "button3",
+        "action": "game:321_Zlip",
+        "text": {
+         "text": "321 Zlip",
+         "color": "#15161A",
+         "box": [
+          0.1276,
+          0.16,
+          0.4329,
+          0.72
+         ],
+         "size": 0.3,
+         "lines": 2,
+         "upper": true
+        },
+        "place": {
+         "x": 0.74479,
+         "y": 0.5463,
+         "width": 0.22917,
+         "height": 0.18889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/button3.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/button3_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/button3_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "trophees",
+        "action": "trophies",
+        "text": {
+         "text": {
+          "fr": "Trophées",
+          "en": "Trophies",
+          "de": "Trophäen",
+          "es": "Trofeos",
+          "it": "Trofei",
+          "nl": "Trofeeën"
+         },
+         "color": "#15161A",
+         "box": [
+          0.3703,
+          0.12,
+          0.5177,
+          0.76
+         ],
+         "size": 0.36,
+         "lines": 2,
+         "upper": true
+        },
+        "shortcut": "F5",
+        "exhibition": true,
+        "place": {
+         "x": 0.02604,
+         "y": 0.78889,
+         "width": 0.15104,
+         "height": 0.10185
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/trophees.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/trophees_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/trophees_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "gallery",
+        "action": "gallery",
+        "text": {
+         "text": "gallery",
+         "color": "#15161A",
+         "box": [
+          0.3768,
+          0.12,
+          0.5092,
+          0.76
+         ],
+         "size": 0.36,
+         "lines": 2,
+         "upper": true
+        },
+        "shortcut": "F6",
+        "exhibition": true,
+        "place": {
+         "x": 0.18698,
+         "y": 0.78889,
+         "width": 0.14844,
+         "height": 0.10185
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/gallery.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/gallery_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/gallery_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "miscellaneous",
+        "action": "menu:miscellaneous",
+        "text": {
+         "text": {
+          "fr": "Divers",
+          "en": "Misc.",
+          "de": "Diverses",
+          "es": "Varios",
+          "it": "Varie",
+          "nl": "Diversen"
+         },
+         "color": "#15161A",
+         "box": [
+          0.3348,
+          0.12,
+          0.5463,
+          0.76
+         ],
+         "size": 0.36,
+         "lines": 2,
+         "upper": true
+        },
+        "shortcut": "F4",
+        "place": {
+         "x": 0.34531,
+         "y": 0.78889,
+         "width": 0.14219,
+         "height": 0.10185
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/miscellaneous.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/miscellaneous_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/miscellaneous_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "quit",
+        "action": "desktop",
+        "text": {
+         "text": {
+          "fr": "Bureau",
+          "en": "Desktop",
+          "de": "Desktop",
+          "es": "Escritorio",
+          "it": "Desktop",
+          "nl": "Bureaublad"
+         },
+         "color": "#15161A",
+         "box": [
+          0.3164,
+          0.12,
+          0.5724,
+          0.76
+         ],
+         "size": 0.36,
+         "lines": 2,
+         "upper": true
+        },
+        "shortcut": "F12",
+        "place": {
+         "x": 0.4974,
+         "y": 0.78889,
+         "width": 0.15208,
+         "height": 0.10185
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/quit.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/quit_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/quit_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "restart",
+        "action": "restart",
+        "shortcut": "F11",
+        "text": {
+         "text": {
+          "fr": "Redémarrer",
+          "en": "Restart",
+          "de": "Neu starten",
+          "es": "Reiniciar",
+          "it": "Riavvia",
+          "nl": "Herstarten"
+         },
+         "color": "#15161A",
+         "box": [
+          0.2865,
+          0.12,
+          0.6094,
+          0.76
+         ],
+         "size": 0.36,
+         "lines": 2,
+         "upper": true
+        },
+        "place": {
+         "x": 0.65938,
+         "y": 0.78889,
+         "width": 0.1625,
+         "height": 0.10185
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/restart.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/restart_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/restart_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "shutdown",
+        "action": "shutdown",
+        "text": {
+         "text": "exit",
+         "color": "#15161A",
+         "box": [
+          0.3348,
+          0.12,
+          0.5463,
+          0.76
+         ],
+         "size": 0.36,
+         "lines": 2,
+         "upper": true
+        },
+        "shortcut": "escape",
+        "confirm": "realy-stop",
+        "place": {
+         "x": 0.83177,
+         "y": 0.78889,
+         "width": 0.14219,
+         "height": 0.10185
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/main/shutdown.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/shutdown_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/main/shutdown_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "infos",
+        "action": "infos",
+        "shortcut": "F9",
+        "visible": false
+       }
+      ],
+      "show_version": {
+       "x": 0.88542,
+       "y": 0.92222,
+       "width": 0.09896,
+       "height": 0.05556
+      },
+      "removed": [
+       "game-Ho_One",
+       "netcreate",
+       "netjoin"
+      ]
+     },
+     "miscellaneous": {
+      "layout": "tiles",
+      "style": "miscellaneous",
+      "shortcuts": {
+       "show": false
+      },
+      "title": {
+       "text": "parameters",
+       "size": 0.5,
+       "color": "#15161A",
+       "box": [
+        0.05,
+        0.05,
+        0.9,
+        0.9
+       ],
+       "background": {
+        "color": "transparent",
+        "fit": "contain",
+        "image": "images/menus/divers/titre.png"
+       },
+       "place": {
+        "x": 0.04135,
+        "y": 0.03724,
+        "width": 0.91791,
+        "height": 0.08353
+       }
+      },
+      "buttons": [
+       {
+        "id": "firstnames",
+        "action": "favorite_players",
+        "text": {
+         "text": "my-players",
+         "color": "#15161A",
+         "box": [
+          0.1021,
+          0.08,
+          0.8679,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F1",
+        "place": {
+         "x": 0.04115,
+         "y": 0.1537,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/firstnames.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/firstnames_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/firstnames_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "games",
+        "action": "favorite_games",
+        "text": {
+         "text": "favorites-games",
+         "color": "#15161A",
+         "box": [
+          0.1021,
+          0.08,
+          0.8679,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F2",
+        "place": {
+         "x": 0.50469,
+         "y": 0.1537,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/games.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/games_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/games_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "online-settings",
+        "action": "online_settings",
+        "text": {
+         "text": "online-settings",
+         "color": "#15161A",
+         "box": [
+          0.0998,
+          0.08,
+          0.8702,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F3",
+        "place": {
+         "x": 0.04115,
+         "y": 0.25648,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/online.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/online_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/online_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "customization",
+        "action": "customization",
+        "text": {
+         "text": "customization",
+         "color": "#15161A",
+         "box": [
+          0.0998,
+          0.08,
+          0.8702,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F4",
+        "place": {
+         "x": 0.50469,
+         "y": 0.25648,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/customization.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/customization_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/customization_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "animations",
+        "action": "animations",
+        "text": {
+         "text": "animations",
+         "color": "#15161A",
+         "box": [
+          0.1021,
+          0.08,
+          0.8679,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F5",
+        "place": {
+         "x": 0.04115,
+         "y": 0.35926,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/animations.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/animations_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/animations_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "setup",
+        "action": "menu:settings",
+        "text": {
+         "text": "setup",
+         "color": "#15161A",
+         "box": [
+          0.1033,
+          0.08,
+          0.8667,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F7",
+        "place": {
+         "x": 0.50469,
+         "y": 0.35926,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/setup.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/setup_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/setup_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "backups",
+        "action": "backups",
+        "text": {
+         "text": "backups",
+         "color": "#15161A",
+         "box": [
+          0.0998,
+          0.08,
+          0.8702,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F8",
+        "place": {
+         "x": 0.04115,
+         "y": 0.46204,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/backups.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/backups_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/backups_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "exhibition",
+        "action": "exhibition",
+        "text": {
+         "text": "exhibition",
+         "color": "#15161A",
+         "box": [
+          0.1021,
+          0.08,
+          0.8679,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F9",
+        "place": {
+         "x": 0.50469,
+         "y": 0.46204,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/exhibition.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/exhibition_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/exhibition_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "raspy2dmd",
+        "action": "raspy2dmd",
+        "text": {
+         "text": "raspy2dmd",
+         "color": "#15161A",
+         "box": [
+          0.1021,
+          0.08,
+          0.8679,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F10",
+        "place": {
+         "x": 0.04115,
+         "y": 0.56481,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/raspy2dmd.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/raspy2dmd_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/raspy2dmd_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "edit-screens",
+        "action": "edit_screens",
+        "text": {
+         "text": "edit-screens",
+         "color": "#15161A",
+         "box": [
+          0.1021,
+          0.08,
+          0.8679,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F11",
+        "place": {
+         "x": 0.50469,
+         "y": 0.56481,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/edit-screens.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/edit-screens_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/edit-screens_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "autodarts",
+        "action": "autodarts",
+        "text": {
+         "text": "autodarts",
+         "color": "#15161A",
+         "box": [
+          0.1021,
+          0.08,
+          0.8679,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "shortcut": "F12",
+        "place": {
+         "x": 0.04115,
+         "y": 0.66759,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/autodarts.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/autodarts_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/autodarts_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "granboard",
+        "action": "granboard",
+        "text": {
+         "text": "granboard",
+         "color": "#15161A",
+         "box": [
+          0.101,
+          0.08,
+          0.869,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "place": {
+         "x": 0.50469,
+         "y": 0.66759,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/granboard.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/granboard_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/granboard_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "voice",
+        "action": "voice",
+        "text": {
+         "text": "voice",
+         "color": "#15161A",
+         "box": [
+          0.0998,
+          0.08,
+          0.8702,
+          0.84
+         ],
+         "size": 0.42,
+         "lines": 1
+        },
+        "place": {
+         "x": 0.27292,
+         "y": 0.77037,
+         "width": 0.45417,
+         "height": 0.08889
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/voice.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/voice_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/voice_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "back",
+        "action": "back",
+        "text": {
+         "text": "back",
+         "color": "#15161A",
+         "box": [
+          0.3012,
+          0.08,
+          0.6488,
+          0.84
+         ],
+         "size": 0.4,
+         "lines": 1
+        },
+        "shortcut": "escape",
+        "footer": "left",
+        "place": {
+         "x": 0.04115,
+         "y": 0.89167,
+         "width": 0.12187,
+         "height": 0.0713
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/back.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/back_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/back_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "update",
+        "action": "update",
+        "text": {
+         "text": "btn_update",
+         "color": "#15161A",
+         "box": [
+          0.1666,
+          0.08,
+          0.7834,
+          0.84
+         ],
+         "size": 0.4,
+         "lines": 1
+        },
+        "footer": "right",
+        "place": {
+         "x": 0.73854,
+         "y": 0.89167,
+         "width": 0.22031,
+         "height": 0.0713
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/divers/update.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/update_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/divers/update_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       }
+      ],
+      "info": [
+       {
+        "name": "ips",
+        "place": {
+         "x": 0.17969,
+         "y": 0.91204,
+         "width": 0.17708,
+         "height": 0.03148
+        }
+       },
+       {
+        "name": "rpi_version",
+        "place": {
+         "x": 0.36719,
+         "y": 0.91204,
+         "width": 0.17708,
+         "height": 0.03148
+        }
+       },
+       {
+        "name": "version",
+        "place": {
+         "x": 0.55469,
+         "y": 0.91204,
+         "width": 0.17448,
+         "height": 0.03148
+        }
+       }
+      ]
+     },
+     "settings": {
+      "layout": "tiles",
+      "style": "settings",
+      "shortcuts": {
+       "show": false
+      },
+      "title": {
+       "text": "setup",
+       "size": 0.5,
+       "color": "#15161A",
+       "box": [
+        0.05,
+        0.05,
+        0.9,
+        0.9
+       ],
+       "background": {
+        "color": "transparent",
+        "fit": "contain",
+        "image": "images/menus/parametrage/titre.png"
+       },
+       "place": {
+        "x": 0.04135,
+        "y": 0.03724,
+        "width": 0.91791,
+        "height": 0.08353
+       }
+      },
+      "buttons": [
+       {
+        "id": "setup-buttons",
+        "action": "setup_buttons",
+        "text": {
+         "text": "setup-buttons",
+         "color": "#15161A",
+         "box": [
+          0.2079,
+          0.08,
+          0.7621,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "shortcut": "F1",
+        "place": {
+         "x": 0.04115,
+         "y": 0.1537,
+         "width": 0.29948,
+         "height": 0.15648
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/setup-buttons.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/setup-buttons_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/setup-buttons_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "setup-pinleds",
+        "action": "setup_pins_leds",
+        "text": {
+         "text": "setup-pinsleds",
+         "color": "#15161A",
+         "box": [
+          0.2045,
+          0.08,
+          0.7655,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "shortcut": "F2",
+        "place": {
+         "x": 0.35,
+         "y": 0.1537,
+         "width": 0.29948,
+         "height": 0.15648
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/setup-pinleds.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/setup-pinleds_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/setup-pinleds_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "setup-leds",
+        "action": "setup_leds",
+        "text": {
+         "text": "setup-leds",
+         "color": "#15161A",
+         "box": [
+          0.2079,
+          0.08,
+          0.7621,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "shortcut": "F3",
+        "place": {
+         "x": 0.65885,
+         "y": 0.1537,
+         "width": 0.29948,
+         "height": 0.15648
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/setup-leds.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/setup-leds_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/setup-leds_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "setup-couleurs-segments",
+        "action": "setup_segment_colors",
+        "text": {
+         "text": "setup-couleurs-segments",
+         "color": "#15161A",
+         "box": [
+          0.2079,
+          0.08,
+          0.7621,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "shortcut": "F4",
+        "place": {
+         "x": 0.04115,
+         "y": 0.32685,
+         "width": 0.29948,
+         "height": 0.15648
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/setup-couleurs-segments.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/setup-couleurs-segments_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/setup-couleurs-segments_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "setup-cam",
+        "action": "setup_camera",
+        "text": {
+         "text": "setup-cam",
+         "color": "#15161A",
+         "box": [
+          0.2079,
+          0.08,
+          0.7621,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "shortcut": "F5",
+        "place": {
+         "x": 0.35,
+         "y": 0.32685,
+         "width": 0.29948,
+         "height": 0.15648
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/setup-cam.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/setup-cam_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/setup-cam_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "usb-pads",
+        "action": "usb_pads",
+        "text": {
+         "text": "usb-pads",
+         "color": "#15161A",
+         "box": [
+          0.2079,
+          0.08,
+          0.7621,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "place": {
+         "x": 0.65885,
+         "y": 0.32685,
+         "width": 0.29948,
+         "height": 0.15648
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/usb-pads.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/usb-pads_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/usb-pads_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "coins",
+        "action": "coins",
+        "text": {
+         "text": "coins",
+         "color": "#15161A",
+         "box": [
+          0.2079,
+          0.08,
+          0.7621,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "place": {
+         "x": 0.19583,
+         "y": 0.5,
+         "width": 0.29948,
+         "height": 0.15648
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/coins.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/coins_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/coins_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "button-leds",
+        "action": "button_leds",
+        "text": {
+         "text": "button-leds",
+         "color": "#15161A",
+         "box": [
+          0.2045,
+          0.08,
+          0.7655,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "shortcut": "F10",
+        "place": {
+         "x": 0.50469,
+         "y": 0.5,
+         "width": 0.29948,
+         "height": 0.15648
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/button-leds.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/button-leds_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/button-leds_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "test-buttons",
+        "action": "test_buttons",
+        "text": {
+         "text": "test-buttons",
+         "color": "#15161A",
+         "box": [
+          0.2033,
+          0.08,
+          0.7667,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "shortcut": "F6",
+        "place": {
+         "x": 0.04115,
+         "y": 0.70185,
+         "width": 0.29948,
+         "height": 0.1463
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/test-buttons.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/test-buttons_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/test-buttons_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "test-target",
+        "action": "test_target",
+        "text": {
+         "text": "test-target",
+         "color": "#15161A",
+         "box": [
+          0.2033,
+          0.08,
+          0.7667,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "shortcut": "F7",
+        "place": {
+         "x": 0.35,
+         "y": 0.70185,
+         "width": 0.29948,
+         "height": 0.1463
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/test-target.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/test-target_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/test-target_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "test-toys",
+        "action": "test_toys",
+        "text": {
+         "text": "test-toys",
+         "color": "#15161A",
+         "box": [
+          0.1964,
+          0.08,
+          0.7736,
+          0.84
+         ],
+         "size": 0.235,
+         "lines": 2
+        },
+        "shortcut": "F8",
+        "place": {
+         "x": 0.65885,
+         "y": 0.70185,
+         "width": 0.29948,
+         "height": 0.1463
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/test-toys.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/test-toys_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/test-toys_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "back",
+        "action": "back",
+        "text": {
+         "text": "back",
+         "color": "#15161A",
+         "box": [
+          0.3012,
+          0.08,
+          0.6488,
+          0.84
+         ],
+         "size": 0.4,
+         "lines": 1
+        },
+        "shortcut": "escape",
+        "footer": "left",
+        "place": {
+         "x": 0.04115,
+         "y": 0.89167,
+         "width": 0.12187,
+         "height": 0.0713
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/back.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/back_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/back_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       },
+       {
+        "id": "reset",
+        "action": "reset",
+        "text": {
+         "text": "reset",
+         "color": "#15161A",
+         "box": [
+          0.2389,
+          0.08,
+          0.7111,
+          0.84
+         ],
+         "size": 0.4,
+         "lines": 1
+        },
+        "shortcut": "F9",
+        "place": {
+         "x": 0.80521,
+         "y": 0.89167,
+         "width": 0.15365,
+         "height": 0.0713
+        },
+        "shape": "rectangle",
+        "background": {
+         "color": "transparent",
+         "image": "images/menus/parametrage/reset.png",
+         "fit": "contain"
+        },
+        "selected": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/reset_selectionne.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#F4F4F6"
+         }
+        },
+        "pressed": {
+         "background": {
+          "color": "transparent",
+          "image": "images/menus/parametrage/reset_enfonce.png",
+          "fit": "contain"
+         },
+         "border": {
+          "width": 0
+         },
+         "text": {
+          "color": "#FFFFFF"
+         }
+        },
+        "border": {
+         "width": 0
+        }
+       }
+      ]
+     },
+     "games": {
+      "style": "classic",
+      "area": {
+       "x": 0.0172,
+       "y": 0.1509,
+       "width": 0.4141,
+       "height": 0.7019
+      }
+     },
+     "players": {
+      "places": {
+       "sets": {
+        "x": 0.0286,
+        "y": 0.8815,
+        "width": 0.087,
+        "height": 0.0815
+       },
+       "tiles": {
+        "x": 0.0,
+        "y": 0.1676,
+        "width": 1.0,
+        "height": 0.738
+       },
+       "back": {
+        "x": 0.7146,
+        "y": 0.9056,
+        "width": 0.125,
+        "height": 0.0574
+       },
+       "final": {
+        "x": 0.8542,
+        "y": 0.9056,
+        "width": 0.125,
+        "height": 0.0602
+       }
+      },
+      "hidden": [
+       "mode",
+       "shake"
+      ]
+     },
+     "journey": {
+      "decor": "theme"
+     },
+     "categories": {
+      "journey": {
+       "places": {
+        "panels": {
+         "x": 0.17708,
+         "y": 0.18148,
+         "width": 0.80208,
+         "height": 0.67963
+        },
+        "back": {
+         "x": 0.19271,
+         "y": 0.89444,
+         "width": 0.125,
+         "height": 0.07407
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "images": {
@@ -4580,6 +7713,203 @@ const MENUS_DATA = {
    "images/type_favoris.jpg": "assets/img/sombre/images/type_favoris.jpg",
    "images/type_fun.jpg": "assets/img/sombre/images/type_fun.jpg",
    "images/type_sport.jpg": "assets/img/sombre/images/type_sport.jpg"
+  },
+  "clair": {
+   "images/background/background.png": "assets/img/clair/images/background/background.jpg",
+   "images/logos_menu/321_Zlip.png": "assets/img/clair/images/logos_menu/321_Zlip.webp",
+   "images/logos_menu/Balltrap.png": "assets/img/clair/images/logos_menu/Balltrap.webp",
+   "images/logos_menu/Baseball.png": "assets/img/clair/images/logos_menu/Baseball.webp",
+   "images/logos_menu/Batard.png": "assets/img/clair/images/logos_menu/Batard.webp",
+   "images/logos_menu/Bermuda_Triangle.png": "assets/img/clair/images/logos_menu/Bermuda_Triangle.webp",
+   "images/logos_menu/Big6.png": "assets/img/clair/images/logos_menu/Big6.webp",
+   "images/logos_menu/Bingo.png": "assets/img/clair/images/logos_menu/Bingo.webp",
+   "images/logos_menu/Bob27.png": "assets/img/clair/images/logos_menu/Bob27.webp",
+   "images/logos_menu/Bowling.png": "assets/img/clair/images/logos_menu/Bowling.webp",
+   "images/logos_menu/Bulls.png": "assets/img/clair/images/logos_menu/Bulls.webp",
+   "images/logos_menu/By_Fives.png": "assets/img/clair/images/logos_menu/By_Fives.webp",
+   "images/logos_menu/Castle.png": "assets/img/clair/images/logos_menu/Castle.webp",
+   "images/logos_menu/Challenge.png": "assets/img/clair/images/logos_menu/Challenge.webp",
+   "images/logos_menu/Chaos.png": "assets/img/clair/images/logos_menu/Chaos.webp",
+   "images/logos_menu/Chti_501.png": "assets/img/clair/images/logos_menu/Chti_501.webp",
+   "images/logos_menu/Color.png": "assets/img/clair/images/logos_menu/Color.webp",
+   "images/logos_menu/Conquer.png": "assets/img/clair/images/logos_menu/Conquer.webp",
+   "images/logos_menu/Cricket.png": "assets/img/clair/images/logos_menu/Cricket.webp",
+   "images/logos_menu/Cul_de_chouette.png": "assets/img/clair/images/logos_menu/Cul_de_chouette.webp",
+   "images/logos_menu/Dragon.png": "assets/img/clair/images/logos_menu/Dragon.webp",
+   "images/logos_menu/Duel.png": "assets/img/clair/images/logos_menu/Duel.webp",
+   "images/logos_menu/Dungeon.png": "assets/img/clair/images/logos_menu/Dungeon.webp",
+   "images/logos_menu/Fiesta.png": "assets/img/clair/images/logos_menu/Fiesta.webp",
+   "images/logos_menu/Fighters.png": "assets/img/clair/images/logos_menu/Fighters.webp",
+   "images/logos_menu/Football.png": "assets/img/clair/images/logos_menu/Football.webp",
+   "images/logos_menu/GameOfGoose.png": "assets/img/clair/images/logos_menu/GameOfGoose.webp",
+   "images/logos_menu/Golf.png": "assets/img/clair/images/logos_menu/Golf.webp",
+   "images/logos_menu/Hangman.png": "assets/img/clair/images/logos_menu/Hangman.webp",
+   "images/logos_menu/High_Score.png": "assets/img/clair/images/logos_menu/High_Score.webp",
+   "images/logos_menu/Ho_One.png": "assets/img/clair/images/logos_menu/Ho_One.webp",
+   "images/logos_menu/Horse.png": "assets/img/clair/images/logos_menu/Horse.webp",
+   "images/logos_menu/Incendie.png": "assets/img/clair/images/logos_menu/Incendie.webp",
+   "images/logos_menu/Kapital.png": "assets/img/clair/images/logos_menu/Kapital.webp",
+   "images/logos_menu/Killer.png": "assets/img/clair/images/logos_menu/Killer.webp",
+   "images/logos_menu/Kinito.png": "assets/img/clair/images/logos_menu/Kinito.webp",
+   "images/logos_menu/Low_Score.png": "assets/img/clair/images/logos_menu/Low_Score.webp",
+   "images/logos_menu/Mickey.png": "assets/img/clair/images/logos_menu/Mickey.webp",
+   "images/logos_menu/Morpion.png": "assets/img/clair/images/logos_menu/Morpion.webp",
+   "images/logos_menu/Othello.png": "assets/img/clair/images/logos_menu/Othello.webp",
+   "images/logos_menu/Pingpong.png": "assets/img/clair/images/logos_menu/Pingpong.webp",
+   "images/logos_menu/Practice.png": "assets/img/clair/images/logos_menu/Practice.webp",
+   "images/logos_menu/Puissance4.png": "assets/img/clair/images/logos_menu/Puissance4.webp",
+   "images/logos_menu/Punch-Out.png": "assets/img/clair/images/logos_menu/Punch-Out.webp",
+   "images/logos_menu/Pursuit.png": "assets/img/clair/images/logos_menu/Pursuit.webp",
+   "images/logos_menu/Risk.png": "assets/img/clair/images/logos_menu/Risk.webp",
+   "images/logos_menu/Robin_Drink.png": "assets/img/clair/images/logos_menu/Robin_Drink.webp",
+   "images/logos_menu/Robin_Strip.png": "assets/img/clair/images/logos_menu/Robin_Strip.webp",
+   "images/logos_menu/Round_the_clock.png": "assets/img/clair/images/logos_menu/Round_the_clock.webp",
+   "images/logos_menu/Routine.png": "assets/img/clair/images/logos_menu/Routine.webp",
+   "images/logos_menu/Sabotage.png": "assets/img/clair/images/logos_menu/Sabotage.webp",
+   "images/logos_menu/Scram_Cricket.png": "assets/img/clair/images/logos_menu/Scram_Cricket.webp",
+   "images/logos_menu/Shanghai.png": "assets/img/clair/images/logos_menu/Shanghai.webp",
+   "images/logos_menu/Shoot-out.png": "assets/img/clair/images/logos_menu/Shoot-out.webp",
+   "images/logos_menu/Simon.png": "assets/img/clair/images/logos_menu/Simon.webp",
+   "images/logos_menu/Slider.png": "assets/img/clair/images/logos_menu/Slider.webp",
+   "images/logos_menu/Snooker.png": "assets/img/clair/images/logos_menu/Snooker.webp",
+   "images/logos_menu/Switch.png": "assets/img/clair/images/logos_menu/Switch.webp",
+   "images/logos_menu/Target.png": "assets/img/clair/images/logos_menu/Target.webp",
+   "images/logos_menu/Tennis.png": "assets/img/clair/images/logos_menu/Tennis.webp",
+   "images/logos_menu/Tower.png": "assets/img/clair/images/logos_menu/Tower.webp",
+   "images/logos_menu/Treasure.png": "assets/img/clair/images/logos_menu/Treasure.webp",
+   "images/logos_menu/Up_Down_Count_Up.png": "assets/img/clair/images/logos_menu/Up_Down_Count_Up.webp",
+   "images/logos_menu/Voleur.png": "assets/img/clair/images/logos_menu/Voleur.webp",
+   "images/logos_menu/Yahtzydarts.png": "assets/img/clair/images/logos_menu/Yahtzydarts.webp",
+   "images/logos_menu/menu_classic/classic_1.png": "assets/img/sombre/images/logos_menu/menu_classic/classic_1.webp",
+   "images/logos_menu/menu_favoris/favoris.png": "assets/img/sombre/images/logos_menu/menu_favoris/favoris.webp",
+   "images/logos_menu/menu_fun/fun.png": "assets/img/sombre/images/logos_menu/menu_fun/fun.webp",
+   "images/logos_menu/menu_sport/sport_1.png": "assets/img/sombre/images/logos_menu/menu_sport/sport_1.webp",
+   "images/menus/divers/animations.png": "assets/img/clair/images/menus/divers/animations.webp",
+   "images/menus/divers/animations_enfonce.png": "assets/img/sombre/images/menus/divers/animations_enfonce.webp",
+   "images/menus/divers/animations_selectionne.png": "assets/img/clair/images/menus/divers/animations_selectionne.webp",
+   "images/menus/divers/autodarts.png": "assets/img/clair/images/menus/divers/autodarts.webp",
+   "images/menus/divers/autodarts_enfonce.png": "assets/img/sombre/images/menus/divers/autodarts_enfonce.webp",
+   "images/menus/divers/autodarts_selectionne.png": "assets/img/clair/images/menus/divers/autodarts_selectionne.webp",
+   "images/menus/divers/back.png": "assets/img/clair/images/menus/divers/back.webp",
+   "images/menus/divers/back_enfonce.png": "assets/img/sombre/images/menus/divers/back_enfonce.webp",
+   "images/menus/divers/back_selectionne.png": "assets/img/clair/images/menus/divers/back_selectionne.webp",
+   "images/menus/divers/backups.png": "assets/img/clair/images/menus/divers/backups.webp",
+   "images/menus/divers/backups_enfonce.png": "assets/img/sombre/images/menus/divers/backups_enfonce.webp",
+   "images/menus/divers/backups_selectionne.png": "assets/img/clair/images/menus/divers/backups_selectionne.webp",
+   "images/menus/divers/customization.png": "assets/img/clair/images/menus/divers/customization.webp",
+   "images/menus/divers/customization_enfonce.png": "assets/img/sombre/images/menus/divers/customization_enfonce.webp",
+   "images/menus/divers/customization_selectionne.png": "assets/img/clair/images/menus/divers/customization_selectionne.webp",
+   "images/menus/divers/edit-screens.png": "assets/img/clair/images/menus/divers/edit-screens.webp",
+   "images/menus/divers/edit-screens_enfonce.png": "assets/img/sombre/images/menus/divers/edit-screens_enfonce.webp",
+   "images/menus/divers/edit-screens_selectionne.png": "assets/img/clair/images/menus/divers/edit-screens_selectionne.webp",
+   "images/menus/divers/exhibition.png": "assets/img/clair/images/menus/divers/exhibition.webp",
+   "images/menus/divers/exhibition_enfonce.png": "assets/img/sombre/images/menus/divers/exhibition_enfonce.webp",
+   "images/menus/divers/exhibition_selectionne.png": "assets/img/clair/images/menus/divers/exhibition_selectionne.webp",
+   "images/menus/divers/firstnames.png": "assets/img/clair/images/menus/divers/firstnames.webp",
+   "images/menus/divers/firstnames_enfonce.png": "assets/img/sombre/images/menus/divers/firstnames_enfonce.webp",
+   "images/menus/divers/firstnames_selectionne.png": "assets/img/clair/images/menus/divers/firstnames_selectionne.webp",
+   "images/menus/divers/games.png": "assets/img/clair/images/menus/divers/games.webp",
+   "images/menus/divers/games_enfonce.png": "assets/img/sombre/images/menus/divers/games_enfonce.webp",
+   "images/menus/divers/games_selectionne.png": "assets/img/clair/images/menus/divers/games_selectionne.webp",
+   "images/menus/divers/granboard.png": "assets/img/clair/images/menus/divers/granboard.webp",
+   "images/menus/divers/granboard_enfonce.png": "assets/img/sombre/images/menus/divers/granboard_enfonce.webp",
+   "images/menus/divers/granboard_selectionne.png": "assets/img/clair/images/menus/divers/granboard_selectionne.webp",
+   "images/menus/divers/online.png": "assets/img/clair/images/menus/divers/online.webp",
+   "images/menus/divers/online_enfonce.png": "assets/img/sombre/images/menus/divers/online_enfonce.webp",
+   "images/menus/divers/online_selectionne.png": "assets/img/clair/images/menus/divers/online_selectionne.webp",
+   "images/menus/divers/raspy2dmd.png": "assets/img/clair/images/menus/divers/raspy2dmd.webp",
+   "images/menus/divers/raspy2dmd_enfonce.png": "assets/img/sombre/images/menus/divers/raspy2dmd_enfonce.webp",
+   "images/menus/divers/raspy2dmd_selectionne.png": "assets/img/clair/images/menus/divers/raspy2dmd_selectionne.webp",
+   "images/menus/divers/setup.png": "assets/img/clair/images/menus/divers/setup.webp",
+   "images/menus/divers/setup_enfonce.png": "assets/img/sombre/images/menus/divers/setup_enfonce.webp",
+   "images/menus/divers/setup_selectionne.png": "assets/img/clair/images/menus/divers/setup_selectionne.webp",
+   "images/menus/divers/titre.png": "assets/img/clair/images/menus/divers/titre.webp",
+   "images/menus/divers/update.png": "assets/img/clair/images/menus/divers/update.webp",
+   "images/menus/divers/update_enfonce.png": "assets/img/sombre/images/menus/divers/update_enfonce.webp",
+   "images/menus/divers/update_selectionne.png": "assets/img/clair/images/menus/divers/update_selectionne.webp",
+   "images/menus/divers/voice.png": "assets/img/clair/images/menus/divers/voice.webp",
+   "images/menus/divers/voice_enfonce.png": "assets/img/sombre/images/menus/divers/voice_enfonce.webp",
+   "images/menus/divers/voice_selectionne.png": "assets/img/clair/images/menus/divers/voice_selectionne.webp",
+   "images/menus/main/button1.png": "assets/img/clair/images/menus/main/button1.webp",
+   "images/menus/main/button1_enfonce.png": "assets/img/sombre/images/menus/main/button1_enfonce.webp",
+   "images/menus/main/button1_selectionne.png": "assets/img/clair/images/menus/main/button1_selectionne.webp",
+   "images/menus/main/button2.png": "assets/img/clair/images/menus/main/button2.webp",
+   "images/menus/main/button2_enfonce.png": "assets/img/sombre/images/menus/main/button2_enfonce.webp",
+   "images/menus/main/button2_selectionne.png": "assets/img/clair/images/menus/main/button2_selectionne.webp",
+   "images/menus/main/button3.png": "assets/img/clair/images/menus/main/button3.webp",
+   "images/menus/main/button3_enfonce.png": "assets/img/sombre/images/menus/main/button3_enfonce.webp",
+   "images/menus/main/button3_selectionne.png": "assets/img/clair/images/menus/main/button3_selectionne.webp",
+   "images/menus/main/button4.png": "assets/img/clair/images/menus/main/button4.webp",
+   "images/menus/main/button4_enfonce.png": "assets/img/sombre/images/menus/main/button4_enfonce.webp",
+   "images/menus/main/button4_selectionne.png": "assets/img/clair/images/menus/main/button4_selectionne.webp",
+   "images/menus/main/gallery.png": "assets/img/clair/images/menus/main/gallery.webp",
+   "images/menus/main/gallery_enfonce.png": "assets/img/sombre/images/menus/main/gallery_enfonce.webp",
+   "images/menus/main/gallery_selectionne.png": "assets/img/clair/images/menus/main/gallery_selectionne.webp",
+   "images/menus/main/local.png": "assets/img/clair/images/menus/main/local.webp",
+   "images/menus/main/local_enfonce.png": "assets/img/sombre/images/menus/main/local_enfonce.webp",
+   "images/menus/main/local_selectionne.png": "assets/img/clair/images/menus/main/local_selectionne.webp",
+   "images/menus/main/miscellaneous.png": "assets/img/clair/images/menus/main/miscellaneous.webp",
+   "images/menus/main/miscellaneous_enfonce.png": "assets/img/sombre/images/menus/main/miscellaneous_enfonce.webp",
+   "images/menus/main/miscellaneous_selectionne.png": "assets/img/clair/images/menus/main/miscellaneous_selectionne.webp",
+   "images/menus/main/network.png": "assets/img/clair/images/menus/main/network.webp",
+   "images/menus/main/network_enfonce.png": "assets/img/sombre/images/menus/main/network_enfonce.webp",
+   "images/menus/main/network_selectionne.png": "assets/img/clair/images/menus/main/network_selectionne.webp",
+   "images/menus/main/quit.png": "assets/img/clair/images/menus/main/quit.webp",
+   "images/menus/main/quit_enfonce.png": "assets/img/sombre/images/menus/main/quit_enfonce.webp",
+   "images/menus/main/quit_selectionne.png": "assets/img/clair/images/menus/main/quit_selectionne.webp",
+   "images/menus/main/restart.png": "assets/img/clair/images/menus/main/restart.webp",
+   "images/menus/main/restart_enfonce.png": "assets/img/sombre/images/menus/main/restart_enfonce.webp",
+   "images/menus/main/restart_selectionne.png": "assets/img/clair/images/menus/main/restart_selectionne.webp",
+   "images/menus/main/shutdown.png": "assets/img/clair/images/menus/main/shutdown.webp",
+   "images/menus/main/shutdown_enfonce.png": "assets/img/sombre/images/menus/main/shutdown_enfonce.webp",
+   "images/menus/main/shutdown_selectionne.png": "assets/img/clair/images/menus/main/shutdown_selectionne.webp",
+   "images/menus/main/trophees.png": "assets/img/clair/images/menus/main/trophees.webp",
+   "images/menus/main/trophees_enfonce.png": "assets/img/sombre/images/menus/main/trophees_enfonce.webp",
+   "images/menus/main/trophees_selectionne.png": "assets/img/clair/images/menus/main/trophees_selectionne.webp",
+   "images/menus/parametrage/back.png": "assets/img/clair/images/menus/parametrage/back.webp",
+   "images/menus/parametrage/back_enfonce.png": "assets/img/sombre/images/menus/parametrage/back_enfonce.webp",
+   "images/menus/parametrage/back_selectionne.png": "assets/img/clair/images/menus/parametrage/back_selectionne.webp",
+   "images/menus/parametrage/button-leds.png": "assets/img/clair/images/menus/parametrage/button-leds.webp",
+   "images/menus/parametrage/button-leds_enfonce.png": "assets/img/sombre/images/menus/parametrage/button-leds_enfonce.webp",
+   "images/menus/parametrage/button-leds_selectionne.png": "assets/img/clair/images/menus/parametrage/button-leds_selectionne.webp",
+   "images/menus/parametrage/coins.png": "assets/img/clair/images/menus/parametrage/coins.webp",
+   "images/menus/parametrage/coins_enfonce.png": "assets/img/sombre/images/menus/parametrage/coins_enfonce.webp",
+   "images/menus/parametrage/coins_selectionne.png": "assets/img/clair/images/menus/parametrage/coins_selectionne.webp",
+   "images/menus/parametrage/reset.png": "assets/img/clair/images/menus/parametrage/reset.webp",
+   "images/menus/parametrage/reset_enfonce.png": "assets/img/sombre/images/menus/parametrage/reset_enfonce.webp",
+   "images/menus/parametrage/reset_selectionne.png": "assets/img/clair/images/menus/parametrage/reset_selectionne.webp",
+   "images/menus/parametrage/setup-buttons.png": "assets/img/clair/images/menus/parametrage/setup-buttons.webp",
+   "images/menus/parametrage/setup-buttons_enfonce.png": "assets/img/sombre/images/menus/parametrage/setup-buttons_enfonce.webp",
+   "images/menus/parametrage/setup-buttons_selectionne.png": "assets/img/clair/images/menus/parametrage/setup-buttons_selectionne.webp",
+   "images/menus/parametrage/setup-cam.png": "assets/img/clair/images/menus/parametrage/setup-cam.webp",
+   "images/menus/parametrage/setup-cam_enfonce.png": "assets/img/sombre/images/menus/parametrage/setup-cam_enfonce.webp",
+   "images/menus/parametrage/setup-cam_selectionne.png": "assets/img/clair/images/menus/parametrage/setup-cam_selectionne.webp",
+   "images/menus/parametrage/setup-couleurs-segments.png": "assets/img/clair/images/menus/parametrage/setup-couleurs-segments.webp",
+   "images/menus/parametrage/setup-couleurs-segments_enfonce.png": "assets/img/sombre/images/menus/parametrage/setup-couleurs-segments_enfonce.webp",
+   "images/menus/parametrage/setup-couleurs-segments_selectionne.png": "assets/img/clair/images/menus/parametrage/setup-couleurs-segments_selectionne.webp",
+   "images/menus/parametrage/setup-leds.png": "assets/img/clair/images/menus/parametrage/setup-leds.webp",
+   "images/menus/parametrage/setup-leds_enfonce.png": "assets/img/sombre/images/menus/parametrage/setup-leds_enfonce.webp",
+   "images/menus/parametrage/setup-leds_selectionne.png": "assets/img/clair/images/menus/parametrage/setup-leds_selectionne.webp",
+   "images/menus/parametrage/setup-pinleds.png": "assets/img/clair/images/menus/parametrage/setup-pinleds.webp",
+   "images/menus/parametrage/setup-pinleds_enfonce.png": "assets/img/sombre/images/menus/parametrage/setup-pinleds_enfonce.webp",
+   "images/menus/parametrage/setup-pinleds_selectionne.png": "assets/img/clair/images/menus/parametrage/setup-pinleds_selectionne.webp",
+   "images/menus/parametrage/test-buttons.png": "assets/img/clair/images/menus/parametrage/test-buttons.webp",
+   "images/menus/parametrage/test-buttons_enfonce.png": "assets/img/sombre/images/menus/parametrage/test-buttons_enfonce.webp",
+   "images/menus/parametrage/test-buttons_selectionne.png": "assets/img/clair/images/menus/parametrage/test-buttons_selectionne.webp",
+   "images/menus/parametrage/test-target.png": "assets/img/clair/images/menus/parametrage/test-target.webp",
+   "images/menus/parametrage/test-target_enfonce.png": "assets/img/sombre/images/menus/parametrage/test-target_enfonce.webp",
+   "images/menus/parametrage/test-target_selectionne.png": "assets/img/clair/images/menus/parametrage/test-target_selectionne.webp",
+   "images/menus/parametrage/test-toys.png": "assets/img/clair/images/menus/parametrage/test-toys.webp",
+   "images/menus/parametrage/test-toys_enfonce.png": "assets/img/sombre/images/menus/parametrage/test-toys_enfonce.webp",
+   "images/menus/parametrage/test-toys_selectionne.png": "assets/img/clair/images/menus/parametrage/test-toys_selectionne.webp",
+   "images/menus/parametrage/titre.png": "assets/img/clair/images/menus/parametrage/titre.webp",
+   "images/menus/parametrage/usb-pads.png": "assets/img/clair/images/menus/parametrage/usb-pads.webp",
+   "images/menus/parametrage/usb-pads_enfonce.png": "assets/img/sombre/images/menus/parametrage/usb-pads_enfonce.webp",
+   "images/menus/parametrage/usb-pads_selectionne.png": "assets/img/clair/images/menus/parametrage/usb-pads_selectionne.webp",
+   "images/type_classic.jpg": "assets/img/sombre/images/type_classic.jpg",
+   "images/type_favoris.jpg": "assets/img/sombre/images/type_favoris.jpg",
+   "images/type_fun.jpg": "assets/img/sombre/images/type_fun.jpg",
+   "images/type_sport.jpg": "assets/img/sombre/images/type_sport.jpg"
   }
  },
  "fonts": {
@@ -4733,7 +8063,7 @@ const MENUS_DATA = {
    "coins": "Monnayeur",
    "competition": "Compétition",
    "continue": "Continuer",
-   "customization": "Personnalisation du jeu",
+   "customization": "Paramétrage du jeu",
    "dmd-backup-menu": "Sauvegardes",
    "dmd-bestwin": "Que le meilleur gagne !",
    "dmd-game-choice": "Choix du jeu",
@@ -4988,12 +8318,14 @@ const MENUS_DATA = {
    "screens-background": "Fond des écrans",
    "screens-background-replace": "Ces écrans ont un fond à eux : {screens}. Ils prendront ce fond. Continuer ?",
    "sets": "Manches",
-   "setup": "Paramétrage",
+   "setup": "Paramétrage matériel",
    "setup-buttons": "Paramétrage des boutons et toys",
    "setup-cam": "Paramétrage de la caméra",
+   "setup-card": "Carte et lecture des fléchettes",
    "setup-couleurs-segments": "Paramétrage couleur segment d'origine",
    "setup-leds": "Affectation des leds",
    "setup-pinsleds": "Paramétrage des leds",
+   "setup-target-leds": "LED de la cible",
    "shake": "Mélanger",
    "step-game": "Jeu",
    "step-options": "Options",
@@ -5228,7 +8560,7 @@ const MENUS_DATA = {
    "coins": "Coin mechanism",
    "competition": "Competition",
    "continue": "Continue",
-   "customization": "Game customization",
+   "customization": "Game setup",
    "dmd-backup-menu": "Backups",
    "dmd-bestwin": "May the best player win!",
    "dmd-game-choice": "Game choice",
@@ -5483,12 +8815,14 @@ const MENUS_DATA = {
    "screens-background": "Background of the screens",
    "screens-background-replace": "These screens have a background of their own: {screens}. They will take this one. Go on?",
    "sets": "Sets",
-   "setup": "Setup",
+   "setup": "Hardware setup",
    "setup-buttons": "Buttons and toys setup",
    "setup-cam": "Camera setup",
+   "setup-card": "Card and reading of the darts",
    "setup-couleurs-segments": "Original segment colors setup",
    "setup-leds": "LED assignment",
    "setup-pinsleds": "LEDs setup",
+   "setup-target-leds": "LED of the target",
    "shake": "Shuffle",
    "step-game": "Game",
    "step-options": "Options",
@@ -5723,7 +9057,7 @@ const MENUS_DATA = {
    "coins": "Münzprüfer",
    "competition": "Wettkampf",
    "continue": "Weiter",
-   "customization": "Spielanpassung",
+   "customization": "Spieleinstellungen",
    "dmd-backup-menu": "Sicherungen",
    "dmd-bestwin": "Möge der Bessere gewinnen!",
    "dmd-game-choice": "Spieleauswahl",
@@ -5978,12 +9312,14 @@ const MENUS_DATA = {
    "screens-background": "Hintergrund der Bildschirme",
    "screens-background-replace": "Diese Bildschirme haben einen eigenen Hintergrund: {screens}. Sie übernehmen diesen. Weiter?",
    "sets": "Sätze",
-   "setup": "Einrichtung",
+   "setup": "Hardware-Einstellungen",
    "setup-buttons": "Tasten- und Toy-Konfiguration",
    "setup-cam": "Kamerakonfiguration",
+   "setup-card": "Karte und Erkennung der Pfeile",
    "setup-couleurs-segments": "Konfiguration der Original-Segmentfarben",
    "setup-leds": "LED-Zuweisung",
    "setup-pinsleds": "LED-Konfiguration",
+   "setup-target-leds": "LED der Scheibe",
    "shake": "Mischen",
    "step-game": "Spiel",
    "step-options": "Optionen",
@@ -6218,7 +9554,7 @@ const MENUS_DATA = {
    "coins": "Monedero",
    "competition": "Competición",
    "continue": "Continuar",
-   "customization": "Personalización del juego",
+   "customization": "Configuración del juego",
    "dmd-backup-menu": "Copias de seguridad",
    "dmd-bestwin": "¡Que gane el mejor!",
    "dmd-game-choice": "Selección de juego",
@@ -6473,12 +9809,14 @@ const MENUS_DATA = {
    "screens-background": "Fondo de las pantallas",
    "screens-background-replace": "Estas pantallas tienen un fondo propio: {screens}. Tomarán este. ¿Continuar?",
    "sets": "Sets",
-   "setup": "Configuración",
+   "setup": "Configuración del material",
    "setup-buttons": "Configuración de botones y toys",
    "setup-cam": "Configuración de cámara",
+   "setup-card": "Tarjeta y lectura de los dardos",
    "setup-couleurs-segments": "Configuración de colores originales de segmentos",
    "setup-leds": "Asignación de LEDs",
    "setup-pinsleds": "Configuración de LEDs",
+   "setup-target-leds": "LED de la diana",
    "shake": "Mezclar",
    "step-game": "Juego",
    "step-options": "Opciones",
@@ -6713,7 +10051,7 @@ const MENUS_DATA = {
    "coins": "Gettoniera",
    "competition": "Competizione",
    "continue": "Continua",
-   "customization": "Personalizzazione del gioco",
+   "customization": "Configurazione del gioco",
    "dmd-backup-menu": "Salvataggi",
    "dmd-bestwin": "Che vinca il migliore!",
    "dmd-game-choice": "Scelta del gioco",
@@ -6968,12 +10306,14 @@ const MENUS_DATA = {
    "screens-background": "Sfondo delle schermate",
    "screens-background-replace": "Queste schermate hanno uno sfondo proprio: {screens}. Prenderanno questo. Continuare?",
    "sets": "Set",
-   "setup": "Impostazioni",
+   "setup": "Configurazione hardware",
    "setup-buttons": "Configurazione pulsanti e toys",
    "setup-cam": "Configurazione telecamera",
+   "setup-card": "Scheda e lettura delle freccette",
    "setup-couleurs-segments": "Configurazione colori originali dei segmenti",
    "setup-leds": "Assegnazione LED",
    "setup-pinsleds": "Configurazione LED",
+   "setup-target-leds": "LED del bersaglio",
    "shake": "Mescola",
    "step-game": "Gioco",
    "step-options": "Opzioni",
@@ -7208,7 +10548,7 @@ const MENUS_DATA = {
    "coins": "Muntinworp",
    "competition": "Competitie",
    "continue": "Doorgaan",
-   "customization": "Spelaanpassing",
+   "customization": "Spelinstellingen",
    "dmd-backup-menu": "Back-ups",
    "dmd-bestwin": "Moge de beste winnen!",
    "dmd-game-choice": "Spelkeuze",
@@ -7463,12 +10803,14 @@ const MENUS_DATA = {
    "screens-background": "Achtergrond van de schermen",
    "screens-background-replace": "Deze schermen hebben een eigen achtergrond: {screens}. Ze krijgen deze. Doorgaan?",
    "sets": "Sets",
-   "setup": "Instellingen",
+   "setup": "Hardware-instellingen",
    "setup-buttons": "Knoppen- en toys-instellingen",
    "setup-cam": "Camerainstellingen",
+   "setup-card": "Kaart en uitlezen van de pijlen",
    "setup-couleurs-segments": "Instellingen originele segmentkleur",
    "setup-leds": "Led-toewijzing",
    "setup-pinsleds": "Led-instellingen",
+   "setup-target-leds": "LED van het bord",
    "shake": "Schudden",
    "step-game": "Spel",
    "step-options": "Opties",
@@ -11758,7 +15100,7 @@ const MENUS_DATA = {
       "on": false,
       "value": "default",
       "help": "Le thème (couleurs, fonds, sons) utilisé pendant cette partie. default : celui choisi pour la borne.",
-      "values": "default, clear ou sombre",
+      "values": "default, sombre ou clair",
       "advice": null
      },
      {
@@ -11871,7 +15213,7 @@ const MENUS_DATA = {
       "on": false,
       "value": "default",
       "help": "The theme (colours, backgrounds, sounds) used during this game. default: the one chosen for the machine.",
-      "values": "default, clear or sombre",
+      "values": "default, sombre or clair",
       "advice": null
      },
      {
@@ -11984,7 +15326,7 @@ const MENUS_DATA = {
       "on": false,
       "value": "default",
       "help": "Das Thema (Farben, Hintergründe, Töne) für dieses Spiel. default: das für den Automaten gewählte.",
-      "values": "default, clear oder sombre",
+      "values": "default, sombre oder clair",
       "advice": null
      },
      {
@@ -12097,7 +15439,7 @@ const MENUS_DATA = {
       "on": false,
       "value": "default",
       "help": "El tema (colores, fondos, sonidos) usado durante esta partida. default: el elegido para la máquina.",
-      "values": "default, clear o sombre",
+      "values": "default, sombre o clair",
       "advice": null
      },
      {
@@ -12210,7 +15552,7 @@ const MENUS_DATA = {
       "on": false,
       "value": "default",
       "help": "Il tema (colori, sfondi, suoni) usato durante questa partita. default: quello scelto per la macchina.",
-      "values": "default, clear o sombre",
+      "values": "default, sombre o clair",
       "advice": null
      },
      {
@@ -12323,7 +15665,7 @@ const MENUS_DATA = {
       "on": false,
       "value": "default",
       "help": "Het thema (kleuren, achtergronden, geluiden) voor dit spel. default: het thema dat voor de kast is gekozen.",
-      "values": "default, clear of sombre",
+      "values": "default, sombre of clair",
       "advice": null
      },
      {
@@ -12436,6 +15778,7 @@ const MENUS_DATA = {
      "tiles": "players-editor-tiles",
      "sets": "sets",
      "mode": "mode",
+     "stats": "players-stats",
      "back": "back",
      "shake": "shake",
      "final": "continue",
@@ -12445,6 +15788,7 @@ const MENUS_DATA = {
      "title",
      "sets",
      "mode",
+     "stats",
      "shake",
      "column"
     ],

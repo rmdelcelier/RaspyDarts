@@ -1,11 +1,11 @@
 """
 Donnees et images du configurateur de menus (docs/configurateur-menus.html), tirees du jeu :
 - docs/menus-data.js : menus par defaut (menus/defaults.yaml), actions, jeux par categorie,
-  textes traduits, couleurs et polices des themes clear et sombre ;
+  textes traduits, couleurs et polices des themes clear, sombre et clair ;
 - docs/assets/ : vignettes des fonds et des logos (images allegees), polices.
 A relancer quand defaults.yaml, un theme, un logo ou les traductions changent.
-Usage : python docs/generer_menus.py   (depuis la racine du depot ; le theme sombre est lu dans
-.raspydarts_example/themes/sombre)
+Usage : python docs/generer_menus.py   (depuis la racine du depot ; les themes sombre et clair sont lus
+dans .raspydarts_example/themes, ceux de l'archive exemple de la release « exemple »)
 """
 import ast
 import configparser
@@ -46,6 +46,26 @@ BACKGROUND_SIZE = 1280
 LOGO_SIZE = 256
 BUTTON_SIZE = 720
 JOURNEY_SIZE = 1000
+# Les themes du configurateur ; clair est fait sur sombre (« base » de son theme.json, include/cthemebase.py) :
+# il n'a que ses propres fichiers, le reste est pris dans sombre
+THEMES = ('clear', 'sombre', 'clair')
+
+
+def theme_base(theme):
+    ''' Le theme sur lequel un theme est fait (« base » de son theme.json), None : aucun '''
+    try:
+        base = json.load(open(os.path.join(EXAMPLE_THEMES, theme, 'theme.json'), encoding='utf-8')).get('base')
+    except (OSError, ValueError, AttributeError):
+        return None
+    return base if base and base != theme and os.path.isdir(os.path.join(EXAMPLE_THEMES, base)) else None
+
+
+def theme_folder(theme, sub):
+    ''' Un dossier d'un theme, le sien ou celui de sa base '''
+    for name in (theme, theme_base(theme)):
+        if name and os.path.isdir(os.path.join(EXAMPLE_THEMES, name, sub)):
+            return os.path.join(EXAMPLE_THEMES, name, sub)
+    return None
 
 
 def colorset_clear():
@@ -285,18 +305,38 @@ def mockup_drawings():
     fake = types.ModuleType('pygame')
     fake.Rect = _Rect
     fake.draw = types.SimpleNamespace(rect=rect, line=line, circle=circle)
+    # cshapes (Bords lisses) importe gfxdraw : rien a enregistrer, les maquettes passent par draw
+    fake.gfxdraw = types.ModuleType('pygame.gfxdraw')
     saved = sys.modules.get('pygame')
+    saved_gfxdraw = sys.modules.get('pygame.gfxdraw')
     sys.modules['pygame'] = fake
+    sys.modules['pygame.gfxdraw'] = fake.gfxdraw
+    # Les formes de l'editeur passent par cshapes (Bords lisses) : une copie de cshapes faite sur le faux
+    # pygame, sans lissage (ses formes tracees par draw, donc enregistrees), la vraie remise ensuite
+    import include    # pylint: disable=import-outside-toplevel
+    real_cshapes = sys.modules.pop('include.cshapes', None)
     try:
         spec = importlib.util.spec_from_file_location('cthemeeditor_maquettes',
                                                       os.path.join(ROOT, 'include', 'cthemeeditor.py'))
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        module.cshapes.ACTIVE[0] = False
     finally:
+        if real_cshapes is None:
+            sys.modules.pop('include.cshapes', None)
+            if hasattr(include, 'cshapes'):
+                delattr(include, 'cshapes')
+        else:
+            sys.modules['include.cshapes'] = real_cshapes
+            include.cshapes = real_cshapes
         if saved is None:
             del sys.modules['pygame']
         else:
             sys.modules['pygame'] = saved
+        if saved_gfxdraw is None:
+            sys.modules.pop('pygame.gfxdraw', None)
+        else:
+            sys.modules['pygame.gfxdraw'] = saved_gfxdraw
 
     class Recorder(module.ThemeEditor):
         ''' Les appels des maquettes enregistres ; ce qui depend des valeurs du moment : en parametres '''
@@ -471,7 +511,7 @@ def journey():
             if isinstance(value, bool):
                 text, values = translate('yes' if value else 'no'), translate('option-values-yesno')
             elif choices or name == 'theme':
-                names = ['default', 'clear', 'sombre'] if name == 'theme' else [translate(item) for _, item in choices]
+                names = ['default', 'sombre', 'clair'] if name == 'theme' else [translate(item) for _, item in choices]
                 text = str(value) if name == 'theme' else translate(dict(choices).get(value, value))
                 values = ', '.join(names[:-1]) + translate('option-values-or') + names[-1]
             else:
@@ -537,7 +577,7 @@ def main():
     if os.path.isdir(os.path.join(ASSETS, 'img')):
         shutil.rmtree(os.path.join(ASSETS, 'img'))
     sources = {'official': (ROOT, images_of(ROOT, 'official'))}
-    for theme in ('clear', 'sombre'):
+    for theme in THEMES:
         folder = os.path.join(EXAMPLE_THEMES, theme)
         sources[theme] = (folder, images_of(folder, theme) if os.path.isdir(folder) else {})
     images = {}
@@ -552,6 +592,11 @@ def main():
                 else BUTTON_SIZE if relative.startswith('images/menus/') else LOGO_SIZE
             thumbnail(full, target, size, opaque)
             images[owner][relative] = os.path.relpath(target, DOCS).replace('\\', '/')
+    # Un theme fait sur un autre : les images de sa base, les siennes par-dessus
+    for theme in THEMES:
+        base = theme_base(theme)
+        if base in images:
+            images[theme] = {**images[base], **images[theme]}
     # Fonds officiels d'un theme (background.png, background_<theme>) : images/ a la racine
     for name in ('background.png', 'background_clear.png'):
         full = os.path.join(ROOT, 'images', name)
@@ -571,7 +616,7 @@ def main():
     # Themes : couleurs (clear, puis le Colorset.cfg du theme), police, fond
     clear = colorset_clear()
     themes = {}
-    for theme in ('clear', 'sombre'):
+    for theme in THEMES:
         colors = dict(clear)
         font = 'MaPolice.ttf'
         cfg = os.path.join(EXAMPLE_THEMES, theme, 'other', 'Colorset.cfg')
@@ -584,25 +629,31 @@ def main():
                 colors.update(colorset_file(perso))
             if colors.get('font'):
                 font_file = os.path.basename(str(colors['font']))
-                source = os.path.join(EXAMPLE_THEMES, theme, 'font', font_file)
+                source = os.path.join(theme_folder(theme, 'font') or '', font_file)
                 if os.path.isfile(source):
                     shutil.copyfile(source, os.path.join(fonts_dir, font_file))
                     fonts[font_file] = f'assets/fonts/{font_file}'
                     font = font_file
             # Les autres polices de son dossier (celle d'avant, gardee pour ceux qui l'avaient choisie)
-            for name in sorted(os.listdir(os.path.join(EXAMPLE_THEMES, theme, 'font'))):
+            font_dir = theme_folder(theme, 'font')
+            for name in sorted(os.listdir(font_dir)) if font_dir else ():
                 if name.lower().endswith(('.ttf', '.otf')) and name not in fonts:
-                    shutil.copyfile(os.path.join(EXAMPLE_THEMES, theme, 'font', name), os.path.join(fonts_dir, name))
+                    shutil.copyfile(os.path.join(font_dir, name), os.path.join(fonts_dir, name))
                     fonts[name] = f'assets/fonts/{name}'
         colors.pop('font', None)
         background = 'images/background/background.png' if 'images/background/background.png' in images.get(theme, {}) \
             else 'images/background.png'
         # Ses menus, comme le jeu les lit (themes/<theme>/menus.yaml, puis menu/menus.yaml) : le
         # configurateur part d'eux pour ce theme
+        # (un theme fait sur un autre sans menus a lui : ceux de sa base)
         theme_menus = {}
-        for path in (os.path.join(EXAMPLE_THEMES, theme, cmenus.FILE_NAME), os.path.join(EXAMPLE_THEMES, theme, cmenus.THEME_FILE)):
-            if os.path.isfile(path):
-                theme_menus = cmenus.merge(theme_menus, yaml.safe_load(open(path, encoding='utf-8')) or {})
+        for owner in (theme, theme_base(theme)):
+            for path in (os.path.join(EXAMPLE_THEMES, owner or '', cmenus.FILE_NAME),
+                         os.path.join(EXAMPLE_THEMES, owner or '', cmenus.THEME_FILE)):
+                if owner and os.path.isfile(path):
+                    theme_menus = cmenus.merge(theme_menus, yaml.safe_load(open(path, encoding='utf-8')) or {})
+            if theme_menus:
+                break
         themes[theme] = {'colors': {key: json_value(value) for key, value in colors.items()},
                          'font': font, 'background': background, 'menus': theme_menus}
 
