@@ -13,6 +13,7 @@ volume (the general volume, desktop or Volume général of the USB pads) are kep
 ~/.raspydarts/cache/intro-volume (« hdmi -2387 » : millibels), read again every minute.
 """
 
+import glob
 import json
 import re
 import os
@@ -37,6 +38,8 @@ SET_ONCE = os.path.expanduser('~/.config/raspydarts-audio-outputs')
 PI_VOLUME = '100%'
 # PipeWire is started with the session : it can come after the game
 WAIT = 20
+# A USB card plugged but not yet in PipeWire (busy with the intro video) : waited for so long (seconds)
+WAIT_USB = 90
 # The output and its volume, for the intro video (scripts/Intro.sh) ; read again so often (seconds)
 INTRO_VOLUME = os.path.join(cpaths.user_dir(), 'cache', 'intro-volume')
 INTRO_EVERY = 60
@@ -56,6 +59,17 @@ def kind(sink):
     if 'headphones' in card or 'analog' in card:
         return 'jack'
     return None
+
+
+def usb_card_plugged():
+    """
+    True if a USB sound card with a playback is plugged (a webcam is a USB card too, with a
+    microphone only), as scripts/Intro.sh looks for it
+    """
+    for card in glob.glob('/proc/asound/card[0-9]*'):
+        if os.path.isfile(os.path.join(card, 'usbid')) and glob.glob(os.path.join(card, 'pcm*p')):
+            return True
+    return False
 
 
 def sinks():
@@ -130,12 +144,16 @@ def set_output(setting, logs):
     See apply
     """
     setting = setting if setting in OUTPUTS else 'auto'
-    deadline = time.monotonic() + WAIT
+    start = time.monotonic()
     while True:
         chosen = choose(setting, sinks())
-        if chosen is not None:
+        waited = time.monotonic() - start
+        # A USB card plugged, not yet in PipeWire : busy with the intro video when PipeWire started,
+        # shown to it at the end of the video (scripts/Intro.sh) ; waited for, else HDMI for the session
+        if chosen is not None and (chosen[0] == 'usb' or ORDER[setting][0] != 'usb'
+                                   or waited > WAIT_USB or not usb_card_plugged()):
             break
-        if time.monotonic() > deadline:
+        if chosen is None and waited > WAIT:
             logs.warning(f"Sound : no output found for '{setting}'")
             return
         time.sleep(1)

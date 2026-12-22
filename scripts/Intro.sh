@@ -74,18 +74,21 @@ fi
 # is used directly. auto (and usb) : a USB sound card when one is plugged, else HDMI
 sound_output() {
 	output="`grep '^sound_output:' "$PYDARTS_HOME/$PYDARTS_CFG" 2> /dev/null | cut -d':' -f 2 | tr -d ' \r'`"
-	# A USB card with a playback (a webcam is a USB card too, with a microphone only)
+	# A USB card with a playback (a webcam is a USB card too, with a microphone only). Given to
+	# omxplayer by its number : by its name (plughw:CARD=Device, the id of the C-Media adapters),
+	# omxplayer cuts it (« Cannot get card index for Dev ») and never ends, the target of the game
+	# stayed ignored as long as the intro « played » (include/cscreen.py intro_is_playing)
 	usb=""
 	for card in /proc/asound/card[0-9]*; do
 		if [ -f "$card/usbid" ] && ls -d "$card"/pcm*p > /dev/null 2>&1; then
-			usb="`cat "$card/id"`"
+			usb="${card##*/card}"
 			break
 		fi
 	done
 	case "$output" in
 		jack) echo local ;;
 		hdmi) echo hdmi ;;
-		*) if [ -n "$usb" ]; then echo "alsa:plughw:CARD=$usb"; else echo hdmi; fi ;;
+		*) if [ -n "$usb" ]; then echo "alsa:plughw:$usb,0"; else echo hdmi; fi ;;
 	esac
 }
 
@@ -213,8 +216,36 @@ if command -v omxplayer > /dev/null 2>&1; then
 		intro_log "Son déclaré par l'écran : `$tv -a 2>&1 | tr '\n' ' '`"
 	fi
 	intro_log "Cartes son : `cat /proc/asound/cards 2> /dev/null | grep '^ *[0-9]' | tr -s ' ' | tr '\n' ';'`"
-	omxplayer --orientation "$orientation" --vol "$millibels" -o "$output" "$video" >> "$INTRO_LOG" 2>&1
+	# omxplayer which never ends (a sound card it cannot open, busy...) : the game ignores its target
+	# while this script runs. Stopped after the length of the video and a margin (timeout passes the
+	# signal on to omxplayer.bin, which the script omxplayer starts)
+	timeout 600 omxplayer --orientation "$orientation" --vol "$millibels" -o "$output" "$video" >> "$INTRO_LOG" 2>&1 &
+	player=$!
+	length="`ffprobe -v error -show_entries format=duration -of csv=p=0 "$video" 2> /dev/null | cut -d'.' -f1`"
+	case "$length" in
+		''|*[!0-9]*) length=60 ;;
+	esac
+	limit=$((length + 15))
+	waited=0
+	while kill -0 $player 2> /dev/null && [ $waited -lt $((limit * 2)) ]; do
+		sleep 0.5
+		waited=$((waited + 1))
+	done
+	if kill -0 $player 2> /dev/null; then
+		intro_log "omxplayer : toujours là après $limit s, arrêté"
+		kill $player 2> /dev/null
+	fi
+	wait $player
 	intro_log "omxplayer : fin (code $?) à `cut -d' ' -f1 /proc/uptime` s"
+	# PipeWire, started with the session during the video, leaves out a card busy and does not look
+	# at it again : the game found no USB output (its sound on HDMI, none on a VGA screen). Told to
+	# look at it again, as when it is plugged (include/caudio.py waits for it)
+	case "$output" in
+		alsa:plughw:*)
+			card="${output#alsa:plughw:}"
+			udevadm trigger --action=change "/sys/class/sound/card${card%%,*}" 2> /dev/null
+			;;
+	esac
 elif command -v cvlc > /dev/null 2>&1; then
 	# The game starts at the same time : it loads behind the video and goes up to its menu
 	# in a hidden window, shown as soon as this script is finished (see intro_is_playing
