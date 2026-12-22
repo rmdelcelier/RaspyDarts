@@ -13043,3 +13043,9 @@ msgstr "Ce compte est bloqué sur le serveur des parties en ligne"
 
 msgid "online-set-no-account"
 msgstr "Aucun"
+
+msgid "theme-new-installed"
+msgstr "Nouveau thème {theme} installé"
+
+msgid "theme-new-where"
+msgstr "Pour l'utiliser : Paramètres > Modifier les écrans > Thème"

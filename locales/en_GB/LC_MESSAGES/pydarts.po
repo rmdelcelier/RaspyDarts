@@ -13472,3 +13472,9 @@ msgstr "This account is blocked on the online games server"
 
 msgid "online-set-no-account"
 msgstr "None"
+
+msgid "theme-new-installed"
+msgstr "New {theme} theme installed"
+
+msgid "theme-new-where"
+msgstr "To use it: Settings > Edit screens > Theme"

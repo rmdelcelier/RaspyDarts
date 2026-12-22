@@ -13537,3 +13537,9 @@ msgstr "Questo account è bloccato sul server delle partite online"
 
 msgid "online-set-no-account"
 msgstr "Nessuno"
+
+msgid "theme-new-installed"
+msgstr "Nuovo tema {theme} installato"
+
+msgid "theme-new-where"
+msgstr "Per usarlo: Parametri > Modifica schermi > Tema"

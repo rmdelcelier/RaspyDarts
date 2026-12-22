@@ -13476,3 +13476,9 @@ msgstr "Esta cuenta está bloqueada en el servidor de partidas en línea"
 
 msgid "online-set-no-account"
 msgstr "Ninguna"
+
+msgid "theme-new-installed"
+msgstr "Nuevo tema {theme} instalado"
+
+msgid "theme-new-where"
+msgstr "Para usarlo: Parámetros > Editar pantallas > Tema"

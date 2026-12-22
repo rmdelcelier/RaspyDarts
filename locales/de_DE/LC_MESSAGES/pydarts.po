@@ -13471,3 +13471,9 @@ msgstr "Dieses Konto ist auf dem Server der Online-Spiele gesperrt"
 
 msgid "online-set-no-account"
 msgstr "Keins"
+
+msgid "theme-new-installed"
+msgstr "Neues Thema {theme} installiert"
+
+msgid "theme-new-where"
+msgstr "Zum Verwenden: Parameter > Bildschirme bearbeiten > Thema"

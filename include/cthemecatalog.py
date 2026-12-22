@@ -56,6 +56,11 @@ DELIVERED_VERSIONS = {'clear': 1, 'clair': 1, 'sombre': 2}
 # A theme given with RaspyDarts in the folder of the one it replaces : clair, where clear (a
 # Colorset.cfg only) was ; that one is its version 0, the new one installed beside it
 REPLACED = {'clair': 'clear'}
+# Given with RaspyDarts after the borne was made : fetched once at the start if it is not here (small,
+# made on Sombre ; the big ones and the old Clear are only in the catalogue)
+FETCHED_ONCE = ('clair',)
+# Mark of such a theme in screen.theme_offer : downloaded and installed, the theme in use kept
+FETCH_ONLY = 'fetch_only'
 
 
 def delivered_folder(theme, folder):
@@ -286,7 +291,7 @@ def find_offer(screen, asked=False):
     else None
     '''
     used = str(screen.config.get_value('SectionGlobals', 'colorset', False) or '')
-    if used.casefold() not in DELIVERED_VERSIONS:
+    if used.casefold() not in DELIVERED_VERSIONS and asked:
         return None
     themes = read_catalog(screen.logs)
     if themes is None:
@@ -296,16 +301,33 @@ def find_offer(screen, asked=False):
     for theme in themes:
         version, folder = here.get(theme['id'], (0, None))
         newer = int(theme.get('version') or 0)
+        if used.casefold() not in DELIVERED_VERSIONS:
+            break
         if folder != used or str(theme.get('author') or '') != DELIVERED_AUTHOR or newer <= version:
             continue
         if said.get(str(theme['id'])) == newer and not asked:
             continue
-        if version_tuple(theme.get('raspydarts_min_version')) > version_tuple(cthemehub.theme_version(screen)):
+        if not shown_here(screen, theme):
             continue
         # (SEARCHED is kept with the answer : asked again if the borne is switched off before)
         return theme
+    if not asked:
+        # A theme given with RaspyDarts which is not here at all (Clair, with the 4.6.13) : fetched
+        # once, beside the others, the theme in use kept ; deleted afterwards, it does not come back
+        for theme in themes:
+            name = str(theme.get('name') or '').casefold()
+            _version, folder = here.get(theme['id'], (0, None))
+            if str(theme.get('author') or '') != DELIVERED_AUTHOR or name not in FETCHED_ONCE \
+                    or (folder or '').casefold() == name or str(theme['id']) in said or not shown_here(screen, theme):
+                continue
+            return {**theme, FETCH_ONLY: True}
     keep_offers({**said, SEARCHED: str(cthemehub.theme_version(screen))})
     return None
+
+
+def shown_here(screen, theme):
+    ''' This version of RaspyDarts can show the theme (its minimum version) '''
+    return version_tuple(theme.get('raspydarts_min_version')) <= version_tuple(cthemehub.theme_version(screen))
 
 
 def offer_due(screen):
@@ -337,6 +359,8 @@ def offer(screen):
     '''
     from include import cthemefiles    # pylint: disable=import-outside-toplevel
     theme, screen.theme_offer = screen.theme_offer, None
+    if theme.get(FETCH_ONLY):
+        return fetch(screen, theme)
     size = int(theme.get('size') or 0)
     wanted = screen.popup_yes_no(translate(screen, 'theme-offer-question').replace('{theme}', str(theme.get('name')))
                                  .replace('{size}', f"{size / 1048576:.0f}"),
@@ -363,6 +387,33 @@ def offer(screen):
     screen.message([translate(screen, 'theme-offer-done').replace('{theme}', str(theme.get('name'))), 'restarting'], 2000,
                    'menu-ok', 'middle', 'big')
     return True
+
+
+def fetch(screen, theme):
+    '''
+    A theme given with RaspyDarts which was not here (Clair) : downloaded and installed beside the
+    others, without a question, the theme in use kept ; where to choose it said. Not downloaded (no
+    Internet) : tried again at the next start ; no room : not again (it stays in the catalogue).
+    False : the game goes on
+    '''
+    from include import cthemefiles    # pylint: disable=import-outside-toplevel
+    if not room(screen, int(theme.get('size') or 0)):
+        offer_said(screen, theme)
+        return False
+    zip_path = download(screen, theme)
+    if zip_path is None:
+        return False
+    try:
+        name = cthemefiles.install(screen, zip_path, origin=origin_of(theme), name=str(theme.get('name') or '').casefold(),
+                                   replace=True)
+    finally:
+        shutil.rmtree(os.path.dirname(zip_path), ignore_errors=True)
+    if name is not None:
+        offer_said(screen, theme)
+        screen.logs.info(f"RaspyHub : theme {theme.get('name')} given with RaspyDarts installed beside the others")
+        screen.message([translate(screen, 'theme-new-installed').replace('{theme}', str(theme.get('name'))),
+                        translate(screen, 'theme-new-where')], 6000, 'menu-ok', 'middle', 'big')
+    return False
 
 
 def check_offer(screen):

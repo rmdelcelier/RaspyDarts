@@ -13480,3 +13480,9 @@ msgstr "Dit account is geblokkeerd op de server van de online spellen"
 
 msgid "online-set-no-account"
 msgstr "Geen"
+
+msgid "theme-new-installed"
+msgstr "Nieuw thema {theme} geïnstalleerd"
+
+msgid "theme-new-where"
+msgstr "Om het te gebruiken: Parameters > Schermen bewerken > Thema"
