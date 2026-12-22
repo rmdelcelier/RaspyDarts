@@ -644,6 +644,21 @@ class Voice:
 SHARED = []
 
 
+def holds_microphone():
+    '''
+    True while the listening holds a microphone of the Raspberry : it opens it itself (arecord on
+    plughw), nothing else can read it then. The webcam records without its sound (a webcam whose
+    microphone is listened to : its recording waited for the sound for ever, no photo nor video)
+    '''
+    if not SHARED:
+        return False
+    voice = SHARED[0]
+    if voice.process is None or voice.process.poll() is not None:
+        return False
+    # (on a PC, « auto » is the microphone of the desktop, shared)
+    return voice.settings.get('microphone', 'auto') != 'auto' or cplatform.is_raspberry()
+
+
 def shared(logs):
     '''
     The one of the game

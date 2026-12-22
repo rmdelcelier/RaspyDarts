@@ -232,6 +232,18 @@ STALLED_AFTER = 4
 FIRST_PICTURE_AFTER = 10
 
 
+def voice_holds_microphone():
+    '''
+    The voice commands listen to a microphone of the Raspberry (include/cvoice.py) : nothing else
+    can read it, the recording would wait for its sound for ever
+    '''
+    try:
+        from include import cvoice    # pylint: disable=import-outside-toplevel
+        return cvoice.holds_microphone()
+    except Exception:    # pylint: disable=broad-except
+        return False
+
+
 def _die_with_parent():
     '''
     In the child, before ffmpeg starts : killed if the game is gone (killed, crashed),
@@ -307,6 +319,11 @@ class Recorder:
     def command(self, settings, level):
         device, width, height, fps, _kept, live_filter, flips, live, videos = settings
         sound, live_encoder = LEVELS[level]
+        # (photos only : no sound anyway)
+        self.voice_muted = sound and videos and voice_holds_microphone()
+        if self.voice_muted:
+            sound = False
+            self.logs.info("Webcam : recorded without sound (the microphone is listened to by the voice commands)")
         if not live:
             live_encoder = None
         width, height = usable_size(device, width, height, self.logs)
@@ -462,6 +479,7 @@ class Recorder:
         if self.settings is not None and not self.settings[8]:
             return "the last picture only (photos)"
         sound, live_encoder = LEVELS[self.level]
+        sound = sound and not getattr(self, 'voice_muted', False)
         return (f"{'with' if sound else 'without'} sound, "
                 f"{'live clips by ' + live_encoder if live_encoder else 'no live clips'}")
 
