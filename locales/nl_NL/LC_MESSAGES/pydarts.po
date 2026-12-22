@@ -208,13 +208,13 @@ msgstr "Laden ..."
 ######## VIDEOS #######
 
 msgid "videos"
-msgstr "Video's"
+msgstr "Video’s tijdens het spel"
 
 msgid "videos-none"
 msgstr "Geen"
 
 msgid "videos-special"
-msgstr "Speciale worpen"
+msgstr "Belangrijkste"
 
 msgid "videos-all"
 msgstr "Alle"
@@ -3920,7 +3920,7 @@ msgid "menu-event"
 msgstr "Instellen van gebeurtenis"
 
 msgid "setup"
-msgstr "Instellingen"
+msgstr "Hardware-instellingen"
 
 msgid "parameters"
 msgstr "Parameters"
@@ -3962,7 +3962,7 @@ msgid "Support menu"
 msgstr "Supportmenu"
 
 msgid "soundvolume"
-msgstr "Volume"
+msgstr "Hoofdvolume"
 
 msgid "light_target"
 msgstr "Alle segmenten verlichten met originele kleuren"
@@ -3971,13 +3971,13 @@ msgid "light_strip"
 msgstr "Leds verlichten in kleur van de speler"
 
 msgid "nextplayer_sound_duration"
-msgstr "Duur van geluiden en muziek"
+msgstr "Max. duur: volgende speler en set"
 
 msgid "waitevent_time"
 msgstr "Wachttijd voor het activeren van 'Wachten' gebeurtenis"
 
 msgid "customization"
-msgstr "Spelaanpassing"
+msgstr "Spelinstellingen"
 
 msgid "bypass-stats"
 msgstr "Geen statistieken tonen aan einde van het spel"
@@ -4813,7 +4813,7 @@ msgid "sound_output"
 msgstr "Geluidsuitvoer"
 
 msgid "sound-output-auto"
-msgstr "Automatisch (USB-kaart indien aangesloten)"
+msgstr "Automatisch"
 
 msgid "sound-output-hdmi"
 msgstr "HDMI (scherm)"
@@ -12953,6 +12953,81 @@ msgstr "{n} beheerd(e) account(s) aangemaakt"
 msgid "myplayers-hub-all-failed"
 msgstr "{n} speler(s) niet gekoppeld: probeer het later opnieuw"
 
+msgid "tab-play"
+msgstr "Spel"
+
+msgid "tab-sound"
+msgstr "Geluid"
+
+msgid "tab-display"
+msgstr "Weergave"
+
+msgid "tab-lights"
+msgstr "Lampen"
+
+msgid "tab-start"
+msgstr "Opstarten"
+
+msgid "tab-system"
+msgstr "Systeem"
+
+msgid "intro_volume"
+msgstr "Volume van de opstartvideo"
+
+msgid "tab-devices"
+msgstr "Apparaten"
+
+msgid "tab-leds"
+msgstr "LED"
+
+msgid "tab-camera"
+msgstr "Camera"
+
+msgid "tab-tests"
+msgstr "Tests"
+
+msgid "sounds_start"
+msgstr "Geluid: begin van het spel"
+
+msgid "sounds_next"
+msgstr "Geluid: tussen spelers"
+
+msgid "sounds_player"
+msgstr "Geluid: geluid van de speler"
+
+msgid "sounds_hit"
+msgstr "Geluid: raak"
+
+msgid "sounds_miss"
+msgstr "Geluid: mis"
+
+msgid "sounds_event"
+msgstr "Geluid: spelgebeurtenissen"
+
+msgid "sounds_speech"
+msgstr "Stem: aankondigingen"
+
+msgid "sounds_victory"
+msgstr "Geluid: aankondiging winnaar"
+
+msgid "sounds_menu"
+msgstr "Geluid: menu's"
+
+msgid "sound-off"
+msgstr "Uit"
+
+msgid "sound-preview"
+msgstr "Dit is een test"
+
+msgid "sounds_trophy"
+msgstr "Geluid: trofeeën"
+
+msgid "game_intro_video"
+msgstr "Video bij begin van het spel"
+
+msgid "sounds_victory_music"
+msgstr "Geluid: overwinningsmuziek"
+
 msgid "tournament-imposed"
 msgstr "Opgelegd door het toernooi"
 
@@ -12961,6 +13036,9 @@ msgstr "opgelegd"
 
 msgid "tournament-options-imposed"
 msgstr "Opties en sets opgelegd door het toernooi"
+
+msgid "sounds_player_name"
+msgstr "Geluid: aankondiging van de speler"
 
 msgid "raspyhub-online-is"
 msgstr "Account van {name}"
@@ -13006,6 +13084,9 @@ msgstr "pin {pin} van de MCP-kaart"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "sounds_start_video"
+msgstr "Geluid: video bij het begin van het spel"
 
 msgid "btnwiz-output-pin-sub"
 msgstr "Pin {pin}: als deze knop blijft hangen of verkeerd gelezen wordt, sluit hem op een andere pin aan"

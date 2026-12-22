@@ -114,11 +114,17 @@ class Editor:
         # The buttons shown in the menu (not those at the bottom), with their place on the screen
         shown = [button for button in self.menus.buttons(name)
                  if button.get('visible', True) is not False and not button.get('footer')]
-        rects = cmenustyle.layout(self.menu, shown, self.size, self.resolution)[0]
         self.items = []
-        for index, button in enumerate(shown, 1):
-            if index in rects:
-                self.items.append({'button': self.clean(button), 'rect': pygame.Rect(rects[index])})
+        # Paramétrage matériel has tabs : the tiles of each one (self.tabs), those of the tab
+        # shown (self.tab) in self.items with what is on every tab
+        self.tabs = None
+        if name == 'settings':
+            self.load_tabs(shown)
+        else:
+            rects = cmenustyle.layout(self.menu, shown, self.size, self.resolution)[0]
+            for index, button in enumerate(shown, 1):
+                if index in rects:
+                    self.items.append({'button': self.clean(button), 'rect': pygame.Rect(rects[index])})
         # The buttons at the bottom (Retour, Vérifier les mises à jour...) : placed and changed as the
         # others ; written with a place only once moved (their place of always kept until then)
         for button in self.menus.buttons(name):
@@ -146,6 +152,72 @@ class Editor:
         # Its background : the one of the files (None : the one of the theme), and the one
         # given back by Back while they are browsed
         self.backdrop = self.menu.get('background')
+
+    # ------------------------------------------------------------------ tabs
+    def load_tabs(self, buttons):
+        '''
+        The tabs and the tiles of each one, at the places the game gives them. An item of a tile
+        keeps the button of the file : its place of before the tabs stays in it
+        '''
+        originals = {self.menus.button_id(button): button for button in buttons}
+        self.tabs = []
+        self.tab = getattr(self.screen, 'setup_tab', 0)
+        for number in range(len(cmenus.SETTINGS_TABS)):
+            shown = cmenus.settings_tab(buttons, number, self.resolution)
+            rects = cmenustyle.layout(self.menu, shown, self.size, self.resolution)[0]
+            tiles = []
+            for index, button in enumerate(shown, 1):
+                ident = self.menus.button_id(button)
+                if ident not in originals or index not in rects:
+                    continue
+                item = {'button': self.clean(originals[ident]), 'rect': pygame.Rect(rects[index])}
+                if ident in cmenus.SETTINGS_ALWAYS:
+                    item['shared'] = True
+                    if number == 0:
+                        self.items.append(item)
+                else:
+                    item.update(tile=True, start=pygame.Rect(rects[index]))
+                    tiles.append(item)
+            self.tabs.append(tiles)
+        shown = cmenus.settings_tab(buttons, self.tab, self.resolution)
+        rects = cmenustyle.layout(self.menu, shown, self.size, self.resolution)[0]
+        heads = [{'button': button, 'rect': pygame.Rect(rects[index]), 'head': True}
+                 for index, button in enumerate(shown, 1) if button.get('action') == 'tab']
+        self.items = heads + self.tabs[self.tab] + self.items
+        self.mark_tab()
+
+    def mark_tab(self):
+        '''
+        The head of the tab shown in its colour
+        '''
+        for item in self.items:
+            if item.get('head'):
+                if item['button']['tab'] == self.tab:
+                    item['button'].update({key: dict(value) for key, value in cmenus.TAB_SHOWN.items()})
+                else:
+                    item['button'].pop('background', None)
+                    item['button'].pop('border', None)
+
+    def show_tab(self, number):
+        '''
+        Another tab : its tiles in the place of those of the tab before (kept, as they are)
+        '''
+        self.tabs[self.tab] = [item for item in self.items if item.get('tile')]
+        others = [item for item in self.items if not item.get('tile')]
+        heads = [item for item in others if item.get('head')]
+        self.tab = number
+        self.items = heads + self.tabs[number] + [item for item in others if not item.get('head')]
+        self.selected = number + 1
+        self.mark_tab()
+
+    def all_items(self):
+        '''
+        The elements of the screen, those of the tabs not shown too (heads of the tabs apart)
+        '''
+        items = [item for item in self.items if not item.get('head')]
+        if self.tabs is not None:
+            items += [item for number, tiles in enumerate(self.tabs) if number != self.tab for item in tiles]
+        return items
 
     @staticmethod
     def clean(button):
@@ -333,7 +405,7 @@ class Editor:
             # The button chosen framed : green, gold while it is moved or resized
             color = screen.colorset['menu-ok'] if self.mode == 'select' else MOVING
             pygame.draw.rect(screen.screen, color, rect.inflate(8, 8), 3 if self.mode == 'select' else 5)
-            if self.mode != 'move':
+            if self.mode != 'move' and not self.items[self.selected - 1].get('head'):
                 self.draw_handles(rect)
         self.draw_guides()
         self.help_bar()
@@ -536,7 +608,8 @@ class Editor:
             if self.zone.collidepoint(position):
                 self.drag(position, None)
             return None
-        if 1 <= self.selected <= len(self.items) and self.mode != 'move':
+        if (1 <= self.selected <= len(self.items) and self.mode != 'move'
+                and not self.items[self.selected - 1].get('head')):
             for number, square in enumerate(self.handle_rects(self.items[self.selected - 1]['rect'])):
                 if square.inflate(10, 10).collidepoint(position):
                     self.drag(position, number)
@@ -551,6 +624,8 @@ class Editor:
         already = index == self.selected
         self.selected = index
         self.mode = 'select'
+        if self.items[index - 1].get('head'):
+            return 'enter'
         if not self.drag(position, None) and already:
             return 'enter'
         return None
@@ -720,6 +795,9 @@ class Editor:
         columns
         '''
         item = self.items[self.selected - 1]
+        if item.get('head'):
+            self.show_tab(item['button']['tab'])
+            return
         button = item['button']
         name = self.button_name(button)
         choice = None
@@ -865,7 +943,7 @@ class Editor:
         A look just changed on a button : for this button only, or the same on all the buttons of
         the screen (each of them gets it, what they have of their own for it replaced)
         '''
-        others = [other for other in self.items if other is not item and self.editable(other)]
+        others = [other for other in self.all_items() if other is not item and self.editable(other)]
         if not others:
             return
         # (the list or the explorer before taken off the screen : the question over the editor)
@@ -1511,7 +1589,7 @@ class Editor:
         '''
         # The version and the title stay where they are
         items = [item for item in self.items if not item['button'].get('version') and not item['button'].get('title')
-                 and not item.get('footer')]
+                 and not item.get('footer') and not item.get('head') and not item.get('shared')]
         if not self.arrangement['inside']:
             return items
         return [item for item in items if self.zone.collidepoint(item['rect'].center)]
@@ -1603,12 +1681,13 @@ class Editor:
         Buttons which can be added : those of the game for this menu which are not shown,
         and for the main menu the favorites, the categories and the games
         '''
-        present = {self.menus.button_id(item['button']) for item in self.items}
+        present = {self.menus.button_id(item['button']) for item in self.all_items()}
         choices = []
         defaults = cmenus.Menus(self.screen.logs, None, None).menu(self.name).get('buttons') or []
         for button in defaults:
             ident = self.menus.button_id(button)
-            if ident not in present and not button.get('footer') and button.get('visible', True) is not False:
+            if (ident not in present and not button.get('footer') and button.get('visible', True) is not False
+                    and self.on_tab(ident)):
                 choices.append((self.button_name(button), self.clean(button)))
         if self.name == 'main':
             actions = {str(item['button'].get('action')) for item in self.items}
@@ -1653,6 +1732,15 @@ class Editor:
                             {'id': TITLE_ID, 'title': True, 'text': self.title_text_value(text)}))
         return choices
 
+    def on_tab(self, ident):
+        '''
+        A button which can be shown on the tab of the editor (no tabs : all)
+        '''
+        if self.tabs is None or ident in cmenus.SETTINGS_ALWAYS:
+            return True
+        named = [name for _, names in cmenus.SETTINGS_TABS for name in names]
+        return ident in cmenus.SETTINGS_TABS[self.tab][1] or (self.tab == 0 and ident not in named)
+
     def choose_game(self):
         '''
         A game chosen by its category then its name (in columns), None : back
@@ -1694,18 +1782,20 @@ class Editor:
             button = {'id': f'game-{name}', 'action': f'game:{name}', 'text': game}
         # An id not used in this menu
         ident, number = self.menus.button_id(button), 2
-        used = {self.menus.button_id(item['button']) for item in self.items}
+        used = {self.menus.button_id(item['button']) for item in self.all_items()}
         while self.menus.button_id(button) in used:
             button['id'] = f"{ident}-{number}"
             number += 1
         # Its shortcut already taken by a button of the screen (the theme moved them : the coin
         # acceptor came with F7, the one of Test de la cible) : none, one can be given after
         # (one without shortcut : nothing to compare, other buttons may have none either)
-        if button.get('shortcut') and button.get('shortcut') in {item['button'].get('shortcut') for item in self.items}:
+        if button.get('shortcut') and button.get('shortcut') in {item['button'].get('shortcut') for item in self.all_items()}:
             button = dict(button)
             button['shortcut'] = []
-        widths = sorted(item['rect'].width for item in self.items) or [int(self.size[0] / 4)]
-        heights = sorted(item['rect'].height for item in self.items) or [int(self.size[1] / 10)]
+        # (with tabs : as big as the tiles, not as the heads of the tabs)
+        like = [item for item in self.all_items() if item.get('tile')] if self.tabs is not None else self.items
+        widths = sorted(item['rect'].width for item in like) or [int(self.size[0] / 4)]
+        heights = sorted(item['rect'].height for item in like) or [int(self.size[1] / 10)]
         rect = pygame.Rect(0, 0, widths[len(widths) // 2], heights[len(heights) // 2])
         if button.get('version'):
             # The version : the size it has by default
@@ -1718,7 +1808,11 @@ class Editor:
             rect = pygame.Rect(0, int(self.size[1] / 30), self.size[0], int(self.size[1] / 15))
         else:
             rect.center = (self.size[0] // 2, self.size[1] // 2)
-        self.items.append({'button': button, 'rect': rect, 'new': True})
+        item = {'button': button, 'rect': rect, 'new': True}
+        if self.tabs is not None and ident not in cmenus.SETTINGS_ALWAYS and not any(
+                button.get(key) for key in ('version', 'info', 'title')):
+            item['tile'] = True
+        self.items.append(item)
         if ident in self.removed:
             self.removed.remove(ident)
         self.hidden_again.discard(ident)
@@ -1760,7 +1854,7 @@ class Editor:
             menus = content.setdefault('menus', {})
             menu = menus.get(self.name) if isinstance(menus.get(self.name), dict) else {}
             menus[self.name] = menu
-            placed = {self.menus.button_id(item['button']): item for item in self.items}
+            placed = {self.menus.button_id(item['button']): item for item in self.all_items()}
             # The informations of the band at the top : in info (their names ; a place once moved)
             infos = [item for item in self.items if item['button'].get('info')]
             for item in infos:
@@ -1810,14 +1904,18 @@ class Editor:
                     button = dict(item['button'])
                     for key in LAYOUT_KEYS:
                         button.pop(key, None)
-                    if not item.get('footer') or item['rect'] != item['start']:
+                    if item.get('tile'):
+                        # On its tab : written once moved, its place of before the tabs kept
+                        if item.get('new') or item['rect'] != item['start']:
+                            button['tab_place'] = self.place_of(item['rect'])
+                    elif not item.get('footer') or item['rect'] != item['start']:
                         button['place'] = self.place_of(item['rect'])
                 buttons.append(button)
             # The buttons added : after the others, before those at the bottom
             at = next((index for index, button in enumerate(buttons) if button.get('footer')), len(buttons))
             for item in placed.values():
                 button = dict(item['button'])
-                button['place'] = self.place_of(item['rect'])
+                button['tab_place' if item.get('tile') else 'place'] = self.place_of(item['rect'])
                 buttons.insert(at, button)
                 at += 1
             menu['buttons'] = buttons

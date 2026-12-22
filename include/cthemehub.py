@@ -180,6 +180,7 @@ def award(screen, player):
     from include import ctrophies    # pylint: disable=import-outside-toplevel
     try:
         ctrophies.save_unlocked_trophy(player, TROPHY)
+        ctrophies.show_pending_trophies()
     except Exception as error:    # pylint: disable=broad-except
         screen.logs.error(f"Trophy {TROPHY} for {player} : {error}")
 

@@ -90,13 +90,23 @@ sound_output() {
 }
 
 # The volume of the intro : the one of the musics of the games (their intros, sounds/*_intro.ogg,
-# include/cscreen.py play_sound : volume of the sounds × their multiplier, 1 at most), its file
-# being as loud as them (measured : -8.8 LUFS, the musics -9.1)
+# include/cscreen.py play_sound), its file being as loud as them (measured : -8.8 LUFS, the musics -9.1)
 setting() {
 	grep "^$1:" "$PYDARTS_HOME/$PYDARTS_CFG" 2> /dev/null | head -n 1 | cut -d':' -f 2 | tr -d ' \r'
 }
 volume="`setting soundvolume`"
+# The multiplier of the sounds (sound_multiplier) is in no menu now : the game gave its volume to the intro
+# (intro_volume) when it converted its settings (include/csounds.py convert). Before that, the first start
+# after an update (sounds_start not written yet), as it was
 multiplier="`setting sound_multiplier`"
+if [ -n "`setting sounds_start`" ]; then multiplier=100; fi
+# A volume of its own for the intro (Personnalisation du jeu > Volume de l'intro, 0-100) : instead of
+# the one of the game, still under the volume of the system (below)
+intro="`setting intro_volume`"
+case "$intro" in
+	''|*[!0-9]*) ;;
+	*) volume="$intro"; multiplier=100 ;;
+esac
 millibels="`awk -v v="${volume:-100}" -v m="${multiplier:-100}" 'BEGIN { x = v * m / 10000; if (x > 1) x = 1; if (x <= 0.001) { print -6000; exit } printf "%d", log(x) / log(10) * 2000 }' 2> /dev/null`"
 millibels="${millibels:-0}"
 gain="`awk -v mb="$millibels" 'BEGIN { printf "%.3f", 10 ^ (mb / 2000) }' 2> /dev/null`"

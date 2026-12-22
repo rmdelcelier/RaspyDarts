@@ -208,13 +208,13 @@ msgstr "Caricamento..."
 ######## VIDEOS #######
 
 msgid "videos"
-msgstr "Video"
+msgstr "Video durante la partita"
 
 msgid "videos-none"
 msgstr "Nessuno"
 
 msgid "videos-special"
-msgstr "Tiri speciali"
+msgstr "Principali"
 
 msgid "videos-all"
 msgstr "Tutti"
@@ -3845,7 +3845,7 @@ msgid "menu-event"
 msgstr "Configurazione eventi"
 
 msgid "setup"
-msgstr "Impostazioni"
+msgstr "Configurazione hardware"
 
 msgid "parameters"
 msgstr "Parametri"
@@ -3887,7 +3887,7 @@ msgid "Support menu"
 msgstr "Menu di supporto"
 
 msgid "soundvolume"
-msgstr "Volume"
+msgstr "Volume generale"
 
 msgid "light_target"
 msgstr "Illumina tutti i segmenti con i colori originali"
@@ -3896,13 +3896,13 @@ msgid "light_strip"
 msgstr "Illumina i LED con il colore del giocatore"
 
 msgid "nextplayer_sound_duration"
-msgstr "Durata suoni e musica"
+msgstr "Durata max: prossimo giocatore e set"
 
 msgid "waitevent_time"
 msgstr "Ritardo prima dell'evento 'Attesa'"
 
 msgid "customization"
-msgstr "Personalizzazione del gioco"
+msgstr "Configurazione del gioco"
 
 msgid "bypass-stats"
 msgstr "Nascondi le statistiche a fine partita"
@@ -4736,7 +4736,7 @@ msgid "sound_output"
 msgstr "Uscita audio"
 
 msgid "sound-output-auto"
-msgstr "Automatica (scheda audio USB se collegata)"
+msgstr "Automatica"
 
 msgid "sound-output-hdmi"
 msgstr "HDMI (schermo)"
@@ -13010,6 +13010,81 @@ msgstr "{n} account gestito/i creato/i"
 msgid "myplayers-hub-all-failed"
 msgstr "{n} giocatore/i non collegato/i: riprovate più tardi"
 
+msgid "tab-play"
+msgstr "Partita"
+
+msgid "tab-sound"
+msgstr "Audio"
+
+msgid "tab-display"
+msgstr "Schermo"
+
+msgid "tab-lights"
+msgstr "Luci"
+
+msgid "tab-start"
+msgstr "Avvio"
+
+msgid "tab-system"
+msgstr "Sistema"
+
+msgid "intro_volume"
+msgstr "Volume del video di avvio"
+
+msgid "tab-devices"
+msgstr "Periferiche"
+
+msgid "tab-leds"
+msgstr "LED"
+
+msgid "tab-camera"
+msgstr "Telecamera"
+
+msgid "tab-tests"
+msgstr "Test"
+
+msgid "sounds_start"
+msgstr "Audio: inizio partita"
+
+msgid "sounds_next"
+msgstr "Audio: tra i giocatori"
+
+msgid "sounds_player"
+msgstr "Audio: suono del giocatore"
+
+msgid "sounds_hit"
+msgstr "Audio: centri"
+
+msgid "sounds_miss"
+msgstr "Audio: errori"
+
+msgid "sounds_event"
+msgstr "Audio: eventi di gioco"
+
+msgid "sounds_speech"
+msgstr "Voce: annunci"
+
+msgid "sounds_victory"
+msgstr "Audio: annuncio di vittoria"
+
+msgid "sounds_menu"
+msgstr "Audio: menu"
+
+msgid "sound-off"
+msgstr "Disattivato"
+
+msgid "sound-preview"
+msgstr "Questa è una prova"
+
+msgid "sounds_trophy"
+msgstr "Audio: trofei"
+
+msgid "game_intro_video"
+msgstr "Video di inizio partita"
+
+msgid "sounds_victory_music"
+msgstr "Audio: musica di vittoria"
+
 msgid "tournament-imposed"
 msgstr "Imposto dal torneo"
 
@@ -13018,6 +13093,9 @@ msgstr "imposto"
 
 msgid "tournament-options-imposed"
 msgstr "Opzioni e set imposti dal torneo"
+
+msgid "sounds_player_name"
+msgstr "Audio: annuncio del giocatore"
 
 msgid "raspyhub-online-is"
 msgstr "Account di {name}"
@@ -13063,6 +13141,9 @@ msgstr "pin {pin} della scheda MCP"
 
 msgid "button-stuck-gpio"
 msgstr "GPIO {pin}"
+
+msgid "sounds_start_video"
+msgstr "Audio: video di inizio partita"
 
 msgid "btnwiz-output-pin-sub"
 msgstr "Pin {pin}: se questo pulsante si blocca o viene letto male, collegatelo a un altro pin"

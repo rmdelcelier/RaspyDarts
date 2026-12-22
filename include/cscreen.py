@@ -45,6 +45,7 @@ from include import cband
 from include import ccamera
 from include import ccoins
 from include import cmenus
+from include import csounds
 from include import cfonts
 from include import cmessageanim
 from include import cmenustyle
@@ -257,7 +258,8 @@ class Screen(pygame.Surface):
             self.sound_volume = 50
         self.random_speed = random_speed
         self.old_volume = self.sound_volume
-        self.sound_multiplier = 100
+        # (the volumes of the sounds are by family now, include/csounds.py : no multiplier)
+        self.sound_multiplier = 1
 
         # Audio buffer : with the default one (a few milliseconds), sounds are chopped and
         # cut as soon as the game is busy
@@ -600,10 +602,6 @@ class Screen(pygame.Surface):
 
     def set_end_of_game_winner(self, value):
         self.end_of_game_winner = value
-
-    def set_soundmultiplier(self, multiplier):
-        self.sound_multiplier = int(multiplier) / 100
-        self.logs.debug(f"sound_multiplier is set to {self.sound_multiplier}")
 
     def set_blinktime(self, value):
         self.blinktime = int(value)
@@ -4242,6 +4240,23 @@ class Screen(pygame.Surface):
             return self.draw_footer_button(pygame.Rect(rect), selected, text)
         return self.draw_footer_button(pygame.Rect(self.footer_rect(special)), selected, text)
 
+    def display_page_tabs(self, labels, ids, selected, shown, click_zones, shortcuts):
+        '''
+        The tabs at the top of a page, side by side across it (those of Paramétrage du jeu, Jeux favoris...) :
+        the one under the selection coloured, a line under the one shown. labels : their texts, ids : their
+        zones (F-2...), shown : the id of the one whose page is shown
+        '''
+        margin, gap = self.res['x'] // 32, self.res['x'] // 100
+        width = (self.res['x'] - 2 * margin - gap * (len(ids) - 1)) // len(ids)
+        top = self.footer_rect('tab1')[1]
+        for number, (ident, label) in enumerate(zip(ids, labels)):
+            rect = (margin + number * (width + gap), top, width, self.res_y_16)
+            click_zones[f'F{ident}'] = self.display_button(ident == selected, label, special='tab1', rect=rect)
+            shortcuts.append(f'F{ident}')
+            if ident == shown:
+                pygame.draw.rect(self.screen, self.colorset['menu-selected'],
+                                 (rect[0], rect[1] + rect[3] + 2, width, max(3, self.res['y'] // 150)))
+
     def footer_rect(self, special):
         '''
         The place of a button at the bottom of the menus of always (escape : left, refresh : middle,
@@ -5403,12 +5418,7 @@ class Screen(pygame.Surface):
             self.menu_header('favorites-games')
 
             #Tabs
-            click_zones['F-2'] = self.display_button(-2 == selected, 'category-classic', special='tab1')
-            shortcuts.append(f'F-2')
-            click_zones['F-1'] = self.display_button(-1 == selected, 'category-fun', special='tab2')
-            shortcuts.append(f'F-1')
-            click_zones['F0'] = self.display_button(0 == selected, 'category-sport', special='tab3')
-            shortcuts.append(f'F0')
+            self.display_page_tabs(['category-classic', 'category-fun', 'category-sport'], (-2, -1, 0), selected, tab, click_zones, shortcuts)
 
             for game in game_list:
                 index += 1
@@ -7700,10 +7710,8 @@ class Screen(pygame.Surface):
             self.menu_header('setup-buttons')
 
             #Tabs
-            click_zones['F-1'] = self.display_button(-1 == selected, 'extension1', special='tab1')
-            shortcuts.append(f'F-1')
-            click_zones['F0'] = self.display_button(0 == selected, 'extension2', special='tab3')
-            shortcuts.append(f'F0')
+            self.display_page_tabs(['extension1', 'extension2'], (-1, 0), selected, -1 if selected_buttons is ext1_buttons else 0,
+                                   click_zones, shortcuts)
 
 
             nb_elements = len(selected_buttons)
@@ -7874,7 +7882,17 @@ class Screen(pygame.Surface):
         '''
         menus = self.menus()
         buttons = [button for button in menus.buttons('settings') if button.get('visible', True) is not False]
-        return menus.result(self.run_menu('settings', buttons, menus.buttons('settings')))
+        initial = getattr(self, 'setup_last', None)
+        while True:
+            tab = getattr(self, 'setup_tab', 0)
+            button = self.run_menu('settings', cmenus.settings_tab(buttons, tab, menus.data.get('resolution')), menus.buttons('settings'),
+                                   initial=initial or cmenus.SETTINGS_TABS[tab][0])
+            if button.get('action') != 'tab':
+                # (Retour is not kept : the page opens again on the button last used)
+                if button.get('action') != 'back':
+                    self.setup_last = menus.button_id(button)
+                return menus.result(button)
+            self.setup_tab, initial = button['tab'], button['id']
 
     def miscellaneous(self, update):
         '''
@@ -8593,15 +8611,64 @@ class Screen(pygame.Surface):
         creboot.now()
         return True
 
+    # Paramétrage du jeu : its tabs and their settings, in the order shown. A setting of this
+    # screen named in none goes to the last tab
+    CUSTOMIZATION_TABS = (
+        ('tab-play', ('keeporder', 'players_turn_order', 'releasedartstime', 'waitevent_time', 'competition_mode',
+                      'onscreenbuttons')),
+        ('tab-sound', ('soundvolume', 'intro_volume', 'sounds_start', 'sounds_start_video', 'sounds_next', 'nextplayer_sound_duration',
+                       'sounds_player', 'sounds_player_name', 'sounds_hit', 'sounds_miss', 'sounds_event', 'sounds_trophy',
+                       'sounds_speech',
+                       'sounds_victory', 'sounds_victory_music', 'sounds_menu', 'sound_output')),
+        ('tab-display', ('fullscreen', 'screen_rotation', 'screen_mode', 'videos', 'game_intro_video',
+                         'print_dartstroke', 'blinktime',
+                         'message_animation', 'message_background', 'activity_corner')),
+        ('tab-lights', ('light_target', 'light_strip', 'idle_light', 'idle_strip_color', 'idle_target_color')),
+        ('tab-start', ('fast_games_mode', 'only_favorites_games_mode', 'direct_play', 'direct_play_game')),
+        ('tab-system', ('locale', 'check_for_updates', 'update_ready', 'send_stats', 'stats_days_kept', 'debuglevel')),
+    )
+
+    # The sound heard when the volume of a family is chosen
+    SOUND_SAMPLES = {'start': 'Bingo_intro', 'start_video': 'Bingo_intro', 'next': 'next_player', 'player': 'beep1', 'hit': 'T20', 'miss': 'miss', 'event': 'DiceRoll',
+                     'victory': 'winneris', 'menu': 'vol+', 'trophy': 'trophees',
+                     'victory_music': 'winneris'}
+
+    def preview_sound(self, family, volume):
+        '''
+        A sound of the family at the volume just chosen (not saved yet)
+        '''
+        if pygame.mixer.get_init():
+            pygame.mixer.stop()
+        self.sound_preview = (family, volume)
+        try:
+            if family in self.SOUND_SAMPLES:
+                sample = self.SOUND_SAMPLES[family]
+                if family == 'victory':
+                    # « Et le gagnant est... », by its file : its name alone is the music of a theme
+                    sample = f'{self.config.root_dir}/sounds/winneris.ogg'
+                self.play_sound(sample, family=family, duration=3000)
+            else:
+                self.speech(self.lang.translate('sound-preview'), family=family)
+        finally:
+            self.sound_preview = None
+
+    def customization_tabs(self, rows):
+        '''
+        The settings shown, tab by tab (rows : [name, value, ...])
+        '''
+        by_name = {row[0]: row for row in rows}
+        tabs = [[by_name.pop(name) for name in names if name in by_name]
+                for _, names in self.CUSTOMIZATION_TABS]
+        tabs[-1] += by_name.values()
+        return tabs
+
     @cbganim.moving
     def customization_menu(self, customization, colors_available):
         '''
         Customization menu
         '''
         selected = 1
-        all_customization = []
-        game_customization = []
-        general_customization = []
+        shown = []
         avoid = []
         refresh = True
 
@@ -8623,6 +8690,9 @@ class Screen(pygame.Surface):
                     # Raspy2DMD : in Paramètres > Afficheur (Raspy2DMD)
                     'dmd_shutdown', 'dmd_player_color',
                     # Online games : in Paramètres > Réglages jeux en ligne (include/conlinemenu.py)
+                    'netgamecreator',
+                    # Replaced by the volumes of the families of sounds (sounds_next, sounds_player_name)
+                    'play_firstname', 'nextplayer_music', 'sound_multiplier',
                     'online_webcam', 'online_emotes', 'emote_pictures', 'online_share_webcam', 'online_share_mic', 'online_voices'):
                 avoid.append([option, customization[option], '', 0, []])
                 continue
@@ -8636,7 +8706,7 @@ class Screen(pygame.Surface):
             if option in ('endgamestats', 'bypass-stats', 'onscreenbuttons', 'fullscreen',
                     'keeporder', 'players_turn_order', 'play_firstname', 'nextplayer_music', 'print_dartstroke', 'light_target', 'light_strip', 'idle_light',
                     'competition_mode', 'exhibition_mode', 'illumination_mode', 'fast_games_mode', 'only_favorites_games_mode', 'check_for_updates', 'send_stats',
-                    'dmd_shutdown', 'dmd_player_color', 'direct_play'):  
+                    'dmd_shutdown', 'dmd_player_color', 'direct_play', 'game_intro_video'):
                 option_type = 'check'
                 option_values = []
                 if customization[option] == 'False' or customization[option] is False:
@@ -8650,6 +8720,18 @@ class Screen(pygame.Surface):
                 option_values = 5
                 zero = 1
             elif option in ('soundvolume'):
+                option_type = 'slider'
+                min_value = 0
+                max_value = 100
+                option_values = 10
+                zero = 1
+            elif option.startswith('sounds_'):
+                option_type = 'slider'
+                min_value = 0
+                max_value = 100
+                option_values = 10
+                zero = 1
+            elif option == 'intro_volume':
                 option_type = 'slider'
                 min_value = 0
                 max_value = 100
@@ -8695,6 +8777,8 @@ class Screen(pygame.Surface):
                 option_type = 'dropdown'
                 option_values = [('0', 'Debug'), ('1', 'Warnings'), ('2', 'Errors'), ('3', 'Fatal errors'), ('4', 'Infos'), ('5', 'No logs')]
             elif option == 'videos':
+                # (never written yet : the number of the default, the choices are texts)
+                customization[option] = str(customization[option])
                 option_type = 'dropdown'
                 option_values = [('0', 'videos-none'), ('1', 'videos-special'), ('2', 'videos-all')]
             elif option == 'direct_play_game':
@@ -8762,15 +8846,7 @@ class Screen(pygame.Surface):
                 else:
                     max_value = 64
                     
-            all_customization.append([option, customization[option], option_type, max_value, option_values, min_value, zero])
-            
-            if option in ('pnj_time', 'nextplayer_sound_duration', 'nextplayer_music', 'releasedartstime', 'onscreenbuttons', 'keeporder', 'players_turn_order', 'videos', \
-                'play_firstname', 'print_dartstroke', 'light_target', 'light_strip', 'waitevent_time', 'competition_mode', \
-                'illumination_mode', 'illumination_color', 'idle_light', 'idle_strip_color', 'idle_target_color',
-                'dmd_player_color', 'message_animation', 'message_background'):
-                game_customization.append([option, customization[option], option_type, max_value, option_values, min_value, zero])
-            else:
-                general_customization.append([option, customization[option], option_type, max_value, option_values, min_value, zero])
+            shown.append([option, customization[option], option_type, max_value, option_values, min_value, zero])
 
         # Resolution of the screen (display by the firmware : raspydarts-display) : a choice of
         # its modes, applied at the next start (see screen_mode_apply)
@@ -8779,10 +8855,25 @@ class Screen(pygame.Surface):
         if modes is not None:
             values, current = modes
             self.screen_mode_current = current
-            general_customization.append(['screen_mode', current, 'dropdown', 0, values, 1, False])
+            shown.append(['screen_mode', current, 'dropdown', 0, values, 1, False])
 
-        selected_customization = game_customization
-        tab = -1
+        # Volume of the intro never set : the one of the game is shown, and followed until it is set
+        entries = {entry[0]: entry for entry in shown}
+        intro_follows = 'intro_volume' in entries and str(entries['intro_volume'][1]) == ''
+        if intro_follows:
+            entries['intro_volume'][1] = str(customization['soundvolume'])
+
+        # A volume of a family never set (no config file yet) : the one it has
+        for family in csounds.FAMILIES:
+            entry = entries.get(csounds.option(family))
+            if entry is not None and str(entry[1]) == '':
+                entry[1] = str(csounds.volume(self.config, family))
+
+        tabs = self.customization_tabs(shown)
+        # Their zones : F-5 ... F0 (the elements of the tab shown : F1 ...)
+        tab_ids = tuple(range(1 - len(tabs), 1))
+        tab = tab_ids[0]
+        selected_customization = tabs[0]
 
         old_selection = None
         while True:
@@ -8797,11 +8888,8 @@ class Screen(pygame.Surface):
             # Titles
             self.menu_header('customization')
 
-            # Tabs
-            click_zones['F-1'] = self.display_button(-1 == selected, 'game', special='tab1')
-            shortcuts.append(f'F-1')
-            click_zones['F0'] = self.display_button(0 == selected, 'general', special='tab3')
-            shortcuts.append(f'F0')
+            # Tabs, side by side ; the one shown underlined
+            self.display_page_tabs([label for label, _ in self.CUSTOMIZATION_TABS], tab_ids, selected, tab, click_zones, shortcuts)
 
             index = 0
             rows = (nb_elements + 1) // 2
@@ -8837,6 +8925,12 @@ class Screen(pygame.Surface):
                     # 0 s to take the darts out : the button is pressed (what 0 means, not « 0 »)
                     if option[0] == 'releasedartstime' and number == 0:
                         value = self.lang.translate('release-zero-short')
+                    if option[0].startswith('sounds_') and str(value) == '0':
+                        value = self.lang.translate('sound-off')
+                    # The durations in seconds (a text above : no unit)
+                    if option[0] in ('pnj_time', 'blinktime', 'releasedartstime', 'waitevent_time',
+                                     'nextplayer_sound_duration') and not isinstance(value, str):
+                        value = f'{value} s'
                     click_zones[f'F{index}'] = self.menu_item((index, nb_elements, selected), (f'F{index}', option[0], Cbtn, value), align='Full', tabs=True, column=column)
                 else:
                     click_zones[f'F{index}'] = self.menu_item((index, nb_elements, selected), (f'F{index}', option[0], Cbtn, value), align='Full', tabs=True, column=column)
@@ -8889,16 +8983,20 @@ class Screen(pygame.Surface):
             # to the tabs and the buttons at the bottom, right and left in reading order (they
             # followed the list : right went down in the column)
             if key in UP_KEYS + DOWN_KEYS + LEFT_KEYS + RIGHT_KEYS:
-                selected = self.zone_arrows(key, selected, click_zones, nb_elements, tabs=(-1, 0))
+                before = selected
+                selected = self.zone_arrows(key, selected, click_zones, nb_elements, tabs=tab_ids)
+                # Up into the tabs, or round from the bottom : the tab shown, not the one above
+                if before > 0 and selected <= 0:
+                    selected = tab
             else:
-                selected = self.navigate(selected, key, nb_elements, 2, 2, zero=-1, tab=tab)
+                selected = self.navigate(selected, key, nb_elements, 2, 2, zero=tab_ids[0], tab=tab)
 
             if key in ESCAPE_KEYS or (key in ENTER_KEYS and selected == nb_elements + 1):
                 return 'escape'
 
             if key in SAVE_KEYS or (key in ENTER_KEYS and selected == nb_elements + 2):
                 customization = {}
-                for option in game_customization + general_customization:
+                for option in [row for rows in tabs for row in rows]:
                     if option[0] == 'screen_mode':
                         # Not a setting of the game : applied to the system after the save
                         if option[1] != getattr(self, 'screen_mode_current', None):
@@ -8907,6 +9005,8 @@ class Screen(pygame.Surface):
                     customization[option[0]] = option[1]
                 for option in avoid:
                     customization[option[0]] = option[1]
+                if intro_follows:
+                    customization['intro_volume'] = ''
 
                 return customization
 
@@ -8916,17 +9016,10 @@ class Screen(pygame.Surface):
             elif isinstance(key, str) and len(key) == 1 and selected <= nb_elements and selected_customization[selected - 1][2] == 'Alpha':
                 key = 'enter'
 
-            if selected == -1:
-                # Game options
-                selected_customization = game_customization
-                tab = -1
-                refresh = True
-                continue
-
-            if selected == 0:
-                # General options
-                selected_customization = general_customization
-                tab = 0
+            if selected <= 0:
+                # A tab : its settings
+                tab = selected
+                selected_customization = tabs[tab_ids.index(tab)]
                 refresh = True
                 continue
 
@@ -8946,9 +9039,17 @@ class Screen(pygame.Surface):
 
                     # 0 s to take the darts out : the player presses the button when it is done
                     zero_text = self.lang.translate('release-zero-button') if title == 'releasedartstime' else None
+                    if title.startswith('sounds_'):
+                        zero_text = self.lang.translate('sound-off')
                     tmp = self.slider(title, act_value, min_value, max_value, step=step, diviser=diviser, zero_text=zero_text)
+                    if title.startswith('sounds_') and tmp != 'escape':
+                        self.preview_sound(title[len('sounds_'):], int(float(tmp)))
                     if tmp != 'escape':
                         selected_customization[selected - 1][1] = str(tmp)
+                        if title == 'intro_volume':
+                            intro_follows = False
+                        elif title == 'soundvolume' and intro_follows:
+                            entries['intro_volume'][1] = str(tmp)
                     # Force refresh off screen : the slider stayed drawn under the list
                     selection = None
                     refresh = True
@@ -10092,6 +10193,7 @@ class Screen(pygame.Surface):
                                               align='Full' if with_values else None, column=column)
             drawn[index] = look(index)
 
+        previous = selected
         while True:
             hooked = cvoice.menu_command(self, name) or (hook() if hook is not None else None)
             if isinstance(hooked, dict):
@@ -10102,6 +10204,14 @@ class Screen(pygame.Surface):
             leaving = self.menu_exit(name, everything)
             if leaving is not None:
                 return leaving
+            if 1 <= selected <= nb_shown and shown[selected - 1].get('follow'):
+                # From a tab to another : chosen. Into the tabs from elsewhere (up from a
+                # button) : the tab shown, not the one above
+                if shown[previous - 1].get('action') == 'tab':
+                    return shown[selected - 1]
+                selected = next(index for index, button in enumerate(shown, 1)
+                                if button.get('action') == 'tab' and not button.get('follow'))
+            previous = selected
             # Text of the selected button on the DMD
             dmd = shown[selected - 1].get('dmd') if 1 <= selected <= nb_shown else None
             if dmd and dmd != dmd_sent:
@@ -10486,6 +10596,12 @@ class Screen(pygame.Surface):
                 drawn[index] = self.online_players_panel(rect, index == selected)
                 looks[index] = state(index)
                 return
+            if listed[index - 1].get('action') == 'tab':
+                # The head of a tab (Paramétrage matériel) : drawn as those of Paramétrage du jeu, by the same function
+                drawn[index] = pygame.Rect(self.draw_footer_button(pygame.Rect(rects[index]), index == selected,
+                                                                   self.button_text(listed[index - 1])))
+                looks[index] = state(index)
+                return
             look = state(index)
             rect = pygame.Rect(rects[index])
             target, composite = composed(index, look)
@@ -10499,7 +10615,8 @@ class Screen(pygame.Surface):
             # 130 ms on a Pi 3
             rect = pygame.Rect(rects[index])
             target = painter.placed(rect, styles[index - 1], look)[1].clip(self.screen.get_rect())
-            composite_key = (id(pristine), index, look, tuple(target), Screen.revealed)
+            # (the button too : a menu with tabs puts another one at the same place)
+            composite_key = (id(pristine), index, repr(listed[index - 1]), look, tuple(target), Screen.revealed)
             composite = self.menu_composites.get(composite_key)
             if composite is None:
                 composite = paint(index, look, rect, target)
@@ -10518,6 +10635,7 @@ class Screen(pygame.Surface):
                                 shortcut=self.button_label(button, menu) if shortcuts.get('show') else None, shortcuts=shortcuts)
             return patch
 
+        previous = selected
         while True:
             hooked = cvoice.menu_command(self, name) or (hook() if hook is not None else None)
             if isinstance(hooked, dict):
@@ -10527,6 +10645,14 @@ class Screen(pygame.Surface):
             leaving = self.menu_exit(name, everything)
             if leaving is not None:
                 return leaving
+            if 1 <= selected <= nb_shown and shown[selected - 1].get('follow'):
+                # From a tab to another : chosen. Into the tabs from elsewhere (up from a
+                # button) : the tab shown, not the one above
+                if shown[previous - 1].get('action') == 'tab':
+                    return shown[selected - 1]
+                selected = next(index for index, button in enumerate(shown, 1)
+                                if button.get('action') == 'tab' and not button.get('follow'))
+            previous = selected
             dmd = shown[selected - 1].get('dmd') if 1 <= selected <= nb_shown else None
             if dmd and dmd != dmd_sent:
                 self.dmd.send_text(self.lang.translate(str(dmd)))
@@ -10540,9 +10666,15 @@ class Screen(pygame.Surface):
                                                         selected=selected if selected <= nb_listed else
                                                         next((i for i, p in page_of.items() if p == page), 1))
                 rects = {index: pygame.Rect(rect) for index, rect in layout.items()}
+                # The head of the tab shown (Paramétrage matériel) : a line under it, as under the tabs of Paramétrage du jeu
+                shown_head = next((rects[index] for index, button in enumerate(listed, 1)
+                                   if button.get('action') == 'tab' and not button.get('follow') and index in rects), None)
+                underline = None if shown_head is None else pygame.Rect(shown_head.x, shown_head.bottom + 2, shown_head.width,
+                                                                         max(3, self.res['y'] // 150))
                 cache_key = (name, 'styled', title, subtitle, repr(menu.get('background')), repr(self.menu_text_look(name, 'title')),
                              repr(self.menu_text_look(name, 'subtitle')), repr(show_version),
-                             repr(info), tuple(self.screen.get_size()), getattr(self.file_class, 'theme_dir', None), self.background)
+                             repr(info), tuple(self.screen.get_size()), getattr(self.file_class, 'theme_dir', None), self.background,
+                             tuple(underline) if underline is not None else None)
                 pristine = self.menu_backgrounds.get(cache_key)
                 if pristine is None:
                     # The animated background drawing on its layer (a drawn effect, an animated
@@ -10564,6 +10696,8 @@ class Screen(pygame.Surface):
                         self.styled_title(name, title, subtitle)
                     # The informations of the band at the top (their places : Boutons et raccourcis)
                     self.draw_info(info)
+                    if underline is not None:
+                        pygame.draw.rect(self.screen, self.colorset['menu-selected'], underline)
                     pristine = self.screen.copy()
                     while len(self.menu_backgrounds) >= MENU_BACKGROUNDS:
                         self.menu_backgrounds.pop(next(iter(self.menu_backgrounds)))
@@ -12202,8 +12336,7 @@ class Screen(pygame.Surface):
             # No subtitle : the tabs are under the title (Prix du type says where a price comes from)
             self.menu_header(translate('coins-price-games'))
             click_zones = {}
-            for number, (text, special) in enumerate(tabs, -2):
-                click_zones[f'F{number}'] = self.display_button(number == selected, text, special=special)
+            self.display_page_tabs([text for text, _ in tabs], (-2, -1, 0), selected, tab, click_zones, [])
             half = (nb_elements + 1) // 2
             for index, name in enumerate(names, 1):
                 column = (0, half, index) if index <= half else (1, half, index - half)
@@ -16467,7 +16600,7 @@ class Screen(pygame.Surface):
         if badge is not None:
             self.update_screen(rect=badge)
 
-    def speech(self, text, speed=None):
+    def speech(self, text, speed=None, family='speech'):
         '''
         Espeak vocal synthetiser (untested on windows)
         '''
@@ -16475,7 +16608,14 @@ class Screen(pygame.Surface):
             # espeak : amplitude 0 to 200 (100 by default : the voice about 7 dB under the sounds of
             # the game, measured -22 LUFS against -12 to -17) ; 180 at the full volume : -17 LUFS,
             # its peaks under 0 dBFS (200 went over)
-            volume = round(int(self.sound_volume) * 1.8 * self.sound_multiplier)
+            share = self.sound_share(family)
+            if not share:
+                # (said as done : no other sound in its place)
+                return True
+            volume = round(int(self.sound_volume) * 1.8 * share)
+            if not volume:
+                # (the volume of the game at 0 too)
+                return True
             if speed is not None:
                 pass
             elif self.random_speed:
@@ -16565,13 +16705,27 @@ class Screen(pygame.Surface):
 
         threading.Thread(target=decode, daemon=True).start()
 
-    def play_sound(self, filename='beep1', wait_finish=False, duration=0):
+    def sound_share(self, family):
+        '''
+        The volume of a family of sounds, 0 to 1 (include/csounds.py)
+        '''
+        preview = getattr(self, 'sound_preview', None)
+        if preview and preview[0] == family:
+            return preview[1] / 100
+        return csounds.volume(self.config, family) / 100
+
+    def play_sound(self, filename='beep1', wait_finish=False, duration=0, family=None):
         '''
         Play given sound. Search first in the home folder, then play default sound, or beep1 if not found.
         Not the sounds of muted_sounds (the darts missed added at once by Joueur suivant : one
         « miss » heard, not one a dart)
         '''
         if self.quiet or filename in getattr(self, 'muted_sounds', ()):
+            return
+        family = family or csounds.family_of(filename)
+        share = self.sound_share(family)
+        if not share or not int(self.sound_volume):
+            # (a family at 0, or the volume of the game at 0 : nothing is started)
             return
         if self.audio_deferred:
             # Audio output opened at the first sound after the intro video
@@ -16590,8 +16744,9 @@ class Screen(pygame.Surface):
                 # Play only if sound is set
                 if sound:
                     # Set volume to defined setting and play
-                    volume = round((int(self.sound_volume) * self.sound_multiplier / 100), 1)
-                    sound.set_volume(volume)
+                    volume = round(int(self.sound_volume) / 100, 2)
+                    # (the volume of the game, then the share of the family)
+                    sound.set_volume(min(1.0, volume) * share)
                     self.logs.info(f"Play {sound_file} at volume {volume}")
                     play_sound = sound.play()
 
@@ -16685,17 +16840,22 @@ class Screen(pygame.Surface):
             self.video_player.set_volume(self.sound_volume)
         self.display_volume(backup)
 
-    def sound_start_round(self, player, play_firstname=True):
+    def sound_start_round(self, player, quiet=False):
         '''
-        Play player name at the begining of a round (priority : personnal sound / speech / beep)
+        Play player name at the begining of a round (priority : personnal sound / speech / beep) :
+        the sound of the player at its volume, his name said (or the beep) at the one of the
+        announcement of the player (include/csounds.py) ; a volume at 0 : nothing is started.
+        quiet : nothing is played (a dart just thrown is announced), but the round begins all
+        the same for what listens to it (the light of the round of GranBoard)
         '''
+        if quiet:
+            return
         # Try to play User Sound (user.ogg in the .pydarts directory)
-        user_sound = self.play_sound(player, False)
+        if self.sound_share('player') and self.play_sound(player, False, family='player'):
+            return
         # If it fail, try to generate sound with text-to-speech
-        if not user_sound and play_firstname:
-            user_speech = self.speech(str(player))
-            if not user_speech:
-                self.play_sound()
+        if self.sound_share('player_name') and not self.speech(str(player), family='player_name'):
+            self.play_sound(family='player_name')
 
     def take_end_winner(self):
         '''
@@ -16713,7 +16873,7 @@ class Screen(pygame.Surface):
         if self.file_class.is_dir(name, 'sounds'):
             # A folder of the theme : its music (one taken in it), the voice of the game with it (as before
             # the screen of the end : only the music was heard)
-            self.play_sound(name)
+            self.play_sound(name, family='victory_music')
             channel = self.play_sound(f'{self.config.root_dir}/sounds/{name}.ogg')
         else:
             channel = self.play_sound(name)
@@ -16730,8 +16890,8 @@ class Screen(pygame.Surface):
         '''
         The name of the winner : his own sound, else the voice, else « you »
         '''
-        if not self.play_sound(player, False):
-            if not self.speech(player):
+        if not self.play_sound(player, False, family='victory'):
+            if not self.speech(player, family='victory'):
                 self.play_sound('you', False)
 
     def sound_for_touch(self, touch):

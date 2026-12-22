@@ -115,6 +115,148 @@ SETTINGS_ORDER = ('setup-buttons', 'setup-pinleds', 'setup-leds', 'setup-couleur
                   'coins', 'button-leds', 'test-buttons', 'test-target', 'test-toys', 'reset')
 
 
+# Paramétrage matériel : its tabs and their buttons, in the order shown. A button named in none (added
+# by a theme) goes to the first tab ; those of SETTINGS_ALWAYS and of the bottom are on every tab
+SETTINGS_TABS = (
+    ('tab-devices', ('setup-buttons', 'usb-pads', 'coins')),
+    ('tab-leds', ('setup-pinleds', 'setup-leds', 'button-leds', 'setup-couleurs-segments')),
+    ('tab-camera', ('setup-cam',)),
+    ('tab-tests', ('test-buttons', 'test-target', 'test-toys')),
+)
+SETTINGS_ALWAYS = ('reset',)
+# The heads of the tabs as those of Paramétrage du jeu (Screen.customization_menu) : the same margin, gap and
+# height (parts of the screen), drawn by the same function (Screen.run_styled_menu) with a line under the one
+# shown ; under the title of the page (its band is lower than the one of the page of the game : 10 pixels between)
+TAB_MARGIN, TAB_GAP, TAB_TOP, TAB_HEIGHT = 1 / 32, 0.01, 0.128, 1 / 16
+TAB_SHOWN = {'background': {'color': 'menu-selected'}, 'border': {'width': 3, 'color': 'menu-border'}}
+
+
+def settings_tab(buttons, tab, resolution=None):
+    '''
+    The page Paramétrage matériel on the tab number tab : the buttons of the tabs, then those of the
+    tab, centred in lines (the size and the look of each one kept, and its place when the theme gives
+    one ; one moved on its tab in Modifier les écrans is at its tab_place), then those of every tab,
+    at their place. resolution : the one of the file of the menus (pixels of a reference screen) ;
+    the places made here are percentages, the same whatever the unit of the file
+    '''
+    reference = resolution if isinstance(resolution, (list, tuple)) and len(resolution) == 2 else None
+
+    def part(value, axis, default):
+        '''A length of the file (a fraction, pixels of the reference, '25%') as a part of the screen'''
+        try:
+            if isinstance(value, str) and value.strip().endswith('%'):
+                return float(value.strip()[:-1]) / 100
+            value = float(value)
+        except (TypeError, ValueError):
+            return default
+        return value / float(reference[axis]) if reference else value
+
+    def place(x, y, width, height):
+        return {key: f'{value * 100:.3f}%' for key, value in (('x', x), ('y', y), ('width', width), ('height', height))}
+
+    def tidy_lines(rects, tolerance=0.02):
+        '''Whether the rectangles (x, y, width, height, ...) make tidy lines, see below'''
+        if any(x < -0.001 or x + wide > 1.001 or y + high > 1.001 for x, y, wide, high, _ in rects):
+            return False
+        for number, (x, y, wide, high, _) in enumerate(rects):
+            for x2, y2, wide2, high2, _ in rects[number + 1:]:
+                if x < x2 + wide2 and x2 < x + wide and y < y2 + high2 and y2 < y + high:
+                    return False
+        lines = []
+        for rect in sorted(rects, key=lambda rect: rect[1]):
+            if lines and abs(lines[-1][0][1] - rect[1]) <= tolerance:
+                lines[-1].append(rect)
+            else:
+                lines.append([rect])
+        # A tile alone in its line must be centred (else the lines are a staircase)
+        return all(len(line) > 1 or abs(line[0][0] + line[0][2] / 2 - 0.5) <= 0.03 for line in lines)
+
+    named = [name for _, names in SETTINGS_TABS for name in names]
+    always = [button for button in buttons if button.get('footer') or button.get('id') in SETTINGS_ALWAYS]
+    tiles = [button for button in buttons if button not in always
+             and (button.get('id') in SETTINGS_TABS[tab][1] or (tab == 0 and button.get('id') not in named))]
+    tiles.sort(key=lambda button: SETTINGS_TABS[tab][1].index(button['id'])
+               if button.get('id') in SETTINGS_TABS[tab][1] else len(named))
+    shown = []
+    # The tiles a theme places itself were made for a page without tabs (its first line at y 0.1546) :
+    # those of this tab are moved up together to the first line under the heads of the tabs (each tab
+    # on its own : its first line at y 0.245), their lines drawn closer if the last would go below the
+    # bottom of the page
+    def own_place(button):
+        return not isinstance(button.get('tab_place'), dict) and isinstance(button.get('place'), dict) \
+            and 'x' in button['place'] and 'y' in button['place']
+
+    own_places = [button['place'] for button in tiles if own_place(button)]
+    page_top = min((part(own['y'], 1, 1.0) for own in own_places), default=1.0)
+    below_tabs, bottom_free = 0.245, 0.87
+    # A theme that already starts under the heads of the tabs (every tab together) is left as it is
+    theme_top = min((part(button['place']['y'], 1, 1.0) for button in buttons if button not in always and own_place(button)),
+                    default=1.0)
+    squeeze = min([1.0] + [(bottom_free - below_tabs - part(own.get('height'), 1, 0.156)) / (part(own['y'], 1, 0.0) - page_top)
+                           for own in own_places if part(own['y'], 1, 0.0) > page_top])
+    squeeze = max(0.3, squeeze)
+    gap = 0.01
+    # The heads, side by side across the page, always there and at the same place (not changed in Modifier les écrans)
+    head_width = (1 - 2 * TAB_MARGIN - TAB_GAP * (len(SETTINGS_TABS) - 1)) / len(SETTINGS_TABS)
+    for number, (label, _) in enumerate(SETTINGS_TABS):
+        head = {'id': label, 'action': 'tab', 'text': {'text': label, 'align': 'center'}, 'tab': number, 'shape': 'pill',
+                'place': place(TAB_MARGIN + number * (head_width + TAB_GAP), TAB_TOP, head_width, TAB_HEIGHT)}
+        if number == tab:
+            head.update({key: dict(value) for key, value in TAB_SHOWN.items()})
+        else:
+            # Chosen as soon as the selection is on it, as the tabs of Paramétrage du jeu
+            head['follow'] = True
+        shown.append(head)
+    # First the tiles with a place (moved in Modifier les écrans, or put by the theme) : the lowest bottom
+    # of them tells where the others (no place : added after the theme) go, under them
+    fixed = {}
+    lowest = 0.0
+    theme = {}
+    for button in tiles:
+        own = button.get('place')
+        size = own if isinstance(own, dict) else {}
+        wide, high = part(size.get('width'), 0, 0.299), part(size.get('height'), 1, 0.156)
+        if isinstance(button.get('tab_place'), dict):
+            moved = button['tab_place']
+            fixed[id(button)] = moved
+            lowest = max(lowest, part(moved.get('y'), 1, 0.0) + part(moved.get('height'), 1, high))
+        elif own_place(button):
+            y = part(own['y'], 1, 0.0)
+            if theme_top < below_tabs:
+                y = below_tabs + (y - page_top) * squeeze
+            theme[id(button)] = (part(own['x'], 0, 0.0), y, wide, high, own)
+    # The places of the theme were made for a page of all the tiles : on a tab, a few of them may be left
+    # in a staircase or with holes. They are kept only if they make tidy lines (tiles of a line at the same
+    # height, a tile alone in its line centred, none over another, all inside the page) ; if not, the
+    # tiles of the tab are arranged here, centred in lines, as for a theme without places
+    if tidy_lines(list(theme.values())):
+        for button in tiles:
+            if id(button) in theme:
+                x, y, wide, high, own = theme[id(button)]
+                fixed[id(button)] = dict(own, **place(x, y, wide, high))
+                lowest = max(lowest, y + high)
+    free = [button for button in tiles if id(button) not in fixed]
+    per_line = 2 if len(free) in (2, 4) else 3
+    # The first line of a tab arranged here at the height of the first line of the others (a theme that
+    # places tiles : under the heads of the tabs, or where it starts if it is already lower)
+    first_line = (below_tabs if theme_top < below_tabs else theme_top) if theme_top < 1.0 else 0.29
+    top = max(first_line, lowest + 2 * gap) if fixed else first_line
+    places = dict(fixed)
+    for first in range(0, len(free), per_line):
+        line = free[first:first + per_line]
+        sizes = [button.get('place') if isinstance(button.get('place'), dict) else {} for button in line]
+        sizes = [(part(size.get('width'), 0, 0.299), part(size.get('height'), 1, 0.156)) for size in sizes]
+        x = 0.5 - (sum(size[0] for size in sizes) + gap * (len(line) - 1)) / 2
+        for button, (wide, high) in zip(line, sizes):
+            places[id(button)] = place(x, top, wide, high)
+            x += wide + gap
+        top += max(size[1] for size in sizes) + 2 * gap
+    shown += [dict(button, place=places[id(button)]) for button in tiles]
+    # Those of every tab without a place (theme without its own) : at the bottom, on the right
+    return shown + [button if button.get('footer') or button.get('place') else
+                    dict(button, place=place(0.759, 0.892, 0.2, 0.071)) for button in always]
+
+
 def migrate_settings_page(logs, themes_dir):
     '''
     The page Paramétrage of the themes (themes/<theme>/menu/menus.yaml) still as delivered :
