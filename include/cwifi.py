@@ -346,8 +346,8 @@ def draw_list(screen, rows, selected, first):
         rect = pygame.Rect(left, top + place * (height + gap), width, height)
         zones[index] = rect
         cshapes.rect(screen.screen, PANEL, rect, border_radius=14)
-        pygame.draw.rect(screen.screen, accent if index == selected else (90, 92, 100), rect, 6 if index == selected else 2,
-                         border_radius=14)
+        cshapes.rect(screen.screen, accent if index == selected else (90, 92, 100), rect, 6 if index == selected else 2,
+                     border_radius=14)
         text_x = rect.x + int(height * 1.2)
         room = rect.right - int(height * 1.2) - text_x
         if network is None:
