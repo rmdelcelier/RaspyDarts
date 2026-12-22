@@ -10993,9 +10993,10 @@ class Screen(pygame.Surface):
                 if self.intro:
                     # The intro video still plays (the menu is ready first) : the other looks
                     # of the buttons drawn now, unseen (the first move took up to 240 ms)
+                    # (the buttons of the list : those of the bottom, after them, are not composed)
                     for index in rects:
                         for look in ('selected', 'normal'):
-                            if not listed[index - 1].get('unavailable') and index not in widgets:
+                            if index <= nb_listed and not listed[index - 1].get('unavailable') and index not in widgets:
                                 composed(index, look)
                 else:
                     # Else while it waits, one at a time (the first move to a button took 100 ms more)
