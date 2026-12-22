@@ -252,6 +252,9 @@ class Videos():
         self.volume = volume
         self.file = c_file
         self.multiplier = multiplier
+        # The share of the videos of the game (family of sounds videos, include/csounds.py), 0 to 1
+        self.share = 1.0
+        self.base_volume = 0
         self.set_volume(volume)
         self.played_video = None
         self.player = find_player()
@@ -267,14 +270,18 @@ class Videos():
         self.logs.debug(f"Set video level to {level}")
         self.level = int(level)
 
-    def set_volume(self, volume):
+    def set_volume(self, volume, share=None):
         """
-        Set volume
+        Set volume : the volume of the game (0 to 100), then share (0 to 1 : the family of sounds of the
+        videos, Paramétrage du jeu > Son ; None : kept). In millibels : 0 is the full volume, -6000 muted.
+        base_volume : without the share (the video of the start of a game has a family of its own)
         """
+        if share is not None:
+            self.share = max(0.0, min(1.0, float(share)))
         log = int(4000 - math_log(max(int(volume / 3 * self.multiplier), 1), 10) * 2000)
-        self.logs.debug(f"Set volume to {-log}")
-
-        self.volume = -log
+        self.base_volume = -log if int(volume) > 0 else -6000
+        self.volume = max(-6000, self.base_volume + round(2000 * math_log(self.share, 10))) if self.share > 0 else -6000
+        self.logs.debug(f"Set volume to {self.volume} (videos at {round(self.share * 100)} %)")
 
     def play_video(self, video, wait=False, until_shown=0):
         """

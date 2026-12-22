@@ -3900,7 +3900,7 @@ msgid "light_strip"
 msgstr "Iluminar LEDs con el color del jugador"
 
 msgid "nextplayer_sound_duration"
-msgstr "Duración máx.: siguiente jugador y set"
+msgstr "Duración máx.: música entre jugadores"
 
 msgid "waitevent_time"
 msgstr "Retraso antes de activar evento 'Esperando'"
@@ -13425,3 +13425,18 @@ msgstr "Cancelar"
 
 msgid "wifi-cancelling"
 msgstr "Cancelando: vuelta a la red anterior"
+
+msgid "sounds_videos"
+msgstr "Sonido: vídeos durante la partida"
+
+msgid "slider-listen"
+msgstr "Escuchar"
+
+msgid "system_volume"
+msgstr "Volumen de la Raspberry Pi"
+
+msgid "sounds_fine"
+msgstr "Ajuste fino de los sonidos"
+
+msgid "system_volume_pc"
+msgstr "Volumen del sistema"

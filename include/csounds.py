@@ -6,7 +6,12 @@ a percentage of the volume of the game, 0 : the family is not heard
 import os
 import re
 
-FAMILIES = ('start', 'start_video', 'next', 'player', 'player_name', 'hit', 'miss', 'event', 'trophy', 'speech', 'victory', 'victory_music', 'menu')
+FAMILIES = ('start', 'start_video', 'videos', 'next', 'player', 'player_name', 'hit', 'miss', 'event', 'trophy', 'speech', 'victory', 'victory_music', 'menu')
+
+# A new borne (see never_played) : every family at 10 % of the volume of the game (its videos too),
+# the intro at 50 % ; an updated one keeps what it heard (see convert)
+NEW_SHARE = 10
+NEW_INTRO = 50
 
 MISSES = ('miss', 'penality', 'plouf', 'whatamess', 'errorsound', 'target_rate', 'target_toohigh', 'balle_ratee',
           'incendie_erreur')
@@ -61,8 +66,8 @@ def default(config, family):
     music at each turn was off, and for the announcement of the player (his name said, or the beep
     in its place) if they were not announced
     '''
-    if family == 'start_video':
-        # The sound of the video of the start of a game never followed the multiplier of the sounds
+    if family in ('start_video', 'videos'):
+        # The sound of the videos never followed the multiplier of the sounds
         return 100
     if family == 'victory_music':
         # Never set : as the victory, whose music it was
@@ -91,6 +96,20 @@ def volume(config, family):
         return default(config, family)
 
 
+def never_played(config):
+    '''
+    A new borne : no config file yet, or one the game never wrote (put on the card by the page of
+    configuration : it has no sound_multiplier, which every version of the game writes)
+    '''
+    if not getattr(config, 'file_exists', True):
+        return True
+    try:
+        with open(config.configFile, encoding='utf-8-sig') as file:
+            return not any(re.match(r'\s*sound_multiplier\s*[:=]', line) for line in file)
+    except (OSError, AttributeError, UnicodeDecodeError):
+        return False
+
+
 def convert(config):
     '''
     The families never set given the volume the settings of before made : nothing sounds
@@ -100,9 +119,14 @@ def convert(config):
     values = config.config['SectionGlobals']
     first = values.get(option('start')) in (None, '', False)
     missing = [family for family in FAMILIES if values.get(option(family)) in (None, '', False)]
+    new = never_played(config)
     for family in missing:
-        values[option(family)] = str(default(config, family))
+        values[option(family)] = str(NEW_SHARE if new else default(config, family))
     changed = bool(missing)
+    if new:
+        if values.get('intro_volume') in (None, '', False):
+            values['intro_volume'] = str(NEW_INTRO)
+        return changed
     if first and values.get('intro_volume') in (None, '', False):
         # The intro of the Raspberry (scripts/Intro.sh) played at the volume times the multiplier of the sounds,
         # which is in no menu now : its volume is written, where it can be seen and changed

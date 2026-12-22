@@ -3896,7 +3896,7 @@ msgid "light_strip"
 msgstr "LEDs in Spielerfarbe beleuchten"
 
 msgid "nextplayer_sound_duration"
-msgstr "Max. Dauer: Spielerwechsel und Satz"
+msgstr "Max. Dauer: Musik zwischen den Spielern"
 
 msgid "waitevent_time"
 msgstr "Verzögerung vor 'Warten'-Ereignis"
@@ -13420,3 +13420,18 @@ msgstr "Abbrechen"
 
 msgid "wifi-cancelling"
 msgstr "Abbruch: zurück zum bisherigen Netz"
+
+msgid "sounds_videos"
+msgstr "Ton: Videos während des Spiels"
+
+msgid "slider-listen"
+msgstr "Anhören"
+
+msgid "system_volume"
+msgstr "Lautstärke des Raspberry Pi"
+
+msgid "sounds_fine"
+msgstr "Feineinstellung der Töne"
+
+msgid "system_volume_pc"
+msgstr "Systemlautstärke"

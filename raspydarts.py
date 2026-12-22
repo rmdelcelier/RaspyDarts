@@ -328,6 +328,8 @@ if csounds.convert(Config) and Config.file_exists:
     Config.write_file()
 
 video_player = cvideos.Videos(logs, File, level=video_level, volume=volume, multiplier=videosound_multiplier)
+# (the videos of the game at the volume of their family of sounds, Paramétrage du jeu > Son)
+video_player.set_volume(volume, csounds.volume(Config, 'videos') / 100)
 image_player = cimages.Images(logs, File, level=video_level)
 
 #display = cscreen.Screen(Config, logs, File, Lang, rpi, dmd, video_player, Font=font, wait_event_time=wait_event_time, t_event=t_event)
@@ -1828,7 +1830,8 @@ try:
                         video_level = int(Config.get_value('SectionGlobals', 'videos'))
                         video_player.set_level(video_level)
                         image_player.set_level(video_level)
-                        video_player.set_volume(int(Config.get_value('SectionGlobals', 'soundvolume')))
+                        video_player.set_volume(int(Config.get_value('SectionGlobals', 'soundvolume')),
+                                                csounds.volume(Config, 'videos') / 100)
                         display.sound_volume = int(Config.get_value('SectionGlobals', 'soundvolume'))
                         #solo = int(Config.get_value('SectionGlobals', 'solo'))
                         releasedartstime = int(Config.get_value('SectionGlobals', 'releasedartstime'))
@@ -2466,6 +2469,9 @@ try:
                 video_player.set_level(0)
                 image_player.set_level(0)
             intro_done = False
+            # Annuler, Retour or Échap pressed during the video of the start : the game left at once
+            # (no name announced, no board drawn, no question)
+            intro_quit = False
             intro_video = intro_music = None
             played_video = None
             played_sound = None
@@ -2622,11 +2628,20 @@ try:
                         if intro_music is not None:
                             intro_music.fadeout(200)
                     intro_video = intro_music = None
-                    # Play sound for first dart (playername otherwise default) ; not over a dart
-                    # just thrown, which is announced (quiet : the round begins all the same, GranBoard
-                    # shows its light of the round)
-                    display.sound_start_round(players[actual_player].name, quiet=cut == 'dart')
-                    if handler['announcement'] is None:
+                    if cut == 'input':
+                        # The button which cut it, read now (kept by wait_while) : one which leaves the
+                        # game leaves it at once ; another one only cut the video
+                        pressed = rpi.listen_inputs([], ['escape', 'GAMEBUTTON', 'BACKUPBUTTON', 'PLAYERBUTTON', 'enter',
+                                                         'space', 'single-click'], context='game', timeout=300)
+                        intro_quit = pressed in ('escape', 'GAMEBUTTON', 'BTN_CANCEL', 'BTN_GAMEBUTTON', 'BTN_BACK',
+                                                 'BACKUPBUTTON')
+                        logs.debug(f"Intro cut by {pressed}{' : the game is left' if intro_quit else ''}")
+                    if not intro_quit:
+                        # Play sound for first dart (playername otherwise default) ; not over a dart
+                        # just thrown, which is announced (quiet : the round begins all the same, GranBoard
+                        # shows its light of the round)
+                        display.sound_start_round(players[actual_player].name, quiet=cut == 'dart')
+                    if handler['announcement'] is None and not intro_quit:
                         # The segments to hit lit with the name, not after the time to read it
                         # (Practice : a new segment each turn, 1.5 s later) ; a game showing
                         # its own lights after the name (Simon) keeps its order
@@ -2678,7 +2693,7 @@ try:
 
                     # Display board
                     display.turn_name = players[actual_player].name
-                    if not turn_gone:
+                    if not turn_gone and not intro_quit:
                         ClickZones = game.refresh_game_screen(players, actual_round, game.max_round, game.nb_darts - player_launch + 1,
                                         game.nb_darts, game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
                                         Set=Set, MaxSet=nb_sets
@@ -2709,6 +2724,11 @@ try:
                                 ktype = []
 
                             ##### INPUT #######
+                            if intro_quit:
+                                # Left during the video of the start (see above)
+                                intro_quit = False
+                                dart_stroke = 'GAMEBUTTON'
+                                break
                             if next_stroke is not None:
                                 # Played while the question to leave was shown
                                 dart_stroke, next_stroke = next_stroke, None
@@ -3970,7 +3990,13 @@ finally:
         # Default False : get_value gives the default for a value False (« Non » read as Oui) ;
         # the default Oui comes from the default settings (cconfig)
         dmd.shutdown(bool(Config.get_value('SectionGlobals', 'dmd_shutdown', False)))
-        subprocess.call(['poweroff'], shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        # By sudo (given without a password by install_on_pi.sh / install_on_pc.sh) : poweroff alone
+        # asks polkit, which may refuse it to a program out of the local session (PC Linux)
+        for command in (['sudo', '-n', 'poweroff'], ['poweroff']):
+            done = subprocess.run(command, capture_output=True, text=True, check=False)
+            if done.returncode == 0:
+                break
+            logs.error(f"Shutdown : {' '.join(command)} refused ({done.returncode}) {done.stderr.strip()}")
     elif game_type == 'restart':
         try:
             f = open("restart", "w", encoding="utf-8")

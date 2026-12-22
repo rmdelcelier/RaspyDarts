@@ -39,7 +39,8 @@ DefaultConfig['SectionGlobals'] = {
     # Empty : the font of the theme (a font chosen in the settings is used over it : Fabrik
     # given here replaced CompactaBT of the theme sombre on every new cabinet)
     'font': '',
-    'soundvolume': 100,
+    # (a new borne : half ; the families of sounds at 10 % of it, include/csounds.py)
+    'soundvolume': 50,
     # Volume of the intro video (scripts/Intro.sh), 0-100 ; empty : never set, the one of the game
     'intro_volume': '',
     # Volume of each family of sounds (include/csounds.py), 0-100 ; empty : never set

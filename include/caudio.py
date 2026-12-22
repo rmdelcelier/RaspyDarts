@@ -30,12 +30,11 @@ ORDER = {'auto': ('usb', 'hdmi', 'jack'), 'hdmi': ('hdmi', 'usb', 'jack'),
 # pads, desktop). A USB card plugged is often very low : full volume. HDMI and the jack of the mode
 # Buster (…mailbox…stereo-fallback) start at 40 % (-24 dB), and raspydarts-audio of the
 # installation only finds a name with « hdmi » : the game was hardly heard, the intro loud. They
-# are put at 75 % (-7.5 dB, PI_VOLUME) : 50 % was not enough, with the volume of the settings
-# (Volume, Personnalisation du jeu) at 100 % the sound was not loud ; the settings only lower it
-# from the volume of the system. The HDMI of the display KMS (a name with « hdmi ») : already set
+# are put at 100 % (PI_VOLUME ; 50 % then 75 % were not enough) : the settings only lower it from
+# the volume of the system (Paramétrage du jeu > Son : Volume du Raspberry Pi, Volume général). The HDMI of the display KMS (a name with « hdmi ») : already set
 # by raspydarts-audio, kept ; a PC (pci-…) : its own volume
 SET_ONCE = os.path.expanduser('~/.config/raspydarts-audio-outputs')
-PI_VOLUME = '75%'
+PI_VOLUME = '100%'
 # PipeWire is started with the session : it can come after the game
 WAIT = 20
 # The output and its volume, for the intro video (scripts/Intro.sh) ; read again so often (seconds)
@@ -81,6 +80,31 @@ def sink_percent(name):
         return int(re.search(r'(\d+)%', text).group(1))
     except (OSError, AttributeError, ValueError, subprocess.SubprocessError):
         return None
+
+
+def current_sink():
+    '''
+    The output the game plays on (its name in PipeWire), None if not known
+    '''
+    if _intro['sink'] is not None:
+        return _intro['sink'][1]
+    try:
+        return subprocess.run(['pactl', 'get-default-sink'], capture_output=True, text=True,
+                              timeout=10, check=True).stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def set_percent(name, percent, logs=None):
+    '''
+    The volume of the system on this output (Paramétrage du jeu > Son > Volume du Raspberry Pi) :
+    kept by PipeWire, as one set on the desktop or by the USB pads
+    '''
+    subprocess.run(['pactl', 'set-sink-mute', name, '0'], capture_output=True, timeout=10, check=False)
+    subprocess.run(['pactl', 'set-sink-volume', name, f'{int(percent)}%'], capture_output=True, timeout=10, check=False)
+    if logs is not None:
+        logs.debug(f"Sound : {name} at {int(percent)} %")
+        keep_intro_volume(logs)
 
 
 def choose(setting, found):

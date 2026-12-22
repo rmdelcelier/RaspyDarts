@@ -154,9 +154,11 @@ class Game:
         if str(self.display.config.config['SectionGlobals'].get('game_intro_video', True)) == 'False':
             return False
         volume = self.video_player.volume
-        # (in millibels : 0 is the full volume, -6000 muted)
+        # (in millibels : 0 is the full volume, -6000 muted ; from the volume of the game, not from the
+        # one of the other videos)
+        base = getattr(self.video_player, 'base_volume', volume)
         share = self.display.sound_share('start_video')
-        self.video_player.volume = max(-6000, volume + round(2000 * math.log10(share))) if share else -6000
+        self.video_player.volume = max(-6000, base + round(2000 * math.log10(share))) if share and base > -6000 else -6000
         try:
             return self.video_player.play_video(video, until_shown=2)
         finally:

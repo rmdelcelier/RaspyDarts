@@ -331,8 +331,10 @@ def leave(screen):
     screen.display_background()
     screen.update_screen()
     if answer == 'shutdown':
-        # As the game does it (raspydarts.py : game_type 'shutdown')
-        subprocess.call(['poweroff'], shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        # As the game does it (raspydarts.py : game_type 'shutdown') : by sudo, else poweroff alone
+        for command in (['sudo', '-n', 'poweroff'], ['poweroff']):
+            if subprocess.call(command, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE) == 0:
+                break
     # Out at once, code 0 : RaspyDarts.sh does not start it again (the desktop)
     pygame.quit()
     sys.stdout.flush()

@@ -588,12 +588,13 @@ class Craspberry():
 
     def wait_while(self, condition, longest):
         """
-        Wait while condition() is true, longest seconds at most : a dart, a key or a click cuts it
-        (like hold). The dart is kept for the game, the key and the click are not read. Without
+        Wait while condition() is true, longest seconds at most : a dart, a key, a click or a button of
+        the borne cuts it (like hold). The dart and the button are kept for the game, the key and the
+        click are not read. Without
         the reader of the target (GranBoard, the matrix of the Raspberry scanned), the target is
         read here, at each pass : its dart is kept the same (pending_target), a button of
         GranBoard (BTN_...) is an input.
-        'dart' or 'input' (a key, a click) : what cut it ; None : the end of the condition or of the time
+        'dart' or 'input' (a key, a click, a button) : what cut it ; None : the end of the condition or of the time
         """
         end = time.monotonic() + longest
         while condition() and time.monotonic() < end:
@@ -612,6 +613,10 @@ class Craspberry():
                 time.sleep(0.05)
             pygame.event.pump()
             if pygame.event.peek((pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN)):
+                return 'input'
+            # A button of the borne (GPIO, MCP, pad of USB) : kept for the next reading (Retour pressed
+            # during the intro : the game left as soon as it is cut, not once it is over)
+            if self.button_waiting():
                 return 'input'
         return 'dart' if (self.pending_dart is not None or self.pending_target is not None) and condition() else None
 

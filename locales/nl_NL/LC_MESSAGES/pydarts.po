@@ -3971,7 +3971,7 @@ msgid "light_strip"
 msgstr "Leds verlichten in kleur van de speler"
 
 msgid "nextplayer_sound_duration"
-msgstr "Max. duur: volgende speler en set"
+msgstr "Max. duur: muziek tussen de spelers"
 
 msgid "waitevent_time"
 msgstr "Wachttijd voor het activeren van 'Wachten' gebeurtenis"
@@ -13429,3 +13429,18 @@ msgstr "Annuleren"
 
 msgid "wifi-cancelling"
 msgstr "Annuleren: terug naar het vorige netwerk"
+
+msgid "sounds_videos"
+msgstr "Geluid: video's tijdens het spel"
+
+msgid "slider-listen"
+msgstr "Luisteren"
+
+msgid "system_volume"
+msgstr "Volume van de Raspberry Pi"
+
+msgid "sounds_fine"
+msgstr "Fijnafstelling van de geluiden"
+
+msgid "system_volume_pc"
+msgstr "Systeemvolume"
