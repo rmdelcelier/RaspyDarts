@@ -99,6 +99,9 @@ DefaultConfig['SectionGlobals'] = {
     # Animation of the messages (include/cmessageanim.py) : none, random, fade, slide, pop,
     # drop, stamp, wipe, twist, shatter
     'message_animation': 'random',
+    # Smooth edges of the shapes (include/cshapes.py) : auto (yes, but not on a machine too slow for it :
+    # a Raspberry Pi before the 4), yes, no. Read at the start
+    'smooth_edges': 'auto',
     # Background of the messages : band (a strip), none (the text alone), outline (the letters
     # outlined in the colour of the strip) ; without strip, the text as high as the strip
     'message_background': 'band',
@@ -1644,6 +1647,8 @@ class Config:
         self.conf += f"direct_play_game:{Global.get('direct_play_game', '')}\n"
         self.conf += "### Animation of the messages : none, random, fade, slide, pop, drop, stamp, wipe, twist, shatter\n"
         self.conf += f"message_animation:{Global.get('message_animation', 'random')}\n"
+        self.conf += "### Smooth edges of the shapes : auto (not on a Raspberry Pi before the 4), yes, no (read at the start)\n"
+        self.conf += f"smooth_edges:{Global.get('smooth_edges', 'auto')}\n"
         self.conf += "### Background of the messages : band, none, outline (the letters outlined)\n"
         self.conf += f"message_background:{Global.get('message_background', 'band')}\n"
         self.conf += "### Check for update available\n"

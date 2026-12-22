@@ -16,6 +16,7 @@ import os
 import time
 
 import pygame
+from include import cshapes
 
 # Captures : JPEG of this size at most (the pages of RaspyHub, the screens of the bornes)
 SIZE = (1280, 720)
@@ -222,11 +223,11 @@ class CaptureMode:
         '''
         side = rect.height
         body = pygame.Rect(rect.x + side * 0.12, rect.y + side * 0.3, side * 0.9, side * 0.58)
-        pygame.draw.rect(surface, FRAME, (body.x + body.w * 0.18, body.y - side * 0.14, body.w * 0.32, side * 0.16),
+        cshapes.rect(surface, FRAME, (body.x + body.w * 0.18, body.y - side * 0.14, body.w * 0.32, side * 0.16),
                          border_radius=max(1, int(side * 0.04)))
-        pygame.draw.rect(surface, FRAME, body, border_radius=max(2, int(side * 0.1)))
-        pygame.draw.circle(surface, (20, 20, 20), body.center, int(body.h * 0.36))
-        pygame.draw.circle(surface, FRAME, body.center, int(body.h * 0.24))
+        cshapes.rect(surface, FRAME, body, border_radius=max(2, int(side * 0.1)))
+        cshapes.circle(surface, (20, 20, 20), body.center, int(body.h * 0.36))
+        cshapes.circle(surface, FRAME, body.center, int(body.h * 0.24))
 
     def draw(self, surface):
         '''
@@ -236,9 +237,9 @@ class CaptureMode:
         for rect in frame:
             surface.fill(FRAME, rect)
         back = pygame.Surface(badge.size, pygame.SRCALPHA)
-        pygame.draw.rect(back, BAND, back.get_rect(), border_radius=badge.height // 4)
+        cshapes.rect(back, BAND, back.get_rect(), border_radius=badge.height // 4)
         surface.blit(back, badge)
-        pygame.draw.rect(surface, FRAME, badge, 2, border_radius=badge.height // 4)
+        cshapes.rect(surface, FRAME, badge, 2, border_radius=badge.height // 4)
         self.draw_camera(surface, badge.inflate(-badge.height * 0.15, -badge.height * 0.15))
         back = pygame.Surface(band.size, pygame.SRCALPHA)
         back.fill(BAND)

@@ -20,7 +20,7 @@ import time
 
 import pygame
 
-from include import cemotes, cmedias, cmodern
+from include import cemotes, cmedias, cmodern, cshapes
 from include.cgamechoice import ENTER_KEYS
 
 WHITE = (255, 255, 255)
@@ -311,7 +311,7 @@ class EndScreen:
         center = board.point(*self.cup_at)
         for step in range(24, 0, -1):
             radius = board.size(self.cup_width * 0.95 * step / 24)
-            pygame.draw.circle(self.back, board.mix(BACK, glow, 0.20 * (1 - step / 24) ** 1.5 + 0.02), center, radius)
+            cshapes.circle(self.back, board.mix(BACK, glow, 0.20 * (1 - step / 24) ** 1.5 + 0.02), center, radius)
         board.text(self.back, self.title, 44, (200, 200, 200), center=board.point(*self.title_at))
         header_y = self.row_top - 22
         for key, index in (('small1', 0), ('small2', 1), ('big', 2)):
@@ -422,8 +422,8 @@ class EndScreen:
         surface.fill(BACK)
         fill = LINE_FIRST if row['first'] else LINE
         radius = max(6, int(board.size(22) * self.scale))
-        pygame.draw.rect(surface, fill, surface.get_rect(), border_radius=radius)
-        pygame.draw.rect(surface, row['color'], surface.get_rect(), board.size(4 if row['first'] else 3), border_radius=radius)
+        cshapes.rect(surface, fill, surface.get_rect(), border_radius=radius)
+        cshapes.rect(surface, row['color'], surface.get_rect(), board.size(4 if row['first'] else 3), border_radius=radius)
         cup_size, _ = self.row_cup_place(height)
         key = (row['cup'], cup_size, fill)
         if key not in self.small_cups:
@@ -448,8 +448,8 @@ class EndScreen:
         surface = pygame.Surface(size).convert()
         surface.fill(BACK)
         radius = max(6, int(board.size(22) * self.scale))
-        pygame.draw.rect(surface, HIDDEN, surface.get_rect(), border_radius=radius)
-        pygame.draw.rect(surface, HIDDEN_EDGE, surface.get_rect(), board.size(3), border_radius=radius)
+        cshapes.rect(surface, HIDDEN, surface.get_rect(), border_radius=radius)
+        cshapes.rect(surface, HIDDEN_EDGE, surface.get_rect(), board.size(3), border_radius=radius)
         board.text(surface, board.rank_label(row['rank']), self.fs(50), (130, 130, 140), midleft=(board.size(30), height // 2))
         board.text(surface, '?', self.fs(60), (110, 110, 120), midright=(width - board.size(30), height // 2))
         return surface
@@ -553,8 +553,8 @@ class EndScreen:
         card = self.back.subsurface(rect).copy()
         inside = card.get_rect()
         radius = board.size(20)
-        pygame.draw.rect(card, (40, 40, 48), inside, border_radius=radius)
-        pygame.draw.rect(card, GOLD, inside, board.size(3), border_radius=radius)
+        cshapes.rect(card, (40, 40, 48), inside, border_radius=radius)
+        cshapes.rect(card, GOLD, inside, board.size(3), border_radius=radius)
         image = image.convert('RGB')
         picture = pygame.image.fromstring(image.tobytes(), image.size, 'RGB').convert()
         pad = board.size(12)
@@ -821,8 +821,8 @@ class EndScreen:
     def draw_pulse(self, screen, pulse, center):
         board = self.board
         radius = board.size(self.cup_width * 0.4 * pulse)
-        pygame.draw.circle(screen, (40, 40, 50), center, radius)
-        pygame.draw.circle(screen, (90, 90, 100), center, radius, board.size(6))
+        cshapes.circle(screen, (40, 40, 50), center, radius)
+        cshapes.circle(screen, (90, 90, 100), center, radius, board.size(6))
         board.text(screen, '?', int(220 * pulse), (110, 110, 120), center=center)
 
     def draw_winner(self, screen, t):
@@ -856,9 +856,9 @@ class EndScreen:
                     continue
                 x = self.cup_at[0] - 200 + index * 200
                 chip = board.rect(x - 90, self.chips_y, 180, 120)
-                pygame.draw.rect(screen, (40, 40, 48), chip, border_radius=board.size(20))
+                cshapes.rect(screen, (40, 40, 48), chip, border_radius=board.size(20))
                 if index == 2:
-                    pygame.draw.rect(screen, row['color'], chip, board.size(4), border_radius=board.size(20))
+                    cshapes.rect(screen, row['color'], chip, board.size(4), border_radius=board.size(20))
                 board.fit_text(screen, value, 60, WHITE, chip.width - board.size(12), center=(chip.centerx, chip.y + board.size(45)))
                 board.fit_text(screen, label, 28, GREY, chip.width - board.size(12), center=(chip.centerx, chip.y + board.size(95)))
         elif self.winners:
@@ -909,9 +909,9 @@ class EndScreen:
             if chosen:
                 pulse = 0.03 * math.sin(t * 4)
                 rect = rect.inflate(int(rect.width * pulse), int(rect.height * pulse))
-            pygame.draw.rect(screen, fill, rect, border_radius=rect.height // 2)
+            cshapes.rect(screen, fill, rect, border_radius=rect.height // 2)
             if chosen:
-                pygame.draw.rect(screen, GOLD, rect, board.size(5), border_radius=rect.height // 2)
+                cshapes.rect(screen, GOLD, rect, board.size(5), border_radius=rect.height // 2)
             board.text(screen, text, size, WHITE, center=rect.center)
 
     def tick_still(self, t):
@@ -969,7 +969,7 @@ class EndScreen:
             if picture is not None:
                 screen.blit(picture, disc)
             if state[1]:
-                pygame.draw.circle(screen, cmodern.TALKING_COLOR, disc.center, disc.width // 2 + wide, wide)
+                cshapes.circle(screen, cmodern.TALKING_COLOR, disc.center, disc.width // 2 + wide, wide)
             changed.append(zone)
         buttons = display.emotes.media_buttons()
         if self.media_at not in buttons:
@@ -987,7 +987,7 @@ class EndScreen:
                 if name in buttons:
                     cmedias.draw_button(screen, rect, name, buttons[name], display.file_class)
                     if name == self.media_at:
-                        pygame.draw.circle(screen, GOLD, rect.center, side // 2, self.board.size(7))
+                        cshapes.circle(screen, GOLD, rect.center, side // 2, self.board.size(7))
                     self.media_buttons[name] = rect
         return changed
 

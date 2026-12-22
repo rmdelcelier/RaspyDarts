@@ -6,6 +6,7 @@ Game by LaDite base sur le jeu round the clock de olivierr lu
 import random
 import pygame
 from include import cplayer
+from include import cshapes
 from include import cgame
 
 #
@@ -612,7 +613,7 @@ class Game(cgame.Game):
         round_x = int(self.display.res_x - round_r - round_m)
         round_y = round_r + round_m
 
-        cercle = pygame.draw.circle(self.display.screen, self.display.colorset['bob27-blue'], (round_x, round_y), round_r)
+        cercle = cshapes.circle(self.display.screen, self.display.colorset['bob27-blue'], (round_x, round_y), round_r)
 
         title_x = self.display.margin * 2
         title_y = self.display.margin * 2

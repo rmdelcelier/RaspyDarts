@@ -8,7 +8,7 @@ import random
 
 import pygame
 
-from include import cparcours
+from include import cparcours, cshapes
 from include.cchoice import fitted, mix, tick
 from include.cscreen import ARROW_KEYS, ENTER_KEYS, ESCAPE_KEYS, BACK_KEYS, CONTINUE_KEYS
 
@@ -80,9 +80,9 @@ class RoomChoice:
         radius = px(26)
         if focus:
             cparcours.glow(screen, rect, colours['accent'], colours['dark'], spread=px(24), strength=100, radius=radius)
-        pygame.draw.rect(target, colours['tile'], rect, border_radius=radius)
+        cshapes.rect(target, colours['tile'], rect, border_radius=radius)
         if chosen or focus:
-            pygame.draw.rect(target, colours['accent'] if chosen else colours['muted'], rect, max(2, px(7 if chosen else 4)), border_radius=radius)
+            cshapes.rect(target, colours['accent'] if chosen else colours['muted'], rect, max(2, px(7 if chosen else 4)), border_radius=radius)
         pad = px(34)
         centre = (rect.x + pad + px(50), rect.y + pad + px(50))
         ink = colours['accent'] if chosen else colours['muted']
@@ -111,11 +111,11 @@ class RoomChoice:
         arc = pygame.Rect(0, 0, int(size * 0.46), int(size * 0.56))
         arc.midbottom = (centre[0] if closed else centre[0] + int(size * 0.36), body.y + int(size * 0.2))
         legs = body.y + line
-        pygame.draw.arc(target, colour, arc, 0, 3.1416, line)
+        cshapes.arc(target, colour, arc, 0, 3.1416, line)
         pygame.draw.line(target, colour, (arc.x + line // 2, arc.centery), (arc.x + line // 2, legs), line)
         if closed:
             pygame.draw.line(target, colour, (arc.right - line // 2 - 1, arc.centery), (arc.right - line // 2 - 1, legs), line)
-        pygame.draw.rect(target, colour, body, border_radius=max(2, size // 12))
+        cshapes.rect(target, colour, body, border_radius=max(2, size // 12))
 
     def paragraph(self, text, size, rect, colour):
         ''' A text on two lines at most '''
@@ -164,9 +164,9 @@ class RoomChoice:
             chosen, focus = number == self.capacity, self.focus == name
             if focus:
                 cparcours.glow(screen, rect, colours['accent'], colours['dark'], spread=px(20), strength=100, radius=px(20))
-            pygame.draw.rect(target, colours['accent'] if chosen else colours['tile'], rect, border_radius=px(20))
+            cshapes.rect(target, colours['accent'] if chosen else colours['tile'], rect, border_radius=px(20))
             if focus:
-                pygame.draw.rect(target, colours['text'], rect, max(2, px(4)), border_radius=px(20))
+                cshapes.rect(target, colours['text'], rect, max(2, px(4)), border_radius=px(20))
             text = fitted(screen, str(number), px(56), rect.width - px(12), colours['accent-text'] if chosen else colours['text'])
             target.blit(text, text.get_rect(center=rect.center))
         cparcours.button(screen, colours, places, self.rects['back'], translate('back'), focus=self.focus == 'back')

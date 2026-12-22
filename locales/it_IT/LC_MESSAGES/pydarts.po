@@ -13501,3 +13501,15 @@ msgstr "Regolazione fine dei suoni"
 
 msgid "system_volume_pc"
 msgstr "Volume del sistema"
+
+msgid "smooth_edges"
+msgstr "Bordi morbidi (al prossimo avvio)"
+
+msgid "smooth-edges-auto"
+msgstr "Automatico"
+
+msgid "smooth-edges-yes"
+msgstr "Sì"
+
+msgid "smooth-edges-no"
+msgstr "No"

@@ -28,7 +28,7 @@ import time
 
 import pygame
 
-from include import caccount
+from include import caccount, cshapes
 
 # The webcam of this borne among the images (the others : the number of their account)
 OWN = 0
@@ -118,30 +118,30 @@ def paint_button(surface, rect, name, state):
     box = lambda x, y, w, h: pygame.Rect(int(rect.x + x * s), int(rect.y + y * s), max(1, int(w * s)), max(1, int(h * s)))
     thick = max(2, int(6 * s))
     white = (255, 255, 255, 255)
-    pygame.draw.circle(surface, (18, 18, 22, 235) if state else (170, 25, 25, 235), rect.center, rect.width // 2)
-    pygame.draw.circle(surface, (60, 220, 90, 255) if state == 'loud' else (255, 255, 255, 200), rect.center, rect.width // 2,
+    cshapes.circle(surface, (18, 18, 22, 235) if state else (170, 25, 25, 235), rect.center, rect.width // 2)
+    cshapes.circle(surface, (60, 220, 90, 255) if state == 'loud' else (255, 255, 255, 200), rect.center, rect.width // 2,
                        max(2, int((9 if state == 'loud' else 4) * s)))
     if name == 'webcam':
-        pygame.draw.rect(surface, white, box(22, 34, 38, 32), border_radius=int(6 * s))
-        pygame.draw.polygon(surface, white, [at(63, 47), at(78, 36), at(78, 64), at(63, 53)])
+        cshapes.rect(surface, white, box(22, 34, 38, 32), border_radius=int(6 * s))
+        cshapes.polygon(surface, white, [at(63, 47), at(78, 36), at(78, 64), at(63, 53)])
     elif name == 'mic':
-        pygame.draw.rect(surface, white, box(40, 20, 20, 36), border_radius=int(10 * s))
-        pygame.draw.arc(surface, white, box(30, 28, 40, 40), 3.25, 6.17, thick)
+        cshapes.rect(surface, white, box(40, 20, 20, 36), border_radius=int(10 * s))
+        cshapes.arc(surface, white, box(30, 28, 40, 40), 3.25, 6.17, thick)
         pygame.draw.line(surface, white, at(50, 67), at(50, 79), thick)
         pygame.draw.line(surface, white, at(38, 79), at(62, 79), thick)
     elif name == 'voices':
-        pygame.draw.polygon(surface, white, [at(22, 42), at(34, 42), at(50, 28), at(50, 72), at(34, 58), at(22, 58)])
+        cshapes.polygon(surface, white, [at(22, 42), at(34, 42), at(50, 28), at(50, 72), at(34, 58), at(22, 58)])
         if state:
-            pygame.draw.arc(surface, white, box(44, 36, 22, 28), -1.0, 1.0, thick)
-            pygame.draw.arc(surface, white, box(44, 24, 36, 52), -1.0, 1.0, thick)
+            cshapes.arc(surface, white, box(44, 36, 22, 28), -1.0, 1.0, thick)
+            cshapes.arc(surface, white, box(44, 24, 36, 52), -1.0, 1.0, thick)
     elif name == 'phrases':
-        pygame.draw.rect(surface, white, box(24, 28, 52, 34), border_radius=int(9 * s))
-        pygame.draw.polygon(surface, white, [at(34, 58), at(50, 58), at(34, 76)])
+        cshapes.rect(surface, white, box(24, 28, 52, 34), border_radius=int(9 * s))
+        cshapes.polygon(surface, white, [at(34, 58), at(50, 58), at(34, 76)])
         for x in (38, 50, 62):
-            pygame.draw.circle(surface, (18, 18, 22, 255), at(x, 45), max(1, int(4 * s)))
+            cshapes.circle(surface, (18, 18, 22, 255), at(x, 45), max(1, int(4 * s)))
     if not state:
-        pygame.draw.line(surface, (18, 18, 22, 255), at(24, 22), at(80, 78), thick * 2)
-        pygame.draw.line(surface, white, at(22, 24), at(76, 78), thick)
+        cshapes.line(surface, (18, 18, 22, 255), at(24, 22), at(80, 78), thick * 2)
+        cshapes.line(surface, white, at(22, 24), at(76, 78), thick)
 
 
 # The pictures of the theme for an online game : images/online/<name>.png
@@ -772,7 +772,7 @@ class Medias:
             picture, _ = self.sized(account, (side, side), True)
             if picture is not None:
                 surface.blit(picture, (0, 0))
-            pygame.draw.circle(surface, color, (side // 2, side // 2), side // 2, edge * (2 if heard else 1) + 1)
+            cshapes.circle(surface, color, (side // 2, side // 2), side // 2, edge * (2 if heard else 1) + 1)
             surface.blit(text, text.get_rect(midtop=(side // 2, side)))
         else:
             surface.fill((20, 20, 24))
@@ -780,8 +780,8 @@ class Medias:
             if picture is not None and item[2]:
                 surface.blit(picture, (0, 0))
                 tag = pygame.Rect(line // 2, line // 2, int(line * 2.6), line)
-                pygame.draw.rect(surface, (18, 18, 22), tag, border_radius=line // 2)
-                pygame.draw.circle(surface, (230, 30, 30), (tag.x + line // 2, tag.centery), line // 5)
+                cshapes.rect(surface, (18, 18, 22), tag, border_radius=line // 2)
+                cshapes.circle(surface, (230, 30, 30), (tag.x + line // 2, tag.centery), line // 5)
                 live = owner.get_font(int(line * 0.7)).render('LIVE', True, (255, 255, 255))
                 surface.blit(live, live.get_rect(midleft=(tag.x + line * 9 // 10, tag.centery)))
             else:
@@ -792,7 +792,7 @@ class Medias:
                     avatar = self.avatars[name] = pygame.transform.smoothscale(pygame.image.load(cavatars.Avatars().of(name)).convert_alpha(), (side, side))
                 surface.blit(avatar, avatar.get_rect(center=(place.width // 2, place.height // 2 - line // 2)))
             band = text.get_rect(midbottom=(place.width // 2, place.height - edge * 2)).inflate(line // 2, 0)
-            pygame.draw.rect(surface, (18, 18, 22), band, border_radius=line // 3)
+            cshapes.rect(surface, (18, 18, 22), band, border_radius=line // 3)
             surface.blit(text, text.get_rect(center=band.center))
             pygame.draw.rect(surface, color, surface.get_rect(), edge * (2 if heard else 1))
         self.classic_made[account] = (key, surface)
@@ -826,7 +826,7 @@ class Medias:
             picture = pygame.transform.smoothscale(picture.subsurface(area), (width, height))
             if disc:
                 round_one = pygame.Surface((width, height), pygame.SRCALPHA)
-                pygame.draw.circle(round_one, (255, 255, 255, 255), (width // 2, height // 2), width // 2)
+                cshapes.circle(round_one, (255, 255, 255, 255), (width // 2, height // 2), width // 2)
                 round_one.blit(picture, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
                 picture = round_one
         except (pygame.error, ValueError) as error:

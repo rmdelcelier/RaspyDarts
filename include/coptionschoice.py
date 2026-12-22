@@ -10,6 +10,7 @@ import re
 import unicodedata
 
 import pygame
+from include import cshapes
 
 from include import cchoice, cimposed
 from include.cchoice import font, fitted, wrapped, rounded, mix, colours
@@ -414,7 +415,7 @@ class OptionsChoice:
                 mix(background, (0, 0, 0) if cchoice.light(background) else (255, 255, 255), 0.2)
             rounded(screen, switch, track, switch.height // 2)
             knob = switch.height // 2 - max(2, switch.height // 10)
-            pygame.draw.circle(screen.screen, (250, 250, 250), (switch.right - switch.height // 2 if on else switch.x + switch.height // 2,
+            cshapes.circle(screen.screen, (250, 250, 250), (switch.right - switch.height // 2 if on else switch.x + switch.height // 2,
                                                                 switch.centery), knob)
             value = font(screen, rect.height * 0.42).render(self.value_text(name), True, (text if on else muted)[:3])
             screen.screen.blit(value, (switch.x - pad - value.get_width(), rect.centery - value.get_height() // 2))
@@ -437,7 +438,7 @@ class OptionsChoice:
                     x = control.x + control.height * 0.5 if direction < 0 else control.right - control.height * 0.5
                     y = control.centery
                     points = [(x - size * direction, y - size), (x + size * direction, y), (x - size * direction, y + size)]
-                    pygame.draw.polygon(screen.screen, text[:3], points)
+                    cshapes.polygon(screen.screen, text[:3], points)
             room = control.width - (2 * control.height if arrows else control.height // 2)
             value = fitted(screen, self.value_text(name), rect.height * 0.46, room, text)
             screen.screen.blit(value, value.get_rect(center=control.center))

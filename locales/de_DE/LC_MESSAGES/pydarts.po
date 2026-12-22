@@ -13435,3 +13435,15 @@ msgstr "Feineinstellung der Töne"
 
 msgid "system_volume_pc"
 msgstr "Systemlautstärke"
+
+msgid "smooth_edges"
+msgstr "Glatte Kanten (beim nächsten Start)"
+
+msgid "smooth-edges-auto"
+msgstr "Automatisch"
+
+msgid "smooth-edges-yes"
+msgstr "Ja"
+
+msgid "smooth-edges-no"
+msgstr "Nein"

@@ -13,6 +13,7 @@ import pygame
 from copy import deepcopy
 
 from include import cplayer
+from include import cshapes
 from include import cgame
 from include import chandicap
 from include import ctrophies  # Trophées
@@ -895,9 +896,9 @@ class Game(cgame.Game):
                     add -= int(self.display.res['x'] / 96)
                 else:
                     add = 0
-                pygame.draw.circle(self.display.screen, color, (round_pos_x, round_pos_y), round_radius, 0)
-                pygame.draw.line(self.display.screen, color, (round_pos_x, round_pos_y), (round_pos_x + line_add, round_pos_y + line_add), 5)
-                pygame.draw.line(self.display.screen, color, (round_pos_x + line_add, round_pos_y + line_add), (round_pos_x + add + int(self.display.res['x'] / 12), round_pos_y + line_add), 5)
+                cshapes.circle(self.display.screen, color, (round_pos_x, round_pos_y), round_radius, 0)
+                cshapes.line(self.display.screen, color, (round_pos_x, round_pos_y), (round_pos_x + line_add, round_pos_y + line_add), 5)
+                cshapes.line(self.display.screen, color, (round_pos_x + line_add, round_pos_y + line_add), (round_pos_x + add + int(self.display.res['x'] / 12), round_pos_y + line_add), 5)
                 index += 1
                 old_score = score
                 

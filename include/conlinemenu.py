@@ -19,6 +19,7 @@ import threading
 import urllib.request
 
 import pygame
+from include import cshapes
 
 from include import cbganim
 from include import caccount
@@ -207,11 +208,11 @@ def emotes_menu(screen):
         # The arrows, in the middle of the cross
         for way_x, way_y in ((0, -1), (-1, 0), (1, 0), (0, 1)):
             tip, base, wide = side * 0.34, side * 0.16, side * 0.13
-            pygame.draw.polygon(screen.screen, (255, 255, 255), [
+            cshapes.polygon(screen.screen, (255, 255, 255), [
                 (center[0] + way_x * tip, center[1] + way_y * tip),
                 (center[0] + way_x * base + way_y * wide, center[1] + way_y * base + way_x * wide),
                 (center[0] + way_x * base - way_y * wide, center[1] + way_y * base - way_x * wide)])
-        pygame.draw.rect(screen.screen, (25, 25, 25), panel, border_radius=int(0.3 * unit_y))
+        cshapes.rect(screen.screen, (25, 25, 25), panel, border_radius=int(0.3 * unit_y))
         cmenueditor.paragraph(screen, tr('online-set-emotes-help'), panel.inflate(-int(0.5 * unit_x), -int(0.4 * unit_y)), (255, 255, 255))
         zones['back'] = screen.display_button(selected == 'back', 'back', special='escape')
         screen.update_screen()
@@ -259,7 +260,7 @@ def medias_menu(screen):
                                    selected == name, ratio=0.35)
             zones[name] = tuple(rect)
         panel = right.copy()
-        pygame.draw.rect(screen.screen, (25, 25, 25), panel, border_radius=line // 4)
+        cshapes.rect(screen.screen, (25, 25, 25), panel, border_radius=line // 4)
         help_text = tr('online-set-webcam-help')
         if selected in cmedias.CHOICES:
             help_text = tr(f'online-medias-{selected}-help') + ('\n\n' + help_text if selected in ('webcam', 'mic') else '')
@@ -317,7 +318,7 @@ def online_menu(screen):
 
         # What the line chosen does ; the account : its page on a phone too
         panel = right.copy()
-        pygame.draw.rect(screen.screen, (25, 25, 25), panel, border_radius=line // 4)
+        cshapes.rect(screen.screen, (25, 25, 25), panel, border_radius=line // 4)
         inside = panel.inflate(-line // 2, -line // 2)
         about = {'login': 'account', 'back': 'account'}.get(selected, selected)
         if about == 'account':

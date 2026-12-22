@@ -13,7 +13,7 @@ import time
 
 import pygame
 
-from include import cconfig
+from include import cconfig, cshapes
 from include import cwizard
 
 # The lines, in this order : their name, the steps of the wizard which change them (None : a screen
@@ -272,17 +272,17 @@ def draw_list(screen, names, done, selected):
         value, state = value_of(screen, name)
         mark = OK_COLOR if name in done else WARN_COLOR if state == 'warn' else TODO_COLOR
         chosen = index == selected
-        pygame.draw.rect(screen.screen, PANEL, rect, border_radius=14)
-        pygame.draw.rect(screen.screen, accent if chosen else (90, 92, 100), rect, 6 if chosen else 2, border_radius=14)
+        cshapes.rect(screen.screen, PANEL, rect, border_radius=14)
+        cshapes.rect(screen.screen, accent if chosen else (90, 92, 100), rect, 6 if chosen else 2, border_radius=14)
         # The mark : a tick (checked), a ring (to check), ! (to set)
         center = (rect.x + int(height * 0.55), rect.centery)
         size = int(height * 0.26)
         if name in done:
-            pygame.draw.circle(screen.screen, mark, center, size)
-            pygame.draw.lines(screen.screen, PANEL, False, [(center[0] - size * 0.5, center[1]), (center[0] - size * 0.1, center[1] + size * 0.4),
+            cshapes.circle(screen.screen, mark, center, size)
+            cshapes.lines(screen.screen, PANEL, False, [(center[0] - size * 0.5, center[1]), (center[0] - size * 0.1, center[1] + size * 0.4),
                                                             (center[0] + size * 0.55, center[1] - size * 0.4)], max(2, size // 4))
         else:
-            pygame.draw.circle(screen.screen, mark, center, size, max(2, size // 5))
+            cshapes.circle(screen.screen, mark, center, size, max(2, size // 5))
             if state == 'warn':
                 rendered = label_font.render('!', True, mark)
                 screen.screen.blit(rendered, rendered.get_rect(center=center))
@@ -395,8 +395,8 @@ def draw_line(screen, name, test, actions, selected):
         zones[action] = rect
         chosen = action == selected
         fill = (46, 92, 60) if action == 'ok' else PANEL
-        pygame.draw.rect(screen.screen, fill, rect, border_radius=16)
-        pygame.draw.rect(screen.screen, accent if chosen else (90, 92, 100), rect, 6 if chosen else 2, border_radius=16)
+        cshapes.rect(screen.screen, fill, rect, border_radius=16)
+        cshapes.rect(screen.screen, accent if chosen else (90, 92, 100), rect, 6 if chosen else 2, border_radius=16)
         rendered = label_font.render(translate(f'check-{action}'), True, TEXT)
         screen.screen.blit(rendered, rendered.get_rect(center=rect.center))
     back_rect = cwizard.back_button(screen, focused=selected == cwizard.BACK)
@@ -497,12 +497,12 @@ class Test:
             lit = self.order[self.position]
             yellow = (255, 214, 0)
             if lit == 'B':
-                pygame.draw.circle(surface, yellow, center, int(radius * cwizard.RINGS['SB'][1]), max(4, radius // 25))
+                cshapes.circle(surface, yellow, center, int(radius * cwizard.RINGS['SB'][1]), max(4, radius // 25))
             else:
                 angle = cwizard.segment_angle(int(lit))
                 outer = cwizard.TIRE_RING[1] if 'tire' in self.parts else 1.0
                 polygon = cwizard.ring_polygon(center, radius * cwizard.RINGS['SB'][1], radius * outer, angle - 9, angle + 9)
-                pygame.draw.polygon(surface, yellow, polygon, max(4, radius // 25))
+                cshapes.polygon(surface, yellow, polygon, max(4, radius // 25))
         elif self.name == 'webcam' and self.picture is not None:
             image = self.picture
             ratio = min(area.width / image.get_width(), area.height / image.get_height())

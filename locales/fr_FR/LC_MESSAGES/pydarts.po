@@ -13007,3 +13007,15 @@ msgstr "Réglage fin des sons"
 
 msgid "system_volume_pc"
 msgstr "Volume du système"
+
+msgid "smooth_edges"
+msgstr "Bords lisses (au prochain démarrage)"
+
+msgid "smooth-edges-auto"
+msgstr "Automatique"
+
+msgid "smooth-edges-yes"
+msgstr "Oui"
+
+msgid "smooth-edges-no"
+msgstr "Non"

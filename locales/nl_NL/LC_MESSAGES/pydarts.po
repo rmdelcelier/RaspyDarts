@@ -13444,3 +13444,15 @@ msgstr "Fijnafstelling van de geluiden"
 
 msgid "system_volume_pc"
 msgstr "Systeemvolume"
+
+msgid "smooth_edges"
+msgstr "Gladde randen (bij de volgende start)"
+
+msgid "smooth-edges-auto"
+msgstr "Automatisch"
+
+msgid "smooth-edges-yes"
+msgstr "Ja"
+
+msgid "smooth-edges-no"
+msgstr "Nee"

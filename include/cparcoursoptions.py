@@ -12,7 +12,7 @@ import time
 
 import pygame
 
-from include import cimposed, cparcours
+from include import cimposed, cparcours, cshapes
 from include.cchoice import font, fitted, wrapped
 from include.cgamechoice import setting, orientation
 from include.coptionschoice import OptionsChoice
@@ -169,7 +169,7 @@ class JourneyOptionsChoice(OptionsChoice):
         rect = self.row_rects[index].move(0, -self.offset)
         if selected:
             cparcours.glow(screen, rect, colours['accent'], colours['dark'], spread=px(18), strength=80, radius=px(20))
-            pygame.draw.rect(screen.screen, colours['tile-selected'], rect, border_radius=px(20))
+            cshapes.rect(screen.screen, colours['tile-selected'], rect, border_radius=px(20))
         colour = colours['tile-text-selected'] if selected else colours['text']
         kind = self.kind(name)
         arrows = kind in ('switch', 'list', 'number') and not self.locked(name)
@@ -237,11 +237,14 @@ class JourneyOptionsChoice(OptionsChoice):
             label = font(screen, px(28)).render(text, True, colours['tile-text-selected'])
             box = pygame.Rect(0, 0, label.get_width() + px(80), px(50))
             box.center = (self.panel.centerx, self.panel.bottom)
-            pygame.draw.rect(screen.screen, colours['tile-selected'], box, border_radius=box.height // 2)
+            cshapes.rect(screen.screen, colours['tile-selected'], box, border_radius=box.height // 2)
             screen.screen.blit(label, label.get_rect(midleft=(box.x + px(26), box.centery)))
             x, y = box.right - px(36), box.centery
-            pygame.draw.lines(screen.screen, colours['tile-text-selected'], False,
-                              [(x - px(12), y - px(6)), (x, y + px(6)), (x + px(12), y - px(6))], max(2, px(3)))
+            thick, corners = max(2, px(3)), [(x - px(12), y - px(6)), (x, y + px(6)), (x + px(12), y - px(6))]
+            for start, end in zip(corners, corners[1:]):
+                cshapes.line(screen.screen, colours['tile-text-selected'], start, end, thick)
+            # (the elbow : the two segments leave a notch, filled by a disc as thick as they are)
+            cshapes.circle(screen.screen, colours['tile-text-selected'], corners[1], max(2, thick // 2))
 
     def draw_details(self):
         ''' The explanation of the option chosen : kept for each option '''

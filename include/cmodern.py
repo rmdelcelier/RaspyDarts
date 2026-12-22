@@ -21,7 +21,7 @@ import time
 
 import pygame
 
-from include import cemotes
+from include import cemotes, cshapes
 
 
 def video_playing():
@@ -323,7 +323,7 @@ class ModernBoard:
             surface.blit(under, spot.topleft)
             surface.blit(cls.corner(radius, color, alpha, index), spot.topleft)
         if border is not None:
-            pygame.draw.rect(surface, border, rect, width, border_radius=radius)
+            cshapes.rect(surface, border, rect, width, border_radius=radius)
 
     @classmethod
     def corner(cls, radius, color, alpha, index):
@@ -331,9 +331,15 @@ class ModernBoard:
         key = (radius, tuple(color[:3]), alpha, index)
         piece = cls.CORNERS.get(key)
         if piece is None:
-            piece = pygame.Surface((radius, radius), pygame.SRCALPHA)
-            shift = (0 if index in (0, 2) else -radius, 0 if index in (0, 1) else -radius)
-            pygame.draw.rect(piece, tuple(color[:3]) + (alpha,), pygame.Rect(shift[0], shift[1], radius * 2, radius * 2), border_radius=radius)
+            if cshapes.active() and radius >= 3:
+                # (the quarter of a smooth rounded box, translucent : built once, kept here)
+                from include import cmenustyle     # pylint: disable=import-outside-toplevel
+                box = cmenustyle.smooth_box((radius * 2, radius * 2), tuple(color[:3]) + (alpha,), radius)
+                piece = box.subsurface(pygame.Rect(0 if index in (0, 2) else radius, 0 if index in (0, 1) else radius, radius, radius)).copy()
+            else:
+                piece = pygame.Surface((radius, radius), pygame.SRCALPHA)
+                shift = (0 if index in (0, 2) else -radius, 0 if index in (0, 1) else -radius)
+                pygame.draw.rect(piece, tuple(color[:3]) + (alpha,), pygame.Rect(shift[0], shift[1], radius * 2, radius * 2), border_radius=radius)
             if len(cls.CORNERS) > 400:
                 cls.CORNERS.clear()
             cls.CORNERS[key] = piece
@@ -371,7 +377,7 @@ class ModernBoard:
         total = 0.0
         for step in sorted(steps, reverse=True):
             total = 1 - (1 - total) * (1 - min(1.0, strength / step / 255))
-            pygame.draw.circle(surface, self.mix(under, color, total), center, radius + self.size(step * 2))
+            cshapes.circle(surface, self.mix(under, color, total), center, radius + self.size(step * 2))
 
     def avatar_picture(self, path, diameter):
         '''
@@ -382,7 +388,7 @@ class ModernBoard:
         picture = self.avatars.get(key)
         if picture is None:
             picture = self.flat((diameter, diameter))
-            pygame.draw.circle(picture, (15, 15, 18), (diameter // 2, diameter // 2), diameter // 2)
+            cshapes.circle(picture, (15, 15, 18), (diameter // 2, diameter // 2), diameter // 2)
             try:
                 ready = self.preloaded.pop(key, None)
                 if ready is None and path.startswith(GONE):
@@ -415,7 +421,8 @@ class ModernBoard:
         else:
             picture = self.avatar_picture(path, radius * 2)
         surface.blit(picture, picture.get_rect(center=center))
-        pygame.draw.circle(surface, ring, center, radius + ring_width // 2, max(1, ring_width))
+        # (a ring of an animation : its size changes at each image, a smooth image would be made each time)
+        (pygame.draw if moving else cshapes).circle(surface, ring, center, radius + ring_width // 2, max(1, ring_width))
         if label and not moving and str(path).startswith(GONE):
             chip = pygame.Rect(0, 0, max(int(radius * 1.9), self.size(62)), max(int(radius * 0.62), self.size(26)))
             chip.center = (center[0], center[1] + radius * 2 // 3)
@@ -765,7 +772,7 @@ class ModernBoard:
         if getattr(self, 'portrait', False):
             half = self.size(14)
             for way in (-1, 1):
-                pygame.draw.line(surface, WHITE, (leave.centerx - half, leave.centery - way * half),
+                cshapes.line(surface, WHITE, (leave.centerx - half, leave.centery - way * half),
                                  (leave.centerx + half, leave.centery + way * half), self.size(6))
         else:
             self.fit_text(surface, label, 36, WHITE, wide - self.size(30), center=leave.center)
@@ -779,7 +786,7 @@ class ModernBoard:
         half = rect.height // 5
         for shift in (-half // 2 - self.size(3), half // 2 + self.size(3)):
             middle = rect.centerx + shift
-            pygame.draw.lines(surface, WHITE, False, [(middle - way * half // 2, rect.centery - half),
+            cshapes.lines(surface, WHITE, False, [(middle - way * half // 2, rect.centery - half),
                                                       (middle + way * half // 2, rect.centery),
                                                       (middle - way * half // 2, rect.centery + half)], self.size(7))
 
@@ -839,16 +846,16 @@ class ModernBoard:
             self.volleys(surface, current, box, gauge if layout['gauge'] else pygame.Rect(box.x, gauge.y, 0, gauge.height))
         if not layout['gauge']:
             return
-        pygame.draw.rect(surface, (55, 55, 62), gauge, border_radius=gauge.width // 2)
+        cshapes.rect(surface, (55, 55, 62), gauge, border_radius=gauge.width // 2)
         done = max(0.0, min(1.0, self.data.get('gauge', 0.0)))
         filled = pygame.Rect(gauge.x, gauge.bottom - int(gauge.height * done), gauge.width, int(gauge.height * done))
         if filled.height > 0:
-            pygame.draw.rect(surface, current['color'], filled, border_radius=gauge.width // 2)
+            cshapes.rect(surface, current['color'], filled, border_radius=gauge.width // 2)
         self.text(surface, self.data.get('gauge_start', ''), 26, GREY, midleft=(gauge.right + self.size(8), gauge.bottom - self.size(12)))
         self.text(surface, self.data.get('gauge_end', ''), 26, GREY, midleft=(gauge.right + self.size(8), gauge.y + self.size(12)))
         # The white dot at the end of what is done (inside the bar, its rounded ends included)
         dot_y = max(gauge.y + gauge.width // 2, min(gauge.bottom - gauge.width // 2, filled.y + gauge.width // 2))
-        pygame.draw.circle(surface, WHITE, (gauge.centerx, dot_y), self.size(12))
+        cshapes.circle(surface, WHITE, (gauge.centerx, dot_y), self.size(12))
 
     def volleys(self, surface, current, box, gauge):
         ''' His last volleys beside the gauge (as many as the panel holds) '''
@@ -879,10 +886,10 @@ class ModernBoard:
         x, y = center
         width = max(3, half // 3)
         if good:
-            pygame.draw.lines(surface, (40, 210, 90), False, [(x - half, y), (x - half // 3, y + half * 2 // 3), (x + half, y - half * 2 // 3)], width)
+            cshapes.lines(surface, (40, 210, 90), False, [(x - half, y), (x - half // 3, y + half * 2 // 3), (x + half, y - half * 2 // 3)], width)
         else:
-            pygame.draw.line(surface, (230, 50, 50), (x - half * 3 // 4, y - half * 3 // 4), (x + half * 3 // 4, y + half * 3 // 4), width)
-            pygame.draw.line(surface, (230, 50, 50), (x - half * 3 // 4, y + half * 3 // 4), (x + half * 3 // 4, y - half * 3 // 4), width)
+            cshapes.line(surface, (230, 50, 50), (x - half * 3 // 4, y - half * 3 // 4), (x + half * 3 // 4, y + half * 3 // 4), width)
+            cshapes.line(surface, (230, 50, 50), (x - half * 3 // 4, y + half * 3 // 4), (x + half * 3 // 4, y - half * 3 // 4), width)
 
     def card_layout(self, card, current):
         ''' Where the avatar (or the webcam), the name and the score go in the card '''
@@ -1141,8 +1148,8 @@ class ModernBoard:
             pygame.draw.circle(self.screen, white if spark else color, point, radius)
 
     def webcam_frame(self, surface, rect, current):
-        pygame.draw.rect(surface, (20, 20, 24), rect, border_radius=self.size(26))
-        pygame.draw.rect(surface, current['color'], rect, self.size(6), border_radius=self.size(26))
+        cshapes.rect(surface, (20, 20, 24), rect, border_radius=self.size(26))
+        cshapes.rect(surface, current['color'], rect, self.size(6), border_radius=self.size(26))
         radius = max(self.size(48), rect.height // 7)
         self.avatar(surface, current['avatar'], (rect.right, rect.bottom - radius - self.size(24)), radius, current['color'], self.size(6))
 
@@ -1166,7 +1173,7 @@ class ModernBoard:
         self.lay_webcam(current, rect, inner, picture)
         if self.snap is not None:
             self.draw_flash(inner, self.size(20))
-            pygame.draw.rect(self.screen, GOLD, rect, self.size(12), border_radius=self.size(26))
+            cshapes.rect(self.screen, GOLD, rect, self.size(12), border_radius=self.size(26))
             self.snap_label((inner.centerx, inner.bottom - self.size(44)), inner.width - self.size(40))
             radius = max(self.size(48), rect.height // 7)
             self.avatar(self.screen, current['avatar'], (rect.right, rect.bottom - radius - self.size(24)), radius, current['color'], self.size(6))
@@ -1175,7 +1182,7 @@ class ModernBoard:
     def lay_webcam(self, current, rect, inner, picture):
         ''' An image of a webcam in its frame, the avatar over its right edge, « LIVE » '''
         mask = pygame.Surface(inner.size, pygame.SRCALPHA)
-        pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=self.size(20))
+        cshapes.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=self.size(20))
         rounded = pygame.Surface(inner.size, pygame.SRCALPHA)
         rounded.blit(picture, (0, 0))
         rounded.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
@@ -1186,7 +1193,7 @@ class ModernBoard:
         self.avatar(self.screen, current['avatar'], center, radius, current['color'], self.size(6))
         tag = pygame.Rect(inner.x + self.size(14), inner.y + self.size(12), self.size(120), self.size(40))
         self.panel(self.screen, tag, (0, 0, 0), 170, tag.height // 2)
-        pygame.draw.circle(self.screen, (230, 30, 30), (tag.x + self.size(22), tag.centery), self.size(8))
+        cshapes.circle(self.screen, (230, 30, 30), (tag.x + self.size(22), tag.centery), self.size(8))
         self.text(self.screen, 'LIVE', 30, WHITE, midleft=(tag.x + self.size(38), tag.centery))
 
     # ------------------------------------------------------------------ the webcams of the other bornes
@@ -1206,7 +1213,7 @@ class ModernBoard:
             self.avatar(self.screen, current['avatar'], inner.center, int(inner.height * 0.4), current['color'], self.size(8))
             return rect
         if state[1]:
-            pygame.draw.rect(self.screen, TALKING_COLOR, rect, self.size(8), border_radius=self.size(26))
+            cshapes.rect(self.screen, TALKING_COLOR, rect, self.size(8), border_radius=self.size(26))
         self.lay_webcam(current, rect, inner, picture)
         return rect
 
@@ -1239,7 +1246,7 @@ class ModernBoard:
             if picture is not None:
                 self.screen.blit(picture, disc)
             if state[1]:
-                pygame.draw.circle(self.screen, TALKING_COLOR, disc.center, disc.width // 2 + wide, wide)
+                cshapes.circle(self.screen, TALKING_COLOR, disc.center, disc.width // 2 + wide, wide)
             drawn.append(zone)
         return drawn
 
@@ -1287,13 +1294,13 @@ class ModernBoard:
         width = self.display.get_font(self.size(size)).size(text)[0] + self.size(96)
         pill = pygame.Rect(0, 0, min(width, room), self.size(56))
         pill.center = center
-        pygame.draw.rect(self.screen, GOLD, pill, border_radius=pill.height // 2)
+        cshapes.rect(self.screen, GOLD, pill, border_radius=pill.height // 2)
         dark = (24, 24, 28)
         body = pygame.Rect(pill.x + self.size(22), pill.centery - self.size(11), self.size(36), self.size(24))
         pygame.draw.rect(self.screen, dark, (body.x + self.size(10), body.y - self.size(5), self.size(16), self.size(8)))
-        pygame.draw.rect(self.screen, dark, body, border_radius=self.size(5))
-        pygame.draw.circle(self.screen, GOLD, body.center, self.size(8))
-        pygame.draw.circle(self.screen, dark, body.center, self.size(4))
+        cshapes.rect(self.screen, dark, body, border_radius=self.size(5))
+        cshapes.circle(self.screen, GOLD, body.center, self.size(8))
+        cshapes.circle(self.screen, dark, body.center, self.size(4))
         self.text(self.screen, text, size, dark, midleft=(body.right + self.size(12), pill.centery))
 
     def webcam_raw(self, size):
@@ -1461,7 +1468,7 @@ class ModernBoard:
         left, right, y = self.race_ends()
         data = self.data
         self.text(surface, data.get('race_start', ''), 30, GREY, midright=(left - self.size(56), y))
-        pygame.draw.line(surface, (70, 70, 80), (left, y), (right, y), self.size(10))
+        cshapes.line(surface, (70, 70, 80), (left, y), (right, y), self.size(10))
         # Where the dots are : a mark under a dot has its value written over the dot
         places = {}
         for player in data['players']:
@@ -1472,7 +1479,7 @@ class ModernBoard:
             if fraction < 0.05 or fraction > 0.95:
                 continue
             x = int(left + (right - left) * fraction)
-            pygame.draw.line(surface, (110, 110, 120), (x, y - self.size(12)), (x, y + self.size(12)), max(1, self.size(3)))
+            cshapes.line(surface, (110, 110, 120), (x, y - self.size(12)), (x, y + self.size(12)), max(1, self.size(3)))
             label_y = y - self.size(30)
             near = [place for place in places if abs(place - x) < self.size(36)]
             if near:
@@ -1520,10 +1527,10 @@ class ModernBoard:
                 current = player['name'] == current_name
                 radius = self.size(30 if current else 22) if small is None else small
                 center = (int(x), int(yy))
-                pygame.draw.circle(surface, player['color'], center, radius)
-                pygame.draw.circle(surface, WHITE, center, radius, self.size(4 if current else 3))
+                cshapes.circle(surface, player['color'], center, radius)
+                cshapes.circle(surface, WHITE, center, radius, self.size(4 if current else 3))
                 if player.get('team_color') is not None:
-                    pygame.draw.circle(surface, player['team_color'], center, radius + self.size(8 if small is None else 3), self.size(5 if small is None else 3))
+                    cshapes.circle(surface, player['team_color'], center, radius + self.size(8 if small is None else 3), self.size(5 if small is None else 3))
                 if not self.hidden(data, 'rank'):
                     self.text(surface, player['rank'], radius * 1.3 / self.s, WHITE, center=(center[0], center[1] + 1))
         return band
@@ -1575,7 +1582,7 @@ class ModernBoard:
         views = self.corner_views()
         if len(views) > 1 and len(self.corner_boxes()) == 1:
             for index, shown in enumerate(views):
-                pygame.draw.circle(picture, WHITE if shown == view else (90, 90, 100),
+                cshapes.circle(picture, WHITE if shown == view else (90, 90, 100),
                                    (local.right - self.size(52) + index * self.size(24), self.size(40)), self.size(6))
         if view == 0:
             self.text(picture, lang.translate('modern-stats'), 40, WHITE, topleft=(self.size(24), self.size(18)))
@@ -1588,7 +1595,7 @@ class ModernBoard:
             if usual is not None:
                 label, value, better = usual
                 y = self.size(74 + 4 * step + 4)
-                pygame.draw.line(picture, (70, 70, 80), (self.size(24), y - self.size(6)), (local.right - self.size(24), y - self.size(6)), 2)
+                cshapes.line(picture, (70, 70, 80), (self.size(24), y - self.size(6)), (local.right - self.size(24), y - self.size(6)), 2)
                 self.fit_text(picture, label, 32, GREY, local.width - self.size(170), topleft=(self.size(24), y))
                 self.text(picture, value, 40, GREY, midright=(local.right - self.size(70), y + self.size(18)))
                 tip_x, tip_y = local.right - self.size(40), y + self.size(6)
@@ -1597,7 +1604,7 @@ class ModernBoard:
                         points = [(tip_x, tip_y), (tip_x - self.size(14), tip_y + self.size(22)), (tip_x + self.size(14), tip_y + self.size(22))]
                     else:
                         points = [(tip_x, tip_y + self.size(22)), (tip_x - self.size(14), tip_y), (tip_x + self.size(14), tip_y)]
-                    pygame.draw.polygon(picture, GOOD if better else BAD, points)
+                    cshapes.polygon(picture, GOOD if better else BAD, points)
             return picture
         self.text(picture, lang.translate('modern-hits'), 40, WHITE, topleft=(self.size(24), self.size(18)))
         hits = data.get('hits') or {}
@@ -1617,10 +1624,10 @@ class ModernBoard:
                 points = [(cx + rad * r0 * math.cos(a0), cy + rad * r0 * math.sin(a0))]
                 points += [(cx + rad * r1 * math.cos(a0 + (a1 - a0) * k / 4), cy + rad * r1 * math.sin(a0 + (a1 - a0) * k / 4)) for k in range(5)]
                 points.append((cx + rad * r0 * math.cos(a1), cy + rad * r0 * math.sin(a1)))
-                pygame.draw.polygon(picture, shade, points)
-                pygame.draw.polygon(picture, (20, 20, 24), points, 1)
+                cshapes.polygon(picture, shade, points)
+                cshapes.polygon(picture, (20, 20, 24), points, 1)
         color = tuple(int(70 + (c - 70) * (0.25 + 0.75 * bull / most)) for c in current['color'][:3]) if bull else (70, 70, 78)
-        pygame.draw.circle(picture, color, (cx, cy), int(rad * 0.12))
+        cshapes.circle(picture, color, (cx, cy), int(rad * 0.12))
         for index, number in enumerate(BOARD):
             angle = math.radians(index * 18 - 90)
             self.text(picture, number, 18, GREY, center=(cx + rad * 1.14 * math.cos(angle), cy + rad * 1.14 * math.sin(angle)))
@@ -1797,8 +1804,8 @@ class ModernBoard:
             # (a segment which blinks on the target : a white dotted border)
             if marked:
                 for dot in range(0, pill.width, self.size(14)):
-                    pygame.draw.circle(picture, WHITE, (pill.x + dot + self.size(4), pill.y + self.size(3)), self.size(3))
-                    pygame.draw.circle(picture, WHITE, (pill.x + dot + self.size(4), pill.bottom - self.size(4)), self.size(3))
+                    cshapes.circle(picture, WHITE, (pill.x + dot + self.size(4), pill.y + self.size(3)), self.size(3))
+                    cshapes.circle(picture, WHITE, (pill.x + dot + self.size(4), pill.bottom - self.size(4)), self.size(3))
             dark = victim is None and sum(fill[:3]) > 360
             # (an item shown as its picture : the treasures of Treasure)
             image = aim[index][3] if index < len(aim) and len(aim[index]) > 3 and hits[index][:1] != '+' else None
@@ -1819,7 +1826,7 @@ class ModernBoard:
         bolt = [(x + self.size(16), y), (x + self.size(2), y + self.size(24)), (x + self.size(12), y + self.size(24)),
                 (x + self.size(6), y + self.size(42)), (x + self.size(24), y + self.size(16)), (x + self.size(14), y + self.size(16)),
                 (x + self.size(22), y)]
-        pygame.draw.polygon(picture, GOLD if victim is not None else color, bolt)
+        cshapes.polygon(picture, GOLD if victim is not None else color, bolt)
         room = pills_left - x - self.size(36) - self.size(20)
         if victim is None:
             self.fit_text(picture, title, 40, GOLD, room, midleft=(x + self.size(36), local.centery))
@@ -1839,7 +1846,7 @@ class ModernBoard:
         if len(faces) > 1:
             for number, face in enumerate(faces):
                 spot = (local.centerx + int((number - (len(faces) - 1) / 2) * self.size(18)), local.bottom - self.size(11))
-                pygame.draw.circle(picture, WHITE if face == view else (90, 90, 100), spot, self.size(4))
+                cshapes.circle(picture, WHITE if face == view else (90, 90, 100), spot, self.size(4))
 
     def item_picture(self, name, height):
         '''
@@ -1935,7 +1942,7 @@ class ModernBoard:
                     piece.fill((level, level, level), special_flags=pygame.BLEND_MULT)
                 self.screen.blit(piece, (box.x + x, box.y))
             if 0 < going < part:
-                pygame.draw.line(self.screen, (10, 10, 12), (box.x + x0 + going, box.y), (box.x + x0 + going, box.y + height - 1), max(1, self.size(2)))
+                cshapes.line(self.screen, (10, 10, 12), (box.x + x0 + going, box.y), (box.x + x0 + going, box.y + height - 1), max(1, self.size(2)))
 
     # ------------------------------------------------------------------ the others, the teams
     def others_slots(self, data=None):
@@ -2592,17 +2599,17 @@ class ModernBoard:
         palm = pygame.Rect(x - self.size(14), tip - self.size(104), self.size(66), self.size(52))
         thumb = pygame.Rect(x - self.size(32), tip - self.size(96), self.size(26), self.size(40))
         for shape, radius in ((thumb, 12), (palm, 16)):
-            pygame.draw.rect(self.screen, skin, shape, border_radius=self.size(radius))
-            pygame.draw.rect(self.screen, line, shape, width, border_radius=self.size(radius))
+            cshapes.rect(self.screen, skin, shape, border_radius=self.size(radius))
+            cshapes.rect(self.screen, line, shape, width, border_radius=self.size(radius))
         # The folded fingers : three knuckles at the bottom of the palm
         for index in range(3):
             knuckle = (palm.x + self.size(30 + index * 13), palm.bottom - self.size(6))
-            pygame.draw.circle(self.screen, skin, knuckle, self.size(9))
-            pygame.draw.circle(self.screen, line, knuckle, self.size(9), width)
-        pygame.draw.rect(self.screen, skin, finger, border_radius=self.size(12))
-        pygame.draw.rect(self.screen, line, finger, width, border_radius=self.size(12))
+            cshapes.circle(self.screen, skin, knuckle, self.size(9))
+            cshapes.circle(self.screen, line, knuckle, self.size(9), width)
+        cshapes.rect(self.screen, skin, finger, border_radius=self.size(12))
+        cshapes.rect(self.screen, line, finger, width, border_radius=self.size(12))
         nail = pygame.Rect(finger.x + self.size(5), finger.bottom - self.size(18), finger.width - self.size(10), self.size(12))
-        pygame.draw.rect(self.screen, (255, 238, 228), nail, border_radius=self.size(5))
+        cshapes.rect(self.screen, (255, 238, 228), nail, border_radius=self.size(5))
 
     def wrap(self, text, size, width):
         font = self.display.get_font(self.size(size))
@@ -2626,7 +2633,7 @@ class ModernBoard:
         current = self.data['players'][self.data['current']]
         # Opaque : the darts under it not seen through
         card = self.card_rect()
-        pygame.draw.rect(self.screen, self.base.get_at((card.x + self.size(20), card.bottom - self.size(20))), zone, border_radius=self.size(26))
+        cshapes.rect(self.screen, self.base.get_at((card.x + self.size(20), card.bottom - self.size(20))), zone, border_radius=self.size(26))
         self.panel(self.screen, zone, (0, 0, 0), 150, self.size(26), current['color'], self.size(4))
         seconds = self.press.get('seconds')
         if seconds:
@@ -2672,7 +2679,7 @@ class ModernBoard:
         left = max(0.0, seconds - (now - self.press['start']))
         center = (zone.right - self.size(140), zone.centery)
         radius = self.size(84)
-        pygame.draw.circle(self.screen, (55, 55, 62), center, radius, self.size(14))
+        cshapes.circle(self.screen, (55, 55, 62), center, radius, self.size(14))
         if left > 0:
             box = pygame.Rect(0, 0, radius * 2, radius * 2)
             box.center = center

@@ -11,6 +11,7 @@ import os
 import time
 
 import pygame
+from include import cshapes
 
 from include import cbganim
 from include import ceffects
@@ -469,8 +470,8 @@ def draw_screen(screen, work, rows, selected, box):
             if color is not None:
                 swatch = pygame.Rect(rect.x, rect.y, int(rect.width * 0.3), rect.height).inflate(-int(unit_x / 3),
                                                                                                 -int(rect.height / 2.5))
-                pygame.draw.rect(screen.screen, color, swatch, border_radius=int(unit_y / 8))
-                pygame.draw.rect(screen.screen, (255, 255, 255), swatch, 2, border_radius=int(unit_y / 8))
+                cshapes.rect(screen.screen, color, swatch, border_radius=int(unit_y / 8))
+                cshapes.rect(screen.screen, (255, 255, 255), swatch, 2, border_radius=int(unit_y / 8))
         zones[index] = tuple(rect)
         bottom = rect.bottom
     if work['type'] == 'video':

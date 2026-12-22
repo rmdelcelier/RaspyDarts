@@ -17,6 +17,7 @@ their buttons.
 import time
 
 import pygame
+from include import cshapes
 
 from include import cbganim
 from include import cvoice
@@ -118,11 +119,11 @@ def draw_level(screen, rect, level):
     '''
     colorset = screen.colorset
     radius = rect.height // 2
-    pygame.draw.rect(screen.screen, (70, 70, 70), rect, border_radius=radius)
+    cshapes.rect(screen.screen, (70, 70, 70), rect, border_radius=radius)
     width = rect.width * max(0, min(100, level)) // 100
     if width > 0:
         color = colorset['menu-ko'] if level >= 99 else colorset['menu-ok']
-        pygame.draw.rect(screen.screen, color, (rect.x, rect.y, max(width, rect.height), rect.height), border_radius=radius)
+        cshapes.rect(screen.screen, color, (rect.x, rect.y, max(width, rect.height), rect.height), border_radius=radius)
 
 
 def phrase_shown(voice, command):
@@ -319,8 +320,8 @@ def draw_word(screen, voice, subject, panel, line, proposal):
     frame = screen.colorset['menu-selected']
     if step == 'found':
         frame = screen.colorset['menu-ko' if refused else 'menu-ok']
-    pygame.draw.rect(screen.screen, (25, 25, 25), panel, border_radius=radius)
-    pygame.draw.rect(screen.screen, frame, panel, 3, border_radius=radius)
+    cshapes.rect(screen.screen, (25, 25, 25), panel, border_radius=radius)
+    cshapes.rect(screen.screen, frame, panel, 3, border_radius=radius)
     inside = panel.inflate(-2 * radius, -2 * radius)
     above = pygame.Rect(inside.x, inside.y, inside.width, inside.height - line)
     under = pygame.Rect(inside.x, above.bottom, inside.width, line)

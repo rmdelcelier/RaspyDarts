@@ -10,6 +10,8 @@ import sys
 
 import pygame
 
+from include import cmenustyle, cshapes
+
 # The colours of the zones (those of the pictures of the classic screen : R5.png...)
 ZONE_COLORS = {'R': (255, 0, 0), 'G': (0, 255, 0), 'B': (0, 0, 255), 'M': (128, 0, 0), 'Y': (255, 255, 0),
                'P': (187, 0, 173), 'O': (255, 153, 0), 'D': (247, 19, 142), 'S': (192, 192, 192), 'T': (210, 180, 140)}
@@ -243,8 +245,14 @@ class RobinModern:
                 screen.blit(board.base, previous, previous)
             if rect is not None:
                 frame = pygame.Surface(rect.size, pygame.SRCALPHA)
-                pygame.draw.rect(frame, gold + (90,), frame.get_rect(), border_radius=max(4, rect.height // 6))
-                pygame.draw.rect(frame, gold, frame.get_rect(), max(3, rect.height // 20), border_radius=max(4, rect.height // 6))
+                corner = max(4, rect.height // 6)
+                if cshapes.active():
+                    # (a new transparent layer : the translucent box, then its frame, with smooth corners)
+                    for part in (cmenustyle.smooth_box(rect.size, gold + (90,), corner), cmenustyle.smooth_box(rect.size, gold + (255,), corner, max(3, rect.height // 20))):
+                        frame.blit(part, (0, 0), special_flags=pygame.BLEND_RGBA_MAX)
+                else:
+                    pygame.draw.rect(frame, gold + (90,), frame.get_rect(), border_radius=corner)
+                    pygame.draw.rect(frame, gold, frame.get_rect(), max(3, rect.height // 20), border_radius=corner)
                 screen.blit(frame, rect.topleft)
             self.display.update_screen(rect_array=[r for r in (previous, rect) if r is not None])
             previous = rect

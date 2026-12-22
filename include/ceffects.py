@@ -14,6 +14,8 @@ import random
 
 import pygame
 
+from include import cshapes
+
 EFFECTS = ('none', 'sparks', 'snow', 'bubbles', 'fireflies', 'confetti', 'rain', 'leaves', 'twinkles', 'darts')
 COLORS = {'auto': None, 'white': (255, 255, 255), 'red': (235, 50, 40), 'orange': (255, 150, 40),
           'yellow': (255, 225, 70), 'green': (70, 220, 90), 'blue': (70, 150, 255), 'purple': (190, 90, 255),
@@ -433,7 +435,7 @@ class Scene:
             picture = pygame.image.load(self.logo_file).convert_alpha()
         except Exception:    # pylint: disable=broad-except
             picture = pygame.Surface((400, 225), pygame.SRCALPHA)
-            pygame.draw.circle(picture, self.accent, (112, 112), 100, 12)
+            cshapes.circle(picture, self.accent, (112, 112), 100, 12)
         height = int(picture.get_height() * width / picture.get_width())
         picture = pygame.transform.smoothscale(picture, (width, height))
         flat = pygame.Surface((width, height))
@@ -689,14 +691,14 @@ class Dartboard(Scene):
         if self.board is None:
             surface = super().background()
             center = (int(self.center[0]), int(self.center[1]))
-            pygame.draw.circle(surface, (12, 12, 12), center, int(self.radius * 1.12))
-            pygame.draw.circle(surface, mix((12, 12, 12), self.light, 0.5), center, int(self.radius * 1.12),
-                               max(2, int(3 * self.scale)))
+            cshapes.circle(surface, (12, 12, 12), center, int(self.radius * 1.12))
+            cshapes.circle(surface, mix((12, 12, 12), self.light, 0.5), center, int(self.radius * 1.12),
+                           max(2, int(3 * self.scale)))
             for index in range(20):
                 for inner, outer, colors in self.rings:
                     pygame.draw.polygon(surface, colors[index % 2], self.wedge(index, inner, outer))
-            pygame.draw.circle(surface, self.DOUBLES[1], center, int(self.radius * 0.16))
-            pygame.draw.circle(surface, self.DOUBLES[0], center, int(self.radius * 0.07))
+            cshapes.circle(surface, self.DOUBLES[1], center, int(self.radius * 0.16))
+            cshapes.circle(surface, self.DOUBLES[0], center, int(self.radius * 0.07))
             self.board = surface
         return self.board
 

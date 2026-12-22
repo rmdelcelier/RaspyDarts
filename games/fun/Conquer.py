@@ -10,6 +10,7 @@ import pygame
 from copy import deepcopy
 from include import cplayer
 from include import cgame
+from include import cshapes
 ### TROPHEES
 from include import ctrophies
 
@@ -491,6 +492,24 @@ class Game(cgame.Game):
         )
 
     def _build_relief_hex_surface(self, radius, fill_color, border_color):
+        """Le relief d'un hexagone, aux bords lisses : dessiné trois fois plus grand puis réduit
+        (gardé en cache : fait une seule fois). Bords lisses éteint : dessiné directement."""
+        if not cshapes.active():
+            return self._build_relief_hex_plain(radius, fill_color, border_color)
+        zoom, scale = 3, self.scale
+        self.scale = scale * zoom
+        try:
+            big, _ = self._build_relief_hex_plain(radius * zoom, fill_color, border_color)
+        finally:
+            self.scale = scale
+        size = (max(1, round(big.get_width() / zoom)), max(1, round(big.get_height() / zoom)))
+        # (the transparent pixels take the colour of the edge : no dark fringe after the reduction)
+        backdrop = pygame.Surface(big.get_size(), pygame.SRCALPHA)
+        backdrop.fill(tuple(self._adjust_color(fill_color, 0.72)) + (0,))
+        backdrop.blit(big, (0, 0))
+        return pygame.transform.smoothscale(backdrop, size), (size[0] / 2, size[1] / 2)
+
+    def _build_relief_hex_plain(self, radius, fill_color, border_color):
         """Génère une surface RGBA avec ombre portée, biseau 3D et léger dôme."""
         pad = int(math.ceil(22 * self.scale))
         size = int(math.ceil(radius * 2 + pad * 2))
@@ -599,17 +618,17 @@ class Game(cgame.Game):
         # 2. Passe A : uniquement les 3 hexagones extérieurs (bord de relief)
         dark_col = self._adjust_color(color, 0.85)
         for sc in sub_centers:
-            pygame.draw.polygon(surface, dark_col, self.get_hexagon_points(sc, radius))
+            cshapes.polygon(surface, dark_col, self.get_hexagon_points(sc, radius))
 
         # 3. Passe B : uniquement les 3 hexagones intérieurs en couleur pleine
         inner_r = radius * 0.96
         for sc in sub_centers:
-            pygame.draw.polygon(surface, color, self.get_hexagon_points(sc, inner_r))
+            cshapes.polygon(surface, color, self.get_hexagon_points(sc, inner_r))
 
         # 4. Léger reflet lumineux en haut sur le bloc unifié
         light_col = self._adjust_color(color, 1.15)
         top_pts = self.get_hexagon_points(sub_centers[0], inner_r)
-        pygame.draw.lines(
+        cshapes.lines(
             surface,
             light_col,
             False,
@@ -648,15 +667,15 @@ class Game(cgame.Game):
                 (bx + size / 2, by + size),
                 (bx, by + size / 2)
             ]
-            pygame.draw.polygon(surface, (242, 244, 248), shield_points)
+            cshapes.polygon(surface, (242, 244, 248), shield_points)
             bottom_half = [
                 (bx + size, by + size / 2),
                 (bx + size / 2, by + size),
                 (bx, by + size / 2),
                 (bx + size / 2, by + size / 2),
             ]
-            pygame.draw.polygon(surface, (195, 200, 208), bottom_half)
-            pygame.draw.polygon(surface, self.rgb_colors['border'], shield_points, max(1, int(2 * self.scale)))
+            cshapes.polygon(surface, (195, 200, 208), bottom_half)
+            cshapes.polygon(surface, self.rgb_colors['border'], shield_points, max(1, int(2 * self.scale)))
 
     def refresh_game_screen(self, Players, actual_round, max_round, RemDarts, nb_darts, logo, headers, actual_player, TxtOnLogo=False, Wait=False, OnScreenButtons=None, showScores=True, end_of_game=False, endOfSet=None, Set=None, MaxSet=None):
         if self.display_mode == 'modern':

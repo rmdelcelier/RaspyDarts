@@ -19,6 +19,8 @@ import shutil
 
 import pygame
 
+from include import cmenustyle, cshapes
+
 PERSO_NAME = 'Colorset_perso.cfg'
 # Frame of the tag chosen
 CHOSEN = (255, 200, 0)
@@ -265,8 +267,8 @@ def pick_color(screen, keys, title, current, buttons, label, panel=None, hover=N
         # The screen under it, drawn again (the window of Réglage fin closed left its drawing)
         if redraw is not None:
             redraw()
-        pygame.draw.rect(screen.screen, (20, 20, 20), panel, border_radius=16)
-        pygame.draw.rect(screen.screen, (200, 200, 200), panel, 2, border_radius=16)
+        cshapes.rect(screen.screen, (20, 20, 20), panel, border_radius=16)
+        cshapes.rect(screen.screen, (200, 200, 200), panel, 2, border_radius=16)
         title_rect = pygame.Rect(panel.x, panel.y + 8, panel.width, int(height * 0.8 / 16))
         screen.blit_text(f"{title}", title_rect.x, title_rect.y, title_rect.width, title_rect.height, (255, 255, 255))
         gap = int(panel.width / 40)
@@ -276,8 +278,8 @@ def pick_color(screen, keys, title, current, buttons, label, panel=None, hover=N
         for index, color in enumerate(PALETTE):
             cell = pygame.Rect(panel.x + gap + (index % columns) * (size + gap),
                                title_rect.bottom + 10 + (index // columns) * (row_h + gap), size, row_h)
-            pygame.draw.rect(screen.screen, color, cell, border_radius=6)
-            pygame.draw.rect(screen.screen, CHOSEN if index == selected else (90, 90, 90), cell,
+            cshapes.rect(screen.screen, color, cell, border_radius=6)
+            cshapes.rect(screen.screen, CHOSEN if index == selected else (90, 90, 90), cell,
                              4 if index == selected else 1, border_radius=6)
             zones[index] = cell
         row_y = title_rect.bottom + 10 + (len(PALETTE) // columns) * (row_h + gap) + gap
@@ -289,9 +291,9 @@ def pick_color(screen, keys, title, current, buttons, label, panel=None, hover=N
             index = len(PALETTE) + number
             rect = pygame.Rect(panel.x + gap + (number % per_row) * (button_w + gap),
                                row_y + (number // per_row) * (button_h + gap), button_w, button_h)
-            pygame.draw.rect(screen.screen, (90, 80, 30) if index == selected else (70, 70, 70), rect, border_radius=10)
+            cshapes.rect(screen.screen, (90, 80, 30) if index == selected else (70, 70, 70), rect, border_radius=10)
             if index == selected:
-                pygame.draw.rect(screen.screen, CHOSEN, rect, 3, border_radius=10)
+                cshapes.rect(screen.screen, CHOSEN, rect, 3, border_radius=10)
             screen.blit_text(label(name), rect.x, rect.y, rect.width, rect.height, (255, 255, 255))
             zones[index] = rect
         screen.update_screen(rect_array=[panel]) if redraw is None else screen.update_screen()
@@ -418,8 +420,8 @@ def fine_color(screen, title, before, panel=None, hover=None):
         if hover is not None and tuple(color) != shown[0]:
             shown[0] = tuple(color)
             hover(shown[0])
-        pygame.draw.rect(screen.screen, (20, 20, 20), panel, border_radius=16)
-        pygame.draw.rect(screen.screen, (200, 200, 200), panel, 2, border_radius=16)
+        cshapes.rect(screen.screen, (20, 20, 20), panel, border_radius=16)
+        cshapes.rect(screen.screen, (200, 200, 200), panel, 2, border_radius=16)
         screen.screen.blit(font.render(title, True, (255, 255, 255)), (panel.x + 20, panel.y + 14))
         for index, bar in enumerate(bars):
             label = font.render(translate(names[index]), True, tints[index])
@@ -431,8 +433,8 @@ def fine_color(screen, title, before, panel=None, hover=None):
                 pygame.draw.rect(screen.screen, shade, (bar.x + step, bar.y, 4, bar.height))
             pygame.draw.rect(screen.screen, CHOSEN if index == active else (120, 120, 120), bar, 3 if index == active else 1)
             knob_x = bar.x + int(color[index] / 255 * bar.width)
-            pygame.draw.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
-            pygame.draw.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
+            cshapes.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
+            cshapes.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
             number = font.render(str(color[index]), True, (255, 255, 255))
             screen.screen.blit(number, (bar.right + bar.height + 14, bar.centery - number.get_height() // 2))
         # The colour before (top) and the one given (bottom)
@@ -443,9 +445,9 @@ def fine_color(screen, title, before, panel=None, hover=None):
         code = font.render(f"({color[0]}, {color[1]}, {color[2]})", True, (255, 255, 255))
         screen.screen.blit(code, (preview.centerx - code.get_width() // 2, preview.bottom + 8))
         for number, (rect, text) in enumerate(((ok, 'OK'), (cancel, translate('theme-cancel'))), 3):
-            pygame.draw.rect(screen.screen, (90, 80, 30) if active == number else (70, 70, 70), rect, border_radius=10)
+            cshapes.rect(screen.screen, (90, 80, 30) if active == number else (70, 70, 70), rect, border_radius=10)
             if active == number:
-                pygame.draw.rect(screen.screen, CHOSEN, rect, 3, border_radius=10)
+                cshapes.rect(screen.screen, CHOSEN, rect, 3, border_radius=10)
             rendered = font.render(text, True, (255, 255, 255))
             screen.screen.blit(rendered, rendered.get_rect(center=rect.center))
         screen.update_screen(rect_array=[panel])
@@ -627,8 +629,8 @@ class ThemeEditor:
         for number, (group, names) in enumerate(PANELS):
             panel = pygame.Rect(int(width * (0.8 + number * (panel_w + 0.3)) / 16), int(height * 3.3 / 16),
                                 int(width * panel_w / 16), int(height * 9.8 / 16))
-            pygame.draw.rect(screen.screen, (30, 30, 30), panel, border_radius=18)
-            pygame.draw.rect(screen.screen, (140, 140, 140), panel, 2, border_radius=18)
+            cshapes.rect(screen.screen, (30, 30, 30), panel, border_radius=18)
+            cshapes.rect(screen.screen, (140, 140, 140), panel, 2, border_radius=18)
             title = pygame.Rect(panel.x, panel.y + int(height * 0.2 / 16), panel.width, int(height * 0.9 / 16))
             screen.blit_text(self.translate(group), title.x, title.y, title.width, title.height, (255, 200, 0))
             # A short panel (Général) : its lines not taller than those of the others
@@ -642,9 +644,9 @@ class ThemeEditor:
                     zones[index] = rect
                     index += 1
                     continue
-                pygame.draw.rect(screen.screen, (90, 80, 30) if chosen else (70, 70, 70), rect, border_radius=12)
+                cshapes.rect(screen.screen, (90, 80, 30) if chosen else (70, 70, 70), rect, border_radius=12)
                 if chosen:
-                    pygame.draw.rect(screen.screen, CHOSEN, rect, 3, border_radius=12)
+                    cshapes.rect(screen.screen, CHOSEN, rect, 3, border_radius=12)
                 screen.blit_text(self.translate(name), rect.x, rect.y, rect.width, rect.height, (255, 255, 255))
                 zones[index] = rect
                 index += 1
@@ -756,9 +758,9 @@ class ThemeEditor:
                 rect = pygame.Rect(tag_x, tag_y, tag_w, tag_h)
                 zones[index] = rect
                 chosen = index == selected
-                pygame.draw.rect(screen.screen, (60, 60, 60) if not chosen else (90, 80, 30), rect, border_radius=tag_h // 3)
+                cshapes.rect(screen.screen, (60, 60, 60) if not chosen else (90, 80, 30), rect, border_radius=tag_h // 3)
                 if chosen:
-                    pygame.draw.rect(screen.screen, CHOSEN, rect, 3, border_radius=tag_h // 3)
+                    cshapes.rect(screen.screen, CHOSEN, rect, 3, border_radius=tag_h // 3)
                 # Its value : a swatch (a colour), or its text (shortcuts, alignment)
                 swatch = pygame.Rect(rect.x + 4, rect.y + 4, tag_h - 8, tag_h - 8) if side == 'left' else \
                     pygame.Rect(rect.right - tag_h + 4, rect.y + 4, tag_h - 8, tag_h - 8)
@@ -845,14 +847,14 @@ class ThemeEditor:
             pygame.draw.rect(self.screen.screen, (255, 255, 255), rect, 1)
         elif color is None:
             pygame.draw.rect(self.screen.screen, (30, 30, 30), rect)
-            pygame.draw.line(self.screen.screen, (200, 0, 0), rect.topleft, rect.bottomright, 2)
+            cshapes.line(self.screen.screen, (200, 0, 0), rect.topleft, rect.bottomright, 2)
         else:
             pygame.draw.rect(self.screen.screen, color, rect)
             pygame.draw.rect(self.screen.screen, (255, 255, 255), rect, 1)
 
     def arrow(self, start, end, color, width):
-        pygame.draw.line(self.screen.screen, color, start, end, width)
-        pygame.draw.circle(self.screen.screen, color, end, max(3, width + 2))
+        cshapes.line(self.screen.screen, color, start, end, width)
+        cshapes.circle(self.screen.screen, color, end, max(3, width + 2))
 
     # ------------------------------------------------------------------ mock-ups
     def text(self, text, rect, tag, size=0.6, align='center', valign='center', height=None):
@@ -880,9 +882,9 @@ class ThemeEditor:
     def box(self, rect, tag, radius=6, border=None):
         color = self.color(tag)
         if color is not None:
-            pygame.draw.rect(self.screen.screen, color, rect, border_radius=radius)
+            cshapes.rect(self.screen.screen, color, rect, border_radius=radius)
         if border is not None and self.color(border) is not None:
-            pygame.draw.rect(self.screen.screen, self.color(border), rect, 3, border_radius=radius)
+            cshapes.rect(self.screen.screen, self.color(border), rect, 3, border_radius=radius)
 
     def part(self, mockup, x, y, w, h):
         return pygame.Rect(int(mockup.x + mockup.width * x), int(mockup.y + mockup.height * y),
@@ -910,7 +912,11 @@ class ThemeEditor:
         alpha = self.journey_auto(alpha_tag) if alpha is None else alpha
         alpha = 100 if alpha is None else max(0, min(100, int(alpha)))
         surface = pygame.Surface(rect.size, pygame.SRCALPHA, 32)
-        pygame.draw.rect(surface, color + (int(alpha * 2.55),), surface.get_rect(), border_radius=radius)
+        if cshapes.active() and radius >= 3:
+            # A new transparent surface drawn all over : the translucent box with smooth corners
+            surface.blit(cmenustyle.smooth_box(rect.size, color + (int(alpha * 2.55),), radius), (0, 0), special_flags=pygame.BLEND_RGBA_MAX)
+        else:
+            pygame.draw.rect(surface, color + (int(alpha * 2.55),), surface.get_rect(), border_radius=radius)
         self.screen.screen.blit(surface, rect.topleft)
 
     def draw_journey(self, mockup):
@@ -999,8 +1005,8 @@ class ThemeEditor:
         self.draw_background(mockup)
         for index in range(12):
             logo = self.part(mockup, 0.04 + (index % 3) * 0.13, 0.12 + (index // 3) * 0.2, 0.11, 0.17)
-            pygame.draw.circle(self.screen.screen, (180, 30, 30), logo.center, logo.width // 2)
-            pygame.draw.circle(self.screen.screen, (240, 240, 240), logo.center, logo.width // 4)
+            cshapes.circle(self.screen.screen, (180, 30, 30), logo.center, logo.width // 2)
+            cshapes.circle(self.screen.screen, (240, 240, 240), logo.center, logo.width // 4)
         title = self.part(mockup, 0.45, 0.12, 0.52, 0.12)
         self.box(title, 'description-bg', 12)
         self.text('Cricket', title, 'description-game')
@@ -1047,7 +1053,7 @@ class ThemeEditor:
         color = self.color('game-table')
         if color is not None:
             for row in range(4):
-                pygame.draw.line(screen.screen, color, (table.x, table.y + row * table.height // 3),
+                cshapes.line(screen.screen, color, (table.x, table.y + row * table.height // 3),
                                  (table.right, table.y + row * table.height // 3), 2)
         self.text('20   19   18   17', self.part(mockup, 0.3, 0.77, 0.68, 0.06), 'game-text')
         title = self.part(mockup, 0.3, 0.88, 0.68, 0.1)
@@ -1073,7 +1079,7 @@ class ThemeEditor:
         A colour of a game : its box, a grey outline for none
         '''
         if self.color(tag) is None:
-            pygame.draw.rect(self.screen.screen, (90, 90, 90), rect, 2, border_radius=8)
+            cshapes.rect(self.screen.screen, (90, 90, 90), rect, 2, border_radius=8)
         self.box(rect, tag, 8)
 
     def draw_bob27(self, mockup):
@@ -1123,15 +1129,15 @@ class ThemeEditor:
             border = max(0, int(int(self.work.get('border-size') or 0) * scale * 2))
             padding = max(0, int(int(self.work.get('padding') or 0) * scale * 2))
             if self.color('menu-border') is not None and border:
-                pygame.draw.rect(self.screen.screen, self.color('menu-border'), row, border, border_radius=radius)
+                cshapes.rect(self.screen.screen, self.color('menu-border'), row, border, border_radius=radius)
             inner = row.inflate(-2 * (border + padding), -2 * (border + padding))
             if self.color('menu-selected') is not None:
-                pygame.draw.rect(self.screen.screen, self.color('menu-selected'), inner,
+                cshapes.rect(self.screen.screen, self.color('menu-selected'), inner,
                                  border_radius=max(0, radius - border - padding))
             self.text(label, inner, 'menu-text-white')
         else:
             if self.color('menu-buttons') is not None:
-                pygame.draw.rect(self.screen.screen, self.color('menu-buttons'), row, border_radius=radius)
+                cshapes.rect(self.screen.screen, self.color('menu-buttons'), row, border_radius=radius)
             self.text(label, row, 'menu-text-black')
 
     def shaped_button(self, button, label, scale):
@@ -1139,7 +1145,7 @@ class ThemeEditor:
         A button at the bottom with its rounding of the moment
         '''
         if self.color('menu-buttons') is not None:
-            pygame.draw.rect(self.screen.screen, self.color('menu-buttons'), button,
+            cshapes.rect(self.screen.screen, self.color('menu-buttons'), button,
                              border_radius=self.radius('button-radius', button, scale * 2))
         self.text(label, button, 'menu-text-black')
 
@@ -1211,17 +1217,17 @@ class ThemeEditor:
         surface = self.screen.screen
         background = look['tile-selected' if chosen else 'tile-bg']
         if background is not None and not (len(background) > 3 and background[3] == 0):
-            pygame.draw.rect(surface, background[:3], frame, border_radius=layout['radius'])
+            cshapes.rect(surface, background[:3], frame, border_radius=layout['radius'])
         player = self.color('player1' if chosen else 'player2') or (200, 200, 200)
         chosen_border = look['tile-border']
         transparent_border = chosen_border is not None and len(chosen_border) > 3 and chosen_border[3] == 0
         border = chosen_border[:3] if chosen_border is not None and not transparent_border else (
             player if kind != 'add' else (self.color('menu-border') or (200, 200, 200)))
         if layout['border'] and not transparent_border:
-            pygame.draw.rect(surface, border, frame, layout['border'], border_radius=layout['radius'])
+            cshapes.rect(surface, border, frame, layout['border'], border_radius=layout['radius'])
         avatar = layout['avatar']
         if kind == 'add':
-            pygame.draw.circle(surface, border, avatar.center, avatar.width // 2, max(2, avatar.width // 24))
+            cshapes.circle(surface, border, avatar.center, avatar.width // 2, max(2, avatar.width // 24))
             plus, thickness = avatar.width // 4, max(3, avatar.width // 14)
             pygame.draw.rect(surface, border, (avatar.centerx - plus, avatar.centery - thickness // 2, 2 * plus, thickness))
             pygame.draw.rect(surface, border, (avatar.centerx - thickness // 2, avatar.centery - plus, thickness, 2 * plus))
@@ -1229,13 +1235,13 @@ class ThemeEditor:
             ring = look['tile-ring'] or player
             thickness = max(0, min(30, look['tile-ring-size']))
             if thickness and not (len(ring) > 3 and ring[3] == 0):
-                pygame.draw.circle(surface, ring[:3], avatar.center, int(avatar.width * (0.5 + thickness / 100)))
-            pygame.draw.circle(surface, (40, 52, 90), avatar.center, avatar.width // 2)
-            pygame.draw.circle(surface, (236, 196, 160), (avatar.centerx, avatar.centery - avatar.width // 10), avatar.width // 5)
+                cshapes.circle(surface, ring[:3], avatar.center, int(avatar.width * (0.5 + thickness / 100)))
+            cshapes.circle(surface, (40, 52, 90), avatar.center, avatar.width // 2)
+            cshapes.circle(surface, (236, 196, 160), (avatar.centerx, avatar.centery - avatar.width // 10), avatar.width // 5)
         if kind != 'add':
             # The button to take the player out, in its corner
             remove = layout['remove']
-            pygame.draw.rect(surface, (210, 30, 30), remove, border_radius=max(2, remove.width // 5))
+            cshapes.rect(surface, (210, 30, 30), remove, border_radius=max(2, remove.width // 5))
             pygame.draw.rect(surface, (255, 255, 255), (remove.x + remove.width // 4, remove.centery - max(1, remove.height // 12),
                                                         remove.width // 2, max(2, remove.height // 6)))
         if layout['name'] is not None:
@@ -1443,37 +1449,37 @@ class ThemeEditor:
             values[other] = min(values[other], 90 - values[index])
 
         def draw():
-            pygame.draw.rect(screen.screen, (20, 20, 20), panel, border_radius=16)
-            pygame.draw.rect(screen.screen, (200, 200, 200), panel, 2, border_radius=16)
+            cshapes.rect(screen.screen, (20, 20, 20), panel, border_radius=16)
+            cshapes.rect(screen.screen, (200, 200, 200), panel, 2, border_radius=16)
             screen.screen.blit(font.render(f"{translate('theme-position-title')} : {tag}", True, (255, 255, 255)),
                                (panel.x + 20, panel.y + 14))
             # The item as it will be, the place of its text dotted
-            pygame.draw.rect(screen.screen, (60, 60, 60), sample.inflate(16, 16), border_radius=8)
+            cshapes.rect(screen.screen, (60, 60, 60), sample.inflate(16, 16), border_radius=8)
             place = self.example_row(prefix, label, sample, values)
             if place is not None:
                 for step in range(place.x, place.right, 8):
-                    pygame.draw.line(screen.screen, CHOSEN, (step, place.y), (min(step + 4, place.right), place.y))
-                    pygame.draw.line(screen.screen, CHOSEN, (step, place.bottom - 1), (min(step + 4, place.right), place.bottom - 1))
+                    cshapes.line(screen.screen, CHOSEN, (step, place.y), (min(step + 4, place.right), place.y))
+                    cshapes.line(screen.screen, CHOSEN, (step, place.bottom - 1), (min(step + 4, place.right), place.bottom - 1))
                 for step in range(place.y, place.bottom, 8):
-                    pygame.draw.line(screen.screen, CHOSEN, (place.x, step), (place.x, min(step + 4, place.bottom)))
-                    pygame.draw.line(screen.screen, CHOSEN, (place.right - 1, step), (place.right - 1, min(step + 4, place.bottom)))
+                    cshapes.line(screen.screen, CHOSEN, (place.x, step), (place.x, min(step + 4, place.bottom)))
+                    cshapes.line(screen.screen, CHOSEN, (place.right - 1, step), (place.right - 1, min(step + 4, place.bottom)))
             for index, bar in enumerate(bars):
                 text = font.render(translate(names[index]), True, (255, 255, 255))
                 screen.screen.blit(text, (panel.x + 20, bar.centery - text.get_height() // 2))
-                pygame.draw.rect(screen.screen, (90, 90, 90), bar, border_radius=bar.height // 2)
+                cshapes.rect(screen.screen, (90, 90, 90), bar, border_radius=bar.height // 2)
                 filled = pygame.Rect(bar.x, bar.y, int(values[index] / 90 * bar.width), bar.height)
-                pygame.draw.rect(screen.screen, CHOSEN if index == active else (150, 150, 150), filled, border_radius=bar.height // 2)
+                cshapes.rect(screen.screen, CHOSEN if index == active else (150, 150, 150), filled, border_radius=bar.height // 2)
                 if index == active:
-                    pygame.draw.rect(screen.screen, CHOSEN, bar.inflate(6, 6), 2, border_radius=bar.height)
+                    cshapes.rect(screen.screen, CHOSEN, bar.inflate(6, 6), 2, border_radius=bar.height)
                 knob_x = bar.x + int(values[index] / 90 * bar.width)
-                pygame.draw.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
-                pygame.draw.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
+                cshapes.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
+                cshapes.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
                 number = font.render(f"{values[index]} %", True, (255, 255, 255))
                 screen.screen.blit(number, (bar.right + bar.height + 14, bar.centery - number.get_height() // 2))
             for number, (rect, text) in enumerate(((ok, 'OK'), (cancel, translate('theme-cancel'))), 4):
-                pygame.draw.rect(screen.screen, (90, 80, 30) if active == number else (70, 70, 70), rect, border_radius=10)
+                cshapes.rect(screen.screen, (90, 80, 30) if active == number else (70, 70, 70), rect, border_radius=10)
                 if active == number:
-                    pygame.draw.rect(screen.screen, CHOSEN, rect, 3, border_radius=10)
+                    cshapes.rect(screen.screen, CHOSEN, rect, 3, border_radius=10)
                 rendered = font.render(text, True, (255, 255, 255))
                 screen.screen.blit(rendered, rendered.get_rect(center=rect.center))
             screen.update_screen(rect_array=[panel])
@@ -1573,28 +1579,28 @@ class ThemeEditor:
             # The plate with the values of the moment, then the band of the sliders over it
             if getattr(self, 'redraw', None) is not None:
                 self.redraw()
-            pygame.draw.rect(screen.screen, (20, 20, 20), panel, border_radius=14)
-            pygame.draw.rect(screen.screen, (200, 200, 200), panel, 2, border_radius=14)
+            cshapes.rect(screen.screen, (20, 20, 20), panel, border_radius=14)
+            cshapes.rect(screen.screen, (200, 200, 200), panel, 2, border_radius=14)
             for index, bar in enumerate(bars):
                 lowest, highest = limits[index]
                 unit = '%' if tags[index] in PERCENT_TAGS else 'px'
                 text = font.render(f"{tags[index]} ({unit})", True, (255, 255, 255))
                 screen.screen.blit(text, (panel.x + 16, bar.centery - text.get_height() // 2))
-                pygame.draw.rect(screen.screen, (90, 90, 90), bar, border_radius=bar.height // 2)
+                cshapes.rect(screen.screen, (90, 90, 90), bar, border_radius=bar.height // 2)
                 share = (values[index] - lowest) / max(1, highest - lowest)
                 filled = pygame.Rect(bar.x, bar.y, int(share * bar.width), bar.height)
-                pygame.draw.rect(screen.screen, CHOSEN if index == active else (150, 150, 150), filled, border_radius=bar.height // 2)
+                cshapes.rect(screen.screen, CHOSEN if index == active else (150, 150, 150), filled, border_radius=bar.height // 2)
                 if index == active:
-                    pygame.draw.rect(screen.screen, CHOSEN, bar.inflate(6, 6), 2, border_radius=bar.height)
+                    cshapes.rect(screen.screen, CHOSEN, bar.inflate(6, 6), 2, border_radius=bar.height)
                 knob_x = bar.x + int(share * bar.width)
-                pygame.draw.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
-                pygame.draw.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
+                cshapes.circle(screen.screen, (255, 255, 255), (knob_x, bar.centery), bar.height)
+                cshapes.circle(screen.screen, (0, 0, 0), (knob_x, bar.centery), bar.height, 2)
                 number = font.render(f"{values[index]} {unit}", True, (255, 255, 255))
                 screen.screen.blit(number, (bar.right + bar.height + 14, bar.centery - number.get_height() // 2))
             for number, (rect, text) in enumerate(((ok, 'OK'), (cancel, translate('theme-cancel'))), count):
-                pygame.draw.rect(screen.screen, (90, 80, 30) if active == number else (70, 70, 70), rect, border_radius=10)
+                cshapes.rect(screen.screen, (90, 80, 30) if active == number else (70, 70, 70), rect, border_radius=10)
                 if active == number:
-                    pygame.draw.rect(screen.screen, CHOSEN, rect, 3, border_radius=10)
+                    cshapes.rect(screen.screen, CHOSEN, rect, 3, border_radius=10)
                 rendered = font.render(text, True, (255, 255, 255))
                 screen.screen.blit(rendered, rendered.get_rect(center=rect.center))
             screen.update_screen()

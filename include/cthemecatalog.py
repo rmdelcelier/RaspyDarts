@@ -21,6 +21,7 @@ import threading
 import time
 
 import pygame
+from include import cshapes
 
 from include import cbganim
 from include import cpaths
@@ -533,7 +534,7 @@ def catalog_screen(screen):
                 label = f"{label} ({mark})"
             cautodartsmenu.button(screen, rect, label, index == selected and focus == 'list')
             if index == selected and focus != 'list':
-                pygame.draw.rect(screen.screen, screen.colorset['menu-selected'], rect, 3, border_radius=int(rect.height / 4))
+                cshapes.rect(screen.screen, screen.colorset['menu-selected'], rect, 3, border_radius=int(rect.height / 4))
             zones[('theme', index)] = tuple(rect)
         # On the right : its capture, what is known of it
         area = pygame.Rect(int(6.0 * unit_x), int(3.0 * unit_y), int(9.5 * unit_x), int(7.6 * unit_y))

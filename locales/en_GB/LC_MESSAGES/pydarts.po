@@ -13436,3 +13436,15 @@ msgstr "Fine sound settings"
 
 msgid "system_volume_pc"
 msgstr "System volume"
+
+msgid "smooth_edges"
+msgstr "Smooth edges (next start)"
+
+msgid "smooth-edges-auto"
+msgstr "Automatic"
+
+msgid "smooth-edges-yes"
+msgstr "Yes"
+
+msgid "smooth-edges-no"
+msgstr "No"

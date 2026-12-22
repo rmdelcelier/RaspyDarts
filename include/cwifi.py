@@ -16,7 +16,7 @@ import time
 
 import pygame
 
-from include import cpaths
+from include import cpaths, cshapes
 from include import cwizard
 
 SCRIPT = os.path.join(cpaths.ROOT_DIR, 'scripts', 'raspydarts_wifi.py')
@@ -310,13 +310,13 @@ def signal_drawing(surface, rect, signal, color):
     for index in range(4):
         height = rect.h * (index + 1) / 4
         bar = pygame.Rect(int(rect.x + index * width + width * 0.15), int(rect.bottom - height), max(2, int(width * 0.7)), int(height))
-        pygame.draw.rect(surface, color if index < lit else (80, 82, 90), bar, border_radius=2)
+        cshapes.rect(surface, color if index < lit else (80, 82, 90), bar, border_radius=2)
 
 
 def lock_drawing(surface, rect, color):
     body = pygame.Rect(rect.x, rect.y + rect.h * 0.45, rect.w, rect.h * 0.55)
-    pygame.draw.rect(surface, color, body, border_radius=3)
-    pygame.draw.arc(surface, color, pygame.Rect(rect.x + rect.w * 0.18, rect.y, rect.w * 0.64, rect.h * 0.8), 0, 3.1416,
+    cshapes.rect(surface, color, body, border_radius=3)
+    cshapes.arc(surface, color, pygame.Rect(rect.x + rect.w * 0.18, rect.y, rect.w * 0.64, rect.h * 0.8), 0, 3.1416,
                     max(2, int(rect.w / 7)))
 
 
@@ -345,9 +345,9 @@ def draw_list(screen, rows, selected, first):
         ssid, network = rows[index]
         rect = pygame.Rect(left, top + place * (height + gap), width, height)
         zones[index] = rect
-        pygame.draw.rect(screen.screen, PANEL, rect, border_radius=14)
-        pygame.draw.rect(screen.screen, accent if index == selected else (90, 92, 100), rect, 6 if index == selected else 2,
-                         border_radius=14)
+        cshapes.rect(screen.screen, PANEL, rect, border_radius=14)
+        cshapes.rect(screen.screen, accent if index == selected else (90, 92, 100), rect, 6 if index == selected else 2,
+                     border_radius=14)
         text_x = rect.x + int(height * 1.2)
         room = rect.right - int(height * 1.2) - text_x
         if network is None:

@@ -324,6 +324,100 @@ def layout_zone(menu, buttons, flowing, units, selected=1):
     return rects, page, len(pages)
 
 
+SMOOTHSCALE_LOSS = []
+
+
+def smoothscale_loss():
+    '''
+    What pygame.transform.smoothscale takes of an opaque surface (255 -> 253 and 230 -> 228 on the
+    Raspberry Pi), measured once : a corner reduced would be a little paler than the rest of the box
+    '''
+    import pygame
+    if not SMOOTHSCALE_LOSS:
+        test = pygame.Surface((6, 6), pygame.SRCALPHA, 32)
+        test.fill((255, 255, 255, 255))
+        SMOOTHSCALE_LOSS.append(max(0, 255 - pygame.transform.smoothscale(test, (2, 2)).get_at((0, 0))[3]))
+    return SMOOTHSCALE_LOSS[0]
+
+
+def smooth_box(size, color, radius, width=0):
+    '''
+    A rounded rectangle on a transparent surface, its corners smooth (not a staircase) : each
+    corner is drawn 3 times as big, then reduced (2 times for a very large one), the rest of the
+    box is made of rectangles. radius : one for the four corners, or (top left, top right,
+    bottom left, bottom right). width : the thickness of an outline (0 : filled). color :
+    (r, g, b) or (r, g, b, a), a transparency kept as it is. The transparent pixels have the
+    colour of the box : no dark fringe where the corners fade. A surface kept must never be
+    drawn on : see Painter.keep
+    '''
+    import pygame
+    from include import cshapes    # pylint: disable=import-outside-toplevel
+    box_w, box_h = max(1, int(size[0])), max(1, int(size[1]))
+    color = tuple(color) if len(color) == 4 else tuple(color) + (255,)
+    radii = list(radius) if isinstance(radius, (list, tuple)) else [radius] * 4
+    radii = [max(0, min(int(value or 0), box_w // 2, box_h // 2)) for value in radii]
+    width = max(0, int(width))
+    surface = pygame.Surface((box_w, box_h), pygame.SRCALPHA, 32)
+    if max(radii) < 3 or color[3] == 0 or not cshapes.active():
+        # Nothing to smooth (corners of less than 3 pixels, or the setting Bords lisses off) : drawn as it is
+        pygame.draw.rect(surface, color, surface.get_rect(), width=width, border_top_left_radius=radii[0],
+                         border_top_right_radius=radii[1], border_bottom_left_radius=radii[2],
+                         border_bottom_right_radius=radii[3])
+        return surface
+    top_left, top_right, bottom_left, bottom_right = radii = [value if value >= 3 else 0 for value in radii]
+    clear = color[:3] + (0,)
+    # (an outline thicker than half the box : the box filled)
+    thick = min(width, box_w // 2, box_h // 2)
+    if width == 0:
+        surface.fill(color)
+        for value, place in zip(radii, ((0, 0), (box_w - top_right, 0), (0, box_h - bottom_left),
+                                        (box_w - bottom_right, box_h - bottom_right))):
+            if value:
+                surface.fill(clear, (place[0], place[1], value, value))
+    else:
+        surface.fill(clear)
+        for bar in ((top_left, 0, box_w - top_left - top_right, thick),
+                    (bottom_left, box_h - thick, box_w - bottom_left - bottom_right, thick),
+                    (0, top_left, thick, box_h - top_left - bottom_left),
+                    (box_w - thick, top_right, thick, box_h - top_right - bottom_right)):
+            if bar[2] > 0 and bar[3] > 0:
+                pygame.draw.rect(surface, color, bar)
+    loss = smoothscale_loss()
+    corners = {}
+    for value, (x, y, flip_x, flip_y) in zip(radii, ((0, 0, False, False), (box_w - top_right, 0, True, False),
+                                                      (0, box_h - bottom_left, False, True),
+                                                      (box_w - bottom_right, box_h - bottom_right, True, True))):
+        if not value:
+            continue
+        if value not in corners:
+            # One corner (the top left one), big : a disc, or a ring with its hole made transparent. The
+            # centre one pixel inside the tile : the arc touches both sides of it, no seam with the body
+            scale = 3 if 3 * value <= 800 else 2
+            big = value * scale
+            tile = pygame.Surface((big, big), pygame.SRCALPHA, 32)
+            tile.fill(clear)
+            pygame.draw.circle(tile, color, (big - 1, big - 1), big)
+            if width and thick < value:
+                # (an outline as thick as the corner or more : the corner is all of it)
+                # (one sub-pixel less : the hole ends where the straight bars do, no pale pixel at the join)
+                pygame.draw.circle(tile, clear, (big - 1, big - 1), (value - thick) * scale - 1)
+            corner = pygame.transform.smoothscale(tile, (value, value))
+            # The colour put back as it is and the opacity the reduction took restored : the corner is
+            # the same as the rest of the box, not a paler square
+            corner.fill((0, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MULT)
+            corner.fill(clear, special_flags=pygame.BLEND_RGBA_ADD)
+            if loss:
+                more = corner.copy()
+                more.fill((0, 0, 0, loss), special_flags=pygame.BLEND_RGBA_MULT)
+                corner.blit(more, (0, 0), special_flags=pygame.BLEND_RGBA_ADD)
+            corners[value] = corner
+        piece = corners[value]
+        if flip_x or flip_y:
+            piece = pygame.transform.flip(piece, flip_x, flip_y)
+        surface.blit(piece, (x, y), special_flags=pygame.BLEND_RGBA_MAX)
+    return surface
+
+
 class Painter:
     '''
     Draws the buttons, backgrounds and titles of the styles other than « classic ». The
@@ -525,14 +619,14 @@ class Painter:
         if shape != 'none':
             color = self.color(block.get('color'))
             if color is not None:
-                pygame.draw.rect(surface, color, surface.get_rect(), border_radius=radius)
+                # (smooth corners, see smooth_box)
+                surface = smooth_box(size, color, radius)
             filled = self.filled_image(block.get('image'), size, block) if block.get('image') else None
             if filled is not None:
                 if radius > 0:
                     # Cut to the rounded shape
                     filled = filled.copy()
-                    mask = pygame.Surface(size, pygame.SRCALPHA)
-                    pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=radius)
+                    mask = smooth_box(size, (255, 255, 255, 255), radius)
                     filled.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
                 if color is None or (len(color) > 3 and color[3] == 0):
                     # No colour under it : the image is the background
@@ -747,8 +841,7 @@ class Painter:
             key = ('shadow', rect.size, radius)
             shade = self.backgrounds.get(key)
             if shade is None:
-                shade = pygame.Surface(rect.size, pygame.SRCALPHA)
-                pygame.draw.rect(shade, (0, 0, 0, 90), shade.get_rect(), border_radius=radius)
+                shade = smooth_box(rect.size, (0, 0, 0, 90), radius)
                 self.keep(self.backgrounds, key, shade)
             shift = max(2, height // 25)
             self.blend(dest, shade, (rect.x + shift, rect.y + shift))
@@ -762,12 +855,12 @@ class Painter:
                    fill.topleft)
         if int(border.get('width') or 0) > 0 and shape != 'none':
             color = self.color(border.get('color'), (0, 0, 0))
-            if len(color) == 4 and color[3] < 255:
-                line = pygame.Surface(rect.size, pygame.SRCALPHA)
-                pygame.draw.rect(line, color, line.get_rect(), width=int(border['width']), border_radius=radius)
-                self.blend(dest, line, rect.topleft)
-            else:
-                pygame.draw.rect(dest, color[:3], rect, width=int(border['width']), border_radius=radius)
+            # The outline, smooth corners, kept (it was drawn at each button before : a surface now)
+            key = ('border', rect.size, radius, int(border['width']), tuple(color))
+            line = self.backgrounds.get(key)
+            if line is None:
+                line = self.keep(self.backgrounds, key, smooth_box(rect.size, color, radius, int(border['width'])))
+            self.blend(dest, line, rect.topleft)
         text_rect = pygame.Rect(0, 0, width, height)
         if shortcut:
             # The key (F1...) : on a side (the text beside it) or in a corner

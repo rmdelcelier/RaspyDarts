@@ -12,6 +12,7 @@ import threading
 import time
 
 import pygame
+from include import cshapes
 
 from include import cendscreen
 from include import cmodern
@@ -236,8 +237,8 @@ class Panel:
         veil.set_alpha(150)
         screen.blit(self.under, (0, 0))
         screen.blit(veil, (0, 0))
-        pygame.draw.rect(screen, cendscreen.LINE, box, border_radius=board.size(34))
-        pygame.draw.rect(screen, cendscreen.GOLD, box, board.size(4), border_radius=board.size(34))
+        cshapes.rect(screen, cendscreen.LINE, box, border_radius=board.size(34))
+        cshapes.rect(screen, cendscreen.GOLD, box, board.size(4), border_radius=board.size(34))
         inside = box.width - board.size(80)
         top = box.y + board.size(75)
         board.fit_text(screen, title, 54, cendscreen.WHITE, inside, center=(box.centerx, top))
@@ -259,9 +260,9 @@ class Panel:
             zone = pygame.Rect(left + index * (button_w + gap), box.bottom - board.size(140), button_w, board.size(100))
             self.zones[name] = zone
             chosen = name == self.selected
-            pygame.draw.rect(screen, cendscreen.BUTTON_GO if chosen else cendscreen.BUTTON, zone, border_radius=zone.height // 2)
+            cshapes.rect(screen, cendscreen.BUTTON_GO if chosen else cendscreen.BUTTON, zone, border_radius=zone.height // 2)
             if chosen:
-                pygame.draw.rect(screen, cendscreen.GOLD, zone, board.size(5), border_radius=zone.height // 2)
+                cshapes.rect(screen, cendscreen.GOLD, zone, board.size(5), border_radius=zone.height // 2)
             board.fit_text(screen, text, 44, cendscreen.WHITE, zone.width - board.size(50), center=zone.center)
         self.display.update_screen()
 
@@ -269,13 +270,13 @@ class Panel:
         ''' The seconds left in a ring which empties '''
         board, screen = self.board, self.display.screen
         radius, width = board.size(70), max(2, board.size(12))
-        pygame.draw.circle(screen, (62, 62, 70), center, radius, width)
+        cshapes.circle(screen, (62, 62, 70), center, radius, width)
         # (small discs along the arc : pygame's thick arcs have holes)
         steps = int(120 * min(1.0, left / ACCEPT_AFTER))
         for step in range(steps + 1 if steps else 0):
             angle = math.radians(-90 + step * 3)
             spot = (center[0] + (radius - width / 2) * math.cos(angle), center[1] + (radius - width / 2) * math.sin(angle))
-            pygame.draw.circle(screen, cendscreen.GOLD, spot, width / 2)
+            cshapes.circle(screen, cendscreen.GOLD, spot, width / 2)
         board.fit_text(screen, str(left), 76, cendscreen.WHITE, radius * 2 - board.size(40), center=center)
 
     def restore(self):

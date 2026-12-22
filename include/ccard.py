@@ -12,6 +12,7 @@ import urllib.error
 import urllib.request
 
 import pygame
+from include import cshapes
 
 from include import cbganim
 from include import caccount
@@ -250,7 +251,7 @@ class Card:
                     display.new_blit_rect2(rect, self.colors['menu-selected' if chosen == name else 'menu-buttons'], corners='All',
                                            border_radius=int(rect.height * .15), alpha=255)
                     size, side = rect.height // 4, 1 if name == 'after' else -1
-                    pygame.draw.polygon(display.screen, self.colors['menu-text-black'], [
+                    cshapes.polygon(display.screen, self.colors['menu-text-black'], [
                         (rect.centerx - size, rect.centery - side * size // 2), (rect.centerx + size, rect.centery - side * size // 2),
                         (rect.centerx, rect.centery + side * size // 2)])
         display.update_screen()

@@ -42,6 +42,7 @@ from include.ColorSets import *
 
 from include import cpaths
 from include import cband
+from include import cshapes
 from include import ccamera
 from include import ccoins
 from include import cmenus
@@ -285,6 +286,8 @@ class Screen(pygame.Surface):
 
         # Create resolution prameters
         self.fullscreen = self.config.get_value('SectionGlobals', 'fullscreen')
+        # Smooth edges of the shapes or not (the setting Bords lisses, include/cshapes.py)
+        cshapes.configure(self.config.get_value('SectionGlobals', 'smooth_edges', False))
 
         # create_screen Init or toggle screen
         self.create_screen()
@@ -2979,7 +2982,7 @@ class Screen(pygame.Surface):
             for place, (name, index) in enumerate(medias.items()):
                 round_one = pygame.Rect(button.right + int(button.height * (0.4 + 1.25 * place)), button.y, button.height, button.height)
                 if selected == index:
-                    pygame.draw.circle(self.screen, self.colorset['menu-selected'], round_one.center, int(button.height * 0.58))
+                    cshapes.circle(self.screen, self.colorset['menu-selected'], round_one.center, int(button.height * 0.58))
                 cmedias.draw_button(self.screen, round_one, name, self.medias.wanted(name), self.file_class)
                 click_zones[name] = round_one
 
@@ -3750,6 +3753,13 @@ class Screen(pygame.Surface):
 
     def rect(self, surface, color, rect, border_size=0, top_left=None, top_right=None, bottom_left=None, bottom_right=None):
         if PYGAME2:
+            radii = (top_left or 0, top_right or 0, bottom_left or 0, bottom_right or 0)
+            if cshapes.active() and max(radii) >= 3 and surface.get_flags() & pygame.SRCALPHA and tuple(rect) == (0, 0) + surface.get_size():
+                # A new surface with transparency, drawn all over : the corners smooth, not a staircase
+                # (include/cmenustyle.py : the same as the menus of the styles)
+                surface.blit(cmenustyle.smooth_box(surface.get_size(), color, radii, border_size), (0, 0),
+                             special_flags=pygame.BLEND_RGBA_MAX)
+                return
             pygame.draw.rect(surface
                 , color
                 , rect
@@ -3927,8 +3937,8 @@ class Screen(pygame.Surface):
         self.blit_text2(title, title_rect, color=self.colorset['menu-text-black'])
 
         pygame.draw.rect(self.screen, bar_color, bar)
-        pygame.draw.circle(self.screen, bar_color , (bar.x, bar.y + int(bar.height / 2)), int(bar.height / 2))
-        pygame.draw.circle(self.screen, bar_color, (bar.x + bar.width, bar.y + int(bar.height / 2)), int(bar.height / 2))
+        cshapes.circle(self.screen, bar_color , (bar.x, bar.y + int(bar.height / 2)), int(bar.height / 2))
+        cshapes.circle(self.screen, bar_color, (bar.x + bar.width, bar.y + int(bar.height / 2)), int(bar.height / 2))
 
         if (minimum / diviser) % 1:
             self.blit_text(f'{(minimum / diviser):.1f}', bar.x, bar.y - self.res_y_8, self.res_y_8, self.res_y_8, text_color, align='Left')
@@ -3970,7 +3980,7 @@ class Screen(pygame.Surface):
             dot_x = bar.x + int(bar.width / 100 * value_offset)
             dot_y = bar.y + int(bar.height / 2)
 
-            pygame.draw.circle(self.screen, dot_color, (dot_x, dot_y), margin)
+            cshapes.circle(self.screen, dot_color, (dot_x, dot_y), margin)
 
             shown = zero_text if zero_text and value == 0 else f"{(value / diviser):.1f}".replace('.0', '')
             self.blit_text2(shown, value_zone, color=text_color)
@@ -6422,10 +6432,10 @@ class Screen(pygame.Surface):
         width = max(2, int(rect.h / 12))
         almond = pygame.Rect(0, 0, int(rect.w * 0.72), int(rect.h * 0.56))
         almond.center = rect.center
-        pygame.draw.ellipse(self.screen, color, almond, width)
-        pygame.draw.circle(self.screen, color, rect.center, max(2, int(almond.h * 0.3)))
+        cshapes.ellipse(self.screen, color, almond, width)
+        cshapes.circle(self.screen, color, rect.center, max(2, int(almond.h * 0.3)))
         if not reveal:
-            pygame.draw.line(self.screen, color, (almond.x, almond.bottom + width), (almond.right, almond.y - width), width + 1)
+            cshapes.line(self.screen, color, (almond.x, almond.bottom + width), (almond.right, almond.y - width), width + 1)
 
     def knob_wheel(self, v_type):
         '''
@@ -8716,7 +8726,7 @@ class Screen(pygame.Surface):
         ('tab-sound', ('system_volume', 'soundvolume', 'sound_output', 'nextplayer_sound_duration', 'sounds_fine')),
         ('tab-display', ('fullscreen', 'screen_rotation', 'screen_mode', 'videos', 'game_intro_video',
                          'print_dartstroke', 'blinktime',
-                         'message_animation', 'message_background', 'activity_corner')),
+                         'message_animation', 'message_background', 'activity_corner', 'smooth_edges')),
         ('tab-lights', ('light_target', 'light_strip', 'idle_light', 'idle_strip_color', 'idle_target_color')),
         ('tab-start', ('fast_games_mode', 'only_favorites_games_mode', 'direct_play', 'direct_play_game')),
         ('tab-system', ('locale', 'check_for_updates', 'update_ready', 'send_stats', 'stats_days_kept', 'debuglevel')),
@@ -8992,6 +9002,11 @@ class Screen(pygame.Surface):
                 option_type = 'dropdown'
                 option_values = cdirectplay.choices(self.lang.translate, self.favorites())
                 customization[option] = customization[option] or ''
+            elif option == 'smooth_edges':
+                # Bords lisses (include/cshapes.py) : read at the start
+                option_type = 'dropdown'
+                option_values = [(value, f'smooth-edges-{value}') for value in ('auto', 'yes', 'no')]
+                customization[option] = customization[option] if customization[option] in ('auto', 'yes', 'no') else 'auto'
             elif option == 'message_background':
                 # Fond des messages : a strip, nothing, the letters outlined
                 option_type = 'dropdown'
@@ -10983,7 +10998,7 @@ class Screen(pygame.Surface):
                     for shown_arrow, tip_x, base_x in ((page > 0, area.x - side, area.x),
                                                        (page < pages - 1, area.right + side, area.right)):
                         if shown_arrow:
-                            pygame.draw.polygon(self.screen, self.colorset['menu-text-white'],
+                            cshapes.polygon(self.screen, self.colorset['menu-text-white'],
                                                 [(tip_x, middle), (base_x, middle - side // 2), (base_x, middle + side // 2)])
                 self.update_screen()
                 self.main_menu_drawn(name)
@@ -11354,7 +11369,7 @@ class Screen(pygame.Surface):
                         size = max(8, min(text_zone.h, 28))
                         x, y = text_zone.x, text_zone.centery - size // 2
                         ink = colors['menu-text-black']
-                        pygame.draw.arc(self.screen, ink, pygame.Rect(x+size//4,y,size//2,size*2//3), 0, 3.14159, max(1,size//9))
+                        cshapes.arc(self.screen, ink, pygame.Rect(x+size//4,y,size//2,size*2//3), 0, 3.14159, max(1,size//9))
                         pygame.draw.rect(self.screen, ink, pygame.Rect(x+size//8,y+size//2,size*3//4,size//2), border_radius=2)
                         text_zone.x += size+5
                         text_zone.w -= size+5
@@ -14102,7 +14117,7 @@ class Screen(pygame.Surface):
         '''
         side = max(12, int(rect[3] / 4))
         badge = pygame.Rect(rect[0] + rect[2] - side - 4, rect[1] + 4, side, side)
-        pygame.draw.circle(self.screen, self.colorset.get('menu-favorite') or (255, 215, 0), badge.center, side // 2)
+        cshapes.circle(self.screen, self.colorset.get('menu-favorite') or (255, 215, 0), badge.center, side // 2)
         font = self.font(self.defaultfontpath, int(side * 0.8))
         text = font.render(str(number), True, (0, 0, 0))
         self.screen.blit(text, text.get_rect(center=badge.center))
@@ -15777,6 +15792,20 @@ class Screen(pygame.Surface):
         if veil:
             self.blit_rect(0, 0, self.res_x, self.res_y, veil)
 
+    @staticmethod
+    def resized(image, size):
+        '''
+        An image made to this size, smooth (smoothscale : the edges and thin lines of a logo reduced are not
+        broken up as with scale). Made once, the result is kept (display_image). Plain scale where the size is
+        the same (nothing to smooth) or where smoothscale cannot (a surface of 8 or 16 bits).
+        '''
+        if cshapes.active() and tuple(size) != image.get_size():
+            try:
+                return pygame.transform.smoothscale(image, size)
+            except (ValueError, pygame.error):
+                pass
+        return pygame.transform.scale(image, size)
+
     def scale_image(self, image, scale=True, width=0, height=0):
         '''
         Method to scale an image to fit on given size
@@ -15789,7 +15818,7 @@ class Screen(pygame.Surface):
                 # A landscape image on a portrait screen (or the opposite) : enlarged to cover it,
                 # its middle kept, never stretched
                 ratio = max(width / image_size[0], height / image_size[1])
-                big = pygame.transform.scale(image, (max(width, int(image_size[0] * ratio + 0.5)), max(height, int(image_size[1] * ratio + 0.5))))
+                big = self.resized(image, (max(width, int(image_size[0] * ratio + 0.5)), max(height, int(image_size[1] * ratio + 0.5))))
                 crop = pygame.Rect(0, 0, width, height)
                 crop.center = big.get_rect().center
                 return (big.subsurface(crop).copy(), (width, height))
@@ -15811,7 +15840,7 @@ class Screen(pygame.Surface):
             image_height = height
 
         # Scale to correct size
-        return (pygame.transform.scale(image, (image_width, image_height)), (image_width, image_height))
+        return (self.resized(image, (image_width, image_height)), (image_width, image_height))
 
     def opaque_to_screen_format(self, image):
         '''
@@ -16176,10 +16205,10 @@ class Screen(pygame.Surface):
             color = self.colorset[color]
         BB = int(self.res['y'] / 130)
         if nb_leds == 1:
-            pygame.draw.line(self.screen, color, [pos_x, pos_y + self.margin], [end_x, end_y], BB)
+            cshapes.line(self.screen, color, [pos_x, pos_y + self.margin], [end_x, end_y], BB)
         elif nb_leds == 2:
-            pygame.draw.line(self.screen, color, [pos_x, pos_y + self.margin], [end_x, end_y], BB)
-            pygame.draw.line(self.screen, color, [pos_x, end_y], [end_x, pos_y + self.margin], BB)
+            cshapes.line(self.screen, color, [pos_x, pos_y + self.margin], [end_x, end_y], BB)
+            cshapes.line(self.screen, color, [pos_x, end_y], [end_x, pos_y + self.margin], BB)
         elif nb_leds == 3:
             self.blit_rect(self.margin + self.pn_size + self.box_width * column, pos_y, self.box_width - self.margin,
                           self.line_height - self.margin, color)
@@ -16833,8 +16862,8 @@ class Screen(pygame.Surface):
         colors = self.colorset
         rect = self.chtimiss_place(seconds)
         self.chtimiss_under = (rect, self.screen.subsurface(rect).copy())
-        pygame.draw.rect(self.screen, colors['menu-item-black'], rect, border_radius=rect.height // 2)
-        pygame.draw.circle(self.screen, self.CHTIMISS_LIGHTS[kind], (rect.x + rect.height // 2, rect.centery),
+        cshapes.rect(self.screen, colors['menu-item-black'], rect, border_radius=rect.height // 2)
+        cshapes.circle(self.screen, self.CHTIMISS_LIGHTS[kind], (rect.x + rect.height // 2, rect.centery),
                            max(4, int(rect.height * 0.32)))
         if seconds is not None:
             self.blit_text(f'{seconds} s', rect.x + rect.height, rect.y, rect.width - int(rect.height * 1.25), rect.height,
@@ -17288,7 +17317,7 @@ class Screen(pygame.Surface):
         points = [(center_x + radius_out * math.cos(a), center_y - radius_out * math.sin(a)) for a in angles]
         radius_in = radius_out - width
         points += [(center_x + radius_in * math.cos(a), center_y - radius_in * math.sin(a)) for a in reversed(angles)]
-        pygame.draw.polygon(self.screen, color, points)
+        cshapes.polygon(self.screen, color, points)
 
     def draw_triple(self, angle_index, color=None, center=True):
         '''
@@ -17315,7 +17344,7 @@ class Screen(pygame.Surface):
         arc_rect = (self.res['x'] / div - radius_missed_out, self.res['y'] / 2 - radius_missed_out,
                 radius_missed_out * 2, radius_missed_out * 2)
 
-        pygame.draw.arc(self.screen, color, arc_rect, math.radians(0), math.radians(361), width_missed)
+        cshapes.arc(self.screen, color, arc_rect, math.radians(0), math.radians(361), width_missed)
 
     def draw_double(self, angle_index, color=None, center=True):
         '''
@@ -17374,10 +17403,10 @@ class Screen(pygame.Surface):
             center_x = int(self.res['x'] / 4)
 
         if simple:
-            pygame.draw.circle(self.screen, color, (center_x, int(self.res['y'] / 2)), \
+            cshapes.circle(self.screen, color, (center_x, int(self.res['y'] / 2)), \
                     radius_center_out, width_simple)
         if double:
-            pygame.draw.circle(self.screen, color, (center_x, int(self.res['y'] / 2)), radius_center_in)
+            cshapes.circle(self.screen, color, (center_x, int(self.res['y'] / 2)), radius_center_in)
 
     def draw_background(self, center=True):
         '''
@@ -17390,7 +17419,7 @@ class Screen(pygame.Surface):
             center_x = int(self.res['x'] / 2)
         else:
             center_x = int(self.res['x'] / 4)
-        pygame.draw.circle(self.screen, self.colorset['color-black'], \
+        cshapes.circle(self.screen, self.colorset['color-black'], \
                 (center_x, int(self.res['y'] / 2)), radius_center, width)
 
     def heat_map(self, name, stats, color=None):

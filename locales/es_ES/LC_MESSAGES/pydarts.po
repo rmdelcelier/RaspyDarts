@@ -13440,3 +13440,15 @@ msgstr "Ajuste fino de los sonidos"
 
 msgid "system_volume_pc"
 msgstr "Volumen del sistema"
+
+msgid "smooth_edges"
+msgstr "Bordes suaves (en el próximo inicio)"
+
+msgid "smooth-edges-auto"
+msgstr "Automático"
+
+msgid "smooth-edges-yes"
+msgstr "Sí"
+
+msgid "smooth-edges-no"
+msgstr "No"

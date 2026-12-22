@@ -8,6 +8,7 @@ options (include/coptionschoice.py) shares with it : the places of the elements 
 import threading
 
 import pygame
+from include import cshapes
 
 from include import cchoice
 from include.cexplorer import slide
@@ -127,12 +128,12 @@ def star(screen, centre, radius, colour):
         angle = math.pi / 2 + index * math.pi / 5
         length = radius if index % 2 == 0 else radius * 0.45
         points.append((centre[0] + length * math.cos(angle), centre[1] - length * math.sin(angle)))
-    pygame.draw.polygon(screen.screen, tuple(colour)[:3], points)
+    cshapes.polygon(screen.screen, tuple(colour)[:3], points)
 
 
 def triangle_down(screen, centre, size, colour):
     x, y = centre
-    pygame.draw.polygon(screen.screen, colour[:3], [(x - size, y - size * 0.6), (x + size, y - size * 0.6), (x, y + size * 0.6)])
+    cshapes.polygon(screen.screen, colour[:3], [(x - size, y - size * 0.6), (x + size, y - size * 0.6), (x, y + size * 0.6)])
 
 
 def more_below(screen, area, text):
