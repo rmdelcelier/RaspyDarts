@@ -13028,3 +13028,6 @@ msgstr "Carte et lecture des fléchettes"
 
 msgid "setup-target-leds"
 msgstr "LED de la cible"
+
+msgid "players-stats"
+msgstr "Statistiques"

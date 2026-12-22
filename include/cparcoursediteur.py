@@ -49,9 +49,9 @@ except ImportError:
 SCREENS = {
     'players': {'title': 'journey-editor-screen-players',
                 'elements': {'title': 'journey-editor-title', 'tiles': 'players-editor-tiles', 'sets': 'sets',
-                             'mode': 'mode', 'back': 'back', 'shake': 'shake', 'final': 'continue',
+                             'mode': 'mode', 'stats': 'players-stats', 'back': 'back', 'shake': 'shake', 'final': 'continue',
                              'column': 'journey-setting-column'},
-                'removable': ('title', 'sets', 'mode', 'shake', 'column'), 'buttons': ('back', 'shake', 'final'), 'first': 'tiles'},
+                'removable': ('title', 'sets', 'mode', 'stats', 'shake', 'column'), 'buttons': ('back', 'shake', 'final'), 'first': 'tiles'},
     'categories': {'title': 'editor-screen-categories',
                    'elements': {'title': 'journey-editor-title', 'panels': 'journey-editor-panels', 'back': 'back',
                                 'column': 'journey-setting-column'},

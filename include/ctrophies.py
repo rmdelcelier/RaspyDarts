@@ -280,7 +280,7 @@ def _get_or_init_session_player_stats(session, player_name):
 
 
 def record_session_dart_stat(player_name, stat_name, increment=1):
-    if not counted(player_name):
+    if not in_stats(player_name):
         return
     session = _load_session_if_exists()
     if session is None:
@@ -305,7 +305,7 @@ def _game_dart(player_name, kind):
 
 def record_session_game_end(player_name, game_key, is_winner):
     darts = GAME_DARTS.pop(str(player_name).strip().lower(), {})
-    if not counted(player_name):
+    if not in_stats(player_name):
         return
     session = _load_session_if_exists()
     if session is None:
@@ -503,7 +503,7 @@ def save_unlocked_trophy(player_name, trophy_id):
 
 def update_player_stat_and_check(player_name, stat_name, increment=1, thresholds=None):
     """Met à jour une statistique globale et ne débloque que le trophée le plus élevé atteint."""
-    if not counted(player_name):
+    if not in_stats(player_name):
         return
     if not os.path.exists(DATA_FILE):
         data = {}
@@ -914,6 +914,16 @@ GAME_END_RECORDED = False
 NOT_COUNTED = set()
 
 
+# La partie en cours comptée dans les statistiques (game_started) : sinon ses trophées seuls (ceux d'une volée,
+# d'un coup ; pas ceux des paliers, qui sont des compteurs)
+STATS_COUNTED = True
+
+
+def in_stats(player):
+    """Le joueur compté et la partie dans les statistiques : ses compteurs, ses statistiques du jour"""
+    return STATS_COUNTED and counted(player)
+
+
 def counted(player):
     """Le joueur (objet ou nom) compté dans les statistiques et les trophées de la borne"""
     name = getattr(player, "name", player)
@@ -922,13 +932,15 @@ def counted(player):
     return str(name).strip().lower() not in NOT_COUNTED
 
 
-def game_started(not_counted=()):
+def game_started(not_counted=(), stats=True):
     """
     Une nouvelle partie commence : sa fin n'est pas encore enregistrée ; not_counted : les noms de ses joueurs
-    qui ne sont pas comptés (robots, fantômes, joueurs des autres bornes)
+    qui ne sont pas comptés (robots, fantômes, joueurs des autres bornes) ; stats : False, une partie hors
+    statistiques (écran des joueurs : Statistiques Non) : ses trophées gagnés, rien dans les statistiques
     """
-    global GAME_END_RECORDED
+    global GAME_END_RECORDED, STATS_COUNTED
     GAME_END_RECORDED = False
+    STATS_COUNTED = bool(stats)
     # (a trophy of a game left before it was shown : not in this one)
     PENDING.clear()
     GAME_DARTS.clear()
@@ -948,6 +960,9 @@ def check_game_end_stats(players, winner, game_name):
     if not players:
         return
     GAME_END_RECORDED = True
+    if not STATS_COUNTED:
+        # Une partie hors statistiques (écran des joueurs) : ni ses comptes ni ses victoires
+        return
 
     game_key = str(game_name).strip().lower().replace(" ", "_")
     is_cricket_like = game_key in ["cricket", "mickey"]
@@ -1037,6 +1052,9 @@ def check_team_game_end_stats(players, winning_players, game_name):
     if not players:
         return
     GAME_END_RECORDED = True
+    if not STATS_COUNTED:
+        # Une partie hors statistiques (écran des joueurs) : ni ses comptes ni ses victoires
+        return
 
     game_key = str(game_name).strip().lower().replace(" ", "_")
     is_cricket_like = game_key in ["cricket", "mickey"]

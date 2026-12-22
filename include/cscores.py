@@ -143,6 +143,27 @@ class Scores:
         if self.cx:
             self.cx.close()
 
+    def forget_game(self, logs=None):
+        """
+        The last game taken out of the records (a game out of the statistics : its scores written for the
+        screens of its end, then removed)
+        """
+        game_id = getattr(self, 'game_id', None)
+        if game_id is None:
+            return
+        try:
+            self.connect()
+            cur = self.cx.cursor()
+            cur.execute("DELETE FROM scores WHERE game_id=?", (str(game_id),))
+            cur.execute("DELETE FROM games WHERE id=?", (game_id,))
+            self.cx.commit()
+        except Exception as error:    # pylint: disable=broad-except
+            if logs is not None:
+                logs.error(f"Records : game {game_id} not removed ({error})")
+        finally:
+            if getattr(self, 'cx', None):
+                self.cx.close()
+
     def get_score_table(self, score_name, orderby, current=False):
         """
         return scores' table

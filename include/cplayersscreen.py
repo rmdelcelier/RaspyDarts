@@ -43,6 +43,10 @@ MAX_PLAYERS = 12
 # them out REMOVE + n, the others
 REMOVE = 400
 ADD, ROBOT, SETS, MODE, BACK, SHAKE, FINAL = 101, 102, 201, 202, 301, 302, 303
+# Statistiques : the game counted in the statistics or not (Screen.stats_counted, raspydarts.py)
+STATS = 203
+# The boxes beside the tiles : their names in the places of the theme
+BOXES = {SETS: 'sets', MODE: 'mode', STATS: 'stats'}
 # A match of a tournament of RaspyHub to play (include/craspyhub.py : tournament_matches)
 TOURNAMENT = 103
 # A tile : its height for its width (the avatar, the name, the level of a robot)
@@ -76,10 +80,10 @@ TRASH_ICON = os.path.join(cpaths.ROOT_DIR, 'images', 'icons', 'player_delete_ima
 # Boutons et raccourcis > Choix des joueurs (include/cplayerseditor.py) : the elements which can be
 # moved and resized (their places in the menus of the theme : menus > players > places, parts of the
 # screen), and the images which can be changed (menus > players > images)
-PLACES = ('sets', 'mode', 'tiles', 'back', 'shake', 'final')
+PLACES = ('sets', 'mode', 'stats', 'tiles', 'back', 'shake', 'final')
 IMAGES = ('remove', 'add_player', 'add_robot')
 # Those which can be taken off the screen (menus > players > hidden ; their keys still work)
-REMOVABLE = ('sets', 'mode', 'shake')
+REMOVABLE = ('sets', 'mode', 'stats', 'shake')
 
 
 def shake(players, recent):
@@ -445,6 +449,7 @@ class PlayersScreen:
                   (('back', 'escape'), ('shake', 'refresh'), ('final', 'return'))}
         places = {'sets': pygame.Rect(side // 2, 3 * screen.res_y_16, 2 * side, 2 * side),
                   'mode': pygame.Rect(side // 2, 7 * screen.res_y_16, 2 * side, 2 * side),
+                  'stats': pygame.Rect(side // 2, int(10.8 * screen.res_y_16), 2 * side, 2 * side),
                   'tiles': pygame.Rect(3 * side, int(2.9 * screen.res_y_16), 12 * side, int(10.6 * screen.res_y_16))}
         places.update(footer)
         return places
@@ -465,6 +470,7 @@ class PlayersScreen:
             return {'tiles': pygame.Rect(places.left, top, places.right - places.left, final.y - px(150) - top),
                     'sets': pygame.Rect(places.left, final.y - px(130), px(200), px(110)),
                     'mode': pygame.Rect(places.left + px(220), final.y - px(130), px(200), px(110)),
+                    'stats': pygame.Rect(places.left + px(440), final.y - px(130), px(200), px(110)),
                     'shake': pygame.Rect(places.right - px(300), final.y - px(115), px(300), px(84)),
                     'back': back, 'final': final, 'title': title}
         top = px(200)
@@ -472,6 +478,7 @@ class PlayersScreen:
         return {'tiles': pygame.Rect(places.left, top, places.right - places.left, final.y - px(40) - top),
                 'sets': pygame.Rect(places.left, final.y - px(20), px(170), px(100)),
                 'mode': pygame.Rect(places.left + px(190), final.y - px(20), px(170), px(100)),
+                'stats': pygame.Rect(places.left + px(380), final.y - px(20), px(170), px(100)),
                 'shake': pygame.Rect(back.x - px(20) - px(240), final.y, px(240), final.height),
                 'back': back, 'final': final, 'title': title}
 
@@ -544,7 +551,9 @@ class PlayersScreen:
         if self.journey and chosen is None:
             # The journey : its own places (those chosen for the screen of always were made for the whole screen)
             from include import cparcours    # pylint: disable=import-outside-toplevel
-            return cparcours.placed(self.screen, self.journey_part(), places)
+            part = self.journey_part()
+            given = part.get('places_portrait' if height > width else 'places') if isinstance(part, dict) else None
+            return self.stats_beside(cparcours.placed(self.screen, part, places), given, self.hidden())
         given = chosen if chosen is not None else (self.menu_part().get('places') or {})
         for name, place in given.items():
             if name in places and isinstance(place, dict):
@@ -553,6 +562,27 @@ class PlayersScreen:
                                                max(8, int(float(place['width']) * width)), max(8, int(float(place['height']) * height)))
                 except (KeyError, TypeError, ValueError):
                     continue
+        return self.stats_beside(places, given, self.hidden() if chosen is None else ())
+
+    def stats_beside(self, places, given, hidden):
+        '''
+        Statistiques in a theme whose boxes were placed before it came (4.6.13) : at the place of Mode when Mode
+        is taken off, else beside Mode, else beside Manches, the same size (its place of always could be under
+        the tiles moved there)
+        '''
+        given = given if isinstance(given, dict) else {}
+        if 'stats' in given:
+            return places
+        if 'mode' in hidden and ('mode' in given or 'sets' not in given or 'sets' in hidden):
+            places['stats'] = pygame.Rect(places['mode'])
+            return places
+        anchor = next((name for name in ('mode', 'sets') if name in given and name not in hidden), None)
+        if anchor is None:
+            return places
+        rect = pygame.Rect(places[anchor])
+        gap = max(8, self.screen.res['x'] // 100)
+        rect.x = rect.right + gap if rect.right + gap + rect.width <= self.screen.res['x'] else rect.x - gap - rect.width
+        places['stats'] = rect
         return places
 
     def image_file(self, name, images=None):
@@ -571,7 +601,8 @@ class PlayersScreen:
 
     def side_boxes(self, sets, competition_mode, context, selected, places=None, hidden=()):
         '''
-        Sets and Mode (a title on top, the value under it) at their places : their rects {id : rect}
+        Sets, Mode and Statistiques (a title on top, the value under it) at their places : their rects
+        {id : rect}
         '''
         screen = self.screen
         colorset = screen.colorset
@@ -580,10 +611,11 @@ class PlayersScreen:
         boxes = [(SETS, 'sets', str(sets))]
         if context == 'game':
             boxes.append((MODE, 'mode', 'competition' if competition_mode else 'leisure'))
+            boxes.append((STATS, 'players-stats', 'yes' if getattr(screen, 'stats_counted', True) else 'no'))
         for ident, title, value in boxes:
-            if ('sets' if ident == SETS else 'mode') in hidden:
+            if BOXES[ident] in hidden or BOXES[ident] not in places:
                 continue
-            place = places['sets' if ident == SETS else 'mode']
+            place = places[BOXES[ident]]
             rect = pygame.Rect(place.x, place.y, place.width, place.height // 2)
             screen.new_blit_rect2(rect, colorset['menu-alternate'], corners='Top')
             screen.blit_text2(title, rect, color=colorset['menu-text'])
@@ -757,6 +789,8 @@ class PlayersScreen:
                     sets = int(value)
             elif key in ENTER_KEYS and selected == MODE:
                 competition_mode = not competition_mode
+            elif key in ENTER_KEYS and selected == STATS:
+                screen.stats_counted = not getattr(screen, 'stats_counted', True)
             elif key in ENTER_KEYS and player is not None and cghost.is_ghost(players[player - 1]):
                 # A ghost : its colour only (its name and its avatar are those of its player)
                 if players_color is not None:
@@ -774,8 +808,8 @@ class PlayersScreen:
         '''
         tiles = [ident for ident in tiles if ident in zones]
         bottom = max((zones[ident].bottom for ident in tiles), default=0)
-        sides = [ident for ident in (SETS, MODE) if ident in zones and zones[ident].centery <= bottom]
-        under = sorted((ident for ident in (SETS, MODE, BACK, SHAKE, FINAL) if ident in zones and ident not in sides),
+        sides = [ident for ident in (SETS, MODE, STATS) if ident in zones and zones[ident].centery <= bottom]
+        under = sorted((ident for ident in (SETS, MODE, STATS, BACK, SHAKE, FINAL) if ident in zones and ident not in sides),
                        key=lambda ident: zones[ident].centery)
         lines = []
         for ident in under:

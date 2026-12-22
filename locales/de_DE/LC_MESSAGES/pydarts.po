@@ -13456,3 +13456,6 @@ msgstr "Karte und Erkennung der Pfeile"
 
 msgid "setup-target-leds"
 msgstr "LED der Scheibe"
+
+msgid "players-stats"
+msgstr "Statistik"

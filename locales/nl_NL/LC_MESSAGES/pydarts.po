@@ -13465,3 +13465,6 @@ msgstr "Kaart en uitlezen van de pijlen"
 
 msgid "setup-target-leds"
 msgstr "LED van het bord"
+
+msgid "players-stats"
+msgstr "Statistieken"

@@ -13461,3 +13461,6 @@ msgstr "Tarjeta y lectura de los dardos"
 
 msgid "setup-target-leds"
 msgstr "LED de la diana"
+
+msgid "players-stats"
+msgstr "Estadísticas"

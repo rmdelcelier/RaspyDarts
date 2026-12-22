@@ -10,7 +10,7 @@ Saved in the menus of the theme (themes/<theme>/menu/menus.yaml, the file before
       players:
         places: {tiles: {x: 0.15, y: 0.18, width: 0.75, height: 0.66}, ...}   (parts of the screen)
         images: {remove: images/players/croix.png, ...}                    (as the menus write them)
-        hidden: [sets, mode, shake]                                          (taken off the screen)
+        hidden: [sets, mode, stats, shake]                                   (taken off the screen)
         buttons: {final: {shape: round, selected: {background: {color: ...}}}, ...}
                                      (Retour, Mélanger, Continuer : their name and look, as the
                                      buttons of the menus : shape, shadow, icon, images, colours)
@@ -35,7 +35,7 @@ except ImportError:
     yaml = None
 
 # The names of the elements and of the images
-NAMES = {'sets': 'sets', 'mode': 'mode', 'tiles': 'players-editor-tiles', 'back': 'back', 'shake': 'shake',
+NAMES = {'sets': 'sets', 'mode': 'mode', 'stats': 'players-stats', 'tiles': 'players-editor-tiles', 'back': 'back', 'shake': 'shake',
          'final': 'continue'}
 IMAGE_NAMES = {'remove': 'players-editor-image-remove', 'add_player': 'players-editor-image-add-player',
                'add_robot': 'players-editor-image-add-robot'}

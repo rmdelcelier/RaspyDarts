@@ -13522,3 +13522,6 @@ msgstr "Scheda e lettura delle freccette"
 
 msgid "setup-target-leds"
 msgstr "LED del bersaglio"
+
+msgid "players-stats"
+msgstr "Statistiche"
