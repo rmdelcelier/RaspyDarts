@@ -344,14 +344,12 @@ class Game(cgame.Game):
         self.refresh_stats(players, actual_round)
 
         # Check for end of game
+        # (in sudden death, the end of the last round is post_round_check's : the players out don't count)
         if player_launch == self.nb_darts and actual_round >= self.max_round \
-                and actual_player == len(players) - 1:
+                and actual_player == len(players) - 1 and not self.sudden_death:
             self.winner = self.check_winner(players)
             if self.winner is not None:
-                if not self.game_ended:
-                    self.game_ended = True
-                    winning_player = players[self.winner]
-                    ctrophies.check_game_end_stats(players, winning_player.name, "HIGHSCORE")
+                self.end_trophies(players, self.winner)
                 
                 handler['return_code'] = 3
             else:
@@ -364,33 +362,36 @@ class Game(cgame.Game):
         handler = self.init_handler()
         handler['return_code'] = -2
         if self.sudden_death:
+            winner = None
             dead = self.find_deads(players)
             if dead is not None:
                 players[dead].alive = False
                 self.compute_position(players, players[dead].position)
-
                 winner = self.get_winner(players)
-                if winner is not None:
-                    self.winner = winner
-                    if not self.game_ended:
-                        self.game_ended = True
-                        winning_player = players[self.winner]
-                        ctrophies.check_game_end_stats(players, winning_player.name, "HIGHSCORE")
-                    
-                    handler['return_code'] = winner
-                else:
-                    handler['announcement'] = self.phrase('{name} est éliminé', name=players[dead].name)
+            if winner is None and actual_round >= self.max_round:
+                # The last round : the best score of the players still in wins (None : a tie, a draw)
+                winner = self.check_winner([player for player in players if player.alive])
+                handler['return_code'] = winner
+            elif winner is None and dead is not None:
+                handler['announcement'] = self.phrase('{name} est éliminé', name=players[dead].name)
+            if winner is not None:
+                self.winner = winner
+                self.end_trophies(players, winner)
+                handler['return_code'] = winner
         elif actual_round >= self.max_round and actual_player == len(players) - 1:
             winner_idx = self.check_winner(players)
             if winner_idx is not None:
-                if not self.game_ended:
-                    self.game_ended = True
-                    winning_player = players[winner_idx]
-                    ctrophies.check_game_end_stats(players, winning_player.name, "HIGHSCORE")
-                handler['return_code'] = winner_idx
-            else:
-                handler['return_code'] = winner_idx
+                self.end_trophies(players, winner_idx)
+            handler['return_code'] = winner_idx
         return handler
+
+    def end_trophies(self, players, winner):
+        ''' The trophies of the end of the game, once (winner : an ident) '''
+        if not self.game_ended:
+            self.game_ended = True
+            winning_player = next((player for player in players if player.ident == winner), None)
+            if winning_player is not None:
+                ctrophies.check_game_end_stats(players, winning_player.name, "HIGHSCORE")
 
     def find_deads(self, players):
         min_score = None
@@ -422,7 +423,8 @@ class Game(cgame.Game):
         nb_winner = 0
         for i in range(0, len(players)):
             if players[i].alive:
-                winner = i
+                # (its ident : the players are sorted between the sets)
+                winner = players[i].ident
                 nb_winner += 1
 
         if nb_winner == 1:

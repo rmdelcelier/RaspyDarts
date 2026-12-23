@@ -205,16 +205,19 @@ class Game(cgame.Game):
                     self.toucher = 0
                     
 #### GESTION SUITE
+                # (a copy : the hits take its numbers out ; online, the three numbers of the borne which
+                # created the game, set_random)
+                received, self.net_target = getattr(self, 'net_target', None), None
                 if self.suite :
                     rand = random.choice(self.target_suite)
-                    self.target = rand
+                    self.target = list(received or rand)
                     print('self.target - suite')
                     print(self.target)
                     self.toucher = 0
 #### GESTION VOISIN
                 if self.voisin :
                     rand = random.choice(self.target_voisin)
-                    self.target = rand
+                    self.target = list(received or rand)
                     print('self.target - voisin')
                     print(self.target)
                     self.toucher = 0
@@ -572,6 +575,9 @@ class Game(cgame.Game):
         Returns Random things, to send to clients in case of a network game
         """
         if player_launch == 1:
+            # Suite, Voisin : the three numbers drawn (the column only says « Suite », « Voisin »)
+            if self.suite or self.voisin:
+                return list(self.target)
             return players[actual_player].get_col_value(0)
         else:
             return None
@@ -580,7 +586,11 @@ class Game(cgame.Game):
         """
         Set Random things, while received by master in case of a network game
         """
-        if data is not None:
+        if isinstance(data, list):
+            # Suite, Voisin : the three numbers, taken by pre_dart_check
+            self.net_target = [int(number) for number in data]
+            players[actual_player].columns[0] = ('Suite' if self.suite else 'Voisin', 'txt')
+        elif data is not None:
             players[actual_player].columns[0] = (data, 'txt')
             self.logs.debug("Setting random value for player {actual_player} to {data}")
         self.random_from_net = True

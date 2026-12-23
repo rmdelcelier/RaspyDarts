@@ -85,21 +85,21 @@ class Game(cgame.Game):
             score = self.score_map.get(hit)
             players[actual_player].score += score
 
-            # Delete from goals
-            del players[actual_player].goals[players[actual_player].next]
+            # Delete from goals ; a double jumps one more, a triple two more (Time : the next goal may be
+            # at the end of the list, the one after is then the first)
+            jumps = 1
+            if self.jump:
+                jumps += 1 if hit.startswith('D') else 2 if hit.startswith('T') else 0
+                play_hit = jumps > 1
+            goals = players[actual_player].goals
+            for _ in range(jumps):
+                if not goals:
+                    break
+                if players[actual_player].next >= len(goals):
+                    players[actual_player].next = 0
+                del goals[players[actual_player].next]
 
             if self.jump and handler['return_code'] == 0:
-                if hit.startswith('D') and len(players[actual_player].goals) > 0:
-                    del players[actual_player].goals[players[actual_player].next]
-                    play_hit = True
-                    #players[actual_player].next += 1
-                if hit.startswith('T'):
-                    if len(players[actual_player].goals) > 0:
-                        del players[actual_player].goals[players[actual_player].next]
-                    if len(players[actual_player].goals) > 0:
-                        del players[actual_player].goals[players[actual_player].next]
-                    play_hit = True
-                    #players[actual_player].next += 2
                 self.infos += f'hit={hit}{self.lf}'
                 self.infos += f'self.jump={players[actual_player].next}{self.lf}'
             if len(players[actual_player].goals) == 0:
@@ -235,7 +235,9 @@ class Game(cgame.Game):
 
         if random.randint(0, 100) < levels[computer_level - 1][1]:
             segment = players[actual_player].actual_hit
-        elif random.randint(0, 100) < levels[computer_level - 1][4]:
+        elif random.randint(0, 100) < levels[computer_level - 1][4] \
+                and str(players[actual_player].actual_hit) in self.neighbors:
+            # (the Bull has no neighbours : a number at random, below)
             segment = self.neighbors[str(players[actual_player].actual_hit)][random.randint(0, 1)]
         else:
             segment = random.randint(1, 20)

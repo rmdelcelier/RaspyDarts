@@ -46,7 +46,11 @@ class Game(cgame.Game):
         super().__init__(display, game, nb_players, options, config, logs, rpi, dmd, video_player)
         self.nb_darts = NB_DARTS # Total darts the player has to play
         self.logo = LOGO
-        self.headers = HEADERS
+        # (a copy : the option crazy changes them ; the module's list, shared, gave the next game of this
+        # borne its numbers, and the bornes of an online game played different columns)
+        self.headers = list(HEADERS)
+        # Its 7 columns whatever the settings say (nbcol : two bornes set otherwise played another game)
+        self.nbcol = len(HEADERS) - 1
         # GameRecords is the dictionnary of stats (see above)
         self.game_records = GAME_RECORDS
 

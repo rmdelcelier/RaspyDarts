@@ -318,8 +318,9 @@ class Game(cgame.Game):
             players[actual_player].columns[5] = ('', 'str')
             players[actual_player].columns[6] = ('', 'str')
                 
-        ### pour option random
-        if player_launch == 1 and self.random :
+        ### pour option random (online : the numbers of the borne which created the game, set_random)
+        received, self.targets_received = getattr(self, 'targets_received', False), False
+        if player_launch == 1 and self.random and not received:
             targets = []
             index2 = random.randint(1, 20)
             for index in range(0, self.nb_players):
@@ -411,17 +412,13 @@ class Game(cgame.Game):
 
     def get_random(self, players, actual_round, actual_player, player_launch):
         '''
-        Returns and Random things, to send to clients in case of a network game
+        Returns and Random things, to send to clients in case of a network game : the numbers of the
+        players in the order of the list (set_random gives them back), at the first round and, with the
+        option random (new numbers each turn), at each turn
         '''
-        if actual_round == 1 and actual_player == 0 and player_launch == 1:
-            myrand = []
-            # The numbers drawn for the players (set_random gives them back : player.target ; it
-            # read player.camembert, which does not exist : the other bornes drew their own numbers)
-            for player in players:
-                myrand.append(player.target)
-        else:
-            myrand = None # Means that there is no random
-        return myrand
+        if player_launch == 1 and (self.random or (actual_round == 1 and actual_player == 0)):
+            return [player.target for player in players]
+        return None # Means that there is no random
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''
@@ -486,9 +483,11 @@ class Game(cgame.Game):
 
     def set_random(self, players, actual_round, actual_player, player_launch, data):
         '''
-        Set Random things, while received by master in case of a network game
+        Set Random things, while received by master in case of a network game : the numbers of the
+        players, in the order of the list (pre_dart_check draws none then)
         '''
-        if actual_round == 1 and actual_player == 0 and player_launch == 1 and data is not None:
-            for player in players:
-                player.target = str(data[player.ident])
+        if player_launch == 1 and isinstance(data, list) and len(data) == len(players):
+            for player, target in zip(players, data):
+                player.target = str(target)
+            self.targets_received = True
         self.random_from_net = True
