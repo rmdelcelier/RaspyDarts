@@ -155,6 +155,14 @@ def system_state():
         ("Volume gardé pour l'intro", read(os.path.join(cpaths.user_dir(), 'cache', 'intro-volume'))),
         ('Réglages du son', read(cpaths.config_file() or '', lambda line: sound.match(line) is not None)),
         (boot, read(boot, lambda line: hdmi.match(line) is not None)),
+        # A borne slow : its memory (swap, CMA of the video), the programs which take it, its power and its heat
+        ('Mémoire', read('/proc/meminfo', lambda line: line.split(':')[0] in
+                         ('MemTotal', 'MemAvailable', 'SwapTotal', 'SwapFree', 'CmaTotal', 'CmaFree'))),
+        ('Programmes qui prennent le plus de mémoire (Ko, % du processeur)',
+         '\n'.join(command('ps', '-eo', 'rss,pcpu,comm', '--sort=-rss', '--no-headers').splitlines()[:8])),
+        ('Charge', read('/proc/loadavg')),
+        ('Alimentation et chauffe (vcgencmd)', '\n'.join(command('vcgencmd', *args) for args in
+                                                        (('get_throttled',), ('measure_temp',), ('measure_clock', 'arm'), ('get_mem', 'gpu')))),
     ]
     return '\n\n'.join(f"== {title}\n{text}" for title, text in parts) + '\n'
 

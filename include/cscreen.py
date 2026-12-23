@@ -15512,8 +15512,11 @@ class Screen(pygame.Surface):
         is kept in end_choice (some games give it back in a list)
         '''
         from include import cendscreen, creplay    # pylint: disable=import-outside-toplevel
+        begun = time.monotonic()
         end = cendscreen.EndScreen.make(self, context['game'], context['players'], context.get('winner'),
                                         context.get('sets'), stat_button, context.get('qr'))
+        # (a small machine slow here : its memory said with the time it took)
+        self.logs.debug(f"End screen : made in {time.monotonic() - begun:.1f} s ({cendscreen.memory_state()})")
         # The music of the winner and « Et le gagnant est... » from the first picture of the show ;
         # the name of the winner said when his card turns and shows it
         said = [self.take_end_winner()]

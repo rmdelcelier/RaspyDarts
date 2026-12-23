@@ -44,6 +44,23 @@ ANNOUNCE_LONGEST = 3.0
 BURST_TIME = 3.3       # the two handfuls of confetti : from their throw to their fall
 
 
+def memory_state():
+    '''
+    The memory free for the programs and the swap used (MB), for the log : '' where /proc/meminfo is not
+    '''
+    values = {}
+    try:
+        with open('/proc/meminfo', encoding='utf-8') as meminfo:
+            for line in meminfo:
+                name, _, rest = line.partition(':')
+                if name in ('MemAvailable', 'SwapTotal', 'SwapFree'):
+                    values[name] = int(rest.split()[0]) // 1024
+    except (OSError, ValueError, IndexError):
+        return ''
+    swap = values.get('SwapTotal', 0) - values.get('SwapFree', 0)
+    return f"{values.get('MemAvailable', '?')} MB free, swap {swap} MB used"
+
+
 def colour_of(value):
     ''' The colour of a player : numbers (r, g, b...) or a name (Horse : 'green') ; grey when neither '''
     try:
@@ -303,7 +320,9 @@ class EndScreen:
     def prepare(self):
         board = self.board
         screen = self.display.screen
-        self.sheets = {cup: self.sheet(cup) for cup in CUPS}
+        # (the sheets of the cups shown only : 5 MB each, let go once their images are made)
+        shown = {'or' if self.winners else 'participants'} | {row['cup'] for row in self.rows}
+        self.sheets = {cup: self.sheet(cup) for cup in CUPS if cup in shown}
         # The back : dark, a glow where the cup of the winner opens
         self.back = pygame.Surface(screen.get_size()).convert()
         self.back.fill(BACK)
@@ -348,6 +367,7 @@ class EndScreen:
         # Confetti : falling from the top when the winner is shown
         # Two handfuls of confetti and streamers, thrown from the bottom corners of the winner's side,
         # crossing over his cup, falling together (draw_confetti)
+        self.sheets = {}
         random.seed(4)
         self.confetti = [(side, random.uniform(0.82, 1.18), random.uniform(-0.12, 0.12), random.uniform(0, 6.28),
                           random.choice(CONFETTI), random.uniform(0.5, 1.6)) for side in (0, 1) for _ in range(34)]
@@ -518,7 +538,7 @@ class EndScreen:
             self.still = screen.copy()
             logs = getattr(self.display, 'logs', None)
             if logs is not None:
-                logs.debug(f"End screen : {self.frames} images in {t:.1f} s ({self.frames / max(0.1, t):.0f} a second)")
+                logs.debug(f"End screen : {self.frames} images in {t:.1f} s ({self.frames / max(0.1, t):.0f} a second ; {memory_state()})")
 
     def tick_qr(self, t):
         '''
