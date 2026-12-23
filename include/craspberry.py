@@ -405,7 +405,23 @@ class Craspberry():
             return
         self.target_reader = process
         Thread(target=self.receive_darts, args=(process,), daemon=True).start()
-        self.logs.info(f"Target read by its own process ({len(self.inputs)} inputs, {len(self.outputs)} outputs)")
+        self.logs.info(f"Target read by its own process ({len(self.inputs)} inputs, {len(self.outputs)} outputs)"
+                       f"{self.reader_real_time(process.pid)}")
+
+    def reader_real_time(self, pid):
+        """
+        The reader in real time (SCHED_FIFO 20, sudo) : busy processors (the webcam : its pictures scaled
+        by ffmpeg) woke it up to 6 ms late on a Pi 3, after the contact of the dart (1.1 to 3.7 ms) :
+        darts lost ; at most 0.4 ms in real time. Its text for the log
+        """
+        try:
+            done = subprocess.run(['sudo', '-n', 'chrt', '-a', '-f', '-p', '20', str(pid)], capture_output=True,
+                                  text=True, timeout=5, check=False)
+        except (OSError, subprocess.SubprocessError) as error:
+            return f", not in real time ({error})"
+        if done.returncode != 0:
+            return f", not in real time ({(done.stderr or '').strip()[:120]})"
+        return ", in real time"
 
     def receive_darts(self, process):
         """
@@ -416,8 +432,9 @@ class Craspberry():
             fields = line.split()
             if fields and fields[0] == 'LOST':
                 # (a contact too short or bouncing : its column not found, the dart not played)
-                line_pin, contact, searches = (fields[1:] + ['?', '?', '?'])[:3]
-                self.logs.warning(f"Target : dart lost on input GPIO {line_pin} (contact {contact} ms, {searches} searches)")
+                line_pin, contact, searches, wake = (fields[1:] + ['?', '?', '?', '?'])[:4]
+                self.logs.warning(f"Target : dart lost on input GPIO {line_pin} (contact {contact} ms, {searches} searches, "
+                                  f"reader woken {wake} ms after the contact)")
                 continue
             if fields and fields[0] == 'HELD':
                 # (a dart keeps its segment pressed : the others of its input are not read meanwhile)

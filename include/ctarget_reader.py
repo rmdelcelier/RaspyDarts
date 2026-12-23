@@ -24,7 +24,7 @@ change the direction of lines on a Pi 3, lgpio 6 us to write them.
 For the game (see craspberry.py) : the pins are given by the game, "READY" is written
 once they are reserved, then one line per dart : its code, input pin followed by output
 pin as in [SectionKeys] ("2610"). For the log of the game only : "LOST <line> <contact ms>
-<searches>" (a contact whose column was not found), "HELD <code>" (a contact still closed
+<searches> <wake up ms>" (a contact whose column was not found), "HELD <code>" (a contact still closed
 after HOLD_MAX). The reader stops when the game is gone.
 
 Usage :
@@ -236,10 +236,10 @@ def main():
                 dart = reader.next_dart(timeout=0.5, on_found=send)
                 if dart is None:
                     continue
-                code, (_wake_us, _search_us, contact_ms, _edges, searches) = dart
+                code, (wake_us, _search_us, contact_ms, _edges, searches) = dart
                 # Told to the game for its log : a dart lost (its column not found), a contact held
                 if code is None:
-                    print(f'LOST {reader.last_line} {contact_ms:.1f} {searches}', flush=True)
+                    print(f'LOST {reader.last_line} {contact_ms:.1f} {searches} {wake_us / 1000:.1f}', flush=True)
                 elif reader.last_held:
                     print(f'HELD {code}', flush=True)
             return 0
