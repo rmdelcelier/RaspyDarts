@@ -674,7 +674,9 @@ class Game(cgame.Game):
             self.ended = False
             for player in players:
                 player.nb_columns = self.nbcol
-                player.reset()
+                # Its 12 columns made again (the players are created with the number of the settings) ;
+                # new_set, not reset : the sets won and the statistics of the game kept
+                player.new_set()
                 for column, value in enumerate(player.columns):
                     player.columns[column] = [0, 'leds', 'game-grey2']
                 player.reset_rounds(self.max_round)
