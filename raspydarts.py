@@ -3754,7 +3754,8 @@ try:
                             cjournal.add(summary, players, Game, 'online' if net_status is not None else 'borne',
                                          Sets[0][1], display.remote_players, logs,
                                          getattr(net_client, "remote_uids", None) if net_status is not None else None,
-                                         match_id, cimposed.played(game_options))
+                                         match_id, cimposed.played(game_options),
+                                         getattr(net_client, "remote_robots", ()) if net_status is not None else ())
                             # The borne linked to RaspyHub : the game of its linked players sent (include/craspyhub.py)
                             craspyhub.send_games_later(version, logs)
                         if net_status is not None:

@@ -13486,3 +13486,18 @@ msgstr "Nieuw thema {theme} geïnstalleerd"
 
 msgid "theme-new-where"
 msgstr "Om het te gebruiken: Parameters > Schermen bewerken > Thema"
+
+msgid "online-set-robots"
+msgstr "Robots toelaten"
+
+msgid "online-set-robots-help"
+msgstr "In de ruimtes die deze kast aanmaakt, kunnen online robots komen spelen als er spelers ontbreken. Hun naam draagt « (robot) ». Spellen tegen een robot tellen niet mee in de ranglijst van RaspyHub."
+
+msgid "online-player-robot"
+msgstr "robot"
+
+msgid "online-room-robot-name"
+msgstr "« (robot) » is voorbehouden aan de online robots: verander de naam van de speler."
+
+msgid "online-room-no-robots"
+msgstr "Geen robots in deze ruimte."

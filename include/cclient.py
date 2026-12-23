@@ -87,6 +87,7 @@ class Client():
         self.account = None     # Ticket of the account of the borne, given to the server when joining
         self.hub_server = None  # (host, port) : the tickets of RaspyHub of its linked players asked for it once
         self.remote_uids = {}   # The accounts of RaspyHub of the players of the other bornes : {name : uid}
+        self.remote_robots = set()  # The players of the room played by the program of the robots (ACCOUNTS)
         self.replays = False    # The server knows how to start another game in the same room
         self.received = bytearray() # Received, not read yet
         self.leaves = False     # The server lets the game go on without the players of a borne gone
@@ -148,7 +149,7 @@ class Client():
         """
         self.received.clear()
         self.account = None
-        self.hub_server, self.remote_uids = (TCP_IP, TCP_PORT), {}
+        self.hub_server, self.remote_uids, self.remote_robots = (TCP_IP, TCP_PORT), {}, set()
         self.connexion, self.secure = open_connection(TCP_IP, TCP_PORT, self.connexion_timeout, self.logs)
         # A server gone without a word is noticed
         self.connexion.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
@@ -330,13 +331,16 @@ class Client():
         return self.ask({'REQUEST':'GETVERSION','GAMENAME':gamename}, 'VERSION')['VERSION']
 
     #@debug
-    def send_local_players(self, players, capacity=None):
+    def send_local_players(self, players, capacity=None, robots=None):
         """
-        Send list of players
+        Send list of players. robots : the creator of the room accepts the robots (True) or not (False) ;
+        None : nothing said (a server of before ignores it)
         """
         request = {'GAMENAME': self.gamename, 'REQUEST': 'READY', 'PLAYERSNAMES': players}
         if capacity is not None:
             request['MAXPLAYERS'] = capacity
+        if isinstance(robots, bool):
+            request['ROBOTS'] = robots
         # The players linked to an account of RaspyHub proved to the server : once, never out of TLS
         if self.secure and self.hub_server is not None:
             (host, port), self.hub_server = self.hub_server, None
@@ -358,6 +362,10 @@ class Client():
         if isinstance(data.get('UIDS'), dict):
             self.remote_uids = {name: uid for name, uid in data['UIDS'].items()
                                 if name not in players and isinstance(uid, str) and uid}
+        # The robots of the room (the program of the robots, proved to the server) : their games not counted
+        if isinstance(data.get('ACCOUNTS'), dict):
+            self.remote_robots = {name for name, known in data['ACCOUNTS'].items()
+                                  if name not in players and known == 'robot'}
         return data
 
     def send_result(self, result):
@@ -503,7 +511,7 @@ class Client():
         Join a game (json version)
         """
         self.gamename =  game
-        self.remote_uids = {}
+        self.remote_uids, self.remote_robots = {}, set()
         request = {'REQUEST': 'JOIN', 'GAMENAME': game, 'REPLAY': True, 'LEAVES': True}
         if pin is not None:
             request['ROOMPIN'] = pin

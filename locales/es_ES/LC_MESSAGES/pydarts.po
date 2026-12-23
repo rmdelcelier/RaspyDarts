@@ -13482,3 +13482,18 @@ msgstr "Nuevo tema {theme} instalado"
 
 msgid "theme-new-where"
 msgstr "Para usarlo: Parámetros > Editar pantallas > Tema"
+
+msgid "online-set-robots"
+msgstr "Aceptar los robots"
+
+msgid "online-set-robots-help"
+msgstr "En las salas creadas por esta máquina, robots en línea pueden venir a jugar cuando faltan jugadores. Su nombre lleva « (robot) ». Las partidas contra un robot no cuentan en la clasificación de RaspyHub."
+
+msgid "online-player-robot"
+msgstr "robot"
+
+msgid "online-room-robot-name"
+msgstr "« (robot) » está reservado a los robots en línea: cambie el nombre del jugador."
+
+msgid "online-room-no-robots"
+msgstr "No hay robots en esta sala."

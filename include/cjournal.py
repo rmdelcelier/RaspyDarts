@@ -47,30 +47,32 @@ def game_key(name):
     return re.sub(r'[^a-z0-9]', '', str(name).lower())
 
 
-def kind_of(player, remote_players=()):
-    """ local, robot (robots and ghosts) or remote (a player of another borne in an online game) """
+def kind_of(player, remote_players=(), remote_robots=()):
+    """ local, robot (robots and ghosts, the robots of an online game) or remote (a player of another borne in an online game) """
     name = str(getattr(player, 'name', player))
-    if getattr(player, 'computer', False) or name.startswith('[GhosT]'):
+    if getattr(player, 'computer', False) or name.startswith('[GhosT]') or name in remote_robots:
         return 'robot'
     if name in remote_players:
         return 'remote'
     return 'local'
 
 
-def add(result, players, game, place, start, remote_players=(), logs=None, remote_uids=None, match=None, options=None):
+def add(result, players, game, place, start, remote_players=(), logs=None, remote_uids=None, match=None, options=None,
+        remote_robots=()):
     """
     A game played to its end written in the journal. result : OnlineResult.make() ; players : the players of
     the game (their kind, their darts typed) ; remote_uids : the accounts of RaspyHub of the players of the
     other bornes, as the server of the games proved them (online games) ; match : the match of a tournament of
     RaspyHub this game was played for ; options : the options it was played with (RaspyHub : a match whose options
-    are imposed counts only with them). The line written, None if it could not be
+    are imposed counts only with them) ; remote_robots : the players of the room played by the program of the
+    robots (the server said so) : robots, never counted. The line written, None if it could not be
     """
     by_name = {player.name: player for player in players}
     rows = []
     for row in result.get('players', []):
         player = by_name.get(row.get('name'))
         row = dict(row)
-        row['kind'] = kind_of(player if player is not None else row.get('name'), remote_players)
+        row['kind'] = kind_of(player if player is not None else row.get('name'), remote_players, remote_robots or ())
         row['typed'] = int(getattr(player, 'typed_darts', 0) or 0)
         if row['kind'] == 'remote' and (remote_uids or {}).get(row.get('name')):
             row['uid'] = remote_uids[row['name']]

@@ -2839,7 +2839,8 @@ class Screen(pygame.Surface):
             free, group = (places.group(1), places.group(2)) if places else (answer.get('FREE', 0), answer.get('GROUP', 0))
             return translate('online-room-places-left').replace('{free}', str(free)).replace('{group}', str(group))
         key = {'ROOMUNAVAILABLE': 'online-room-unavailable', 'ROOMLAUNCHED': 'online-room-launched',
-               'NAMEUSED': 'online-room-name-used', 'NOANSWER': 'online-room-no-answer'}.get(code) or self.ROOM_REFUSALS.get(message)
+               'NAMEUSED': 'online-room-name-used', 'NOANSWER': 'online-room-no-answer',
+               'ROBOTNAME': 'online-room-robot-name', 'NOROBOTS': 'online-room-no-robots'}.get(code) or self.ROOM_REFUSALS.get(message)
         return translate(key) if key else message
 
 
@@ -2883,7 +2884,11 @@ class Screen(pygame.Surface):
         nb_players = len(local_players)
         nb_local_players = nb_players
         old_nb_players = nb_players
-        Rdy = NetClient.send_local_players(local_players)    # Send name of local players, and wait for game to be launched
+        # The creator says whether the robots may come (Paramètres > Réglages jeux en ligne)
+        robots = None
+        if NetStatus == 'YOUAREMASTER':
+            robots = str(self.config.get_value('SectionGlobals', 'online_robots', False, None)) != 'False'
+        Rdy = NetClient.send_local_players(local_players, robots=robots)    # Send name of local players, and wait for game to be launched
         while True:
             if Rdy.get("REQUEST") == "ROOMREFUSED":
                 self.message([self.room_refusal(Rdy)], wait=2500)
@@ -2971,6 +2976,9 @@ class Screen(pygame.Surface):
                 # What the server knows of its account (a former server says nothing)
                 known = (Rdy.get('ACCOUNTS') or {}).get(player)
                 note = {'unknown': 'online-player-unverified', 'guest': 'online-player-guest'}.get(known)
+                if known == 'robot' and '(robot)' not in player.casefold():
+                    # (a robot is always said to be one, even without « (robot) » in its name)
+                    note = 'online-player-robot'
                 label = f'{player} ({self.lang.translate(note)})' if note else player
                 self.menu_item((nb_players, len(players), 0), ('', label, BTN_CHOICE, None), collapsed=True)
 
@@ -8989,7 +8997,8 @@ class Screen(pygame.Surface):
                     'netgamecreator',
                     # Replaced by the volumes of the families of sounds (sounds_next, sounds_player_name)
                     'play_firstname', 'nextplayer_music', 'sound_multiplier',
-                    'online_webcam', 'online_emotes', 'emote_pictures', 'online_share_webcam', 'online_share_mic', 'online_voices'):
+                    'online_webcam', 'online_emotes', 'emote_pictures', 'online_share_webcam', 'online_share_mic', 'online_voices',
+                    'online_robots'):
                 avoid.append([option, customization[option], '', 0, []])
                 continue
             if option == 'screen_rotation':

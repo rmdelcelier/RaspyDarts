@@ -115,6 +115,8 @@ DefaultConfig['SectionGlobals'] = {
     'online_share_mic': False,
     'online_voices': True,
     'online_emotes': True,
+    # Online games : the robots may come into the rooms created by the borne (ROBOTS of READY)
+    'online_robots': True,
     'emote_pictures': '',
     # Raspy2DMD : powered off with RaspyDarts (Quitter : « shutdwn| » sent, the one of this
     # machine stopped first) ; in a game, its texts in the colour of the player (« msgcolor »)
@@ -1684,6 +1686,8 @@ class Config:
         self.conf += "### The emotes of an online game (include/cemotes.py) : shown or not, the ones of the arrows (up, left, right, down)\n"
         self.conf += f"online_emotes:{Global.get('online_emotes', True)}\n"
         self.conf += f"emote_pictures:{Global.get('emote_pictures', '')}\n"
+        self.conf += "### Online games : the robots may come into the rooms created by the borne\n"
+        self.conf += f"online_robots:{Global.get('online_robots', True)}\n"
         self.conf += "### Raspy2DMD : powered off with RaspyDarts ; its texts in the colour of the player in a game\n"
         self.conf += f"dmd_shutdown:{Global.get('dmd_shutdown', True)}\n"
         self.conf += f"dmd_player_color:{Global.get('dmd_player_color', False)}\n"
