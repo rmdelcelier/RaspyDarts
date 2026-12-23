@@ -13564,3 +13564,9 @@ msgstr "Togliere {name} e la sua macchina dalla stanza?"
 
 msgid "online-room-kicked"
 msgstr "Il creatore della stanza vi ha tolto."
+
+msgid "wizard-webcam-which"
+msgstr "Sono collegate più webcam. Quale riprende il bersaglio?"
+
+msgid "sounds_voices"
+msgstr "Voce: giocatori online"

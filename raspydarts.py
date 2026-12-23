@@ -3588,7 +3588,8 @@ try:
                     post_round_handler = game.post_round_check(players, actual_round, actual_player)
                     publish_match()
                     logs.debug(f"At this stage, post_round returns {post_round_handler}")
-                    if type(post_round_handler) is int:
+                    # (None : a draw, as an int : None['return_code'] stopped the game on a tie at Bermuda, Up Down)
+                    if post_round_handler is None or type(post_round_handler) is int:
                         post_round = post_round_handler
                         post_round_handler = game.init_handler()
                         post_round_handler['post_round'] = post_round
@@ -3720,6 +3721,9 @@ try:
             Sets[Set][2] = datetime.datetime.now()
             Sets[Set][4] = actual_round
 
+            # The winner of the match when the sets played reach their limit : the most sets won (tied : names
+            # separated by commas, « Égalité » on the screen of the end)
+            match_winner = None
             if nb_sets == 1:
                 match_done = True
             else:
@@ -3728,6 +3732,20 @@ try:
                         match_done = True
                         game.winner = player.ident
                     i += 1
+                # Sets drawn (or ended without a winner) gave no set to anyone : at most as many sets as the
+                # match takes without any drawn (each player one set short, then the winning one), not for ever
+                most_sets = len(players) * (nb_sets - 1) + 1
+                if not match_done and not interrupted and Set + 1 >= most_sets:
+                    match_done = True
+                    best = max(player.sets for player in players)
+                    leaders = [player for player in players if player.sets == best]
+                    if len(leaders) == 1:
+                        match_winner = game.winner = leaders[0].ident
+                    else:
+                        match_winner = ",".join(str(player.name) for player in leaders)
+                    logs.info(f"Match : {Set + 1} sets played (at most {most_sets}), "
+                              f"{'won by ' + leaders[0].name if len(leaders) == 1 else 'tie of ' + match_winner} "
+                              f"({best} set(s))")
 
             if not interrupted:
                 if set_winner is not None:
@@ -3740,10 +3758,14 @@ try:
                 # The summary of the game (include/cresult.py) : written in the journal of the games of the
                 # borne (include/cjournal.py, the cards of the players) ; an online game : given to the
                 # server too (the statistics of the accounts)
+                set_result = set_winner
+                if match_winner is not None:
+                    # From now on the winner of the match (the screen of the end, the journal), not of the last set
+                    set_winner = match_winner
                 try:
                     if online_result is None:
                         online_result = cresult.OnlineResult(Game.replace(' ', '_'), display.teaming)
-                    online_result.add_set(game, players, set_winner)
+                    online_result.add_set(game, players, set_result)
                     if match_done:
                         summary = online_result.make(players, set_winner, nb_sets)
                         # A match of a tournament of RaspyHub chosen in Qui joue ? : said in the game if it was
@@ -3803,7 +3825,8 @@ try:
                     if set_winner is not None:
                         logs.debug("And the winner is...")
                         if type(set_winner) is str and set_winner.find(',') > 0:
-                            txtwinner = "{} : {}".format(Lang.translate('winner'), set_winner)
+                            # A tie (of the game, or of the match at its limit of sets)
+                            txtwinner = "{} : {}".format(Lang.translate('online-result-tied'), set_winner.replace(',', ', '))
                         else:
                             txtwinner = "{} : {}".format(Lang.translate('winner'), game.get_player_name(players, set_winner))
 
@@ -3853,6 +3876,14 @@ try:
                             image_player.set_level(Config.get_value('SectionGlobals', 'videos'))
 
                 else:
+                    if isinstance(set_winner, str):
+                        # A set drawn (the game gave None : the names of the best, separated by commas) : said,
+                        # no set given (players[set_winner] took a name for a place : TypeError)
+                        txtwinner = f"{Lang.translate('online-result-tied')} : {set_winner.replace(',', ', ')}"
+                        logs.debug(f"txtwinner = {txtwinner}")
+                        dmd.send_text(txtwinner)
+                        display.message([txtwinner], 2000, None, 'middle', 'big')
+                        set_winner = None
                     if set_winner is not None:
                         # Set won by ...set_winner
                         txtwinner = f"{Lang.translate('setwinneris')} {game.get_player_name(players, set_winner)}"
@@ -3868,7 +3899,7 @@ try:
                         camera.show_qr_code_for_pictures_videos()
 
                         last_game_screen = game.refresh_game_screen(players, actual_round, game.max_round, game.nb_darts - player_launch + 1,
-                            game.nb_darts, game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'], endOfSet=[Sets, players[set_winner].name],
+                            game.nb_darts, game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'], endOfSet=[Sets, game.get_player_name(players, set_winner)],
                             Set=Set, MaxSet=nb_sets)
                     else:         
                         camera.show_qr_code_for_pictures_videos()

@@ -6,7 +6,8 @@ a percentage of the volume of the game, 0 : the family is not heard
 import os
 import re
 
-FAMILIES = ('start', 'start_video', 'videos', 'next', 'player', 'player_name', 'hit', 'miss', 'event', 'trophy', 'speech', 'victory', 'victory_music', 'menu')
+FAMILIES = ('start', 'start_video', 'videos', 'next', 'player', 'player_name', 'hit', 'miss', 'event', 'trophy', 'speech', 'victory', 'victory_music', 'menu',
+            'voices')
 
 # A new borne (see never_played) : every family at 10 % of the volume of the game (its videos too),
 # the intro at 50 % ; an updated one keeps what it heard (see convert)
@@ -66,8 +67,9 @@ def default(config, family):
     music at each turn was off, and for the announcement of the player (his name said, or the beep
     in its place) if they were not announced
     '''
-    if family in ('start_video', 'videos'):
-        # The sound of the videos never followed the multiplier of the sounds
+    if family in ('start_video', 'videos', 'voices'):
+        # The sound of the videos never followed the multiplier of the sounds ; the voices of the players of
+        # an online game (include/cmedias.py) were heard at the volume of the game
         return 100
     if family == 'victory_music':
         # Never set : as the victory, whose music it was
@@ -121,7 +123,8 @@ def convert(config):
     missing = [family for family in FAMILIES if values.get(option(family)) in (None, '', False)]
     new = never_played(config)
     for family in missing:
-        values[option(family)] = str(NEW_SHARE if new else default(config, family))
+        # (the voices of an online game : as loud as the game, a microphone is not as loud as the sounds)
+        values[option(family)] = str(NEW_SHARE if new and family != 'voices' else default(config, family))
     changed = bool(missing)
     if new:
         if values.get('intro_volume') in (None, '', False):

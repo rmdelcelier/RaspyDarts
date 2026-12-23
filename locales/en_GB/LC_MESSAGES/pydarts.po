@@ -13499,3 +13499,9 @@ msgstr "Remove {name} and their machine from the room?"
 
 msgid "online-room-kicked"
 msgstr "The creator of the room removed you from it."
+
+msgid "wizard-webcam-which"
+msgstr "Several webcams are plugged in. Which one films the board?"
+
+msgid "sounds_voices"
+msgstr "Voice: online players"

@@ -750,33 +750,10 @@ JtCardConfig = {
     'EXTENDED': EXTENDED_CONFIG
     }
 
-Jt2CardConfig = {
-    'CARD_NAME': 'Carte de Julien V2',
-    'INPUT': {
-        'PIN_1': '17', 'PIN_2': '27', 'PIN_3': '22', 'PIN_4': '23', 'PIN_5': '24',
-        'PIN_6': '9', 'PIN_7': '25', 'PIN_8': '11', 'PIN_9': '8', 'PIN_10': '7',
-        'PIN_11': '', 'PIN_12': '', 'PIN_13': '', 'PIN_14': '', 'PIN_15': '', 'PIN_16': ''
-        },
-    'OUTPUT': {
-        'PIN_1': '20', 'PIN_2': '26', 'PIN_3': '19', 'PIN_4': '16', 'PIN_5': '13',
-        'PIN_6': '6', 'PIN_7': '5', 'PIN_8': '', 'PIN_9': '', 'PIN_10': ''
-        },
-    'KEYS': {
-        'S1':'2417','S2':'1622','S3':'822','S4':'817','S5':'1917','S6':'1617',
-        'S7':'2422','S8':'1922','S9':'617','S10':'2017','S11':'1322','S12':'1317',
-        'S13':'717','S14':'622','S15':'2022','S16':'2622','S17':'722','S18':'2517',
-        'S19':'2522','S20':'2617','D1':'2415','D2':'1610','D3':'810','D4':'815',
-        'D5':'1915','D6':'1615','D7':'2410','D8':'1910','D9':'615','D10':'2015','D11':'1310',
-        'D12':'1315','D13':'715','D14':'610','D15':'2010','D16':'2610','D17':'710',
-        'D18':'2515','D19':'2510','D20':'2615','T1':'2411','T2':'169','T3':'89',
-        'T4':'811','T5':'1911','T6':'1611','T7':'249','T8':'199','T9':'611',
-        'T10':'2011','T11':'139','T12':'1311','T13':'711','T14':'69','T15':'209',
-        'T16':'269','T17':'79','T18':'2511','T19':'259','T20':'2611','SB':'1327',
-        'DB':'627',
-        'PLAYERBUTTON': '', 'GAMEBUTTON': '', 'BACKUPBUTTON': '', 'EXTRABUTTON': '', 'MISSDART': ''
-        },
-    'EXTENDED': EXTENDED_CONFIG
-    }
+# Julien's card V2 : the same pins as the V1, in the same order (photo of the card : OUTPUTS 5 6 13 19 26 16 20,
+# INPUTS 17 27 22 10 9 11 24 25 8 7). It had the pins of the Linker (23 for 10) and segments on the GPIO 15,
+# on neither the card nor its inputs : never read
+Jt2CardConfig = dict(JtCardConfig, CARD_NAME='Carte de Julien V2')
 
 # DartsBerry Linker and Linker+ (Julien) : the same wiring for both
 LinkerCardConfig = {

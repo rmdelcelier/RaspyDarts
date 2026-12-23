@@ -52,6 +52,9 @@ QUIET = 350
 QUIET_PIECES = 12
 # The players stop the sound : nothing played for this long
 PLAYER_REST = 10
+# The player of the voices failed : started again after so many seconds, so many times in a game
+RETRY_AFTER = 5
+ATTEMPTS = 3
 MICRO = 'raspydarts-micro'
 ECHO_CANCEL = '''
 context.properties = { log.level = 1 }
@@ -266,6 +269,16 @@ class Microphone(threading.Thread):
             self.stop()
 
 
+def default_output():
+    '''
+    The output of PipeWire the voices are played on (its name), '?' if not known
+    '''
+    try:
+        return subprocess.run(['pactl', 'get-default-sink'], capture_output=True, text=True, timeout=2).stdout.strip() or '?'
+    except (OSError, subprocess.SubprocessError):
+        return '?'
+
+
 class Voices(threading.Thread):
     '''
     The voices of the others, mixed and played : a short wait for each (LATE pieces at most : a voice late
@@ -278,9 +291,12 @@ class Voices(threading.Thread):
         self.waiting = {}
         self.started = set()
         self.stopped = False
-        # It failed (no PipeWire) : not tried again in this game
+        # It failed ATTEMPTS times (no PipeWire...) : not tried again in this game ; the first sound played said
+        # once in the journal (the microphone of a player shown moving said only that his sound arrived)
         self.failed = False
         self.player = None
+        self.played = False
+        self.errors = None
 
     def give(self, source, data):
         with self.lock:
@@ -293,8 +309,10 @@ class Voices(threading.Thread):
             self.lock.notify()
 
     def open(self):
+        # (its messages kept : why it stopped, in the journal)
+        self.errors = tempfile.TemporaryFile()
         self.player = subprocess.Popen(['pw-play', '--rate', str(RATE), '--channels', '1', '--format', 's16', '--raw', '--latency', '40ms', '-'],
-                                       stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, bufsize=0)
+                                       stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=self.errors, bufsize=0)
         try:
             import fcntl    # pylint: disable=import-outside-toplevel
             # (a small pipe : the writes wait for the loudspeaker, its clock is the only one)
@@ -310,6 +328,31 @@ class Voices(threading.Thread):
             except OSError:
                 pass
             player.terminate()
+            try:
+                player.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                player.kill()
+        errors, self.errors = self.errors, None
+        if errors is not None:
+            errors.close()
+
+    def why(self):
+        '''
+        What pw-play said, and how it ended (once it is closed)
+        '''
+        player, errors = self.player, self.errors
+        said = ''
+        if errors is not None:
+            try:
+                errors.seek(0)
+                said = errors.read().decode('utf-8', 'replace').strip().splitlines()[-1:]
+                said = said[0] if said else ''
+            except OSError:
+                pass
+        if player is None:
+            return f"{said} (pw-play not started)".strip()
+        code = player.poll()
+        return f"{said} (pw-play {'ended ' + str(code) if code is not None else 'running'})"
 
     def piece(self):
         '''
@@ -327,6 +370,23 @@ class Voices(threading.Thread):
         return pieces
 
     def run(self):
+        for attempt in range(1, ATTEMPTS + 1):
+            if self.play(attempt):
+                return
+            with self.lock:
+                if self.stopped:
+                    return
+                # (the pieces received meanwhile : too old to be heard)
+                self.waiting.clear()
+                self.started.clear()
+                self.lock.wait(RETRY_AFTER)
+        self.failed = True
+        self.logs.error(f"Voices of the others : not played ({ATTEMPTS} attempts), not tried again in this game")
+
+    def play(self, attempt):
+        '''
+        The voices played until the game stops them (True) or the player fails (False)
+        '''
         try:
             law = Law()
             numpy = law.numpy
@@ -337,7 +397,7 @@ class Voices(threading.Thread):
                         while not self.stopped and not any(self.waiting.values()):
                             self.lock.wait()
                     if self.stopped:
-                        return
+                        return True
                     pieces = self.piece()
                 if self.player is None:
                     self.open()
@@ -347,13 +407,16 @@ class Voices(threading.Thread):
                     mixed[:len(samples)] += samples
                 level = max(0.0, min(1.0, self.volume()))
                 self.player.stdin.write(numpy.clip(mixed * level, -32767, 32767).astype('<i2').tobytes())
+                if pieces and not self.played:
+                    self.played = True
+                    self.logs.info(f"Voices of the others : played (volume {round(level * 100)} %, output {default_output()})")
                 rest = 0 if pieces else rest + 1
                 if rest * PIECE > PLAYER_REST * RATE:
                     self.close()
                     rest = 0
         except Exception as error:    # pylint: disable=broad-except
-            self.failed = True
-            self.logs.error(f"Voices of the others : {error}")
+            self.logs.error(f"Voices of the others : {error}, attempt {attempt}/{ATTEMPTS} : {self.why()}")
+            return False
         finally:
             self.close()
 
@@ -648,11 +711,19 @@ class Medias:
             voices.give(account, content)
 
     def volume(self):
-        ''' The volume of the voices : the one of the sounds of the game '''
+        '''
+        The volume of the voices : the one of the sounds of the game, times their share (Paramétrage du jeu,
+        Son > Réglage fin des sons : Voix : joueurs en ligne)
+        '''
+        from include import csounds    # pylint: disable=import-outside-toplevel
         try:
-            return float(self.owner.sound_volume) / 100
+            share = csounds.volume(self.owner.config, 'voices') / 100
+        except Exception:    # pylint: disable=broad-except
+            share = 1.0
+        try:
+            return float(self.owner.sound_volume) / 100 * share
         except (TypeError, ValueError):
-            return 1.0
+            return share
 
     # ------------------------------------------------------------------ what is shown
     def account_of(self, name):

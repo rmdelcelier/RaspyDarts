@@ -76,6 +76,9 @@ CMA_NEEDED_KB = 120000
 FORMATS = {}
 # The sizes each webcam gives in this format (see device_sizes)
 SIZES = {}
+# The name of each USB webcam found by find_cameras ('0' : 'AUSDOM FHD Camera'), to choose
+# among several
+NAMES = {}
 # A webcam read in YUYV : its pictures encoded here, the seconds kept in H.264 by the encoder of
 # the Pi (13 % of a core at 640x480 30 i/s on a Pi 3 ; in Motion-JPEG by the processor : 170 %),
 # the last picture in JPEG this many times a second only (about 30 % of a core at 5)
@@ -153,24 +156,54 @@ def find_cameras(logs):
         cam_with_resolution = {}
         devices = subprocess.run(['v4l2-ctl', '--list-devices'], capture_output=True, text=True).stdout
         usb = False
+        name = ''
         cam_ids = []
         for line in devices.splitlines():
             if not line.startswith(('\t', ' ')):
                 usb = '(usb-' in line
+                # « AUSDOM FHD Camera: AUSDOM FHD Ca (usb-3f980000.usb-1.2): » : the name before the
+                # colon (the one after is cut by the driver)
+                name = line.split('(usb-')[0].strip().rstrip(':').split(':')[0].strip()
             elif usb and '/dev/video' in line:
                 # The first node of a USB camera is the one which delivers pictures
-                cam_ids.append(line.strip())
+                cam_ids.append((line.strip(), name))
                 usb = False
 
-        for device in cam_ids:
+        NAMES.clear()
+        for device, name in cam_ids:
             resolutions = device_sizes(device)
             if resolutions:
-                cam_with_resolution[device.replace('/dev/video', '')] = [(f"{w}x{h}", f"{w}x{h}") for w, h in resolutions]
+                cam_id = device.replace('/dev/video', '')
+                cam_with_resolution[cam_id] = [(f"{w}x{h}", f"{w}x{h}") for w, h in resolutions]
+                NAMES[cam_id] = name or device
 
         return cam_with_resolution
 
     except Exception as ex:
         logs.error(f"Error in ccamera find_camera() : {ex}")
+
+
+def preview_size(sizes):
+    '''
+    The size of a picture to show a webcam, as big as the screen shows it : the smallest above 640 wide of
+    the same shape as the size used (sizes[0] ; 640x360 for 1280x960 did not show what it will take)
+    '''
+    width, height = (int(part) for part in sizes[0].split('x'))
+    alike = [size for size in sizes
+             if abs(int(size.split('x')[0]) * height - int(size.split('x')[1]) * width) <= width]
+    return next((size for size in reversed(alike) if int(size.split('x')[0]) >= 640), sizes[0])
+
+
+def preview(camera_id, sizes, logs=None):
+    '''
+    A picture of a webcam now, to see which one it is (its file), None if it gave none. Not while it records
+    '''
+    target = os.path.join('/tmp', f'raspydarts_webcam_{camera_id}.jpg')
+    try:
+        os.remove(target)
+    except OSError:
+        pass
+    return target if snapshot(camera_id, preview_size(sizes), target, logs) else None
 
 
 def snapshot(camera_id, size, target, logs=None):

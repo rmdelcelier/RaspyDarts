@@ -13503,3 +13503,9 @@ msgstr "¿Sacar a {name} y su máquina de la sala?"
 
 msgid "online-room-kicked"
 msgstr "El creador de la sala le ha sacado de ella."
+
+msgid "wizard-webcam-which"
+msgstr "Hay varias webcams conectadas. ¿Cuál graba la diana?"
+
+msgid "sounds_voices"
+msgstr "Voz: jugadores en línea"

@@ -13507,3 +13507,9 @@ msgstr "{name} en zijn kast uit de ruimte halen?"
 
 msgid "online-room-kicked"
 msgstr "De maker van de ruimte heeft u eruit gehaald."
+
+msgid "wizard-webcam-which"
+msgstr "Er zijn meerdere webcams aangesloten. Welke filmt het bord?"
+
+msgid "sounds_voices"
+msgstr "Stem: online spelers"

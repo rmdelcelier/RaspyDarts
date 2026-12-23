@@ -71,6 +71,9 @@ class Game(cgame.Game):
         self.penalty_done = False
         # The game over (winner chosen) : once
         self.ended = False
+        self.fallen = {}
+        self.decided = None
+        self.tied = []
         # (its own screen in the display « Moderne » : layout_bob27)
         self.modern_own = True
         # (the classic screen fades the hits ; the screen « Moderne » is drawn again after each dart)
@@ -126,16 +129,15 @@ class Game(cgame.Game):
 
         handler['return_code'] = self.check_death(players, actual_player)
 
-        # Last round : the end at once at the last dart (else after the darts taken out, post_round_check)
-        if actual_round >= self.max_round and actual_player == self.nb_players - 1 \
-                and player_launch == int(self.nb_darts) and handler['return_code'] == 0:
-            self.infos += rf"\n/!\ Last round reached ({actual_round})\n"
-            if self.end_of_game(players) != -1:
+        # Last dart of the round : a winner at once (else after the darts taken out, post_round_check ; a
+        # tie or no winner : there)
+        if actual_player == self.nb_players - 1 and player_launch == int(self.nb_darts) \
+                and handler['return_code'] == 0:
+            winner = self.round_end(players, actual_round)
+            if winner is not None and winner >= 0:
                 self.infos += "Here is a winner"
+                self.winner = winner
                 handler['return_code'] = 3
-            else:
-                self.infos += "No winner"
-                handler['return_code'] = 2
 
         # Update Score, darts count and Max score possible
         players[actual_player].columns[0] = (f'{players[actual_player].actual_hit}', 'str')
@@ -171,6 +173,11 @@ class Game(cgame.Game):
         # First round, first player, first dart
         if player_launch == 1 and actual_round == 1 and actual_player == 0:
             self.ended = False
+            # The players fallen : ident -> (round, score of the fall, under 0 too), the end of the round
+            # decides (see round_end) ; the result of the round already decided (the last dart, then
+            # post_round_check)
+            self.fallen = {}
+            self.decided = None
             for player in players:
                 if self.order:
                     player.goals = [target for target in self.target_order]
@@ -252,39 +259,6 @@ class Game(cgame.Game):
         return score
 
 
-    def check_winner(self, players, last_round=False):
-        '''
-        Last round (or not) : who is the winner ?
-        Last alive player
-        or
-        best score at last round
-        '''
-        nb_alive = 0
-        last_alive = -1
-        for player in players:
-            if player.alive:
-                nb_alive += 1
-                last_alive = player.ident
-
-        if nb_alive == 1:
-            return last_alive
-        if not last_round:
-            return -1
-
-        deuce = False
-        best_score = -1
-        best_player = -1
-        for player in players:
-            if player.score > best_score:
-                best_score = player.score
-                deuce = False #necessary to reset deuce if there is a deuce with a higher score !
-                best_player = player.ident
-            elif player.score == best_score:
-                deuce = True
-                best_player = -1
-
-        return best_player
-
     def miss_button(self, players, actual_player, actual_round, player_launch):
         '''
         When missed button pressed
@@ -324,22 +298,68 @@ class Game(cgame.Game):
 
     def check_death(self, players, actual_player):
         '''
-        A score down to 0 : the player is out ; the last one alive wins (3), alone, the game is over (2)
+        A score down to 0 : the player is out (the winner : at the end of the round, round_end) ; alone, the game is over (2)
         '''
-        if players[actual_player].score > 0:
+        player = players[actual_player]
+        if player.score > 0 or not player.alive:
             return 0
-        players[actual_player].score = 0
-        players[actual_player].alive = False
-        #Someone is dead, is ther a winner ?
-        self.winner = self.check_winner(players, last_round=False)
-        if self.winner > -1:
-            self.infos += "Here is a winner"
-            self.ended = True
-            return 3
+        # (the score of the fall kept : all fallen in the same round, the best of them wins)
+        self.fallen[player.ident] = (self.actual_round, player.score)
+        player.score = 0
+        player.alive = False
         if len(players) == 1:
             self.ended = True
             return 2
+        # Not the winner at once : the others throw at the same double first (the first player lost
+        # almost always without Numbers, D1 then D18 : the second won without throwing at the D18)
         return 0
+
+    def round_end(self, players, actual_round):
+        '''
+        The end of a round, once each player threw at the same double : the last one standing wins ; all
+        fallen in this round : the best score of the fall ; at the last round : the best score. The ident of
+        the winner, None : a tie (the names in self.tied), -1 : no winner, -2 : the game goes on. Decided once
+        a round (the last dart, then post_round_check)
+        '''
+        if self.decided is not None and self.decided[0] == actual_round:
+            return self.decided[1]
+        alive = [player for player in players if player.alive]
+        self.tied = []
+        if len(players) == 1:
+            result = -2 if alive and actual_round < self.max_round else (players[0].ident if alive else -1)
+        elif len(alive) == 1:
+            result = alive[0].ident
+        elif not alive:
+            fallen = [player for player in players if self.fallen.get(player.ident, (0, 0))[0] == actual_round]
+            result = self.best_of(fallen, lambda player: self.fallen[player.ident][1])
+        elif actual_round < self.max_round:
+            result = -2
+        else:
+            result = self.best_of(alive, lambda player: player.score)
+        self.decided = (actual_round, result)
+        if result != -2:
+            self.ended = True
+            self.winner = result if result is not None else -1
+        return result
+
+    def best_of(self, players, value):
+        '''
+        The ident of the best of players (value : its score), None if tied (their names in self.tied), -1 if none
+        '''
+        if not players:
+            return -1
+        best = max(value(player) for player in players)
+        leaders = [player for player in players if value(player) == best]
+        if len(leaders) == 1:
+            return leaders[0].ident
+        self.tied = [player.name for player in leaders]
+        return None
+
+    def tied_players(self, players):
+        '''
+        A tie (round_end gave None) : the names of the tied, for the main loop
+        '''
+        return list(getattr(self, 'tied', []) or [])
 
     def post_round_check(self, players, actual_round, actual_player):
         '''
@@ -347,19 +367,7 @@ class Game(cgame.Game):
         after a dart : a last dart missed (MISS button, the piezo, a robot) ended no game, the game went
         on to a round more and stopped on it (IndexError)
         '''
-        if actual_round < self.max_round:
-            return -2
-        return self.end_of_game(players)
-
-    def end_of_game(self, players):
-        '''
-        The winner at the last round (the last one alive, else the best score ; tied : -1), chosen once ;
-        alone and dead : none
-        '''
-        if not self.ended:
-            self.ended = True
-            self.winner = self.check_winner(players, last_round=True) if any(player.alive for player in players) else -1
-        return self.winner
+        return self.round_end(players, actual_round)
 
     def early_player_button(self, players, actual_player, actual_round):
         '''

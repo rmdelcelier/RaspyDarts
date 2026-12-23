@@ -13070,3 +13070,9 @@ msgstr "Retirer {name} et sa borne du salon ?"
 
 msgid "online-room-kicked"
 msgstr "Le créateur du salon vous en a retiré."
+
+msgid "wizard-webcam-which"
+msgstr "Plusieurs webcams sont branchées. Laquelle filme la cible ?"
+
+msgid "sounds_voices"
+msgstr "Voix : joueurs en ligne"

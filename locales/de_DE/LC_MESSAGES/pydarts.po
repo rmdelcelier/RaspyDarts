@@ -13498,3 +13498,9 @@ msgstr "{name} und seinen Automaten aus dem Raum entfernen?"
 
 msgid "online-room-kicked"
 msgstr "Der Ersteller des Raums hat Sie daraus entfernt."
+
+msgid "wizard-webcam-which"
+msgstr "Mehrere Webcams sind angeschlossen. Welche filmt die Scheibe?"
+
+msgid "sounds_voices"
+msgstr "Stimme: Online-Spieler"

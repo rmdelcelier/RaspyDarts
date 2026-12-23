@@ -76,7 +76,9 @@ class Game(cgame.Game):
         if player_launch == 1:
             players[actual_player].reset_darts()
    
-        if actual_round in (1, 3, 5, 7, 9) : 
+        # The colors swapped at each round : the odd rounds alike, past the 9th too (11, 13... had
+        # those of the even rounds)
+        if actual_round % 2 == 1:
                 Sbull = [f'SB#green']
                 Dbull = [f'DB#green']
                 hits_blancS = [20,18,13,10,2,3,7,8,14,12]
