@@ -23,7 +23,9 @@ change the direction of lines on a Pi 3, lgpio 6 us to write them.
 
 For the game (see craspberry.py) : the pins are given by the game, "READY" is written
 once they are reserved, then one line per dart : its code, input pin followed by output
-pin as in [SectionKeys] ("2610"). The reader stops when the game is gone.
+pin as in [SectionKeys] ("2610"). For the log of the game only : "LOST <line> <contact ms>
+<searches>" (a contact whose column was not found), "HELD <code>" (a contact still closed
+after HOLD_MAX). The reader stops when the game is gone.
 
 Usage :
     python3 include/ctarget_reader.py --lines 24,25 --columns 15,17   for the game
@@ -85,6 +87,7 @@ class TargetReader:
         self.lines = lines
         self.columns = columns
         self.all_high = (1 << len(columns)) - 1
+        self.last_line, self.last_held = None, False
 
         self.request = gpiod.request_lines(CHIP, consumer='raspydarts-target', config={
             tuple(lines): gpiod.LineSettings(direction=Direction.INPUT, bias=Bias.PULL_DOWN,
@@ -181,6 +184,9 @@ class TargetReader:
         contact_ms = ((opened or time.monotonic_ns()) - edge.timestamp_ns) / 1e6
 
         code = f'{line}{column}' if column is not None else None
+        # (the line of the dart, and its contact still closed after HOLD_MAX : a dart which keeps its
+        # segment pressed, the other segments of its line are not seen until it is released)
+        self.last_line, self.last_held = line, opened is None
         return (code, (wake_us, search_us, contact_ms, edges, searches))
 
 
@@ -227,7 +233,15 @@ def main():
             print("READY", flush=True)
             # The game is gone (killed, crashed) : the pins are freed for the next one
             while not stop and os.getppid() == parent:
-                reader.next_dart(timeout=0.5, on_found=send)
+                dart = reader.next_dart(timeout=0.5, on_found=send)
+                if dart is None:
+                    continue
+                code, (_wake_us, _search_us, contact_ms, _edges, searches) = dart
+                # Told to the game for its log : a dart lost (its column not found), a contact held
+                if code is None:
+                    print(f'LOST {reader.last_line} {contact_ms:.1f} {searches}', flush=True)
+                elif reader.last_held:
+                    print(f'HELD {code}', flush=True)
             return 0
 
         print(f"{len(lines)} lignes x {len(columns)} colonnes, {len(segments)} codes declares")

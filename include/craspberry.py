@@ -414,6 +414,15 @@ class Craspberry():
         """
         for line in process.stdout:
             fields = line.split()
+            if fields and fields[0] == 'LOST':
+                # (a contact too short or bouncing : its column not found, the dart not played)
+                line_pin, contact, searches = (fields[1:] + ['?', '?', '?'])[:3]
+                self.logs.warning(f"Target : dart lost on input GPIO {line_pin} (contact {contact} ms, {searches} searches)")
+                continue
+            if fields and fields[0] == 'HELD':
+                # (a dart keeps its segment pressed : the others of its input are not read meanwhile)
+                self.logs.warning(f"Target : contact {' '.join(fields[1:2])} still closed after the dart")
+                continue
             if fields:
                 try:
                     contact = int(fields[1]) / 1e9
