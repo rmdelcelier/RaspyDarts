@@ -535,10 +535,11 @@ class Game(cgame.Game):
                 kinito_open = True
 
         if kinito_open:
-            scores = []
-            for player in players:
-                scores.append(player.kinito_score)
-            ret = {'PLAYERKINITO': player.ident, 'KINITOSCORES': scores}
+            # By ident (a list in the order of the places was read by ident : once the order changed, between
+            # the sets, each player got the score of another)
+            scores = {str(player.ident): player.kinito_score for player in players}
+            opened = next((player.ident for player in players if player.kinito), None)
+            ret = {'PLAYERKINITO': opened, 'KINITOSCORES': scores, 'MINSCORE': ret['MINSCORE']}
 
         return ret
 
@@ -570,12 +571,14 @@ class Game(cgame.Game):
                 self.logs.debug("KINITO is open ! We wait for random score via network :)")
         if kinito_open and 'KINITOSCORES' in data:
             scores = data['KINITOSCORES']
-            for player in players:
+            for place, player in enumerate(players):
                 if player.kinito is False:
-                    player.kinito_score = int(scores[player.ident])
+                    # (by ident ; a list from a borne of before : in the order of its places)
+                    value = scores.get(str(player.ident)) if isinstance(scores, dict) else scores[place]
+                    player.kinito_score = int(value)
                 else:
                     player.kinito_score = 'K\'to'
-        if actual_round == 1 and actual_player == 0 and player_launch == 1:
+        if actual_round == 1 and actual_player == 0 and player_launch == 1 and data.get('MINSCORE') is not None:
             players[0].min_score = int(data['MINSCORE'])
         self.random_from_net = True
 
