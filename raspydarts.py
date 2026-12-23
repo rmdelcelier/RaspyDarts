@@ -2158,9 +2158,13 @@ try:
                 # (the places chosen, or the most this game can have under them)
                 room_capacity = max([n for n in range(max(2, players_count + 1), net_room['capacity'] + 1) if allowed_counts(n)],
                                     default=net_room['capacity'])
-                result = net_client.send_local_players(local_players, room_capacity)
+                # (the robots of the online games accepted in this room or not : Paramètres > Réglages jeux en ligne)
+                robots = str(Config.get_value('SectionGlobals', 'online_robots', False, None)) != 'False'
+                result = net_client.send_local_players(local_players, room_capacity, robots=robots)
                 if result.get('REQUEST') != 'PLAYERSNAMES' or result.get('MAXPLAYERS') != room_capacity:
-                    display.message([Lang.translate('online-room-server-old')], wait=2500)
+                    # (refused for a reason the server tells, as « (robot) » in a name ; else a server of before)
+                    refusal = result.get('REQUEST') == 'ROOMREFUSED' and result.get('CODE') not in (None, 'NOANSWER')
+                    display.message([display.room_refusal(result) if refusal else Lang.translate('online-room-server-old')], wait=2500)
                     net_client.leave_game(netgamename, local_players, net_status)
                     net_client.close_host()
                     net_status, menu = None, 'room'

@@ -13493,3 +13493,9 @@ msgstr "« (robot) » is kept for the online robots: change the name of the play
 
 msgid "online-room-no-robots"
 msgstr "No robots in this room."
+
+msgid "online-room-kick-question"
+msgstr "Remove {name} and their machine from the room?"
+
+msgid "online-room-kicked"
+msgstr "The creator of the room removed you from it."

@@ -54,6 +54,12 @@ class NetWait:
             self.reply = reply
             if 'PLAYERSNAMES' in reply and reply['PLAYERSNAMES'] is not None:
                 self.players = list(reply['PLAYERSNAMES'])
+            if reply.get('REQUEST') == 'ROOMREFUSED' and reply.get('CODE') == 'KICKED':
+                # Sent away by the creator of the room : said at once
+                self.state = 'refused'
+                self.logs.info(f"Network game {self.gamename} : sent away while waiting in the background")
+                self.want_resume()
+                return
             if reply.get('REQUEST') in ('LAUNCH', 'ABORT'):
                 # The game starts (or is given up) : back to its screen at once
                 self.state = 'launch' if reply.get('REQUEST') == 'LAUNCH' else 'abort'

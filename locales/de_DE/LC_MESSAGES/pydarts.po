@@ -13492,3 +13492,9 @@ msgstr "« (robot) » ist den Online-Robotern vorbehalten: Ändern Sie den Namen
 
 msgid "online-room-no-robots"
 msgstr "Keine Roboter in diesem Raum."
+
+msgid "online-room-kick-question"
+msgstr "{name} und seinen Automaten aus dem Raum entfernen?"
+
+msgid "online-room-kicked"
+msgstr "Der Ersteller des Raums hat Sie daraus entfernt."

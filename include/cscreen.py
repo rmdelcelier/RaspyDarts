@@ -2840,7 +2840,8 @@ class Screen(pygame.Surface):
             return translate('online-room-places-left').replace('{free}', str(free)).replace('{group}', str(group))
         key = {'ROOMUNAVAILABLE': 'online-room-unavailable', 'ROOMLAUNCHED': 'online-room-launched',
                'NAMEUSED': 'online-room-name-used', 'NOANSWER': 'online-room-no-answer',
-               'ROBOTNAME': 'online-room-robot-name', 'NOROBOTS': 'online-room-no-robots'}.get(code) or self.ROOM_REFUSALS.get(message)
+               'ROBOTNAME': 'online-room-robot-name', 'NOROBOTS': 'online-room-no-robots',
+               'KICKED': 'online-room-kicked'}.get(code) or self.ROOM_REFUSALS.get(message)
         return translate(key) if key else message
 
 
@@ -2864,6 +2865,10 @@ class Screen(pygame.Surface):
                 return -1 if NetStatus == 'YOUARESLAVE' else []
             if wait.state in ('launch', 'abort'):
                 return wait.players
+            if wait.state == 'refused':
+                # (sent away by the creator of the room while waiting in the background)
+                self.message([self.room_refusal(wait.reply)], wait=2500)
+                return -2
         from include import cnetwait    # pylint: disable=import-outside-toplevel
         self.display_background()    # display basic screen
         # Init empty values
@@ -2877,6 +2882,9 @@ class Screen(pygame.Surface):
         background_index = 2
         # The button Quitter of the player who created the room
         leave_index = 5
+        # The players of the other bornes, chosen by the one who created the room to send them away : 20, 21...
+        KICK_FIRST = 20
+        kickable = []
         # The webcam and the microphone given to the others of this game, or not (include/cmedias.py)
         medias = {}
         if self.online_known_session() is not None:
@@ -2884,11 +2892,7 @@ class Screen(pygame.Surface):
         nb_players = len(local_players)
         nb_local_players = nb_players
         old_nb_players = nb_players
-        # The creator says whether the robots may come (Paramètres > Réglages jeux en ligne)
-        robots = None
-        if NetStatus == 'YOUAREMASTER':
-            robots = str(self.config.get_value('SectionGlobals', 'online_robots', False, None)) != 'False'
-        Rdy = NetClient.send_local_players(local_players, robots=robots)    # Send name of local players, and wait for game to be launched
+        Rdy = NetClient.send_local_players(local_players)    # Send name of local players, and wait for game to be launched
         while True:
             if Rdy.get("REQUEST") == "ROOMREFUSED":
                 self.message([self.room_refusal(Rdy)], wait=2500)
@@ -2909,6 +2913,7 @@ class Screen(pygame.Surface):
                 places = [(1, click_zones.get('escape')), (2, click_zones.get('shake')), (3, click_zones.get('continue')),
                           (leave_index, click_zones.get('leave')), (background_index, click_zones.get('background'))]
                 places += [(index, click_zones.get(name)) for name, index in medias.items()]
+                places += [(KICK_FIRST + index, click_zones.get(f'kick:{name}')) for index, name in kickable]
                 selected = self.spatial_step([place for place in places if place[1] is not None], selected, key_pressed)
             else:
                 selected = self.navigate(selected, key_pressed, 0, nb_boutons, nb_boutons)
@@ -2938,6 +2943,14 @@ class Screen(pygame.Surface):
             elif key_pressed == 'leave' or (key_pressed in ENTER_KEYS and selected == leave_index):
                 self.room_left = True
                 return []
+
+            elif (isinstance(key_pressed, str) and key_pressed.startswith('kick:')) or (key_pressed in ENTER_KEYS and selected >= KICK_FIRST):
+                # A player of another borne sent away, with the others of his borne, once asked
+                name = key_pressed[5:] if isinstance(key_pressed, str) and key_pressed.startswith('kick:') else \
+                    next((name for index, name in kickable if KICK_FIRST + index == selected), None)
+                if name is not None and self.wait_validation(self.lang.translate('online-room-kick-question').replace('{name}', name)):
+                    NetClient.send({'REQUEST': 'KICK', 'GAMENAME': NetClient.gamename, 'PLAYER': name})
+                selected = 1
 
             elif (key_pressed in ENTER_KEYS and selected == 1) or key_pressed in ESCAPE_KEYS:
                 if NetStatus == 'YOUARESLAVE':
@@ -2971,6 +2984,9 @@ class Screen(pygame.Surface):
             self.menu_header(txt, txt2)
 
             nb_players = 0
+            kickable = []
+            for name in [zone for zone in click_zones if zone.startswith('kick:')]:
+                click_zones.pop(name)
             for player in players:
                 nb_players += 1
                 # What the server knows of its account (a former server says nothing)
@@ -2980,7 +2996,15 @@ class Screen(pygame.Surface):
                     # (a robot is always said to be one, even without « (robot) » in its name)
                     note = 'online-player-robot'
                 label = f'{player} ({self.lang.translate(note)})' if note else player
-                self.menu_item((nb_players, len(players), 0), ('', label, BTN_CHOICE, None), collapsed=True)
+                if NetStatus == 'YOUAREMASTER' and player not in local_players:
+                    index = nb_players - 1
+                    kickable.append((index, player))
+                    item = (nb_players, len(players), nb_players if selected == KICK_FIRST + index else 0)
+                    click_zones[f'kick:{player}'] = self.menu_item(item, ('', label, BTN_CHOICE, None), collapsed=True)
+                else:
+                    self.menu_item((nb_players, len(players), 0), ('', label, BTN_CHOICE, None), collapsed=True)
+            if selected >= KICK_FIRST and all(KICK_FIRST + index != selected for index, _ in kickable):
+                selected = 1
 
             if NetStatus == 'YOUAREMASTER' and nb_players > nb_local_players:
                 if key_pressed is False and old_nb_players != nb_players:
@@ -10440,6 +10464,8 @@ class Screen(pygame.Surface):
             text = translate('activity-netwait-launch')
         elif wait.state == 'lost':
             text = translate('activity-netwait-lost')
+        elif wait.state == 'refused':
+            text = translate('online-room-kicked')
         elif wait.status == 'YOUAREMASTER':
             text = translate('activity-netwait-master').replace('{players}', str(len(wait.players)))
         else:
