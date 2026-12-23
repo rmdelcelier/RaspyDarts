@@ -701,7 +701,7 @@ msgid "config-leds_choice"
 msgstr "LED del bersaglio"
 
 msgid "config-leds_question"
-msgstr "Il vostro bersaglio ha LED che illuminano i suoi segmenti? (Le strisce LED della postazione si regolano più avanti.)"
+msgstr "Il vostro bersaglio ha LED che illuminano i suoi segmenti? (Le strisce LED della macchina si regolano più avanti.)"
 
 msgid "config-buttons_choice"
 msgstr "Configurazione pulsanti"
@@ -848,7 +848,7 @@ msgid "gallery-error"
 msgstr "Errore"
 
 msgid "gallery-warning"
-msgstr "Nessuna password: chiunque su questa rete può eliminare i ricordi (impostazione nel menu «Galleria» della postazione)."
+msgstr "Nessuna password: chiunque su questa rete può eliminare i ricordi (impostazione nel menu «Galleria» della macchina)."
 
 msgid "gallery-counts"
 msgstr "{photos} foto, {videos} video"
@@ -5920,7 +5920,7 @@ msgid "animated-background-state-preparing"
 msgstr "Preparazione del video…"
 
 msgid "animated-background-help"
-msgstr "Lo sfondo animato sostituisce lo sfondo del tema nelle schermate prima delle partite (il video: non in quelle con uno sfondo proprio; l'effetto disegnato: in tutte, sopra il loro sfondo). Il video viene preparato una sola volta, in background, in pausa durante le partite. Fotogrammi: regolateli secondo la vostra postazione; troppe immagini al secondo possono rallentarla."
+msgstr "Lo sfondo animato sostituisce lo sfondo del tema nelle schermate prima delle partite (il video: non in quelle con uno sfondo proprio; l'effetto disegnato: in tutte, sopra il loro sfondo). Il video viene preparato una sola volta, in background, in pausa durante le partite. Fotogrammi: regolateli secondo la vostra macchina; troppe immagini al secondo possono rallentarla."
 
 msgid "animated-background-choose"
 msgstr "Sfondo animato: video o GIF animata, effetto, sfondo disegnato"
@@ -6127,7 +6127,7 @@ msgid "theme-create-bad"
 msgstr "Nome del tema: lettere, cifre, spazi, - e _ ({most} caratteri al massimo)"
 
 msgid "theme-create-exists"
-msgstr "Questo nome è già usato da un tema della postazione"
+msgstr "Questo nome è già usato da un tema della macchina"
 
 msgid "theme-create-space"
 msgstr "Spazio insufficiente sulla scheda ({size} MB da copiare)"
@@ -6148,7 +6148,7 @@ msgid "theme-delete-question"
 msgstr "Eliminare il tema {name}?"
 
 msgid "theme-delete-explain"
-msgstr "I suoi file (menu, colori, immagini, suoni, video) saranno cancellati dalla postazione"
+msgstr "I suoi file (menu, colori, immagini, suoni, video) saranno cancellati dalla macchina"
 
 msgid "theme-delete-done"
 msgstr "Tema {name} eliminato"
@@ -6933,7 +6933,7 @@ msgid "hub-catalog-count"
 msgstr "{count} tema/i"
 
 msgid "hub-mine"
-msgstr "Inviato da questa postazione"
+msgstr "Inviato da questa macchina"
 
 msgid "hub-state-pending"
 msgstr "in attesa di convalida"
@@ -6948,7 +6948,7 @@ msgid "hub-state-refused-version"
 msgstr "versione {version} rifiutata"
 
 msgid "hub-not-online"
-msgstr "Non ancora nel catalogo: visibile solo qui, da questa postazione"
+msgstr "Non ancora nel catalogo: visibile solo qui, da questa macchina"
 
 msgid "hub-remove-button"
 msgstr "Elimina da RaspyHub"
@@ -6957,7 +6957,7 @@ msgid "hub-remove-question"
 msgstr "Eliminare {name} da RaspyHub?"
 
 msgid "hub-remove-explain"
-msgstr "Il tema e tutte le sue versioni vengono cancellati dal sito definitivamente; quello installato sulla postazione resta"
+msgstr "Il tema e tutte le sue versioni vengono cancellati dal sito definitivamente; quello installato sulla macchina resta"
 
 msgid "hub-removing"
 msgstr "Eliminazione da RaspyHub…"
@@ -10182,7 +10182,7 @@ msgid "Scannez avec votre téléphone"
 msgstr "Scansiona con il telefono"
 
 msgid "Le téléphone doit être sur le même réseau que la borne"
-msgstr "Il telefono deve essere sulla stessa rete della postazione"
+msgstr "Il telefono deve essere sulla stessa rete della macchina"
 
 msgid "GAUCHE/DROITE : Choisir  |  ENTRÉE : Valider  |  ÉCHAP : Annuler"
 msgstr "SINISTRA/DESTRA: Scegli  |  INVIO: Conferma  |  ESC: Annulla"
@@ -12111,7 +12111,7 @@ msgid "online-set-logout"
 msgstr "Esci dall'account"
 
 msgid "online-set-logout-question"
-msgstr "Scollegare la postazione da questo account?"
+msgstr "Scollegare la macchina da questo account?"
 
 msgid "online-set-server"
 msgstr "Server"
@@ -12132,10 +12132,10 @@ msgid "online-set-games-help"
 msgstr "La sua scheda (partite vinte, medie, migliori volée) e l'elenco delle sue partite online."
 
 msgid "online-set-server-help"
-msgstr "Il server che riunisce le postazioni. Per giocare insieme, i giocatori devono scegliere lo stesso. Ogni server ha i propri account. Di solito ne basta uno: l'elenco serve a chi ha un proprio server."
+msgstr "Il server che riunisce le macchine. Per giocare insieme, i giocatori devono scegliere lo stesso. Ogni server ha i propri account. Di solito ne basta uno: l'elenco serve a chi ha un proprio server."
 
 msgid "online-set-webcam-help"
-msgstr "La sua webcam e il suo microfono vengono trasmessi alle altre postazioni solo se lo chiede, e solo a quelle della stessa partita. Sul server non viene registrato nulla."
+msgstr "La sua webcam e il suo microfono vengono trasmessi alle altre macchine solo se lo chiede, e solo a quelle della stessa partita. Sul server non viene registrato nulla."
 
 msgid "online-set-stats-help"
 msgstr "Le statistiche di tutte le partite, online o no, aiutano a migliorare RaspyDarts. Vengono inviate senza nome del giocatore. Le sue partite online si gestiscono a parte, nel suo account."
@@ -12144,7 +12144,7 @@ msgid "online-set-erase"
 msgstr "Cancella le mie statistiche online"
 
 msgid "online-set-erase-help"
-msgstr "Cancella dal server la sua scheda e l'elenco delle sue partite online. Riparte da zero: le prossime partite saranno di nuovo contate. I trofei e le statistiche di questa postazione non cambiano."
+msgstr "Cancella dal server la sua scheda e l'elenco delle sue partite online. Riparte da zero: le prossime partite saranno di nuovo contate. I trofei e le statistiche di questa macchina non cambiano."
 
 msgid "online-set-erase-question"
 msgstr "Cancellare definitivamente tutte le sue statistiche online?"
@@ -12159,7 +12159,7 @@ msgid "online-set-emotes"
 msgstr "Emote"
 
 msgid "online-set-emotes-sub"
-msgstr "Un'immagine per freccia, inviata alle altre postazioni"
+msgstr "Un'immagine per freccia, inviata alle altre macchine"
 
 msgid "online-set-emotes-shown"
 msgstr "Mostra le emote"
@@ -12273,13 +12273,13 @@ msgid "online-medias-webcam"
 msgstr "Mostrare la mia webcam"
 
 msgid "online-medias-webcam-help"
-msgstr "I giocatori della stessa partita vedono l'immagine della sua webcam, dall'inizio della partita fino a quando esce. Durante la partita, il pulsante della webcam in basso a destra dello schermo, o il tasto F7, la spegne o la riaccende. Pulsanti della postazione: le frecce su e sinistra insieme."
+msgstr "I giocatori della stessa partita vedono l'immagine della sua webcam, dall'inizio della partita fino a quando esce. Durante la partita, il pulsante della webcam in basso a destra dello schermo, o il tasto F7, la spegne o la riaccende. Pulsanti della macchina: le frecce su e sinistra insieme."
 
 msgid "online-medias-mic"
 msgstr "Attivare il mio microfono"
 
 msgid "online-medias-mic-help"
-msgstr "I giocatori della stessa partita sentono lei e chi si trova intorno alla postazione. Durante la partita, il pulsante del microfono, o il tasto F8, lo spegne o lo riaccende; è cerchiato di verde quando il microfono sente qualcosa. Pulsanti della postazione: le frecce su e destra insieme."
+msgstr "I giocatori della stessa partita sentono lei e chi si trova intorno alla macchina. Durante la partita, il pulsante del microfono, o il tasto F8, lo spegne o lo riaccende; è cerchiato di verde quando il microfono sente qualcosa. Pulsanti della macchina: le frecce su e destra insieme."
 
 msgid "online-medias-webcams"
 msgstr "Mostrare le webcam"
@@ -12291,7 +12291,7 @@ msgid "online-medias-voices"
 msgstr "Sentire gli altri"
 
 msgid "online-medias-voices-help"
-msgstr "L'audio dei giocatori che hanno attivato il microfono, al volume dei suoni del gioco. Chi parla è cerchiato di verde. Durante la partita, il pulsante dell'altoparlante, o il tasto F9, lo spegne o lo riaccende. Pulsanti della postazione: le frecce giù e sinistra insieme."
+msgstr "L'audio dei giocatori che hanno attivato il microfono, al volume dei suoni del gioco. Chi parla è cerchiato di verde. Durante la partita, il pulsante dell'altoparlante, o il tasto F9, lo spegne o lo riaccende. Pulsanti della macchina: le frecce giù e sinistra insieme."
 
 msgid "online-medias-webcam-on"
 msgstr "I giocatori di questa partita vedranno la sua webcam"
@@ -13332,10 +13332,10 @@ msgid "check-webcam-value"
 msgstr "Foto in {size}"
 
 msgid "check-linked"
-msgstr "Postazione collegata"
+msgstr "Macchina collegata"
 
 msgid "check-not-linked"
-msgstr "Postazione non collegata"
+msgstr "Macchina non collegata"
 
 msgid "check-later"
 msgstr "Più tardi"
@@ -13371,7 +13371,7 @@ msgid "check-help-strip"
 msgstr "La striscia deve accendersi ad arcobaleno su tutta la lunghezza. Altrimenti, modificate il suo pin o il numero di LED."
 
 msgid "check-help-strip-none"
-msgstr "Nessuna striscia LED è impostata. Se la vostra postazione ne ha una, modificate questa riga."
+msgstr "Nessuna striscia LED è impostata. Se la vostra macchina ne ha una, modificate questa riga."
 
 msgid "check-help-buttons"
 msgstr "«Prova»: premete ogni pulsante, la sua funzione viene mostrata. Se non corrisponde, modificate i pulsanti."
@@ -13380,10 +13380,10 @@ msgid "check-help-webcam"
 msgstr "Ecco l'immagine della webcam. Se è capovolta o assente, modificate la webcam."
 
 msgid "check-help-webcam-none"
-msgstr "Nessuna webcam è impostata. Se la vostra postazione ne ha una, modificate questa riga."
+msgstr "Nessuna webcam è impostata. Se la vostra macchina ne ha una, modificate questa riga."
 
 msgid "check-help-raspyhub"
-msgstr "Collegata a RaspyHub, la postazione ritrova gli account dei giocatori e le loro statistiche."
+msgstr "Collegata a RaspyHub, la macchina ritrova gli account dei giocatori e le loro statistiche."
 
 msgid "check-no-internet"
 msgstr "RaspyHub non è raggiungibile: verificate la connessione a Internet."
@@ -13398,16 +13398,16 @@ msgid "wifi-title"
 msgstr "Wi-Fi"
 
 msgid "wifi-connected"
-msgstr "La postazione è collegata alla rete Wi-Fi «{ssid}»."
+msgstr "La macchina è collegata alla rete Wi-Fi «{ssid}»."
 
 msgid "wifi-not-reached"
-msgstr "La rete Wi-Fi «{ssid}» è impostata, ma la postazione non riesce a collegarsi."
+msgstr "La rete Wi-Fi «{ssid}» è impostata, ma la macchina non riesce a collegarsi."
 
 msgid "wifi-none"
 msgstr "Nessuna rete Wi-Fi è impostata."
 
 msgid "wifi-cable"
-msgstr "La postazione è collegata via cavo; nessuna rete Wi-Fi è impostata."
+msgstr "La macchina è collegata via cavo; nessuna rete Wi-Fi è impostata."
 
 msgid "wifi-keep"
 msgstr "Mantieni questa rete"
@@ -13452,13 +13452,13 @@ msgid "wifi-refused"
 msgstr "«{ssid}» ha rifiutato il collegamento: la password è giusta?"
 
 msgid "wifi-failed"
-msgstr "Il collegamento a «{ssid}» non è riuscito; la postazione mantiene la rete precedente."
+msgstr "Il collegamento a «{ssid}» non è riuscito; la macchina mantiene la rete precedente."
 
 msgid "hostname-title"
-msgstr "Nome della postazione"
+msgstr "Nome della macchina"
 
 msgid "hostname-now"
-msgstr "La postazione si chiama «{name}»: in rete si trova all'indirizzo {name}.local."
+msgstr "La macchina si chiama «{name}»: in rete si trova all'indirizzo {name}.local."
 
 msgid "hostname-keep"
 msgstr "Mantieni questo nome"
@@ -13467,19 +13467,19 @@ msgid "hostname-change"
 msgstr "Cambia il nome"
 
 msgid "hostname-type"
-msgstr "Nuovo nome della postazione"
+msgstr "Nuovo nome della macchina"
 
 msgid "hostname-invalid"
 msgstr "Questo nome non va bene: lettere senza accenti, cifre e trattini, 63 caratteri al massimo."
 
 msgid "hostname-confirm"
-msgstr "Rinominare la postazione «{name}»? Il suo indirizzo diventerà {name}.local. Se Raspy2DMD è su un'altra macchina, cambiate anche l'indirizzo della postazione nelle sue impostazioni."
+msgstr "Rinominare la macchina «{name}»? Il suo indirizzo diventerà {name}.local. Se Raspy2DMD è su un altro computer, cambiate anche l'indirizzo della macchina nelle sue impostazioni."
 
 msgid "hostname-done"
-msgstr "Ora la postazione si chiama «{name}»"
+msgstr "Ora la macchina si chiama «{name}»"
 
 msgid "hostname-failed"
-msgstr "Non è stato possibile cambiare il nome della postazione."
+msgstr "Non è stato possibile cambiare il nome della macchina."
 
 msgid "wifi-cancel"
 msgstr "Annulla"
