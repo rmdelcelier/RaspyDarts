@@ -232,9 +232,10 @@ class Game(cgame.Game):
             if self.switch_turns:
                 blink_text = 'Lets switch it up!'
                 self.infos += 'Switching players\n'
-                if actual_player in (0, 2):
+                if actual_player in (0, 2) and handler['return_code'] == 0:
                     self.infos += 'Player 1 is current player\n'
-                    return_code = 1
+                    # (his turn ends with the switch : it was written in a variable never given back)
+                    handler['return_code'] = 1
                 self.clear_marks(players)
 
         # If there is blink text to display
@@ -396,6 +397,11 @@ class Game(cgame.Game):
 
         # If first round - set display as leds
         if player_launch == 1 and actual_round == 1 and actual_player == 0:
+            # (a new set : the first side scores again, nobody has won it)
+            self.switched = SWITCHED
+            self.switch_turns = SWITCH_TURNS
+            self.winner = None
+            self.modern_points = {}
             for player in players:
                 for index in range(0, self.nbcol + 1):
                     player.columns[index] = [0, 'leds', 'game-grey2']

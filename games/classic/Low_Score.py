@@ -283,7 +283,7 @@ class Game(cgame.Game):
         if not getattr(self, 'ended', False):
             self.ended = True
             self.winner = self.check_winner(players, high=False)
-            ctrophies.check_game_end_stats(players, None if self.winner is None else players[self.winner].name, "low_score")
+            ctrophies.check_game_end_stats(players, getattr(self.player_of(players, self.winner), 'name', None), "low_score")
         return self.winner
 
     def refresh_stats(self, players, actual_round):
@@ -294,3 +294,9 @@ class Game(cgame.Game):
         for player in players:
             player.stats['Points Per Round'] = player.show_ppr()
             player.stats['Points Per Dart'] = player.show_ppd()
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

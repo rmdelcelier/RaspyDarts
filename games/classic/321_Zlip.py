@@ -132,7 +132,7 @@ class Game(cgame.Game):
                 players[actual_player].points += score
                 
                 ### TROPHEES DE VICTOIRE ---
-                winning_player = players[self.winner]
+                winning_player = self.player_of(players, self.winner)
                 
 
                 # enregistres les donnees du jeu highscorepour stats
@@ -471,3 +471,9 @@ class Game(cgame.Game):
             player.stats['Zlips'] = player.havezapped
             player.stats['Zlipped'] = player.nbzapped
             player.stats['Points Per Round'] = player.show_ppr()
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

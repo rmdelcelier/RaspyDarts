@@ -792,9 +792,10 @@ class Game(cgame.Game):
         if self.equal and actual_player == len(players)-1 and ((player_launch == int(self.nb_darts)) or (subscore <= 0)) and actual_round < self.max_round:
             self.winner = -1
             egalite = -1
-            for p in players:
-                if self.league and p.ident >= len(players) // 2:
-                    continue # COUPLES : une equipe = un seul joueur de reference
+            # (COUPLES : the score of the team copied to its two players first, the mate of the
+            # reference may have finished ; the references by their places, not their idents)
+            self.sync_couple_score(players, actual_player)
+            for p in (players[:len(players) // 2] if self.league else players):
                 if p.score == 0 : #score gagnant
                     self.winner = p.ident
                     egalite += 1
@@ -814,7 +815,7 @@ class Game(cgame.Game):
                 handler['return_code'] = 3
                 # Statistiques de fin de partie (les siennes, pas celles du '01 : pas de trophées
                 # « 501 en X fléchettes », que le bonus 421 fausserait)
-                winning_player = players[self.winner]
+                winning_player = self.player_of(players, self.winner)
                 ctrophies.check_game_end_stats(players, winning_player, "CHTI-501")
                 
         # Store what he played in the table

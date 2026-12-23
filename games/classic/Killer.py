@@ -301,6 +301,9 @@ class Game(cgame.Game):
             for player in players:
                 player.hit = 0
                 player.score = self.vies
+                # (a new set : nobody Killer, all alive ; it stayed from the set before until a dart)
+                player.killer = False
+                player.alive = True
                 
             if not self.random_from_net:
                 self.set_target(players, self.nb_players)
@@ -491,3 +494,9 @@ class Game(cgame.Game):
                 player.target = str(target)
             self.targets_received = True
         self.random_from_net = True
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

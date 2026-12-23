@@ -285,8 +285,10 @@ class Game(cgame.Game):
             self.infos += f"Last round reached ({actual_round}){self.lf}"
             handler['return_code'] = 2
 
-        # Check if there is a winner using our custom method
+        # Check if there is a winner using our custom method (the last round : the best score, alone)
         self.winner = self.check_winner(players)
+        if self.winner is None and handler['return_code'] == 2:
+            self.winner = self.best_alone(players)
         if self.winner is not None:
             self.infos += f"player {self.winner} wins !{self.lf}"
             handler['return_code'] = 3
@@ -323,9 +325,20 @@ class Game(cgame.Game):
         '''
         if actual_round < self.max_round:
             return -2
-        # (a winner : already seen by the dart which made him win)
+        # (a winner : already seen by the dart which made him win ; else the best score, alone)
         winner = self.check_winner(players)
+        if winner is None:
+            winner = self.best_alone(players)
         return -1 if winner is None else winner
+
+    def best_alone(self, players):
+        '''
+        The last round and nobody at the score to win (a score to win out of reach of the rounds : no
+        game could end, nor a match) : the best score if he is alone, else None
+        '''
+        best = max(player.score for player in players)
+        leaders = [player.ident for player in players if player.score == best]
+        return leaders[0] if len(leaders) == 1 and best > 0 else None
 
     def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
         '''
@@ -363,3 +376,9 @@ class Game(cgame.Game):
         Return True if score is divisible by 5
         """
         return score % 5 == 0
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

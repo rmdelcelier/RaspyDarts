@@ -81,6 +81,8 @@ class Game(cgame.Game):
         Actions done before each dart throw - for example, check if the player is allowed to play
         '''
         return_code = 0
+        # (the dart awaited : early_player_button)
+        self.next_launch = player_launch
 
         if player_launch == 1:
             players[actual_player].reset_darts()
@@ -296,7 +298,8 @@ class Game(cgame.Game):
                 and actual_player == len(players) - 1:
             
             winner = self.best_score(players)
-            if winner > 0:
+            # (the player of ident 0 wins too ; None, -1 : a tie)
+            if winner is not None and winner >= 0:
                 self.winner = winner
                 handler['return_code'] = 3
             else:
@@ -358,8 +361,10 @@ class Game(cgame.Game):
         return_code = 1
         penality = 0
 
-        # Numero de la prochaine fléchette (1 à nb_darts) : le moteur ne le transmet pas à cette méthode
-        player_launch = sum(1 for dart in players[actual_player].darts if dart is not None) + 1
+        # Numero de la prochaine fléchette (1 à nb_darts) : le moteur ne le transmet pas à cette méthode,
+        # celui du dernier pre_dart_check (les fléchettes ratées comptées : elles ne sont pas dans darts)
+        player_launch = getattr(self, 'next_launch', None) \
+            or sum(1 for dart in players[actual_player].darts if dart is not None) + 1
 
         if player_launch == 1:
                 penality = 30
@@ -426,7 +431,7 @@ class Game(cgame.Game):
                 self.logs.debug(f'winner is {self.winner}')
                 if not self.game_ended:
                     self.game_ended = True
-                    winning_player_name = players[self.winner].name
+                    winning_player_name = getattr(self.player_of(players, self.winner), 'name', None)
                     ctrophies.check_game_end_stats(players, winning_player_name, "BATARD")
                 return self.winner
             elif actual_round >= self.max_round:
@@ -438,11 +443,11 @@ class Game(cgame.Game):
         winner = None
         for i in range(0, len(players)):
             if players[i].alive:
-                winner = i
+                # (its ident : the players are sorted between the sets)
+                winner = players[i].ident
                 nb_winner += 1
 
         if nb_winner == 1:
-            winning_player = players[winner]
             return winner
         return None
 

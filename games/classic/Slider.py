@@ -86,6 +86,8 @@ class Game(cgame.Game):
         Actions done before each dart throw - for example, check if the player is allowed to play
         """
         return_code = 0
+        # (the darts already thrown in this turn, Raté counted : early_player_button)
+        self.player_launch = player_launch - 1
 
         if not players[actual_player].alive:
             self.logs.debug(f'Le joueur {actual_player} est éliminé. Il passe son tour')
@@ -103,6 +105,8 @@ class Game(cgame.Game):
             except Exception as exception: # pylint: disable=broad-except
                 self.logs.error(f"Handicap failed : {exception}")
 
+            # (a new set : nobody has won it yet)
+            self.gagne = False
             for player in players:
                 # Init score
                 player.score = 0
@@ -135,7 +139,7 @@ class Game(cgame.Game):
         if int(players[actual_player].leds) >= 21 and self.bull :
                 players[actual_player].columns[6] = ('B', 'txt') 
         elif int(players[actual_player].leds) >= 21 and not self.bull :
-                players[actual_player].leds = 20
+                players[actual_player].leds = '20'
                 players[actual_player].columns[6] = (players[actual_player].leds, 'int') 
         else :
                 players[actual_player].columns[6] = (players[actual_player].leds, 'int')
@@ -331,7 +335,8 @@ class Game(cgame.Game):
                         score = 0
                         saut = 0
                         
-                increment = saut if self.saut else 1
+                # (the wrong multiple : not a step, jump or not)
+                increment = (saut if self.saut else 1) if saut > 0 else 0
                 a = int(players[actual_player].leds)
                 b = a + increment 
                 players[actual_player].leds = str(b) 
@@ -365,12 +370,13 @@ class Game(cgame.Game):
                         score = 0
                         saut = 0
                 
-                if self.bull :
+                # (the 20 with the right multiple only)
+                if self.bull or saut == 0 :
                         self.gagne = False
                 else :
                         self.gagne = True
                 
-                increment = saut if self.saut else 1
+                increment = (saut if self.saut else 1) if saut > 0 else 0
                 a = int(players[actual_player].leds)
                 b = a + increment 
                 players[actual_player].leds = str(b)
@@ -398,7 +404,7 @@ class Game(cgame.Game):
 
         if self.bull :
                 if int(players[actual_player].leds) >= 21 :
-                        players[actual_player].leds = 21
+                        players[actual_player].leds = '21'
                             
         handler['return_code'] = self.next
               
@@ -417,19 +423,10 @@ class Game(cgame.Game):
         players[actual_player].increment_hits(hit)
         self.refresh_stats(players, actual_round)
         
-        if int(players[actual_player].leds) <= 0 :
-                players[actual_player].alive = False
-                players[actual_player].columns[5] = ('skull', 'image')
-
-                self.winner = self.check_winner(players)
-                if self.winner > -1:
-                        self.infos += "Here is a winner"
-                        handler['return_code'] = 3
-                if len(players) == 1:
-                        handler['return_code'] = 2
-                
         self.player_launch = player_launch
-        handler['return_code'] = self.next
+        out = self.eliminate(players, actual_player)
+        if out is not None:
+                handler['return_code'] = out
 
         # MODIFICATION ICI : Fin immédiate de la partie dès que self.gagne est True
         if self.gagne == True:
@@ -438,7 +435,8 @@ class Game(cgame.Game):
                         self.winner = winner
                         handler['return_code'] = 3
                 else:
-                        self.winner = actual_player
+                        # (his ident : the players are sorted between the sets)
+                        self.winner = players[actual_player].ident
                         handler['return_code'] = 3
         elif player_launch == self.nb_darts and actual_round >= self.max_round \
                 and actual_player == len(players) - 1:
@@ -452,6 +450,23 @@ class Game(cgame.Game):
         handler['take_shot'] = self.time_to_take_shot_or_video(hit)
 
         return handler
+
+    def eliminate(self, players, actual_player):
+        '''
+        Down to 0 : the player out ; the end when one is left (3, his ident in self.winner), or when
+        alone (2). None : the game goes on
+        '''
+        if int(players[actual_player].leds) > 0 or not players[actual_player].alive:
+            return None
+        players[actual_player].alive = False
+        players[actual_player].columns[5] = ('skull', 'image')
+        if len(players) == 1:
+            return 2
+        self.winner = self.check_winner(players)
+        if self.winner > -1:
+            self.infos += "Here is a winner"
+            return 3
+        return None
 
     def early_player_button(self, players, actual_player, actual_round):
         
@@ -481,8 +496,9 @@ class Game(cgame.Game):
                         players[actual_player].leds = str(b)
                         players[actual_player].columns[6] = (players[actual_player].leds, 'int') 
                         self.repetition = False
-                
-        return 1
+
+        # (down to 0 by the penalty : out)
+        return self.eliminate(players, actual_player) or 1
                                 
     def post_round_check(self, players, actual_round, actual_player):
         """
@@ -558,12 +574,16 @@ class Game(cgame.Game):
         players[actual_player].columns[player_launch-1] = ('MISS', 'str')
         players[actual_player].darts_thrown += 1
         self.rate += 1
-        if self.rate == 3 :
+        # (the darts left after Joueur suivant, missed by the game : the penalty already taken by
+        # early_player_button, not one more at the third)
+        if self.rate == 3 and self.repetition :
                 a = int(players[actual_player].leds)
                 b = a - 1 
                 players[actual_player].leds = str(b)
-                players[actual_player].columns[6] = (players[actual_player].leds, 'int')  
-     
+                players[actual_player].columns[6] = (players[actual_player].leds, 'int')
+        # (down to 0 by a Raté too : out)
+        return self.eliminate(players, actual_player) or 0
+
     def get_score(self, player):
         """
         Return score of player

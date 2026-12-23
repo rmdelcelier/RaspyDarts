@@ -525,8 +525,35 @@ class Game:
         """
         if new_order is not None:
             players.sort(key=lambda x: new_order.index(x.name))
-        else:
+        elif hasattr(self, 'get_score'):
             players.sort(key=self.get_score, reverse=True)
+        # (else the order kept : a game whose players have places of their own, Morpion, Othello...
+        # The classic games : loser_first)
+
+    def loser_first(self, players, score=None, low=None):
+        """
+        The next set : the players from the worst to the best of the set just played (its scores, before
+        new_set), the loser starts : the players out first, then the worst score (score : what counts,
+        player.score by default ; low : the lowest is the best, modern_low_wins by default). Equal ones keep
+        their order. In teams (display.teaming : the player i with the player i + n/2, mate) the teams
+        are ordered by the total of their two players, each pair kept at its places
+        """
+        score = score or (lambda player: player.score)
+        low = self.modern_low_wins() if low is None else low
+        def worst(group):
+            total = sum(score(player) for player in group)
+            return (all(getattr(player, 'alive', True) for player in group), -total if low else total)
+        half = len(players) // 2
+        if getattr(self.display, 'teaming', False) is True and len(players) >= 4 and len(players) % 2 == 0:
+            teams = sorted(zip(players[:half], players[half:]), key=worst)
+            players[:] = [team[0] for team in teams] + [team[1] for team in teams]
+        else:
+            players.sort(key=lambda player: worst((player,)))
+
+    @staticmethod
+    def player_of(players, ident):
+        """ The player of an ident (the winner) : his place in the list changes between the sets """
+        return next((player for player in players if player.ident == ident), None)
 
     def next_game_order(self, players):
         """

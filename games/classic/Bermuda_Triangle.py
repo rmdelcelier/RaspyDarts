@@ -352,15 +352,12 @@ class Game(cgame.Game):
 
     def check_winner(self, players):
         """
-        Détermine le joueur ayant le score le plus élevé.
+        Détermine le joueur ayant le score le plus élevé (None : an equality, a set drawn ; the first
+        of them won)
         """
-        best_score = -1
-        best_player = -1
-        for player in players:
-            if player.score > best_score:
-                best_score = player.score
-                best_player = player.ident
-        return best_player
+        best = max(player.score for player in players)
+        leaders = [player.ident for player in players if player.score == best]
+        return leaders[0] if len(leaders) == 1 else None
         
     def next_game_order(self, players):
         '''
@@ -372,3 +369,9 @@ class Game(cgame.Game):
         new_order = collections.OrderedDict(sorted(scores.items(), key=lambda t: t[1],
             reverse=True))
         return list(new_order.keys())
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

@@ -78,6 +78,9 @@ class CPlayerExtended(cplayer.Player):
         self.prog_finisher_target = 40
 
 class Game(cgame.Game):
+    # (a drill ended by a Raté : the next player, see raspydarts.py)
+    miss_ends_turn = True
+
     def __init__(self, display, game, nb_players, options, config, logs, rpi, dmd, video_player):
         super().__init__(display, game, nb_players, options, config, logs, rpi, dmd, video_player)
         self.game_records = GAME_RECORDS
@@ -332,6 +335,9 @@ class Game(cgame.Game):
         if actual_round == 1 and player_launch == 1 and actual_player == 0:
             for player_init in players:
                 player_init.score = 0  
+                # (a new set : the progressive finisher from its first target again)
+                if hasattr(player_init, 'prog_finisher_initialized'):
+                    del player_init.prog_finisher_initialized
                 player_init.successes = 0
                 player_init.failures = 0
                 player_init.routine_results = {}
@@ -703,8 +709,11 @@ class Game(cgame.Game):
             return 0
         self.display.play_sound('miss')
         
-        # On traite le MISS comme une fléchette normale qui rapporte 0 et avance le compteur
-        return self.post_dart_check('MISS', players, actual_round, actual_player, player_launch)
+        # On traite le MISS comme une fléchette normale qui rapporte 0 et avance le compteur ; its code
+        # given back (the handler was : the drill ended by a Raté did not go to the next player, the
+        # ends of the game 2 and 3 were lost), the 1 read by the game (miss_ends_turn)
+        handler = self.post_dart_check('MISS', players, actual_round, actual_player, player_launch)
+        return handler.get('return_code', 0) if isinstance(handler, dict) else handler
 
         
             
@@ -997,3 +1006,9 @@ class Game(cgame.Game):
             return [click, [None, None], [None, None], [None, None], [None, None], [None, None], [None, None]]
         else:
             return [[], [None, None], [None, None], [None, None], [None, None], [None, None], [None, None]]
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

@@ -3365,6 +3365,10 @@ try:
                             players[actual_player].count_dart()
                             ctrophies.dart_thrown()
                             missed_dart = game.miss_button(players, actual_player, actual_round, player_launch)
+                            # A game whose dart missed may end the turn (Routine : a drill ended by a Raté,
+                            # its 99 darts) : its 1, the next player (the others' 1 is not read : kept so)
+                            if getattr(game, 'miss_ends_turn', False) and missed_dart == 1:
+                                post_dart = 1
                             ctrophies.record_dart_if_missing(players[actual_player], 'MISS')
                             # (shown in its place by the display « Moderne » : most games do not record it)
                             if hasattr(game, 'modern_record_miss'):

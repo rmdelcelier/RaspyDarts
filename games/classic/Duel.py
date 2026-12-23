@@ -671,7 +671,7 @@ class Game(cgame.Game):
                     p.alive = False
 
         self.winner = self.best_score(players)
-        winning_player = players[self.winner] if self.winner >= 0 else players[0]
+        winning_player = self.player_of(players, self.winner) or players[0]
 
         # --- CALCUL ET MISE À JOUR DES STATS (PPR, PPD, ETC.) ---
         for p in players:
@@ -1047,3 +1047,9 @@ class Game(cgame.Game):
                 max_hp = p.hp
                 best_player = p.ident
         return best_player if best_player is not None else -1
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the fewest hit points first)
+        """
+        self.loser_first(players, score=lambda player: getattr(player, 'hp', 0))

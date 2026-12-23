@@ -357,3 +357,9 @@ class Game(cgame.Game):
             player.stats['Score'] = player.score
             player.stats['Reached Score'] = player.actual_hit
             player.stats['Hits'] = player.get_total_hit()
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

@@ -843,11 +843,12 @@ class Game(cgame.Game):
         self.winner = winner
         ### TROPHEES DE VICTOIRE ---
         if winner is not None and not self.teaming:
-            if winner < len(players):
-                ctrophies.check_game_end_stats(players, players[winner], "CRICKET")
+            ctrophies.check_game_end_stats(players, self.player_of(players, winner), "CRICKET")
         elif winner is not None:
-            mate_idx = self.mate(winner, len(players))
-            winning_names = [players[winner].name, players[mate_idx].name]
+            # (winner : an ident ; the mate : by the places)
+            place = players.index(self.player_of(players, winner))
+            mate_idx = self.mate(place, len(players))
+            winning_names = [players[place].name, players[mate_idx].name]
             ctrophies.check_team_game_end_stats(players, winning_names, "CRICKET")
         return winner
 
@@ -914,7 +915,8 @@ class Game(cgame.Game):
         """
         Sort players for next set
         """
-        players.sort(key=self.get_score)
+        # (cutthroat : the fewest points win ; in teams, the pairs kept)
+        self.loser_first(players, self.get_score, low=self.cutthroat)
 
     def mate(self, actual_player, nb_players):
         """

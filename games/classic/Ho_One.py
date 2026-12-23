@@ -124,6 +124,8 @@ class Game(cgame.Game):
         
         if nb_players != 4 and self.league:
             self.logs.error("League option can only be used with 4 players! Disabling league play!")
+            # (it said so and kept it : players[3] read with 2 or 3 players, IndexError)
+            self.league = False
         elif self.league:
             self.display.teaming = True
 
@@ -497,7 +499,7 @@ class Game(cgame.Game):
             self.winner = self.check_winner(players)
             if self.winner is not None:
                 handler['return_code'] = 3
-                winning_player = players[self.winner]
+                winning_player = self.player_of(players, self.winner)
                 total_darts = winning_player.stat_darts
                 ctrophies.check_ho_one_finish_trophies(winning_player, self.starting_at, total_darts)
                 ctrophies.check_game_end_stats(players, winning_player, "HO-ONE")
@@ -615,7 +617,8 @@ class Game(cgame.Game):
         return player.score
 
     def next_set_order(self, players):
-        players.sort(key=self.get_score, reverse=True)
+        # (the most points left first ; in league, the pairs kept)
+        self.loser_first(players, self.get_score, low=True)
 
     def mate(self, actual_player, nb_players):
         mate = -1

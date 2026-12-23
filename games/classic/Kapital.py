@@ -674,3 +674,9 @@ class Game(cgame.Game):
         if not players[actual_player].contrat_done and player_launch == 3:
             self.display.play_sound('kapitaldivision')
             players[actual_player].score = int(players[actual_player].score / 2)
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

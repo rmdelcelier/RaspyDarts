@@ -578,3 +578,9 @@ class Game(cgame.Game):
         if actual_round == 1 and actual_player == 0 and player_launch == 1:
             players[0].min_score = int(data['MINSCORE'])
         self.random_from_net = True
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

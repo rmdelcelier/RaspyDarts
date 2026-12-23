@@ -252,8 +252,8 @@ class Game(cgame.Game):
         # The last dart of the game : its end at once (else after the darts taken out, post_round_check)
         if player_launch == self.nb_darts and actual_round >= self.max_round \
                 and actual_player == len(players) - 1:
-            self.end_of_game(players)
-            handler['return_code'] = 3
+            # (a tie : no winner, a set drawn)
+            handler['return_code'] = 2 if self.end_of_game(players) is None else 3
         else:
             handler['show'] = (players[actual_player].darts, hit, True)
             handler['sound'] = hit
@@ -294,18 +294,15 @@ class Game(cgame.Game):
 
     def end_of_game(self, players):
         """
-        The winner (the best score ; tied : the first of them), chosen once, the trophies with it
+        The winner (the best score ; tied : None, a draw, the first of them won), chosen once, the
+        trophies with it
         """
         if not getattr(self, 'ended', False):
             self.ended = True
-            bestscoreid = -1
-            bestscore = -10000
-            for player in players:
-                if player.score > bestscore:
-                    bestscore = player.score
-                    bestscoreid = player.ident
-            self.winner = bestscoreid
-            ctrophies.check_game_end_stats(players, players[self.winner], "UP AND DOWN")
+            best = max(player.score for player in players)
+            leaders = [player.ident for player in players if player.score == best]
+            self.winner = leaders[0] if len(leaders) == 1 else None
+            ctrophies.check_game_end_stats(players, self.player_of(players, self.winner), "UP AND DOWN")
         return self.winner
 
     def modern_extra(self, data, players, actual_round, actual_player, end_of_game):
@@ -371,3 +368,9 @@ class Game(cgame.Game):
         """
         return (actual_round % 2 == 1 and not self.negative) \
                 or (actual_round % 2 == 0 and self.negative)
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

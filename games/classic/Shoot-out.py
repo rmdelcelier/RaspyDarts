@@ -167,24 +167,27 @@ class Game(cgame.Game):
         """
         return_code = 0
 
-        # AJOUTE LE BULLS DANS LA LISTE TARGETS AU 8ÈME TOUR
-        if actual_round == 8 and player_launch == 1 or self.multiplicateur == 20:
+        # INITIALISE LES CIBLES DE CHAQUE JOUEUR (each set : the 20 numbers lit again, the multipliers at 1)
+        if self.leds or (actual_round == 1 and player_launch == 1 and actual_player == 0):
             for player in players:
-                Sbull = [f'SB#{self.colors[0]}']
-                Dbull = [f'DB#{self.colors[0]}']
-                self.rpi.set_target_leds('|'.join(Sbull + Dbull))
-                player.targets = player.targets + Sbull + Dbull
+                player.targets = [f'{mult}{number}#{self.colors[0]}' for mult in ('S', 'D', 'T', 's')
+                                  for number in range(1, 21)]
+                player.multiplicateur = 1
+                player.super_multiplicateur = 1
+                player.bull_done = False
+            self.multiplicateur = 1
+            self.super_multiplicateur = 1
+            self.leds = False
 
-        # INITIALISE LES LEDS POUR CHAQUE JOUEUR
-        if self.leds:
-            for player in players:
-                hitsS = [f'S{number}#{self.colors[0]}' for number in range(1, 21)]
-                hitss = [f's{number}#{self.colors[0]}' for number in range(1, 21)]
-                hitsD = [f'D{number}#{self.colors[0]}' for number in range(1, 21)]
-                hitsT = [f'T{number}#{self.colors[0]}' for number in range(1, 21)]
-                self.rpi.set_target_leds('|'.join(hitsS + hitsD + hitsT + hitss))
-                player.targets = hitsS + hitsD + hitsT + hitss
-                self.leds = False
+        # AJOUTE LE BULL AUX CIBLES : au 8e tour, ou quand le joueur a touché ses 20 numéros (his own
+        # targets, once : it was added to everybody at each dart)
+        player = players[actual_player]
+        bull = [f'SB#{self.colors[0]}', f'DB#{self.colors[0]}']
+        numbers_left = any(target[1:].split('#')[0].isdigit() for target in player.targets)
+        if (actual_round >= 8 or not numbers_left) and not getattr(player, 'bull_done', False) \
+                and bull[0] not in player.targets:
+            player.targets = player.targets + bull
+            self.rpi.set_target_leds('|'.join(player.targets))
 
         if player_launch == 1:
             players[actual_player].reset_darts()
@@ -244,17 +247,23 @@ class Game(cgame.Game):
         
 
 
-        # SI ON TOUCHE SB OU DB AU 8ème TOUR
-        if (hit == 'SB' or hit == 'DB') and (actual_round == 8 or self.multiplicateur == 20):
+        # SI ON TOUCHE LE BULL ALLUMÉ (one target, the simple and the double : put out once touched, a
+        # Bull touched again does not raise the multiplier)
+        if hit in ('SB', 'DB') and hit + '#green' in players[actual_player].targets:
+            players[actual_player].targets = [target for target in players[actual_player].targets
+                                              if target not in ('SB#green', 'DB#green')]
+            players[actual_player].bull_done = True
             self.multiplicateur = players[actual_player].multiplicateur
             players[actual_player].multiplicateur += 1
             if self.super_shoot_out:
                 self.super_multiplicateur = players[actual_player].super_multiplicateur
                 players[actual_player].super_multiplicateur += 1
             self.calcul = True
+            self.rpi.set_target_leds('')
+            self.rpi.set_target_leds('|'.join(players[actual_player].targets))
 
         # QUAND ON TOUCHE UN SEGMENT ALLUMÉ (prend en compte l'option self.segment)
-        if hit + '#green' in players[actual_player].targets:
+        elif hit + '#green' in players[actual_player].targets:
             try:
                 while True:
                     if self.segment:
@@ -330,7 +339,7 @@ class Game(cgame.Game):
             if self.winner is not None:
                 if not self.game_ended:
                     self.game_ended = True
-                    winning_player = players[self.winner]
+                    winning_player = self.player_of(players, self.winner)
                     ctrophies.check_game_end_stats(players, winning_player, "SHOOT-OUT")
                 
                 handler['return_code'] = 3
@@ -348,7 +357,7 @@ class Game(cgame.Game):
             if winner_idx is not None:
                 if not self.game_ended:
                     self.game_ended = True
-                    winning_player = players[winner_idx]
+                    winning_player = self.player_of(players, winner_idx)
                     ctrophies.check_game_end_stats(players, winning_player, "SHOOT-OUT")
                 handler['return_code'] = winner_idx
             else:

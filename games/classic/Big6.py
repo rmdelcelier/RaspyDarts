@@ -53,7 +53,8 @@ class Game(cgame.Game):
         self.simple = options['simple50']
         
         self.sudden_death = True ###options['suddendeath']
-        self.lives = int(options['lives'])
+        # (at least one : with none, all were out at their first dart)
+        self.lives = max(1, int(options['lives']))
 
         if self.sudden_death:
             self.headers[3] = 'Vies'
@@ -106,6 +107,9 @@ class Game(cgame.Game):
                 player.lives = self.lives
                 player.alive = True
                 player.columns[3] = (player.lives, 'int')
+            # (a new set : from the 6 again, not the target left by the set before)
+            self.targets = ['S6#green', 'D6#green', 'T6#green'] if self.segment else ['S6#green']
+            self.check = False
 
         # Each new player
         if player_launch == 1:
@@ -390,10 +394,16 @@ class Game(cgame.Game):
 
     
     def get_winner(self, players):
+        '''
+        The last one alive (his ident : the players are sorted between the sets) ; alone, he plays until
+        his last life or the last round (post_round_check)
+        '''
+        if len(players) < 2:
+            return None
         nb_winner = 0
         for i in range(0, len(players)):
             if players[i].alive:
-                winner = i
+                winner = players[i].ident
                 nb_winner += 1
 
         if nb_winner == 1:

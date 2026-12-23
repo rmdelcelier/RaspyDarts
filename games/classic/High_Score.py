@@ -461,6 +461,14 @@ class Game(cgame.Game):
         ''' The lives : only with the sudden death (alone, a player has none : forced off) '''
         return super().modern_hidden_options() + (() if self.sudden_death else ('lives', 'suddendeath'))
 
+    def early_player_button(self, players, actual_player, actual_round):
+        '''
+        Joueur suivant : the next player, also at the last round (the end, its winner : post_round_check,
+        called once the darts left are missed ; the default said « last round reached », no winner)
+        '''
+        self.display.message([self.display.lang.translate('Missed !')], 1000, None, 'middle', 'big')
+        return 1
+
     def miss_button(self, players, actual_player, actual_round, player_launch):
         print('miss')
         players[actual_player].columns[player_launch-1] = ('MISS', 'str')

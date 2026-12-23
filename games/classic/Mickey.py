@@ -955,12 +955,12 @@ class Game(cgame.Game):
             return
         ### TROPHEES DE VICTOIRE ---
         if not self.teaming:
-            if self.winner < len(players):
-                winning_player = players[self.winner]
-                ctrophies.check_game_end_stats(players, winning_player, "MICKEY")
+            ctrophies.check_game_end_stats(players, self.player_of(players, self.winner), "MICKEY")
         else:
-            mate_idx = self.mate(self.winner, len(players))
-            winning_names = [players[self.winner].name, players[mate_idx].name]
+            # (winner : an ident ; the mate : by the places)
+            place = players.index(self.player_of(players, self.winner))
+            mate_idx = self.mate(place, len(players))
+            winning_names = [players[place].name, players[mate_idx].name]
             ctrophies.check_team_game_end_stats(players, winning_names, "MICKEY")
 
     def refresh_stats(self, players, actual_round):
@@ -1026,7 +1026,8 @@ class Game(cgame.Game):
         """
         Sort players for next set
         """
-        players.sort(key=self.get_score)
+        # (cutthroat : the fewest points win ; in teams, the pairs kept)
+        self.loser_first(players, self.get_score, low=bool(getattr(self, 'cutthroat', False)))
 
     def mate(self, actual_player, nb_players):
         """

@@ -333,6 +333,11 @@ class Game(cgame.Game):
         '''
         self.infos = ''
 
+        # A new set : everybody from the 1 again (not the number reached in the set before)
+        if actual_round == 1 and actual_player == 0 and player_launch == 1:
+            for player in players:
+                player.actual_hit = 1
+
         # The common rule : the number of the round (the Bull after the 20)
         if self.common_rule:
             players[actual_player].actual_hit = actual_round if actual_round <= 20 else 'B'
@@ -440,7 +445,7 @@ class Game(cgame.Game):
         self.winner = winner
         if winner is not None:
             self.infos += f"Current winner is Player {winner}{self.lf}"
-            ctrophies.check_game_end_stats(players, players[winner], "SHANGHAI")
+            ctrophies.check_game_end_stats(players, self.player_of(players, winner), "SHANGHAI")
         return winner
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
@@ -508,3 +513,9 @@ class Game(cgame.Game):
             player.stats['Score'] = player.score
             player.stats['Reached Score'] = player.actual_hit
             player.stats['Hits'] = player.get_total_hit()
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)

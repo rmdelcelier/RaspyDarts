@@ -731,3 +731,9 @@ class Game(cgame.Game):
 
         if player_launch >= self.nb_darts:
             self.display.save_background()
+
+    def next_set_order(self, players):
+        """
+        The next set : the loser of this one starts (the worst score first)
+        """
+        self.loser_first(players)
