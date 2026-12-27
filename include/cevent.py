@@ -343,6 +343,10 @@ class Event:
         """
         threads = []
         self.logs.debug(f"Received {event} / {data} / limit = {limit}")
+        # A device alone ('DMD') : a list, else its letters were filtered below (light out of
+        # games on : no message reached the DMD in the menus)
+        if isinstance(limit, str):
+            limit = [limit]
         if self.mqtt_client is not None and event is not None:
             if event == 'leds':
                 self.mqtt_publish(self.target_topic, f"leds|{data}")
