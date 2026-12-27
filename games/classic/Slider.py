@@ -342,34 +342,30 @@ class Game(cgame.Game):
                 players[actual_player].leds = str(b) 
    
         elif (hit[1:]) == '20' and int(players[actual_player].leds) >= 20 :
-                if self.double :
-                        if hit[:1] == 'D' :
+                # (Double and Triple together : both count, as on the other numbers)
+                if self.double or self.triple :
+                        if self.double and hit[:1] == 'D' :
                                 score = 4
-                                saut = 2 
-                        else :
-                                score = 0
-                                saut = 0
-                elif self.triple :
-                        if hit[:1] == 'T' :
-                                score = 6
-                                saut = 3 
-                        else :
-                                score = 0
-                                saut = 0
-                elif not self.triple and not self.double :
-                        if hit[:1] == 'S' :
-                                score = 1
-                                saut = 1
-                        elif hit[:1] == 'D' :
-                                score = 2
                                 saut = 2
-                        elif hit[:1] == 'T' :
-                                score = 3  
-                                saut = 3  
+                        elif self.triple and hit[:1] == 'T' :
+                                score = 6
+                                saut = 3
+                        else :
+                                score = 0
+                                saut = 0
+                elif hit[:1] == 'S' :
+                        score = 1
+                        saut = 1
+                elif hit[:1] == 'D' :
+                        score = 2
+                        saut = 2
+                elif hit[:1] == 'T' :
+                        score = 3
+                        saut = 3
                 else :
                         score = 0
                         saut = 0
-                
+
                 # (the 20 with the right multiple only)
                 if self.bull or saut == 0 :
                         self.gagne = False
