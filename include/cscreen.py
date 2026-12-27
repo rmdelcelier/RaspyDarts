@@ -894,7 +894,7 @@ class Screen(pygame.Surface):
         '''
         Send Cheer to dmd : usefull ??
         '''
-        self.dmd.send_text(self.lang.translate('dmd-bestwin'), tempo=2)
+        self.dmd.send_text(self.lang.translate('dmd-bestwin'))
 
     def get_ips(self):
         '''
@@ -3343,11 +3343,11 @@ class Screen(pygame.Surface):
         nb_players = 0
 
         if context == 'pref':
-            self.dmd.send_text(self.lang.translate('dmd-player-favorites'), tempo = 1)
+            self.dmd.send_text(self.lang.translate('dmd-player-favorites'))
         elif context == 'bank':
-            self.dmd.send_text(self.lang.translate('dmd-player-bank'), tempo = 1)
+            self.dmd.send_text(self.lang.translate('dmd-player-bank'))
         else:
-            self.dmd.send_text(self.lang.translate('dmd-player-choice'), tempo = 1)
+            self.dmd.send_text(self.lang.translate('dmd-player-choice'))
 
         for player in favorites:
             if len(player) > 0:
@@ -5489,7 +5489,7 @@ class Screen(pygame.Surface):
         '''
         selected = 1
         servers = []
-        self.dmd.send_text(self.lang.translate('dmd-server-favorites'), tempo = 1)
+        self.dmd.send_text(self.lang.translate('dmd-server-favorites'))
 
         # (written with or without a space after the comma)
         for f in str(favorites).split(','):
@@ -5571,7 +5571,7 @@ class Screen(pygame.Surface):
         '''
         selected = 1
 
-        self.dmd.send_text(self.lang.translate('dmd-game-favorites'), tempo = 1)
+        self.dmd.send_text(self.lang.translate('dmd-game-favorites'))
 
         unnumbered = self.favorites().unnumbered(favorites)
         having = self.games_with_favorites(unnumbered)
@@ -6171,7 +6171,7 @@ class Screen(pygame.Surface):
         Backups menu
         '''
         selected = 1
-        self.dmd.send_text(self.lang.translate('dmd-backup-menu'), tempo = 1)
+        self.dmd.send_text(self.lang.translate('dmd-backup-menu'))
 
         while True:
             files_list = self.get_backups_list()
@@ -8702,7 +8702,7 @@ class Screen(pygame.Surface):
                 selected = index
 
         nb_elements = len(events)
-        self.dmd.send_text(f"{self.lang.translate('animations')}", tempo=2)
+        self.dmd.send_text(f"{self.lang.translate('animations')}")
 
         refresh = True
 
@@ -13860,7 +13860,7 @@ class Screen(pygame.Surface):
         selected = 1
 
         if not load:
-            self.dmd.send_text(self.lang.translate('dmd-game-choice'), tempo=1)
+            self.dmd.send_text(self.lang.translate('dmd-game-choice'))
 
         games = []
         index = 1
@@ -14533,7 +14533,7 @@ class Screen(pygame.Surface):
         self.logs.debug("Waiting for game options")
 
         # Show message on Raspydarts DMD
-        self.dmd.send_text(self.lang.translate('game-options'), tempo=1)
+        self.dmd.send_text(self.lang.translate('game-options'))
         self.dmd.send_text(game.upper().replace('_', ' '))
 
         # List avaiables themes

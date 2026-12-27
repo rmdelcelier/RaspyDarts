@@ -1362,11 +1362,11 @@ class Game:
         """
         return self.video_player.play_video(video)
 
-    def SendTextToDmd(self, text, tempo=None, sens=None, iteration=None):
+    def SendTextToDmd(self, text, sens=None, iteration=None):
         """
         Send text to dmd
         """
-        self.dmd.send_text(text, tempo, sens, iteration)
+        self.dmd.send_text(text, sens, iteration)
 
     def get_hit_unit(self, hit):
         """

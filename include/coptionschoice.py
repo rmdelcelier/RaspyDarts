@@ -681,7 +681,7 @@ class OptionsChoice:
     def run(self):
         screen = self.screen
         screen.logs.debug("Waiting for game options")
-        screen.dmd.send_text(screen.lang.translate('game-options'), tempo=1)
+        screen.dmd.send_text(screen.lang.translate('game-options'))
         screen.dmd.send_text(self.game.upper().replace('_', ' '))
         self.layout()
         # Lancer la partie selected first (as Continuer always was)

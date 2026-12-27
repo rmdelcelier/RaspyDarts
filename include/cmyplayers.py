@@ -258,7 +258,7 @@ class MyPlayersScreen(PlayersScreen):
     def run(self, colors_available=None):
         screen = self.screen
         translate = self.translate
-        screen.dmd.send_text(translate('dmd-my-players'), tempo=1)
+        screen.dmd.send_text(translate('dmd-my-players'))
         self.colors = [(value, tuple(pygame.Color(value))[:3]) for value in colors_available or []
                        if value in pygame.color.THECOLORS]
         self.reload()

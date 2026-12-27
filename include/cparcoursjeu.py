@@ -506,7 +506,7 @@ class JourneyGameChoice(GameChoice):
 
     def loop(self, selected_game=None):
         screen = self.screen
-        screen.dmd.send_text(screen.lang.translate('dmd-game-choice'), tempo=1)
+        screen.dmd.send_text(screen.lang.translate('dmd-game-choice'))
         selected = 0
         if selected_game is not None:
             selected = next((index for index, entry in enumerate(self.entries) if entry == selected_game
