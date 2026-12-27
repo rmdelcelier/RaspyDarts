@@ -159,9 +159,8 @@ class Cdmd():
         if iteration :
             msg += f'|{iteration}'
 
-        if tempo :
-            msg += f'|{tempo}'
-
+        # tempo not sent : no such field for Raspy2DMD (msg|text|direction|passes), read as
+        # the direction (msg|text|1) it showed nothing
         self.send(msg)
 
     def game_start(self, game):
