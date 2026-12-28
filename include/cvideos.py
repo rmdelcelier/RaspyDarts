@@ -143,7 +143,8 @@ def player_command(player, video, volume=None, window=None):
     """
     if player == 'omxplayer':
         arguments, window = omxplayer_turned(window)
-        command = ['omxplayer'] + arguments
+        # --no-osd : else « Pause 00:00/00:00 » written on the video while it is held (pause_player)
+        command = ['omxplayer', '--no-osd'] + arguments
         if volume is not None:
             command += ['--vol', f'{volume}']
         if window is not None:
@@ -239,6 +240,21 @@ def stop_player(player, process):
     else:
         # vlc needs more than 2 seconds to close when asked politely
         process.kill()
+
+
+def pause_player(player, process):
+    '''
+    A video launched without waiting for its end held on its picture, its sound cut (omxplayer, its
+    Â« p Â» key) : the screen drawn under it, then stop_player ; False : not done
+    '''
+    if player != 'omxplayer' or not hasattr(process, 'poll') or process.poll() is not None:
+        return False
+    try:
+        process.stdin.write('p' if isinstance(process.stdin, io.TextIOBase) else b'p')
+        process.stdin.flush()
+    except (OSError, ValueError, AttributeError):
+        return False
+    return True
 
 
 class Videos():

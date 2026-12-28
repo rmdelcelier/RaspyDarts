@@ -160,9 +160,14 @@ class Game:
         share = self.display.sound_share('start_video')
         self.video_player.volume = max(-6000, base + round(2000 * math.log10(share))) if share and base > -6000 else -6000
         try:
-            return self.video_player.play_video(video, until_shown=2)
+            played = self.video_player.play_video(video, until_shown=2)
         finally:
             self.video_player.volume = volume
+        if played:
+            # Its last picture put under it while it plays (raspydarts.py, the wait for its end) : seen
+            # at its end until the screen of the game (not the options)
+            self.display.game_intro_started(video)
+        return played
 
     def get_score_from_hit(self, hit, sb_value=25, db_value=50):
         """

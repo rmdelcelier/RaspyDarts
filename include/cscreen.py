@@ -11768,6 +11768,7 @@ class Screen(pygame.Surface):
         if name != 'main':
             return
         self.prepare_intro_picture()
+        self.prepare_game_intro_pictures()
         if self.main_menu_seen:
             return
         self.main_menu_seen = True
@@ -11799,6 +11800,62 @@ class Screen(pygame.Surface):
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except OSError as error:
             self.logs.debug(f"Last picture of the intro video not prepared : {error}")
+
+    # The last pictures of the videos of the start of the games (include/cintropictures.py)
+    game_intro_pictures = None
+
+    def prepare_game_intro_pictures(self, videos=None):
+        '''
+        The last pictures of the videos of the start of the games (all those of the theme, or these
+        ones), made in the background : shown under the video (paint_game_intro_picture). With
+        omxplayer only (the other players : the window of the game hidden under the video)
+        '''
+        if not intro_over_screen() or str(self.config.config['SectionGlobals'].get('game_intro_video', True)) == 'False':
+            return
+        from include import cintropictures    # pylint: disable=import-outside-toplevel
+        try:
+            if self.game_intro_pictures is None:
+                self.game_intro_pictures = cintropictures.Preparer(self.logs)
+            if videos is None:
+                videos = cintropictures.intro_videos(self.file_class)
+            self.game_intro_pictures.add(videos, self.screen.get_size())
+        except (OSError, pygame.error, KeyError, AttributeError) as error:
+            self.logs.debug(f"Last pictures of the videos of the start not prepared : {error}")
+
+    # The video of the start of a game which plays (its path, launched at), its last picture not put
+    # under it yet
+    game_intro_playing = None
+    # Seconds before its last picture is put under it : omxplayer says its layer is set 0.2 s before its
+    # first picture is seen (measured on a Pi 3), the last picture was seen before the video
+    GAME_INTRO_COVERED = 1.5
+
+    def game_intro_started(self, video):
+        self.game_intro_playing = (video, time.monotonic()) if video and intro_over_screen() else None
+
+    def paint_game_intro_picture(self, now=False):
+        '''
+        The video of the start of a game plays (omxplayer, above the screen) : its last picture in the
+        window under it, once (GAME_INTRO_COVERED after its start ; now : it is over or cut), seen at its
+        end until the screen of the game is drawn (the screen of the options was seen again there).
+        Not made yet : made for the next time
+        '''
+        if self.game_intro_playing is None:
+            return
+        video, started = self.game_intro_playing
+        if not now and time.monotonic() - started < self.GAME_INTRO_COVERED:
+            return
+        self.game_intro_playing = None
+        from include import cintropictures    # pylint: disable=import-outside-toplevel
+        picture = cintropictures.picture_of(video, self.screen.get_size())
+        if not os.path.isfile(picture):
+            self.prepare_game_intro_pictures([video])
+            return
+        try:
+            self.screen.blit(pygame.image.load(picture).convert(), (0, 0))
+            pygame.display.flip()
+            self.logs.debug(f"Last picture of {os.path.basename(video)} under it")
+        except (pygame.error, OSError) as error:
+            self.logs.debug(f"Last picture of {video} not shown : {error}")
 
     def main_menu(self):
         '''

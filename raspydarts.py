@@ -2541,6 +2541,18 @@ try:
             # the ones of the end of the game (a second at least to decode, before the winner)
             display.prepare_sound('next_player', 'winneris', 'winnerare', 'victory', 'set_victory')
 
+        # The video of the start cut by the player, held on its picture until the next screen is drawn
+        cut_video = None
+
+        def stop_cut_video():
+            global cut_video    # pylint: disable=global-statement
+            if cut_video is not None:
+                try:
+                    cvideos.stop_player(video_player.player, cut_video)
+                except Exception as error:    # pylint: disable=broad-except
+                    logs.debug(f"Intro video not stopped : {error}")
+                cut_video = None
+
         # Main loop (every input runs a loop - a dart, a button or a click)
         while not match_done:
             while not set_done:
@@ -2634,7 +2646,12 @@ try:
                     # The display « Moderne » : no band with the name, the card of the player takes the
                     # screen at once (its animation), nothing to wait for
                     modern_display = getattr(game, 'display_mode', None) == 'modern'
-                    if handler['announcement'] is None and not modern_display:
+                    # (the video of the start plays : the name after it, over its last picture)
+                    intro_plays = hasattr(intro_video, 'poll') and intro_video.poll() is None
+                    if not intro_plays:
+                        display.game_intro_playing = None
+                    show_name = handler['announcement'] is None and not modern_display
+                    if show_name and not intro_plays:
                         display.message([players[actual_player].name], 0, None, 'middle', 'big')
                     # « Joueur suivant » said (a short sound) : the name after it and a short pause, not over it
                     # (a music between the players goes on under the name, see next_music)
@@ -2656,17 +2673,26 @@ try:
                     # The first player announced once the intro is over (its video, its music), not
                     # over it (30 s at the most : a player of videos which would not end). A dart, a
                     # key or a click cuts the wait : the game never waits deaf
-                    cut = rpi.wait_while(lambda: (hasattr(intro_video, 'poll') and intro_video.poll() is None)
-                                         or (intro_music is not None and intro_music.get_busy()), 30)
+                    def intro_on():
+                        # (the last picture of the video put under it once it covers the screen)
+                        display.paint_game_intro_picture()
+                        return (hasattr(intro_video, 'poll') and intro_video.poll() is None) \
+                            or (intro_music is not None and intro_music.get_busy())
+                    cut = rpi.wait_while(intro_on, 30)
                     if cut:
                         # The intro cut as it is : not a video still seen and sounds mixed once the
-                        # dart is counted and announced
-                        try:
-                            cvideos.stop_player(video_player.player, intro_video)
-                        except Exception as error:    # pylint: disable=broad-except
-                            logs.debug(f"Intro video not stopped : {error}")
+                        # dart is counted and announced. Its picture held, its sound cut, until the next
+                        # screen is drawn under it (stop_cut_video) : neither the last picture of the
+                        # video nor the screen of the options seen between them
+                        display.game_intro_playing = None
+                        cut_video = intro_video
+                        if not cvideos.pause_player(video_player.player, intro_video):
+                            stop_cut_video()
                         if intro_music is not None:
                             intro_music.fadeout(200)
+                    else:
+                        # (a video shorter than the time to put its last picture)
+                        display.paint_game_intro_picture(now=True)
                     intro_video = intro_music = None
                     if cut == 'input':
                         # The button which cut it, read now (kept by wait_while) : one which leaves the
@@ -2676,6 +2702,13 @@ try:
                         intro_quit = pressed in ('escape', 'GAMEBUTTON', 'BTN_CANCEL', 'BTN_GAMEBUTTON', 'BTN_BACK',
                                                  'BACKUPBUTTON')
                         logs.debug(f"Intro cut by {pressed}{' : the game is left' if intro_quit else ''}")
+                    if cut_video is not None and (show_name or intro_quit):
+                        # (the name, or « Partie interrompue », comes on the background ; else the board)
+                        display.display_background()
+                        display.update_screen()
+                        stop_cut_video()
+                    if show_name and intro_plays and not intro_quit:
+                        display.message([players[actual_player].name], 0, None, 'middle', 'big')
                     if not intro_quit:
                         # Play sound for first dart (playername otherwise default) ; not over a dart
                         # just thrown, which is announced (quiet : the round begins all the same, GranBoard
@@ -2702,6 +2735,10 @@ try:
                         logs.error(f"Problem sending random value to slave clients : {exception}")
                         # On eteint la cible si besoin
                         dispatcher.publish('off', limit=['TARGET', 'STRIP', 'OTHER'])
+
+                if pre_dart in (2, 3, 4) or player_launch > game.nb_darts:
+                    # (no board drawn)
+                    stop_cut_video()
 
                 # If the player is allowed to play
                 if pre_dart not in (2, 3, 4) and player_launch <= game.nb_darts:
@@ -2738,6 +2775,9 @@ try:
                                         game.nb_darts, game.logo, game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
                                         Set=Set, MaxSet=nb_sets
                                         )
+
+                    # (the video of the start cut : the board is under it)
+                    stop_cut_video()
 
                     # The segment lit for this dart (once : see below)
                     stroke_lit = None

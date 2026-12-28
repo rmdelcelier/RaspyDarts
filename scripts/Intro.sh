@@ -167,6 +167,20 @@ last_picture_of() {
 }
 if [ "$1" = "prepare" ]; then
 	command -v ffmpeg > /dev/null 2>&1 || exit 0
+	# The height of the video on the screen, as omxplayer shows it : fitted to the aspect the HDMI link gives,
+	# not to the pixels (include/cintropictures.py pixel_aspect ; a screen of 1024 x 600 given as 15/9 : the
+	# picture higher than the video seemed to grow at its end). Another screen : the pictures made again
+	pixel=1.0
+	if [ "$orientation" = 0 ]; then
+		pixel="`cd "$RASPYDARTS_DIR" && python3 -m include.cintropictures 2> /dev/null`"
+		[ -n "$pixel" ] || pixel="`cat "$LAST_PICTURES/pixels.txt" 2> /dev/null`"
+		[ -n "$pixel" ] || pixel=1.0
+	fi
+	mkdir -p "$LAST_PICTURES" || exit 0
+	if [ "$pixel" != "`cat "$LAST_PICTURES/pixels.txt" 2> /dev/null`" ]; then
+		rm -f "$LAST_PICTURES"/*.png
+		echo "$pixel" > "$LAST_PICTURES/pixels.txt"
+	fi
 	# (videos of a folder intro : one at random at each start, all of them made)
 	case "$video" in
 		*/intro/*) videos="`find "$(dirname "$video")" -maxdepth 1 -type f \( -name "*.mp4" -o -name "*.mkv" \)`" ;;
@@ -176,7 +190,7 @@ if [ "$1" = "prepare" ]; then
 		picture="`last_picture_of "$one"`"
 		[ -z "$one" ] || [ -s "$picture" ] && continue
 		mkdir -p "$LAST_PICTURES" || exit 0
-		ffmpeg -v error -y -threads 1 -sseof -0.1 -i "$one" -an -update 1 "${picture%.png}.tmp.png" < /dev/null \
+		ffmpeg -v error -y -threads 1 -sseof -0.1 -i "$one" -an -update 1 -vf "format=rgb24,scale=iw:ih*$pixel" "${picture%.png}.tmp.png" < /dev/null \
 			&& [ -s "${picture%.png}.tmp.png" ] && mv -f "${picture%.png}.tmp.png" "$picture"
 		rm -f "${picture%.png}.tmp.png"
 	done
