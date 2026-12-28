@@ -1786,10 +1786,14 @@ msgstr "Treffen Sie den Drachen für Punkte.\n"
 "\n"
 "OPTIONEN:\n"
 "Runden: Gesamtzahl Runden.\n"
+"Drachengeschwindigkeit: Er rückt alle N Millisekunden um ein Feld vor (Standard 500).\n"
 " "
 
 msgid "Dragon-max_round"
 msgstr "Anzahl Runden"
+
+msgid "Dragon-Time"
+msgstr "Drachengeschwindigkeit (ms)"
 
 ######## DUEL ######
 

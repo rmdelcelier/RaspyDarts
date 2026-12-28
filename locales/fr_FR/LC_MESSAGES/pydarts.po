@@ -1807,10 +1807,14 @@ msgstr "Touchez le dragon pour marquer des points.\n"
 "\n"
 "OPTIONS\n"
 "Nb de tours : Détermine le nb de tours\n"
+"Vitesse du dragon : il avance d'une case toutes les N millisecondes (500 par défaut)\n"
 " "
 
 msgid "Dragon-max_round"
 msgstr "Nombre de tours"
+
+msgid "Dragon-Time"
+msgstr "Vitesse du dragon (en ms)"
 
 ######## DUEL ######
 

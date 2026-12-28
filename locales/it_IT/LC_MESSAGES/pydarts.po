@@ -1787,10 +1787,14 @@ msgstr "Colpisci il drago per fare punti.\n"
 "\n"
 "OPZIONI:\n"
 "Turni: Numero totale di turni.\n"
+"Velocità del drago: avanza di una casella ogni N millisecondi (500 di default).\n"
 " "
 
 msgid "Dragon-max_round"
 msgstr "Numero di turni"
+
+msgid "Dragon-Time"
+msgstr "Velocità del drago (ms)"
 
 ######## DUEL ######
 

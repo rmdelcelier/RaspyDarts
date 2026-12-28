@@ -1787,10 +1787,14 @@ msgstr "Acierta al dragón para sumar puntos.\n"
 "\n"
 "OPCIONES:\n"
 "Rondas: Número total de rondas.\n"
+"Velocidad del dragón: avanza una casilla cada N milisegundos (500 por defecto).\n"
 " "
 
 msgid "Dragon-max_round"
 msgstr "Número de rondas"
+
+msgid "Dragon-Time"
+msgstr "Velocidad del dragón (ms)"
 
 ######## DUEL ######
 

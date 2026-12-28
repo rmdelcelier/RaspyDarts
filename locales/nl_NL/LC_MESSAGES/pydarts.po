@@ -1801,10 +1801,14 @@ msgstr "Raak de draak om punten te scoren.\n"
 "\n"
 "OPTIES:\n"
 "Aantal rondes: Bepaalt het aantal rondes\n"
+"Snelheid draak: hij schuift elke N milliseconden één vak op (standaard 500).\n"
 " "
 
 msgid "Dragon-max_round"
 msgstr "Aantal rondes"
+
+msgid "Dragon-Time"
+msgstr "Snelheid draak (in ms)"
 
 ######## DUEL ######
 

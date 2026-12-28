@@ -1787,10 +1787,14 @@ msgstr "Hit the dragon to score points.\n"
 "\n"
 "OPTIONS:\n"
 "Rounds: Total number of rounds.\n"
+"Dragon speed: it moves one step every N milliseconds (500 by default).\n"
 " "
 
 msgid "Dragon-max_round"
 msgstr "Number of rounds"
+
+msgid "Dragon-Time"
+msgstr "Dragon speed (ms)"
 
 ######## DUEL ######
 

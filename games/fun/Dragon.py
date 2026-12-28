@@ -11,7 +11,7 @@ from include import cgame
 VERSION = '1.00'
 LOGO = 'Dragon.png' # Background image - relative to images folder
 HEADERS = ['D1', 'D2', 'D3', '', 'Round', '', ''] # Columns headers - Must be a string
-OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 8} # Dictionnay of options
+OPTIONS = {'theme': 'default', 'display': 'modern', 'max_round': 8, 'Time': 500} # Dictionnay of options
 NB_DARTS = 3
 # The display : Classique or Moderne (include/cmodern.py)
 OPTION_CHOICES = {'display': cgame.DISPLAY_CHOICES}
@@ -59,6 +59,9 @@ class Game(cgame.Game):
         # For rpi
         self.rpi = rpi
         self.dmd = dmd
+        # Read by the engine (game.time) : pre_dart_check, which moves the dragon, is called every
+        # self.time ms while waiting for a dart (default 500, as a favorite saved without it)
+        self.time = int(options.get('Time', 500))
 
         self.first = True
   
