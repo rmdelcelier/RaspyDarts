@@ -41,6 +41,10 @@ GPIO_STUCK = 10
 # A mouse event this soon after a finger : the one the system makes for the finger (s). The
 # system moves its pointer again 0.75 s after a finger is lifted (measured)
 FINGER_MOUSE = 2.0
+# The only keys which may repeat while they are held (the screens of the journey, the editors : see
+# pygame.key.set_repeat) : those which move or adjust
+REPEATED_KEYS = frozenset((pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN, pygame.K_PAGEUP, pygame.K_PAGEDOWN,
+                           pygame.K_PLUS, pygame.K_MINUS, pygame.K_EQUALS, pygame.K_KP_PLUS, pygame.K_KP_MINUS))
 # A motion of the mouse shows the pointer if no finger comes within this time (s) : under X11
 # each touch first moves the pointer of the system, as a mouse not marked as a touch, just
 # before the finger (measured with a touchscreen : the same millisecond)
@@ -178,6 +182,8 @@ class Craspberry():
         Init class
         """
         self.logs = logs
+        # Keys pressed, their release not read yet (see keyboard_mouse)
+        self.keys_down = set()
         self.shift = False
         self.config = config
         self.event = event
@@ -1523,11 +1529,20 @@ class Craspberry():
 
             # Case of Key UP
             if event.type == pygame.KEYUP:
+                self.keys_down.discard(event.key)
                 if pygame.key.name(event.key) == 'left shift':
                     self.shift = False
 
             # Case of key DOWN
             elif event.type == pygame.KEYDOWN:
+                # A press repeated by pygame, not a new one : its release not read yet. A screen long to
+                # draw (the options of a game, 0.35 s on a Pi 3) had Enter repeated though released : the
+                # game started at once, its options not seen (← → : two games further for one press)
+                repeated = event.key in self.keys_down
+                self.keys_down.add(event.key)
+                if repeated and pygame.key.get_repeat()[0] \
+                        and (event.key not in REPEATED_KEYS or not pygame.key.get_pressed()[event.key]):
+                    continue
                 # Mode capture : F1 / Print Screen take the screen, Escape ends it (for no screen)
                 if self.capture is not None and self.capture.active:
                     if event.key in (pygame.K_F1, pygame.K_PRINT, pygame.K_SYSREQ):
@@ -1598,6 +1613,10 @@ class Craspberry():
                 if getattr(self, 'pointer_pending', None) is None:
                     self.pointer_pending, self.pointer_motions = time.monotonic(), 0
                 self.pointer_motions += 1
+        # All the events read : a key whose release was read elsewhere is not held any more
+        if self.keys_down:
+            pressed = pygame.key.get_pressed()
+            self.keys_down = {key for key in self.keys_down if pressed[key]}
         # Everything above failed, return -1 (0 is a valid char)
         return None
 
