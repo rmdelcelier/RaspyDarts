@@ -271,10 +271,16 @@ class Craspberry():
                 if segment in config.GPIO_BUTTONS_CONFIG:
                         if not pins_usable:
                             continue
-                        if 0 < int(config.config['SectionKeys'][segment]) <= MAX_GPIO:
-                            self.pins[segment] = int(config.config['SectionKeys'][segment])
+                        pin = int(config.config['SectionKeys'][segment])
+                        if not 0 < pin <= MAX_GPIO:
+                            self.logs.error(f"Unexpected GPIO pin : {config.config['SectionKeys'][segment]}")
+                        elif pin in self.busy_gpio():
+                            # A pin of the matrix of the target (or of the LED, of another button) : its
+                            # button would be pressed by the darts of this column, and the target scan
+                            # disturbed (as gpio_buttons does for [Raspberry])
+                            self.logs.error(f"GPIO {pin} of the button {segment} already used : left aside")
                         else:
-                            self.logs.error("Unexpected GPIO pin : {config.config['SectionKeys'][segment]}")
+                            self.pins[segment] = pin
                 elif segment in config.default_SectionKeys:
                     self.keys[config.config['SectionKeys'][segment]] = segment
                 else:
