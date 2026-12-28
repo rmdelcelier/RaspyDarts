@@ -11,8 +11,10 @@ he aimed at is not known) : not recorded. Kept in ~/.raspydarts/ghosts/<player>.
 
 What is learnt : for each ring aimed at (single, double, triple, bull), the darts as they landed
 around it : how many segments beside (left, right), which ring (the same one, another, the bull,
-missed). The ghost aims at what the game lights (the highest number, its triple first) and throws one of
-these darts again around it : his good and bad darts in their proportions. When the game lights nothing,
+missed). Several rings of the number lit (round the clock, Shanghai... : any of them counts) : the
+number is aimed at ('N20'), not one of its rings, the dart kept as it landed (segments beside, ring).
+The ghost aims at what the game lights (the highest number : its only ring lit, else the number) and
+throws one of these darts again around it : his good and bad darts in their proportions. When the game lights nothing,
 it throws one of his free darts again (each segment as often as he hit it), else at the triple 20.
 """
 
@@ -39,6 +41,8 @@ FREE = '*'
 # A place from the middle (for the nearest aim) : rings
 RADIUS = {'DB': 0.0, 'SB': 1.0, 'T': 3.0, 'S': 2.5, 'D': 5.0, 'MISS': 6.0}
 SEGMENT = re.compile(r'^([ESDT])?(\d{1,2}|B)')
+# The number aimed at, any of its rings (several lit) : 'N20'
+NUMBER = 'N'
 
 
 # ------------------------------------------------------------------ the name of a ghost
@@ -79,6 +83,27 @@ def parse(segment):
     if number not in BOARD:
         return None
     return (ring, number)
+
+
+def parse_aim(text):
+    '''
+    What was aimed at : a segment (parse) or a number, any of its rings ('N20' : ('N', 20))
+    '''
+    text = str(text or '').strip().upper()
+    if text.startswith(NUMBER) and text[1:].isdigit() and int(text[1:]) in BOARD:
+        return (NUMBER, int(text[1:]))
+    return parse(text)
+
+
+def ring_aimed(targets, number):
+    '''
+    What is aimed at on this number among the segments lit : its only ring lit, the number (several
+    lit : any counts), the bull
+    '''
+    rings = [target for target in targets if target[1] == number]
+    if number != 25 and len(rings) > 1:
+        return (NUMBER, number)
+    return choose_aim(rings)
 
 
 def text_of(ring, number):
@@ -125,11 +150,11 @@ def aimed(target_leds, hit):
         return None
     if hit[0] == 'MISS':
         # Missed : what a ghost would have aimed at
-        return choose_aim(targets)
-    # The number nearest to the dart, then its ring a ghost aims at (its triple first : a single 20 with
-    # the triple and the single lit is a triple missed, as the ghost will aim)
+        return ring_aimed(targets, choose_aim(targets)[1])
+    # The number nearest to the dart, then what is aimed at on it : its only ring lit, else the number
+    # (the single, the double and the triple lit : a single 20 is not a triple missed)
     nearest = min(targets, key=lambda target: distance(target, hit))[1]
-    return choose_aim([target for target in targets if target[1] == nearest])
+    return ring_aimed(targets, nearest)
 
 
 def choose_aim(targets):
@@ -201,7 +226,7 @@ def read(player, path=None):
                     item = json.loads(line)
                 except ValueError:
                     continue
-                if isinstance(item, list) and len(item) == 2 and (item[0] == FREE or parse(item[0])) and parse(item[1]):
+                if isinstance(item, list) and len(item) == 2 and (item[0] == FREE or parse_aim(item[0])) and parse(item[1]):
                     darts.append(item)
     except OSError:
         return []
@@ -230,8 +255,9 @@ class Ghost:
 
     def __init__(self, player):
         self.player = player
-        # For each ring aimed at : [(segments beside, ring it landed in or 'same')] ; the bull : the darts
-        self.around = {'S': [], 'D': [], 'T': []}
+        # For each ring aimed at : [(segments beside, ring it landed in or 'same')] ; a number (any ring) :
+        # [(segments beside, ring it landed in)] ; the bull : the darts
+        self.around = {'S': [], 'D': [], 'T': [], NUMBER: []}
         self.bull = []
         # The darts thrown freely (nothing lit) : as they landed
         self.free = []
@@ -239,7 +265,7 @@ class Ghost:
             if aim_text == FREE:
                 self.free.append(hit_text)
                 continue
-            aim, hit = parse(aim_text), parse(hit_text)
+            aim, hit = parse_aim(aim_text), parse(hit_text)
             if aim[0] in ('SB', 'DB'):
                 self.bull.append(hit)
                 continue
@@ -270,7 +296,7 @@ class Ghost:
         if not targets and len(self.free) >= 10:
             # Nothing lit : one of his free darts again (each segment as often as he hits it)
             return random.choice(self.free)
-        aim = choose_aim(targets)
+        aim = ring_aimed(targets, choose_aim(targets)[1]) if targets else choose_aim(targets)
         if aim[0] in ('SB', 'DB'):
             if len(self.bull) >= 5:
                 hit = random.choice(self.bull)
@@ -282,13 +308,15 @@ class Ghost:
                 return aim[0]
             return text_of('S', BOARD[random.randrange(20)]) if ring != 'MISS' else 'MISS'
         pool = self.around.get(aim[0]) if len(self.around.get(aim[0], ())) >= 8 else self.all
+        # A number aimed at (any ring) : a dart of another aim which landed in its ring, the single
+        ring_of_aim = 'S' if aim[0] == NUMBER else aim[0]
         if not pool:
-            return text_of(*aim)
+            return text_of(ring_of_aim, aim[1])
         gap, ring = random.choice(pool)
         if ring in ('SB', 'DB', 'MISS'):
             return ring
         number = BOARD[(BOARD.index(aim[1]) + gap) % 20]
-        return text_of(aim[0] if ring == 'same' else ring, number)
+        return text_of(ring_of_aim if ring == 'same' else ring, number)
 
 
 _ghosts = {}
