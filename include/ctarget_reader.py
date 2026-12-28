@@ -52,6 +52,8 @@ CHIP = '/dev/gpiochip0'
 CHIP_NUMBER = 0
 # The contact is open since this time : the dart is over (bounces included)
 RELEASE = 0.020
+# The column found is confirmed this many times (see column_of)
+CONFIRMED = 2
 # A contact closed longer than this is a dart stuck on the target : the next one is waited
 HOLD_MAX = 0.400
 
@@ -113,6 +115,10 @@ class TargetReader:
         Column whose contact with the line is closed, None if it is open or bounced
         meanwhile. Found by halves (3 steps for 7 columns instead of 7), then confirmed
         alone : a bounce during the search gives a wrong half, the confirmation rejects it.
+        A parasite on the line (a bad wire, a disturbance : high whatever the columns are) was taken for
+        the last column when it went low during the halves, then high again : on a target, 1247 parasites
+        in 10 minutes gave 5 triple 1 nobody threw. The contact of a dart follows its column : the line
+        is high with this column alone, low with all the others, CONFIRMED times.
         '''
         candidates = list(range(len(self.columns)))
         while len(candidates) > 1:
@@ -121,7 +127,12 @@ class TargetReader:
                 candidates = half
             else:
                 candidates = candidates[len(half):]
-        found = self.columns[candidates[0]] if self.lit_by(line, 1 << candidates[0]) else None
+        alone = 1 << candidates[0]
+        found = self.columns[candidates[0]]
+        for _ in range(CONFIRMED):
+            if not self.lit_by(line, alone) or self.lit_by(line, self.all_high & ~alone):
+                found = None
+                break
         lgpio.group_write(self.handle, self.columns[0], self.all_high, self.all_high)
         return found
 
