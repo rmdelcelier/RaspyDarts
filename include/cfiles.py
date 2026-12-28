@@ -18,6 +18,9 @@ SOUNDS = ('.ogg', '.wav', '.mp3', '.flac')
 # after a restart : the folder, its sounds left to play, the last one played (the folder was drawn
 # again at each game, a few sounds came back game after game)
 SOUND_PILES = 'sound_piles.json'
+# The last sounds played of the folders side by side (game_start, next_player : many musics are in both,
+# under the same name), kept in the piles at the name of their parent folder
+SOUNDS_HEARD = 100
 
 
 class Cfile():
@@ -141,7 +144,8 @@ class Cfile():
         '''
         A sound of this folder : each one once, in a random order, before they are all played again
         (not the last one first) ; the sounds added to the folder join those left, those removed
-        are left out
+        are left out. One of the same name just played from the folder next to it (the same music : at the
+        start of a game, then at the turn of a player) waits, as long as others are left
         '''
         names = sorted(os.path.basename(name) for name in files)
         with self.piles_lock:
@@ -152,8 +156,14 @@ class Cfile():
             last = pile.get('last')
             if not left:
                 left = list(names)
-            chosen = random.choice([name for name in left if name != last] or left)
+            beside = self.piles.setdefault(os.path.dirname(folder), {})
+            heard = [name for name in beside.get('heard') or () if isinstance(name, str)]
+            # (the half of this folder at most : there are always some to choose from)
+            recent = set(heard[-(len(names) // 2):]) if len(names) > 1 else set()
+            chosen = random.choice([name for name in left if name != last and name not in recent]
+                                   or [name for name in left if name != last] or left)
             left.remove(chosen)
+            beside['heard'] = (heard + [chosen])[-SOUNDS_HEARD:]
             self.piles[folder] = {'left': left, 'known': names, 'last': chosen}
             self.save_piles()
         return f'{folder}/{chosen}'
@@ -168,6 +178,10 @@ class Cfile():
             if not pile or name in pile.get('left', ()) or name not in pile.get('known', ()):
                 return
             pile['left'].append(name)
+            heard = (self.piles.get(os.path.dirname(folder)) or {}).get('heard') or []
+            if name in heard:
+                # (its last time : this one)
+                del heard[len(heard) - 1 - heard[::-1].index(name)]
             if pile.get('last') == name:
                 pile['last'] = None
             self.save_piles()
