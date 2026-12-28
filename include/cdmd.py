@@ -128,7 +128,7 @@ class Cdmd():
         except Exception:    # pylint: disable=broad-except
             return None
 
-    def send_text(self, text, tempo=None, sens=None, iteration=None):
+    def send_text(self, text, sens=None, iteration=None):
         """
         Function used to send text to dmd. In a game, with the option : in the colour of the
         player (msgcolor|text|R;G;B|0;0;0|sens|iterations : all its fields given, the same
@@ -158,9 +158,6 @@ class Cdmd():
 
         if iteration :
             msg += f'|{iteration}'
-
-        if tempo :
-            msg += f'|{tempo}'
 
         self.send(msg)
 

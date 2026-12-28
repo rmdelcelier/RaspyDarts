@@ -636,11 +636,11 @@ class PlayersScreen:
         screen = self.screen
         translate = self.translate
         if context == 'pref':
-            screen.dmd.send_text(translate('dmd-player-favorites'), tempo=1)
+            screen.dmd.send_text(translate('dmd-player-favorites'))
         elif context == 'bank':
-            screen.dmd.send_text(translate('dmd-player-bank'), tempo=1)
+            screen.dmd.send_text(translate('dmd-player-bank'))
         else:
-            screen.dmd.send_text(translate('dmd-player-choice'), tempo=1)
+            screen.dmd.send_text(translate('dmd-player-choice'))
         players = [player for player in favorites if len(player) > 0]
         if context in ('game', 'netcreate', 'netjoin'):
             random.shuffle(players)
