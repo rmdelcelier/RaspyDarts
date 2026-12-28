@@ -1020,14 +1020,23 @@ class Game(cgame.Game):
         total_hit = 0
         for target in player.columns:
             total_hit += target[0]
-        return float(f'{player.score}.{total_hit}')
+        # The marks break a tie of points : more marks are better (« score.marks » put 21 marks below 3)
+        return player.score + (-total_hit if self.modern_low_wins() else total_hit) / 1000
+
+    def modern_low_wins(self):
+        ''' Cut throat : the fewest points win (end screen, ranks, results sent) '''
+        return str(getattr(self, 'cutthroat', False)) == 'True'
+
+    def end_ranking(self, players, winners):
+        ''' The winners, then the best score in the right way (cut throat : the lowest), then the marks '''
+        return self.end_ranking_marks(players, winners)
 
     def next_set_order(self, players):
         """
         Sort players for next set
         """
         # (cutthroat : the fewest points win ; in teams, the pairs kept)
-        self.loser_first(players, self.get_score, low=bool(getattr(self, 'cutthroat', False)))
+        self.loser_first(players, self.get_score, low=self.modern_low_wins())
 
     def mate(self, actual_player, nb_players):
         """

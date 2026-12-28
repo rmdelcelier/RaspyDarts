@@ -869,6 +869,28 @@ class Game:
             return (player not in winners, -(getattr(player, 'sets', 0) or 0), abs(score), player.stat_darts, -average)
         return sorted(players, key=key)
 
+    def end_ranking_marks(self, players, winners):
+        '''
+        The order of end_ranking for the Cricket family : the winners, the most sets, the best score (the
+        lowest where it wins : cut throat), then the most marks (player.columns). In teams (display.teaming :
+        the player i with the player i + n/2) the teams are ordered by their total, mates side by side
+        '''
+        low = self.modern_low_wins()
+
+        def marks(player):
+            return sum(column[0] for column in getattr(player, 'columns', []) if isinstance(column[0], (int, float)))
+
+        def key(group):
+            total = sum(player.score for player in group if isinstance(player.score, (int, float)))
+            return (not any(player in winners for player in group),
+                    -max(getattr(player, 'sets', 0) or 0 for player in group),
+                    total if low else -total, -sum(marks(player) for player in group))
+        half = len(players) // 2
+        if getattr(self.display, 'teaming', False) is True and len(players) >= 4 and len(players) % 2 == 0:
+            teams = sorted(zip(players[:half], players[half:]), key=key)
+            return [player for team in teams for player in team]
+        return sorted(players, key=lambda player: key((player,)))
+
     def modern_low_wins(self):
         ''' The lowest score is the best (Low Score, Golf) '''
         return bool(getattr(self, 'modern_low', False))

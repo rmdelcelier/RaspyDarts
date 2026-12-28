@@ -465,6 +465,10 @@ class Game(cgame.Game):
 
         return return_code
 
+    def modern_low_wins(self):
+        ''' Cut throat : the fewest points win (end screen, ranks, results sent) '''
+        return str(self.cutthroat) == 'True'
+
     # ------------------------------------------------------------------ display « Moderne »
     def modern_hidden_options(self):
         # (the way : shown in the bar only through the screen itself ; the drink score : only with cut throat)
