@@ -460,21 +460,57 @@ _machine_id = None
 
 def machine_id():
     '''
-    Identifier of the Raspberry : the serial of /proc/cpuinfo hashed (never sent as it is),
-    as Raspy2DMD computes it. '' if unknown
+    Identifier of the borne, 16 hexadecimal characters : on a Raspberry the serial of /proc/cpuinfo hashed
+    (never sent as it is), as Raspy2DMD computes it ; on a PC (no serial) the machine-id of the system
+    hashed the same way, else a random one kept in the user folder. '' if none can be made
     '''
     global _machine_id
     if _machine_id is None:
         _machine_id = ''
+        source = None
         try:
             with open('/proc/cpuinfo', encoding='utf-8') as file:
                 found = re.search(r'Serial\s*:\s*([0-9a-fA-F]+)', file.read())
             if found:
-                combined = f"{MACHINE_ID_SALT}:{found.group(1).strip()}:{MACHINE_ID_SALT}"
-                _machine_id = hashlib.sha256(combined.encode()).hexdigest()[:16]
+                source = found.group(1).strip()
         except OSError:
             pass
+        if source is None:
+            # A PC : the identifier of its system (the same from one start to the next)
+            for path in ('/etc/machine-id', '/var/lib/dbus/machine-id'):
+                try:
+                    with open(path, encoding='utf-8') as file:
+                        value = file.read().strip().lower()
+                except OSError:
+                    continue
+                if re.fullmatch(r'[0-9a-f]{32}', value):
+                    source = value
+                    break
+        if source is not None:
+            combined = f"{MACHINE_ID_SALT}:{source}:{MACHINE_ID_SALT}"
+            _machine_id = hashlib.sha256(combined.encode()).hexdigest()[:16]
+        else:
+            _machine_id = _kept_machine_id()
     return _machine_id
+
+
+def _kept_machine_id():
+    ''' A random identifier made once and kept in the user folder (no serial, no machine-id) '''
+    path = os.path.join(cpaths.user_dir(), 'machine_id')
+    try:
+        with open(path, encoding='utf-8') as file:
+            value = file.read().strip().lower()
+        if re.fullmatch(r'[0-9a-f]{16}', value):
+            return value
+    except OSError:
+        pass
+    value = os.urandom(8).hex()
+    try:
+        with open(path, 'w', encoding='utf-8') as file:
+            file.write(value + '\n')
+    except OSError:
+        return ''
+    return value
 
 
 def stats_options(options):
