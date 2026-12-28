@@ -15,6 +15,7 @@ webcam (1/0), coin coin acceptor (off, games, time ; +in : its input chosen), sn
 the sound, dmd version of Raspy2DMD (0 : none), expo exhibition mode (1/0)
 """
 import re
+import time
 
 from . import cchtimiss
 from . import cupdate
@@ -55,6 +56,22 @@ def touchscreens():
         return count
     except Exception:    # pylint: disable=broad-except
         return 0
+
+
+# The touchscreens counted (time.monotonic, count) : read again after TOUCH_SEEN_SECONDS (a screen
+# plugged later is seen at the next game ; the buttons are drawn at each dart)
+_touch_seen = [None, 0]
+TOUCH_SEEN_SECONDS = 30
+
+
+def touchscreen_plugged():
+    '''
+    A touchscreen plugged (Boutons virtuels pendant la partie : Automatique)
+    '''
+    now = time.monotonic()
+    if _touch_seen[0] is None or now - _touch_seen[0] > TOUCH_SEEN_SECONDS:
+        _touch_seen[0], _touch_seen[1] = now, touchscreens()
+    return _touch_seen[1] > 0
 
 
 def raspy2dmd_version():

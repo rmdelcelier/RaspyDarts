@@ -60,7 +60,10 @@ DefaultConfig['SectionGlobals'] = {
     'fullscreen': True,
     'screen_rotation': 0,
     'nbcol': 6,
-    'onscreenbuttons': False,
+    # Boutons virtuels pendant la partie : True, False, 'auto' (shown when a touchscreen is plugged, see
+    # cinfos.touchscreen_plugged) ; onscreenbuttons_auto : the False of before turned to 'auto' once
+    'onscreenbuttons': 'auto',
+    'onscreenbuttons_auto': False,
     'startpercent': 0.4,
     'endgamestats': 1,
     'keeporder': False,
@@ -1588,8 +1591,9 @@ class Config:
         self.conf += f"debuglevel:{Global['debuglevel']}\n"
         self.conf += "### Localization (en_GB, fr_FR, de_DE, es_ES, ...)\n"
         self.conf += f"locale:{Global['locale']}\n"
-        self.conf += "### Display clickable buttons at the bottom of the screen (for touchscreen)\n"
+        self.conf += "### Display clickable buttons at the bottom of the screen (for touchscreen) : True, False, auto (when one is plugged)\n"
         self.conf += f"onscreenbuttons:{Global['onscreenbuttons']}\n"
+        self.conf += f"onscreenbuttons_auto:{Global.get('onscreenbuttons_auto', True)}\n"
         self.conf += "### Handicap option\n"
         self.conf += f"startpercent:{Global['startpercent']}\n"
         self.conf += "### Print stats of the game after winner\n"
@@ -2117,6 +2121,14 @@ class Config:
                 for option in options:
                     options[option] = AlternateConfig[section][option]
 
+        if section == 'SectionGlobals' and 'onscreenbuttons_auto' not in file_options:
+            # Before « Automatique » : the False of the file was the value by default, never chosen (it was
+            # written all the same) : turned once to 'auto' (a touchscreen plugged shows the buttons) ; a
+            # Non chosen after stays
+            if options.get('onscreenbuttons') is False:
+                options['onscreenbuttons'] = 'auto'
+            options['onscreenbuttons_auto'] = True
+
         if section == 'Favorites':
             # The former server of the network games answers no more : left out of the favorite
             # servers, the one of the online games instead if it was the only one
@@ -2155,6 +2167,14 @@ class Config:
 
         if section == 'SectionGlobals' and key == 'colorset' and key in self.config[section]:
             return self.theme_name(self.config[section][key])
+
+        if section == 'SectionGlobals' and key == 'onscreenbuttons' and key in self.config[section]:
+            # Automatique : the buttons when a touchscreen is plugged
+            value = self.config[section][key]
+            if value in (True, 'True', False, 'False'):
+                return value in (True, 'True')
+            from include import cinfos    # pylint: disable=import-outside-toplevel
+            return cinfos.touchscreen_plugged()
 
         if key in self.config[section]:
             if self.config[section][key] in ('True', 'False'):

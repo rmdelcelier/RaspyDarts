@@ -13513,3 +13513,12 @@ msgstr "Hay varias webcams conectadas. ¿Cuál graba la diana?"
 
 msgid "sounds_voices"
 msgstr "Voz: jugadores en línea"
+
+msgid "onscreenbuttons-auto"
+msgstr "Si es táctil"
+
+msgid "onscreenbuttons-yes"
+msgstr "Sí"
+
+msgid "onscreenbuttons-no"
+msgstr "No"

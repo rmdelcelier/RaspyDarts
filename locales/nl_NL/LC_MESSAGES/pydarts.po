@@ -13517,3 +13517,12 @@ msgstr "Er zijn meerdere webcams aangesloten. Welke filmt het bord?"
 
 msgid "sounds_voices"
 msgstr "Stem: online spelers"
+
+msgid "onscreenbuttons-auto"
+msgstr "Bij touchscreen"
+
+msgid "onscreenbuttons-yes"
+msgstr "Ja"
+
+msgid "onscreenbuttons-no"
+msgstr "Nee"

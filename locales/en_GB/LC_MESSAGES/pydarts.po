@@ -13509,3 +13509,12 @@ msgstr "Several webcams are plugged in. Which one films the board?"
 
 msgid "sounds_voices"
 msgstr "Voice: online players"
+
+msgid "onscreenbuttons-auto"
+msgstr "If touchscreen"
+
+msgid "onscreenbuttons-yes"
+msgstr "Yes"
+
+msgid "onscreenbuttons-no"
+msgstr "No"

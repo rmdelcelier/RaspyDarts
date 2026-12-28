@@ -13080,3 +13080,12 @@ msgstr "Plusieurs webcams sont branchées. Laquelle filme la cible ?"
 
 msgid "sounds_voices"
 msgstr "Voix : joueurs en ligne"
+
+msgid "onscreenbuttons-auto"
+msgstr "Si écran tactile"
+
+msgid "onscreenbuttons-yes"
+msgstr "Oui"
+
+msgid "onscreenbuttons-no"
+msgstr "Non"

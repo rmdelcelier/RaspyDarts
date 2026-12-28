@@ -9089,7 +9089,9 @@ class Screen(pygame.Surface):
                     # Replaced by the volumes of the families of sounds (sounds_next, sounds_player_name)
                     'play_firstname', 'nextplayer_music', 'sound_multiplier',
                     'online_webcam', 'online_emotes', 'emote_pictures', 'online_share_webcam', 'online_share_mic', 'online_voices',
-                    'online_robots'):
+                    'online_robots',
+                    # (the False of before turned once to Automatique, see cconfig.read_file)
+                    'onscreenbuttons_auto'):
                 avoid.append([option, customization[option], '', 0, []])
                 continue
             if option == 'screen_rotation':
@@ -9099,7 +9101,13 @@ class Screen(pygame.Surface):
                     avoid.append([option, customization[option], '', 0, []])
                     continue
 
-            if option in ('endgamestats', 'bypass-stats', 'onscreenbuttons', 'fullscreen',
+            if option == 'onscreenbuttons':
+                # Boutons virtuels pendant la partie : Automatique (a touchscreen plugged), Oui, Non
+                option_type = 'dropdown'
+                option_values = [('auto', 'onscreenbuttons-auto'), ('True', 'onscreenbuttons-yes'), ('False', 'onscreenbuttons-no')]
+                value = customization[option]
+                customization[option] = 'True' if value in (True, 'True') else 'False' if value in (False, 'False') else 'auto'
+            elif option in ('endgamestats', 'bypass-stats', 'fullscreen',
                     'keeporder', 'players_turn_order', 'play_firstname', 'nextplayer_music', 'print_dartstroke', 'light_target', 'light_strip', 'idle_light',
                     'competition_mode', 'exhibition_mode', 'illumination_mode', 'fast_games_mode', 'only_favorites_games_mode', 'check_for_updates', 'send_stats',
                     'dmd_shutdown', 'dmd_player_color', 'direct_play', 'game_intro_video'):
@@ -15462,7 +15470,8 @@ class Screen(pygame.Surface):
         # All players line by line
         #
         if showScores:
-            save = self.config.get_value('SectionGlobals', 'onscreenbuttons')
+            # (as it is kept : Automatique stays, not the value it gives now)
+            save = self.config.config['SectionGlobals'].get('onscreenbuttons', 'auto')
             if end_of_game:
                 # Force onscreenbuttons for available space to print buttons
                 self.config.set_value('SectionGlobals', 'onscreenbuttons', True)

@@ -13574,3 +13574,12 @@ msgstr "Sono collegate più webcam. Quale riprende il bersaglio?"
 
 msgid "sounds_voices"
 msgstr "Voce: giocatori online"
+
+msgid "onscreenbuttons-auto"
+msgstr "Se touchscreen"
+
+msgid "onscreenbuttons-yes"
+msgstr "Sì"
+
+msgid "onscreenbuttons-no"
+msgstr "No"
