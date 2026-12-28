@@ -5,14 +5,14 @@
                },
     "os_list":  [
                     {
-                        "name":  "RaspyDarts v4.6.12 (32 bits)",
+                        "name":  "RaspyDarts v4.6.14 (32 bits)",
                         "description":  "Jeu de flechettes electroniques - Pi Zero 2 W / Pi 3 / Pi 4, 32 bits",
                         "icon":  "https://raw.githubusercontent.com/rmdelcelier/RaspyDarts/main/images/imager-icon.png",
-                        "url":  "https://images.raspyhub.fr/RaspyDarts_x32_v4.6.12.img.xz",
-                        "extract_size":  6525932032,
-                        "extract_sha256":  "fc9d4a1083fd2c2fd97a0ca247a35d6ba11887e762180e156c74d82f96b0e842",
-                        "image_download_size":  2387280320,
-                        "release_date":  "2026-12-15",
+                        "url":  "https://images.raspyhub.fr/RaspyDarts_x32_v4.6.14.img.xz",
+                        "extract_size":  6474342912,
+                        "extract_sha256":  "3c18d448fb27175626f9f0801f95c2498b7e70c688fca5732f792cde88ed3d8e",
+                        "image_download_size":  2445409808,
+                        "release_date":  "2026-12-28",
                         "init_format":  "cloudinit-rpi",
                         "devices":  [
                                         "pi4-32bit",
@@ -21,14 +21,14 @@
                         "matching_type":  "inclusive"
                     },
                     {
-                        "name":  "RaspyDarts v4.6.12 (64 bits)",
+                        "name":  "RaspyDarts v4.6.14 (64 bits)",
                         "description":  "Jeu de flechettes electroniques - Pi Zero 2 W / Pi 3 / Pi 4 / Pi 5, 64 bits",
                         "icon":  "https://raw.githubusercontent.com/rmdelcelier/RaspyDarts/main/images/imager-icon.png",
-                        "url":  "https://images.raspyhub.fr/RaspyDarts_x64_v4.6.12.img.xz",
-                        "extract_size":  6950724096,
-                        "extract_sha256":  "4ab218f8289d95a0ae4ce5ec52f5b5f0977a72150c23907543776540e730045b",
-                        "image_download_size":  2384744672,
-                        "release_date":  "2026-12-15",
+                        "url":  "https://images.raspyhub.fr/RaspyDarts_x64_v4.6.14.img.xz",
+                        "extract_size":  6963323392,
+                        "extract_sha256":  "193150f8696b655c4efe8f33afed6a5d030d7aeff9d04375c9e3404ec10aa07d",
+                        "image_download_size":  2943152456,
+                        "release_date":  "2026-12-28",
                         "init_format":  "cloudinit-rpi",
                         "devices":  [
                                         "pi5-64bit",
