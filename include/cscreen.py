@@ -17168,7 +17168,11 @@ class Screen(pygame.Surface):
                     continue
                 try:
                     if self.chosen_in_folder(filename, sound_file):
+                        before = self.prepared_sounds.get(filename)
                         self.prepared_sounds[filename] = (sound_file, pygame.mixer.Sound(sound_file))
+                        if before and before[0] != sound_file:
+                            # The one chosen before, not played : back among those left to play
+                            self.file_class.put_back(before[0])
                     else:
                         self.decoded_sound(filename, sound_file)
                 except Exception as error:    # pylint: disable=broad-except

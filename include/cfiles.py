@@ -2,13 +2,22 @@
 Class used for file identification
 """
 
+import json
+import os
 import random
 import sys
+import threading
 from os import listdir
 from os.path import isdir, isfile, getsize
 
 # Not images
 VIDEOS = ('.mp4', '.mkv', '.webm', '.mov', '.avi')
+# The sounds of a folder (not a text, an image put with them)
+SOUNDS = ('.ogg', '.wav', '.mp3', '.flac')
+# The sounds of a folder each played once before one is played again, from a game to the next and
+# after a restart : the folder, its sounds left to play, the last one played (the folder was drawn
+# again at each game, a few sounds came back game after game)
+SOUND_PILES = 'sound_piles.json'
 
 
 class Cfile():
@@ -21,6 +30,11 @@ class Cfile():
         self.config = config
         # Files found, kept during a game (see remember)
         self.remembered = None
+        # The sounds left to play of each folder (see draw_sound), read once
+        self.piles = None
+        self.piles_lock = threading.Lock()
+        # Names of folders whose files are drawn one after the other (not kept during a game)
+        self.drawn = set()
         self.reset_theme(theme)
 
     def remember(self, enabled):
@@ -80,7 +94,7 @@ class Cfile():
             return remembered[key]
         found = self.search_full_filename(file_name, file_type)
         # Not a folder of files chosen at random (another one each time)
-        if f'{file_name}-{file_type}' not in self.files:
+        if f'{file_name}-{file_type}' not in self.files and (file_name, file_type) not in self.drawn:
             remembered[key] = found
         return found
 
@@ -93,7 +107,70 @@ class Cfile():
         if not isdir(folder):
             return []
         return [f'{folder}/{name}' for name in listdir(folder)
-                if file_type != 'images' or not name.lower().endswith(VIDEOS)]
+                if (file_type != 'images' or not name.lower().endswith(VIDEOS))
+                and (file_type != 'sounds' or name.lower().endswith(SOUNDS))]
+
+    def piles_file(self):
+        return os.path.join(self.config.user_dir, SOUND_PILES)
+
+    def read_piles(self):
+        '''
+        The sounds left to play of each folder ({folder : {'left' : [names], 'known' : [names],
+        'last' : name}}), the folders gone left out
+        '''
+        if self.piles is None:
+            try:
+                with open(self.piles_file(), encoding='utf-8') as file:
+                    piles = json.load(file)
+            except (OSError, ValueError):
+                piles = {}
+            self.piles = {folder: pile for folder, pile in piles.items()
+                          if isinstance(pile, dict) and isdir(folder)} if isinstance(piles, dict) else {}
+        return self.piles
+
+    def save_piles(self):
+        path = self.piles_file()
+        try:
+            with open(f'{path}.tmp', 'w', encoding='utf-8') as file:
+                json.dump(self.piles, file, ensure_ascii=False)
+            os.replace(f'{path}.tmp', path)
+        except OSError as error:
+            self.logs.warning(f"Sounds left to play not kept ({error})")
+
+    def draw_sound(self, folder, files):
+        '''
+        A sound of this folder : each one once, in a random order, before they are all played again
+        (not the last one first) ; the sounds added to the folder join those left, those removed
+        are left out
+        '''
+        names = sorted(os.path.basename(name) for name in files)
+        with self.piles_lock:
+            pile = self.read_piles().get(folder) or {}
+            known = set(pile.get('known') or ())
+            left = [name for name in pile.get('left') or () if name in names]
+            left += [name for name in names if name not in known and name not in left]
+            last = pile.get('last')
+            if not left:
+                left = list(names)
+            chosen = random.choice([name for name in left if name != last] or left)
+            left.remove(chosen)
+            self.piles[folder] = {'left': left, 'known': names, 'last': chosen}
+            self.save_piles()
+        return f'{folder}/{chosen}'
+
+    def put_back(self, sound_file):
+        '''
+        A sound drawn but not played (chosen ahead, then another one chosen) : back among those left
+        '''
+        folder, name = os.path.dirname(sound_file), os.path.basename(sound_file)
+        with self.piles_lock:
+            pile = self.read_piles().get(folder)
+            if not pile or name in pile.get('left', ()) or name not in pile.get('known', ()):
+                return
+            pile['left'].append(name)
+            if pile.get('last') == name:
+                pile['last'] = None
+            self.save_piles()
 
     def search_full_filename(self, file_name=None, file_type=None):
         """
@@ -137,6 +214,14 @@ class Cfile():
         theme_dir = f'{self.theme_dir}/{sub_dir}/{file_name}'
         personnal_dir = f'{self.config.user_dir}/{sub_dir}/{file_name}'
         official_dir = f'{self.config.root_dir}/{sub_dir}/{file_name}'
+
+        if file_type == 'sounds':
+            # A folder of sounds : drawn one after the other, from a game to the next (see draw_sound)
+            for found_dir in (theme_dir, personnal_dir) + ((official_dir,) if official else ()):
+                found = self.usable_files(found_dir, file_type)
+                if found:
+                    self.drawn.add((file_name, file_type))
+                    return self.draw_sound(found_dir, found)
 
         stack = self.files.get(f'{file_name}-{file_type}', None)
 
