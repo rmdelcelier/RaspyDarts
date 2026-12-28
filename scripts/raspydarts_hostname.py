@@ -8,7 +8,9 @@ RaspyDarts : le nom de la borne sur le réseau (hostname), changé depuis l'assi
   - le hostname: du user-data de la partition de démarrage : sur une carte faite par Raspberry
     Pi Imager (Trixie), cloud-init remet ce nom à chaque démarrage (preserve_hostname: false,
     manage_etc_hosts: true) ;
-  - avahi relancé : la borne répond tout de suite à <nom>.local.
+  - avahi relancé : la borne répond tout de suite à <nom>.local ;
+  - Samba relancé, s'il tourne : nmbd gardait l'ancien nom jusqu'au redémarrage, et Windows
+    trouvait encore la borne à <ancien nom>.local.
 
 Écrit ok, ou invalid (le nom refusé) / fail ; code de sortie 0 seulement pour ok.
 """
@@ -117,6 +119,7 @@ def main():
         print('fail')
         return 1
     run('systemctl', 'restart', 'avahi-daemon')
+    run('systemctl', 'try-restart', 'nmbd', 'smbd')
     run('sync')
     print('ok')
     return 0
