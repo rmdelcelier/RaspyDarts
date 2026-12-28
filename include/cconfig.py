@@ -66,6 +66,8 @@ DefaultConfig['SectionGlobals'] = {
     'onscreenbuttons_auto': False,
     'startpercent': 0.4,
     'endgamestats': 1,
+    # Qui joue ? : the players shuffled each time one is added
+    'shuffle_on_add': False,
     'keeporder': False,
     # The tables of the players (Golf) in the order they throw, not by their ranking
     'players_turn_order': False,
@@ -1598,6 +1600,8 @@ class Config:
         self.conf += f"startpercent:{Global['startpercent']}\n"
         self.conf += "### Print stats of the game after winner\n"
         self.conf += f"endgamestats:{Global['endgamestats']}\n"
+        self.conf += "### Players shuffled each time one is added (Qui joue ?)\n"
+        self.conf += f"shuffle_on_add:{Global.get('shuffle_on_add', False)}\n"
         self.conf += "### Keep players order when restart (instead of sort on score\n"
         self.conf += f"keeporder:{Global['keeporder']}\n"
         self.conf += "### Tables of the players in the order they throw (instead of their ranking)\n"

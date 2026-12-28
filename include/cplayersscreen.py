@@ -755,10 +755,10 @@ class PlayersScreen:
             elif key in PLUS_KEYS or (key in ENTER_KEYS and selected == ADD):
                 # (online, « Joueur 2 » would be refused when another borne has one : the name of the account)
                 if can_add and self.add_player(players, bank, players[0] if online else None):
-                    selected = len(players)
+                    selected = self.added(players, context)
             elif key in ENTER_KEYS and selected == ROBOT:
                 if can_add and not online and self.add_robot(players):
-                    selected = len(players)
+                    selected = self.added(players, context)
             elif key in ENTER_KEYS and selected == TOURNAMENT:
                 if self.choose_match(players):
                     selected = FINAL
@@ -1026,6 +1026,19 @@ class PlayersScreen:
             if match.get('target') is not None and screen.menu_target == match['target']:
                 screen.menu_target = None
             screen.tournament_match = None
+
+    def added(self, players, context):
+        '''
+        A player or a robot just added (the last one) : the players shuffled if the setting asks for it
+        (Paramétrage du jeu > Partie ; not online, where Mélanger is not either), always in another
+        order than the one they are in. Its place, to select it
+        '''
+        new_player = players[-1]
+        if context == 'game' and self.screen.is_true(self.screen.config.get_value('SectionGlobals', 'shuffle_on_add')):
+            before = list(players)
+            while players == before:
+                random.shuffle(players)
+        return players.index(new_player) + 1
 
     def add_robot(self, players):
         '''

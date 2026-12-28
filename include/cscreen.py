@@ -8850,7 +8850,7 @@ class Screen(pygame.Surface):
     # Paramétrage du jeu : its tabs and their settings, in the order shown. A setting of this
     # screen named in none goes to the last tab
     CUSTOMIZATION_TABS = (
-        ('tab-play', ('keeporder', 'players_turn_order', 'releasedartstime', 'waitevent_time', 'competition_mode',
+        ('tab-play', ('shuffle_on_add', 'keeporder', 'players_turn_order', 'releasedartstime', 'waitevent_time', 'competition_mode',
                       'onscreenbuttons')),
         ('tab-sound', ('system_volume', 'soundvolume', 'sound_output', 'nextplayer_sound_duration', 'sounds_fine')),
         ('tab-display', ('fullscreen', 'screen_rotation', 'screen_mode', 'videos', 'game_intro_video',
@@ -9108,7 +9108,7 @@ class Screen(pygame.Surface):
                 value = customization[option]
                 customization[option] = 'True' if value in (True, 'True') else 'False' if value in (False, 'False') else 'auto'
             elif option in ('endgamestats', 'bypass-stats', 'fullscreen',
-                    'keeporder', 'players_turn_order', 'play_firstname', 'nextplayer_music', 'print_dartstroke', 'light_target', 'light_strip', 'idle_light',
+                    'shuffle_on_add', 'keeporder', 'players_turn_order', 'play_firstname', 'nextplayer_music', 'print_dartstroke', 'light_target', 'light_strip', 'idle_light',
                     'competition_mode', 'exhibition_mode', 'illumination_mode', 'fast_games_mode', 'only_favorites_games_mode', 'check_for_updates', 'send_stats',
                     'dmd_shutdown', 'dmd_player_color', 'direct_play', 'game_intro_video'):
                 option_type = 'check'

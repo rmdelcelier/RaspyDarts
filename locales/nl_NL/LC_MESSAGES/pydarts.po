@@ -13526,3 +13526,6 @@ msgstr "Ja"
 
 msgid "onscreenbuttons-no"
 msgstr "Nee"
+
+msgid "shuffle_on_add"
+msgstr "Spelers schudden bij elke toevoeging"

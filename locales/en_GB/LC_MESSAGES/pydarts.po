@@ -13518,3 +13518,6 @@ msgstr "Yes"
 
 msgid "onscreenbuttons-no"
 msgstr "No"
+
+msgid "shuffle_on_add"
+msgstr "Shuffle the players each time one is added"

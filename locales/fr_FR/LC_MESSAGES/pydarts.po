@@ -13089,3 +13089,6 @@ msgstr "Oui"
 
 msgid "onscreenbuttons-no"
 msgstr "Non"
+
+msgid "shuffle_on_add"
+msgstr "Mélanger les joueurs à chaque ajout"

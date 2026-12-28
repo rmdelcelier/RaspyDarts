@@ -13517,3 +13517,6 @@ msgstr "Ja"
 
 msgid "onscreenbuttons-no"
 msgstr "Nein"
+
+msgid "shuffle_on_add"
+msgstr "Spieler bei jedem Hinzufügen mischen"
