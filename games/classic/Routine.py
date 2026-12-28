@@ -973,7 +973,9 @@ class Game(cgame.Game):
         if self.teste or self.max_retries > 0:
             font = self.display.font(self.display.defaultfontpath, 32)
             text_parts = []
-            
+            # (of the player at the board, not of the last one drawn in the table)
+            player = players[actual_player]
+
             if self.teste:
                 text_parts.append(self.phrase("Nb Rep: {n}/{max}", n=player.current_repetition + 1, max=self.nb_repetition))
             if self.max_retries > 0:
