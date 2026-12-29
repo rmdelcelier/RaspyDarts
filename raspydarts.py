@@ -19,6 +19,8 @@ for _unused in ('pkg_resources', 'numpy', 'dns', 'dns.resolver'):
 
 # The command line : a game or a favorite launched at once (include/cdirectplay.py) ; --liste and
 # --aide printed, then the end (before anything else is loaded)
+from include import cmemory
+cmemory.tune()
 from include import cdirectplay
 from include import cavatars
 cli_request = cdirectplay.parse(sys.argv[1:])

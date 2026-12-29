@@ -41,6 +41,7 @@ from pygame.locals import *
 from include.ColorSets import *
 
 from include import cpaths
+from include import cmemory
 from include import cband
 from include import cshapes
 from include import ccamera
@@ -70,7 +71,7 @@ except:
 from PIL import Image, ImageOps 
 
 # The images kept made, at most (bytes : a picture of the whole screen in 1920 x 1080 is 8 MB)
-IMAGE_CACHE_BYTES = 48 * 1024 * 1024
+IMAGE_CACHE_BYTES = cmemory.limit(48, 24) * 1024 * 1024
 ENTER_KEYS = ['enter', 'BTN_GAMEBUTTON', 'BTN_VALIDATE', 'SB', 'DB', 'BTN_NEXTPLAYER']
 ESCAPE_KEYS = ['escape', 'BTN_BACK', 'BTN_CANCEL']
 MINUS_KEYS = ['-', 'BTN_MINUS', 'minus', 'S13']
@@ -109,7 +110,7 @@ QUIT_GAME_TIME_VOICE = 10000
 BTN_CHECK = 1
 BTN_CHOICE = 2
 # Menus whose background and title are kept (a screen : 4 to 8 MB)
-MENU_BACKGROUNDS = 4
+MENU_BACKGROUNDS = cmemory.limit(4, 2)
 BTN_VALUE = 3
 BTN_LOGO = 4
 BTN_DROPDOWN = 5
@@ -725,6 +726,9 @@ class Screen(pygame.Surface):
         Go back to original background
         '''
         self.game_background = None
+        if cmemory.small():
+            # (a whole screen, kept for the next game elsewhere)
+            self.background_buffer = None
 
     def init_background(self, background):
         '''
@@ -16323,10 +16327,26 @@ class Screen(pygame.Surface):
             self.init_colorset()
         self.menus_read = None
         self.apply_font()
+        if theme is not None:
+            self.forget_drawings()
         # The animated background of the theme now (its video, read or prepared) on the screen shown
         bganim = getattr(self, 'bganim', None)
         if theme is not None and bganim is not None and bganim.entered:
             bganim.activate(bganim.entered[-1][0])
+
+    def forget_drawings(self):
+        '''
+        Another theme : what was drawn with the one before forgotten, its memory given back before the
+        video of the new one is prepared (include/cmemory.py)
+        '''
+        from include import cbgchooser    # pylint: disable=import-outside-toplevel
+        from include import cparcours    # pylint: disable=import-outside-toplevel
+        cbgchooser.STILLS.clear()
+        cparcours.DRAWN.clear()
+        self.blurred_background = None
+        for kept in (Screen.rendered_text, Screen.outlined_text, Screen.kept_filled_rect, Screen.kept_rounded_box):
+            kept.cache_clear()
+        cmemory.trim()
 
     def apply_font(self):
         '''

@@ -39,6 +39,7 @@ import time
 import pygame
 
 from include import ceffects
+from include import cmemory
 from include import cpaths
 
 # Size of the frames kept (made bigger on the screen) ; 256 colours : a byte a pixel and the
@@ -333,13 +334,15 @@ class Preparation:
         started = time.time()
         try:
             # The palette : from a frame every half second (all of them took minutes on a Pi 3)
-            process = self.start(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-t', str(self.seconds), '-i', self.path,
+            # On a small machine, one thread : 12 MB less, and not slower (measured on a Zero 2 W)
+            single = ['-threads', '1', '-filter_threads', '1', '-filter_complex_threads', '1'] if cmemory.small() else []
+            process = self.start(['ffmpeg', '-nostdin', '-v', 'error', '-y', *single, '-t', str(self.seconds), '-i', self.path,
                                   '-vf', f"fps=2,{crop},palettegen=stats_mode=full", palette])
             if process is None or process.wait() != 0 or not os.path.exists(palette):
                 raise RuntimeError(f"palette : {process.stderr.read().decode(errors='replace')[-300:] if process else 'cancelled'}")
             # The frames, counted as they come (-progress)
             self.phase = 'frames'
-            process = self.start(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-progress', 'pipe:2', '-stats_period', '1',
+            process = self.start(['ffmpeg', '-nostdin', '-v', 'error', '-y', *single, '-progress', 'pipe:2', '-stats_period', '1',
                                   '-t', str(self.seconds), '-i', self.path, '-i', palette, '-an', '-filter_complex',
                                   f"[0:v]fps={self.rate},{crop}[v];[v][1:v]paletteuse=dither=bayer:bayer_scale=3",
                                   '-pix_fmt', 'pal8', '-f', 'rawvideo', self.temporary])
@@ -694,6 +697,8 @@ class AnimatedBackground:
             self.length = info.get('length')
             self.palette = palette
             self.frames = frames
+            # (its still picture, 8 MB : read again if it is asked)
+            self.still_picture = None
             self.started = time.time()
             self.effective = rate
             self.redraw = True

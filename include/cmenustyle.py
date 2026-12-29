@@ -13,6 +13,7 @@ import math
 import os
 import re
 
+from include import cmemory
 from include import cpaths
 
 # Values of a style when nothing is said (section 7.2). Positions and sizes of the defaults in
@@ -427,6 +428,8 @@ class Painter:
 
     # Surfaces kept in each cache
     KEPT = 128
+    # ... and in bytes on a small machine (a background : 8 MB)
+    KEPT_BYTES = cmemory.limit(0, 16) * 1024 * 1024
 
     def __init__(self, screen):
         self.screen = screen
@@ -524,8 +527,14 @@ class Painter:
         '''
         A surface kept in a cache of KEPT surfaces at most (the oldest goes)
         '''
+        def weight(kept):
+            return kept.get_width() * kept.get_height() * kept.get_bytesize() if hasattr(kept, 'get_bytesize') else 0
         if len(cache) >= self.KEPT:
             cache.pop(next(iter(cache)))
+        if self.KEPT_BYTES:
+            total = sum(weight(kept) for kept in cache.values()) + weight(surface)
+            while cache and total > self.KEPT_BYTES:
+                total -= weight(cache.pop(next(iter(cache))))
         cache[key] = surface
         return surface
 

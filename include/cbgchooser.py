@@ -16,6 +16,7 @@ from include import cshapes
 from include import cbganim
 from include import ceffects
 from include import cexplorer
+from include import cmemory
 from include import cpaths
 
 LOGO = os.path.join(cpaths.ROOT_DIR, 'images', 'boot_logo.png')
@@ -272,7 +273,7 @@ def still_of(screen, animated, size):
     except Exception as error:    # pylint: disable=broad-except
         screen.logs.warning(f"Animated background : no still picture ({error})")
         picture = None
-    while len(STILLS) >= 4:
+    while len(STILLS) >= cmemory.limit(4, 1):
         STILLS.pop(next(iter(STILLS)))
     STILLS[key] = picture
     return picture

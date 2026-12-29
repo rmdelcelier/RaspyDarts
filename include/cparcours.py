@@ -21,13 +21,13 @@ import time
 
 import pygame
 
-from include import cchoice, cshapes
+from include import cchoice, cmemory, cshapes
 from include.cchoice import font, fitted, mix, light, visible
 
 # ----------------------------------------------------------------------------------------- kept drawings
 # The backgrounds of the screens and the parts drawn, kept from one opening to the next : {key : surface}
 DRAWN = {}
-DRAWN_MAX = 96 * 1024 * 1024    # bytes kept at most (a full screen : 8 MB in 1080p ; a Pi 3 has 330 MB free)
+DRAWN_MAX = cmemory.limit(96, 32) * 1024 * 1024    # bytes kept at most (a full screen : 8 MB in 1080p ; a Pi 3 has 330 MB free)
 # Their kinds forgotten last (a background or a decor : 150 to 450 ms to draw again on a Pi 3, a card 50)
 LASTING = ('games', 'options', 'journey', 'type-panel')
 # The screens a player comes back to (Qui joue ?, Type de jeu) : forgotten after all the others (one of
