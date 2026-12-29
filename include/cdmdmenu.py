@@ -156,6 +156,7 @@ def raspy2dmd_menu(screen, dispatcher):
         selected = max(0, min(selected, len(entries) - 1))
 
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(translate(screen, 'raspy2dmd'),
                            translate(screen, 'raspy2dmd-scan' if here else 'raspy2dmd-remote'))
         # The QR code of its web page : here, the name of the Raspberry (it stays when the IP
@@ -173,11 +174,11 @@ def raspy2dmd_menu(screen, dispatcher):
             screen.blit(qr_code(urls[0], side), (left.centerx - side // 2, left.y))
             text_y = left.y + side + screen.margin
             for url in urls:
-                screen.blit_text(url, left.x, text_y, left.width, line, screen.colorset['menu-text-white'])
+                screen.blit_text(url, left.x, text_y, left.width, line, white)
                 text_y += line
         else:
             cmenueditor.paragraph(screen, translate(screen, 'raspy2dmd-remote-unknown'),
-                                  pygame.Rect(left.x, text_y, left.width, int(3 * unit_y)), screen.colorset['menu-text-white'])
+                                  pygame.Rect(left.x, text_y, left.width, int(3 * unit_y)), white)
             text_y += int(3 * unit_y)
         notes = []
         if here and not running:
@@ -195,7 +196,7 @@ def raspy2dmd_menu(screen, dispatcher):
         for title, kind in (('raspy2dmd-settings', 'setting'), ('raspy2dmd-commands', 'command')):
             pos, width = columns[kind]
             screen.blit_text(translate(screen, title), int(pos * unit_x), int(2.95 * unit_y), int(width * unit_x), int(0.7 * unit_y),
-                             screen.colorset.get('menu-favorite', screen.colorset['menu-text-white']))
+                             screen.colorset.get('menu-favorite', white))
         for index, (kind, ident, text, value) in enumerate(entries):
             if kind == 'back':
                 zones[index] = screen.display_button(index == selected, 'back', special='escape')
@@ -304,6 +305,7 @@ def score_settings(screen, level, name):
             return value_label(screen, key, value)
 
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(translate(screen, 'dmd-score'), subtitle)
         zones = {}
         for index, key in enumerate(keys):
@@ -316,11 +318,11 @@ def score_settings(screen, level, name):
         help_rect = pygame.Rect(int(9.6 * unit_x), int(3.0 * unit_y), int(5.6 * unit_x), int(7 * unit_y))
         screen.new_blit_rect2(help_rect, screen.colorset['menu-buttons'], corners='All', border_radius=int(unit_y / 4))
         cmenueditor.paragraph(screen, translate(screen, f"dmd-style-help-{effective.get('style')}"),
-                              help_rect.inflate(-int(unit_x / 2), -int(unit_y / 2)), screen.colorset['menu-text-white'])
+                              help_rect.inflate(-int(unit_x / 2), -int(unit_y / 2)),
+                              screen.readable_on(screen.colorset['menu-buttons'], screen.colorset['menu-text-white']))
         note = version_note(screen, effective.get('style'))
         if note:
-            cmenueditor.paragraph(screen, note, pygame.Rect(int(unit_x), int(11.6 * unit_y), int(14 * unit_x), int(1.2 * unit_y)),
-                                  screen.colorset['menu-text-white'])
+            cmenueditor.paragraph(screen, note, pygame.Rect(int(unit_x), int(11.6 * unit_y), int(14 * unit_x), int(1.2 * unit_y)), white)
         zones[len(keys) + 1] = screen.display_button(selected == len(keys) + 1, 'back', special='escape')
         screen.update_screen()
 

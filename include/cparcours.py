@@ -330,7 +330,9 @@ def palette(screen):
     own.update({key: value for key, value in given.items() if key not in ('veil', 'text', 'muted', 'column', 'accent', 'favorite')})
     own.update(alphas)
     own.setdefault('title', own['text'])
-    own.update({'accent-text': cchoice.readable(WHITE, accent), 'step-sub': mix(accent, (255, 255, 255), 0.72)})
+    accent_text = cchoice.readable(WHITE, accent)
+    # (« ÉTAPE 1 » : a softer shade of the text of the step, dark too on a light accent)
+    own.update({'accent-text': accent_text, 'step-sub': mix(accent, (255, 255, 255) if accent_text == WHITE else accent_text, 0.72)})
     own['tile-clear'] = clear_tiles(screen)
     own['key'] = (own['tile-clear'], dark, accent, favorite, repr(sorted(given.items())), repr(sorted(alphas.items())), strength)
     return own

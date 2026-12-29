@@ -129,10 +129,10 @@ def granboard_menu(screen):
         active = granboard_inputs is not None
         connected = active and granboard_inputs._gb_connection == 'connected'
         address = cgranboardconfig.load().get('address')
-        white = screen.colorset['menu-text-white']
         warning = screen.colorset.get('menu-warning') or screen.colorset['menu-ko']
 
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(tr('granboard'), tr('granboard-sub'))
         column = Column(screen, 9.6 if active else 8.5)
         if active:
@@ -201,8 +201,9 @@ def select_granboard(screen):
     tr = screen.lang.translate
     while True:
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(tr('granboard'), tr('granboard-search'))
-        Column(screen, 1).text(tr('granboard-searching'), screen.colorset['menu-text-white'], height=1.0)
+        Column(screen, 1).text(tr('granboard-searching'), white, height=1.0)
         # Retour while it searches (Échap too) : a wrong choice not waited for
         back = {'back': screen.display_button(True, 'back', special='escape')}
         screen.update_screen()
@@ -230,6 +231,7 @@ def select_granboard(screen):
         selected = 0 if devices else 'again'
         while True:
             screen.display_background()
+            white = screen.text_on_background()
             screen.menu_header(tr('granboard'), tr('granboard-choose' if devices else 'granboard-search'))
             shown = devices[page * PAGE:(page + 1) * PAGE]
             entries = [(index, f"{device['name']} - {device['address']}") for index, device in enumerate(shown)]
@@ -239,7 +241,7 @@ def select_granboard(screen):
             column = Column(screen, 1.3 * len(entries) + (0 if devices else 1.5))
             if not devices:
                 column.text(tr('granboard-error' if error else 'granboard-none'),
-                            screen.colorset['menu-ko' if error else 'menu-text-white'], height=1.0, gap=0.5)
+                            screen.colorset['menu-ko'] if error else white, height=1.0, gap=0.5)
             zones = {}
             for name, label in entries:
                 rect = column.rect(1.05)
@@ -291,9 +293,9 @@ def test_impacts(screen):
         elif hit[1:].isdigit():
             points = int(hit[1:]) * {'S': 1, 'D': 2, 'T': 3}.get(hit[0], 0)
 
-        white = screen.colorset['menu-text-white']
-        accent = screen.colorset.get('menu-favorite') or white
         screen.display_background()
+        white = screen.text_on_background()
+        accent = screen.colorset.get('menu-favorite') or white
         screen.menu_header(tr('granboard'), tr('granboard-test-hits'))
         column = Column(screen, 12.4)
         column.text(*connection(screen))

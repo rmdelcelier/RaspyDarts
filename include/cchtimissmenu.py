@@ -53,9 +53,9 @@ def chtimiss_menu(screen):
     found = sensor_found()
     while True:
         settings = cchtimiss.load()
-        white = screen.colorset['menu-text-white']
 
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(tr('chtimiss'), tr('chtimiss-sub'))
         column = Column(screen, 14)
         column.text(tr('chtimiss-found' if found else 'chtimiss-missing'),
@@ -219,8 +219,8 @@ def page(screen, lines, color=None, first=False):
     '''
     A step of the measures : its lines in the middle (the second in this colour, or the first)
     '''
-    white = screen.colorset['menu-text-white']
     screen.display_background()
+    white = screen.text_on_background()
     screen.menu_header(screen.lang.translate('chtimiss'), screen.lang.translate('chtimiss-sub'))
     column = Column(screen, 1.4 * len(lines))
     for index, line in enumerate(lines):

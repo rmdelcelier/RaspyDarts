@@ -126,7 +126,6 @@ def try_reading(screen, reader):
         reader.configure(dict(reader.settings, enabled=True))
     received = []
     unit_x, unit_y = screen.res['x'] / 16, screen.res['y'] / 16
-    white = screen.colorset['menu-text-white']
     try:
         while True:
             while True:
@@ -136,6 +135,7 @@ def try_reading(screen, reader):
                 received.insert(0, (time.strftime('%H:%M:%S'), item))
                 del received[8:]
             screen.display_background()
+            white = screen.text_on_background()
             screen.menu_header(translate(screen, 'autodarts'), translate(screen, 'autodarts-test'))
             line = int(unit_y * 0.7)
             pos_y = int(2.8 * unit_y)
@@ -197,12 +197,12 @@ def show_qr(screen, title, url, text):
     side = int(min(6 * unit_x, screen.res['y'] * 0.45))
     code = pygame.transform.scale(pygame.image.fromstring(picture.tobytes(), picture.size, 'RGB'), (side, side))
     screen.display_background()
+    white = screen.text_on_background()
     screen.menu_header(translate(screen, 'autodarts'), title)
     screen.blit(code, (int(screen.res['x'] / 2 - side / 2), int(2.8 * unit_y)))
     pos_y = int(2.8 * unit_y) + side + screen.margin
-    screen.blit_text(url, 0, pos_y, screen.res['x'], int(0.8 * unit_y), screen.colorset['menu-text-white'])
-    cmenueditor.paragraph(screen, text, pygame.Rect(int(2 * unit_x), pos_y + int(unit_y), int(12 * unit_x), int(2.5 * unit_y)),
-                          screen.colorset['menu-text-white'])
+    screen.blit_text(url, 0, pos_y, screen.res['x'], int(0.8 * unit_y), white)
+    cmenueditor.paragraph(screen, text, pygame.Rect(int(2 * unit_x), pos_y + int(unit_y), int(12 * unit_x), int(2.5 * unit_y)), white)
     screen.display_button(True, 'back', special='escape')
     screen.update_screen()
     screen.rpi.listen_inputs(['arrows', 'fx'], ['escape', 'enter', 'space', 'single-click', 'PLAYERBUTTON', 'BACKUPBUTTON'])
@@ -235,14 +235,14 @@ def install_progress(screen, reader):
     started = time.monotonic()
     while cautodarts.installing():
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(translate(screen, 'autodarts'), translate(screen, 'autodarts-installing'))
         lines = cautodarts.install_log()
         line = int(screen.res['y'] / 18)
         pos_y = int(screen.res['y'] * 0.38)
-        screen.blit_text((lines[-1] if lines else '…')[:90], 0, pos_y, screen.res['x'], line, screen.colorset['menu-text-white'])
+        screen.blit_text((lines[-1] if lines else '…')[:90], 0, pos_y, screen.res['x'], line, white)
         seconds = int(time.monotonic() - started)
-        screen.blit_text(f"{seconds // 60}:{seconds % 60:02d}", 0, pos_y + int(line * 1.5), screen.res['x'], int(line * 0.8),
-                         screen.colorset['menu-text-white'])
+        screen.blit_text(f"{seconds // 60}:{seconds % 60:02d}", 0, pos_y + int(line * 1.5), screen.res['x'], int(line * 0.8), white)
         screen.display_button(True, 'back', special='escape')
         screen.update_screen()
         key = screen.rpi.listen_inputs(['arrows', 'fx'], ['escape', 'enter', 'space', 'single-click', 'PLAYERBUTTON'], timeout=1500)
@@ -325,6 +325,7 @@ def autodarts_menu(screen):
             selected = min(usable, key=lambda index: abs(index - selected))
 
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(translate(screen, 'autodarts'), translate(screen, 'autodarts-subtitle'))
         # On the left : the QR code of its page, its state, what this Raspberry can do
         portrait = screen.res['y'] > screen.res['x']
@@ -337,7 +338,7 @@ def autodarts_menu(screen):
             if address_set:
                 url = page_url(settings)
                 screen.blit(qr_code(url, side), (block.x, block.y))
-                screen.blit_text(url, block.x, block.y + side + screen.margin, side, line, screen.colorset['menu-text-white'])
+                screen.blit_text(url, block.x, block.y + side + screen.margin, side, line, white)
                 left = pygame.Rect(block.x + side + int(unit_x / 2), block.y, block.right - block.x - side - int(unit_x / 2), block.height)
             text_y = left.y
         else:
@@ -349,7 +350,7 @@ def autodarts_menu(screen):
                 url = page_url(settings)
                 screen.blit(qr_code(url, side), (left.centerx - side // 2, left.y))
                 text_y = left.y + side + screen.margin
-                screen.blit_text(url, left.x, text_y, left.width, line, screen.colorset['menu-text-white'])
+                screen.blit_text(url, left.x, text_y, left.width, line, white)
                 text_y += line
         if not address_set:
             state, color = translate(screen, 'autodarts-state-no-address'), screen.colorset['menu-ko']
@@ -358,7 +359,7 @@ def autodarts_menu(screen):
             state = translate(screen, 'autodarts-state-ok' if ok else 'autodarts-state-ko').replace('{address}', reader.url())
             color = screen.colorset['menu-ok' if ok else 'menu-ko']
         else:
-            state, color = translate(screen, 'autodarts-state-off'), screen.colorset['menu-text-white']
+            state, color = translate(screen, 'autodarts-state-off'), white
         state_height = int(1.2 * unit_y) if portrait else int(1.6 * unit_y)
         cmenueditor.paragraph(screen, state, pygame.Rect(left.x, text_y + int(unit_y * 0.2), left.width, state_height), color)
         text_y += state_height + int(0.3 * unit_y)
@@ -382,7 +383,7 @@ def autodarts_menu(screen):
             title_width = 14.0 if portrait else width
             screen.blit_text(translate(screen, title), int(pos * unit_x), int(tops[kind][0] * unit_y), int(title_width * unit_x),
                              int(0.7 * unit_y if not portrait else 0.6 * unit_y),
-                             screen.colorset.get('menu-favorite', screen.colorset['menu-text-white']))
+                             screen.colorset.get('menu-favorite', white))
         for index, (kind, ident, text, value) in enumerate(entries):
             if kind == 'back':
                 zones[index] = screen.display_button(index == selected, 'back', special='escape')

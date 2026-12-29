@@ -142,12 +142,12 @@ def no_favorite(screen):
     return tr('voice-names-none').replace('{menu}', tr('parameters')).replace('{favorites}', tr('favorites-games'))
 
 
-def draw_commands(screen, voice, area):
+def draw_commands(screen, voice, area, white):
     '''
-    What can be said : the command, then its phrase ; the one just heard lit
+    What can be said : the command, then its phrase ; the one just heard lit. white : the
+    colour of the texts on the background (Screen.text_on_background)
     '''
     colorset = screen.colorset
-    white = colorset['menu-text-white']
     accent = colorset.get('menu-favorite') or white
     heard = voice.heard
     lit = heard[1] if heard is not None and time.monotonic() - heard[2] < LIT else None
@@ -165,12 +165,13 @@ def draw_commands(screen, voice, area):
         rect = pygame.Rect(area.x, top + index * line, area.width, line)
         if command == lit:
             screen.new_blit_rect2(rect, colorset['menu-ok'], corners='All', border_radius=line // 4)
+        text = screen.readable_on(colorset['menu-ok'], colorset['menu-text-white']) if command == lit else white
         size = int(line * 0.95)
         place = rect.y + (line - size) // 2
-        screen.blit_text(cvoice.label(screen, command, voice.favorites), rect.x, place, left, size, white, align='Left')
+        screen.blit_text(cvoice.label(screen, command, voice.favorites), rect.x, place, left, size, text, align='Left')
         # (the name called, then the command : a short silence between them)
         screen.blit_text(f'« {phrase_shown(voice, command)} »', rect.x + left, place, rect.width - left, size,
-                         white if command == lit else accent, align='Left')
+                         text if command == lit else accent, align='Left')
 
 
 class WakeWord:
@@ -370,9 +371,10 @@ def word_loop(screen, voice, subject):
             selected = 'again' if refused else 'valid'
 
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(tr(subject.title), tr(subject.sub))
         column = Column(screen, 8.6)
-        column.text(subject.current, screen.colorset['menu-text-white'])
+        column.text(subject.current, white)
         waved = draw_word(screen, voice, subject, column.rect(3.0, 0.3), column.line, (step, word, refused))
         commands = {'choice': ['say', 'type'], 'found': ['again', 'type'] if refused else ['valid', 'again', 'type']}.get(step, [])
         if step == 'choice' and subject.changed:
@@ -454,7 +456,6 @@ def voice_loop(screen, voice):
         line = int(0.95 * unit_y)
     selected = 'enabled'
     found, found_at = [], None
-    white = screen.colorset['menu-text-white']
     while True:
         if found_at is None or time.monotonic() - found_at > 5:
             found, found_at = cvoice.microphones(), time.monotonic()
@@ -467,6 +468,7 @@ def voice_loop(screen, voice):
         ready = cvoice.installed(voice.language)
 
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(tr('voice'), tr('voice-sub'))
         zones = {}
         pos_y = left.y
@@ -479,7 +481,8 @@ def voice_loop(screen, voice):
 
         text, tag = state_of(screen, voice)
         rect = row(1.0, 0.4)
-        screen.blit_text(text, rect.x, rect.y, rect.width, rect.height, screen.colorset.get(tag) or screen.colorset['menu-ko'])
+        screen.blit_text(text, rect.x, rect.y, rect.width, rect.height,
+                         white if tag == 'menu-text-white' else screen.colorset.get(tag) or screen.colorset['menu-ko'])
         if ready:
             rect = row(1.05)
             cmenueditor.value_item(screen, rect, tr('voice-enabled'), tr('yes' if voice.settings['enabled'] else 'no'),
@@ -517,7 +520,7 @@ def voice_loop(screen, voice):
             height = int((1.2 if portrait else 3.2) * line)
             cmenueditor.paragraph(screen, tr('voice-help').replace('{wake}', voice.wakes()[0]),
                                   pygame.Rect(left.x, left.bottom - height, left.width, height), white)
-        draw_commands(screen, voice, right)
+        draw_commands(screen, voice, right, white)
         zones['back'] = screen.display_button(selected == 'back', 'back', special='escape')
         if selected not in zones:
             selected = next(iter(zones))

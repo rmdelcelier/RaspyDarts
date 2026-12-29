@@ -3944,6 +3944,24 @@ class Screen(pygame.Surface):
                     )
         return color
 
+    def text_on_background(self, tag='menu-text-white'):
+        '''
+        The colour of a text written straight on the background, to ask just after display_background
+        (its average colour is read on the screen, under the header) : the one of the theme if it can be
+        read there, else the one of its buttons, of its header, else black or white (menu-text-white is
+        made for the button chosen : dark in a theme whose buttons light up)
+        '''
+        width, height = self.screen.get_size()
+        points = [self.screen.get_at((int((column + 0.5) * width / 24), int(height * (0.2 + 0.7 * (row + 0.5) / 12))))
+                  for column in range(24) for row in range(12)]
+        behind = tuple(sum(point[part] for point in points) // len(points) for part in range(3))
+        for name in (tag, 'menu-text-black', 'menu-text'):
+            color = self.colorset.get(name)
+            if isinstance(color, (tuple, list)) and not (len(color) > 3 and color[3] == 0) \
+                    and tuple(self.readable_on(behind, color)) == tuple(color):
+                return color
+        return self.readable_on(behind, behind)
+
     @staticmethod
     def readable_on(background, preferred):
         '''
@@ -3963,6 +3981,20 @@ class Screen(pygame.Surface):
             return max(((0, 0, 0), (255, 255, 255)), key=lambda color: contrast(color, background))
         except (TypeError, IndexError):
             return preferred
+
+    def readable_item(self, item):
+        '''
+        A part of a line (background_color, text_value, text_color), its text readable on its background :
+        the colour given, else the one of the button chosen, else black or white. Nothing changed on a
+        transparent background, nor for a text greyed on purpose
+        '''
+        background, value, color = item
+        if not background or see_through(background) or not color or see_through(color) or tuple(color[:3]) == self.GREYED_TEXT:
+            return item
+        for preferred in (color, self.colorset['menu-text-white']):
+            if not see_through(preferred) and self.readable_on(background, preferred) == preferred:
+                return (background, value, preferred)
+        return (background, value, self.readable_on(background, color))
 
     def invert_color(self, color):
         '''
@@ -4606,6 +4638,7 @@ class Screen(pygame.Surface):
         Shortcut and text must be :
             (background_color, text_value, text_color)
         '''
+        shortcut = self.readable_item(shortcut)
 
         s_rect = rect.copy()
         s_rect.width = s_rect.height
@@ -4663,6 +4696,9 @@ class Screen(pygame.Surface):
                 self.blit_text2(shortcut[1], s_rect, color=shortcut[2], divider=divider)
 
 
+    # Text of a line which does nothing (menu_item)
+    GREYED_TEXT = (150, 150, 150)
+
     #@debug
     def svt_item(self, shortcut, value, text, rect, padding=0, border_size=0, border_color=None, alpha=None, ratio=0.2):
         '''
@@ -4670,6 +4706,7 @@ class Screen(pygame.Surface):
         Shortcut, value and text must be :
             (background_color, text_value, text_color)
         '''
+        shortcut, value, text = (self.readable_item(item) for item in (shortcut, value, text))
 
         s_rect = rect.copy()
         s_rect.width = s_rect.height
@@ -5459,7 +5496,7 @@ class Screen(pygame.Surface):
         if valid is False and not is_selected:
             # Button which does nothing (empty favorite) : greyed
             text_bg_color = self.colorset['menu-inactive']
-            text_text_color = value_text_color = (150, 150, 150)
+            text_text_color = value_text_color = self.GREYED_TEXT
 
         if value[2] == BTN_CHECK and value[3]:
             shortcut_bg_color = self.colorset['menu-ok']
