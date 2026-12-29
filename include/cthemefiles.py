@@ -24,7 +24,7 @@ import threading
 import time
 import zipfile
 
-from include import cpaths
+from include import cpaths, cthemebase
 
 MEDIA = ('videos', 'sounds')
 # Files already compressed : stored as they are in the zip (quicker on a Pi)
@@ -50,6 +50,35 @@ def folder_size(path):
             except OSError:
                 pass
     return total
+
+
+def own_files(theme_dir):
+    '''
+    The files of a theme that go with it : [(file, path in the theme)]. Neither those taken from the
+    theme it is made on (include/cthemebase.py) nor their mark : the borne that installs it takes
+    them again from its own
+    '''
+    taken = cthemebase.from_base(theme_dir)
+    listed = []
+    for root, _folders, files in os.walk(theme_dir):
+        relative_root = os.path.relpath(root, theme_dir)
+        for name in files:
+            relative = os.path.normpath(os.path.join(relative_root, name))
+            if name.endswith(('.bak', '.tmp')) or '.avant-' in name or relative in (HUB_FILE, cthemebase.MARK) or relative in taken:
+                continue
+            listed.append((os.path.join(root, name), relative))
+    return listed
+
+
+def own_sizes(theme_dir):
+    ''' The size of its own files : (without its videos and sounds, its videos and sounds) '''
+    sizes = [0, 0]
+    for path, relative in own_files(theme_dir):
+        try:
+            sizes[relative.split(os.sep)[0] in MEDIA] += os.path.getsize(path)
+        except OSError:
+            pass
+    return tuple(sizes)
 
 
 def destinations(translate):
@@ -202,19 +231,10 @@ class Export:
         text = read_menus(self.theme_dir)
         self.menus, videos = portable_videos(self.theme_dir, text, self.logs)
         rewritten = os.path.join('menu', 'menus.yaml') if self.menus != text else None
-        for root, folders, files in os.walk(self.theme_dir):
-            relative_root = os.path.relpath(root, self.theme_dir)
-            top = relative_root.split(os.sep)[0]
-            if not self.media and top in MEDIA:
-                folders.clear()
-                continue
-            for name in files:
-                if name.endswith(('.bak', '.tmp')) or '.avant-' in name or (relative_root == '.' and name == HUB_FILE):
-                    continue
-                path = os.path.join(root, name)
-                relative = os.path.normpath(os.path.join(relative_root, name))
-                if relative != rewritten:
-                    listed.append((path, relative))
+        for path, relative in own_files(self.theme_dir):
+            # (theme.json : written by run)
+            if relative not in (rewritten, cthemebase.INFO) and (self.media or relative.split(os.sep)[0] not in MEDIA):
+                listed.append((path, relative))
         if rewritten is None:
             self.menus = None
         listed += videos
@@ -233,6 +253,9 @@ class Export:
             with zipfile.ZipFile(partial, 'w') as archive:
                 info = {'name': self.theme, 'created': time.strftime('%Y-%m-%d %H:%M'),
                         'raspydarts_version': self.version, 'with_media': self.media}
+                base = cthemebase.base_of(self.theme_dir)
+                if base:
+                    info['base'] = base
                 archive.writestr(f"{self.theme}/theme.json", json.dumps(info, indent=2, ensure_ascii=False))
                 colours = theme_colorset_text(self.theme_dir)
                 if colours is not None:
@@ -293,7 +316,7 @@ def export_theme(screen, keys):
     if not os.access(chosen, os.W_OK):
         screen.message([translate('theme-export-readonly')], 3000, 'menu-ko', 'middle', 'big')
         return
-    media_size = sum(folder_size(os.path.join(theme_dir, name)) for name in MEDIA)
+    media_size = own_sizes(theme_dir)[1]
     media = False
     if media_size > 0:
         answer = screen.ask_yes_no(translate('theme-export-media').replace('{size}', f"{media_size / 1048576:.0f}"),
@@ -443,7 +466,6 @@ def install(screen, source, origin=None, name=None, replace=False):
                 os.rename(kept, target)
             raise
         # (a theme made on another one : the files it does not have, taken from it)
-        from include import cthemebase    # pylint: disable=import-outside-toplevel
         cthemebase.complete(target, screen.logs)
         if kept:
             screen.logs.info(f"Theme {name} replaced : the old one kept in {kept}")

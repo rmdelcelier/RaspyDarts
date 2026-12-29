@@ -275,12 +275,12 @@ def send(screen, draft):
     if not theme_dir or not os.path.isdir(theme_dir):
         screen.message([translate(screen, 'theme-export-none')], 2500, 'menu-ko', 'middle', 'big')
         return
-    media_size = sum(cthemefiles.folder_size(os.path.join(theme_dir, name)) for name in cthemefiles.MEDIA)
+    light, media_size = cthemefiles.own_sizes(theme_dir)
     # Checked before the zip (about the size of the files : images, videos and sounds are already
     # compressed) : a theme of 1 Go was zipped for minutes before being refused
     biggest = max(most['max_zip_mb'], most.get('max_chunked_zip_mb') or 0)
     limit = biggest * 1024 ** 2
-    light = cthemefiles.folder_size(theme_dir) - media_size + cthemefiles.outside_size(theme_dir)
+    light += cthemefiles.outside_size(theme_dir)
     if light > limit:
         notice(screen, translate(screen, 'hub-too-big-light').replace('{size}', f"{light / 1048576:.0f}")
                .replace('{limit}', str(biggest)))

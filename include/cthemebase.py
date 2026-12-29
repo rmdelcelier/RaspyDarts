@@ -8,8 +8,10 @@ completed here with the files of its base it does not have.
   (os.replace) : the link is then broken, the base theme never changed through it.
 - Done once (MARK in the theme) ; again at a start when the base was missing the first time.
 - At each start (raspydarts.py), and after a theme is installed (cthemefiles.install).
+- Exported without them (from_base) : completed again on the borne that installs it.
 """
 
+import filecmp
 import json
 import os
 import shutil
@@ -74,6 +76,30 @@ def complete(folder, logs=None, depth=0):
     if logs:
         logs.info(f"Theme {os.path.basename(folder)} completed from {base} : {linked} files linked, {copied} copied")
     return True
+
+
+def from_base(folder):
+    '''
+    The files of a theme that are those of its base, unchanged (their paths in the theme) : not its
+    own, not exported with it (AceCombat, 20 MB, was sent with the 391 MB of sombre). Empty : a theme
+    made on none, or whose base is not here
+    '''
+    base = base_of(folder)
+    source = os.path.join(os.path.dirname(os.path.abspath(folder)), base) if base else ''
+    found = set()
+    if not base or not os.path.isdir(source) or os.path.abspath(source) == os.path.abspath(folder):
+        return found
+    for root, _folders, files in os.walk(folder):
+        relative = os.path.relpath(root, folder)
+        for name in files:
+            path, other = os.path.join(root, name), os.path.normpath(os.path.join(source, relative, name))
+            try:
+                # (a link : the same file ; a copy : its content compared)
+                if os.path.isfile(other) and (os.path.samefile(path, other) or filecmp.cmp(path, other, shallow=False)):
+                    found.add(os.path.normpath(os.path.join(relative, name)))
+            except OSError:
+                pass
+    return found
 
 
 def complete_all(themes_dir, logs=None):
