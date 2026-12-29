@@ -5,8 +5,8 @@ chosen by the user, shown behind the buttons.
 Measured on a Pi 3 B+ (1920x1080, pygame without NEON) :
 - decoding the video while it is shown costs about a core (MP4 960x540 20 i/s : 86 % of the
   whole processor with the menu) ; its frames prepared once, in 256 colours (one palette for
-  the whole video, ffmpeg palettegen / paletteuse), kept in memory (0.5 MB a frame in
-  960x540) : 20 i/s, 57 % of the processor ;
+  the whole video, ffmpeg palettegen / paletteuse), 0.5 MB a frame in 960x540) :
+  20 i/s, 57 % of the processor. They stay on the card, read when they are shown (Frames) ;
 - a layer with an alpha channel over the video costs 460 ms a frame : the menu is drawn as
   always, on a surface of its own (the layer) whose background is filled with a key colour,
   and blitted over the video with that colour transparent (2 to 12 ms). The key colour is
@@ -49,6 +49,11 @@ FRAME_BYTES = WIDTH * HEIGHT + 1024
 RATES = ('auto', '30', '20', '15', '10', 'still')
 # Longest video kept (seconds) : a background loops
 LONGEST = 30
+# The frames stay on the card (see Frames), those of a few videos (a theme has one for several screens) :
+# this size at most (MB), this room left on the card, and a month at most without being shown (seconds)
+CACHE_MB = 1500
+ROOM_MB = 1000
+UNUSED = 30 * 86400
 
 
 # Someone looking at the screen of the cabinet with VNC (remote help) : the animations slowed down
@@ -103,17 +108,6 @@ def cache_dir():
     return os.path.join(cpaths.user_dir(), 'cache', 'fond_anime')
 
 
-def memory_mb():
-    try:
-        with open('/proc/meminfo', encoding='utf-8') as meminfo:
-            for line in meminfo:
-                if line.startswith('MemTotal:'):
-                    return int(line.split()[1]) // 1024
-    except OSError:
-        pass
-    return 0
-
-
 def pi_model():
     try:
         with open('/proc/device-tree/model', encoding='utf-8') as model:
@@ -122,36 +116,29 @@ def pi_model():
         return ''
 
 
-def profile(model=None, memory=None):
+def profile(model=None):
     '''
     What this machine can show, from the data of the maker (only the Pi 3 B+ was measured) :
-    rate (frames a second, 0 : a still picture) and the memory given to the frames (MB).
-    Pi Zero 2 W (4 x A53 1 GHz, 512 MB) : 20 (30 seen fluid by a player ; the memory of a Pi 3
-    A+) ; Pi 3 A+ (4 x A53 1.4 GHz, 512 MB) : 10 ;
+    rate (frames a second, 0 : a still picture), video (False : never the frames of a video).
+    Pi Zero 2 W (4 x A53 1 GHz, 512 MB) : 20 (30 seen fluid by a player) ;
+    Pi 3 A+ (4 x A53 1.4 GHz, 512 MB) : 10 ;
     Pi 3 B (4 x A53 1.2 GHz, 1 GB) : 15 ; Pi 3 B+ (4 x A53 1.4 GHz, 1 GB, measured) : 20 ;
     Pi 4 / 400 / 5 (A72 1.5-1.8 GHz, A76 2.4 GHz) : 30 ; the older ones : still
     '''
     model = pi_model() if model is None else model
-    memory = memory_mb() if memory is None else memory
     if 'Raspberry' not in model:
-        return {'rate': 30, 'memory': 300, 'name': model or '?'}
-    if 'Zero 2' in model:
-        # 20 by itself (30 seen without lagging by a player, a video of 2.5 s), 10 or 30 can be
-        # chosen ; the memory of a Pi 3 A+ : 4.5 s of video at 20 i/s
-        rate, budget = 20, 45
+        rate = 30
     elif 'Pi 3 Model A' in model:
-        rate, budget = 10, 45
-    elif 'Pi 3 Model B Plus' in model:
-        rate, budget = 20, 110
+        rate = 10
+    elif 'Zero 2' in model or 'Pi 3 Model B Plus' in model:
+        rate = 20
     elif 'Pi 3' in model or 'Compute Module 3' in model:
-        rate, budget = 15, 100
+        rate = 15
     elif any(name in model for name in ('Pi 4', 'Pi 400', 'Compute Module 4', 'Pi 5', 'Pi 500', 'Compute Module 5')):
-        rate, budget = 30, 300 if memory >= 2000 else 110
+        rate = 30
     else:
-        rate, budget = 0, 0
-    if memory and memory < 700:
-        budget = min(budget, 45)
-    return {'rate': rate, 'memory': budget, 'name': model}
+        rate = 0
+    return {'rate': rate, 'video': rate > 0, 'name': model or '?'}
 
 
 def wanted_rate(setting, machine):
@@ -163,7 +150,7 @@ def wanted_rate(setting, machine):
     if setting == 'still':
         return 0
     if setting.isdigit():
-        return int(setting) if machine['memory'] else 0
+        return int(setting) if machine['video'] else 0
     return machine['rate']
 
 
@@ -204,31 +191,56 @@ def keep_source(path, logs=None):
         return None
 
 
-def clean_cache(path=None, rate=0):
-    '''
-    The frames prepared from other videos or at another rate removed (about 100 MB each) ;
-    path, rate : the video chosen and its rate (its still picture kept), and the files of the
-    video shown before it (another theme chosen, then the one of before again : not prepared
-    again) ; None : all removed
-    '''
+def room_mb():
+    ''' The room left on the card (MB) '''
     try:
-        names = os.listdir(cache_dir())
+        return shutil.disk_usage(cache_dir()).free // 1048576
+    except OSError:
+        return 0
+
+
+def clean_cache(path=None, rate=0, busy=None):
+    '''
+    The frames of the videos not shown for the longest time removed (8 MB for a second of video at
+    15 i/s) : above CACHE_MB, or less room than ROOM_MB on the card, or not shown for a month ;
+    and those made before the frames stayed on the card (the beginning of the videos only).
+    path, rate : the video chosen, kept ; busy : the source_key of one being prepared, kept too
+    '''
+    kept = {busy} if busy else set()
+    if path:
+        kept.add(source_key(path))
+    groups = {}
+    try:
+        for entry in os.scandir(cache_dir()):
+            key = entry.name[:12]
+            old = entry.name.endswith(('.pal8', '.json')) and f"_{LONGEST}s." not in entry.name
+            if old or (key != busy and '.tmp' in entry.name):
+                os.remove(entry.path)
+                continue
+            # The same video at another rate : not shown any more
+            if path and rate and key == source_key(path) and key != busy and entry.name.endswith(('.pal8', '.json')) \
+                    and entry.path not in frames_paths(path, rate):
+                os.remove(entry.path)
+                continue
+            stat = entry.stat()
+            group = groups.setdefault(key, {'files': [], 'size': 0, 'used': 0})
+            group['files'].append(entry.path)
+            group['size'] += stat.st_size
+            group['used'] = max(group['used'], stat.st_mtime)
     except OSError:
         return
-    kept = ()
-    if path:
-        kept = (os.path.basename(still_path(path)),) + tuple(os.path.basename(name) for name in frames_paths(path, rate))
-        # (the names begin with the key of their video : source_key)
-        others = [name for name in names if name.endswith('.pal8') and name[:12] != kept[0][:12]]
-        if others:
-            last = max(others, key=lambda name: os.path.getmtime(os.path.join(cache_dir(), name)))
-            kept += tuple(name for name in names if name.startswith(last[:12]))
-    for name in names:
-        if name not in kept:
-            try:
-                os.remove(os.path.join(cache_dir(), name))
-            except OSError:
-                pass
+    total, room = sum(group['size'] for group in groups.values()), room_mb()
+    for key, group in sorted(groups.items(), key=lambda item: item[1]['used']):
+        if key in kept:
+            continue
+        if total > CACHE_MB * 1048576 or room < ROOM_MB or group['used'] < time.time() - UNUSED:
+            for name in group['files']:
+                try:
+                    os.remove(name)
+                except OSError:
+                    pass
+            total -= group['size']
+            room += group['size'] // 1048576
 
 
 def video_file(screen, path):
@@ -249,7 +261,7 @@ def still_path(path):
 
 
 def frames_paths(path, rate):
-    base = os.path.join(cache_dir(), f"{source_key(path)}_{WIDTH}x{HEIGHT}_{rate}")
+    base = os.path.join(cache_dir(), f"{source_key(path)}_{WIDTH}x{HEIGHT}_{rate}_{LONGEST}s")
     return base + '.pal8', base + '.json'
 
 
@@ -284,6 +296,79 @@ def make_still(path, size=(1920, 1080)):
     return None
 
 
+class Frames:
+    '''
+    The frames of a video prepared, read from the card one at a time when they are shown : a video of
+    30 s takes 230 MB there, and a MB of memory (all of them in memory before : 6 s of video only on a
+    Raspberry of 512 MB). The next one is read in advance by a thread (soon) : 25 to 60 ms from the
+    card on a Zero 2 W, the menus do not wait for it
+    '''
+
+    def __init__(self, name):
+        self.file = open(name, 'rb', buffering=0)    # pylint: disable=consider-using-with
+        self.count = os.fstat(self.file.fileno()).st_size // FRAME_BYTES
+        self.file.seek(WIDTH * HEIGHT)
+        raw = self.file.read(1024)
+        self.palette = [(raw[index * 4 + 2], raw[index * 4 + 1], raw[index * 4]) for index in range(256)]
+        self.surface = pygame.Surface((WIDTH, HEIGHT), 0, 8)
+        self.surface.set_palette(self.palette)
+        self.lock = threading.Lock()
+        self.asked = threading.Event()
+        self.next, self.after, self.ready, self.closed = 0, 1, (None, None), False
+        self.asked.set()
+        threading.Thread(target=self.ahead, daemon=True).start()
+
+    def __len__(self):
+        return self.count
+
+    def pixels(self, index):
+        with self.lock:
+            self.file.seek(index * FRAME_BYTES)
+            return self.file.read(WIDTH * HEIGHT)
+
+    def ahead(self):
+        ''' The thread : the next frame read, the one after asked to the system '''
+        while True:
+            self.asked.wait()
+            self.asked.clear()
+            if self.closed:
+                self.file.close()
+                return
+            index, after = self.next, self.after
+            try:
+                if self.ready[0] != index:
+                    self.ready = (index, self.pixels(index))
+                if hasattr(os, 'posix_fadvise'):
+                    # (and those around : the one shown depends on the moment)
+                    os.posix_fadvise(self.file.fileno(), min(index, after) * FRAME_BYTES,
+                                     min(4, abs(after - index) + 2) * FRAME_BYTES, os.POSIX_FADV_WILLNEED)
+            except (OSError, ValueError):
+                pass
+
+    def read(self, index):
+        ''' A frame (the same surface each time), None : not read '''
+        known, pixels = self.ready
+        if known != index:
+            try:
+                pixels = self.pixels(index)
+            except (OSError, ValueError):
+                return None
+        if pixels is None or len(pixels) != WIDTH * HEIGHT:
+            return None
+        self.surface.get_buffer().write(pixels, 0)
+        return self.surface
+
+    def soon(self, index, after):
+        ''' The frame which should be shown next, and the one after it '''
+        self.next, self.after = index, after
+        self.asked.set()
+
+    def close(self):
+        ''' Another video : its thread ends, its file is closed (removed from the card or not) '''
+        self.closed = True
+        self.asked.set()
+
+
 class Preparation:
     '''
     The frames of a video prepared in the background (ffmpeg, lowest priority) : its palette
@@ -292,13 +377,15 @@ class Preparation:
     darts). progress() : (done, total) ; state : running, paused, done, failed
     '''
 
-    def __init__(self, logs, path, rate, budget_mb):
+    def __init__(self, logs, path, rate):
         self.logs = logs
         self.path = path
         self.rate = rate
         self.frames_file, self.meta_file = frames_paths(path, rate)
         self.temporary = self.frames_file + '.tmp'
-        longest = min(LONGEST, int(budget_mb * 1048576 / FRAME_BYTES / rate))
+        # (a card almost full : its beginning only)
+        os.makedirs(cache_dir(), exist_ok=True)
+        longest = self.longest = min(LONGEST, int((room_mb() - ROOM_MB // 2) * 1048576 / FRAME_BYTES / rate))
         found = duration(path)
         self.length = found
         self.seconds = min(longest, found) if found else longest
@@ -333,6 +420,8 @@ class Preparation:
         crop = f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase:flags=bicubic,crop={WIDTH}:{HEIGHT}"
         started = time.time()
         try:
+            if self.longest < 1:
+                raise RuntimeError(f"no room on the card, {room_mb()} MB")
             # The palette : from a frame every half second (all of them took minutes on a Pi 3)
             # On a small machine, one thread : 12 MB less, and not slower (measured on a Zero 2 W)
             single = ['-threads', '1', '-filter_threads', '1', '-filter_complex_threads', '1'] if cmemory.small() else []
@@ -516,7 +605,7 @@ class Sheet:
 
 class AnimatedBackground:
     '''
-    The animated background of a Screen (cscreen) : the frames in memory, the layer the menus
+    The animated background of a Screen (cscreen) : the frames of its video, the layer the menus
     are drawn on (screen.screen while a menu is shown), the frame shown at each turn of the
     reading of the inputs (tick)
     '''
@@ -537,7 +626,9 @@ class AnimatedBackground:
         self.still = None
         self.still_picture = None
         self.loading = None
+        # The preparation of the video of this screen, and the one going on (of another screen maybe)
         self.preparation = None
+        self.running = None
         # The screens of the menus being shown (see scope) ; the layer mode
         # The screens shown, one over the other : (name, opened from a menu), see enter
         self.entered = []
@@ -553,6 +644,7 @@ class AnimatedBackground:
         self.effective = 0
         self.redraw = False
         self.in_game = False
+        self.lock = threading.Lock()
         # The drawn effect (include/ceffects.py) : its settings, the effect, the background it is
         # drawn over when there is no video (the one of the menu, made at its first drawing)
         self.effect_settings = ('none', 'auto', 'normal', 'normal')
@@ -568,8 +660,7 @@ class AnimatedBackground:
         self.last_step = time.time()
         # The settings shown (see work_for)
         self.work = None
-        self.logs.info(f"Animated background : {self.machine['name']}, rate {self.machine['rate']} i/s, "
-                       f"{self.machine['memory']} MB")
+        self.logs.info(f"Animated background : {self.machine['name']}, rate {self.machine['rate']} i/s")
 
     # ------------------------------------------------------------------ settings
     def block_of(self, name):
@@ -641,12 +732,16 @@ class AnimatedBackground:
             path = ''
         if (path, rate) == (self.source, self.rate):
             return
-        if self.preparation is not None:
-            self.preparation.cancel()
-            self.preparation = None
+        running = self.running
+        if running is not None and running.state in ('running', 'paused') and not self.useful(running, path, rate):
+            running.cancel()
+        self.preparation = running if running is not None and running.state != 'cancelled' \
+            and (running.path, running.rate) == (path, rate) else None
         self.source, self.rate = path or None, rate
-        clean_cache(path or None, rate)
+        clean_cache(path or None, rate, source_key(running.path) if self.preparing() else None)
         self.length = None
+        if self.frames:
+            self.frames.close()
         self.frames = []
         self.palette = None
         self.still = None
@@ -656,6 +751,20 @@ class AnimatedBackground:
             return
         threading.Thread(target=self.load, args=(path, rate), daemon=True).start()
 
+    def preparing(self):
+        ''' A video being prepared (the one of this screen or another) '''
+        return self.running is not None and self.running.state in ('running', 'paused')
+
+    def useful(self, running, path, rate):
+        '''
+        The preparation going on finished even so : the video of another screen of the same theme (coming
+        and going between the screens, it began again each time)
+        '''
+        if running.path == path:
+            return running.rate == rate
+        theme = getattr(getattr(self.owner, 'file_class', None), 'theme_dir', None)
+        return bool(theme) and running.path.startswith(os.path.join(str(theme), ''))
+
     def load(self, path, rate):
         self.still = make_still(path, self.owner.screen.get_size())
         self.redraw = True
@@ -663,46 +772,52 @@ class AnimatedBackground:
             return
         frames_file, meta_file = frames_paths(path, rate)
         if not os.path.exists(frames_file):
-            if self.preparation is None or self.preparation.state in ('failed', 'cancelled'):
-                self.preparation = Preparation(self.logs, path, rate, self.machine['memory'] or 45)
-                self.preparation.pause(self.in_game)
+            with self.lock:
+                # One at a time : the one of another screen first
+                while self.preparing() and (self.running.path, self.running.rate) != (path, rate):
+                    time.sleep(0.5)
+                    if (path, rate) != (self.source, self.rate):
+                        return
+                if (path, rate) != (self.source, self.rate):
+                    return
+                if os.path.exists(frames_file):
+                    started = False
+                elif self.preparing():
+                    started = False
+                    self.preparation = self.running
+                else:
+                    started = True
+                    self.preparation = self.running = Preparation(self.logs, path, rate)
+                    self.preparation.pause(self.in_game)
+            if started:
                 # Followed in the activity indicator (include/cactivity.py)
                 activities = getattr(self.owner, 'activities', None)
                 if activities is not None:
                     activities.add('bganim', self.activity)
-            while self.preparation is not None and self.preparation.state in ('running', 'paused'):
+            while (path, rate) == (self.source, self.rate) and self.preparation is not None \
+                    and self.preparation.state in ('running', 'paused'):
                 time.sleep(1)
             if (path, rate) != (self.source, self.rate) or not os.path.exists(frames_file):
                 return
         try:
             with open(meta_file, encoding='utf-8') as meta:
                 info = json.load(meta)
-            frames = []
-            palette = None
-            with open(frames_file, 'rb') as data:
-                while True:
-                    chunk = data.read(FRAME_BYTES)
-                    if len(chunk) < FRAME_BYTES:
-                        break
-                    if palette is None:
-                        raw = chunk[WIDTH * HEIGHT:]
-                        palette = [(raw[index * 4 + 2], raw[index * 4 + 1], raw[index * 4]) for index in range(256)]
-                    surface = pygame.Surface((WIDTH, HEIGHT), 0, 8)
-                    surface.set_palette(palette)
-                    surface.get_buffer().write(chunk[:WIDTH * HEIGHT], 0)
-                    frames.append(surface)
-            if (path, rate) != (self.source, self.rate):
+            frames = Frames(frames_file)
+            # (the last ones shown : kept, see clean_cache)
+            os.utime(frames_file)
+            if (path, rate) != (self.source, self.rate) or self.frames:
+                frames.close()
                 return
             self.key = tuple(info.get('key') or self.key)
             self.length = info.get('length')
-            self.palette = palette
+            self.palette = frames.palette
             self.frames = frames
             # (its still picture, 8 MB : read again if it is asked)
             self.still_picture = None
             self.started = time.time()
             self.effective = rate
             self.redraw = True
-            self.logs.info(f"Animated background : {len(frames)} frames of {path} read")
+            self.logs.info(f"Animated background : {len(frames)} frames of {path} ready ({len(frames) / rate:.0f} s)")
         except Exception as error:    # pylint: disable=broad-except
             self.logs.error(f"Animated background : frames of {path} not read ({error})")
 
@@ -712,7 +827,7 @@ class AnimatedBackground:
         '''
         if not self.source:
             return 'none', 0, 0
-        if self.preparation is not None and self.preparation.state in ('running', 'paused'):
+        if not self.frames and self.preparation is not None and self.preparation.state in ('running', 'paused'):
             done, total = self.preparation.progress()
             return 'preparing', done, total
         if self.preparation is not None and self.preparation.state == 'failed' and not self.frames:
@@ -725,7 +840,7 @@ class AnimatedBackground:
         '''
         The preparation in the activity indicator : its percentage, then its end
         '''
-        preparation = self.preparation
+        preparation = self.running
         translate = self.owner.lang.translate
         if preparation is None or preparation.state == 'cancelled':
             return None
@@ -746,8 +861,8 @@ class AnimatedBackground:
         A game starts (True) or ends : the preparation paused meanwhile
         '''
         self.in_game = playing
-        if self.preparation is not None:
-            self.preparation.pause(playing)
+        if self.running is not None:
+            self.running.pause(playing)
 
     # ------------------------------------------------------------------ the screens of the menus
     def wanted(self, name):
@@ -1088,19 +1203,29 @@ class AnimatedBackground:
         '''
         if not self.frames:
             return False
-        step, count = int((time.time() - self.started) * self.rate), len(self.frames)
-        if count > 2 and self.length and self.length > count / max(1, self.rate) + 0.5:
-            # A video too long for the memory, its beginning only kept : shown forwards then
-            # backwards (going on from its first frame after the last one, it jumped)
-            step %= 2 * count - 2
-            index = step if step < count else 2 * count - 2 - step
-        else:
-            index = step % count
+        step = int((time.time() - self.started) * self.rate)
+        index = self.frame_at(step)
         if index == self.shown and not force:
             return False
+        frame = self.frames.read(index)
+        if frame is None:
+            return False
         self.shown = index
-        pygame.transform.scale(self.frames[index], self.scaled.get_size(), self.scaled)
+        pygame.transform.scale(frame, self.scaled.get_size(), self.scaled)
+        # The next one : some are left out when the machine is slower than the video
+        stride = max(1, round(self.rate / max(1, self.effective)))
+        self.frames.soon(self.frame_at(step + stride), self.frame_at(step + 2 * stride))
         return True
+
+    def frame_at(self, step):
+        ''' The frame shown after this number of steps '''
+        count = len(self.frames)
+        if count > 2 and self.length and self.length > count / max(1, self.rate) + 0.5:
+            # A video longer than LONGEST, its beginning only kept : shown forwards then
+            # backwards (going on from its first frame after the last one, it jumped)
+            step %= 2 * count - 2
+            return step if step < count else 2 * count - 2 - step
+        return step % count
 
     def tick(self, can_redraw=False):
         '''

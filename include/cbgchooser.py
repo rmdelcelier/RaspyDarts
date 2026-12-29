@@ -430,7 +430,7 @@ def row_choices(screen, name):
     if name == 'scene-color':
         return tuple(ceffects.COLORS), lambda value: translate(f'animated-effect-color-{value}')
     if name == 'rate':
-        choices = ('auto',) + (('30', '20', '15', '10') if screen.bganim.machine['memory'] else ()) + ('still',)
+        choices = ('auto',) + (('30', '20', '15', '10') if screen.bganim.machine['video'] else ()) + ('still',)
         return choices, lambda value: cmenueditor.rate_text(screen, value)
     _name, _key, choices, prefix, _default = next(row for row in EFFECT_KEYS if row[0] == name)
     if name == 'effect':
