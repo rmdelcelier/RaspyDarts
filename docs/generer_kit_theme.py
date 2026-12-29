@@ -1,13 +1,17 @@
 """
-Kit « thème par IA » (docs/kit-theme-ia) : tout ce qu'il faut à une IA pour créer un thème, dans un zip.
+Kit « thème par IA » (docs/kit-theme-ia) : tout ce qu'il faut à une IA pour créer un thème, dans un zip
+par langue (raspydarts-kit-theme-ia-fr.zip, -en, -de, -es, -it, -nl).
 
-Usage : python docs/generer_kit_theme.py [dossier du zip]     (à relancer à chaque version)
+Usage : python docs/generer_kit_theme.py [dossier des zips]     (à relancer à chaque version)
 
 Fabriqués ici depuis le code du jeu, donc toujours à jour : outils/moteur.py (placement des boutons et des
 tuiles), outils/donnees.json, REFERENCE.md. Écrits à la main : PROMPT.md, LISEZMOI.md, outils/verifier.py,
 outils/icones.py, theme-depart/, dispositions/, captures/. Mis dans le zip seulement (pas dans le dépôt) :
 images-de-depart/, prises du thème « sombre ». Le thème de départ et les trois dispositions sont contrôlés
 avant de faire le zip ; une couleur ajoutée au jeu et pas décrite ici arrête la fabrication.
+
+Traduit : ce que lit le joueur, langues/<langue>/ (README.md à la place de LISEZMOI.md, envies.md au début de
+PROMPT.md). Le reste, lu par l'IA, est en français dans tous les zips.
 """
 import ast
 import gettext
@@ -29,6 +33,10 @@ KIT = os.path.join(ROOT, 'docs', 'kit-theme-ia')
 SOMBRE = os.path.join(ROOT, '.raspydarts_example', 'themes', 'sombre')
 POLICE = 'NotoSansDisplay_SemiCondensed-BoldItalic.ttf'
 VERSION_MINIMALE = '4.6.14'
+# Langue : (traduction du jeu, « réponds en … ») ; LIBELLES : ceux du jeu écrits dans le README
+LANGUES = {'fr': ('fr_FR', 'français'), 'en': ('en_GB', 'anglais'), 'de': ('de_DE', 'allemand'), 'es': ('es_ES', 'espagnol'),
+           'it': ('it_IT', 'italien'), 'nl': ('nl_NL', 'néerlandais')}
+LIBELLES = ('parameters', 'edit-screens', 'theme-import', 'editor-import-home', 'journey-type')
 sys.path.insert(0, ROOT)
 from include import ceffects, cmenus  # noqa: E402
 from include.ColorSets import ColorSet  # noqa: E402
@@ -318,6 +326,33 @@ def controler(kit):
         sys.exit('\n'.join(rates))
 
 
+def traduire(kit, langue):
+    """ LISEZMOI.md et PROMPT.md du kit dans cette langue ; les libellés du jeu y sont ceux de ses traductions """
+    locale, nom = LANGUES[langue]
+    jeu = gettext.translation('pydarts', os.path.join(ROOT, 'locales'), languages=[locale]).gettext
+    lire = lambda *chemin: open(os.path.join(KIT, *chemin), encoding='utf-8').read()  # noqa: E731
+    prompt, lisezmoi, fichier = lire('PROMPT.md'), lire('LISEZMOI.md'), 'LISEZMOI.md'
+    envies, consignes = prompt.split('\n---\n')
+    lignes = envies.count('\n- ')
+    if langue != 'fr':
+        envies, lisezmoi, fichier = lire('langues', langue, 'envies.md'), lire('langues', langue, 'README.md'), 'README.md'
+        titre = envies.split('\n## ')[1].split(' (')[0]
+        debut = "réponds en français."
+        if consignes.count(debut) != 1:
+            sys.exit(f'PROMPT.md : « {debut} » introuvable')
+        consignes = consignes.replace(debut, f'réponds en {nom}. « {jeu("journey-who")} » y est l\'écran « Qui joue ? », '
+                                             f'« {jeu("journey-type")} » l\'écran « Quel type de jeu ? ».').replace('Mes envies', titre)
+        if titre not in lisezmoi:
+            sys.exit(f'{langue} : « {titre} » absent du README')
+    manque = [cle for cle in LIBELLES if jeu(cle) not in lisezmoi] + [cle for cle in ('journey-who', 'journey-type') if jeu(cle) not in envies]
+    if manque or envies.count('\n- ') != lignes:
+        sys.exit(f'{langue} : libellés du jeu absents {manque}, ou « Mes envies » sans ses {lignes} lignes')
+    for nom_fichier, texte in ((fichier, lisezmoi.replace('@VERSION@', VERSION_MINIMALE)), ('PROMPT.md', envies + '\n---\n' + consignes)):
+        with open(os.path.join(kit, nom_fichier), 'w', encoding='utf-8', newline='\n') as sortie:
+            sortie.write(texte)
+    return fichier
+
+
 def main():
     liste_jeux = jeux()
     infos = donnees(liste_jeux)
@@ -325,24 +360,24 @@ def main():
     ecrire('outils/donnees.json', json.dumps(infos, ensure_ascii=False, indent=1) + '\n')
     ecrire('REFERENCE.md', reference(infos, liste_jeux))
     shutil.copyfile(os.path.join(SOMBRE, 'font', POLICE), os.path.join(KIT, 'outils', POLICE))
-    sortie = os.path.join(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.'), 'raspydarts-kit-theme-ia.zip')
-    os.makedirs(os.path.dirname(sortie), exist_ok=True)
+    sorties = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
+    os.makedirs(sorties, exist_ok=True)
     with tempfile.TemporaryDirectory() as travail:
         kit = os.path.join(travail, 'raspydarts-kit-theme-ia')
-        shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns('__pycache__', 'apercu', 'reference-menus.md'))
-        lisezmoi = os.path.join(kit, 'LISEZMOI.md')
-        texte = open(lisezmoi, encoding='utf-8').read().replace('@VERSION@', VERSION_MINIMALE)
-        with open(lisezmoi, 'w', encoding='utf-8', newline='\n') as fichier:
-            fichier.write(texte)
+        shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns('__pycache__', 'apercu', 'reference-menus.md', 'langues', 'LISEZMOI.md'))
         images_de_depart(kit)
         controler(kit)
-        with zipfile.ZipFile(sortie, 'w', zipfile.ZIP_DEFLATED) as archive:
-            for racine, dossiers, noms in os.walk(kit):
-                dossiers[:] = sorted(nom for nom in dossiers if nom != '__pycache__')
-                for nom in sorted(noms):
-                    chemin = os.path.join(racine, nom)
-                    archive.write(chemin, os.path.relpath(chemin, travail))
-    print(f'{sortie} : {os.path.getsize(sortie) / 1e6:.1f} Mo')
+        for langue in LANGUES:
+            lisezmoi = traduire(kit, langue)
+            sortie = os.path.join(sorties, f'raspydarts-kit-theme-ia-{langue}.zip')
+            with zipfile.ZipFile(sortie, 'w', zipfile.ZIP_DEFLATED) as archive:
+                for racine, dossiers, noms in os.walk(kit):
+                    dossiers[:] = sorted(nom for nom in dossiers if nom != '__pycache__')
+                    for nom in sorted(noms):
+                        chemin = os.path.join(racine, nom)
+                        archive.write(chemin, os.path.relpath(chemin, travail))
+            os.remove(os.path.join(kit, lisezmoi))
+            print(f'{sortie} : {os.path.getsize(sortie) / 1e6:.1f} Mo')
 
 
 if __name__ == '__main__':

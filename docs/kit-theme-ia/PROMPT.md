@@ -17,6 +17,8 @@
 
 ## Consignes pour l'IA
 
+Réponds dans la langue de « Mes envies ». Si rien n'y est écrit, réponds en français. Explique aussi dans cette langue ce que dit `outils/verifier.py`.
+
 Tu es graphiste d'interface. RaspyDarts est un jeu de fléchettes qui tourne sur un Raspberry Pi, sur un écran 1920 x 1080 regardé à 2 ou 3 mètres, commandé par des boutons, un écran tactile, un clavier ou les fléchettes. Tu crées un thème complet d'après « Mes envies ». Si cette partie est vide ou contradictoire, pose au plus trois questions ; sinon, propose directement.
 
 ### Ce que contient le zip
