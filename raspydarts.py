@@ -2536,6 +2536,8 @@ try:
             camera.game_start()
             # The frames of the animated background prepared in the background : paused
             display.bganim.game(True)
+            # (a Raspberry of 512 MB : the memory of the menus given to the game)
+            display.forget_menus()
             File.remember(True)
             # ChtiMISS : its sensor read during the game
             rpi.chtimiss.start(autodarts=rpi.autodarts.active)
@@ -3425,9 +3427,14 @@ try:
                                 display.muted_sounds = ('miss', 'penality')
                                 try:
                                     for i in range(1, game.nb_darts - player_launch + 1):
+                                        if missed_dart == 3:
+                                            # The game ended by one of them (Dungeon : the last player alive killed at the
+                                            # 2nd or the 3rd one ; its end was lost, the rounds went on without anybody)
+                                            break
                                         players[actual_player].count_dart()
                                         ctrophies.dart_thrown()
-                                        game.miss_button(players, actual_player, actual_round, player_launch + i)
+                                        if game.miss_button(players, actual_player, actual_round, player_launch + i) == 3:
+                                            missed_dart = 3
                                         ctrophies.record_dart_if_missing(players[actual_player], 'MISS')
                                         if hasattr(game, 'modern_record_miss'):
                                             game.modern_record_miss(players[actual_player], actual_round, player_launch + i)

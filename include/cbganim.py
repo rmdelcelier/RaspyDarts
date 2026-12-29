@@ -771,10 +771,11 @@ class AnimatedBackground:
         if rate <= 0:
             return
         frames_file, meta_file = frames_paths(path, rate)
-        if not os.path.exists(frames_file):
+        while not os.path.exists(frames_file):
             with self.lock:
-                # One at a time : the one of another screen first
-                while self.preparing() and (self.running.path, self.running.rate) != (path, rate):
+                # One at a time : the one of another screen first (on a small machine, none during a game)
+                while self.preparing() and (self.running.path, self.running.rate) != (path, rate) \
+                        or cmemory.small() and self.in_game:
                     time.sleep(0.5)
                     if (path, rate) != (self.source, self.rate):
                         return
@@ -797,8 +798,12 @@ class AnimatedBackground:
             while (path, rate) == (self.source, self.rate) and self.preparation is not None \
                     and self.preparation.state in ('running', 'paused'):
                 time.sleep(1)
-            if (path, rate) != (self.source, self.rate) or not os.path.exists(frames_file):
+            if (path, rate) != (self.source, self.rate):
                 return
+            if not os.path.exists(frames_file) and not (cmemory.small() and self.preparation is not None
+                                                        and self.preparation.state == 'cancelled'):
+                return
+            # (given up for a game, see game : begun again after it)
         try:
             with open(meta_file, encoding='utf-8') as meta:
                 info = json.load(meta)
@@ -858,11 +863,25 @@ class AnimatedBackground:
 
     def game(self, playing):
         '''
-        A game starts (True) or ends : the preparation paused meanwhile
+        A game starts (True) or ends : the preparation paused meanwhile. On a small machine, it is given
+        up (ffmpeg paused kept its 44 MB during the whole game) and begins again after the game (see load)
         '''
         self.in_game = playing
         if self.running is not None:
-            self.running.pause(playing)
+            if playing and cmemory.small() and self.preparing():
+                self.running.cancel()
+            else:
+                self.running.pause(playing)
+
+    def forget(self):
+        ''' The pictures kept for the menus forgotten during a game (a whole screen each) : made again after '''
+        self.still_picture = None
+        if self.mode is None:
+            self.bases.clear()
+            self.base = None
+            self.layer = None
+            self.keyed = None
+            self.scaled = None
 
     # ------------------------------------------------------------------ the screens of the menus
     def wanted(self, name):

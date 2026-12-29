@@ -65,6 +65,17 @@ def keep(key, surface):
     return surface
 
 
+def forget():
+    '''
+    All that is kept drawn here forgotten (110 MB with the logos, the panels and the tiles on a screen in
+    1080p : too much during a game on a Raspberry of 512 MB, see Screen.forget_menus) : drawn again when
+    it is shown
+    '''
+    from include import cparcoursjeu, cparcourstype    # pylint: disable=import-outside-toplevel
+    for store in (DRAWN, IMAGES, MEDIUM, GLOWS, SMALL, VEILS, PENDING, cparcoursjeu.TILES, cparcourstype.BIG):
+        store.clear()
+
+
 def recall(key):
     ''' A surface kept in DRAWN (None : not there), marked as the last used '''
     surface = DRAWN.pop(key, None)
@@ -414,9 +425,10 @@ IMAGES_MAX = 120
 
 def remembered(store, key, make, most):
     ''' A drawing kept in a small store of its own (the oldest forgotten) '''
-    if key in store:
-        store[key] = store.pop(key)
-        return store[key]
+    value = store.pop(key, store)
+    if value is not store:
+        store[key] = value
+        return value
     value = make()
     store[key] = value
     while len(store) > most:

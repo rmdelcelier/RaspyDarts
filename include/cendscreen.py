@@ -289,6 +289,13 @@ class EndScreen:
         return max(18, int(value * self.scale))
 
     def sheet(self, cup):
+        ''' The 9 images of a cup, the last one asked kept (6 MB each : the four together were too much for a small machine) '''
+        if cup not in self.sheets:
+            self.sheets = {}
+            self.sheets = {cup: self.read_sheet(cup)}
+        return self.sheets[cup]
+
+    def read_sheet(self, cup):
         path = self.display.file_class.get_full_filename(f'end_screen/trophy_{cup}.png', 'images')
         try:
             picture = pygame.image.load(path).convert_alpha()
@@ -302,7 +309,7 @@ class EndScreen:
         The 9 images of a cup at a width (pixels), laid on what is under them (a colour, or a picture
         of the same size) : opaque, laid fast
         '''
-        frames = self.sheets.get(cup)
+        frames = self.sheet(cup)
         if not frames:
             return None
         height = int(width * frames[0].get_height() / frames[0].get_width())
@@ -320,9 +327,7 @@ class EndScreen:
     def prepare(self):
         board = self.board
         screen = self.display.screen
-        # (the sheets of the cups shown only : 5 MB each, let go once their images are made)
-        shown = {'or' if self.winners else 'participants'} | {row['cup'] for row in self.rows}
-        self.sheets = {cup: self.sheet(cup) for cup in CUPS if cup in shown}
+        self.sheets = {}
         # The back : dark, a glow where the cup of the winner opens
         self.back = pygame.Surface(screen.get_size()).convert()
         self.back.fill(BACK)
@@ -340,7 +345,7 @@ class EndScreen:
         # The big cup, on the glow
         cup = 'or' if self.winners else 'participants'
         width = board.size(self.cup_width)
-        frames = self.sheets.get(cup)
+        frames = self.sheet(cup)
         self.big_cup = None
         self.big_spot = pygame.Rect(center, (0, 0))
         if frames:
@@ -351,7 +356,7 @@ class EndScreen:
             self.big_cup = self.cup_frames(cup, width, self.back.subsurface(spot.clip(self.back.get_rect())).copy()
                                            if self.back.get_rect().contains(spot) else BACK)
             # (while it grows : with its transparency, else its square of back shows, smaller than the glow)
-            self.big_alpha = [pygame.transform.smoothscale(frame, (width, height)) for frame in frames]
+            self.big_alpha = pygame.transform.smoothscale(frames[0], (width, height))
         self.grow_rect = self.big_spot.inflate(self.big_spot.width // 6, self.big_spot.height // 6) if self.big_cup else None
         self.prepare_winner()
         # The lines : face up and face down, ready
@@ -380,9 +385,14 @@ class EndScreen:
         shown one after the other (blocks : place, time) ; the place of the « ? » before him
         '''
         board = self.board
-        self.panel = self.back.copy()
+        # (the winner's side only, from the corner of the screen : the same places in them ; in portrait,
+        # his figures come down on the ranking)
+        side = self.regions()[0]
+        side.height = max(side.height, board.point(0, self.chips_y + 135)[1])
+        side = side.clip(self.back.get_rect())
+        self.panel = self.back.subsurface(side).copy()
         self.draw_winner(self.panel, self.reveal + 60)
-        self.base = self.back.copy()            # under the confetti : the back, the texts shown
+        self.base = self.back.subsurface(side).copy()            # under the confetti : the back, the texts shown
         width = 1080 if self.portrait else self.list_x - 20
         label_y, name_y = self.label_at[1], self.name_at[1]
         bounds = self.panel.get_rect()
@@ -411,7 +421,7 @@ class EndScreen:
         # The cup growing : its images ready (every GROW_STEP s of its growth), opaque on the back
         self.grows = []
         if self.big_cup:
-            frame = self.big_alpha[0]
+            frame = self.big_alpha
             for step in range(int(0.6 / GROW_STEP) + 1):
                 grow = back_ease(step * GROW_STEP / 0.6)
                 size = (max(2, int(frame.get_width() * grow)), max(2, int(frame.get_height() * grow)))
@@ -535,7 +545,11 @@ class EndScreen:
         self.display.update_screen(rect_array=[rect.clip(bounds) for rect in changed if rect.width > 0 and rect.height > 0])
         self.frames += 1
         if t >= self.end_at:
-            self.still = screen.copy()
+            # The show over : what it was made of let go (25 MB in 1080p) ; the picture of the screen is
+            # used by the webcams of an online game only
+            self.still = screen.copy() if self.display.game_type == 'online' else self.back
+            self.panel = self.base = None
+            self.pulses, self.grows = [], []
             logs = getattr(self.display, 'logs', None)
             if logs is not None:
                 logs.debug(f"End screen : {self.frames} images in {t:.1f} s ({self.frames / max(0.1, t):.0f} a second ; {memory_state()})")
@@ -855,7 +869,7 @@ class EndScreen:
         if self.big_cup:
             frame = self.big_cup[int(t / CUP_FRAME) % 9]
             if grow < 0.999:
-                frame = self.big_alpha[int(t / CUP_FRAME) % 9]
+                frame = self.big_alpha
                 size = (max(2, int(frame.get_width() * grow)), max(2, int(frame.get_height() * grow)))
                 frame = pygame.transform.scale(frame, size)
             screen.blit(frame, frame.get_rect(center=center))

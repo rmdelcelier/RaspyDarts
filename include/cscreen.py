@@ -15726,6 +15726,11 @@ class Screen(pygame.Surface):
         '''
         from include import cendscreen, creplay    # pylint: disable=import-outside-toplevel
         begun = time.monotonic()
+        if cmemory.small():
+            # (the images of the game kept made : not needed under this screen)
+            self.imagecache.clear()
+            self.tinted_backgrounds = {}
+            cmemory.trim()
         end = cendscreen.EndScreen.make(self, context['game'], context['players'], context.get('winner'),
                                         context.get('sets'), stat_button, context.get('qr'))
         # (a small machine slow here : its memory said with the time it took)
@@ -16346,6 +16351,26 @@ class Screen(pygame.Surface):
         self.blurred_background = None
         for kept in (Screen.rendered_text, Screen.outlined_text, Screen.kept_filled_rect, Screen.kept_rounded_box):
             kept.cache_clear()
+        cmemory.trim()
+
+    def forget_menus(self):
+        '''
+        A game starts on a Raspberry of 512 MB : what the menus keep drawn forgotten (more than 100 MB in
+        1080p, useless during the game ; the swap was full, the screen of the end of the game froze the
+        Raspberry, 29/12/2026). Drawn again when the menus come back
+        '''
+        if not cmemory.small():
+            return
+        from include import cbgchooser    # pylint: disable=import-outside-toplevel
+        from include import cparcours    # pylint: disable=import-outside-toplevel
+        cparcours.forget()
+        cbgchooser.STILLS.clear()
+        self.menu_backgrounds.clear()
+        self.menu_composites.clear()
+        self.painter = None
+        self.blurred_background = None
+        self.imagecache.clear()
+        self.bganim.forget()
         cmemory.trim()
 
     def apply_font(self):
@@ -17290,8 +17315,8 @@ class Screen(pygame.Surface):
     PREPARED_SOUNDS = ('next_player',)
 
     # Sounds kept once decoded (a sound alone, not one chosen at random in a folder) : 3 minutes
-    # in all at most (16 MB). Decoding miss.ogg took 0.1 s at each dart missed
-    KEPT_SOUNDS_SECONDS = 180
+    # in all at most (32 MB ; less on a small machine). Decoding miss.ogg took 0.1 s at each dart missed
+    KEPT_SOUNDS_SECONDS = cmemory.limit(180, 45)
 
     @staticmethod
     def chosen_in_folder(filename, sound_file):

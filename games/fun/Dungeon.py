@@ -541,6 +541,9 @@ class Game(cgame.Game):
         check_winner = self.check_winner(players, actual_round, 3, actual_player)
         if check_winner >= 0:
             return check_winner
+        if not any(player.alive for player in players):
+            # (nobody left to throw : the game over, whatever happened before)
+            return -1
         if len(self.bosses_tues) < self.max_round:
             return -2
         else:
