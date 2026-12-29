@@ -161,9 +161,10 @@ def wait_screen(display, texts, results):
     from include.cscreen import ESCAPE_KEYS
     w, h = display.res['x'], display.res['y']
     display.display_background()
+    white = display.text_on_background()
     for index, text in enumerate(texts):
         draw_line(display, display.lang.translate(text), pygame.Rect(int(w*.1), int(h*(.3+index*.13)), int(w*.8), int(h*.08)),
-                  display.colorset['menu-text-white'], align='Center')
+                  white, align='Center')
     display.update_screen()
     while True:
         try:

@@ -591,6 +591,7 @@ def catalog_screen(screen):
         count = max(1, int(theme.get('captures') or len(theme.get('capture_urls') or []) or 1))
         number = max(1, min(number, count))
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(translate(screen, 'theme-import-raspyhub'),
                            translate(screen, 'hub-catalog-count').replace('{count}', str(len(themes))))
         zones = {}
@@ -624,7 +625,7 @@ def catalog_screen(screen):
             # No address (a theme of this borne not online) or not read : unavailable
             unavailable = number > len(theme.get('capture_urls') or []) or captures.file(theme, number) in captures.failed
             waiting = 'hub-capture-unavailable' if unavailable else 'hub-capture-loading'
-            cmenueditor.paragraph(screen, translate(screen, waiting), area, screen.colorset['menu-text-white'])
+            cmenueditor.paragraph(screen, translate(screen, waiting), area, white)
         zones['previous'] = (area.x, area.y, area.width // 2, area.height)
         zones['next'] = (area.centerx, area.y, area.width - area.width // 2, area.height)
         line = int(0.55 * unit_y)
@@ -633,8 +634,8 @@ def catalog_screen(screen):
         if mine_mark:
             mark = f"{mark} - {mine_mark}" if mark else mine_mark
         screen.blit_text(f"< {number} / {count} >", area.x, area.bottom + int(0.1 * unit_y), area.width, line,
-                         screen.colorset['menu-text-white'])
-        screen.blit_text(info, area.x, area.bottom + int(0.75 * unit_y), area.width, line, screen.colorset['menu-text-white'])
+                         white)
+        screen.blit_text(info, area.x, area.bottom + int(0.75 * unit_y), area.width, line, white)
         if mark:
             screen.blit_text(mark, area.x, area.bottom + int(1.35 * unit_y), area.width, line, screen.colorset['menu-ok'])
         rect = pygame.Rect(int(8.75 * unit_x), int(12.4 * unit_y), int(4.0 * unit_x), int(1.0 * unit_y))
@@ -648,7 +649,7 @@ def catalog_screen(screen):
             cautodartsmenu.button(screen, delete_rect, translate(screen, 'hub-remove-button'), focus == 'delete')
             zones['delete'] = tuple(delete_rect)
         screen.blit_text(translate(screen, 'hub-catalog-help'), 0, int(13.6 * unit_y), screen.res['x'], int(0.5 * unit_y),
-                         screen.colorset['menu-text-white'])
+                         white)
         zones['back'] = screen.display_button(focus == 'back', 'back', special='escape')
         screen.update_screen()
 

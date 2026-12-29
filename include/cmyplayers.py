@@ -117,7 +117,7 @@ class MyPlayersScreen(PlayersScreen):
         size = rect.width // 4
         tip_y = rect.centery - size if up else rect.centery + size
         base_y = rect.centery + size if up else rect.centery - size
-        cshapes.polygon(self.screen.screen, colorset['menu-text-white'],
+        cshapes.polygon(self.screen.screen, self.screen.text_on(colorset['menu-selected'] if selected else colorset['menu-buttons']),
                             [(rect.centerx, tip_y), (rect.centerx - size, base_y), (rect.centerx + size, base_y)])
         return rect
 
@@ -162,6 +162,7 @@ class MyPlayersScreen(PlayersScreen):
         translate = self.translate
         self.images_shown = {name: self.image_file(name) for name in IMAGES}
         self.draw_background()
+        white = screen.text_on_background()
         screen.menu_header(translate('my-players'), translate('myplayers-subtitle'))
         area = self.area()
         rows, width, height, header, gap = self.rows(area)
@@ -203,7 +204,7 @@ class MyPlayersScreen(PlayersScreen):
                     cshapes.polygon(screen.screen, STAR_GOLD, points)
                     cshapes.polygon(screen.screen, (120, 80, 0), points, 2)
                     text_rect = pygame.Rect(star.right + gap, text_rect.y, text_rect.width - star.width - gap, text_rect.height)
-                screen.blit_text2(value, text_rect, color=screen.colorset['menu-text-white'],
+                screen.blit_text2(value, text_rect, color=white,
                                   align='Left' if kind == 'header' else 'Center', margin=False, divider=1.15)
                 if kind == 'header':
                     pygame.draw.line(screen.screen, screen.colorset['menu-border'], (area.x, y + header - 3),

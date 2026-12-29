@@ -668,6 +668,7 @@ def export_screen(screen):
             selected = min(usable, key=lambda index: abs(index - selected))
 
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(translate(screen, 'hub-export'), theme)
         # On the left : the main capture, the captures sent, the mention on the images
         left = pygame.Rect(int(0.5 * unit_x), int(3.0 * unit_y), int(4.2 * unit_x), int(11 * unit_y))
@@ -685,10 +686,10 @@ def export_screen(screen):
             text_y += image.get_height() + screen.margin
         else:
             cmenueditor.paragraph(screen, translate(screen, 'hub-no-capture'), pygame.Rect(left.x, left.y, left.width, size[1]),
-                                  screen.colorset['menu-text-white'])
+                                  white)
             text_y += size[1] + screen.margin
         screen.blit_text(translate(screen, 'hub-captures-count').replace('{chosen}', str(len(chosen)))
-                         .replace('{most}', str(EXTRA_MOST)), left.x, text_y, left.width, line, screen.colorset['menu-text-white'])
+                         .replace('{most}', str(EXTRA_MOST)), left.x, text_y, left.width, line, white)
         text_y += line + screen.margin
         sent = draft.data.get('sent') or {}
         if sent.get('date'):
@@ -707,7 +708,7 @@ def export_screen(screen):
         for title, kind in (('hub-settings', 'setting'), ('hub-commands', 'command')):
             pos, width = columns[kind]
             screen.blit_text(translate(screen, title), int(pos * unit_x), int(2.95 * unit_y), int(width * unit_x), int(0.7 * unit_y),
-                             screen.colorset.get('menu-favorite', screen.colorset['menu-text-white']))
+                             screen.colorset.get('menu-favorite', white))
         for index, (kind, ident, text, value) in enumerate(entries):
             if kind == 'back':
                 zones[index] = screen.display_button(index == selected, 'back', special='escape')
@@ -792,6 +793,7 @@ def choose_captures(screen, draft):
         chosen = draft.chosen()
         selected = max(0, min(selected, len(names)))
         screen.display_background()
+        white = screen.text_on_background()
         screen.menu_header(translate(screen, 'hub-choose'),
                            translate(screen, 'hub-captures-count').replace('{chosen}', str(len(chosen))).replace('{most}', str(EXTRA_MOST)))
         gap = int(unit_x * 0.3)
@@ -826,7 +828,7 @@ def choose_captures(screen, draft):
             screen.blit_text(label, rect.x, rect.bottom, rect.width, int(0.45 * unit_y), color, margin=False)
             zones[index] = tuple(rect)
         screen.blit_text(translate(screen, 'hub-choose-help'), 0, int(13.6 * unit_y), screen.res['x'], int(0.5 * unit_y),
-                         screen.colorset['menu-text-white'])
+                         white)
         zones[len(names)] = screen.display_button(selected == len(names), 'back', special='escape')
         screen.update_screen()
         key = screen.rpi.listen_inputs(['arrows', 'fx'], ['escape', 'enter', 'space', 'BACKUPBUTTON', 'single-click', 'delete',

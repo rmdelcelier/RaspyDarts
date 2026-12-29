@@ -3051,7 +3051,7 @@ class Screen(pygame.Surface):
                 click_zones['leave'] = self.display_button(leave_index == selected, 'wizard-quit', special='refresh', rect=place)
             # The wait can go on in the background : said, and its button
             hint = pygame.Rect(0, int(self.res['y'] * 0.71), self.res['x'], int(self.res_y_16 * 0.7))
-            self.blit_text2(self.lang.translate('netwait-hint'), hint, self.colorset['menu-text-white'])
+            self.blit_text2(self.lang.translate('netwait-hint'), hint, self.text_on_background(rect=hint))
             chosen = selected == background_index
             button = pygame.Rect(int(self.res['x'] * 0.3), int(self.res['y'] * 0.78), int(self.res['x'] * 0.4), int(self.res_y_16))
             self.new_blit_rect2(button, self.colorset['menu-selected'] if chosen else self.colorset['menu-buttons'],
@@ -3944,23 +3944,51 @@ class Screen(pygame.Surface):
                     )
         return color
 
-    def text_on_background(self, tag='menu-text-white'):
+    def text_on_background(self, tag='menu-text-white', rect=None):
         '''
         The colour of a text written straight on the background, to ask just after display_background
-        (its average colour is read on the screen, under the header) : the one of the theme if it can be
-        read there, else the one of its buttons, of its header, else black or white (menu-text-white is
-        made for the button chosen : dark in a theme whose buttons light up)
+        (its average colour is read on the screen, under the header ; rect : there only, before the text
+        is written) : see text_on (menu-text-white is made for the button chosen : dark in a theme
+        whose buttons light up)
         '''
         width, height = self.screen.get_size()
-        points = [self.screen.get_at((int((column + 0.5) * width / 24), int(height * (0.2 + 0.7 * (row + 0.5) / 12))))
-                  for column in range(24) for row in range(12)]
-        behind = tuple(sum(point[part] for point in points) // len(points) for part in range(3))
-        for name in (tag, 'menu-text-black', 'menu-text'):
+        if rect is None:
+            rect = (0, int(height * 0.2), width, int(height * 0.7))
+        area = pygame.Rect(rect).clip(self.screen.get_rect())
+        if not area.width or not area.height:
+            return self.colorset[tag]
+        # Under an effect drawn without a video, the layer of the menus holds a key colour, dark whatever
+        # the theme (cbganim) : the background seen through it read instead. With a video : its average
+        # colour, the right one, the same at each frame
+        animated = getattr(self, 'bganim', None)
+        under, key = None, None
+        if animated is not None and animated.mode == 'layer' and self.screen is animated.layer and not animated.use_frames:
+            under = animated.under()
+            key = self.screen.unmap_rgb(self.screen.map_rgb(animated.shown_key()))[:3]
+        points = []
+        for column in range(24):
+            for row in range(12):
+                place = (area.x + int((column + 0.5) * area.width / 24), area.y + int((row + 0.5) * area.height / 12))
+                point = self.screen.get_at(place)
+                points.append(under.get_at(place) if under is not None and tuple(point[:3]) == tuple(key) else point)
+        return self.text_on(tuple(sum(point[part] for point in points) // len(points) for part in range(3)), tag)
+
+    def text_on(self, background, tag='menu-text-white'):
+        '''
+        The colour of a text on this colour : the one of the theme (tag) if it can be read there, else
+        the one of its chosen button, of its buttons, of its header, else black or white. On a
+        Transparente colour : the one on the background
+        '''
+        if see_through(background):
+            return self.text_on_background(tag)
+        for name in (tag, 'menu-text-white', 'menu-text-black', 'menu-text'):
             color = self.colorset.get(name)
-            if isinstance(color, (tuple, list)) and not (len(color) > 3 and color[3] == 0) \
-                    and tuple(self.readable_on(behind, color)) == tuple(color):
+            if see_through(color) and name == tag:
+                # Texts chosen Transparente : not written
                 return color
-        return self.readable_on(behind, behind)
+            if isinstance(color, (tuple, list)) and not see_through(color) and self.readable_on(background, color) == color:
+                return color
+        return self.readable_on(background, background)
 
     @staticmethod
     def readable_on(background, preferred):
@@ -7640,6 +7668,7 @@ class Screen(pygame.Surface):
 
             # Titles
             self.menu_header('setup-leds')
+            white = self.text_on(self.colorset['menu-item-black'])
 
             pos_x = min_x = self.res_x_16
             W = self.res_x_16
@@ -7647,15 +7676,15 @@ class Screen(pygame.Surface):
             pos_y = 3*H
             self.new_blit_rect(pos_x, pos_y, N*W, H, self.colorset['menu-item-black'])
             self.new_blit_rect(pos_x + N*W, pos_y, S*W, H, self.colorset['menu-item-black'])
-            self.blit_text("simple", pos_x + N*W, pos_y, S*W, H, self.colorset['menu-text-white'], align='Left')
+            self.blit_text("simple", pos_x + N*W, pos_y, S*W, H, white, align='Left')
             self.new_blit_rect(pos_x + W*(N + S), pos_y, D*W, H, self.colorset['menu-item-black'])
-            self.blit_text("double", pos_x + W+S*W, pos_y, D*W, H, self.colorset['menu-text-white'], align='Left')
+            self.blit_text("double", pos_x + W+S*W, pos_y, D*W, H, white, align='Left')
             self.new_blit_rect(pos_x + W*(N + S+D), pos_y, T*W, H, self.colorset['menu-item-black'])
-            self.blit_text("triple", pos_x + W+S*W + D*W, pos_y, T*W, H, self.colorset['menu-text-white'], align='Left')
+            self.blit_text("triple", pos_x + W+S*W + D*W, pos_y, T*W, H, white, align='Left')
             self.new_blit_rect(pos_x + W*(N + S+D + T), pos_y, E*W, H, self.colorset['menu-item-black'])
-            self.blit_text("tire", pos_x + W*(N + S+D + T), pos_y, E*W, H, self.colorset['menu-text-white'])
+            self.blit_text("tire", pos_x + W*(N + S+D + T), pos_y, E*W, H, white)
             self.new_blit_rect(pos_x + W*(N + S+D + T+E), pos_y, W, H, self.colorset['menu-item-black'])
-            self.blit_text("test", pos_x + W*(N + S+D + T+E), pos_y, W, H, self.colorset['menu-text-white'])
+            self.blit_text("test", pos_x + W*(N + S+D + T+E), pos_y, W, H, white)
             pos_y += H
             nb_elements = 0
 
@@ -9784,7 +9813,8 @@ class Screen(pygame.Surface):
 
             self.blit(infos_code, (infos_x, infos_y))
             self.blit_text(self.lang.translate('infos-identifier').format(id=fields['id']), infos_x,
-                           infos_y + side + self.margin, side, line, self.colorset['menu-text-white'])
+                           infos_y + side + self.margin, side, line,
+                           self.text_on_background(rect=(infos_x, infos_y + side + self.margin, side, line)))
             # Envoyer mes journaux (include/clogsend.py) : the button in the middle of the bottom,
             # chosen ; Valider or a touch on it sends, the rest leaves as before
             send_width = int(self.res['x'] / 4)
@@ -10870,9 +10900,10 @@ class Screen(pygame.Surface):
         step = min(int((area.height - 2 * margin) / rows), int(self.res['y'] / 22))
         font = self.font(self.defaultfontpath, max(10, int(step * 0.8)))
         width = int((area.width - 2 * margin) / columns)
+        text_color = self.text_on(self.menu_color(self.colorset['menu-buttons']))
         for index, line in enumerate(lines):
             column, row = divmod(index, rows)
-            text = font.render(str(line), True, self.colorset['menu-text-white'])
+            text = font.render(str(line), True, text_color)
             if text.get_width() > width - margin:
                 text = pygame.transform.smoothscale(text, (width - margin, text.get_height()))
             self.screen.blit(text, (area.x + margin + column * width, area.y + margin + row * step))
@@ -11242,13 +11273,14 @@ class Screen(pygame.Surface):
                 if pages > 1:
                     # Arrows of the pages (pages before, after), and the page shown
                     area = pygame.Rect(int(self.res['x'] * 0.9), int(self.res['y'] * 0.9), int(self.res['x'] * 0.08), int(self.res_y_16))
-                    self.blit_text2(f"{page + 1} / {pages}", area, self.colorset['menu-text-white'])
+                    color = self.text_on_background(rect=area)
+                    self.blit_text2(f"{page + 1} / {pages}", area, color)
                     side = int(area.height * 0.5)
                     middle = area.centery
                     for shown_arrow, tip_x, base_x in ((page > 0, area.x - side, area.x),
                                                        (page < pages - 1, area.right + side, area.right)):
                         if shown_arrow:
-                            cshapes.polygon(self.screen, self.colorset['menu-text-white'],
+                            cshapes.polygon(self.screen, color,
                                                 [(tip_x, middle), (base_x, middle - side // 2), (base_x, middle + side // 2)])
                 self.update_screen()
                 self.main_menu_drawn(name)
@@ -11548,8 +11580,9 @@ class Screen(pygame.Surface):
 
                 # Background of the theme, title, list of the rooms on the left, buttons on the right
                 self.display_background()
+                white = self.text_on_background()
                 self.blit_text2('online-title', pygame.Rect(int(w*.045), int(h*.04), int(w*.9), int(h*.1)),
-                                colors['menu-text-white'], align='Left')
+                                white, align='Left')
                 panel = area(.04, .15, .92, .53) if tall else area(.04, .19, .72, .70)
                 self.new_blit_rect2(panel, colors['menu-header'], corners='All', border_radius=radius, alpha=255)
                 # Server, account and state on one line
@@ -11580,15 +11613,15 @@ class Screen(pygame.Surface):
                     self.new_blit_rect2(zone, colors[color(rooms[index], line == index)], corners='All',
                                         border_radius=radius, alpha=255)
                     text_zone = zone.inflate(-18, -8)
+                    ink = self.text_on(colors[color(rooms[index], line == index)], 'menu-text-black')
                     if rooms[index].get('PRIVATE') is True:
                         size = max(8, min(text_zone.h, 28))
                         x, y = text_zone.x, text_zone.centery - size // 2
-                        ink = colors['menu-text-black']
                         cshapes.arc(self.screen, ink, pygame.Rect(x+size//4,y,size//2,size*2//3), 0, 3.14159, max(1,size//9))
                         pygame.draw.rect(self.screen, ink, pygame.Rect(x+size//8,y+size//2,size*3//4,size//2), border_radius=2)
                         text_zone.x += size+5
                         text_zone.w -= size+5
-                    draw_line(self, label(rooms[index], index, translate), text_zone, colors['menu-text-black'])
+                    draw_line(self, label(rooms[index], index, translate), text_zone, ink)
                 if state['status'] == 'online-connected' and not rooms:
                     draw_line(self, translate('online-no-room'), row(0).inflate(-int(w * .022), -int(h * .009)),
                               colors['menu-text'])
@@ -11599,7 +11632,7 @@ class Screen(pygame.Surface):
                     background = colors['menu-selected'] if line is None and selected == index else colors['menu-buttons']
                     draw_button(self, rect, buttons[name], 'online_lobby', background, None)
                 draw_line(self, translate('online-legend'), pygame.Rect(int(w*.045), int(h*.91), int(w*.9), int(h*.045)),
-                          colors['menu-text-white'])
+                          white)
                 self.update_screen()
 
                 key = self.rpi.listen_inputs(['arrows', 'fx', 'alpha'], ['enter', 'escape', 'space', 'single-click'],
@@ -11675,15 +11708,15 @@ class Screen(pygame.Surface):
         end = time.monotonic() + wait if exhibition else None
         while end is None or time.monotonic() < end:
             self.display_background()
+            white = self.text_on_background()
             self.menu_header(translate('error-report-title'),
                              translate('error-report-crash' if crash else 'error-report-error'))
             pos_y = int(self.res['y'] * .2)
             self.blit(code, (int((self.res['x'] - side) / 2), pos_y))
             pos_y += side + self.margin * 2
-            self.blit_text(translate('error-report-scan'), 0, pos_y, self.res['x'], line,
-                           self.colorset['menu-text-white'])
+            self.blit_text(translate('error-report-scan'), 0, pos_y, self.res['x'], line, white)
             self.blit_text(report.get('error', '')[:90], 0, pos_y + line + self.margin, self.res['x'],
-                           int(line * .7), self.colorset['menu-text-white'])
+                           int(line * .7), white)
             click_zones = {'continue': self.display_button(True, 'continue', special='return')}
             self.update_screen()
             key = self.rpi.listen_inputs(['arrows', 'fx'], ['escape', 'enter', 'space', 'single-click'],
@@ -12156,11 +12189,12 @@ class Screen(pygame.Surface):
         learnt = 0
         for context, button in self.USB_PADS_LEARN:
             self.display_background()
+            white = self.text_on_background()
             self.menu_header(self.lang.translate('usb-pads'), self.usb_pads_device(cusbpads, pads, port, 0))
             self.message([f"{self.lang.translate('usb-pads-learn-press')} {labels[context]} : {texts[button]}"],
                          0, None, 'middle', 'big', refresh=False)
             self.blit_text(self.lang.translate('usb-pads-learn-hint'), self.res_x_16, 11 * self.res_y_16,
-                           14 * self.res_x_16, self.res_y_16, self.colorset['menu-text-white'])
+                           14 * self.res_x_16, self.res_y_16, white)
             self.update_screen()
             while True:
                 key = self.rpi.listen_inputs([], ['escape', 'enter'], timeout=1000)
@@ -12308,7 +12342,8 @@ class Screen(pygame.Surface):
             if place == 0:
                 for number, context in enumerate(('menus', 'game')):
                     label_y = pos_y + heights[0] + gap + number * (heights[1] + gap)
-                    self.blit_text(labels[context], unit_x, label_y, label_width, heights[1], self.colorset['menu-text-white'], align='Left')
+                    self.blit_text(labels[context], unit_x, label_y, label_width, heights[1],
+                                   self.text_on_background(rect=(unit_x, label_y, label_width, heights[1])), align='Left')
             header = self.colorset['menu-ok'] if name in lit else self.colorset['menu-shortcut']
             cell((pos_x, pos_y, width, heights[0]), self.usb_pads_element(name, pad), header, self.colorset['menu-text-black'], None)
             for number, context in enumerate(('menus', 'game')):
@@ -13332,6 +13367,7 @@ class Screen(pygame.Surface):
         translate = self.lang.translate
         while self.raspy2dmd_installing():
             self.display_background()
+            white = self.text_on_background()
             self.menu_header(translate('raspy2dmd'), translate('raspy2dmd-installing'))
             lines = self.raspy2dmd_install_log()
             step = next((line for line in reversed(lines) if line.startswith('[ETAPE')), '')
@@ -13345,12 +13381,12 @@ class Screen(pygame.Surface):
             pos_x, width, pos_y = self.res_x_16 * 3, self.res_x_16 * 10, int(self.res['y'] * 0.35)
             self.blit_rect(pos_x, pos_y, width, line, self.colorset['menu-buttons'], Alpha=255)
             self.blit_rect(pos_x, pos_y, max(1, int(width * done)), line, self.colorset['menu-ok'], Alpha=255)
-            self.blit_text(step[:90], 0, pos_y + line * 1.5, self.res['x'], line, self.colorset['menu-text-white'])
-            self.blit_text(last[:90], 0, pos_y + line * 3, self.res['x'], int(line * 0.8), self.colorset['menu-text-white'])
+            self.blit_text(step[:90], 0, pos_y + line * 1.5, self.res['x'], line, white)
+            self.blit_text(last[:90], 0, pos_y + line * 3, self.res['x'], int(line * 0.8), white)
             started = self.raspy2dmd_install_started()
             if started is not None:
                 self.blit_text(translate('raspy2dmd-install-elapsed').replace('{time}', f"{int(started) // 60}:{int(started) % 60:02d}"),
-                               0, pos_y + line * 4.5, self.res['x'], int(line * 0.8), self.colorset['menu-text-white'])
+                               0, pos_y + line * 4.5, self.res['x'], int(line * 0.8), white)
             self.display_button(True, 'back', special='escape')
             self.update_screen()
             key = self.rpi.listen_inputs(['arrows', 'fx'], ['escape', 'enter', 'space', 'PLAYERBUTTON', 'BACKUPBUTTON',
@@ -13540,13 +13576,13 @@ class Screen(pygame.Surface):
                             text = f"> {text}" if index == playing else text
                         else:
                             text = self.lang.translate(self.MUSIC_ACTIONS[index][1])
-                        self.new_blit_rect2(rect, self.colorset['menu-selected'] if chosen
-                                            else self.menu_color(self.colorset['menu-buttons']), corners='All',
+                        box = self.colorset['menu-selected'] if chosen else self.menu_color(self.colorset['menu-buttons'])
+                        self.new_blit_rect2(rect, box, corners='All',
                                             border_radius=self.get_radius(int(height / 4)))
                         self.blit_text(text, rect.x + self.margin, rect.y, rect.width - 2 * self.margin, rect.height,
-                                       self.colorset['menu-text-black'], align='Left' if is_track else 'Center')
+                                       self.text_on(box, 'menu-text-black'), align='Left' if is_track else 'Center')
                     self.blit_text(self.music_status_text(player, len(tracks)), notice.x, notice.y, notice.width,
-                                   notice.height, self.colorset['menu-text-white'])
+                                   notice.height, self.text_on_background(rect=notice))
                     pristine = self.screen.copy()
                     drawn = look
                     self.music_bar(player, bar, spectrum)
@@ -13729,7 +13765,8 @@ class Screen(pygame.Surface):
             self.blit(code, (int((self.res['x'] - side) / 2), pos_y))
             pos_y += side + self.margin * 2
             line = int(self.res['y'] / 20)
-            self.blit_text(url.split('?')[0], 0, pos_y, self.res['x'], line, self.colorset['menu-text-white'])
+            self.blit_text(url.split('?')[0], 0, pos_y, self.res['x'], line,
+                           self.text_on_background(rect=(0, pos_y, self.res['x'], line)))
             if not stored:
                 self.blit_text(self.lang.translate('gallery-no-password'), 0, pos_y + line, self.res['x'], line, self.colorset['menu-ko'])
             click_zones = {'escape': self.display_button(selected == 1, 'back', special='escape'),
@@ -14228,6 +14265,7 @@ class Screen(pygame.Surface):
             else:
                 corners = 'None'
 
+            cell_text_color = self.readable_item((cell_color, '', cell_text_color))[2]
             self.new_blit_rect(cell_x, cell_y, cell_width, row_height, cell_color, corners=corners)
             self.blit_text(value, cell_x, cell_y, cell_width, row_height, cell_text_color, \
                     align='Center')
@@ -14269,6 +14307,7 @@ class Screen(pygame.Surface):
                 cell_color = self.menu_color(self.colorset['menu-buttons'])
                 cell_text_color = self.colorset['menu-text-black']
 
+            cell_text_color = self.readable_item((cell_color, '', cell_text_color))[2]
             self.new_blit_rect(cell_x, cell_y, cell_width, row_height, cell_color)
             self.blit_text(text, cell_x, cell_y, cell_width, row_height, cell_text_color, \
                     align='Center')
@@ -14904,7 +14943,7 @@ class Screen(pygame.Surface):
         The version (V4.6) filling this box, in the colour and font of the menu
         '''
         look = show if isinstance(show, dict) else {}
-        color = self.menu_painter().color(look.get('color'), None) or self.colorset['menu-text-white']
+        color = self.menu_painter().color(look.get('color'), None) or self.text_on_background(rect=rect)
         font = self.menu_painter().font_path(None if self.font_chosen() else look.get('font'))
         self.blit_text(f"V{self.config.pyDartsVersion[0:3]}", rect.x, rect.y, rect.width, rect.height, tuple(color[:3]), dafont=font)
 
@@ -14994,8 +15033,8 @@ class Screen(pygame.Surface):
             # height) : the last address ends at 12.7/16, the others are stacked above it
             top = 11.7 - (len(self.ips) - 1)
             for ip in self.ips:
-                self.blit_text(ip[1], self.res['x'] * 12 / 16, self.res['y'] * (top + index) / 16, \
-                        self.res['x'] / 8, self.res_y_16, self.colorset['menu-text-white'], margin=False)
+                place = (self.res['x'] * 12 / 16, self.res['y'] * (top + index) / 16, self.res['x'] / 8, self.res_y_16)
+                self.blit_text(ip[1], *place, self.text_on_background(rect=place), margin=False)
                 index += 1
         else:
             ips = [ip[1] for ip in self.ips]
@@ -16058,7 +16097,8 @@ class Screen(pygame.Surface):
                 pos_y = int(self.res['y'] * 3 / 4) - height
                 version = f"V{self.config.pyDartsVersion[0:3]}"
 
-                self.blit_text(version, pos_x , pos_y, width, height, self.colorset['menu-text-white'])
+                self.blit_text(version, pos_x , pos_y, width, height,
+                               self.text_on_background(rect=(pos_x, pos_y, width, height)))
 
         self.pristine_background = pristine
         if veil:
@@ -17146,7 +17186,7 @@ class Screen(pygame.Surface):
                            max(4, int(rect.height * 0.32)))
         if seconds is not None:
             self.blit_text(f'{seconds} s', rect.x + rect.height, rect.y, rect.width - int(rect.height * 1.25), rect.height,
-                           colors['menu-text-white'], margin=False)
+                           self.text_on(colors['menu-item-black']), margin=False)
         # (a wider place drawn before : sent too, its part not covered any more)
         self.chtimiss_drawn = rect
         return rect.union(drawn) if drawn is not None else rect

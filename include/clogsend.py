@@ -685,13 +685,14 @@ def qr_screen(screen, subtitle, blocks, status=None):
     def shown(screen):
         while True:
             screen.display_background()
+            white = screen.text_on_background()
             screen.menu_header(screen.lang.translate('logs-send-button'), subtitle)
             for cell, picture, lines in drawn:
                 pos_y = cell.y + (cell.h - picture.get_height() - screen.margin - len(lines) * step) // 2
                 screen.screen.blit(picture, (cell.centerx - picture.get_width() // 2, pos_y))
                 pos_y += picture.get_height() + screen.margin
                 for line in lines:
-                    rendered = font.render(line, True, screen.colorset['menu-text-white'])
+                    rendered = font.render(line, True, white)
                     screen.screen.blit(rendered, (cell.centerx - rendered.get_width() // 2, pos_y))
                     pos_y += step
             state = status() if status else None
@@ -734,8 +735,11 @@ def window(screen, rows):
     frame = pygame.Rect(0, 0, int(width * .6), int(height * .6))
     frame.center = (width // 2, height // 2)
     screen.new_blit_rect2(frame, screen.colorset['menu-header'], corners='All', border_radius=int(frame.h / 12), alpha=255)
+    plain = screen.text_on(screen.colorset['menu-header'])
     lines = []
     for text, size, color in rows:
+        if color == screen.colorset['menu-text-white']:
+            color = plain
         font = screen.get_font(max(10, int(frame.h * size)))
         for line in screen.wrapped_lines(text, font, int(frame.w * .9)):
             lines.append((font.render(line, True, color), font.get_linesize()))

@@ -337,6 +337,7 @@ def draw(screen, title, folder, entries, selected, previews, translate):
     icons = previews.setdefault('icons', {})
     counts = previews.setdefault('counts', {})
     screen.display_background()
+    white = screen.text_on_background()
     screen.menu_header(title, folder if folder is not None else (previews.get('subtitle') or translate('explorer-places')))
     zones = {}
     # The list
@@ -368,7 +369,7 @@ def draw(screen, title, folder, entries, selected, previews, translate):
         kinds = previews.get('kinds', IMAGES)
         empty = 'explorer-empty' if kinds == IMAGES else ('explorer-empty-pick' if picking else 'explorer-empty-files')
         screen.blit_text(translate(empty), int(unit_x), int(4.5 * unit_y), int(7 * unit_x), int(unit_y),
-                         colorset['menu-text-white'])
+                         white)
     # The preview
     box = pygame.Rect(int(8.5 * unit_x), int(3.2 * unit_y), int(6.5 * unit_x), int(8.8 * unit_y))
     screen.new_blit_rect2(box, colorset['menu-buttons'], corners='All', border_radius=int(unit_y / 4))
@@ -431,7 +432,7 @@ def draw(screen, title, folder, entries, selected, previews, translate):
                                                                if entry['kind'] == 'up' and folder else None)
         if target:
             caption = f"{caption} · {folder_text(target, translate, counts, previews.get('kinds', IMAGES))}"
-    screen.blit_text(caption, box.x, box.bottom + int(unit_y / 4), box.w, int(0.7 * unit_y), colorset['menu-text-white'])
+    screen.blit_text(caption, box.x, box.bottom + int(unit_y / 4), box.w, int(0.7 * unit_y), white)
     zones['escape'] = screen.display_button(bool(previews.get('back')), 'back', special='escape')
     screen.update_screen()
     return zones

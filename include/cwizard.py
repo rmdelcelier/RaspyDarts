@@ -219,7 +219,7 @@ class Tiles:
         height = int((bottom - top - margin * (rows - 1)) / rows)
         left = int((screen.res_x - (width * columns + margin * (columns - 1))) / 2)
         zones = {}
-        text = color(screen, 'menu-text-white', (240, 240, 240))
+        text = screen.text_on((36, 38, 44))
         for index, (code, name, maker) in enumerate(self.entries):
             row, column = divmod(index, columns)
             rect = pygame.Rect(left + column * (width + margin), top + row * (height + margin), width, height)
@@ -1533,7 +1533,7 @@ def setup_leds(screen, kind, taken, current):
                            translate('ledwiz-red') if red_said else translate('ledwiz-sub'))
         surface = screen.screen
         accent = color(screen, 'menu-selected', (112, 156, 118))
-        text = color(screen, 'menu-text-white', (240, 240, 240))
+        white = screen.text_on_background()
         top = int(screen.res_y * 0.26)
         row_h = int(screen.res_y * 0.6 / len(rows))
         label_x, label_w = int(screen.res_x * 0.05), int(screen.res_x * 0.25)
@@ -1543,7 +1543,7 @@ def setup_leds(screen, kind, taken, current):
             y = top + row_index * row_h
             height = int(row_h * 0.7)
             if row != 'end':
-                screen.blit_text(translate(f'ledwiz-{row}'), label_x, y, label_w, height, color=text, align='Left')
+                screen.blit_text(translate(f'ledwiz-{row}'), label_x, y, label_w, height, color=white, align='Left')
             if row in ('bri', 'nbr'):
                 widths = {'bri-': 0.12, 'bri': 0.6, 'bri+': 0.12, 'nbr-100': 0.12, 'nbr-10': 0.1, 'nbr-': 0.08, 'nbr': 0.2,
                           'nbr+': 0.08, 'nbr+10': 0.1, 'nbr+100': 0.12}
@@ -1566,6 +1566,7 @@ def setup_leds(screen, kind, taken, current):
                 fill = (60, 62, 68) if not off else (34, 35, 38)
                 if chosen:
                     fill = accent
+                text = screen.text_on((40, 42, 48) if action == 'nbr' else fill)
                 if action == 'bri':
                     # The bar : filled from its left end up to the knob, which carries the value
                     # (a touch puts it there)

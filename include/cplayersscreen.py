@@ -1398,15 +1398,16 @@ class PlayersScreen:
         before = self.avatars.chosen_of(name)
         while True:
             screen.display_background()
+            white = screen.text_on_background()
             screen.menu_header(translate('player-phone-title'), name)
             top = int(2.8 * screen.res_y_16)
             screen.blit(code, ((screen.res['x'] - side) // 2, top))
             line = int(0.7 * screen.res_y_16)
             text = pygame.Rect(screen.res_x_16, top + side + screen.res_y_16 // 3, 14 * screen.res_x_16, line)
-            screen.blit_text2(translate('player-phone-scan'), text, color=screen.colorset['menu-text-white'])
-            screen.blit_text2(url.split('?')[0], text.move(0, line), color=screen.colorset['menu-text-white'])
+            screen.blit_text2(translate('player-phone-scan'), text, color=white)
+            screen.blit_text2(url.split('?')[0], text.move(0, line), color=white)
             # (the page not reached : nothing wrong on the borne, the phone did not find it on its network)
-            screen.blit_text2(translate('player-phone-help'), text.move(0, 2 * line), color=screen.colorset['menu-text-white'])
+            screen.blit_text2(translate('player-phone-help'), text.move(0, 2 * line), color=white)
             zones = {OK: pygame.Rect(screen.display_button(True, 'player-phone-done', special='return'))}
             screen.update_screen()
             key = self.wait_key(['arrows'], ['escape', 'enter', 'space', 'single-click', 'PLAYERBUTTON', 'BACKUPBUTTON',
@@ -1651,6 +1652,7 @@ class PlayersScreen:
                     rows.append(('row', row))
                     flat.extend(row)
             screen.display_background()
+            white = screen.text_on_background()
             screen.menu_header(translate('player-edit-title'), name)
             zones = {}
             # The tile as it will be
@@ -1700,7 +1702,7 @@ class PlayersScreen:
                 top = int((2.9 + row * 0.95) * screen.res_y_16)
                 if label:
                     screen.blit_text2(translate(label), pygame.Rect(left, top, label_width, height),
-                                      color=screen.colorset['menu-text-white'], align='Left')
+                                      color=white, align='Left')
                 box = pygame.Rect(left + label_width, top, width - label_width, height)
                 if ident in (PHOTO_CAM, PHOTO_PHONE, PHOTO_FILE):
                     # The three side by side
@@ -1763,7 +1765,7 @@ class PlayersScreen:
                 if kind == 'header':
                     title = row[len('theme:'):] if row.startswith('theme:') else translate(f"avatars-{row}")
                     screen.blit_text2(title, pygame.Rect(area.x, y, area.width, header),
-                                      color=screen.colorset['menu-text-white'], align='Left')
+                                      color=white, align='Left')
                     pygame.draw.line(screen.screen, screen.colorset['menu-border'], (area.x, y + header - 3),
                                      (area.right, y + header - 3), 2)
                     y += header

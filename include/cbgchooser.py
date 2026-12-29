@@ -458,6 +458,7 @@ def draw_screen(screen, work, rows, selected, box):
     colorset = screen.colorset
     unit_x, unit_y = screen.res['x'] / 16, screen.res['y'] / 16
     screen.display_background()
+    white = screen.text_on_background()
     screen.menu_header(translate('animated-background'), translate('animated-background-hint'))
     zones = {}
     bottom = 0
@@ -477,9 +478,9 @@ def draw_screen(screen, work, rows, selected, box):
     if work['type'] == 'video':
         # How the preparation of the video goes
         status = pygame.Rect(int(unit_x), bottom + int(unit_y * 0.4), int(7 * unit_x), int(1.6 * unit_y))
-        cmenueditor.paragraph(screen, cmenueditor.animated_status(screen), status, colorset['menu-text-white'])
+        cmenueditor.paragraph(screen, cmenueditor.animated_status(screen), status, white)
     help_rect = pygame.Rect(int(unit_x), int(11.4 * unit_y), int(14 * unit_x), int(1.2 * unit_y))
-    cmenueditor.paragraph(screen, translate(f'animated-type-help-{work["type"]}'), help_rect, colorset['menu-text-white'])
+    cmenueditor.paragraph(screen, translate(f'animated-type-help-{work["type"]}'), help_rect, white)
     screen.new_blit_rect2(box, colorset['menu-buttons'], corners='All', border_radius=int(unit_y / 4))
     zones[len(rows)] = screen.display_button(selected == len(rows), 'back', special='escape')
     zones[len(rows) + 1] = screen.display_button(selected == len(rows) + 1, 'validate', special='return')

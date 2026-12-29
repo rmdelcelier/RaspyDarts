@@ -225,7 +225,7 @@ def draw_button(display, rect, button, menu_name, background, text=None):
     shortcut, label = button
     display.new_blit_rect2(rect, background, corners='All', border_radius=int(rect.height * .15), alpha=255)
     draw_line(display, display.lang.translate(text or label), rect.inflate(-int(rect.width * .08), -int(rect.height * .45)),
-              display.colorset['menu-text-black'], align='Center')
+              display.text_on(background, 'menu-text-black'), align='Center')
     # Shown as in the menus of the theme : main-sub-menu-shortcuts None (sombre) hides them
     # (c shows them), the menu of the files decides over it
     settings = dict(show=display.colorset.get('main-sub-menu-shortcuts') is not None)
@@ -464,11 +464,12 @@ def show(display):
 
             w, h = display.res['x'], display.res['y']
             display.display_background()
+            white = display.text_on_background()
             radius = int(h * .012)
             display.blit_text2('online-chat-title', pygame.Rect(int(w*.03), int(h*.02), int(w*.94), int(h*.08)),
-                               colors['menu-text-white'], align='Left')
+                               white, align='Left')
             draw_line(display, client.name + ' | ' + translate(status),
-                      pygame.Rect(int(w*.03), int(h*.105), int(w*.70), int(h*.05)), colors['menu-text-white'])
+                      pygame.Rect(int(w*.03), int(h*.105), int(w*.70), int(h*.05)), white)
             zones = {}
             if 'logout' in buttons:
                 logout_rect = pygame.Rect(int(w*.76), int(h*.105), int(w*.21), int(h*.05))
@@ -490,7 +491,7 @@ def show(display):
                         # The arrows on the list : its frame
                         cshapes.rect(display.screen, colors['menu-text-white'], rect, 3, border_radius=radius)
                 draw_line(display, player['name'], rect.inflate(-12, -8),
-                          colors['menu-text-black'] if player['id'] == selected else colors['menu-text'])
+                          display.text_on(colors['menu-selected'], 'menu-text-black') if player['id'] == selected else colors['menu-text'])
             if not players:
                 draw_line(display, translate('online-no-other-player'),
                           pygame.Rect(int(w*.045), int(h*.27), int(w*.27), int(h*.045)), colors['menu-inactive'])
@@ -532,14 +533,14 @@ def show(display):
                 note = translate('online-invitation-received').format(
                     name=invitation.get('name', '?'), accept=buttons.get('accept', ('',))[0] or '',
                     refuse=buttons.get('refuse', ('',))[0] or '')
-            draw_line(display, note, pygame.Rect(int(w*.03), int(h*.745), int(w*.94), int(h*.05)), colors['menu-text-white'])
+            draw_line(display, note, pygame.Rect(int(w*.03), int(h*.745), int(w*.94), int(h*.05)), white)
             for i, name in enumerate(order):
                 rect = pygame.Rect(int(w*(.03+(i%3)*.32)), int(h*(.805+(i//3)*.08)), int(w*.30), int(h*.068))
                 zones[name] = rect
                 draw_button(display, rect, buttons[name], 'online_chat',
                             colors['menu-selected'] if i == action_index and focus in (name, 'player') else colors['menu-buttons'])
             draw_line(display, translate('online-chat-keys'), pygame.Rect(int(w*.03), int(h*.955), int(w*.94), int(h*.04)),
-                      colors['menu-text-white'])
+                      white)
             display.update_screen()
             key = display.rpi.listen_inputs(['arrows', 'fx', 'alpha'],
                                            ['enter', 'escape', 'space', 'single-click'], timeout=150)

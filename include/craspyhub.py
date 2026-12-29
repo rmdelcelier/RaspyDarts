@@ -821,6 +821,7 @@ def link_screen(screen, wizard=False, local_name=None):
                     side = int(min(area.w * (1 if portrait else .42), area.h * (.5 if portrait else .95)))
                     picture = clogsend.qr_picture(pairing.code.get('verification_uri_complete') or 'https://' + TYPED_PAGE, side, False)
                 screen.display_background()
+                white = screen.text_on_background()
                 if local_name:
                     screen.menu_header(translate('raspyhub-player-title').replace('{name}', local_name),
                                        translate('raspyhub-player-sub'))
@@ -838,21 +839,21 @@ def link_screen(screen, wizard=False, local_name=None):
                                             area.w - picture.get_width() - 2 * screen.margin, area.h)
                 lines = []
                 if pairing.state == 'asking':
-                    lines.append((translate('raspyhub-link-asking'), font, colors['menu-text-white']))
+                    lines.append((translate('raspyhub-link-asking'), font, white))
                 elif pairing.state == 'waiting':
                     lines.append((translate('raspyhub-player-scan' if local_name else 'raspyhub-link-scan'), font,
-                                  colors['menu-text-white']))
-                    lines.append((translate('raspyhub-link-type').replace('{page}', TYPED_PAGE), font, colors['menu-text-white']))
-                    lines.append((pairing.code.get('user_code', ''), big, colors['menu-text-white']))
+                                  white))
+                    lines.append((translate('raspyhub-link-type').replace('{page}', TYPED_PAGE), font, white))
+                    lines.append((pairing.code.get('user_code', ''), big, white))
                     left = max(0, int(pairing.ends - time.monotonic()))
                     lines.append((translate('raspyhub-link-waiting').replace('{time}', f'{left // 60}:{left % 60:02d}'), font,
-                                  colors.get('menu-warning') or colors['menu-text-white']))
+                                  colors.get('menu-warning') or white))
                 else:
                     key = {'denied': 'raspyhub-link-denied', 'expired': 'raspyhub-link-expired'}.get(pairing.state, 'raspyhub-link-error')
                     lines.append((translate(key), font, colors['menu-ko']))
-                    lines.append((translate('raspyhub-link-again'), font, colors['menu-text-white']))
+                    lines.append((translate('raspyhub-link-again'), font, white))
                 if wizard:
-                    lines.append((translate('raspyhub-link-where'), font, colors['menu-text-white']))
+                    lines.append((translate('raspyhub-link-where'), font, white))
                 rendered = []
                 for text, used, color in lines:
                     for line in screen.wrapped_lines(text, used, int(texts.w * .95)):
