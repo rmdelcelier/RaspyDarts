@@ -1,0 +1,1776 @@
+{
+ "reglages": {
+  "bg-LOGO": {
+   "type": "couleur"
+  },
+  "bg-darts-nb": {
+   "type": "couleur"
+  },
+  "bg-darts-nb-header": {
+   "type": "couleur"
+  },
+  "bg-global": {
+   "type": "autre"
+  },
+  "bg-optionslist": {
+   "type": "couleur"
+  },
+  "bg-optionslist-header": {
+   "type": "couleur"
+  },
+  "bg-round-nb": {
+   "type": "couleur"
+  },
+  "bg-round-nb-header": {
+   "type": "couleur"
+  },
+  "bob27-bg": {
+   "type": "couleur"
+  },
+  "bob27-blue": {
+   "type": "couleur"
+  },
+  "bob27-green": {
+   "type": "couleur"
+  },
+  "bob27-hit": {
+   "type": "couleur"
+  },
+  "bob27-miss": {
+   "type": "couleur"
+  },
+  "bob27-red": {
+   "type": "couleur"
+  },
+  "bob27-text": {
+   "type": "couleur"
+  },
+  "border-radius": {
+   "type": "autre"
+  },
+  "border-size": {
+   "type": "autre"
+  },
+  "button-radius": {
+   "type": "autre"
+  },
+  "color-black": {
+   "type": "couleur"
+  },
+  "description-bg": {
+   "type": "couleur"
+  },
+  "description-game": {
+   "type": "couleur"
+  },
+  "description-text": {
+   "type": "couleur"
+  },
+  "fighters-actual-player": {
+   "type": "couleur"
+  },
+  "fighters-alive-player": {
+   "type": "couleur"
+  },
+  "fighters-darts": {
+   "type": "couleur"
+  },
+  "fighters-dead-player": {
+   "type": "couleur"
+  },
+  "fighters-medic": {
+   "type": "couleur"
+  },
+  "fighters-round": {
+   "type": "couleur"
+  },
+  "fighters-scores": {
+   "type": "couleur"
+  },
+  "fighters-targets": {
+   "type": "couleur"
+  },
+  "font": {
+   "type": "autre"
+  },
+  "game-alt-headers": {
+   "type": "couleur"
+  },
+  "game-bg": {
+   "type": "couleur"
+  },
+  "game-blue": {
+   "type": "couleur"
+  },
+  "game-bronze": {
+   "type": "couleur"
+  },
+  "game-darts": {
+   "type": "couleur"
+  },
+  "game-dead": {
+   "type": "couleur"
+  },
+  "game-gold": {
+   "type": "couleur"
+  },
+  "game-green": {
+   "type": "couleur"
+  },
+  "game-grey": {
+   "type": "couleur"
+  },
+  "game-grey2": {
+   "type": "couleur"
+  },
+  "game-headers": {
+   "type": "couleur"
+  },
+  "game-inactive": {
+   "type": "couleur"
+  },
+  "game-option": {
+   "type": "couleur"
+  },
+  "game-options-menu-shortcuts": {
+   "type": "autre"
+  },
+  "game-options-menu-text-align": {
+   "type": "autre"
+  },
+  "game-player": {
+   "type": "couleur"
+  },
+  "game-player-name": {
+   "type": "couleur"
+  },
+  "game-purple": {
+   "type": "couleur"
+  },
+  "game-red": {
+   "type": "couleur"
+  },
+  "game-round": {
+   "type": "couleur"
+  },
+  "game-score": {
+   "type": "couleur"
+  },
+  "game-silver": {
+   "type": "couleur"
+  },
+  "game-table": {
+   "type": "couleur"
+  },
+  "game-text": {
+   "type": "couleur"
+  },
+  "game-title1": {
+   "type": "couleur"
+  },
+  "game-title2": {
+   "type": "couleur"
+  },
+  "game-type": {
+   "type": "couleur"
+  },
+  "info-ips": {
+   "type": "couleur"
+  },
+  "info-model": {
+   "type": "couleur"
+  },
+  "info-version": {
+   "type": "couleur"
+  },
+  "journey-accent": {
+   "type": "couleur"
+  },
+  "journey-button": {
+   "type": "couleur"
+  },
+  "journey-button-text": {
+   "type": "couleur"
+  },
+  "journey-column": {
+   "type": "couleur"
+  },
+  "journey-column-alpha": {
+   "type": "autre"
+  },
+  "journey-done": {
+   "type": "couleur"
+  },
+  "journey-favorite": {
+   "type": "couleur"
+  },
+  "journey-glass": {
+   "type": "couleur"
+  },
+  "journey-glass-alpha": {
+   "type": "autre"
+  },
+  "journey-ko": {
+   "type": "couleur"
+  },
+  "journey-muted": {
+   "type": "couleur"
+  },
+  "journey-ok": {
+   "type": "couleur"
+  },
+  "journey-text": {
+   "type": "couleur"
+  },
+  "journey-tile": {
+   "type": "couleur"
+  },
+  "journey-tile-selected": {
+   "type": "couleur"
+  },
+  "journey-tile-text-selected": {
+   "type": "couleur"
+  },
+  "journey-title": {
+   "type": "couleur"
+  },
+  "journey-todo": {
+   "type": "couleur"
+  },
+  "journey-veil": {
+   "type": "couleur"
+  },
+  "main-sub-menu-shortcuts": {
+   "type": "autre"
+  },
+  "main-sub-menu-text-align": {
+   "type": "autre"
+  },
+  "main-sub-menu-text-position": {
+   "type": "autre"
+  },
+  "main-sub-menu-text-valign": {
+   "type": "autre"
+  },
+  "menu-alternate": {
+   "type": "couleur"
+  },
+  "menu-border": {
+   "type": "couleur"
+  },
+  "menu-buttons": {
+   "type": "couleur"
+  },
+  "menu-favorite": {
+   "type": "couleur"
+  },
+  "menu-header": {
+   "type": "couleur"
+  },
+  "menu-inactive": {
+   "type": "couleur"
+  },
+  "menu-item-black": {
+   "type": "couleur"
+  },
+  "menu-item-white": {
+   "type": "couleur"
+  },
+  "menu-ko": {
+   "type": "couleur"
+  },
+  "menu-ok": {
+   "type": "couleur"
+  },
+  "menu-selected": {
+   "type": "couleur"
+  },
+  "menu-shortcut": {
+   "type": "couleur"
+  },
+  "menu-text": {
+   "type": "couleur"
+  },
+  "menu-text-black": {
+   "type": "couleur"
+  },
+  "menu-text-white": {
+   "type": "couleur"
+  },
+  "menu-warning": {
+   "type": "couleur"
+  },
+  "message-bg": {
+   "type": "couleur"
+  },
+  "message-text": {
+   "type": "couleur"
+  },
+  "padding": {
+   "type": "autre"
+  },
+  "parametrage-menu-shortcuts": {
+   "type": "autre"
+  },
+  "parametrage-menu-text-align": {
+   "type": "autre"
+  },
+  "parametrage-menu-text-position": {
+   "type": "autre"
+  },
+  "parametrage-menu-text-valign": {
+   "type": "autre"
+  },
+  "player1": {
+   "type": "couleur"
+  },
+  "player10": {
+   "type": "couleur"
+  },
+  "player11": {
+   "type": "couleur"
+  },
+  "player12": {
+   "type": "couleur"
+  },
+  "player2": {
+   "type": "couleur"
+  },
+  "player3": {
+   "type": "couleur"
+  },
+  "player4": {
+   "type": "couleur"
+  },
+  "player5": {
+   "type": "couleur"
+  },
+  "player6": {
+   "type": "couleur"
+  },
+  "player7": {
+   "type": "couleur"
+  },
+  "player8": {
+   "type": "couleur"
+  },
+  "player9": {
+   "type": "couleur"
+  },
+  "players-menu-shortcuts": {
+   "type": "autre"
+  },
+  "players-menu-text-align": {
+   "type": "autre"
+  },
+  "players-menu-text-position": {
+   "type": "autre"
+  },
+  "players-menu-text-valign": {
+   "type": "autre"
+  },
+  "suggestion-color-allplayer": {
+   "type": "couleur"
+  },
+  "target-bgcolor1": {
+   "type": "couleur"
+  },
+  "target-bgcolor2": {
+   "type": "couleur"
+  },
+  "target-bgcolor3": {
+   "type": "couleur"
+  },
+  "target-db": {
+   "type": "couleur"
+  },
+  "target-double1": {
+   "type": "couleur"
+  },
+  "target-double2": {
+   "type": "couleur"
+  },
+  "target-sb": {
+   "type": "couleur"
+  },
+  "target-simple1": {
+   "type": "couleur"
+  },
+  "target-simple2": {
+   "type": "couleur"
+  },
+  "target-triple1": {
+   "type": "couleur"
+  },
+  "target-triple2": {
+   "type": "couleur"
+  },
+  "tile-avatar": {
+   "type": "autre"
+  },
+  "tile-bg": {
+   "type": "couleur"
+  },
+  "tile-border": {
+   "type": "couleur"
+  },
+  "tile-border-size": {
+   "type": "autre"
+  },
+  "tile-name": {
+   "type": "autre"
+  },
+  "tile-name-size": {
+   "type": "autre"
+  },
+  "tile-name-width": {
+   "type": "autre"
+  },
+  "tile-name-x": {
+   "type": "autre"
+  },
+  "tile-name-y": {
+   "type": "autre"
+  },
+  "tile-radius": {
+   "type": "autre"
+  },
+  "tile-remove": {
+   "type": "autre"
+  },
+  "tile-remove-size": {
+   "type": "autre"
+  },
+  "tile-remove-x": {
+   "type": "autre"
+  },
+  "tile-remove-y": {
+   "type": "autre"
+  },
+  "tile-ring": {
+   "type": "couleur"
+  },
+  "tile-ring-size": {
+   "type": "autre"
+  },
+  "tile-round-x": {
+   "type": "autre"
+  },
+  "tile-round-y": {
+   "type": "autre"
+  },
+  "tile-selected": {
+   "type": "couleur"
+  },
+  "tile-text": {
+   "type": "couleur"
+  },
+  "tile-text-selected": {
+   "type": "couleur"
+  }
+ },
+ "couleurs_par_defaut": {
+  "border-radius": 10,
+  "button-radius": "max",
+  "border-size": 3,
+  "padding": 2,
+  "info-version": null,
+  "info-model": null,
+  "info-ips": null,
+  "tile-bg": null,
+  "tile-selected": null,
+  "tile-text": null,
+  "tile-text-selected": null,
+  "tile-border": null,
+  "tile-radius": null,
+  "tile-border-size": 12,
+  "tile-avatar": 74,
+  "tile-name": "Bottom",
+  "tile-name-size": 20,
+  "tile-name-width": 100,
+  "tile-name-x": 0,
+  "tile-name-y": 0,
+  "tile-remove": "TopRight",
+  "tile-remove-x": 0,
+  "tile-remove-y": 0,
+  "tile-remove-size": 20,
+  "tile-round-x": 0,
+  "tile-round-y": 0,
+  "tile-ring": null,
+  "tile-ring-size": 6,
+  "color-black": [
+   0,
+   0,
+   0
+  ],
+  "bg-global": false,
+  "bg-round-nb": [
+   255,
+   255,
+   255
+  ],
+  "bg-round-nb-header": [
+   107,
+   134,
+   176
+  ],
+  "bg-LOGO": [
+   0,
+   0,
+   0
+  ],
+  "bg-darts-nb": [
+   255,
+   255,
+   255
+  ],
+  "bg-darts-nb-header": [
+   107,
+   134,
+   176
+  ],
+  "bg-optionslist-header": [
+   107,
+   134,
+   176
+  ],
+  "bg-optionslist": [
+   255,
+   255,
+   255
+  ],
+  "player1": [
+   0,
+   255,
+   0
+  ],
+  "player2": [
+   0,
+   0,
+   255
+  ],
+  "player3": [
+   255,
+   0,
+   0
+  ],
+  "player4": [
+   255,
+   255,
+   0
+  ],
+  "player5": [
+   255,
+   0,
+   255
+  ],
+  "player6": [
+   0,
+   255,
+   255
+  ],
+  "player7": [
+   255,
+   0,
+   128
+  ],
+  "player8": [
+   0,
+   255,
+   128
+  ],
+  "player9": [
+   0,
+   128,
+   255
+  ],
+  "player10": [
+   255,
+   128,
+   0
+  ],
+  "player11": [
+   128,
+   255,
+   0
+  ],
+  "player12": [
+   128,
+   0,
+   255
+  ],
+  "menu-header": [
+   255,
+   255,
+   255
+  ],
+  "menu-text": [
+   0,
+   0,
+   0
+  ],
+  "menu-selected": [
+   112,
+   156,
+   118
+  ],
+  "menu-shortcut": [
+   224,
+   196,
+   119
+  ],
+  "menu-alternate": [
+   107,
+   134,
+   176
+  ],
+  "menu-ok": [
+   112,
+   156,
+   118
+  ],
+  "menu-warning": [
+   205,
+   144,
+   110
+  ],
+  "menu-ko": [
+   189,
+   108,
+   109
+  ],
+  "menu-item-white": [
+   255,
+   255,
+   255
+  ],
+  "menu-item-black": [
+   0,
+   0,
+   0
+  ],
+  "menu-text-black": [
+   0,
+   0,
+   0
+  ],
+  "menu-text-white": [
+   255,
+   255,
+   255
+  ],
+  "menu-buttons": [
+   232,
+   232,
+   232
+  ],
+  "menu-favorite": [
+   255,
+   215,
+   0
+  ],
+  "menu-border": [
+   0,
+   0,
+   0
+  ],
+  "menu-inactive": [
+   128,
+   128,
+   128
+  ],
+  "description-bg": [
+   213,
+   206,
+   186
+  ],
+  "description-text": [
+   0,
+   0,
+   0
+  ],
+  "description-game": [
+   0,
+   0,
+   0
+  ],
+  "game-bg": [
+   0,
+   0,
+   0
+  ],
+  "game-score": [
+   255,
+   255,
+   255
+  ],
+  "game-headers": [
+   255,
+   255,
+   255
+  ],
+  "game-player": [
+   119,
+   119,
+   118
+  ],
+  "game-player-name": [
+   255,
+   255,
+   255
+  ],
+  "game-alt-headers": [
+   48,
+   48,
+   48
+  ],
+  "game-round": [
+   107,
+   134,
+   176
+  ],
+  "game-title1": [
+   48,
+   48,
+   48
+  ],
+  "game-title2": [
+   255,
+   255,
+   255
+  ],
+  "game-type": [
+   255,
+   0,
+   0
+  ],
+  "game-table": [
+   160,
+   160,
+   160
+  ],
+  "game-text": [
+   255,
+   255,
+   255
+  ],
+  "game-option": [
+   255,
+   215,
+   0
+  ],
+  "game-darts": [
+   160,
+   160,
+   160
+  ],
+  "game-inactive": [
+   119,
+   119,
+   118
+  ],
+  "game-dead": [
+   48,
+   48,
+   48
+  ],
+  "game-grey": [
+   213,
+   206,
+   186
+  ],
+  "game-grey2": [
+   74,
+   74,
+   74
+  ],
+  "game-purple": [
+   140,
+   108,
+   161
+  ],
+  "game-red": [
+   255,
+   0,
+   0
+  ],
+  "game-green": [
+   0,
+   255,
+   0
+  ],
+  "game-blue": [
+   0,
+   0,
+   255
+  ],
+  "game-gold": [
+   255,
+   215,
+   0
+  ],
+  "game-silver": [
+   192,
+   192,
+   192
+  ],
+  "game-bronze": [
+   205,
+   127,
+   50
+  ],
+  "message-bg": [
+   255,
+   255,
+   255
+  ],
+  "message-text": [
+   0,
+   0,
+   0
+  ],
+  "target-sb": [
+   189,
+   108,
+   109
+  ],
+  "target-db": [
+   107,
+   134,
+   176
+  ],
+  "target-double1": [
+   255,
+   255,
+   255
+  ],
+  "target-double2": [
+   255,
+   0,
+   0
+  ],
+  "target-triple1": [
+   255,
+   255,
+   255
+  ],
+  "target-triple2": [
+   255,
+   0,
+   0
+  ],
+  "target-simple1": [
+   0,
+   0,
+   255
+  ],
+  "target-simple2": [
+   255,
+   255,
+   255
+  ],
+  "bob27-bg": [
+   45,
+   78,
+   99
+  ],
+  "bob27-blue": [
+   46,
+   64,
+   76
+  ],
+  "bob27-green": [
+   45,
+   108,
+   85
+  ],
+  "bob27-red": [
+   124,
+   84,
+   87
+  ],
+  "bob27-hit": [
+   57,
+   209,
+   129
+  ],
+  "bob27-miss": [
+   232,
+   21,
+   37
+  ],
+  "bob27-text": [
+   255,
+   255,
+   255
+  ],
+  "fighters-medic": [
+   0,
+   240,
+   0
+  ],
+  "fighters-actual-player": [
+   255,
+   255,
+   255
+  ],
+  "fighters-alive-player": [
+   150,
+   0,
+   0
+  ],
+  "fighters-dead-player": [
+   255,
+   255,
+   255
+  ],
+  "fighters-targets": [
+   255,
+   255,
+   255
+  ],
+  "fighters-scores": [
+   255,
+   255,
+   255
+  ],
+  "fighters-round": [
+   255,
+   255,
+   255
+  ],
+  "fighters-darts": [
+   255,
+   255,
+   255
+  ],
+  "suggestion-color-allplayer": null,
+  "main-sub-menu-shortcuts": "",
+  "main-sub-menu-text-align": "Left",
+  "main-sub-menu-text-position": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "main-sub-menu-text-valign": "Center",
+  "parametrage-menu-shortcuts": "",
+  "parametrage-menu-text-align": "Left",
+  "parametrage-menu-text-position": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "parametrage-menu-text-valign": "Center",
+  "players-menu-shortcuts": "",
+  "players-menu-text-align": "Left",
+  "players-menu-text-position": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "players-menu-text-valign": "Center",
+  "game-options-menu-shortcuts": "",
+  "game-options-menu-text-align": "Left"
+ },
+ "menus": {
+  "main": {
+   "title": "game-type-menu",
+   "show_version": true,
+   "buttons": [
+    {
+     "id": "local",
+     "action": "local_game",
+     "text": "game-type-local",
+     "shortcut": "F1",
+     "exhibition": true
+    },
+    {
+     "id": "network",
+     "action": "network",
+     "text": "online-title",
+     "shortcut": "F2"
+    },
+    {
+     "id": "miscellaneous",
+     "action": "menu:miscellaneous",
+     "text": "miscellaneous",
+     "shortcut": "F4"
+    },
+    {
+     "id": "trophees",
+     "action": "trophies",
+     "text": "trophees",
+     "shortcut": "F5",
+     "exhibition": true
+    },
+    {
+     "id": "gallery",
+     "action": "gallery",
+     "text": "gallery",
+     "shortcut": "F6",
+     "exhibition": true
+    },
+    {
+     "id": "mp3",
+     "action": "mp3",
+     "text": "music-player",
+     "exhibition": true
+    },
+    {
+     "id": "infos",
+     "action": "infos",
+     "shortcut": "F9",
+     "visible": false
+    },
+    {
+     "id": "restart",
+     "action": "restart",
+     "shortcut": "F11",
+     "visible": false
+    },
+    {
+     "id": "quit",
+     "action": "desktop",
+     "text": "back-to-desktop",
+     "shortcut": "F12",
+     "space_before": 1.5
+    },
+    {
+     "id": "shutdown",
+     "action": "shutdown",
+     "text": "exit",
+     "shortcut": "escape",
+     "space_before": 0.5,
+     "confirm": "realy-stop"
+    }
+   ]
+  },
+  "miscellaneous": {
+   "title": "parameters",
+   "info": [
+    "ips",
+    "rpi_version",
+    "version"
+   ],
+   "remember": true,
+   "buttons": [
+    {
+     "id": "firstnames",
+     "action": "favorite_players",
+     "text": "my-players",
+     "shortcut": "F1"
+    },
+    {
+     "id": "games",
+     "action": "favorite_games",
+     "text": "favorites-games",
+     "shortcut": "F2"
+    },
+    {
+     "id": "online-settings",
+     "action": "online_settings",
+     "text": "online-settings",
+     "shortcut": "F3"
+    },
+    {
+     "id": "customization",
+     "action": "customization",
+     "text": "customization",
+     "shortcut": "F4"
+    },
+    {
+     "id": "animations",
+     "action": "animations",
+     "text": "animations",
+     "shortcut": "F5"
+    },
+    {
+     "id": "setup",
+     "action": "menu:settings",
+     "text": "setup",
+     "shortcut": "F7"
+    },
+    {
+     "id": "backups",
+     "action": "backups",
+     "text": "backups",
+     "shortcut": "F8"
+    },
+    {
+     "id": "exhibition",
+     "action": "exhibition",
+     "text": "exhibition",
+     "shortcut": "F9"
+    },
+    {
+     "id": "raspy2dmd",
+     "action": "raspy2dmd",
+     "text": "raspy2dmd",
+     "shortcut": "F10"
+    },
+    {
+     "id": "autodarts",
+     "action": "autodarts",
+     "text": "autodarts",
+     "shortcut": "F12",
+     "place_free": true
+    },
+    {
+     "id": "granboard",
+     "action": "granboard",
+     "text": "granboard",
+     "place_free": true,
+     "look_of": "autodarts"
+    },
+    {
+     "id": "chtimiss",
+     "action": "chtimiss",
+     "text": "chtimiss",
+     "place_free": true,
+     "look_of": "autodarts"
+    },
+    {
+     "id": "voice",
+     "action": "voice",
+     "text": "voice",
+     "place_free": true,
+     "look_of": "autodarts"
+    },
+    {
+     "id": "edit-screens",
+     "action": "edit_screens",
+     "text": "edit-screens",
+     "shortcut": "F11"
+    },
+    {
+     "id": "back",
+     "action": "back",
+     "text": "back",
+     "shortcut": "escape",
+     "footer": "left"
+    },
+    {
+     "id": "update",
+     "action": "update",
+     "text": "btn_update",
+     "footer": "right"
+    }
+   ]
+  },
+  "settings": {
+   "title": "setup",
+   "remember": true,
+   "layout": "tiles",
+   "columns": 4,
+   "buttons": [
+    {
+     "id": "setup-buttons",
+     "action": "setup_buttons",
+     "text": "setup-buttons",
+     "shortcut": "F1"
+    },
+    {
+     "id": "setup-pinleds",
+     "action": "setup_pins_leds",
+     "text": "setup-pinsleds",
+     "shortcut": "F2"
+    },
+    {
+     "id": "setup-leds",
+     "action": "setup_leds",
+     "text": "setup-leds",
+     "shortcut": "F3"
+    },
+    {
+     "id": "setup-couleurs-segments",
+     "action": "setup_segment_colors",
+     "text": "setup-couleurs-segments",
+     "shortcut": "F4"
+    },
+    {
+     "id": "setup-cam",
+     "action": "setup_camera",
+     "text": "setup-cam",
+     "shortcut": "F5"
+    },
+    {
+     "id": "usb-pads",
+     "action": "usb_pads",
+     "text": "usb-pads",
+     "shortcut": "F6"
+    },
+    {
+     "id": "coins",
+     "action": "coins",
+     "text": "coins",
+     "shortcut": "F7"
+    },
+    {
+     "id": "button-leds",
+     "action": "button_leds",
+     "text": "button-leds",
+     "shortcut": "F8"
+    },
+    {
+     "id": "test-buttons",
+     "action": "test_buttons",
+     "text": "test-buttons",
+     "shortcut": "F9"
+    },
+    {
+     "id": "test-target",
+     "action": "test_target",
+     "text": "test-target",
+     "shortcut": "F10"
+    },
+    {
+     "id": "test-toys",
+     "action": "test_toys",
+     "text": "test-toys",
+     "shortcut": "F11"
+    },
+    {
+     "id": "setup-card",
+     "action": "setup_card",
+     "text": "setup-card",
+     "look_of": "test-target"
+    },
+    {
+     "id": "setup-target-leds",
+     "action": "setup_target_leds",
+     "text": "setup-target-leds",
+     "look_of": "setup-pinleds"
+    },
+    {
+     "id": "reset",
+     "action": "reset",
+     "text": "reset",
+     "shortcut": "F12"
+    },
+    {
+     "id": "back",
+     "action": "back",
+     "text": "back",
+     "shortcut": "escape",
+     "footer": "left"
+    }
+   ]
+  }
+ },
+ "styles": {
+  "classic": {
+   "background": {
+    "color": "menu-buttons*1.5"
+   },
+   "text": {
+    "size": "auto",
+    "color": "menu-text-black",
+    "align": "theme"
+   }
+  },
+  "classic-tiles": {
+   "background": {
+    "color": "menu-inactive",
+    "opacity": 0.08
+   },
+   "radius": 0.17,
+   "icon": {
+    "size": 1.0
+   },
+   "text": {
+    "size": "auto",
+    "color": "menu-text-black",
+    "align": "theme"
+   },
+   "selected": {
+    "background": {
+     "color": "menu-selected",
+     "opacity": 1.0
+    }
+   }
+  }
+ },
+ "actions": [
+  "animations",
+  "autodarts",
+  "back",
+  "backups",
+  "button_leds",
+  "chtimiss",
+  "coins",
+  "customization",
+  "desktop",
+  "edit_screens",
+  "exhibition",
+  "favorite_games",
+  "favorite_players",
+  "gallery",
+  "granboard",
+  "infos",
+  "local_game",
+  "mp3",
+  "netresume",
+  "network",
+  "network_create",
+  "network_join",
+  "online_players",
+  "online_settings",
+  "players_bank",
+  "raspy2dmd",
+  "reset",
+  "restart",
+  "setup_buttons",
+  "setup_camera",
+  "setup_card",
+  "setup_leds",
+  "setup_pins_leds",
+  "setup_segment_colors",
+  "setup_target_leds",
+  "shutdown",
+  "test_buttons",
+  "test_target",
+  "test_toys",
+  "trophies",
+  "update",
+  "usb_pads",
+  "voice"
+ ],
+ "jeux": [
+  "321_Zlip",
+  "Balltrap",
+  "Baseball",
+  "Batard",
+  "Bermuda_Triangle",
+  "Big6",
+  "Bingo",
+  "Bob27",
+  "Bowling",
+  "Bulls",
+  "By_Fives",
+  "Castle",
+  "Challenge",
+  "Chaos",
+  "Chti_501",
+  "Color",
+  "Conquer",
+  "Cricket",
+  "Dragon",
+  "Duel",
+  "Dungeon",
+  "Fiesta",
+  "Fighters",
+  "Football",
+  "GameOfGoose",
+  "Golf",
+  "Hangman",
+  "High_Score",
+  "Ho_One",
+  "Horse",
+  "Incendie",
+  "Kapital",
+  "Killer",
+  "Kinito",
+  "Low_Score",
+  "Mickey",
+  "Morpion",
+  "Othello",
+  "Pingpong",
+  "Practice",
+  "Puissance4",
+  "Punch-Out",
+  "Pursuit",
+  "Risk",
+  "Robin_Drink",
+  "Robin_Strip",
+  "Round_the_clock",
+  "Routine",
+  "Sabotage",
+  "Scram_Cricket",
+  "Shanghai",
+  "Shoot-out",
+  "Simon",
+  "Slider",
+  "Snooker",
+  "Switch",
+  "Target",
+  "Tennis",
+  "Tower",
+  "Treasure",
+  "Up_Down_Count_Up",
+  "Voleur",
+  "Yahtzydarts"
+ ],
+ "textes": {
+  "animations": "Animations Leds",
+  "autodarts": "Autodarts",
+  "back": "Retour",
+  "back-to-desktop": "Revenir sur le bureau",
+  "backups": "Gestion des sauvegardes",
+  "btn_update": "Vérifier les mises à jour",
+  "button-leds": "LED des boutons",
+  "chtimiss": "ChtiMISS",
+  "coins": "Monnayeur",
+  "customization": "Paramétrage du jeu",
+  "edit-screens": "Modifier les écrans",
+  "exhibition": "Mode exposition",
+  "exit": "Quitter",
+  "favorites-games": "Jeux favoris",
+  "gallery": "Galerie",
+  "game-type-local": "Partie simple",
+  "granboard": "GranBoard",
+  "infos": "infos",
+  "miscellaneous": "Divers (Favoris, paramétrage,...)",
+  "music-player": "Lecteur MP3",
+  "my-players": "Mes joueurs",
+  "online-settings": "Réglages jeux en ligne",
+  "online-title": "Partie en réseau",
+  "raspy2dmd": "Afficheur DMD (Raspy2DMD)",
+  "reset": "Réinitialiser",
+  "restart": "Rejouer",
+  "setup": "Paramétrage matériel",
+  "setup-buttons": "Paramétrage des boutons et toys",
+  "setup-cam": "Paramétrage de la caméra",
+  "setup-card": "Carte et lecture des fléchettes",
+  "setup-couleurs-segments": "Paramétrage couleur segment d'origine",
+  "setup-leds": "Affectation des leds",
+  "setup-pinsleds": "Paramétrage des leds",
+  "setup-target-leds": "LED de la cible",
+  "tab-camera": "Caméra",
+  "tab-devices": "Périphériques",
+  "tab-leds": "LED",
+  "tab-target": "Cible",
+  "tab-tests": "Tests",
+  "test-buttons": "Test des boutons",
+  "test-target": "Test de la cible",
+  "test-toys": "Test des toys",
+  "trophees": "Trophées et progression",
+  "usb-pads": "Paramétrage boutons, molettes et manettes USB",
+  "voice": "Commande vocale"
+ },
+ "police_apercu": "NotoSansDisplay_SemiCondensed-BoldItalic.ttf",
+ "polices": [
+  "Baldur.ttf",
+  "Becker.ttf",
+  "Blackwood.ttf",
+  "Campfire.ttf",
+  "CarbonBlock.ttf",
+  "Chizz.ttf",
+  "Digital.ttf",
+  "Erika.ttf",
+  "Fabrik.ttf",
+  "FreeSansBold.ttf",
+  "Impact.ttf",
+  "Kamikzon.ttf",
+  "MaPolice.ttf",
+  "MagicSchool.ttf",
+  "Magnetob.ttf",
+  "Moderna.ttf",
+  "Monoglyceride.ttf",
+  "MorrisRoman.ttf",
+  "PirataOne.ttf",
+  "Purisa.ttf",
+  "SonOfTmU.ttf",
+  "Unispace.ttf",
+  "comic-sans-ms.ttf",
+  "unicode.compacta.ttf",
+  "NotoSansDisplay_SemiCondensed-BoldItalic.ttf"
+ ],
+ "animations": {
+  "scenes": [
+   "none",
+   "night-sky",
+   "starfield",
+   "logo-spin",
+   "logo-bounce",
+   "shapes",
+   "dartboard",
+   "fireworks",
+   "soft-lights"
+  ],
+  "effets": [
+   "none",
+   "sparks",
+   "snow",
+   "bubbles",
+   "fireflies",
+   "confetti",
+   "rain",
+   "leaves",
+   "twinkles",
+   "darts"
+  ],
+  "couleurs": {
+   "auto": [
+    8,
+    10,
+    26
+   ],
+   "white": [
+    255,
+    255,
+    255
+   ],
+   "red": [
+    235,
+    50,
+    40
+   ],
+   "orange": [
+    255,
+    150,
+    40
+   ],
+   "yellow": [
+    255,
+    225,
+    70
+   ],
+   "green": [
+    70,
+    220,
+    90
+   ],
+   "blue": [
+    70,
+    150,
+    255
+   ],
+   "purple": [
+    190,
+    90,
+    255
+   ],
+   "theme": "theme"
+  },
+  "quantites": [
+   "few",
+   "normal",
+   "many"
+  ],
+  "vitesses": [
+   "slow",
+   "normal",
+   "fast"
+  ]
+ },
+ "images_de_sombre": [
+  "images/background/arena.mp4",
+  "images/background/background.png",
+  "images/emotes/man_anger.png",
+  "images/emotes/man_joy.png",
+  "images/emotes/man_surprise.png",
+  "images/emotes/man_tease.png",
+  "images/emotes/woman_anger.png",
+  "images/emotes/woman_joy.png",
+  "images/emotes/woman_surprise.png",
+  "images/emotes/woman_tease.png",
+  "images/logos_menu/321_Zlip.png",
+  "images/logos_menu/Balltrap.png",
+  "images/logos_menu/Baseball.png",
+  "images/logos_menu/Batard.png",
+  "images/logos_menu/Bermuda_Triangle.png",
+  "images/logos_menu/Big6.png",
+  "images/logos_menu/Bingo.png",
+  "images/logos_menu/Bob27.png",
+  "images/logos_menu/Bowling.png",
+  "images/logos_menu/Bulls.png",
+  "images/logos_menu/By_Fives.png",
+  "images/logos_menu/Castle.png",
+  "images/logos_menu/Challenge.png",
+  "images/logos_menu/Chaos.png",
+  "images/logos_menu/Chti_501.png",
+  "images/logos_menu/Color.png",
+  "images/logos_menu/Conquer.png",
+  "images/logos_menu/Cricket.png",
+  "images/logos_menu/Cul_de_chouette.png",
+  "images/logos_menu/Dragon.png",
+  "images/logos_menu/Duel.png",
+  "images/logos_menu/Dungeon.png",
+  "images/logos_menu/Fiesta.png",
+  "images/logos_menu/Fighters.png",
+  "images/logos_menu/Football.png",
+  "images/logos_menu/GameOfGoose.png",
+  "images/logos_menu/Golf.png",
+  "images/logos_menu/Hangman.png",
+  "images/logos_menu/High_Score.png",
+  "images/logos_menu/Ho_One.png",
+  "images/logos_menu/Horse.png",
+  "images/logos_menu/Incendie.png",
+  "images/logos_menu/Kapital.png",
+  "images/logos_menu/Killer.png",
+  "images/logos_menu/Kinito.png",
+  "images/logos_menu/Low_Score.png",
+  "images/logos_menu/Mickey.png",
+  "images/logos_menu/Morpion.png",
+  "images/logos_menu/Othello.png",
+  "images/logos_menu/Pingpong.png",
+  "images/logos_menu/Practice.png",
+  "images/logos_menu/Puissance4.png",
+  "images/logos_menu/Punch-Out.png",
+  "images/logos_menu/Pursuit.png",
+  "images/logos_menu/Risk.png",
+  "images/logos_menu/Robin_Drink.png",
+  "images/logos_menu/Robin_Strip.png",
+  "images/logos_menu/Round_the_clock.png",
+  "images/logos_menu/Routine.png",
+  "images/logos_menu/Sabotage.png",
+  "images/logos_menu/Scram_Cricket.png",
+  "images/logos_menu/Shanghai.png",
+  "images/logos_menu/Shoot-out.png",
+  "images/logos_menu/Simon.png",
+  "images/logos_menu/Slider.png",
+  "images/logos_menu/Snooker.png",
+  "images/logos_menu/Switch.png",
+  "images/logos_menu/Target.png",
+  "images/logos_menu/Tennis.png",
+  "images/logos_menu/Tower.png",
+  "images/logos_menu/Treasure.png",
+  "images/logos_menu/Up_Down_Count_Up.png",
+  "images/logos_menu/Voleur.png",
+  "images/logos_menu/Yahtzydarts.png",
+  "images/logos_menu/menu_classic/classic_1.png",
+  "images/logos_menu/menu_favoris/favoris.png",
+  "images/logos_menu/menu_fun/fun.png",
+  "images/logos_menu/menu_sport/sport_1.png",
+  "images/menus/divers/animations.png",
+  "images/menus/divers/animations_enfonce.png",
+  "images/menus/divers/animations_selectionne.png",
+  "images/menus/divers/autodarts.png",
+  "images/menus/divers/autodarts_enfonce.png",
+  "images/menus/divers/autodarts_selectionne.png",
+  "images/menus/divers/back.png",
+  "images/menus/divers/back_enfonce.png",
+  "images/menus/divers/back_selectionne.png",
+  "images/menus/divers/backups.png",
+  "images/menus/divers/backups_enfonce.png",
+  "images/menus/divers/backups_selectionne.png",
+  "images/menus/divers/customization.png",
+  "images/menus/divers/customization_enfonce.png",
+  "images/menus/divers/customization_selectionne.png",
+  "images/menus/divers/edit-screens.png",
+  "images/menus/divers/edit-screens_enfonce.png",
+  "images/menus/divers/edit-screens_selectionne.png",
+  "images/menus/divers/exhibition.png",
+  "images/menus/divers/exhibition_enfonce.png",
+  "images/menus/divers/exhibition_selectionne.png",
+  "images/menus/divers/firstnames.png",
+  "images/menus/divers/firstnames_enfonce.png",
+  "images/menus/divers/firstnames_selectionne.png",
+  "images/menus/divers/games.png",
+  "images/menus/divers/games_enfonce.png",
+  "images/menus/divers/games_selectionne.png",
+  "images/menus/divers/granboard.png",
+  "images/menus/divers/granboard_enfonce.png",
+  "images/menus/divers/granboard_selectionne.png",
+  "images/menus/divers/online.png",
+  "images/menus/divers/online_enfonce.png",
+  "images/menus/divers/online_selectionne.png",
+  "images/menus/divers/raspy2dmd.png",
+  "images/menus/divers/raspy2dmd_enfonce.png",
+  "images/menus/divers/raspy2dmd_selectionne.png",
+  "images/menus/divers/setup.png",
+  "images/menus/divers/setup_enfonce.png",
+  "images/menus/divers/setup_selectionne.png",
+  "images/menus/divers/titre.png",
+  "images/menus/divers/update.png",
+  "images/menus/divers/update_enfonce.png",
+  "images/menus/divers/update_selectionne.png",
+  "images/menus/divers/voice.png",
+  "images/menus/divers/voice_enfonce.png",
+  "images/menus/divers/voice_selectionne.png",
+  "images/menus/main/button1.png",
+  "images/menus/main/button1_enfonce.png",
+  "images/menus/main/button1_selectionne.png",
+  "images/menus/main/button2.png",
+  "images/menus/main/button2_enfonce.png",
+  "images/menus/main/button2_selectionne.png",
+  "images/menus/main/button3.png",
+  "images/menus/main/button3_enfonce.png",
+  "images/menus/main/button3_selectionne.png",
+  "images/menus/main/button4.png",
+  "images/menus/main/button4_enfonce.png",
+  "images/menus/main/button4_selectionne.png",
+  "images/menus/main/gallery.png",
+  "images/menus/main/gallery_enfonce.png",
+  "images/menus/main/gallery_selectionne.png",
+  "images/menus/main/local.png",
+  "images/menus/main/local_enfonce.png",
+  "images/menus/main/local_selectionne.png",
+  "images/menus/main/miscellaneous.png",
+  "images/menus/main/miscellaneous_enfonce.png",
+  "images/menus/main/miscellaneous_selectionne.png",
+  "images/menus/main/network.png",
+  "images/menus/main/network_enfonce.png",
+  "images/menus/main/network_selectionne.png",
+  "images/menus/main/quit.png",
+  "images/menus/main/quit_enfonce.png",
+  "images/menus/main/quit_selectionne.png",
+  "images/menus/main/restart.png",
+  "images/menus/main/restart_enfonce.png",
+  "images/menus/main/restart_selectionne.png",
+  "images/menus/main/shutdown.png",
+  "images/menus/main/shutdown_enfonce.png",
+  "images/menus/main/shutdown_selectionne.png",
+  "images/menus/main/trophees.png",
+  "images/menus/main/trophees_enfonce.png",
+  "images/menus/main/trophees_selectionne.png",
+  "images/menus/parametrage/back.png",
+  "images/menus/parametrage/back_enfonce.png",
+  "images/menus/parametrage/back_selectionne.png",
+  "images/menus/parametrage/button-leds.png",
+  "images/menus/parametrage/button-leds_enfonce.png",
+  "images/menus/parametrage/button-leds_selectionne.png",
+  "images/menus/parametrage/coins.png",
+  "images/menus/parametrage/coins_enfonce.png",
+  "images/menus/parametrage/coins_selectionne.png",
+  "images/menus/parametrage/reset.png",
+  "images/menus/parametrage/reset_enfonce.png",
+  "images/menus/parametrage/reset_selectionne.png",
+  "images/menus/parametrage/setup-buttons.png",
+  "images/menus/parametrage/setup-buttons_enfonce.png",
+  "images/menus/parametrage/setup-buttons_selectionne.png",
+  "images/menus/parametrage/setup-cam.png",
+  "images/menus/parametrage/setup-cam_enfonce.png",
+  "images/menus/parametrage/setup-cam_selectionne.png",
+  "images/menus/parametrage/setup-couleurs-segments.png",
+  "images/menus/parametrage/setup-couleurs-segments_enfonce.png",
+  "images/menus/parametrage/setup-couleurs-segments_selectionne.png",
+  "images/menus/parametrage/setup-leds.png",
+  "images/menus/parametrage/setup-leds_enfonce.png",
+  "images/menus/parametrage/setup-leds_selectionne.png",
+  "images/menus/parametrage/setup-pinleds.png",
+  "images/menus/parametrage/setup-pinleds_enfonce.png",
+  "images/menus/parametrage/setup-pinleds_selectionne.png",
+  "images/menus/parametrage/test-buttons.png",
+  "images/menus/parametrage/test-buttons_enfonce.png",
+  "images/menus/parametrage/test-buttons_selectionne.png",
+  "images/menus/parametrage/test-target.png",
+  "images/menus/parametrage/test-target_enfonce.png",
+  "images/menus/parametrage/test-target_selectionne.png",
+  "images/menus/parametrage/test-toys.png",
+  "images/menus/parametrage/test-toys_enfonce.png",
+  "images/menus/parametrage/test-toys_selectionne.png",
+  "images/menus/parametrage/titre.png",
+  "images/menus/parametrage/usb-pads.png",
+  "images/menus/parametrage/usb-pads_enfonce.png",
+  "images/menus/parametrage/usb-pads_selectionne.png",
+  "images/online/arrows.png",
+  "images/online/emote.png",
+  "images/online/mic-loud.png",
+  "images/online/mic-off.png",
+  "images/online/mic.png",
+  "images/online/phrases.png",
+  "images/online/voices-off.png",
+  "images/online/voices.png",
+  "images/online/webcam-off.png",
+  "images/online/webcam.png",
+  "images/photo_filter/calque_photo.png",
+  "images/type_classic.jpg",
+  "images/type_favoris.jpg",
+  "images/type_fun.jpg",
+  "images/type_sport.jpg"
+ ]
+}

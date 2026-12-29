@@ -1,0 +1,26 @@
+  # Disposition A « Mosaïque » : 2 grands boutons, 4 jeux, 6 boutons secondaires
+  main:
+    title: false
+    layout: grid
+    columns: 12
+    area: {x: 0.05, y: 0.08, width: 0.9, height: 0.82}
+    gap: {x: 0.01, y: 0.018}
+    button_size: {width: 1.0, height: 0.12}
+    style: bouton
+    shortcuts: {show: false}
+    show_version: {x: 0.84, y: 0.945, width: 0.14, height: 0.035, color: menu-inactive}
+    buttons:
+      - {id: local, action: local_game, text: game-type-local, shortcut: F1, exhibition: true, style: grand, span: {columns: 6, rows: 3}}
+      - {id: network, action: network, text: online-title, shortcut: F2, style: grand, span: {columns: 6, rows: 3}}
+      - {id: jeu1, action: 'game:Ho_One', text: "'01", style: jeu, span: {columns: 3, rows: 2}}
+      - {id: jeu2, action: 'game:Cricket', text: Cricket, style: jeu, span: {columns: 3, rows: 2}}
+      - {id: jeu3, action: 'game:High_Score', text: High Score, style: jeu, span: {columns: 3, rows: 2}}
+      - {id: jeu4, action: 'game:321_Zlip', text: 321 Zlip, style: jeu, span: {columns: 3, rows: 2}}
+      - {id: trophees, action: trophies, text: {fr: Trophées, en: Trophies, de: Trophäen, es: Trofeos, it: Trofei, nl: Trofeeën}, shortcut: F5, exhibition: true, style: petit, span: {columns: 2}}
+      - {id: gallery, action: gallery, text: gallery, shortcut: F6, exhibition: true, style: petit, span: {columns: 2}}
+      - {id: mp3, action: mp3, text: {fr: Musique, en: Music, de: Musik, es: Música, it: Musica, nl: Muziek}, exhibition: true, style: petit, span: {columns: 2}}
+      - {id: miscellaneous, action: 'menu:miscellaneous', text: {fr: Paramètres, en: Settings, de: Einstellungen, es: Ajustes, it: Impostazioni, nl: Instellingen}, shortcut: F4, style: petit, span: {columns: 2}}
+      - {id: quit, action: desktop, text: {fr: Bureau, en: Desktop, de: Desktop, es: Escritorio, it: Desktop, nl: Bureaublad}, shortcut: F12, style: petit, span: {columns: 2}}
+      - {id: shutdown, action: shutdown, text: exit, shortcut: escape, confirm: realy-stop, style: petit, span: {columns: 2}}
+      - {id: infos, action: infos, shortcut: F9, visible: false}
+      - {id: restart, action: restart, shortcut: F11, visible: false}

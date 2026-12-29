@@ -1,0 +1,111 @@
+# Menus du thème : aspect des boutons, et leur place dans le menu principal
+version: 1
+resolution: auto
+
+defaults:
+  background: {image: images/background/background.png, fit: cover}
+  style: bouton
+
+styles:
+  # Bouton courant
+  bouton:
+    shape: rounded
+    radius: 0.22
+    background: {color: menu-buttons}
+    border: {width: 2, color: '#35507A'}
+    text: {size: 0.04, color: menu-text-black, align: center}
+    selected:
+      background: {color: menu-selected}
+      border: {width: 4, color: menu-border}
+      text: {color: menu-text-white}
+    pressed: {scale: 0.96}
+  # Paramétrage matériel : textes longs, donc plus petits
+  reglage:
+    shape: rounded
+    radius: 0.16
+    background: {color: menu-buttons}
+    border: {width: 2, color: '#35507A'}
+    text: {size: 0.032, color: menu-text-black, align: center}
+    selected:
+      background: {color: menu-selected}
+      border: {width: 4, color: menu-border}
+      text: {color: menu-text-white}
+    pressed: {scale: 0.96}
+  # Les deux grands boutons du menu principal
+  grand:
+    shape: rounded
+    radius: 0.1
+    background: {color: '#24487A'}
+    border: {width: 3, color: menu-selected}
+    text: {size: 0.075, color: menu-text-black, align: center, bold: true}
+    selected:
+      background: {color: menu-selected}
+      border: {width: 5, color: menu-border}
+      text: {color: menu-text-white}
+    pressed: {scale: 0.97}
+  # Les jeux du menu principal
+  jeu:
+    shape: rounded
+    radius: 0.14
+    background: {color: menu-buttons}
+    border: {width: 2, color: '#35507A'}
+    text: {size: 0.055, color: menu-text-black, align: center}
+    selected:
+      background: {color: menu-selected}
+      border: {width: 4, color: menu-border}
+      text: {color: menu-text-white}
+    pressed: {scale: 0.96}
+  # Les boutons secondaires (Trophées, Galerie, Quitter…)
+  petit:
+    shape: pill
+    background: {color: '#16243B'}
+    border: {width: 2, color: '#35507A'}
+    text: {size: 0.032, color: menu-text-black, align: center}
+    selected:
+      background: {color: menu-selected}
+      border: {width: 4, color: menu-border}
+      text: {color: menu-text-white}
+    pressed: {scale: 0.96}
+
+menus:
+  # Disposition A « Mosaïque » : 2 grands boutons, 4 jeux, 6 boutons secondaires
+  main:
+    title: false
+    layout: grid
+    columns: 12
+    area: {x: 0.05, y: 0.08, width: 0.9, height: 0.82}
+    gap: {x: 0.01, y: 0.018}
+    button_size: {width: 1.0, height: 0.12}
+    style: bouton
+    shortcuts: {show: false}
+    show_version: {x: 0.84, y: 0.945, width: 0.14, height: 0.035, color: menu-inactive}
+    buttons:
+      - {id: local, action: local_game, text: game-type-local, shortcut: F1, exhibition: true, style: grand, span: {columns: 6, rows: 3}}
+      - {id: network, action: network, text: online-title, shortcut: F2, style: grand, span: {columns: 6, rows: 3}}
+      - {id: jeu1, action: 'game:Ho_One', text: "'01", style: jeu, span: {columns: 3, rows: 2}}
+      - {id: jeu2, action: 'game:Cricket', text: Cricket, style: jeu, span: {columns: 3, rows: 2}}
+      - {id: jeu3, action: 'game:High_Score', text: High Score, style: jeu, span: {columns: 3, rows: 2}}
+      - {id: jeu4, action: 'game:321_Zlip', text: 321 Zlip, style: jeu, span: {columns: 3, rows: 2}}
+      - {id: trophees, action: trophies, text: {fr: Trophées, en: Trophies, de: Trophäen, es: Trofeos, it: Trofei, nl: Trofeeën}, shortcut: F5, exhibition: true, style: petit, span: {columns: 2}}
+      - {id: gallery, action: gallery, text: gallery, shortcut: F6, exhibition: true, style: petit, span: {columns: 2}}
+      - {id: mp3, action: mp3, text: {fr: Musique, en: Music, de: Musik, es: Música, it: Musica, nl: Muziek}, exhibition: true, style: petit, span: {columns: 2}}
+      - {id: miscellaneous, action: 'menu:miscellaneous', text: {fr: Paramètres, en: Settings, de: Einstellungen, es: Ajustes, it: Impostazioni, nl: Instellingen}, shortcut: F4, style: petit, span: {columns: 2}}
+      - {id: quit, action: desktop, text: {fr: Bureau, en: Desktop, de: Desktop, es: Escritorio, it: Desktop, nl: Bureaublad}, shortcut: F12, style: petit, span: {columns: 2}}
+      - {id: shutdown, action: shutdown, text: exit, shortcut: escape, confirm: realy-stop, style: petit, span: {columns: 2}}
+      - {id: infos, action: infos, shortcut: F9, visible: false}
+      - {id: restart, action: restart, shortcut: F11, visible: false}
+
+  # Paramètres : le jeu fournit les boutons, on ne règle que la disposition et l'aspect
+  miscellaneous:
+    layout: grid
+    columns: 2
+    area: {x: 0.14, y: 0.15, width: 0.72, height: 0.72}
+    gap: {x: 0.015, y: 0.014}
+    button_size: {width: 1.0, height: 0.09}
+    style: bouton
+    shortcuts: {show: false}
+
+  # Paramétrage : le jeu range lui-même les boutons sous ses onglets
+  settings:
+    style: reglage
+    shortcuts: {show: false}
