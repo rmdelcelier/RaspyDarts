@@ -590,6 +590,25 @@ if [ -f "$MATE_AGENT" ] && command -v lxpolkit >/dev/null 2>&1; then
         { cat "$MATE_AGENT"; echo 'NotShowIn=LXDE;'; } > "$MATE_COPY"
     fi
 fi
+# Fenetre de RealVNC (« VNC Connect ») : elle s'ouvrait parfois d'elle-meme par-dessus le jeu et
+# prenait les appuis de l'ecran tactile (constate le 29/12/2026). Elle reste derriere le jeu (elle
+# prend encore le clavier, rendu au jeu au premier appui sur l'ecran). Dans la copie de
+# l'utilisateur du reglage d'Openbox (~/.config/openbox/rpd-rc.xml, lue avant celle du systeme) :
+# pris en compte a la prochaine ouverture de session
+OPENBOX_SYSTEM=/etc/xdg/openbox/rpd-rc.xml
+OPENBOX_CONF="$TARGET_HOME/.config/openbox/rpd-rc.xml"
+if [ ! -f "$OPENBOX_CONF" ] && [ -f "$OPENBOX_SYSTEM" ]; then
+    mkdir -p "$(dirname "$OPENBOX_CONF")"
+    cp "$OPENBOX_SYSTEM" "$OPENBOX_CONF"
+fi
+if [ -f "$OPENBOX_CONF" ] && ! grep -q 'realvnc-vncserverui-service' "$OPENBOX_CONF"; then
+    if grep -q '^[[:space:]]*</applications>' "$OPENBOX_CONF"; then
+        sed -i '0,/^[[:space:]]*<\/applications>/s//  <!-- RaspyDarts : la fenetre de RealVNC derriere le jeu -->\n  <application class="realvnc-vncserverui-service" title="RealVNC Server">\n    <layer>below<\/layer>\n    <focus>no<\/focus>\n  <\/application>\n  <\/applications>/' "$OPENBOX_CONF"
+        ok 'Fenetre de RealVNC : derriere le jeu'
+    else
+        warn 'Openbox : fenetre de RealVNC non reglee (fichier inattendu)'
+    fi
+fi
 chown -R "$TARGET_USER:$TARGET_USER" "$TARGET_HOME/.config"
 ok 'Bureau : barre en bas, menu RaspyDarts / Chromium / Thonny / Parametres, fichiers caches visibles'
 
