@@ -171,6 +171,108 @@
       else if (L.isDict(button.text) && (button.text.text == null || button.text.text === oldText)) button.text.text = text;
     }
   }
+  // cmenus.migrate_miscellaneous_page : « Banque de prenoms » est dans Mes joueurs ; son bouton est retire de
+  // Parametres, ceux d'apres prennent chacun la place de celui d'avant, « Joueurs favoris » devient « Mes joueurs »
+  function takeBankOff(content) {
+    const menu = L.isDict(content) && L.isDict(content.menus) ? content.menus.miscellaneous : null;
+    if (!L.isDict(menu) || !Array.isArray(menu.buttons)) return false;
+    const buttons = menu.buttons, bank = buttons.find(b => L.isDict(b) && b.action === 'players_bank');
+    if (!bank) return false;
+    const placed = buttons.filter(b => L.isDict(b) && !b.footer);
+    if (placed.includes(bank) && placed.every(b => L.isDict(b.place))) {
+      const row = b => Number((parseFloat(b.place.y) || 0).toFixed(2)), left = b => parseFloat(b.place.x) || 0;
+      placed.sort((a, b) => row(a) - row(b) || left(a) - left(b));
+      const slots = placed.map(b => Object.assign({}, b.place)), start = placed.indexOf(bank);
+      placed.filter(b => b !== bank).forEach((b, n) => { if (n >= start) b.place = slots[n]; });
+    }
+    buttons.splice(buttons.indexOf(bank), 1);
+    for (const b of buttons) if (L.isDict(b) && b.action === 'favorite_players' && (b.text == null || b.text === 'favorites-players')) b.text = 'my-players';
+    return true;
+  }
+  // Parametrage (cmenus.SETTINGS_TABS, settings_tab) : ses onglets et leurs boutons, un onglet a la fois
+  const SETTINGS_TABS = [
+    ['tab-devices', ['setup-buttons', 'usb-pads', 'coins']],
+    ['tab-target', ['setup-card']],
+    ['tab-leds', ['setup-target-leds', 'setup-pinleds', 'setup-leds', 'button-leds', 'setup-couleurs-segments']],
+    ['tab-camera', ['setup-cam']],
+    ['tab-tests', ['test-buttons', 'test-target', 'test-toys']],
+  ];
+  const SETTINGS_ALWAYS = ['reset'];
+  const TAB_MARGIN = 1 / 32, TAB_GAP = 0.01, TAB_TOP = 0.128, TAB_HEIGHT = 1 / 16;
+  const TAB_SHOWN = { background: { color: 'menu-selected' }, border: { width: 3, color: 'menu-border' } };
+  // L'onglet d'un bouton ; null : sur tous (Reinitialiser, ceux du bas)
+  function tabOf(button) {
+    if (button.footer || SETTINGS_ALWAYS.includes(button.id)) return null;
+    return Math.max(0, SETTINGS_TABS.findIndex(([, names]) => names.includes(button.id)));
+  }
+  function settingsTab(buttons, tab, resolution) {
+    const reference = Array.isArray(resolution) && resolution.length === 2 ? resolution : null;
+    const part = (value, axis, def) => {
+      if (typeof value === 'string' && value.trim().endsWith('%')) { const v = parseFloat(value); return Number.isFinite(v) ? v / 100 : def; }
+      const v = value === null || value === undefined || value === '' ? NaN : Number(value);
+      if (!Number.isFinite(v)) return def;
+      return reference ? v / Number(reference[axis]) : v;
+    };
+    const place = (x, y, width, height) => ({ x: (x * 100).toFixed(3) + '%', y: (y * 100).toFixed(3) + '%', width: (width * 100).toFixed(3) + '%', height: (height * 100).toFixed(3) + '%' });
+    const tidyLines = (rects) => {
+      if (rects.some(([x, y, w, h]) => x < -0.001 || x + w > 1.001 || y + h > 1.001)) return false;
+      for (let n = 0; n < rects.length; n++) {
+        const [x, y, w, h] = rects[n];
+        for (const [x2, y2, w2, h2] of rects.slice(n + 1)) if (x < x2 + w2 && x2 < x + w && y < y2 + h2 && y2 < y + h) return false;
+      }
+      const lines = [];
+      for (const rect of rects.slice().sort((a, b) => a[1] - b[1])) {
+        if (lines.length && Math.abs(lines[lines.length - 1][0][1] - rect[1]) <= 0.02) lines[lines.length - 1].push(rect); else lines.push([rect]);
+      }
+      return lines.every(line => line.length > 1 || Math.abs(line[0][0] + line[0][2] / 2 - 0.5) <= 0.03);
+    };
+    const always = buttons.filter(b => tabOf(b) === null), names = SETTINGS_TABS[tab][1];
+    const rank = (b) => (names.includes(b.id) ? names.indexOf(b.id) : 99);
+    const tiles = buttons.filter(b => tabOf(b) === tab).sort((a, b) => rank(a) - rank(b));
+    const ownPlace = (b) => !L.isDict(b.tab_place) && L.isDict(b.place) && 'x' in b.place && 'y' in b.place;
+    const ownPlaces = tiles.filter(ownPlace).map(b => b.place);
+    const pageTop = Math.min(1, ...ownPlaces.map(o => part(o.y, 1, 1)));
+    const belowTabs = 0.245, bottomFree = 0.87, gap = 0.01;
+    const tops = buttons.filter(b => tabOf(b) !== null && ownPlace(b)).map(b => part(b.place.y, 1, 1));
+    const themeTop = tops.length ? Math.min(...tops) : 1;
+    const squeeze = Math.max(0.3, Math.min(1, ...ownPlaces.filter(o => part(o.y, 1, 0) > pageTop)
+      .map(o => (bottomFree - belowTabs - part(o.height, 1, 0.156)) / (part(o.y, 1, 0) - pageTop))));
+    const headWidth = (1 - 2 * TAB_MARGIN - TAB_GAP * (SETTINGS_TABS.length - 1)) / SETTINGS_TABS.length;
+    const shown = SETTINGS_TABS.map(([label], number) => Object.assign({ id: label, action: 'tab', text: label, tab: number, shape: 'pill',
+      place: place(TAB_MARGIN + number * (headWidth + TAB_GAP), TAB_TOP, headWidth, TAB_HEIGHT) }, number === tab ? TAB_SHOWN : { follow: true }));
+    const fixed = new Map(), theme = new Map();
+    let lowest = 0;
+    for (const button of tiles) {
+      const own = L.isDict(button.place) ? button.place : {};
+      const wide = part(own.width, 0, 0.299), high = part(own.height, 1, 0.156);
+      if (L.isDict(button.tab_place)) {
+        fixed.set(button, button.tab_place);
+        lowest = Math.max(lowest, part(button.tab_place.y, 1, 0) + part(button.tab_place.height, 1, high));
+      } else if (ownPlace(button)) {
+        let y = part(own.y, 1, 0);
+        if (themeTop < belowTabs) y = belowTabs + (y - pageTop) * squeeze;
+        theme.set(button, [part(own.x, 0, 0), y, wide, high]);
+      }
+    }
+    if (tidyLines([...theme.values()])) {
+      for (const [button, [x, y, wide, high]] of theme) {
+        fixed.set(button, Object.assign({}, button.place, place(x, y, wide, high)));
+        lowest = Math.max(lowest, y + high);
+      }
+    }
+    const free = tiles.filter(b => !fixed.has(b)), perLine = free.length === 2 || free.length === 4 ? 2 : 3;
+    const firstLine = themeTop < 1 ? (themeTop < belowTabs ? belowTabs : themeTop) : 0.29;
+    let top = fixed.size ? Math.max(firstLine, lowest + 2 * gap) : firstLine;
+    for (let first = 0; first < free.length; first += perLine) {
+      const line = free.slice(first, first + perLine);
+      const sizes = line.map(b => (L.isDict(b.place) ? b.place : {})).map(s => [part(s.width, 0, 0.299), part(s.height, 1, 0.156)]);
+      let x = 0.5 - (sizes.reduce((sum, s) => sum + s[0], 0) + gap * (line.length - 1)) / 2;
+      line.forEach((button, n) => { fixed.set(button, place(x, top, ...sizes[n])); x += sizes[n][0] + gap; });
+      top += Math.max(...sizes.map(s => s[1])) + 2 * gap;
+    }
+    return shown.concat(tiles.map(b => Object.assign({}, b, { place: fixed.get(b) })),
+      always.map(b => (b.footer || b.place ? b : Object.assign({}, b, { place: place(0.759, 0.892, 0.2, 0.071) }))));
+  }
   // cmenus.REPLACES : un bouton du jeu que d'autres remplacent dans un fichier
   const REPLACES = { network: ['netjoin', 'netcreate'] };
   // cmenus.free_place : une place libre (parts de l'ecran) pour un nouveau bouton parmi des
@@ -254,6 +356,14 @@
     if (L.isDict(text) && !Object.keys(text).every(k => LANGUAGES.includes(k))) text = text.text !== undefined ? text.text : buttonId(button);
     if (L.isDict(text)) text = text[this.language] || text.en || Object.values(text)[0] || '';
     return String(text);
+  };
+  // Screen.look_text : l'aspect d'un bouton du bas, avec le nom du jeu quand il n'en donne pas (il peut ne donner
+  // que la taille ou la couleur du texte)
+  Renderer.prototype.named = function (look, place, text) {
+    const button = Object.assign({}, look, { id: place }), given = button.text;
+    if (given === undefined || given === null) button.text = text;
+    else if (L.isDict(given) && !Object.keys(given).every(k => LANGUAGES.includes(k)) && (given.text === undefined || given.text === null)) button.text = Object.assign({}, given, { text: text });
+    return button;
   };
   Renderer.prototype.buttonLabel = function (button, menu) {
     const settings = (menu || {}).shortcuts || {};
@@ -429,6 +539,7 @@
         result.push(button);
       }
     }
+    if (name === 'settings') return settingsTab(result, this.settingsTab || 0, this.menus.resolution);
     return result;
   };
   Renderer.prototype.logoPath = function (logo) {
@@ -501,6 +612,16 @@
     const order = Object.keys(result.rects).map(Number).sort((a, b) => (a === selected) - (b === selected));
     for (const index of order) {
       const button = listed[index - 1];
+      if (button.action === 'tab') {
+        // L'en-tete d'un onglet (Screen.run_styled_menu) : un trait sous celui montre
+        const rect = result.rects[index];
+        zones[index] = ctx.footerButton(index === selected, this.buttonText(button), null, rect);
+        if (!button.follow) {
+          ctx.ctx.fillStyle = MenusDraw.rgba(ctx.color('menu-selected'));
+          ctx.ctx.fillRect(rect[0], rect[1] + rect[3] + 2, rect[2], Math.max(3, Math.floor(Math.min(ctx.width, ctx.height) / 150)));
+        }
+        continue;
+      }
       const state = index === selected ? 'selected' : (button.unavailable ? 'disabled' : 'normal');
       const style = this.buttonStyle(menu, button, true);
       // Sans icone, son logo (comme les tuiles classiques) ; avec un logo et sans texte, le logo seul
@@ -824,8 +945,7 @@
     const look = L.isDict(given) && L.isDict(given[place]) ? given[place] : null;
     const style = look ? Object.keys(look).filter(k => k !== 'id' && k !== 'text') : [];
     if (!style.length && !(look && 'text' in look)) return ctx.footerButton(selected, text, special, rect);
-    const button = Object.assign({}, look, { id: place });
-    if (!('text' in button)) button.text = text;
+    const button = this.named(look, place, text);
     if (STYLE_KEYS.some(k => k in button) || button.icon || button.style) {
       const units = new L.Units([ctx.width, ctx.height], this.menus.resolution);
       return ctx.styledButton(rect, this.footerStyle(this.playersPart(), button), ctx.translate(this.buttonText(button)), buttonIcon(button),
@@ -964,7 +1084,7 @@
     });
   };
 
-  root.MenusRender = { Renderer: Renderer, combine: combine, merge: merge, buttonId: buttonId, buttonIcon: buttonIcon, FOOTERS: FOOTERS, INFO_NAMES: INFO_NAMES,
+  root.MenusRender = { SETTINGS_TABS: SETTINGS_TABS, tabOf: tabOf, settingsTab: settingsTab, takeBankOff: takeBankOff, Renderer: Renderer, combine: combine, merge: merge, buttonId: buttonId, buttonIcon: buttonIcon, FOOTERS: FOOTERS, INFO_NAMES: INFO_NAMES,
                        PLAYERS_PLACES: PLAYERS_PLACES, PLAYERS_REMOVABLE: PLAYERS_REMOVABLE, PLAYERS_IMAGES: PLAYERS_IMAGES,
                        LANGUAGES: LANGUAGES, STYLE_KEYS: STYLE_KEYS, tileLook: tileLook,
                        // (les joueurs montres : deux joueurs et un robot)

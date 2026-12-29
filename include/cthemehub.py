@@ -1002,11 +1002,15 @@ def news_text(screen, item):
 
 def show_news(screen, items):
     '''
-    The decisions shown one after the other, then marked as said
+    The decisions shown one after the other, each until it is closed (a few seconds only were missed by
+    whoever was not in front of the borne), then marked as said
     '''
     for item in items:
-        screen.message([news_text(screen, item)], 5000, 'menu-ok' if item[1] == 'published' else 'menu-ko', 'middle', 'big')
-    said(items)
+        screen.popup_message(news_text(screen, item), title='RaspyHub')
+        said([item])
+    # (asked again meanwhile, see check_news : not shown twice)
+    done = {item[3] for item in items}
+    screen.hub_news = [item for item in getattr(screen, 'hub_news', None) or [] if item[3] not in done] or None
 
 
 def news_short(screen, item):
@@ -1021,13 +1025,16 @@ def news_short(screen, item):
 def show_news_corner(screen, items):
     '''
     A screen which is not a menu (settings, Modifier les écrans...) : the decisions in the
-    activity indicator, a while, then marked as said (a window would hide the screen)
+    activity indicator, a while, once ; not marked as said : the window comes with the next menu
     '''
+    shown = screen.__dict__.setdefault('hub_news_corner', set())
     for item in items:
+        if item[3] in shown:
+            continue
+        shown.add(item[3])
         text, refused = news_short(screen, item), item[1] == 'refused'
         screen.activities.add(f'hub-news-{item[3]}', lambda text=text, refused=refused: {
             'text': text, 'final': True, 'final_time': NEWS_CORNER_TIME, 'failed': refused})
-    said(items)
 
 
 # A theme of this borne waiting : the server asked again this often (seconds)

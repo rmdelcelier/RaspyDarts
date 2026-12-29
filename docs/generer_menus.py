@@ -686,6 +686,8 @@ def main():
     keys.update(['step-play', 'more-games-below', 'more-games-below-one', 'more-options-below', 'more-options-below-one',
                  'game-rule-full', 'game-players-short', 'game-players-only', 'pale-games', 'players-chip', 'options-count',
                  'option-heading', 'rule-on-phone', 'add-favorite', 'remove-favorite'])
+    # Les onglets de Parametrage
+    keys.update(label for label, _ in cmenus.SETTINGS_TABS)
     keys.update(f'{game}-name' for game in games['classic'])
     texts = {}
     for lang, lang_dir in LANGUAGES.items():
@@ -695,7 +697,8 @@ def main():
 
     data = {
         'defaults': defaults,
-        'actions': sorted(cmenus.ACTIONS),
+        # (players_bank : dans Mes joueurs, garde pour les anciens themes seulement)
+        'actions': sorted(action for action in cmenus.ACTIONS if action != 'players_bank'),
         'prefixes': list(cmenus.ACTION_PREFIXES),
         'games': games,
         'themes': themes,

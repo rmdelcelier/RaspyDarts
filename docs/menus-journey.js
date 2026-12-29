@@ -515,7 +515,7 @@
     const ctx = this.ctx, look = this.journeyButtons(name)[place];
     let text = BUTTONS[name][place];
     if (L.isDict(look)) {
-      const button = Object.assign({ text: text }, look, { id: place });
+      const button = this.named(look, place, text);
       text = this.buttonText(button);
       if (Object.keys(look).some(k => k !== 'id' && k !== 'text')) {
         if (R.STYLE_KEYS.some(k => k in button) || button.icon || button.style) {

@@ -14,7 +14,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from include import cmenustyle  # noqa: E402
+from include import cmenus, cmenustyle  # noqa: E402
 
 SCREENS = [(1024, 600), (1920, 1080)]
 RESOLUTIONS = [None, [1024, 600], [1920, 1080], [1280, 720]]
@@ -73,6 +73,54 @@ def cases():
     return result
 
 
+def settings_cases():
+    ''' Les onglets de Parametrage (cmenus.settings_tab) : menus du jeu, des themes, et boutons deplaces '''
+    paths = [os.path.join(ROOT, 'menus', 'defaults.yaml')]
+    themes = os.path.join(ROOT, '.raspydarts_example', 'themes')
+    paths += [os.path.join(themes, name, cmenus.THEME_FILE) for name in sorted(os.listdir(themes))]
+    lists = []
+    for path in paths:
+        if os.path.isfile(path):
+            menu = ((yaml.safe_load(open(path, encoding='utf-8')) or {}).get('menus') or {}).get('settings') or {}
+            if menu.get('buttons'):
+                lists.append([button for button in menu['buttons'] if button.get('visible', True) is not False])
+    ids = [ident for ident in cmenus.SETTINGS_ORDER if ident != 'reset'] + ['perso']
+    grid = [{'id': ident, 'place': {'x': 0.1427 + 0.2401 * (number % 3), 'y': 0.1546 + 0.15 * (number // 3), 'width': 0.23, 'height': 0.14}}
+            for number, ident in enumerate(ids)]
+    moved = [dict(button, tab_place={'x': '10%', 'y': 0.5, 'width': 0.2, 'height': '10%'}) if number % 4 == 0 else button
+             for number, button in enumerate(grid)]
+    pixels = [dict(button, place={'x': 100 + 300 * (number % 3), 'y': 140 + 90 * (number // 3), 'width': 280, 'height': 80})
+              for number, button in enumerate(grid)]
+    lists += [grid, moved, [{'id': ident} for ident in ids] + [{'id': 'reset'}, {'id': 'back', 'footer': 'left'}]]
+    return [(buttons, tab, None) for buttons in lists for tab in range(len(cmenus.SETTINGS_TABS))] + \
+           [(pixels, tab, [1024, 600]) for tab in range(len(cmenus.SETTINGS_TABS))]
+
+
+def test_settings():
+    ''' Les boutons de chaque onglet et leurs places : les memes dans le jeu et sur la page '''
+    tests = settings_cases()
+    script = ("global.window = global; global.MenusLayout = require(process.argv[1]); require(process.argv[2]);"
+              "const tests = JSON.parse(require('fs').readFileSync(0, 'utf8')); const R = global.MenusRender;"
+              "console.log(JSON.stringify(tests.map(t => R.settingsTab(t[0], t[1], t[2]).map(b => [b.id, b.place || null]))));")
+    run = subprocess.run(['node', '-e', script, os.path.join(ROOT, 'docs', 'menus-layout.js'), os.path.join(ROOT, 'docs', 'menus-render.js')],
+                         input=json.dumps(tests), capture_output=True, text=True, encoding='utf-8', check=True)
+
+    def number(value):
+        return round(float(value.rstrip('%')), 2) if isinstance(value, str) else value
+
+    errors = 0
+    for test, have in zip(tests, json.loads(run.stdout)):
+        want = [[button.get('id'), button.get('place')] for button in cmenus.settings_tab(*test)]
+        want, have = ([[ident, {key: number(value) for key, value in (place or {}).items()}] for ident, place in shown]
+                      for shown in (want, have))
+        if want != have:
+            errors += 1
+            if errors <= 3:
+                print('ONGLET DIFFERENT :', test[1], '\n  jeu  :', want, '\n  page :', have)
+    print(f"{len(tests)} onglets, {errors} differences")
+    return errors
+
+
 def main():
     tests = cases()
     expected = []
@@ -96,7 +144,7 @@ def main():
                 print('  jeu  :', want)
                 print('  page :', have)
     print(f"{len(tests)} cas, {errors} differences")
-    sys.exit(1 if errors else 0)
+    sys.exit(1 if errors + test_settings() else 0)
 
 
 if __name__ == '__main__':

@@ -118,7 +118,7 @@
   Renderer.prototype.cButton = function (name, place, rect, text, look, star, selected) {
     const own = (this.menu(name).looks || {})[place], background = selected ? look.selected : look.card;
     if (own && typeof own === 'object') {
-      const button = Object.assign({ text: text }, own, { id: place }), ctx = this.ctx;
+      const button = this.named(own, place, text), ctx = this.ctx;
       text = this.buttonText(button);
       if (Object.keys(own).some(k => k !== 'id' && k !== 'text')) {
         if (R.STYLE_KEYS.some(k => k in button) || button.icon || button.style) {

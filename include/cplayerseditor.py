@@ -114,7 +114,7 @@ class PlayersEditor(cmenueditor.Editor):
 
     def button_name(self, button):
         if button.get('id') in FOOTER:
-            return self.screen.lang.translate(self.screen.button_text(button))
+            return self.screen.lang.translate(self.screen.look_text(button, NAMES[button['id']]))
         return self.translate(NAMES.get(button.get('id'), ''))
 
     @staticmethod

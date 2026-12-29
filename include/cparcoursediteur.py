@@ -321,7 +321,7 @@ class JourneyEditor(cmenueditor.Editor):
     def button_name(self, button):
         place = button.get('id')
         if place in self.spec['buttons']:
-            return self.screen.lang.translate(self.screen.button_text(button))
+            return self.screen.lang.translate(self.screen.look_text(button, self.spec['elements'].get(place, place)))
         if place in self.spec['elements']:
             return self.translate(self.spec['elements'][place])
         # A panel of Type de jeu

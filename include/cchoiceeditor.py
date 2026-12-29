@@ -188,7 +188,7 @@ class ChoiceEditor(cmenueditor.Editor):
 
     def button_name(self, button):
         if button.get('id') in self.spec['buttons']:
-            return self.screen.lang.translate(self.screen.button_text(button))
+            return self.screen.lang.translate(self.screen.look_text(button, self.spec['elements'].get(button.get('id'), '')))
         return self.translate(self.spec['elements'].get(button.get('id'), ''))
 
     def editable(self, item):

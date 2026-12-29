@@ -882,8 +882,8 @@ class PlayersScreen:
         style = [key for key in look if key not in ('id', 'text')] if isinstance(look, dict) else []
         if self.journey and not style:
             # The buttons of the journey : pills, Continuer in the colour of what is chosen (its name chosen)
-            if own_text and isinstance(look, dict) and look.get('text') is not None:
-                text = screen.button_text({'text': look['text']})
+            if own_text:
+                text = screen.look_text(look, text)
             places = cparcours.Places(screen, cparcours.settings(screen)['column'])
             return cparcours.button(screen, cparcours.palette(screen), places, rect, self.translate(text),
                                     primary=place == 'final', focus=selected)
@@ -891,8 +891,12 @@ class PlayersScreen:
             return pygame.Rect(screen.display_button(selected, text, special='escape', rect=rect))
         button = {key: value for key, value in look.items() if key != 'id'}
         button['id'] = place
-        if not own_text or 'text' not in button:
+        # (its text may give only a look, without a name : the one of the game in it)
+        given = button.get('text')
+        if not own_text or given is None:
             button['text'] = text
+        elif isinstance(given, dict) and not set(given) <= screen.LANGUAGES and given.get('text') is None:
+            button['text'] = dict(given, text=text)
         return pygame.Rect(screen.draw_menu_footer(self.menu_part(), button, selected, rect=rect))
 
     def draw_screen(self, players, players_color, items, selected, sets, competition_mode, context, online,

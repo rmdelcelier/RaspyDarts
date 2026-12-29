@@ -140,12 +140,14 @@ def own_look(screen, looks, place, menu, rect, text, focus, state=None):
     look = looks.get(place) if isinstance(looks, dict) else None
     if not isinstance(look, dict):
         return None, text
-    if look.get('text') is not None:
-        text = screen.lang.translate(screen.button_text({'text': look['text']}))
+    text = screen.lang.translate(screen.look_text(look, text))
     if not any(key not in ('id', 'text') for key in look):
         return None, text
     shown = {key: value for key, value in look.items() if key != 'id'}
-    shown.update({'id': place, 'text': text})
+    # (the look of its text kept : size, colour)
+    given = look.get('text')
+    styled = isinstance(given, dict) and not set(given) <= screen.LANGUAGES
+    shown.update({'id': place, 'text': dict(given, text=text) if styled else text})
     return pygame.Rect(screen.draw_menu_footer(menu, shown, focus, rect=rect, state=state)), text
 
 

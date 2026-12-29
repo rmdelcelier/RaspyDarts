@@ -443,17 +443,18 @@ class Screen(pygame.Surface):
             self.hub_news_asked = True
             from include import cthemehub    # pylint: disable=import-outside-toplevel
             cthemehub.check_news(self)
-        # Their decisions : a window over a menu (drawn again after it), in the activity indicator
-        # on the other screens (a window would hide them), kept for after a game
+        # Their decisions : a window over a menu (drawn again after it), until it is closed ; on the
+        # other screens the activity indicator tells them too (a window would hide them), the window
+        # comes with the next menu ; kept for after a game
         if getattr(self, 'hub_news', None) and getattr(self.rpi, 'capture', None) is None:
             animated = getattr(self, 'bganim', None)
             if animated is not None and not animated.in_game:
-                items, self.hub_news = self.hub_news, None
                 from include import cthemehub    # pylint: disable=import-outside-toplevel
                 if can_redraw and getattr(self, 'menu_shown', None):
+                    items, self.hub_news = self.hub_news, None
                     cthemehub.show_news(self, items)
                     return True
-                cthemehub.show_news_corner(self, items)
+                cthemehub.show_news_corner(self, self.hub_news)
         if can_redraw and getattr(self, 'hub_return', None) and getattr(self, 'menu_shown', None)                 and getattr(self.rpi, 'capture', None) is None:
             self.hub_return = None
             from include import cthemehub    # pylint: disable=import-outside-toplevel
@@ -8327,8 +8328,12 @@ class Screen(pygame.Surface):
 
         while True:
             nb_elements = 0
+            # The lines with the button « try » of a whole device (their column 0) : the second of each one
+            device_lines = []
             for element in Event:
                 if element in deviceList:
+                    if len(Event[element]) > 1:
+                        device_lines.append(nb_elements + 2)
                     nb_elements += len(Event[element])
             i = 0
             k = 0
@@ -8336,6 +8341,9 @@ class Screen(pygame.Surface):
                 self.selected = [1, 1]
             elif self.selected[0] < 1:
                 self.selected = [nb_elements + 3, 1]
+            # That button gone (an animation taken off, another event opened) : on the line itself
+            if self.selected[1] == 0 and self.selected[0] <= nb_elements and self.selected[0] not in device_lines:
+                self.selected = [self.selected[0], 1]
 
             click_zones = {}
             shortcuts = {}
@@ -8389,7 +8397,7 @@ class Screen(pygame.Surface):
                 else:
                     self.new_blit_rect2(rect, background_color, corners='TopLeft')
 
-                self.blit_text2(element, rect, self.colorset['menu-text-black'])
+                self.blit_text2(element, rect, self.readable_item((background_color, '', self.colorset['menu-text-black']))[2])
 
                 j = 0
                 for e in Event[element]:
@@ -8591,9 +8599,10 @@ class Screen(pygame.Surface):
             if clicked:
                 key = clicked
             if key in PLUS_KEYS:
-                key = cursor[f"{self.selected[0]}-7"]
+                # (nothing on the buttons of the bottom)
+                key = cursor.get(f"{self.selected[0]}-7", '')
             elif key in MINUS_KEYS:
-                key = cursor[f"{self.selected[0]}-8"]
+                key = cursor.get(f"{self.selected[0]}-8", '')
 
             if key not in ['escape', 'BACKUPBUTTON', 'BTN_GAMEBUTTON', 'enter', 'save'] + DIRECTION_KEYS:
                 try:
@@ -9955,11 +9964,17 @@ class Screen(pygame.Surface):
             lines.append(line)
         return lines
 
-    def popup_yes_no(self, question, explanation=None, title=None, default_no=False):
+    def popup_message(self, text, title=None):
+        '''
+        A message in the window of popup_yes_no, with Continuer alone : it stays until it is closed
+        '''
+        self.popup_yes_no(text, title=title, message=True)
+
+    def popup_yes_no(self, question, explanation=None, title=None, default_no=False, message=False):
         '''
         A question in a window in the middle of the screen (3/4 of it), what was on the screen
         still seen, darkened, around it : Oui / Non (arrows, Valider, F1 / F2, a click ; Échap :
-        Non). True : yes
+        Non). True : yes. message : nothing asked, one button (see popup_message)
         '''
         # (at the start, the window is still hidden under the intro video until it is shown)
         self.show()
@@ -9983,6 +9998,8 @@ class Screen(pygame.Surface):
         buttons_y = window.bottom - border - int(button_h * .5) - button_h
         buttons = {'yes': pygame.Rect(window.centerx - margin - button_w, buttons_y, button_w, button_h),
                    'no': pygame.Rect(window.centerx + margin, buttons_y, button_w, button_h)}
+        if message:
+            buttons = {'continue': pygame.Rect(window.centerx - button_w // 2, buttons_y, button_w, button_h)}
         text_zone = pygame.Rect(window.x + margin, title_rect.bottom + int(margin / 2),
                                 window.width - 2 * margin, buttons_y - title_rect.bottom - margin)
 
@@ -9998,7 +10015,7 @@ class Screen(pygame.Surface):
                 break
             size = int(size * .9)
 
-        choice = 'no' if default_no else 'yes'
+        choice = 'continue' if message else 'no' if default_no else 'yes'
         while True:
             self.screen.blit(under, (0, 0))
             self.new_blit_rect2(window, colors['menu-header'], corners='All', border_radius=radius, alpha=255)
@@ -10031,7 +10048,8 @@ class Screen(pygame.Surface):
             elif key == 'F2':
                 choice, key = 'no', 'enter'
             if key in LEFT_KEYS + RIGHT_KEYS + UP_KEYS + DOWN_KEYS:
-                choice = 'no' if choice == 'yes' else 'yes'
+                if not message:
+                    choice = 'no' if choice == 'yes' else 'yes'
             elif key in ENTER_KEYS or key in ('space', 'PLAYERBUTTON', 'GAMEBUTTON'):
                 break
             elif key in ESCAPE_KEYS or key == 'BACKUPBUTTON':
@@ -10179,6 +10197,16 @@ class Screen(pygame.Surface):
             language = str(self.config.get_value('SectionGlobals', 'locale', False) or 'en')[:2]
             text = text.get(language) or text.get('en') or next(iter(text.values()), '')
         return str(text)
+
+    def look_text(self, look, default):
+        '''
+        The text of a button of the bottom whose look comes from the files, default when they give it no
+        name : text may hold only the look of the text (size, colour), « None » was then written
+        '''
+        text = look.get('text') if isinstance(look, dict) else None
+        if isinstance(text, dict) and not set(text) <= self.LANGUAGES:
+            text = text.get('text')
+        return default if text is None else self.button_text({'text': text})
 
     def styled_text(self, button):
         '''

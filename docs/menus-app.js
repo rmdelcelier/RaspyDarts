@@ -193,7 +193,7 @@ function makeRenderer(ctx) {
   const favorites = $('fav-games').checked;
   return new R.Renderer(DATA, merged(), {
     ctx: ctx || { translate: gameText }, language: lang, theme: themeName(), imageUrl: imageUrl, favoriteGames: favorites,
-    favoriteList: favorites ? ['Cricket', 'Low_Score'] : [], favorites: {},
+    favoriteList: favorites ? ['Cricket', 'Low_Score'] : [], favorites: {}, settingsTab: settingsTab,
     // Les choix de l'onglet Couleurs du theme passent avant ce que fixent les styles (comme sur la borne)
     perso: window.MenusTheme ? MenusTheme.values() : {}
   });
@@ -582,15 +582,20 @@ function backToFooter(id) {
   editButton(id, b => { b.footer = footerDefault(id); for (const k of ['place', 'cell', 'span', 'zone']) delete b[k]; });
   changed(true);
 }
-function isFree(id) { const b = buttonOf(id); return !!(b && L.isDict(b.place)); }
+// Parametrage a des onglets : un bouton y est toujours place librement, sa place sur l'onglet s'ecrit dans
+// tab_place (celle d'avant les onglets reste dans place, comme cmenueditor)
+let settingsTab = 0;
+function onTab(id) { const b = screen === 'settings' ? buttonOf(id) : null; return !!b && R.tabOf(b) !== null; }
+function placeKey(id) { return onTab(id) ? 'tab_place' : 'place'; }
+function isFree(id) { const b = buttonOf(id); return !!(b && (onTab(id) || L.isDict(b.place))); }
 const CURSORS = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize' };
 
 function setPlace(id, rect) {
   // Le bouton place librement a ce rectangle (son point d'ancrage garde)
   editButton(id, b => {
-    const place = L.isDict(b.place) ? b.place : {};
+    const key = placeKey(id), place = L.isDict(b[key]) ? b[key] : {};
     const anchor = L.ANCHORS[String(place.anchor || 'top_left')] || [0, 0];
-    b.place = Object.assign({}, place, {
+    b[key] = Object.assign({}, place, {
       x: pxToFile(rect[0] + anchor[0] * rect[2], 'x'), y: pxToFile(rect[1] + anchor[1] * rect[3], 'y'),
       width: pxToFile(rect[2], 'x'), height: pxToFile(rect[3], 'y')
     });
@@ -754,6 +759,8 @@ $('overlay').addEventListener('pointerdown', (event) => {
     return;
   }
   const hit = buttonAt(point);
+  const head = screen === 'settings' ? R.SETTINGS_TABS.findIndex(([label]) => label === hit) : -1;
+  if (head >= 0) { settingsTab = head; selectScreen(); return; }
   if (hit) {
     if (hit !== id) selectButton(hit);
     if ((resizable(hit) || movableFooter(hit)) && geo.rects[hit]) { op = { type: 'move', id: hit, start: point, rect: geo.rects[hit].slice(), started: false, footer: isFooter(hit) }; capture(event); }
@@ -841,7 +848,7 @@ $('overlay').addEventListener('pointermove', (event) => {
       const from = metrics(info.menu, info.listed, zone).cells[index];
       op.origin = from && !isFree(op.id) && !op.footer ? { zone: zone, row: from[0], high: from[3] } : null;
       op.areas = {};
-      for (const zone of zoneNames(info.menu)) op.areas[zone] = metrics(info.menu, info.listed, zone).area;
+      if (!onTab(op.id)) for (const zone of zoneNames(info.menu)) op.areas[zone] = metrics(info.menu, info.listed, zone).area;
     }
     let rect = moved(op.rect);
     // Lache dans une zone de boutons : il y sera fixe sur la case visee, ou a cote d'un bouton
@@ -1062,6 +1069,8 @@ function updateChoiceNote() {
 // ------------------------------------------------------------------ selection
 function selectButton(id) {
   selection = { kind: 'button', id: id };
+  // (Parametrage : son onglet)
+  if (onTab(id)) settingsTab = R.tabOf(buttonOf(id));
   // Dessine normalement (on voit ce qu'on change), dans l'etat choisi si son groupe est ouvert
   const index = shownIds().indexOf(id);
   selected = showSelected && index >= 0 ? index + 1 : 0;
@@ -2255,7 +2264,7 @@ function buildButtonList(panel, name) {
     const tags = [];
     if (button.visible === false) tags.push(t('tag-hidden'));
     if (button.footer) tags.push(t('tag-footer'));
-    if (button.place) tags.push(t('tag-placed'));
+    if (onTab(id) ? button.tab_place : button.place) tags.push(t('tag-placed'));
     if (button.shortcut) tags.push([].concat(button.shortcut).join(', '));
     list.appendChild(el('li', { onclick: () => selectButton(id) }, [
       el('span', { class: 'name', text: buttonLabelText(button) }), el('span', { class: 'tag', text: tags.join(' · ') })]));
@@ -2365,7 +2374,15 @@ function buildButtonPanel(panel) {
   }
   if (!isFooter(id)) {
     const fs = fieldset(panel, t('pos-title'), true);
-    if (L.isDict(button.place)) {
+    if (onTab(id)) {
+      // Sa place sur son onglet : celle que le jeu lui donne tant qu'elle n'est pas changee
+      const rect = () => ((lastDraw && lastDraw.geometry && lastDraw.geometry.rects) || {})[id];
+      const AXES = [['x', 'x'], ['y', 'y'], ['width', 'x'], ['height', 'y']];
+      const now = () => (L.isDict(button.tab_place) ? button.tab_place : rect() ? Object.fromEntries(AXES.map(([k, axis], i) => [k, pxToFile(rect()[i], axis)])) : {});
+      adv(rectInputs(fs, k => now()[k], (k, v) => { if (v === undefined) return; const place = Object.assign({}, now(), { [k]: v }); editButton(id, b => { b.tab_place = place; }); }));
+      fs.appendChild(el('div', { class: 'row', style: 'margin-top:6px' }, [el('button', { class: 'act', text: '↩ ' + t('pos-back-grid'),
+        onclick: () => { editButton(id, b => delete b.tab_place); changed(true); } })]));
+    } else if (L.isDict(button.place)) {
       fs.appendChild(el('p', { class: 'hint', text: t('pos-free-hint') }));
       adv(rectInputs(fs, k => button.place[k], (k, v) => editButton(id, b => { b.place = Object.assign({}, b.place); if (v === undefined) delete b.place[k]; else b.place[k] = v; })));
       adv(fs.appendChild(el('label', { text: t('f-anchor') })));
@@ -2860,6 +2877,8 @@ function addableChoices() {
   return groups;
 }
 function placeLikeOthers(button) {
+  // (Parametrage : le jeu le range sur son onglet)
+  if (screen === 'settings') return R.tabOf(button) !== null;
   // Un ecran dont tous les boutons sont places a la main : le nouveau au milieu, de la taille
   // mediane des autres (comme cmenueditor.add) ; true : place
   const info = menuInfo(screen);
@@ -3067,6 +3086,7 @@ async function openFile(file) {
     if (!L.isDict(content)) throw new Error(t('not-menus'));
     user = content;
     delete user.version;
+    R.takeBankOff(user);
     $('file-errors').textContent = '';
     remember();
     selection = { kind: 'screen' };
@@ -3139,7 +3159,7 @@ function convertUnits(from, to) {
     if (L.isDict(menu.button_size) && 'height' in menu.button_size) menu.button_size.height = convert(menu.button_size.height, 'y');
     for (const button of buttonEntries(menu.buttons)) {
       if (!L.isDict(button)) continue;
-      rect(button.place);
+      rect(button.place); rect(button.tab_place);
       if (isLook(button.text)) text(button.text);
     }
   }
@@ -3266,7 +3286,7 @@ lang = stored('lang') || (LANGS.includes(browser) ? browser : 'en');
 $('lang').value = lang;
 scope = stored('scope') === 'all' ? 'all' : 'one';
 $('portrait').checked = stored('portrait') === '1';
-try { const saved = JSON.parse(stored('file') || '{}'); if (L.isDict(saved)) user = saved; } catch (e) { user = {}; }
+try { const saved = JSON.parse(stored('file') || '{}'); if (L.isDict(saved)) { user = saved; R.takeBankOff(user); } } catch (e) { user = {}; }
 buildThemes();
 // Au depart (ou rien de change) : les menus du theme ; sinon le travail garde par ce navigateur,
 // avec un bandeau pour repartir des menus du theme
