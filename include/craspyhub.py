@@ -13,6 +13,8 @@ The borne linked to RaspyHub (the accounts of the players, compte.raspyhub.fr) :
 - The games of the journal (include/cjournal.py) with a player linked to an account sent
   (POST /games, after each game and at the start of the game) ; ~/.raspydarts/journal/raspyhub.json
   : those RaspyHub has answered for.
+- The trophies of the linked players sent at the same times (POST /trophies) : all those they have the
+  first time, then the new ones ; ~/.raspydarts/journal/raspyhub_trophies.json : those already sent.
 - Délier : POST /borne/forget (no owner nor players any more, the key worth nothing), the key
   forgotten here.
 
@@ -21,6 +23,7 @@ jeux en ligne. The contract : serveur/raspyjoueurs/README.md of RaspyHub.
 """
 import json
 import os
+import re
 import socket
 import threading
 import time
@@ -642,6 +645,101 @@ def sync_avatars(version, logs):
             save(kept)
 
 
+# At most in one sending of trophies (RaspyHub : 16 players), and what it takes as a trophy
+TROPHY_PLAYERS = 16
+TROPHY_ID = re.compile(r'[A-Z0-9_]{2,64}')
+# The accounts which do not keep their statistics : not asked again before the next start of the game
+_no_trophies = set()
+
+
+def trophies_file():
+    from include import cjournal    # pylint: disable=import-outside-toplevel
+    return os.path.join(os.path.dirname(cjournal.path()), 'raspyhub_trophies.json')
+
+
+def trophies_state():
+    '''
+    {uid: {'sent': [the trophies RaspyHub has], 'waiting': {trophy: when it was seen, None : before
+    the first sending}}}
+    '''
+    try:
+        with open(trophies_file(), encoding='utf-8') as file:
+            data = json.load(file)
+        return {uid: {'sent': list(kept.get('sent') or []), 'waiting': dict(kept.get('waiting') or {})}
+                for uid, kept in data.items()}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+def keep_trophies(state):
+    os.makedirs(os.path.dirname(trophies_file()), exist_ok=True)
+    temporary = trophies_file() + '.tmp'
+    with open(temporary, 'w', encoding='utf-8') as file:
+        json.dump(state, file)
+    os.replace(temporary, trophies_file())
+
+
+def send_trophies(version, logs):
+    '''
+    The trophies of the linked players not sent yet, sent to RaspyHub (POST /trophies). A trophy
+    unlocked while RaspyHub is not reached keeps its date. The number of trophies new for RaspyHub
+    '''
+    from include import cjournal, ctrophies    # pylint: disable=import-outside-toplevel
+    try:
+        with open(ctrophies.DATA_FILE, encoding='utf-8') as file:
+            cards = json.load(file)
+    except (OSError, ValueError):
+        # (no player yet, or the file being written : the next time)
+        return 0
+    before = trophies_state()
+    now = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    # (an account not linked any more is forgotten : linked again, all is sent again)
+    state = {}
+    for name, uid in linked_players():
+        owned = {trophy for key, card_kept in cards.items() if isinstance(card_kept, dict) and cjournal.same(key, name)
+                 for trophy in card_kept.get('trophies') or [] if isinstance(trophy, str) and TROPHY_ID.fullmatch(trophy)}
+        kept = before.get(uid)
+        sent = set(kept['sent']) if kept else set()
+        dates = kept['waiting'] if kept else {}
+        state[uid] = {'sent': sorted(sent),
+                      'waiting': {trophy: dates.get(trophy, now if kept else None) for trophy in sorted(owned - sent)}}
+    if state != before:
+        keep_trophies(state)
+    waiting = [uid for uid, kept in state.items() if kept['waiting'] and uid not in _no_trophies]
+    count = 0
+    while waiting:
+        batch, waiting = waiting[:TROPHY_PLAYERS], waiting[TROPHY_PLAYERS:]
+        status, data = call('POST', '/trophies', version, {'players': [
+            {'uid': uid, 'trophies': [{'id': trophy, 'at': when} if when else trophy
+                                      for trophy, when in state[uid]['waiting'].items()]} for uid in batch]})
+        if status != 200:
+            logs.warning(f"RaspyHub : trophies not sent ({status} {data.get('error', '')}), tried again later")
+            break
+        for answer in data.get('accepted') or []:
+            kept = state.get(answer.get('uid'))
+            if kept is None:
+                continue
+            kept['sent'] = sorted(set(kept['sent']) | set(kept['waiting']))
+            kept['waiting'] = {}
+            count += answer.get('added') or 0
+            if (answer.get('total') or 0) < len(kept['sent']):
+                # Erased on RaspyHub since (the statistics refused, then kept again) : all sent the next time
+                kept['waiting'] = {trophy: None for trophy in kept['sent']}
+                kept['sent'] = []
+        for refused in data.get('refused') or []:
+            logs.warning(f"RaspyHub : trophies of a player refused ({refused.get('error')})")
+            if refused.get('error') == 'no_consent' and refused.get('uid') in state:
+                # (RaspyHub keeps nothing of him : all of them to send if he changes his mind)
+                kept = state[refused['uid']]
+                kept['waiting'].update({trophy: None for trophy in kept['sent']})
+                kept['sent'] = []
+                _no_trophies.add(refused['uid'])
+        keep_trophies(state)
+    if count:
+        logs.info(f"RaspyHub : {count} trophy(ies) sent")
+    return count
+
+
 # At most in one sending (RaspyHub : 25 games, 64 ko)
 SEND_MOST = 25
 SEND_BYTES = 60000
@@ -677,6 +775,10 @@ def send_games(version, logs):
             tournament_matches(version, logs)
         except Exception as error:    # pylint: disable=broad-except
             logs.error(f"RaspyHub : tournament matches not read ({error})")
+        try:
+            send_trophies(version, logs)
+        except Exception as error:    # pylint: disable=broad-except
+            logs.error(f"RaspyHub : trophies not sent ({error})")
         players = players_with_accounts()
         if not players:
             return 0

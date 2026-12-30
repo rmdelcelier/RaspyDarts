@@ -3797,8 +3797,6 @@ try:
                                          getattr(net_client, "remote_uids", None) if net_status is not None else None,
                                          match_id, cimposed.played(game_options),
                                          getattr(net_client, "remote_robots", ()) if net_status is not None else ())
-                            # The borne linked to RaspyHub : the game of its linked players sent (include/craspyhub.py)
-                            craspyhub.send_games_later(version, logs)
                         if net_status is not None:
                             net_client.send_result(summary)
                 except Exception as error:    # pylint: disable=broad-except
@@ -3822,6 +3820,10 @@ try:
                         ctrophies.show_pending_trophies()
                     except Exception as error:    # pylint: disable=broad-except
                         logs.error(f"Statistics : end of {Game} not recorded ({error})")
+                    if match_done and game_counted:
+                        # The borne linked to RaspyHub : the game of its linked players and their trophies sent (those
+                        # of the end of the game are written just above) (include/craspyhub.py)
+                        craspyhub.send_games_later(version, logs)
                     # The records of the borne (local DB) : written at the end of every game (not only
                     # when its statistics are looked at), for the players of this borne only
                     try:
