@@ -17366,7 +17366,8 @@ class Screen(pygame.Surface):
             voice = 'mb-fr1' if self.lang.lang == 'fr' else self.lang.lang
             # Non-blocking : if the audio output stalls, aplay may hang for ~30s and freeze the game loop
             # Without a shell : the text (names of players, some from the network) never read as a command ($(...))
-            espeak = subprocess.Popen(['espeak', '-a', str(volume), '-s', str(speed), '-v', voice, '--stdout', '--', str(text)],
+            espeak = subprocess.Popen(['espeak', '-a', str(volume), '-s', str(speed), '-v', voice, '--stdout', '--',
+                                       cfonts.with_names(str(text))],
                                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             subprocess.Popen(['aplay'], stdin=espeak.stdout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             espeak.stdout.close()
@@ -17582,6 +17583,25 @@ class Screen(pygame.Surface):
             self.video_player.set_volume(self.sound_volume)
         self.display_volume(backup)
 
+    def play_player(self, player, family):
+        '''
+        The sound of a player (a file named as him). Online, his account has another name (« Testeur_One ») :
+        the one of its player on this borne, then the name shown, then the account. None : no sound
+        '''
+        shown = cfonts.with_names(str(player))
+        if shown != str(player):
+            # (a name shared by two players : without the pseudo said after it)
+            shown = shown.split(' (')[0]
+        names = [shown, str(player)]
+        if self.game_type == 'online':
+            from include import cavatars    # pylint: disable=import-outside-toplevel
+            names.insert(0, cavatars.player_of(player))
+        for name in dict.fromkeys(names):
+            channel = self.play_sound(name, False, family=family)
+            if channel:
+                return channel
+        return None
+
     def sound_start_round(self, player, quiet=False):
         '''
         Play player name at the begining of a round (priority : personnal sound / speech / beep) :
@@ -17593,7 +17613,7 @@ class Screen(pygame.Surface):
         if quiet:
             return
         # Try to play User Sound (user.ogg in the .pydarts directory)
-        if self.sound_share('player') and self.play_sound(player, False, family='player'):
+        if self.sound_share('player') and self.play_player(player, 'player'):
             return
         # If it fail, try to generate sound with text-to-speech
         if self.sound_share('player_name') and not self.speech(str(player), family='player_name'):
@@ -17632,7 +17652,7 @@ class Screen(pygame.Surface):
         '''
         The name of the winner : his own sound, else the voice, else « you »
         '''
-        if not self.play_sound(player, False, family='victory'):
+        if not self.play_player(player, 'victory'):
             if not self.speech(player, family='victory'):
                 self.play_sound('you', False)
 
