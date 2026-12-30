@@ -8,7 +8,7 @@ from include import cplayer
 from include import cgame
 from include import ctrophies
 
-VERSION = '1.14'
+VERSION = '1.15'
 GREY_TEXT = (170, 170, 180)
 #OPTIONS = {'theme': 'default', 'max_round': 15, 'start_drill' : 1, 'max_retries': 3, 'teste' : False, 'nb_repetition' : 5'}
 OPTIONS = {'theme': 'default', 'display': 'modern', 'start_drill' : 1, 'teste': False, 'max_retries': 3,  'nb_repetition': 3}
@@ -60,6 +60,10 @@ ROUTINES_CONFIG = {
 
 def check_players_allowed(nb_players):
     return nb_players <= 6, VERSION, 6
+
+def numbers_hit(hits):
+    ''' The numbers touched, one a dart : neither the bulls nor the darts missed (« MISS » was read as the number « ISS ») '''
+    return [hit[1:] for hit in hits if hit[1:].isdigit()]
 
 class CPlayerExtended(cplayer.Player):
     def __init__(self, ident, config):
@@ -152,8 +156,8 @@ class Game(cgame.Game):
                 score_ok = (score == target)
                 
         elif drill_type == "identical":
-            base_nums = [h[1:] for h in hits if len(h) > 1 and h not in ['SB', 'DB']]
-            score_ok = len(hits) >= target and len(set(base_nums)) == 1
+            base_nums = numbers_hit(hits)
+            score_ok = len(base_nums) >= target and len(set(base_nums)) == 1
             
         elif drill_type == "diff_doubles":
             doubles = [h for h in hits if h.startswith('D') and h != 'DB']
@@ -165,15 +169,14 @@ class Game(cgame.Game):
             
         elif drill_type == "custom_11":
             bulls = [h for h in hits if h in ['SB', 'DB']]
-            non_bulls = [h for h in hits if h not in ['SB', 'DB'] and len(h) > 1]
-            base_nums = [h[1:] for h in non_bulls]
+            base_nums = numbers_hit(hits)
             score_ok = len(bulls) >= 1 and len(base_nums) >= 3 and len(set(base_nums)) == 1
             
         elif drill_type == "custom_12":
             bulls = [h for h in hits if h in ['SB', 'DB']]
-            non_bulls = [h for h in hits if h not in ['SB', 'DB'] and len(h) > 1]
-            base_nums = [h[1:] for h in non_bulls]
-            score_ok = len(bulls) >= 1 and len(base_nums) >= 6 and len(set(base_nums)) == 2
+            base_nums = numbers_hit(hits)
+            # (three times each : 5 times one and once the other was enough)
+            score_ok = len(bulls) >= 1 and sum(1 for num in set(base_nums) if base_nums.count(num) >= 3) >= 2
             
         elif drill_type == "bull_points":
             bull_pts = sum(1 if h == 'SB' else (2 if h == 'DB' else 0) for h in hits)
@@ -190,7 +193,8 @@ class Game(cgame.Game):
             score_ok = (bull_count >= target)
 
         elif drill_type == "bull_mix":
-            has_simple = any(h.startswith('S') or (h.isdigit()) for h in hits)
+            # (the single bull is the bull, not the single too)
+            has_simple = any(h.startswith('S') and h != 'SB' for h in hits)
             has_double = any(h.startswith('D') and h != 'DB' for h in hits)
             has_bull = any(h in ['SB', 'DB'] for h in hits)
             score_ok = has_simple and has_double and has_bull
@@ -209,7 +213,8 @@ class Game(cgame.Game):
 
         elif drill_type == "odd_doubles":
             odds = ['D3', 'D5', 'D7', 'D9', 'D11']
-            matched = sum(1 for h in hits if h in odds)
+            # (each one : the same double twice counted for two)
+            matched = len({h for h in hits if h in odds})
             score_ok = (matched >= target)
 
         elif drill_type == "halving_doubles":
@@ -452,8 +457,8 @@ class Game(cgame.Game):
                     bust_reason = "IMPOSSIBLE"
 
         if drill_type == "identical":
-            base_nums = [h[1:] for h in hits if len(h) > 1 and h not in ['SB', 'DB']]
-            if len(set(base_nums)) > 1:
+            base_nums = numbers_hit(hits)
+            if len(set(base_nums)) > 1 or len(base_nums) + darts_left < target:
                 is_bust = True
                 bust_reason = "RATE"
         elif drill_type == "diff_doubles":
@@ -628,17 +633,19 @@ class Game(cgame.Game):
                 if player.current_repetition < self.nb_repetition:
                     handler['return_code'] = 0  
                 else:
+                    # His repetitions done : the next player his own ones, the end after the last player
+                    # (the game ended with the first one, the others had not played)
                     player.current_repetition = 0
-                    self.winner = self.best_score(players)
-                    handler['return_code'] = 3  
+                    if actual_player == len(players) - 1:
+                        self.winner = self.best_score(players)
+                        handler['return_code'] = 3 if self.winner >= 0 else 2
+                    else:
+                        handler['return_code'] = 1
             else:
                 if real_drill_id >= max(ROUTINES_CONFIG.keys()) and actual_player == len(players) - 1:
-                    # CORRECTION ICI : Si c'est le dernier drill (35)
-                    if drill_success:
-                        self.winner = self.best_score(players)
-                        handler['return_code'] = 3  # Gagnant / Fin normale
-                    else:
-                        handler['return_code'] = 2  # GAME OVER (échec du dernier défi)
+                    # The last drill (35) : it only ends by a failure, the best score wins (there was no winner)
+                    self.winner = self.best_score(players)
+                    handler['return_code'] = 3 if self.winner >= 0 else 2
                 else:
                     handler['return_code'] = 1  
         else:
@@ -665,7 +672,8 @@ class Game(cgame.Game):
         real_drill_id = min(raw_drill_id, max(ROUTINES_CONFIG.keys()))
         max_available_drill = max(ROUTINES_CONFIG.keys())
 
-        if (real_drill_id >= max_available_drill or actual_round >= self.max_round) and actual_player == len(players) - 1:
+        # (one drill only : its round ends the game, also when the last player gives it up)
+        if (self.teste or real_drill_id >= max_available_drill or actual_round >= self.max_round) and actual_player == len(players) - 1:
             return self.best_score(players)
             
         return -2
@@ -688,6 +696,7 @@ class Game(cgame.Game):
         raw_drill_id = self.start_drill + (actual_round - 1)
         real_drill_id = min(raw_drill_id, max(ROUTINES_CONFIG.keys()))
         player.failures += 1
+        player.current_repetition = 0
         player.routine_results[actual_round] = "ABANDON"
         player.drill_darts_count = 0
         player.current_drill_score = 0

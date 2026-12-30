@@ -48,7 +48,11 @@ COLORS = {
 TARGETS = ['20', '1', '18', '4', '13', '6', '10', '15', '2', '17', '3', \
         '19', '7', '16', '8', '11', '14', '9', '12', '5']
 
-VERSION = '1.00'
+# Three numbers next to each other on the target (Kkot), three which follow each other (Suite)
+KKOT_TRIOS = [{TARGETS[index - 2], TARGETS[index - 1], TARGETS[index]} for index in range(len(TARGETS))]
+SUITE_TRIOS = [{str(number), str(number + 1), str(number + 2)} for number in range(1, 19)]
+
+VERSION = '1.01'
 
 def check_players_allowed(nb_players):
     """
@@ -72,6 +76,9 @@ class Game(cgame.Game):
     '''
     Kapital class game
     '''
+    # (the 57 out of reach after a Raté : the next player, see raspydarts.py)
+    miss_ends_turn = True
+
     def __init__(self, display, game, nb_players, options, config, logs, rpi, dmd, video_player):
         super().__init__(display, game, nb_players, options, config, logs, rpi, dmd, video_player)
         self.logo = LOGO
@@ -85,10 +92,13 @@ class Game(cgame.Game):
         self.winner = None
         self.infos = ''
         self.jackpot = 0
-        self.suite = []
+        # The numbers of this volley ('B' : the bull, None : missed), the numbers which can still make the
+        # three of the Suite or of the Kkot, the Kapital already halved in this volley
+        self.volley = []
+        self.possibilities = None
+        self.halved = False
         self.contract_colors = []
         self.max_round = 15
-        self.kot_kot = None
 
     def pnj_score(self, players, actual_player, computerLevel, player_launch):
         '''
@@ -122,9 +132,7 @@ class Game(cgame.Game):
 
         # 1. Test du MISS pur
         if random.randrange(100) < miss_rate:
-            players[actual_player].columns[player_launch] = ('MISS', 'str')
-            self.display.play_sound('miss')
-            players[actual_player].darts_thrown += 1
+            # (its box, its sound, its dart counted : by miss_button)
             return 'MISSDART'
 
         actual_round = getattr(self, 'actual_round', 1)
@@ -208,6 +216,37 @@ class Game(cgame.Game):
         return f'{mult}{target_num}'
 
 
+    def halve(self, player):
+        '''
+        The contract missed : the Kapital divided by 2, once a volley (the darts left when the turn ends
+        before the third one come here as missed darts)
+        '''
+        if not self.halved:
+            self.halved = True
+            player.set_score(int(player.score / 2))
+
+    def next_numbers(self, trios):
+        '''
+        The numbers with which the three asked are still possible after the darts of this volley (the bull
+        is a joker), in any order ; none once a dart is missed, or a number is out or thrown twice
+        '''
+        numbers = [number for number in self.volley if number != 'B']
+        if None in numbers or len(set(numbers)) < len(numbers):
+            return []
+        found = set()
+        for trio in trios:
+            if trio.issuperset(numbers):
+                found |= trio.difference(numbers)
+        return sorted(found, key=int)
+
+    def three_done(self, trios):
+        '''
+        Are the three darts of this volley the three numbers asked (the bull : a joker) ?
+        '''
+        numbers = [number for number in self.volley if number != 'B']
+        return len(self.volley) == 3 and None not in numbers and len(set(numbers)) == len(numbers) \
+            and any(trio.issuperset(numbers) for trio in trios)
+
     def pre_dart_check(self, players, actual_round, actual_player, player_launch):
         '''
         Actions done before each dart throw - for example, check if the player is allowed to play
@@ -220,10 +259,12 @@ class Game(cgame.Game):
         
         # The colors of the darts of this volley (None : missed), those thrown again after « Retour » forgotten
         del self.contract_colors[player_launch - 1:]
+        del self.volley[player_launch - 1:]
 
         # Init
         if player_launch == 1:
             self.possibilities = None
+            self.halved = False
             players[actual_player].contrat_done = False
             self.jackpot = 0
             self.save_turn(players)
@@ -280,11 +321,10 @@ class Game(cgame.Game):
             else:
                 possible_launch = self.search_possible_launch(57 - players[actual_player].score_contrat, player_launch)
 
+                # (none : the turn is already over, see post_dart_check and miss_button)
                 if possible_launch is not None:
                     leds = '|'.join([f'{key}#{self.colors[0]}' for key in possible_launch] \
                             + [f'SB#{self.colors[0]}'])
-                else:
-                    return 4
 
         elif actual_round == 10:
             leds = f'S16#{self.colors[0]}|D16#{self.colors[0]}|T16#{self.colors[0]}'
@@ -292,41 +332,11 @@ class Game(cgame.Game):
 
         elif actual_round == 11:
             text = 'Suite'
-            # Sécurité : initialiser self.suite par défaut si elle est vide ou absente
-            if not hasattr(self, 'suite') or not self.suite:
-                self.suite = [1]
-
-            has_second_element = len(self.suite) > 1
-            is_25 = has_second_element and str(self.suite[1]) == '25'
-
-            if player_launch == 2 or (player_launch == 3 and is_25):
-                leds = '|'.join(\
-                    [f'{mult}{self.suite[0] + add}#{self.colors[0]}' for mult in ['S', 'D', 'T'] \
-                        for add in [-2, -1, 1, 2] if 1 <= self.suite[0] + add <= 20] \
-                    + [f'SB#{self.colors[0]}'])
-
-            elif player_launch == 3:
-                if has_second_element and self.suite[0] + 1 == self.suite[1]:
-                    if self.suite[0] == 19:
-                        # 19-20, only 18 and SB available
-                        leds = '|'.join(\
-                            [f'{mult}18#{self.colors[0]}' for mult in ['S', 'D', 'T']] \
-                            + [f'SB#{self.colors[0]}'])
-                    elif self.suite[0] == 1:
-                        # 1-2, only 3 and SB available
-                        leds = '|'.join(\
-                            [f'{mult}3#{self.colors[0]}' for mult in ['S', 'D', 'T']] \
-                            + [f'SB#{self.colors[0]}'])
-                    else:
-                        # 12 and 13, possibilities 11, 14 and SB/DB
-                        leds = '|'.join(\
-                            [f'{mult}{self.suite[0] + add}#{self.colors[0]}' for mult in ['S', 'D', 'T'] \
-                                for add in [-1, 2]] \
-                            + [f'SB#{self.colors[0]}'])
-                else:
-                    # 12 and 14 for example : only one possibility : 13 -and SB/DB)
-                     leds = '|'.join([f'{mult}{self.suite[0] + 1}#{self.colors[0]}' for mult in ['S', 'D', 'T']] \
-                           + [f'SB#{self.colors[0]}'])
+            if player_launch > 1:
+                self.possibilities = self.next_numbers(SUITE_TRIOS)
+                if self.possibilities:
+                    leds = '|'.join([f'{mult}{num}#{self.colors[0]}' for mult in ['S', 'D', 'T'] \
+                        for num in self.possibilities] + [f'SB#{self.colors[0]}', f'DB#{self.colors[0]}'])
 
         elif actual_round == 12:
             leds = f'S15#{self.colors[0]}|D15#{self.colors[0]}|T15#{self.colors[0]}'
@@ -334,9 +344,11 @@ class Game(cgame.Game):
 
         elif actual_round == 13:
             text = 'Kkot'
-            if self.possibilities is not None:
-                leds = '|'.join([f'{mult}{num}#{self.colors[0]}' for mult in ['S', 'D', 'T'] \
-                    for num in self.possibilities] + ['SB#green|DB#green'])
+            if player_launch > 1:
+                self.possibilities = self.next_numbers(KKOT_TRIOS)
+                if self.possibilities:
+                    leds = '|'.join([f'{mult}{num}#{self.colors[0]}' for mult in ['S', 'D', 'T'] \
+                        for num in self.possibilities] + ['SB#green|DB#green'])
 
         elif actual_round == 14:
             leds = f'S14#{self.colors[0]}|D14#{self.colors[0]}|T14#{self.colors[0]}'
@@ -443,6 +455,12 @@ class Game(cgame.Game):
                 handler['return_code'] = 1
                 handler['sound'] = 'kapitalhardcontrat'
                 players[actual_player].add_score(players[actual_player].score_contrat)
+            elif player_launch < 3 and self.search_possible_launch(57 - players[actual_player].score_contrat, \
+                    player_launch + 1) is None:
+                # Out of reach : the turn over, the contract missed (the Kapital was not halved)
+                handler['return_code'] = 1
+                handler['sound'] = 'kapitaldivision'
+                self.halve(players[actual_player])
 
         # Round 10 : 16
         elif actual_round == 10 and value == '16':
@@ -453,32 +471,24 @@ class Game(cgame.Game):
         elif actual_round == 11:
             play_sound = False
             players[actual_player].score_contrat += self.score_map.get(hit)
-            if player_launch == 1:
-                self.suite = []
+            self.volley.append(value)
+            possible = self.next_numbers(SUITE_TRIOS)
 
-            if value == 'B':
-                self.suite.append(25)
-            else:
-                self.suite.append(int(value))
-            self.suite.sort()
-            
-            if len(self.suite) == 2:
-                if self.suite[1] - self.suite[0] in (1, 2) or 25 in self.suite:
-                    handler['sound'] = 'kapitalpressure'
-                else:
-                    handler['sound'] = 'chaussette'
-                    handler['return_code'] = 1
-
-            elif len(self.suite) == 3:
-                if (self.suite[0] + 1 == self.suite[1] and self.suite[1] + 1 == self.suite[2]) \
-                        or (self.suite[2] == 25 and self.suite[0] + 1 == self.suite[1]) \
-                        or (self.suite[2] == 25 and self.suite[0] + 2 == self.suite[1]):
+            if player_launch == 3:
+                if self.three_done(SUITE_TRIOS):
                     players[actual_player].contrat_done = True
                     handler['sound'] = 'kapitalhardcontrat'
                     self.infos += "Suite done !\n"
                     players[actual_player].add_score(players[actual_player].score_contrat)
                 else:
                     self.infos += "Looser !\n"
+            elif player_launch == 2 and possible:
+                handler['sound'] = 'kapitalpressure'
+            elif player_launch == 2 and None not in self.volley:
+                # Broken at the second dart : the turn over, the contract missed (the Kapital was not halved)
+                handler['sound'] = 'kapitaldivision'
+                handler['return_code'] = 1
+                self.halve(players[actual_player])
 
         # Round 12 : 15
         elif actual_round == 12 and value == '15':
@@ -489,41 +499,18 @@ class Game(cgame.Game):
         elif actual_round == 13:
             play_sound = False
             players[actual_player].score_contrat += self.score_map.get(hit)
-            self.infos += rf"Votre cote-cote en est ici : {self.kot_kot}\n"
-            self.infos += rf"Il vous rapporte actuellement {players[actual_player].score_contrat} points\n"
-            self.infos += f'possibilities = {self.possibilities}'
+            self.volley.append(value)
+            self.infos += f"Votre cote-cote en est ici : {self.volley}\n"
+            self.infos += f"Il vous rapporte actuellement {players[actual_player].score_contrat} points\n"
 
-            if player_launch == 3 and (self.possibilities is None or value in self.possibilities \
-                    or value == 'B'):
+            if player_launch == 3 and self.three_done(KKOT_TRIOS):
                 players[actual_player].contrat_done = True
-            elif value == 'B':
-                pass
-            elif self.possibilities is None:
-                temp = TARGETS.index(value)
-                self.possibilities = []
-                self.possibilities.append(TARGETS[(temp + len(TARGETS) + 1) % len(TARGETS)])
-                self.possibilities.append(TARGETS[(temp + len(TARGETS) - 1) % len(TARGETS)])
-                self.kot_kot = temp
-                if actual_round == 1:
-                    self.possibilities.append(TARGETS[(temp + len(TARGETS) + 2) % len(TARGETS)])
-                    self.possibilities.append(TARGETS[(temp + len(TARGETS) - 2) % len(TARGETS)])
-            else:
-                if value in self.possibilities:
-                    temp = TARGETS.index(value)
-                    min_hit = min(temp, self.kot_kot)
-                    max_hit = max(temp, self.kot_kot)
-                    self.possibilities = []
-                    if max_hit - min_hit in (1, 19):
-                        self.possibilities.append(TARGETS[(max_hit + len(TARGETS) + 1) % len(TARGETS)])
-                        self.possibilities.append(TARGETS[(min_hit + len(TARGETS) - 1) % len(TARGETS)])
-                    elif max_hit - min_hit in (2, 18):
-                        self.possibilities.append(TARGETS[(max_hit + len(TARGETS) - 1) % len(TARGETS)])
 
             if players[actual_player].contrat_done:
                 handler['sound'] = 'kapitalhardcontrat'
                 self.infos += "Kotkot réussi !!! Good Job mate !\n"
                 players[actual_player].add_score(players[actual_player].score_contrat)
-            elif actual_round == 3:
+            elif player_launch == 3:
                 self.infos += "Looser.\n"
 
         # Round 14 : 14
@@ -540,7 +527,7 @@ class Game(cgame.Game):
 
         if player_launch == 3 and not players[actual_player].contrat_done:
             handler['sound'] = 'kapitaldivision'
-            players[actual_player].set_score(int(players[actual_player].score / 2))
+            self.halve(players[actual_player])
 
         players[actual_player].increment_hits(hit)
         players[actual_player].darts_thrown += 1
@@ -580,17 +567,9 @@ class Game(cgame.Game):
         '''
         Function launched when the player put player button before having launched all his darts
         '''
+        # The darts left are missed (miss_button), then the end of the last round is seen by
+        # post_round_check (the winner was looked for here, before the Kapital of this player was halved)
         self.infos = "Pneu (or early player buttton) function\n"
-        if actual_round == 15:
-            self.winner = self.check_winner(players)
-            if self.winner is not None:
-                self.infos += f"Current winner is Player {self.winner}\n"
-            if actual_player == self.nb_players - 1:
-                self.infos += f"Last round reached ({actual_round})\n"
-                if self.winner is not None:
-                    return 3
-                return 2
-
         self.logs.debug(self.infos)
         return 1
 
@@ -668,12 +647,19 @@ class Game(cgame.Game):
         '''
         if actual_round == 7:
             self.contract_colors.append(None)
-        players[actual_player].columns[player_launch] = ('MISS', 'str')
+        self.volley.append(None)
+        player = players[actual_player]
+        player.columns[player_launch] = ('MISS', 'str')
         self.display.play_sound('miss')
-        players[actual_player].darts_thrown += 1
-        if not players[actual_player].contrat_done and player_launch == 3:
+        player.darts_thrown += 1
+        # The 57 out of reach : the turn over, as after a dart on the target
+        out_of_reach = actual_round == 9 and player_launch < 3 \
+            and self.search_possible_launch(57 - player.score_contrat, player_launch + 1) is None
+        if not player.contrat_done and not self.halved and (player_launch == 3 or out_of_reach):
             self.display.play_sound('kapitaldivision')
-            players[actual_player].score = int(players[actual_player].score / 2)
+            self.halve(player)
+            return 1
+        return 0
 
     def next_set_order(self, players):
         """

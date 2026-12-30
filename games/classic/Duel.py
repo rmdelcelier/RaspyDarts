@@ -10,7 +10,7 @@ from include import ctrophies
 
 
 
-VERSION = "1.35"
+VERSION = "1.36"
 OPTIONS = {
     "theme": "default",
     "display": "modern",
@@ -72,6 +72,8 @@ class CPlayerExtended(cplayer.Player):
 
 
 class Game(cgame.Game):
+    # (a K.O. by a Raté : the next player, see raspydarts.py)
+    miss_ends_turn = True
 
     def __init__(
         self,
@@ -120,6 +122,27 @@ class Game(cgame.Game):
         self.margin = int(self.display.res["y"] * 0.01)
         self.margin_2 = self.margin * 2
 
+    @staticmethod
+    def next_alive(players, actual_player):
+        """
+        The place of the one he attacks : the next player still alive (the blows given to a player K.O.
+        were lost)
+        """
+        for step in range(1, len(players)):
+            index = (actual_player + step) % len(players)
+            if getattr(players[index], "alive", True) and players[index].hp > 0:
+                return index
+        return (actual_player + 1) % len(players)
+
+    @staticmethod
+    def knock_out(player):
+        """
+        His hit points at 0 : out of the game, nothing left to parry
+        """
+        player.hp = 0
+        player.alive = False
+        player.pending_damage = 0
+
     def pre_dart_check(
         self, players, actual_round, actual_player, player_launch
     ):
@@ -148,6 +171,10 @@ class Game(cgame.Game):
                     player.total_damage_dealt = 0
                     player.total_damage_blocked = 0
                     player.alive = True
+
+        # K.O. : he plays no more (he went on throwing, and attacking)
+        if not getattr(curr_player, "alive", True) or curr_player.hp <= 0:
+            return 4
 
         if self.display_mode != "modern":
             self.refresh_game_screen(
@@ -341,7 +368,7 @@ class Game(cgame.Game):
 
 
         curr_player = players[actual_player]
-        opponent = players[(actual_player + 1) % len(players)]
+        opponent = players[self.next_alive(players, actual_player)]
 
         score = self.score_map.get(hit, 0)
         
@@ -446,8 +473,7 @@ class Game(cgame.Game):
                     self.display.speech(self.phrase("subit {n} points de dommage", n=unblocked_damage), speed=self.speed)
 
                     if curr_player.hp <= 0:
-                        curr_player.hp = 0
-                        curr_player.alive = False
+                        self.knock_out(curr_player)
                         dmd_msg = self.phrase("K.O. SUR {name}!", name=curr_player.name)
                         self.display.play_sound("explosion")
             else:
@@ -456,21 +482,6 @@ class Game(cgame.Game):
                 self.last_action_msg = self.phrase("ATTAQUE ! +{n} PWR (DÉGÂTS EN ATTENTE : {pending} PV)", n=total_power,
                                                    pending=opponent.pending_damage)
                 dmd_msg = self.phrase("ATTAQUE! +{n} DMG", n=total_power)
-
-            if curr_player.pending_damage > 0:
-                unblocked_damage = curr_player.pending_damage
-                curr_player.hp -= unblocked_damage
-                curr_player.pending_damage = 0
-
-                self.last_action_msg += self.phrase(" | SUBIT -{n} PV !", n=unblocked_damage)
-                dmd_msg = self.phrase("PARADE MANQUÉE! -{n} PV", n=unblocked_damage)
-                self.display.speech(self.phrase("subit {n} points de dommage", n=unblocked_damage), speed=self.speed)
-
-                if curr_player.hp <= 0:
-                    curr_player.hp = 0
-                    curr_player.alive = False
-                    dmd_msg = self.phrase("K.O. SUR {name}!", name=curr_player.name)
-                    self.display.play_sound("explosion")
         else:
             self.last_action_msg = self.phrase("Fléchette {dart} lancée | Pts: {points} | Bonus: +{bonus} | Pwr: {power}", dart=player_launch,
                                                points=raw_points, bonus=combo_bonus, power=total_power)
@@ -503,24 +514,13 @@ class Game(cgame.Game):
             handler["return_code"] = 3 if self.winner >= 0 else 2
 
         return handler
-        
-        '''
-        alive_players = [p for p in players if getattr(p, "alive", True) and p.hp > 0]
-        if len(alive_players) <= 1 or (
-            actual_round >= self.max_round and player_launch == self.nb_darts and actual_player == len(players) - 1
-        ):
-            self.winner = self.best_score(players)
-            handler["return_code"] = 3 if self.winner >= 0 else 2
 
-        return handler
-        '''
-        
-        
     def miss_button(self, players, actual_player, actual_round, player_launch):
+        if not getattr(players[actual_player], "alive", True):
+            # K.O. by the dart before (Joueur suivant : the darts left are missed) : nothing more to lose
+            return 1
         players[actual_player].darts_thrown += 1
         hit = 'MISS'
-        print('CONTENU DE HIT  DEF MISS')
-        print(hit)
         ### TROPHEES
         ctrophies.process_single_dart(players[actual_player], hit)
         
@@ -532,7 +532,7 @@ class Game(cgame.Game):
         
         handler = self.init_handler()
         curr_player = players[actual_player]
-        opponent = players[(actual_player + 1) % len(players)]
+        opponent = players[self.next_alive(players, actual_player)]
         
         # 1. Enregistrement du MISS sur la colonne de la fléchette
         curr_player.columns[player_launch - 1] = ("MISS", "str")
@@ -541,22 +541,27 @@ class Game(cgame.Game):
 
         # 2. Chaque MISS inflige immédiatement la pénalité fixe de PV
         curr_player.hp -= self.penality
-        if curr_player.hp < 0:
-            curr_player.hp = 0
-            curr_player.alive = False
+        knocked_out = curr_player.hp <= 0
+        if knocked_out:
+            # K.O. : his volley stops there, without attack nor parry
+            self.knock_out(curr_player)
 
         self.last_action_msg = self.phrase("MISS ! -{n} PV DIRECTS !", n=self.penality)
         dmd_msg = self.phrase("MISS! -{n} PV", n=self.penality)
 
+        if knocked_out:
+            dmd_msg = self.phrase("K.O. SUR {name}!", name=curr_player.name)
+
         # 3. Si c'est la 3ème fléchette (fin de volée)
-        if player_launch == self.nb_darts:
+        elif player_launch == self.nb_darts:
             raw_points = curr_player.round_points
             combo_bonus, combo_list = self.evaluate_combos(curr_player.turn_darts)
             
             curr_player.round_bonus = combo_bonus
             total_power = (raw_points + combo_bonus) // 2
             curr_player.round_power = total_power
-            
+            curr_player.max_damage_turn = max(curr_player.max_damage_turn, total_power)
+
             if combo_list:
                 details_str = " | ".join(combo_list)
                 self.last_combos_str = self.phrase("Bonus: {list} | Total Bonus: +{n}", list=details_str, n=combo_bonus)
@@ -604,10 +609,8 @@ class Game(cgame.Game):
                 dmd_msg = self.phrase("ATTAQUE! +{n} DMG", n=total_power)
 
             if curr_player.hp <= 0:
-                curr_player.hp = 0
-                curr_player.alive = False
+                self.knock_out(curr_player)
                 dmd_msg = self.phrase("K.O. SUR {name}!", name=curr_player.name)
-                self.display.play_sound("duel_winner")
         else:
             curr_player.round_bonus = 0
             curr_player.round_power = 0
@@ -619,7 +622,7 @@ class Game(cgame.Game):
             elif hasattr(self.dmd, "print_text"):
                 self.dmd.print_text(dmd_msg)
 
-        if curr_player.hp == 0 and not hasattr(self, "explosion_played"):
+        if curr_player.hp == 0:
             self.display.play_sound("explosion")
 
         if self.display_mode != "modern":
@@ -627,13 +630,14 @@ class Game(cgame.Game):
                 players, actual_round, self.max_round, self.nb_darts, self.nb_darts, self.logo, self.headers, actual_player
             )
 
-        if player_launch == self.nb_darts:
-            alive_players = [p for p in players if getattr(p, "alive", True) and p.hp > 0]
-            if len(alive_players) <= 1 or (
-                actual_round >= self.max_round and player_launch == self.nb_darts and actual_player == len(players) - 1
-            ):
-                self.end_of_game(players)
-                handler["return_code"] = 3 if self.winner >= 0 else 2
+        alive_players = [p for p in players if getattr(p, "alive", True) and p.hp > 0]
+        if len(alive_players) <= 1 or (
+            actual_round >= self.max_round and player_launch == self.nb_darts and actual_player == len(players) - 1
+        ):
+            self.end_of_game(players)
+            handler["return_code"] = 3 if self.winner >= 0 else 2
+        elif knocked_out:
+            handler["return_code"] = 1
 
         # Its code, not the handler : the game reads only a number (a handler was never equal to 3 :
         # the K.O. or the end of the game on a dart missed was not seen)
@@ -667,11 +671,10 @@ class Game(cgame.Game):
                 p.hp -= unblocked
                 p.pending_damage = 0
                 if p.hp <= 0:
-                    p.hp = 0
-                    p.alive = False
+                    self.knock_out(p)
 
         self.winner = self.best_score(players)
-        winning_player = self.player_of(players, self.winner) or players[0]
+        winning_player = self.player_of(players, self.winner)
 
         # --- CALCUL ET MISE À JOUR DES STATS (PPR, PPD, ETC.) ---
         for p in players:
@@ -714,7 +717,7 @@ class Game(cgame.Game):
         """
         lang = self.display.lang
         current = players[actual_player]
-        target_index = (actual_player + 1) % len(players)
+        target_index = self.next_alive(players, actual_player)
         target = players[target_index]
         for entry, player in zip(data["players"], players):
             entry["hp"] = max(0, int(getattr(player, "hp", self.start_hp)))
@@ -1039,14 +1042,12 @@ class Game(cgame.Game):
             return [[], [None, None], [None, None], [None, None], [None, None], [None, None], [None, None]]
 
     def best_score(self, players):
-        """Détermine le gagnant (joueur avec le plus de PV restants)"""
-        best_player = None
-        max_hp = -1
-        for p in players:
-            if p.hp > max_hp:
-                max_hp = p.hp
-                best_player = p.ident
-        return best_player if best_player is not None else -1
+        """
+        The winner : the most hit points left ; a tie : nobody, -1 (the first one of the list won)
+        """
+        most = max(player.hp for player in players)
+        best = [player.ident for player in players if player.hp == most]
+        return best[0] if len(best) == 1 else -1
 
     def next_set_order(self, players):
         """

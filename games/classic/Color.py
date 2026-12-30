@@ -16,7 +16,7 @@ GAME_RECORDS = {'Points Per Round': 'DESC', 'Points Per Dart': 'DESC'}
 NB_DARTS = 3  # Total darts the player has to play
 LOGO = 'Color.png'
 HEADERS = ['D1', 'D2', 'D3', '', '', '', ''] # Columns headers - Must be a string
-VERSION = '1.00'
+VERSION = '1.01'
 
 def check_players_allowed(nb_players):
     """
@@ -64,7 +64,7 @@ class Game(cgame.Game):
         self.video_player = video_player
         self.targets = ''
         self.leds = True
-        #  Penality points for a missing dart
+        #  Penality points for a missing dart (option « Pénalité »)
         self.penality = 20
   
     def pre_dart_check(self, players, actual_round, actual_player, player_launch):
@@ -372,38 +372,19 @@ class Game(cgame.Game):
         '''
         Miss button
         '''
-        handler = self.init_handler()
-        players[actual_player].score -= self.penality
-        players[actual_player].columns[player_launch-1] = ('MISS', 'str')
-        handler['sound'] = 'treasure_crane_jaune'
-        #self.display.play_sound('miss')
-        players[actual_player].darts_thrown += 1
-        #self.refresh_stats(players, actual_round)
-        
-        if player_launch == 1:
-                penality = 60
-        elif player_launch == 2:
-                penality = 40
-        elif player_launch == 3:
-                penality = 20
-                
-
-        if penality > 0:
-            # add penality points
-            #players[actual_player].score -= penality
-            players[actual_player].round_points -= penality # Keep total for this round
-            #players[actual_player].points -= penality #for ppd,ppr
-                    
-            # play penality sound
-            handler['sound'] = 'penality'
-            #self.display.play_sound('penality')
-
-            # anim leds for the penality
-            #Event.Publish('penalty')
-        self.display.message([self.display.lang.translate('Color-miss')], 1000, None, 'middle', 'big')
+        player = players[actual_player]
+        player.columns[player_launch-1] = ('MISS', 'str')
+        player.darts_thrown += 1
+        if self.penalite:
+            # The option « Pénalité » only (the 20 points were taken off without it too)
+            player.score -= self.penality
+            player.round_points -= self.penality
+            self.display.play_sound('penality')
+            self.display.message([self.display.lang.translate('Color-miss')], 1000, None, 'middle', 'big')
+        else:
+            self.display.play_sound('miss')
         # The main loop waits for a return code (as cgame.miss_button)
-        return handler['return_code']
-            
+        return 0
 
     def early_player_button(self, players, actual_player, actual_round):
         '''
