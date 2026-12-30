@@ -1,7 +1,7 @@
 '''
 Avatars of the players online (the server of the online games, routes of chti_avatars.py) :
 
-- the avatar of the account of the borne (the one chosen for the player of its name, see
+- the avatar of the account of the borne (the one chosen for its player on the borne, see
   include/cavatars.py) sent to the server when it changed, removed there when none is chosen any
   more (his own among the avatars of the game, drawn from his name, is the same on every borne :
   not sent) ;
@@ -76,7 +76,11 @@ def send_mine(session, name, logs=None):
         token = (session or {}).get('token')
         if not isinstance(token, str) or not token:
             return
-        chosen = cavatars.Avatars().chosen_of(name)
+        avatars = cavatars.Avatars()
+        chosen = avatars.chosen_of(name)
+        if chosen is None and cavatars.player_of(name).casefold() != name.casefold():
+            # Drawn from the name of the player on this borne : the others would draw another from the account's
+            chosen = avatars.default_relative(name)
         path = cavatars.path(chosen) if chosen else None
         try:
             content = open(path, 'rb').read() if path and os.path.isfile(path) else None

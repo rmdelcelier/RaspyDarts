@@ -342,7 +342,8 @@ def follow_avatar(old, new):
     '''
     avatars = cavatars.Avatars()
     avatars.refresh()
-    old_key, chosen = avatars.key(old), avatars.chosen_of(old)
+    old_key = avatars.key(old)
+    chosen = avatars.chosen.get(old_key)
     if new is None:
         for file in cavatars.own_images(old):
             try:

@@ -93,6 +93,37 @@ def shown_name(name):
     return str(name)[len(GHOST_MARK):] if str(name).startswith(GHOST_MARK) else str(name)
 
 
+# The accounts online of the players of the borne (accounts_online), read again when their file changed
+_accounts = {'stamp': None, 'players': {}}
+
+
+def accounts_online():
+    '''
+    The accounts online of the players of the borne : {name of the account in lower case : name of the
+    player}. A pseudo has no space : « Testeur One » plays online as « Testeur_One », with one image
+    '''
+    from include import craspyhub    # pylint: disable=import-outside-toplevel
+    try:
+        found = os.stat(craspyhub.KEY_FILE)
+        stamp = (found.st_mtime_ns, found.st_size)
+    except OSError:
+        stamp = None
+    if stamp != _accounts['stamp']:
+        players = {uid: name for name, uid in craspyhub.linked_players()} if stamp else {}
+        _accounts['players'] = {account.casefold(): players[uid] for account, uid in craspyhub.online_accounts().items()
+                                if uid in players} if stamp else {}
+        _accounts['stamp'] = stamp
+    return _accounts['players']
+
+
+def player_of(name):
+    '''
+    The player of the borne an account online is, else the name itself (without the mark of a robot)
+    '''
+    shown = shown_name(name)
+    return shown if robot_level(name) is not None else accounts_online().get(shown.casefold(), shown)
+
+
 def robot_name(name, level):
     '''
     The name of a robot of this level (level None : a player again)
@@ -215,6 +246,13 @@ def own_images(name):
     return [os.path.join(own_dir(), file) for file in sorted(files, reverse=True)]
 
 
+def player_images(name):
+    '''
+    The images offered to a player : his own, with an account online those of its player on the borne
+    '''
+    return list(dict.fromkeys(own_images(player_of(name)) + own_images(name)))
+
+
 def is_own(path_):
     '''
     An image of a player (in OWN_DIR_NAME), not one of the game
@@ -247,7 +285,7 @@ def save_own(name, picture):
     here : only the player deletes them, the bin of « Modifier le joueur »)
     '''
     os.makedirs(own_dir(), exist_ok=True)
-    target = os.path.join(own_dir(), f"{own_prefix(name)}{time.strftime('%Y%m%d%H%M%S')}{int(time.time() * 1000) % 1000:03d}.png")
+    target = os.path.join(own_dir(), f"{own_prefix(player_of(name))}{time.strftime('%Y%m%d%H%M%S')}{int(time.time() * 1000) % 1000:03d}.png")
     temporary = f"{target}.tmp"
     round_image(picture).save(temporary, 'PNG', optimize=True)
     os.replace(temporary, target)
@@ -357,7 +395,7 @@ class Avatars:
             image = craspyhubrobots.image_of(shown_name(name))
             if image is not None:
                 return image
-        chosen = path(self.chosen.get(self.key(name) if level is None else self.robot_key(name)))
+        chosen = path(self.chosen_of(name))
         if chosen is not None:
             return chosen
         if level is None:
@@ -377,7 +415,10 @@ class Avatars:
         '''
         The avatar chosen for this player or robot ('category/file.png'), None : none chosen
         '''
-        return self.chosen.get(self.key(name) if robot_level(name) is None else self.robot_key(name))
+        if robot_level(name) is not None:
+            return self.chosen.get(self.robot_key(name))
+        # An account online : the image of its player on the borne first
+        return self.chosen.get(self.key(player_of(name))) or self.chosen.get(self.key(name))
 
     def default_of(self, name):
         '''
@@ -396,14 +437,19 @@ class Avatars:
         files = [f"{category}/{file}" for category, names in categories() for file in names]
         if not files:
             return None
-        return files[int(hashlib.md5(self.key(name).encode('utf-8')).hexdigest(), 16) % len(files)]
+        return files[int(hashlib.md5(self.key(player_of(name)).encode('utf-8')).hexdigest(), 16) % len(files)]
 
     def choose(self, name, relative):
         '''
         The avatar of a player chosen ('category/file.png' ; None : his own again)
         '''
         self.refresh()
-        key = self.key(name) if robot_level(name) is None else self.robot_key(name)
+        key = self.robot_key(name)
+        if robot_level(name) is None:
+            key = self.key(player_of(name))
+            # One image for the player and his account online : the one kept apart for the account forgotten
+            for account in [account for account, player in accounts_online().items() if self.key(player) == key != account]:
+                self.chosen.pop(account, None)
         if relative is None:
             self.chosen.pop(key, None)
         else:
@@ -415,10 +461,10 @@ class Avatars:
         The avatar follows a player renamed (or made a robot, or a player again)
         '''
         self.refresh()
-        value = self.chosen_of(old)
+        old_key = self.key(old) if robot_level(old) is None else self.robot_key(old)
+        value = self.chosen.get(old_key)
         if value is None:
             return
-        old_key = self.key(old) if robot_level(old) is None else self.robot_key(old)
         new_key = self.key(new) if robot_level(new) is None else self.robot_key(new)
         self.chosen.pop(old_key, None)
         # A robot's avatar is not a player's : not carried over between them

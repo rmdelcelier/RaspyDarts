@@ -1668,7 +1668,7 @@ class PlayersScreen:
             groups = [(category, [f"{category}/{file}" for file in files]) for category, files in cavatars.categories(robot)]
             if not robot:
                 # His photos and drawings first (the webcam, a phone)
-                own = list(dict.fromkeys(cavatars.own_images(old) + cavatars.own_images(name)))
+                own = list(dict.fromkeys(cavatars.player_images(old) + cavatars.player_images(name)))
                 # The avatars of the theme first among the avatars (for all its players)
                 for category, files in reversed(cavatars.theme_categories(self.theme_dir())):
                     groups.insert(0, (f"theme:{category}", files))

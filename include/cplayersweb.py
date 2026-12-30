@@ -250,7 +250,7 @@ def post(handler, conf, parts, body):
         value = urllib.parse.parse_qs(body.decode('utf-8', 'replace')).get('avatar', [''])[0]
         if value.startswith('own:'):
             file = os.path.join(cavatars.own_dir(), value[4:])
-            if file not in cavatars.own_images(name):
+            if file not in cavatars.player_images(name):
                 handler.send(400, 'unknown', 'text/plain; charset=utf-8')
                 return True
             chosen = file
@@ -306,7 +306,7 @@ def player_page(handler, conf, name):
     # The avatars : his images, then those of the game, by folder
     groups = []
     if not robot:
-        own = avatars_buttons([(f"own:{os.path.basename(file)}", file) for file in cavatars.own_images(name)], chosen)
+        own = avatars_buttons([(f"own:{os.path.basename(file)}", file) for file in cavatars.player_images(name)], chosen)
         if own:
             groups.append(f'<h2>{html.escape(_("avatars-own"))}</h2><div class="avatars">{own}</div>')
     if not robot:
