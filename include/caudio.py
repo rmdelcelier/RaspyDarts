@@ -72,6 +72,18 @@ def usb_card_plugged():
     return False
 
 
+def hdmi_card():
+    """
+    True if the Raspberry Pi has its card of the HDMI (the display by the firmware) : it is missing in
+    PipeWire while the intro plays on it (the second port of a Raspberry Pi 4, scripts/Intro.sh)
+    """
+    try:
+        with open('/proc/asound/cards', encoding='utf-8') as cards:
+            return 'bcm2835_hdmi' in cards.read()
+    except OSError:
+        return False
+
+
 def sinks():
     """
     The outputs of PipeWire : [(kind, name)]
@@ -150,8 +162,11 @@ def set_output(setting, logs):
         waited = time.monotonic() - start
         # A USB card plugged, not yet in PipeWire : busy with the intro video when PipeWire started,
         # shown to it at the end of the video (scripts/Intro.sh) ; waited for, else HDMI for the session
-        if chosen is not None and (chosen[0] == 'usb' or ORDER[setting][0] != 'usb'
-                                   or waited > WAIT_USB or not usb_card_plugged()):
+        # The same for the HDMI, when the game would go to the jack
+        busy = chosen is not None and (
+            chosen[0] != 'usb' and ORDER[setting][0] == 'usb' and usb_card_plugged()
+            or chosen[0] == 'jack' and setting in ('auto', 'hdmi') and hdmi_card())
+        if chosen is not None and (not busy or waited > WAIT_USB):
             break
         if chosen is None and waited > WAIT:
             logs.warning(f"Sound : no output found for '{setting}'")

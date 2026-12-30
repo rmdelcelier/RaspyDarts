@@ -15,7 +15,10 @@ demarrage qui l'utilise (le jeu lance « raspydarts-display --valider » a la pr
 flechette, bouton, touche, toucher). Eteinte ou redemarree sans aucune action (ecran noir),
 la borne revient au choix du firmware et ne reessaie plus pour cet ecran.
 La sortie HDMI est toujours forcee (hdmi_force_hotplug=1) : ecran allume apres le Pi, ou
-lent a repondre.
+lent a repondre. Raspberry Pi 4 (deux ports HDMI) : celle du port ou est l'ecran. Le port force est
+toujours le premier affichage du firmware, celui du jeu : force sans rien dessus, le jeu s'affichait
+sur ce port vide et l'ecran de l'autre restait sur l'image de demarrage. L'ecran branche sur l'autre
+port est vu au demarrage (find_port) et config.txt suit (un redemarrage).
 
   raspydarts-display                 au demarrage (service)
   raspydarts-display --diagnostic    ce qui est vu de l'ecran et ce qui est impose
@@ -38,17 +41,21 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 CONFIG = '/boot/firmware/config.txt'
 STATE = '/var/lib/raspydarts/display'
 # Mode a l'essai pendant ce demarrage : le jeu le valide a la premiere action
 TRIAL = '/run/raspydarts-display-essai'
 TVSERVICE = '/opt/vc/bin/tvservice'
-EDID_FILE = '/run/raspydarts-edid.dat'
 BEGIN = '# --- RaspyDarts : mode de l ecran (debut, gere par raspydarts-display) ---'
 END = '# --- RaspyDarts : mode de l ecran (fin) ---'
 # Toujours dans le bloc : la sortie HDMI meme sans ecran detecte au demarrage
 BASE = ['hdmi_force_hotplug=1']
+# Les ports HDMI (Pi 4) : leur numero d'affichage du firmware (tvservice -l)
+DISPLAYS = {0: 2, 1: 7}
+# Le port de l'ecran ; None : un seul port, ou pas encore cherche
+PORT = {'screen': None}
 # Rapports d'image connus de hdmi_timings (dernier parametre)
 ASPECTS = {1: 4 / 3, 2: 14 / 9, 3: 16 / 9, 4: 5 / 4, 5: 16 / 10, 6: 15 / 9, 7: 21 / 9, 8: 64 / 27}
 # Reglage remis si le mode choisi a la main n'est pas confirme
@@ -69,8 +76,52 @@ def log(message):
     print(f"raspydarts-display : {message}", flush=True)
 
 
-def tvservice(*args):
-    return subprocess.run([TVSERVICE, *args], capture_output=True, text=True, check=False)
+def tvservice(*args, port=None):
+    port = PORT['screen'] if port is None else port
+    display = [] if port is None else ['-v', str(DISPLAYS[port])]
+    return subprocess.run([TVSERVICE, *display, *args], capture_output=True, text=True, check=False)
+
+
+def model():
+    try:
+        with open('/proc/device-tree/model', encoding='utf-8', errors='replace') as name:
+            return name.read()
+    except OSError:
+        return ''
+
+
+def read_edid(port=None):
+    """ L'EDID de l'ecran (de ce port), vide s'il n'est pas lu """
+    # (un fichier a chaque lecture : le service est root, le jeu ne l'est pas)
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, 'edid.dat')
+        if tvservice('-d', path, port=port).returncode != 0 or not os.path.exists(path):
+            return b''
+        with open(path, 'rb') as edid_file:
+            return edid_file.read()
+
+
+def config_port():
+    """ Le port force par config.txt (le bloc gere) """
+    try:
+        with open(CONFIG, encoding='utf-8') as config:
+            return 1 if re.search(r'^\s*hdmi_force_hotplug:1=1', config.read(), flags=re.M) else 0
+    except OSError:
+        return 0
+
+
+def find_port(forced):
+    """
+    Le port de l'ecran sur un Raspberry Pi 4, None s'il n'y en a qu'un. Le port force est toujours
+    dans la liste des affichages ; l'autre n'y est que si un ecran y est branche. Un ecran sur
+    chacun : le premier port
+    """
+    if not re.search(r'Raspberry Pi (4|Compute Module 4)', model()):
+        return None
+    shown = re.findall(r'Display Number (\d+)', subprocess.run([TVSERVICE, '-l'], capture_output=True, text=True, check=False).stdout)
+    if forced == 1:
+        return 0 if str(DISPLAYS[0]) in shown else 1
+    return 1 if str(DISPLAYS[1]) in shown and len(read_edid(0)) < 128 else 0
 
 
 def native_mode(edid):
@@ -146,19 +197,21 @@ def imposed_lines():
     block = re.search(re.escape(BEGIN) + r'(.*?)' + re.escape(END), text, flags=re.S)
     if block is None:
         return []
-    return [line for line in block.group(1).splitlines()
-            if line.strip() and line.strip() != '[all]' and line.strip() not in BASE]
+    # (celles du deuxieme port portent son numero : hdmi_mode:1=)
+    lines = [re.sub(r'^(\w+):1=', r'\1=', line.strip()) for line in block.group(1).splitlines()]
+    return [line for line in lines if line and line != '[all]' and line not in BASE]
 
 
 def write_block(lines):
-    """ Bloc gere dans config.txt : les lignes de base, puis celles du mode impose """
+    """ Bloc gere dans config.txt : les lignes de base, puis celles du mode impose, pour le port de l'ecran """
+    wanted = [re.sub(r'^(\w+)=', r'\1:1=', line) if PORT['screen'] == 1 else line for line in BASE + list(lines)]
     with open(CONFIG, encoding='utf-8') as config:
         text = config.read()
     new = re.sub(re.escape(BEGIN) + r'.*?' + re.escape(END) + r'\n?', '', text, flags=re.S)
     if not new.endswith('\n'):
         new += '\n'
     # Section [all] : s'applique quel que soit le modele de Pi
-    new += BEGIN + '\n[all]\n' + '\n'.join(BASE + list(lines)) + '\n' + END + '\n'
+    new += BEGIN + '\n[all]\n' + '\n'.join(wanted) + '\n' + END + '\n'
     if new != text:
         with open(CONFIG + '.raspydarts', 'w', encoding='utf-8') as config:
             config.write(new)
@@ -172,10 +225,9 @@ def reboot(reason):
 
 def read_screen():
     """ (empreinte, mode natif, resolution actuelle) de l'ecran branche, ou None et la raison """
-    if tvservice('-d', EDID_FILE).returncode != 0 or not os.path.exists(EDID_FILE):
+    edid = read_edid()
+    if not edid:
         return None, "pas d'ecran (EDID illisible)"
-    with open(EDID_FILE, 'rb') as edid_file:
-        edid = edid_file.read()
     if len(edid) < 128 or edid[:8] != b'\x00\xff\xff\xff\xff\xff\xff\x00':
         return None, "EDID invalide"
     mode = native_mode(edid)
@@ -187,6 +239,8 @@ def read_screen():
 
 
 def diagnostic():
+    if PORT['screen'] is not None:
+        print(f"Port HDMI      : {PORT['screen']} (force dans config.txt : {config_port()})")
     print(f"Etat HDMI      : {tvservice('-s').stdout.strip()}")
     screen, reason = read_screen()
     if screen is None:
@@ -234,7 +288,7 @@ def all_modes():
 
 def current_mode():
     """ (groupe, numero) du mode en cours, ou None """
-    match = re.search(r'\[(CEA|DMT) \((\d+)\)', tvservice('-s').stdout)
+    match = re.search(r'\[(?:HDMI |DVI )?(CEA|DMT) \((\d+)\)', tvservice('-s').stdout)
     return (1 if match.group(1) == 'CEA' else 2, int(match.group(2))) if match else None
 
 
@@ -368,6 +422,9 @@ def apply_choice_file():
 
 
 def main(args):
+    forced = config_port()
+    if os.path.exists(TVSERVICE) and not os.path.exists('/dev/dri/card0'):
+        PORT['screen'] = find_port(forced)
     if '--diagnostic' in args:
         diagnostic()
         return
@@ -408,6 +465,10 @@ def main(args):
         return
     # Lignes de base a jour (prennent effet au prochain demarrage, sans redemarrer pour elles)
     write_block(imposed_lines())
+    if PORT['screen'] == 1 and forced == 0:
+        # L'ecran est sur le deuxieme port, le jeu s'affiche sur le premier (vide)
+        reboot("ecran branche sur le deuxieme port HDMI")
+        return
     # Resolution deposee sur la carte SD (ecran.txt) : appliquee, a l'essai
     if apply_choice_file():
         reboot("resolution deposee sur la carte (ecran.txt)")

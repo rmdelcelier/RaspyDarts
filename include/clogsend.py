@@ -146,6 +146,7 @@ def system_state():
     parts = [
         ('Allumé depuis (s)', read('/proc/uptime').split(' ')[0]),
         ('HDMI', command(tvservice, '-s')),
+        ('Ports HDMI', command(tvservice, '-l')),
         ("Son déclaré par l'écran", command(tvservice, '-a')),
         ('Cartes son', read('/proc/asound/cards')),
         ('Sorties de PipeWire', command('pactl', 'list', 'short', 'sinks')),

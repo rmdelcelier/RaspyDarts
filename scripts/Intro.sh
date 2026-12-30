@@ -72,6 +72,22 @@ fi
 
 # Output of the sound, as the game (include/caudio.py) : PipeWire is not started yet, the card
 # is used directly. auto (and usb) : a USB sound card when one is plugged, else HDMI
+# HDMI : omxplayer only knows the first port. A Raspberry Pi 4 with its screen on the second one (alone in
+# the list of the displays) : the card of its HDMI, which the kernel gives to that port
+hdmi_output() {
+	tv="`tvservice_path`"
+	if [ -n "$tv" ]; then
+		displays="`$tv -l 2> /dev/null`"
+		case "$displays" in
+			*"Number 2,"*) ;;
+			*"Number 7,"*)
+				card="`sed -n 's/^ *\([0-9]*\) \[.*bcm2835_hdmi.*/\1/p' /proc/asound/cards 2> /dev/null | head -n 1`"
+				if [ -n "$card" ]; then echo "alsa:plughw:$card,0"; return; fi
+				;;
+		esac
+	fi
+	echo hdmi
+}
 sound_output() {
 	output="`grep '^sound_output:' "$PYDARTS_HOME/$PYDARTS_CFG" 2> /dev/null | cut -d':' -f 2 | tr -d ' \r'`"
 	# A USB card with a playback (a webcam is a USB card too, with a microphone only). Given to
@@ -87,8 +103,8 @@ sound_output() {
 	done
 	case "$output" in
 		jack) echo local ;;
-		hdmi) echo hdmi ;;
-		*) if [ -n "$usb" ]; then echo "alsa:plughw:$usb,0"; else echo hdmi; fi ;;
+		hdmi) hdmi_output ;;
+		*) if [ -n "$usb" ]; then echo "alsa:plughw:$usb,0"; else hdmi_output; fi ;;
 	esac
 }
 
@@ -123,7 +139,10 @@ system_millibels() {
 	case "$1" in
 		local) kind=jack ;;
 		hdmi) kind=hdmi ;;
-		alsa:*) kind=usb ;;
+		alsa:plughw:*)
+			card="${1#alsa:plughw:}"
+			if [ -f "/proc/asound/card${card%%,*}/usbid" ]; then kind=usb; else kind=hdmi; fi
+			;;
 		*) kind="" ;;
 	esac
 	read -r kept level < "$PYDARTS_HOME/cache/intro-volume" 2> /dev/null
