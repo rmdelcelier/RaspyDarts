@@ -506,6 +506,9 @@ msgstr "Controleren op updates"
 msgid "update-download"
 msgstr "Downloaden..."
 
+msgid "update-no-room"
+msgstr "Update niet mogelijk: maak {n} MB vrij op de SD-kaart en probeer opnieuw"
+
 msgid "update-failed"
 msgstr "Downloaden mislukt, probeer het opnieuw"
 

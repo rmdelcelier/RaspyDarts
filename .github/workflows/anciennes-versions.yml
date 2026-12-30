@@ -1,0 +1,39 @@
+# Une nouvelle version publiée : les versions d'avant (_vX.Y.Z) marquées « Pre-release ».
+#
+# Jusqu'à la 4.6.14, une borne qui voit plus d'une version plus récente que la sienne télécharge le code
+# complet (1 Go) au lieu de la mise à jour légère (80 Mo). Elle ne compte pas les « Pre-release ».
+# Rien n'est supprimé ; les brouillons, « exemple » et « installation-trixie » ne sont pas touchés.
+name: Anciennes versions en Pre-release
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: anciennes-versions
+
+jobs:
+  marquer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Marquer les versions plus anciennes que la dernière
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          echo "Dernière version : $latest"
+          [[ "$latest" =~ ^_v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Nom inattendu : rien n'est changé"; exit 1; }
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | select((.draft or .prerelease) | not) | "\(.id) \(.tag_name)"' > versions.txt
+          while read -r id tag; do
+            [[ "$tag" =~ ^_v[0-9]+\.[0-9]+\.[0-9]+$ && "$tag" != "$latest" ]] || continue
+            # (plus ancienne seulement)
+            [ "$(printf '%s\n%s\n' "${tag#_v}" "${latest#_v}" | sort -V | head -1)" = "${tag#_v}" ] || continue
+            gh api -X PATCH "repos/$GH_REPO/releases/$id" -F prerelease=true --silent
+            echo "Pre-release : $tag"
+          done < versions.txt

@@ -506,6 +506,9 @@ msgstr "Vérification des mises à jour"
 msgid "update-download"
 msgstr "Téléchargement en cours ..."
 
+msgid "update-no-room"
+msgstr "Mise à jour impossible : libérez {n} Mo sur la carte SD, puis réessayez"
+
 msgid "update-failed"
 msgstr "Le téléchargement a échoué, merci de réessayer"
 

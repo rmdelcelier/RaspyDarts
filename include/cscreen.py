@@ -581,7 +581,7 @@ class Screen(pygame.Surface):
             self.message(['updating'], 0, None, 'middle')
             new_version = cupdate.apply_update(self.logs, update, progress('updating'))
         if new_version is None:
-            self.message(['update-failed'], 1500, None, 'middle')
+            self.popup_message(cupdate.failure_text(translate, update), title=translate('update-popup-title'))
             self.logs.error("Update failed")
             return True
         self.message([self.lang.translate('Version {version} installée').format(version=new_version), 'restarting'], 1000, 'middle', bg_color='menu-ok')
@@ -600,15 +600,19 @@ class Screen(pygame.Surface):
             if fraction is not None:
                 text += f" {int(fraction * 100)} %"
             return {'text': text, 'fraction': fraction}
+        if download.update.get('missing'):
+            from include import cupdate    # pylint: disable=import-outside-toplevel
+            return {'text': cupdate.failure_text(translate, download.update), 'final': True}
         key = 'activity-update-done' if download.state == 'done' else 'activity-update-failed'
         return {'text': translate(key).replace('{version}', version), 'final': True}
 
     def update_question_due(self):
         '''
-        The update downloaded in the background, not asked yet : the question is due
+        The update downloaded in the background, not asked yet : the question is due (not downloaded : why,
+        not said yet)
         '''
         download = getattr(self, 'update_download', None)
-        return download is not None and download.state == 'done' and not getattr(self, 'update_asked', False)
+        return download is not None and download.state in ('done', 'failed') and not getattr(self, 'update_asked', False)
 
     def update_ready_question(self, version=None):
         '''
@@ -617,6 +621,13 @@ class Screen(pygame.Surface):
         '''
         self.update_asked = True
         download = getattr(self, 'update_download', None)
+        if version is None and download is not None and download.state == 'failed':
+            # In a window to close : the activity indicator said it for a few seconds only, the
+            # update seemed to be downloaded for ever
+            from include import cupdate    # pylint: disable=import-outside-toplevel
+            self.popup_message(cupdate.failure_text(self.lang.translate, download.update),
+                               title=self.lang.translate('update-popup-title'))
+            return False
         if version is None:
             version = download.update.get('version', '') if download is not None else ''
         translate = self.lang.translate
@@ -8267,7 +8278,8 @@ class Screen(pygame.Surface):
                             new_version = update[0].apply_update(self.logs, last)
 
                         if new_version is None:
-                            self.update_screen(self.message(['update-failed'], 1500, None, 'middle'))
+                            self.popup_message(update[0].failure_text(self.lang.translate, last),
+                                               title=self.lang.translate('update-popup-title'))
                         else:
                             self.update_screen(self.message([self.lang.translate('Version {version} installée').format(version=new_version)], \
                                     1000,  'middle', bg_color='menu-ok'))

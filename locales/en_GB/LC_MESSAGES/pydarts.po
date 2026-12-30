@@ -506,6 +506,9 @@ msgstr "Checking for updates"
 msgid "update-download"
 msgstr "Downloading..."
 
+msgid "update-no-room"
+msgstr "Update not possible: free {n} MB on the SD card, then try again"
+
 msgid "update-failed"
 msgstr "Download failed, please try again"
 

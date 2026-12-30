@@ -506,6 +506,9 @@ msgstr "Buscando actualizaciones"
 msgid "update-download"
 msgstr "Descargando..."
 
+msgid "update-no-room"
+msgstr "Actualización imposible: libere {n} MB en la tarjeta SD y vuelva a intentarlo"
+
 msgid "update-failed"
 msgstr "La descarga ha fallado, por favor inténtelo de nuevo"
 

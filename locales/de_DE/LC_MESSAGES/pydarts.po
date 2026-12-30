@@ -506,6 +506,9 @@ msgstr "Suche nach Updates"
 msgid "update-download"
 msgstr "Herunterladen..."
 
+msgid "update-no-room"
+msgstr "Update nicht möglich: {n} MB auf der SD-Karte freigeben und erneut versuchen"
+
 msgid "update-failed"
 msgstr "Herunterladen fehlgeschlagen, bitte versuchen Sie es erneut"
 
