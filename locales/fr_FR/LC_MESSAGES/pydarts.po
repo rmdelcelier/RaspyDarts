@@ -13191,3 +13191,24 @@ msgstr "Montrer nos noms"
 
 msgid "online-set-names-help"
 msgstr "Vos parties en ligne peuvent être regardées par les autres bornes et sur RaspyHub. Non : les spectateurs lisent « Joueur 1 », « Joueur 2 »… à la place de vos noms, sans image. Un joueur dont le compte RaspyHub n'est pas visible des autres reste toujours anonyme. Les joueurs de la partie voient toujours les noms. La webcam et le micro ne vont qu'aux joueurs de la partie."
+
+msgid "sound-output-bluetooth"
+msgstr "Bluetooth"
+
+msgid "voice_tone"
+msgstr "Basses des voix"
+
+msgid "mix_balance"
+msgstr "RaspyDarts / Spotify"
+
+msgid "bt-auto"
+msgstr "Bluetooth automatique"
+
+msgid "bt-refresh"
+msgstr "Actualiser"
+
+msgid "bt-empty"
+msgstr "Aucune enceinte connectée · Actualiser"
+
+msgid "bt-offline"
+msgstr "Enceinte déconnectée"

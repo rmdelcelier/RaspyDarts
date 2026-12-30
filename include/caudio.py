@@ -21,7 +21,7 @@ import subprocess
 import threading
 import time
 
-from include import cpaths
+from include import cpaths, caudiomix
 
 OUTPUTS = ('auto', 'hdmi', 'jack', 'usb')
 # The wanted output, then the others if it is missing (a USB card unplugged : HDMI)
@@ -112,6 +112,8 @@ def current_sink():
     '''
     The output the game plays on (its name in PipeWire), None if not known
     '''
+    if caudiomix.managed(caudiomix.mixer.output) and caudiomix.mixer.target:
+        return caudiomix.mixer.target
     if _intro['sink'] is not None:
         return _intro['sink'][1]
     try:
@@ -144,20 +146,31 @@ def choose(setting, found):
     return None
 
 
-def apply(setting, logs):
+_generation = 0
+
+
+def apply(setting, logs, config=None):
     """
     The sound sent to the output of this setting (in a thread : PipeWire may not be ready)
     """
-    threading.Thread(target=set_output, args=(setting, logs), daemon=True).start()
+    global _generation
+    _generation += 1
+    caudiomix.mixer.configure(dict(config or {}, sound_output=setting))
+    if caudiomix.managed(setting):
+        _intro['sink'] = None
+        return
+    threading.Thread(target=set_output, args=(setting, logs, _generation), daemon=True).start()
 
 
-def set_output(setting, logs):
+def set_output(setting, logs, generation=None):
     """
     See apply
     """
     setting = setting if setting in OUTPUTS else 'auto'
     start = time.monotonic()
     while True:
+        if generation is not None and generation != _generation:
+            return
         chosen = choose(setting, sinks())
         waited = time.monotonic() - start
         # A USB card plugged, not yet in PipeWire : busy with the intro video when PipeWire started,
@@ -172,6 +185,8 @@ def set_output(setting, logs):
             logs.warning(f"Sound : no output found for '{setting}'")
             return
         time.sleep(1)
+    if generation is not None and generation != _generation:
+        return
     found_kind, name = chosen
     run = lambda *command: subprocess.run(['pactl', *command], capture_output=True, timeout=10, check=False)
     run('set-default-sink', name)
@@ -199,6 +214,8 @@ def set_output(setting, logs):
         logs.warning(f"Sound : no '{setting}' output, sent to {found_kind} ({name})")
     else:
         logs.info(f"Sound : {found_kind} ({name})")
+    if generation is not None and generation != _generation:
+        return
     _intro['sink'] = (found_kind, name)
     keep_intro_volume(logs)
     if not _intro['watching']:

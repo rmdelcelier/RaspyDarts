@@ -48,7 +48,7 @@ from include import ccamera
 from include import ccoins
 from include import cmenus
 from include import csounds
-from include import caudio
+from include import caudio, caudiomix, caudiorows, cvoicetone
 from include import cfonts
 from include import cmenumusic
 from include import cmessageanim
@@ -4167,6 +4167,10 @@ class Screen(pygame.Surface):
             cshapes.circle(self.screen, dot_color, (dot_x, dot_y), margin)
 
             shown = zero_text if zero_text and value == 0 else f"{(value / diviser):.1f}".replace('.0', '')
+            if title in ('mix_balance', self.lang.translate('mix_balance')):
+                shown = caudiomix.levels(value)
+            if title in ('voice_tone', self.lang.translate('voice_tone')):
+                shown = f'{int(value)} %'
             self.blit_text2(shown, value_zone, color=text_color)
             for name, button in buttons.items():
                 chosen = focus == name
@@ -8971,7 +8975,7 @@ class Screen(pygame.Surface):
     CUSTOMIZATION_TABS = (
         ('tab-play', ('shuffle_on_add', 'keeporder', 'players_turn_order', 'releasedartstime', 'waitevent_time', 'competition_mode',
                       'onscreenbuttons')),
-        ('tab-sound', ('system_volume', 'soundvolume', 'sound_output', 'nextplayer_sound_duration', 'sounds_fine')),
+        ('tab-sound', ('system_volume', 'soundvolume', 'sound_output', 'voice_tone', 'mix_balance', 'sounds_fine')),
         ('tab-display', ('fullscreen', 'screen_rotation', 'screen_mode', 'videos', 'game_intro_video',
                          'print_dartstroke', 'blinktime',
                          'message_animation', 'message_background', 'activity_corner', 'smooth_edges')),
@@ -8988,7 +8992,7 @@ class Screen(pygame.Surface):
     # Son > Réglage fin des sons : the share of each family of sounds in the volume of the game,
     # unfolded under its line when it is validated (folded : the tab Son shows the volume of the
     # Raspberry, of the game, the output)
-    SOUND_FINE = ('intro_volume', 'sounds_start', 'sounds_start_video', 'sounds_videos', 'sounds_next',
+    SOUND_FINE = ('nextplayer_sound_duration', 'intro_volume', 'sounds_start', 'sounds_start_video', 'sounds_videos', 'sounds_next',
                   'sounds_player', 'sounds_player_name', 'sounds_hit', 'sounds_miss', 'sounds_event', 'sounds_trophy',
                   'sounds_speech', 'sounds_victory', 'sounds_victory_music', 'sounds_menu', 'sounds_menu_music', 'sounds_voices')
     # Lines of the screen which are not settings of the game (not saved in its file)
@@ -9246,6 +9250,10 @@ class Screen(pygame.Surface):
                 max_value = 100
                 option_values = 5
                 zero = 1
+            elif option in ('mix_balance','voice_tone'):
+                option_type = 'slider'
+                min_value, max_value, option_values, zero = 0, 100, 5, 1
+                customization[option] = caudiomix.percent(customization[option])
             elif option in ('soundvolume'):
                 option_type = 'slider'
                 min_value = 0
@@ -9358,7 +9366,7 @@ class Screen(pygame.Surface):
             elif option == 'sound_output':
                 # HDMI, jack of the Raspberry, USB sound card (include/caudio.py)
                 option_type = 'dropdown'
-                option_values = [(output, f'sound-output-{output}') for output in ('auto', 'hdmi', 'jack', 'usb')]
+                option_values = [(output, f'sound-output-{output}') for output in ('auto', 'hdmi', 'jack', 'usb', 'bluetooth')]
             elif option == 'illumination_color':
                 option_type = 'dropdown_colors'
                 option_values = [(val, val) for val in colors_available]
@@ -9400,6 +9408,7 @@ class Screen(pygame.Surface):
 
         # Volume of the intro never set : the one of the game is shown, and followed until it is set
         entries = {entry[0]: entry for entry in shown}
+        bt_names = caudiomix.outputs() if caudiomix.managed(customization.get('sound_output')) else {}
         intro_follows = 'intro_volume' in entries and str(entries['intro_volume'][1]) == ''
         if intro_follows:
             entries['intro_volume'][1] = str(customization['soundvolume'])
@@ -9423,6 +9432,7 @@ class Screen(pygame.Surface):
         labels = {} if cplatform.is_raspberry() else {'system_volume': 'system_volume_pc'}
 
         def leave():
+            caudiomix.mixer.configure(customization)
             # Not saved : the volume of the Raspberry as it was
             if system_before is not None and system_sink:
                 now = next((row[1] for row in tabs[sound_tab] if row[0] == 'system_volume'), None)
@@ -9472,6 +9482,8 @@ class Screen(pygame.Surface):
                     for element in option[4]:
                         if element[0] == option[1] or element[1] == option[1]:
                             value = element[1]
+                    if option[0] == 'sound_output' and caudiomix.managed(option[1]):
+                        value = caudiomix.label(option[1], bt_names, self.lang.translate)
                     Cbtn = BTN_DROPDOWN
                 else:
                     value = option[1]
@@ -9494,7 +9506,11 @@ class Screen(pygame.Surface):
                                      'nextplayer_sound_duration') and not isinstance(value, str):
                         value = f'{value} s'
                 item = (f'F{index}', labels.get(option[0], option[0]), Cbtn, value)
-                if button_at and index >= button_at:
+                if fold_at and index < fold_at and selected_customization[fold_at-1][1] == '+':
+                    click_zones[f'F{index}'] = caudiorows.row(
+                        self, index, main_count, selected, labels.get(option[0],option[0]), value,
+                        option[1], option[0] == 'sound_output', option[0])
+                elif button_at and index >= button_at:
                     if button_rects is None:
                         top = max(zone[1] + zone[3] for name, zone in click_zones.items()
                                   if name.lstrip('F').isdigit() and int(name[1:]) >= 1)
@@ -9651,8 +9667,25 @@ class Screen(pygame.Surface):
                     listen = (lambda value, family=family: self.preview_sound(family, int(float(value)))) if family else None
                     if title == 'system_volume':
                         listen = lambda value: self.preview_system_volume(system_sink, int(float(value)))
+                    if title in ('mix_balance','voice_tone'):
+                        def listen(value):
+                            from include import cbornepreview
+                            balance = caudiomix.percent(value if title == 'mix_balance' else entries['mix_balance'][1])
+                            tone = caudiomix.percent(value if title == 'voice_tone' else entries['voice_tone'][1])
+                            output = entries['sound_output'][1]
+                            caudiomix.mixer.configure(dict(sound_output=output, mix_balance=balance))
+                            if caudiomix.managed(output):
+                                cbornepreview.start(tone, 100-balance)
+                            else:
+                                self._tone_preview = tone
+                                try:
+                                    self.play_sound('T20', family='hit')
+                                finally:
+                                    del self._tone_preview
                     tmp = self.slider(labels.get(title, title), act_value, min_value, max_value, step=step, diviser=diviser, zero_text=zero_text,
                                       listen=listen)
+                    if title == 'mix_balance':
+                        caudiomix.mixer.preview(act_value if tmp == 'escape' else tmp)
                     if tmp == 'escape' and title == 'system_volume':
                         # (heard while chosen : set back)
                         caudio.set_percent(system_sink, int(act_value), self.logs)
@@ -9690,6 +9723,8 @@ class Screen(pygame.Surface):
                     tmp = self.dropdown(self.res['x'] * 6 / 16, 3 * self.res_y_16,
                             selected_customization[selected - 1][4],
                             navigate=selected_customization[selected - 1][1], preview=preview)
+                    if selected_customization[selected - 1][0] == 'sound_output' and tmp == 'bluetooth':
+                        tmp, bt_names = caudiomix.select(self, entries['sound_output'][1])
                     if tmp != 'escape':
                         selected_customization[selected - 1][1] = tmp
                     # Force refresh off screen
@@ -17369,8 +17404,7 @@ class Screen(pygame.Surface):
             espeak = subprocess.Popen(['espeak', '-a', str(volume), '-s', str(speed), '-v', voice, '--stdout', '--',
                                        cfonts.with_names(str(text))],
                                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-            subprocess.Popen(['aplay'], stdin=espeak.stdout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            espeak.stdout.close()
+            cvoicetone.speech_pipe(espeak.stdout, cvoicetone.setting(self.config))
             return True
         except Exception as e:
             self.logs.warning(f"Problem trying to use espeak : {e}")
@@ -17489,6 +17523,8 @@ class Screen(pygame.Surface):
                     # Set volume to defined setting and play
                     volume = round(int(self.sound_volume) / 100, 2)
                     # (the volume of the game, then the share of the family)
+                    tone = getattr(self, '_tone_preview', cvoicetone.setting(self.config))
+                    sound = cvoicetone.adjusted(sound, family, tone)
                     sound.set_volume(min(1.0, volume) * share)
                     self.logs.info(f"Play {sound_file} at volume {volume}")
                     play_sound = sound.play()

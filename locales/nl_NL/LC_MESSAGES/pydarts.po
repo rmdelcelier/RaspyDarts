@@ -13628,3 +13628,24 @@ msgstr "Onze namen tonen"
 
 msgid "online-set-names-help"
 msgstr "Jullie online partijen kunnen op andere automaten en op RaspyHub bekeken worden. Nee: de kijkers lezen « Speler 1 », « Speler 2 »… in plaats van jullie namen, zonder afbeelding. Een speler wiens RaspyHub-account niet zichtbaar is voor anderen blijft altijd anoniem. De spelers van de partij zien de namen altijd. Webcam en microfoon gaan alleen naar de spelers van de partij."
+
+msgid "sound-output-bluetooth"
+msgstr "Bluetooth"
+
+msgid "voice_tone"
+msgstr "Lage stemtonen"
+
+msgid "mix_balance"
+msgstr "RaspyDarts / Spotify"
+
+msgid "bt-auto"
+msgstr "Automatisch Bluetooth"
+
+msgid "bt-refresh"
+msgstr "Vernieuwen"
+
+msgid "bt-empty"
+msgstr "Geen verbonden luidspreker · Vernieuwen"
+
+msgid "bt-offline"
+msgstr "Luidspreker niet verbonden"

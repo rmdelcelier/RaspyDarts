@@ -131,6 +131,8 @@ DefaultConfig['SectionGlobals'] = {
     # Output of the sound : auto (a USB card when plugged, else HDMI), hdmi, jack, usb
     # (include/caudio.py)
     'sound_output': 'auto',
+    'mix_balance': 50,
+    'voice_tone': 100,
     # Lecteur MP3 (include/cmusic.py) : source of the tracks (empty : the USB keys, /a/folder,
     # //server/share, server:/path) and volume (percent)
     'music_source': '',
@@ -1716,6 +1718,8 @@ class Config:
         self.conf += f"dmd_player_color:{Global.get('dmd_player_color', False)}\n"
         self.conf += "### Output of the sound : auto (USB sound card when plugged, else HDMI), hdmi, jack, usb\n"
         self.conf += f"sound_output:{Global.get('sound_output', 'auto')}\n"
+        self.conf += f"mix_balance:{Global.get('mix_balance', 50)}\n"
+        self.conf += f"voice_tone:{Global.get('voice_tone', 100)}\n"
         self.conf += "### Lecteur MP3 : source of the tracks (empty : USB keys, /a/folder, //server/share, server:/path) and volume\n"
         self.conf += f"music_source:{Global.get('music_source', '')}\n"
         self.conf += f"music_volume:{Global.get('music_volume', 35)}\n"

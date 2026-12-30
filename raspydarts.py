@@ -397,7 +397,7 @@ if not Config.file_exists and False:
 
 # Output of the sound : HDMI, jack, USB sound card or automatic (in a thread : PipeWire may come
 # after the game)
-caudio.apply(Config.get_value('SectionGlobals', 'sound_output', False) or 'auto', logs)
+caudio.apply(Config.get_value('SectionGlobals', 'sound_output', False) or 'auto', logs, Config.config['SectionGlobals'])
 
 ##############
 # AUTO UPDATE
@@ -1920,7 +1920,7 @@ try:
                         idle_light(False)
                         idle_light(True)
 
-                        caudio.apply(Config.get_value('SectionGlobals', 'sound_output', False) or 'auto', logs)
+                        caudio.apply(Config.get_value('SectionGlobals', 'sound_output', False) or 'auto', logs, Config.config['SectionGlobals'])
                         logs.update_facility(int(Config.get_value('SectionGlobals', 'debuglevel')))
                         display.wait_event_time = int(Config.get_value('SectionGlobals', 'waitevent_time'))
                         display.file_class.reset_theme(Config.get_value('SectionGlobals', 'colorset'))
