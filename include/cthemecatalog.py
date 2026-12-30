@@ -4,7 +4,9 @@ RaspyHub (the API of the themes, include/cthemehub.py).
 
 - The catalogue read again at each opening : on the left its themes (the most recent first ; the
   one installed here, or its update), on the right their captures (one after the other every few
-  seconds, or with the arrows), what is known of the theme under them.
+  seconds, or with the arrows), what is known of the theme under them. A theme with an animated
+  background : its preview (preview_url, a small video made by RaspyHub) played once first, when
+  the player stays on the theme ; its first capture until then, or if it cannot be played.
 - Télécharger : the zip through the address given by the catalogue (it can lead elsewhere :
   Google Drive), then installed as an imported theme (include/cthemefiles.py), its id and its
   version kept with it, then « Appliquer le thème ? ».
@@ -30,6 +32,9 @@ from include import cthemehub
 CACHE_MOST = 50 * 1024 ** 2
 # A capture shown this long, then the next one
 TURN = 4.0
+# On a theme this long : its animated preview read and played ; not there after this : its captures
+SETTLE = 0.7
+PREVIEW_WAIT = 15.0
 # A theme bigger than this : its size said before it is downloaded
 BIG = 100 * 1024 ** 2
 # The wheel of a knob : through the themes and the buttons (the arrows of the keyboard : the captures)
@@ -166,13 +171,19 @@ class Captures:
         return os.path.join(cache_dir(), f"{theme['id']}-v{theme.get('version') or 1}-{number}.jpg")
 
     def path(self, theme, number):
-        path = self.file(theme, number)
+        urls = theme.get('capture_urls') or []
+        return self.ask(self.file(theme, number), urls[number - 1] if number <= len(urls) else None)
+
+    @staticmethod
+    def preview_file(theme):
+        return os.path.join(cache_dir(), f"{theme['id']}-v{theme.get('version') or 1}-preview.mp4")
+
+    def ask(self, path, url):
         if os.path.isfile(path):
             return path
-        urls = theme.get('capture_urls') or []
-        if number <= len(urls) and path not in self.asked:
+        if url and path not in self.asked:
             self.asked.add(path)
-            threading.Thread(target=self.fetch, args=(urls[number - 1], path), daemon=True).start()
+            threading.Thread(target=self.fetch, args=(url, path), daemon=True).start()
         return None
 
     def fetch(self, url, path):
@@ -187,6 +198,62 @@ class Captures:
         except Exception as error:    # pylint: disable=broad-except
             self.failed.add(path)
             self.logs.warning(f"RaspyHub : capture {url} not read ({error})")
+
+
+class Preview:
+    '''
+    The animated preview of the theme shown : one at a time, played by ffmpeg in the box of the
+    captures (VideoPreview of the explorer)
+    '''
+
+    def __init__(self, screen, captures):
+        self.screen = screen
+        self.captures = captures
+        self.player = None
+        self.path = None
+
+    def offered(self, theme):
+        ''' The theme has one, which can be played as far as known '''
+        return bool(theme.get('preview_url')) and self.captures.preview_file(theme) not in self.captures.failed
+
+    def play(self, theme, box):
+        '''
+        Read if it is not here, then played ; called again until it is
+        '''
+        from include import cexplorer    # pylint: disable=import-outside-toplevel
+        path = self.captures.ask(self.captures.preview_file(theme), theme.get('preview_url'))
+        if path is None:
+            return
+        if self.path != path:
+            self.stop()
+            self.path = path
+            self.player = cexplorer.VideoPreview(self.screen, path, box, later=True)
+            self.screen.idle_hook = self.player.tick
+        elif self.player.failed:
+            self.stop()
+            self.captures.failed.add(path)
+            self.screen.logs.warning(f"RaspyHub : animated preview {os.path.basename(path)} not played")
+            try:
+                # (read again the next time)
+                os.remove(path)
+            except OSError:
+                pass
+
+    def draw(self):
+        ''' Its last frame in the screen being drawn. False : none yet '''
+        return self.player is not None and self.player.draw() is not None
+
+    def seen(self, since):
+        ''' Played once, or not there after a while (since : when it was chosen) '''
+        if self.player is None or self.player.started is None:
+            return time.time() - since >= PREVIEW_WAIT
+        return time.monotonic() - self.player.started >= max(TURN, self.player.length or 0)
+
+    def stop(self):
+        if self.player is not None:
+            self.player.stop()
+            self.screen.idle_hook = None
+        self.player = self.path = None
 
 
 def past_warning(session, answer):
@@ -552,10 +619,45 @@ def bottom_button(zones):
     return next(name for name in ('download', 'delete', 'back') if name in zones)
 
 
-@cbganim.moving
 def catalog_screen(screen):
     '''
     Télécharger depuis RaspyHub : the list of the themes, their captures, Télécharger
+    '''
+    captures = Captures(screen.logs)
+    preview = Preview(screen, captures)
+    try:
+        browse_catalog(screen, captures, preview)
+    finally:
+        preview.stop()
+
+
+def wait_input(screen, theme, view, turned, preview, area):
+    '''
+    An input, or None : something to draw again (the next view, a capture read, a preview which cannot
+    be played). Until then the screen is not drawn again : the preview goes on in it.
+    view : (animated preview shown, views of the theme, file of the capture waited for or None)
+    '''
+    animated, count, waited = view
+    captures = preview.captures
+    while True:
+        key = screen.rpi.listen_inputs(['arrows', 'fx'], ['escape', 'enter', 'space', 'BACKUPBUTTON', 'single-click', 'resize'],
+                                       timeout=300)
+        if key is not False and key is not None:
+            return key
+        if animated and time.time() - turned >= SETTLE:
+            preview.play(theme, area)
+            if not preview.offered(theme):
+                return None
+        if waited is not None and (os.path.isfile(waited) or waited in captures.failed):
+            return None
+        if count > 1 and (preview.seen(turned) if animated else time.time() - turned >= TURN):
+            return None
+
+
+@cbganim.moving
+def browse_catalog(screen, captures, preview):
+    '''
+    The catalogue shown until the player leaves it (its animated preview stopped by catalog_screen)
     '''
     from include import cautodartsmenu    # pylint: disable=import-outside-toplevel
     from include import cmenueditor    # pylint: disable=import-outside-toplevel
@@ -577,7 +679,6 @@ def catalog_screen(screen):
     if not themes:
         screen.message([translate(screen, 'hub-catalog-empty')], 3500, None, 'middle', 'big')
         return
-    captures = Captures(screen.logs)
     here = installed(screen, themes)
     unit_x, unit_y = screen.res['x'] / 16, screen.res['y'] / 16
     selected, number, focus = 0, 1, 'list'
@@ -588,8 +689,14 @@ def catalog_screen(screen):
         theme = themes[selected]
         if focus == 'delete' and theme.get('id') not in own:
             focus = 'download'
-        count = max(1, int(theme.get('captures') or len(theme.get('capture_urls') or []) or 1))
+        # Its views : its animated preview first (its first capture until it plays), then its captures
+        animated = preview.offered(theme)
+        count = max(1, int(theme.get('captures') or len(theme.get('capture_urls') or []) or 1)) + int(animated)
         number = max(1, min(number, count))
+        capture = max(1, number - int(animated))
+        animated = animated and number == 1
+        if not animated or preview.path != captures.preview_file(theme):
+            preview.stop()
         screen.display_background()
         white = screen.text_on_background()
         screen.menu_header(translate(screen, 'theme-import-raspyhub'),
@@ -609,7 +716,8 @@ def catalog_screen(screen):
             zones[('theme', index)] = tuple(rect)
         # On the right : its capture, what is known of it
         area = pygame.Rect(int(6.0 * unit_x), int(3.0 * unit_y), int(9.5 * unit_x), int(7.6 * unit_y))
-        path = captures.path(theme, number)
+        path = captures.path(theme, capture)
+        waited = None
         if path is not None:
             key = (path, area.size)
             if key not in shown:
@@ -619,11 +727,14 @@ def catalog_screen(screen):
             image = shown[key]
         else:
             image = None
-        if image is not None:
+        if animated and preview.draw():
+            pass
+        elif image is not None:
             screen.blit(image, image.get_rect(center=area.center))
         else:
             # No address (a theme of this borne not online) or not read : unavailable
-            unavailable = number > len(theme.get('capture_urls') or []) or captures.file(theme, number) in captures.failed
+            unavailable = capture > len(theme.get('capture_urls') or []) or captures.file(theme, capture) in captures.failed
+            waited = None if unavailable or path is not None else captures.file(theme, capture)
             waiting = 'hub-capture-unavailable' if unavailable else 'hub-capture-loading'
             cmenueditor.paragraph(screen, translate(screen, waiting), area, white)
         zones['previous'] = (area.x, area.y, area.width // 2, area.height)
@@ -653,11 +764,10 @@ def catalog_screen(screen):
         zones['back'] = screen.display_button(focus == 'back', 'back', special='escape')
         screen.update_screen()
 
-        key = screen.rpi.listen_inputs(['arrows', 'fx'], ['escape', 'enter', 'space', 'BACKUPBUTTON', 'single-click', 'resize'],
-                                       timeout=300)
-        if key is False or key is None or key == 'resize':
-            # Nothing pressed : the next capture after a while
-            if time.time() - turned >= TURN and count > 1:
+        key = wait_input(screen, theme, (animated, count, waited), turned, preview, area)
+        if key is None or key == 'resize':
+            # Nothing pressed : the next view after a while
+            if count > 1 and (preview.seen(turned) if animated and preview.offered(theme) else time.time() - turned >= TURN):
                 number = number % count + 1
                 turned = time.time()
             continue
@@ -723,6 +833,8 @@ def catalog_screen(screen):
                 # Valider on a theme : Télécharger chosen (one more Valider downloads it)
                 focus = 'download'
                 continue
+            preview.stop()
+            turned = time.time()
             if focus == 'delete':
                 if theme.get('id') in own and remove(screen, theme):
                     own.pop(theme.get('id'), None)

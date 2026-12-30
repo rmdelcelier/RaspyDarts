@@ -443,11 +443,12 @@ class VideoPreview:
     A video played in the box of the preview while it is selected : ffmpeg at the size of the
     box (its proportions kept), at its own pace, looping, at the lowest priority ; its last
     frame drawn at each turn of the reading of the inputs (tick). Nothing prepared : on a Pi 3,
-    10 to 15 frames a second
+    10 to 15 frames a second. later : its size read in the background too (nothing waits for it).
+    failed : it cannot be played ; started : when its first frame was there
     '''
     RATE = 15
 
-    def __init__(self, screen, path, box):
+    def __init__(self, screen, path, box, later=False):
         self.screen = screen
         self.path = path
         self.box = pygame.Rect(box)
@@ -458,8 +459,11 @@ class VideoPreview:
         self.drawn = False
         self.process = None
         self.stopped = False
-        self.probe()
-        threading.Thread(target=self.run, daemon=True).start()
+        self.failed = False
+        self.started = None
+        if not later:
+            self.probe()
+        threading.Thread(target=self.play, daemon=True).start()
 
     def probe(self):
         try:
@@ -480,18 +484,27 @@ class VideoPreview:
             parts.append(f"{self.length:.0f} s")
         return ' · '.join(parts) if self.size else f"{parts[0]} · {translate('explorer-video-loading')}"
 
+    def play(self):
+        if self.size is None:
+            self.probe()
+        self.run()
+        # (it loops until stop : ended by itself, it cannot be played)
+        self.failed = not self.stopped
+
     def run(self):
         if self.stopped or not self.size:
             return
         ratio = min(self.box.w / self.size[0], self.box.h / self.size[1])
         width, height = max(2, int(self.size[0] * ratio) // 2 * 2), max(2, int(self.size[1] * ratio) // 2 * 2)
         frame = width * height * 4
+        # (made bigger the quick way : the usual one is too slow for a Pi Zero 2, fast_bilinear turns to green)
+        quick = ':flags=bilinear' if ratio > 1 else ''
 
         def lowest():
             os.nice(15)
         try:
             self.process = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-threads', '1', '-re', '-stream_loop', '-1',  # pylint: disable=consider-using-with
-                                             '-i', self.path, '-an', '-vf', f"fps={self.RATE},scale={width}:{height}",
+                                             '-i', self.path, '-an', '-vf', f"fps={self.RATE},scale={width}:{height}{quick}",
                                              '-pix_fmt', 'rgb0', '-f', 'rawvideo', '-'],
                                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
                                             preexec_fn=lowest)
@@ -505,20 +518,30 @@ class VideoPreview:
             if len(data) < frame:
                 return
             self.latest = (data, (width, height))
+            if self.started is None:
+                self.started = time.monotonic()
 
     def tick(self):
         '''
         The last frame read drawn in its box (once the box is drawn)
         '''
-        latest = self.latest
-        if latest is None or latest is self.shown or self.stopped:
+        if self.latest is self.shown or self.stopped:
             return
+        self.screen.update_screen(rect=self.draw())
+
+    def draw(self):
+        '''
+        The last frame read put in its box, not sent to the screen ; its place, None : no frame yet
+        '''
+        latest = self.latest
+        if latest is None:
+            return None
         self.shown = latest
         data, size = latest
         picture = pygame.image.frombuffer(data, size, 'RGBX')
         rect = picture.get_rect(center=self.box.center)
         self.screen.screen.blit(picture, rect)
-        self.screen.update_screen(rect=rect)
+        return rect
 
     def stop(self):
         self.stopped = True
