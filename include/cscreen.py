@@ -144,6 +144,21 @@ def intro_is_playing():
     except OSError:
         return False
 
+def intro_not_followed():
+    '''
+    True once after the intro video of this start of the Raspberry (scripts/Intro.sh leaves the id of
+    the start) : the window of the game may open after its end (a slow start), the picture of the
+    desktop was seen until the menu. False when only the game is started again
+    '''
+    mark = os.path.join(cpaths.user_dir(), 'cache', 'intro-boot')
+    try:
+        with open(mark, encoding='ascii') as played, open('/proc/sys/kernel/random/boot_id', encoding='ascii') as current:
+            same = played.read().strip() == current.read().strip()
+        os.remove(mark)
+        return same
+    except (OSError, ValueError):
+        return False
+
 def intro_over_screen():
     '''
     True if the intro video is played by omxplayer : on a layer of the firmware, above the
@@ -1000,7 +1015,8 @@ class Screen(pygame.Surface):
         try:
             width, height = self.screen.get_size()
             source, fill, name = self.STARTUP_PICTURE, True, 'demarrage'
-            if os.path.isfile(self.INTRO_LAST_PICTURE) and intro_is_playing():
+            follows = intro_not_followed()
+            if os.path.isfile(self.INTRO_LAST_PICTURE) and (follows or intro_is_playing()):
                 source, fill, name = self.INTRO_LAST_PICTURE, False, 'demarrage-intro'
             kept = os.path.join(cpaths.user_dir(), 'cache', f'{name}-{width}x{height}.jpg')
             if os.path.isfile(kept) and os.path.getmtime(kept) >= os.path.getmtime(source):

@@ -206,6 +206,9 @@ last_picture() {
 	else
 		rm -f "$PYDARTS_HOME/cache/intro-fin.png"
 	fi
+	# The intro of this start, not seen by the game yet : its window opened after the end of the video (a slow
+	# start) shows its last picture too (include/cscreen.py intro_not_followed)
+	cp -f /proc/sys/kernel/random/boot_id "$PYDARTS_HOME/cache/intro-boot" 2> /dev/null
 	# (kept by older versions, which delayed the video so that it ended with the menu)
 	rm -f "$PYDARTS_HOME/cache/menu-demarrage" "$PYDARTS_HOME/cache/intro-durees"
 }
