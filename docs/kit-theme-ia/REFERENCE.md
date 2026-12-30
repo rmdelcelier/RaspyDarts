@@ -439,5 +439,5 @@ Le nom affiché s'écrit dans `text` : `text: High Score`. Un bouton de jeu a un
 
 ### Boutons fournis par le jeu
 
-- Paramètres (`miscellaneous`) : Mes joueurs, Jeux favoris, Réglages jeux en ligne, Paramétrage du jeu, Animations Leds, Paramétrage matériel, Gestion des sauvegardes, Mode exposition, Afficheur DMD (Raspy2DMD), Autodarts, GranBoard, ChtiMISS, Commande vocale, Modifier les écrans, Retour, Vérifier les mises à jour.
+- Paramètres (`miscellaneous`) : Mes joueurs, Jeux favoris, Réglages jeux en ligne, Paramétrage du jeu, Animations Leds, Paramétrage matériel, Gestion des sauvegardes, Mode exposition, Afficheur DMD (Raspy2DMD), Autodarts, Cible Bluetooth, ChtiMISS, Commande vocale, Modifier les écrans, Retour, Vérifier les mises à jour.
 - Paramétrage matériel (`settings`) : Paramétrage des boutons et toys, Paramétrage des leds, Affectation des leds, Paramétrage couleur segment d'origine, Paramétrage de la caméra, Paramétrage boutons, molettes et manettes USB, Monnayeur, LED des boutons, Test des boutons, Test de la cible, Test des toys, Carte et lecture des fléchettes, LED de la cible, Réinitialiser, Retour.

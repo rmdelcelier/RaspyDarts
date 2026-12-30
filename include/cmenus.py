@@ -60,7 +60,7 @@ ACTIONS = {
     'raspy2dmd': 'raspy2dmd',
     # Autodarts : its cameras read the darts (include/cautodartsmenu.py)
     'autodarts': 'autodarts',
-    # GranBoard : an electronic board by Bluetooth (include/cgranboardmenu.py, raspydarts_granboard.py)
+    # Cible Bluetooth : an electronic board (GranBoard, ED900...) (include/cgranboardmenu.py, raspydarts_granboard.py)
     'granboard': 'granboard',
     # ChtiMISS : a piezo sensor counts the darts out of the target (include/cchtimissmenu.py)
     'chtimiss': 'chtimiss',

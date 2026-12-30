@@ -144,11 +144,12 @@ def target_parts(screen):
 def card_name(screen):
     '''
     The name of the interface card whose wiring the file has (several cards wired alike : their
-    names together ; the one whose segments the file has too, if there is one), GranBoard, Autodarts, or None : a card of its own
+    names together ; the one whose segments the file has too, if there is one), the Bluetooth board, Autodarts, or None : a card of its own
     '''
     from include import cautodarts, cgranboardconfig    # pylint: disable=import-outside-toplevel
     if cgranboardconfig.enabled():
-        return cwizard.CARDS[cwizard.GRANBOARD][0]
+        used = cgranboardconfig.family().code
+        return next(cwizard.CARDS[code][0] for code, family in cwizard.BLUETOOTH.items() if family == used)
     if cautodarts.load().get('enabled'):
         return 'Autodarts'
 
@@ -168,7 +169,7 @@ def card_name(screen):
     segments = {key: str(value).strip() for key, value in section(screen, 'SectionKeys').items() if str(value).strip()}
     order = cwizard.CURRENT + cwizard.OLD
     for code in sorted(screen.CARD_SETTERS, key=lambda code: order.index(code) if code in order else len(order)):
-        if code in (cwizard.AUTODARTS, cwizard.GRANBOARD) or code not in cwizard.CARDS:
+        if code == cwizard.AUTODARTS or code in cwizard.BLUETOOTH or code not in cwizard.CARDS:
             continue
         probe = Probe()
         try:
@@ -189,7 +190,7 @@ def card_name(screen):
 
 def card_code(screen):
     '''
-    The code of the card of the file, as the wizard knows them (Mm, Ch...), GRANBOARD, AUTODARTS, OTHER (a
+    The code of the card of the file, as the wizard knows them (Mm, Ch..., BLUETOOTH), AUTODARTS, OTHER (a
     wiring of its own), None : nothing set
     '''
     name = card_name(screen)
@@ -200,7 +201,7 @@ def card_code(screen):
     if name == 'Autodarts':
         return cwizard.AUTODARTS
     label = name.split(' / ')[0]
-    return next((code for code in cwizard.CURRENT + cwizard.OLD + [cwizard.GRANBOARD] if cwizard.CARDS.get(code, ('',))[0] == label), None)
+    return next((code for code in cwizard.CURRENT + cwizard.OLD + list(cwizard.BLUETOOTH) if cwizard.CARDS.get(code, ('',))[0] == label), None)
 
 
 def buttons_of(screen):

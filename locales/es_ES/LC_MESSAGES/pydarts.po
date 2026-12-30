@@ -11637,13 +11637,10 @@ msgid "options-favorite-removed"
 msgstr "Quitado de tus favoritos"
 
 msgid "granboard"
-msgstr "GranBoard"
-
-msgid "granboard-sub"
-msgstr "Configuración Bluetooth"
+msgstr "Diana Bluetooth"
 
 msgid "granboard-mode"
-msgstr "Modo GranBoard"
+msgstr "Jugar con esta diana"
 
 msgid "granboard-mode-on"
 msgstr "Activado"
@@ -11682,7 +11679,7 @@ msgid "granboard-no-address"
 msgstr "Sin configurar"
 
 msgid "granboard-search"
-msgstr "Buscar una GranBoard"
+msgstr "Buscar la diana"
 
 msgid "granboard-test-hits"
 msgstr "Probar los impactos"
@@ -11691,16 +11688,16 @@ msgid "granboard-test-leds"
 msgstr "Probar los LED"
 
 msgid "granboard-saved"
-msgstr "GranBoard guardada"
+msgstr "Diana guardada"
 
 msgid "granboard-search-first"
-msgstr "Busque primero una GranBoard"
+msgstr "Busque primero la diana"
 
 msgid "granboard-confirm-on"
-msgstr "¿Activar la GranBoard? El juego se reiniciará"
+msgstr "¿Jugar con esta diana? El juego se reiniciará"
 
 msgid "granboard-confirm-off"
-msgstr "¿Desactivar la GranBoard? El juego se reiniciará"
+msgstr "¿Dejar de jugar con esta diana? El juego se reiniciará"
 
 msgid "granboard-led-sent"
 msgstr "Animación enviada a la diana"
@@ -11715,7 +11712,7 @@ msgid "granboard-error"
 msgstr "Error de Bluetooth"
 
 msgid "granboard-none"
-msgstr "Ninguna GranBoard encontrada: enciéndala y acérquela"
+msgstr "Ninguna diana encontrada: enciéndala y acérquela"
 
 msgid "granboard-next-page"
 msgstr "Página siguiente"
@@ -11730,7 +11727,7 @@ msgid "granboard-points"
 msgstr "{n} puntos"
 
 msgid "granboard-button"
-msgstr "Botón rojo"
+msgstr "Botón Jugador siguiente"
 
 msgid "granboard-button-waiting"
 msgstr "En espera"
@@ -11743,6 +11740,18 @@ msgstr "Historial"
 
 msgid "granboard-reset"
 msgstr "Poner a cero"
+
+msgid "bluetooth-inner"
+msgstr "interior"
+
+msgid "bluetooth-frame"
+msgstr "Última trama"
+
+msgid "bluetooth-all"
+msgstr "Ver todos los dispositivos Bluetooth"
+
+msgid "bluetooth-about-sdb"
+msgstr "Decathlon ED900, SDB-C1, Lit Board V2: en pruebas"
 
 msgid "voice"
 msgstr "Control por voz"
@@ -13219,6 +13228,12 @@ msgstr "GranBoard por Bluetooth"
 
 msgid "wizard-card-granboard-sub"
 msgstr "Diana electrónica, sin tarjeta de interfaz"
+
+msgid "wizard-card-sdb-sub"
+msgstr "Decathlon, Lit Board V2, por Bluetooth (en pruebas)"
+
+msgid "wizard-card-sdb"
+msgstr "ED900 y dianas SDB"
 
 msgid "ledmap-sweep"
 msgstr "En su diana, la luz debe dar la vuelta como los puntos amarillos: desde el 20, en el sentido de las agujas del reloj, un segmento tras otro, y luego el centro. Si no, cambie la respuesta."

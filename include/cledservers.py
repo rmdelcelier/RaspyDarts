@@ -16,7 +16,7 @@ STOP_WAIT = 6
 
 def granboard_plays():
     '''
-    The game played on a GranBoard (Paramètres > GranBoard) : the target wired to the Raspberry is not used, its LED
+    The game played on a Bluetooth board (Paramètres > Cible Bluetooth) : the target wired to the Raspberry is not used, its LED
     stay off
     '''
     from include import cgranboardmenu    # pylint: disable=import-outside-toplevel
@@ -61,7 +61,7 @@ class LedServers:
                                      'logs/StripLeds.log')
         if self.config.file_exists and str(leds['PIN_TARGETLED']) in PINS and granboard_plays():
             # (they keep what was lit when the game stopped : off once)
-            self.logs.info("GranBoard : the LED of the target stay off")
+            self.logs.info("Bluetooth board : the LED of the target stay off")
             self.launch(['sudo', 'python3', f'{cpaths.ROOT_DIR}/addons/TargetLeds_Server.py', '-off',
                          f"-type={type_of(leds.get('TYP_TARGETLED'))}", '10', f'{self.dispatcher.target_topic}', f'{target_leds}',
                          f"{leds['PIN_TARGETLED']}", f"{leds['BRI_TARGETLED']}"], 'logs/TargetLeds.log')

@@ -11204,13 +11204,10 @@ msgid "options-favorite-removed"
 msgstr "Retiré de vos favoris"
 
 msgid "granboard"
-msgstr "GranBoard"
-
-msgid "granboard-sub"
-msgstr "Configuration Bluetooth"
+msgstr "Cible Bluetooth"
 
 msgid "granboard-mode"
-msgstr "Mode GranBoard"
+msgstr "Jouer avec cette cible"
 
 msgid "granboard-mode-on"
 msgstr "Activé"
@@ -11249,7 +11246,7 @@ msgid "granboard-no-address"
 msgstr "Non configurée"
 
 msgid "granboard-search"
-msgstr "Rechercher une GranBoard"
+msgstr "Rechercher la cible"
 
 msgid "granboard-test-hits"
 msgstr "Tester les impacts"
@@ -11258,16 +11255,16 @@ msgid "granboard-test-leds"
 msgstr "Tester les LED"
 
 msgid "granboard-saved"
-msgstr "GranBoard mémorisée"
+msgstr "Cible mémorisée"
 
 msgid "granboard-search-first"
-msgstr "Recherchez d'abord une GranBoard"
+msgstr "Recherchez d'abord la cible"
 
 msgid "granboard-confirm-on"
-msgstr "Activer la GranBoard ? Le jeu va redémarrer"
+msgstr "Jouer avec cette cible ? Le jeu va redémarrer"
 
 msgid "granboard-confirm-off"
-msgstr "Désactiver la GranBoard ? Le jeu va redémarrer"
+msgstr "Ne plus jouer avec cette cible ? Le jeu va redémarrer"
 
 msgid "granboard-led-sent"
 msgstr "Animation envoyée à la cible"
@@ -11282,7 +11279,7 @@ msgid "granboard-error"
 msgstr "Erreur Bluetooth"
 
 msgid "granboard-none"
-msgstr "Aucune GranBoard trouvée : allumez-la et approchez-la"
+msgstr "Aucune cible trouvée : allumez-la et approchez-la"
 
 msgid "granboard-next-page"
 msgstr "Page suivante"
@@ -11297,7 +11294,7 @@ msgid "granboard-points"
 msgstr "{n} points"
 
 msgid "granboard-button"
-msgstr "Bouton rouge"
+msgstr "Bouton Joueur suivant"
 
 msgid "granboard-button-waiting"
 msgstr "En attente"
@@ -11310,6 +11307,18 @@ msgstr "Historique"
 
 msgid "granboard-reset"
 msgstr "Remise à zéro"
+
+msgid "bluetooth-inner"
+msgstr "intérieur"
+
+msgid "bluetooth-frame"
+msgstr "Dernière trame"
+
+msgid "bluetooth-all"
+msgstr "Voir tous les appareils Bluetooth"
+
+msgid "bluetooth-about-sdb"
+msgstr "Decathlon ED900, SDB-C1, Lit Board V2 : à l'essai"
 
 msgid "voice"
 msgstr "Commande vocale"
@@ -12786,6 +12795,12 @@ msgstr "GranBoard en Bluetooth"
 
 msgid "wizard-card-granboard-sub"
 msgstr "Cible électronique, sans carte d'interface"
+
+msgid "wizard-card-sdb-sub"
+msgstr "Decathlon, Lit Board V2, par Bluetooth (à l'essai)"
+
+msgid "wizard-card-sdb"
+msgstr "ED900 et cibles SDB"
 
 msgid "ledmap-sweep"
 msgstr "Sur votre cible, la lumière doit tourner comme les points jaunes : à partir du 20, dans le sens des aiguilles d'une montre, un segment après l'autre, puis le centre. Sinon, changez la réponse."

@@ -11632,13 +11632,10 @@ msgid "options-favorite-removed"
 msgstr "Aus Ihren Favoriten entfernt"
 
 msgid "granboard"
-msgstr "GranBoard"
-
-msgid "granboard-sub"
-msgstr "Bluetooth-Einstellungen"
+msgstr "Bluetooth-Scheibe"
 
 msgid "granboard-mode"
-msgstr "GranBoard-Modus"
+msgstr "Mit dieser Scheibe spielen"
 
 msgid "granboard-mode-on"
 msgstr "An"
@@ -11677,7 +11674,7 @@ msgid "granboard-no-address"
 msgstr "Nicht eingestellt"
 
 msgid "granboard-search"
-msgstr "GranBoard suchen"
+msgstr "Scheibe suchen"
 
 msgid "granboard-test-hits"
 msgstr "Treffer testen"
@@ -11686,16 +11683,16 @@ msgid "granboard-test-leds"
 msgstr "LEDs testen"
 
 msgid "granboard-saved"
-msgstr "GranBoard gespeichert"
+msgstr "Scheibe gespeichert"
 
 msgid "granboard-search-first"
-msgstr "Suchen Sie zuerst eine GranBoard"
+msgstr "Suchen Sie zuerst die Scheibe"
 
 msgid "granboard-confirm-on"
-msgstr "GranBoard einschalten? Das Spiel startet neu"
+msgstr "Mit dieser Scheibe spielen? Das Spiel startet neu"
 
 msgid "granboard-confirm-off"
-msgstr "GranBoard ausschalten? Das Spiel startet neu"
+msgstr "Nicht mehr mit dieser Scheibe spielen? Das Spiel startet neu"
 
 msgid "granboard-led-sent"
 msgstr "Animation an die Scheibe gesendet"
@@ -11710,7 +11707,7 @@ msgid "granboard-error"
 msgstr "Bluetooth-Fehler"
 
 msgid "granboard-none"
-msgstr "Keine GranBoard gefunden: einschalten und näher stellen"
+msgstr "Keine Scheibe gefunden: einschalten und näher stellen"
 
 msgid "granboard-next-page"
 msgstr "Nächste Seite"
@@ -11725,7 +11722,7 @@ msgid "granboard-points"
 msgstr "{n} Punkte"
 
 msgid "granboard-button"
-msgstr "Roter Knopf"
+msgstr "Taste Nächster Spieler"
 
 msgid "granboard-button-waiting"
 msgstr "Wartet"
@@ -11738,6 +11735,18 @@ msgstr "Verlauf"
 
 msgid "granboard-reset"
 msgstr "Zurücksetzen"
+
+msgid "bluetooth-inner"
+msgstr "innen"
+
+msgid "bluetooth-frame"
+msgstr "Letztes Datenpaket"
+
+msgid "bluetooth-all"
+msgstr "Alle Bluetooth-Geräte anzeigen"
+
+msgid "bluetooth-about-sdb"
+msgstr "Decathlon ED900, SDB-C1, Lit Board V2: in Erprobung"
 
 msgid "voice"
 msgstr "Sprachsteuerung"
@@ -13214,6 +13223,12 @@ msgstr "GranBoard über Bluetooth"
 
 msgid "wizard-card-granboard-sub"
 msgstr "Elektronische Scheibe, ohne Interface-Karte"
+
+msgid "wizard-card-sdb-sub"
+msgstr "Decathlon, Lit Board V2, per Bluetooth (in Erprobung)"
+
+msgid "wizard-card-sdb"
+msgstr "ED900 und SDB-Scheiben"
 
 msgid "ledmap-sweep"
 msgstr "Auf Ihrer Scheibe muss das Licht wie die gelben Punkte herumlaufen: ab der 20 im Uhrzeigersinn, ein Segment nach dem anderen, dann das Bull. Sonst ändern Sie die Antwort."

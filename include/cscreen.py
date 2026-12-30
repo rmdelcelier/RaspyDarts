@@ -2141,7 +2141,7 @@ class Screen(pygame.Surface):
         return True
 
     # The settings of each interface card (include/cconfig.py) ; Ad (Autodarts reads the darts, its screen
-    # right after) and Gbt (a GranBoard) : no card
+    # right after) and Gbt, Sdb (a Bluetooth board) : no card
     CARD_SETTERS = {'Jo': 'set_jo_card_config', 'Re': 'set_jo_card_config', 'Jo416': 'set_jo_416_card_config',
                     'Ji': 'set_ji_card_config', 'Mm': 'set_ji_card_config', 'Ji2': 'set_ji2_card_config',
                     'Ji3': 'set_ji2_card_config', 'MMWVdarts': 'set_mmworks_vdartscard_config',
@@ -2149,7 +2149,7 @@ class Screen(pygame.Surface):
                     'ED': 'set_ed900_card_config', 'Lk': 'set_linker_card_config', 'Lk+': 'set_linker_card_config',
                     'Jt': 'set_jt_card_config', 'Jt2': 'set_jt2_card_config',
                     'Jiz': 'set_jiz_card_config', 'Ch': 'set_clk_card_config',
-                    'Ad': 'set_no_card_config', 'Gbt': 'set_no_card_config'}
+                    'Ad': 'set_no_card_config', 'Gbt': 'set_no_card_config', 'Sdb': 'set_no_card_config'}
 
     WIZARD_STEPS = ('language', 'orientation', 'wifi', 'hostname', 'card', 'autodarts', 'granboard', 'au_pins', 'leds_ji', 'led_board',
                     'leds_target', 'tire', 'tire_order', 'led_map', 'leds',
@@ -2181,7 +2181,7 @@ class Screen(pygame.Surface):
                 continue
             if name == 'autodarts' and state.get('card') != 'Ad':
                 continue
-            if name == 'granboard' and state.get('card') != cwizard.GRANBOARD:
+            if name == 'granboard' and state.get('card') not in cwizard.BLUETOOTH:
                 continue
             if name == 'orientation' and not state.get('orientation'):
                 continue
@@ -2226,30 +2226,27 @@ class Screen(pygame.Surface):
             cautodartsmenu.autodarts_menu(self)
             return 'next'
         if step == 'granboard':
-            # A GranBoard by Bluetooth : searched and chosen now ; the game started again with it at
+            # A board by Bluetooth : searched and chosen now ; the game started again with it at
             # the end of the wizard (RaspyDarts.sh). Retour : the cards again
             from include import cgranboardconfig, cgranboardmenu    # pylint: disable=import-outside-toplevel
-            address = cgranboardmenu.select_granboard(self)
+            family = cwizard.BLUETOOTH[state['card']]
+            address = cgranboardmenu.select_board(self, family)
             if not address:
                 return cwizard.BACK
-            settings = cgranboardconfig.load()
-            settings.update(address=address, enabled=True)
-            cgranboardconfig.save(settings)
-            self.logs.info(f"Wizard : GranBoard {address} chosen, its mode on")
+            cgranboardconfig.remember(family, address, use=True)
+            self.logs.info(f"Wizard : Bluetooth board {address} ({family}) chosen, read by the game from its next start")
             return 'next'
         if step == 'card':
             card = cwizard.choose_card(self, back=True, current=state.get('card_now'))
             if card == cwizard.BACK:
                 return card
             state['card'] = card
-            if card != cwizard.GRANBOARD:
-                # Another card than a GranBoard : its mode off (the target of the card read)
+            if card not in cwizard.BLUETOOTH:
+                # Another card than a Bluetooth board : this one not read any more (the target of the card is)
                 from include import cgranboardconfig    # pylint: disable=import-outside-toplevel
                 if cgranboardconfig.enabled():
-                    settings = cgranboardconfig.load()
-                    settings['enabled'] = False
-                    cgranboardconfig.save(settings)
-                    self.logs.info("Wizard : another card than the GranBoard, its mode off")
+                    cgranboardconfig.use(None)
+                    self.logs.info("Wizard : another card than the Bluetooth board, not read any more")
             if card in self.CARD_SETTERS:
                 getattr(self.config, self.CARD_SETTERS[card])()
                 # The target read with the wiring of this card from now on (the buttons are

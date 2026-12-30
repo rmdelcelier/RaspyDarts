@@ -60,14 +60,14 @@ et transforme une cible du commerce en borne digne d'une salle de jeux.
 **Raspberry Pi** — Pi Zero 2 W, Pi 3, Pi 4 ou Pi 5, sous **Raspberry Pi OS 13 (Trixie)** avec
 bureau, en 32 ou 64 bits (64 bits pour le Pi 5).
 
-**PC sous Linux** — possible avec Autodarts, une GranBoard ou une cible USB : les broches (cible
+**PC sous Linux** — possible avec Autodarts, une cible Bluetooth ou une cible USB : les broches (cible
 câblée, LED) sont réservées au Raspberry.
 
 **Cible** — au choix :
 
 - une cible électronique câblée sur le Raspberry (Décathlon ED110, VDarts...), directement ou avec
   une carte d'extension MCP23017 si elle demande plus d'entrées que le Pi n'en offre ;
-- une **GranBoard** en Bluetooth ;
+- une cible **Bluetooth** : **GranBoard**, et à l'essai Decathlon ED900, SDB-C1 et Lit Board V2 ;
 - une cible classique lue par les caméras d'**Autodarts**.
 
 **En option**, selon les effets souhaités : rubans de LED WS281x, panneaux LED avec Raspy2DMD,

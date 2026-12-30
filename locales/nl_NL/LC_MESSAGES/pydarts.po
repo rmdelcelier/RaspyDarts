@@ -11641,13 +11641,10 @@ msgid "options-favorite-removed"
 msgstr "Uit je favorieten verwijderd"
 
 msgid "granboard"
-msgstr "GranBoard"
-
-msgid "granboard-sub"
-msgstr "Bluetooth-instellingen"
+msgstr "Bluetooth-bord"
 
 msgid "granboard-mode"
-msgstr "GranBoard-modus"
+msgstr "Met dit bord spelen"
 
 msgid "granboard-mode-on"
 msgstr "Aan"
@@ -11686,7 +11683,7 @@ msgid "granboard-no-address"
 msgstr "Niet ingesteld"
 
 msgid "granboard-search"
-msgstr "Een GranBoard zoeken"
+msgstr "Het bord zoeken"
 
 msgid "granboard-test-hits"
 msgstr "Treffers testen"
@@ -11695,16 +11692,16 @@ msgid "granboard-test-leds"
 msgstr "Leds testen"
 
 msgid "granboard-saved"
-msgstr "GranBoard opgeslagen"
+msgstr "Bord opgeslagen"
 
 msgid "granboard-search-first"
-msgstr "Zoek eerst een GranBoard"
+msgstr "Zoek eerst het bord"
 
 msgid "granboard-confirm-on"
-msgstr "GranBoard inschakelen? Het spel start opnieuw"
+msgstr "Met dit bord spelen? Het spel start opnieuw"
 
 msgid "granboard-confirm-off"
-msgstr "GranBoard uitschakelen? Het spel start opnieuw"
+msgstr "Niet meer met dit bord spelen? Het spel start opnieuw"
 
 msgid "granboard-led-sent"
 msgstr "Animatie naar het bord gestuurd"
@@ -11719,7 +11716,7 @@ msgid "granboard-error"
 msgstr "Bluetooth-fout"
 
 msgid "granboard-none"
-msgstr "Geen GranBoard gevonden: zet het aan en dichterbij"
+msgstr "Geen bord gevonden: zet het aan en dichterbij"
 
 msgid "granboard-next-page"
 msgstr "Volgende pagina"
@@ -11734,7 +11731,7 @@ msgid "granboard-points"
 msgstr "{n} punten"
 
 msgid "granboard-button"
-msgstr "Rode knop"
+msgstr "Knop Volgende speler"
 
 msgid "granboard-button-waiting"
 msgstr "Wachten"
@@ -11747,6 +11744,18 @@ msgstr "Geschiedenis"
 
 msgid "granboard-reset"
 msgstr "Op nul zetten"
+
+msgid "bluetooth-inner"
+msgstr "binnen"
+
+msgid "bluetooth-frame"
+msgstr "Laatste datapakket"
+
+msgid "bluetooth-all"
+msgstr "Alle Bluetooth-apparaten tonen"
+
+msgid "bluetooth-about-sdb"
+msgstr "Decathlon ED900, SDB-C1, Lit Board V2: op proef"
 
 msgid "voice"
 msgstr "Spraakbesturing"
@@ -13223,6 +13232,12 @@ msgstr "GranBoard via Bluetooth"
 
 msgid "wizard-card-granboard-sub"
 msgstr "Elektronisch bord, zonder interfacekaart"
+
+msgid "wizard-card-sdb-sub"
+msgstr "Decathlon, Lit Board V2, via Bluetooth (op proef)"
+
+msgid "wizard-card-sdb"
+msgstr "ED900 en SDB-borden"
 
 msgid "ledmap-sweep"
 msgstr "Op uw bord moet het licht rondgaan zoals de gele punten: vanaf de 20, met de klok mee, het ene segment na het andere, dan de bull. Zo niet, wijzig dan het antwoord."

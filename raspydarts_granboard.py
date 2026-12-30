@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""GranBoard Bluetooth support for RaspyDarts 4.6."""
+"""
+The Bluetooth boards of RaspyDarts : a GranBoard, or a board of another family (include/cbluetoothboards.py).
+--receive reads the board in its own program, --run starts the game with it instead of the target of always.
+"""
 import argparse
 import collections
 import json
@@ -14,17 +17,13 @@ import sys
 import threading
 import time
 
-def load_address():
-    try:
-        from include.cgranboardconfig import CONFIG
-        path = CONFIG
-        settings = json.loads(path.read_text())
-        return str(settings.get("address", "")).strip().upper()
-    except (OSError, ValueError, TypeError):
-        return ""
+def load_board():
+    # (its family, its address)
+    from include import cgranboardconfig
+    return cgranboardconfig.family(), cgranboardconfig.address()
 
-ADDRESS = load_address()
-NOTIFY_UUID = '442f1571-8a00-9a28-cbe1-e1d4212d53eb'
+BOARD, ADDRESS = load_board()
+NOTIFY_UUID = BOARD.notify
 WRITE_UUID = '442f1572-8a00-9a28-cbe1-e1d4212d53eb'
 # GranBoard protocol references:
 # https://github.com/bastiennoel93/granboard-app
@@ -35,12 +34,40 @@ WRITE_UUID = '442f1572-8a00-9a28-cbe1-e1d4212d53eb'
 CODES = {b'2.3@': 'S1', b'2.4@': 'T1', b'2.5@': 'S1', b'2.6@': 'D1', b'9.1@': 'S2', b'9.0@': 'T2', b'9.2@': 'S2', b'8.2@': 'D2', b'7.1@': 'S3', b'7.0@': 'T3', b'7.2@': 'S3', b'8.4@': 'D3', b'0.1@': 'S4', b'0.3@': 'T4', b'0.5@': 'S4', b'0.6@': 'D4', b'5.1@': 'S5', b'5.2@': 'T5', b'5.4@': 'S5', b'4.6@': 'D5', b'1.0@': 'S6', b'1.1@': 'T6', b'1.3@': 'S6', b'4.4@': 'D6', b'11.1@': 'S7', b'11.2@': 'T7', b'11.4@': 'S7', b'8.6@': 'D7', b'6.2@': 'S8', b'6.4@': 'T8', b'6.5@': 'S8', b'6.6@': 'D8', b'9.3@': 'S9', b'9.4@': 'T9', b'9.5@': 'S9', b'9.6@': 'D9', b'2.0@': 'S10', b'2.1@': 'T10', b'2.2@': 'S10', b'4.3@': 'D10', b'7.3@': 'S11', b'7.4@': 'T11', b'7.5@': 'S11', b'7.6@': 'D11', b'5.0@': 'S12', b'5.3@': 'T12', b'5.5@': 'S12', b'5.6@': 'D12', b'0.0@': 'S13', b'0.2@': 'T13', b'0.4@': 'S13', b'4.5@': 'D13', b'10.3@': 'S14', b'10.4@': 'T14', b'10.5@': 'S14', b'10.6@': 'D14', b'3.0@': 'S15', b'3.1@': 'T15', b'3.2@': 'S15', b'4.2@': 'D15', b'11.0@': 'S16', b'11.3@': 'T16', b'11.5@': 'S16', b'11.6@': 'D16', b'10.1@': 'S17', b'10.0@': 'T17', b'10.2@': 'S17', b'8.3@': 'D17', b'1.2@': 'S18', b'1.4@': 'T18', b'1.5@': 'S18', b'1.6@': 'D18', b'6.1@': 'S19', b'6.0@': 'T19', b'6.3@': 'S19', b'8.5@': 'D19', b'3.3@': 'S20', b'3.4@': 'T20', b'3.5@': 'S20', b'3.6@': 'D20', b'8.0@': 'SB', b'4.0@': 'DB', b'BTN@': 'BTN_NEXTPLAYER'}
 
 
-def decode(data):
-    return CODES.get(data)
+class GranBoardDecoder:
+    '''
+    The codes of the GranBoards, ended by @ (a notification may hold a part of one, or several)
+    '''
+    def __init__(self):
+        self.buffer = b''
+        self.wire, self.wire_time = None, 0
+
+    def start(self, now):
+        self.buffer = b''
+
+    def feed(self, data, now):
+        said = []
+        self.buffer += data
+        if len(self.buffer) > 256:
+            self.buffer = b''
+            return [('raw', 'Trame trop longue ignoree')]
+        while b'@' in self.buffer:
+            packet, self.buffer = self.buffer.split(b'@', 1)
+            wire = packet+b'@'
+            key = CODES.get(wire)
+            if not key:
+                said.append(('raw', 'Code inconnu ignore : '+repr(wire)))
+                continue
+            # Ignore duplicate Bluetooth notifications.
+            repeated = wire == self.wire and now - self.wire_time < 0.030
+            self.wire, self.wire_time = wire, now
+            if not repeated:
+                said.append(('input', key))
+        return said
 
 
 def log(message):
-    print(time.strftime('%H:%M:%S ')+'GranBoard : '+str(message), file=sys.stderr, flush=True)
+    print(time.strftime('%H:%M:%S ')+BOARD.name+' : '+str(message), file=sys.stderr, flush=True)
 
 
 def receive(human=False):
@@ -53,8 +80,10 @@ def receive(human=False):
     bluez, props = 'org.bluez', 'org.freedesktop.DBus.Properties'
     manager = dbus.Interface(bus.get_object(bluez, '/'), 'org.freedesktop.DBus.ObjectManager')
     state = {'device': None, 'char': None, 'busy': False, 'stopped': False,
-             'scan': False, 'adapter': None, 'buffer': b'', 'last_error': None,
+             'scan': False, 'adapter': None, 'last_error': None, 'told': False,
              'ready': False, 'generation': 0}
+
+    decoder = (BOARD.decoder or GranBoardDecoder)()
 
     parent_pid = os.getppid()
     # (blocked by the system when it was turned off on the desktop)
@@ -99,45 +128,24 @@ def receive(human=False):
         done()
         if state['generation'] == generation and state['char']:
             state['ready'] = True
+            decoder.start(time.monotonic())
             emit('status', 'PRETE : impacts et bouton rouge actifs')
 
     def changed(interface, changes, invalidated, path=None):
         if interface == bluez+'.Device1' and path == state['device']:
             if 'Connected' in changes and not changes['Connected']:
-                state.update(char=None, buffer=b'', busy=False, ready=False)
+                state.update(char=None, busy=False, ready=False, told=False)
                 state['generation'] += 1
                 emit('status', 'Deconnectee ; reconnexion automatique...')
         if interface != bluez+'.GattCharacteristic1' or path != state['char']:
             return
         if 'Notifying' in changes and not changes['Notifying']:
-            state.update(char=None, buffer=b'', ready=False)
+            state.update(char=None, ready=False)
             return
         if 'Value' not in changes or not state['ready']:
             return
-        state['buffer'] += bytes(changes['Value'])
-        if len(state['buffer']) > 256:
-            state['buffer'] = b''
-            emit('status', 'Trame trop longue ignoree')
-            return
-        while b'@' in state['buffer']:
-            packet, state['buffer'] = state['buffer'].split(b'@', 1)
-            wire = packet+b'@'
-            key = decode(wire)
-            if key:
-                now = time.monotonic()
-                previous = state.get('last_wire')
-                last_time = state.get('last_wire_time', 0)
-
-                state['last_wire'] = wire
-                state['last_wire_time'] = now
-
-                # Ignore duplicate Bluetooth notifications.
-                if wire == previous and now - last_time < 0.030:
-                    continue
-
-                emit('input', key)
-            else:
-                emit('status', 'Code inconnu ignore : '+repr(wire))
+        for kind, value in decoder.feed(bytes(changes['Value']), time.monotonic()):
+            emit(kind, value)
 
     bus.add_signal_receiver(changed, dbus_interface=props,
         signal_name='PropertiesChanged', path_keyword='path')
@@ -183,11 +191,16 @@ def receive(human=False):
                     str(v.get(bluez+'.GattCharacteristic1',{}).get('UUID','')).lower() == NOTIFY_UUID), None)
                 if target:
                     state['char'] = target
-                    state['buffer'] = b''
                     state['busy'] = True
                     generation = state['generation']
                     dbus.Interface(bus.get_object(bluez,target),bluez+'.GattCharacteristic1').StartNotify(
                         reply_handler=lambda: subscribed(generation), error_handler=subscription_failed, timeout=10)
+                elif not state['told']:
+                    # Not a board of this family : what it has said once, for the log
+                    state['told'] = True
+                    found = sorted(str(v[bluez+'.GattCharacteristic1'].get('UUID', '')) for p,v in objects.items()
+                        if str(p).startswith(state['device']+'/') and bluez+'.GattCharacteristic1' in v)
+                    emit('raw', 'Pas une cible '+BOARD.name+' ('+NOTIFY_UUID+' absent) : '+', '.join(found))
             return True
         except Exception as error:
             failed(error)
@@ -233,6 +246,8 @@ class Inputs:
         self.test_history = collections.deque(maxlen=10)
         self.test_count = 0
         self.test_button_count = 0
+        # The last frame received, as it is (a family being tried)
+        self.last_raw = ''
         self.lock = threading.Lock()
         self.active = False
         self._gb_connection = 'connecting'
@@ -259,6 +274,10 @@ class Inputs:
                         if self.active:
                             self.items.append((time.monotonic(), message['value']))
                     log('Recu : '+message['value'])
+                elif message['kind'] == 'raw':
+                    # (the frame of a hit or not : what waits for the game is kept)
+                    self.last_raw = message['value']
+                    log('Trame : '+message['value'])
                 else:
                     with self.lock:
                         self.items.clear()
@@ -330,6 +349,8 @@ class Inputs:
     def send_round_led(self,
                        led_hex='117d00007d0000000000100005000001',
                        led_log='Animation LED du round envoyee'):
+        if not BOARD.leds:
+            return
         try:
             import dbus
             bluez = 'org.bluez'
@@ -379,10 +400,10 @@ class Inputs:
             while self.items:
                 when, value = self.items.popleft()
                 if time.monotonic()-when <= 2:
-                    if value in ('SB', 'DB') or (
+                    if BOARD.leds and (value in ('SB', 'DB') or (
                         value[0:1] in ('S', 'D', 'T')
                         and value[1:].isdigit()
-                    ):
+                    )):
                         threading.Thread(
                             target=self.send_hit_led,
                             args=(value,),
@@ -413,7 +434,7 @@ def preflight():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         lock.close()
-        raise RuntimeError('Le mode GranBoard est deja lance.')
+        raise RuntimeError('La cible Bluetooth est deja lancee.')
     processes = subprocess.check_output(['ps','-eo','pid=,args='],universal_newlines=True)
     for line in processes.splitlines():
         fields = line.split()
@@ -482,7 +503,7 @@ def attach(module, inputs):
 
 def announce_connection(inputs):
     '''
-    The GranBoard connected or disconnected : said in the activity indicator (include/cactivity.py)
+    The board connected or disconnected : said in the activity indicator (include/cactivity.py)
     a few seconds when it changes ; disconnected in a game, it stays there until it is back
     '''
     from include import cscreen
@@ -496,7 +517,9 @@ def announce_connection(inputs):
         # (disconnected in the menus, then a game started : said in it too)
         if changed or (lost and screen.bganim.in_game and 'granboard' not in screen.activities.items):
             said['state'] = state
-            text = 'GranBoard ' + screen.lang.translate('granboard-' + state).lower()
+            # (a family of several makes : « Cible Bluetooth », which one it is is not known)
+            name = screen.lang.translate('granboard') if BOARD.open_search else BOARD.name
+            text = name + ' ' + screen.lang.translate('granboard-' + state).lower()
 
             def activity():
                 value = {'text': text, 'final': True, 'failed': lost}
@@ -508,6 +531,232 @@ def announce_connection(inputs):
         return original(screen, can_redraw)
 
     cscreen.Screen.idle_turn = idle_turn
+
+
+def install_lights(inputs, craspberry):
+    '''
+    The LEDs of the GranBoard follow the game : the segments to aim at, the hits, the rounds, the end
+    '''
+    # CHTI GRANBOARD : file Bluetooth
+    led_queue = queue.Queue(maxsize=64)
+    original_led = inputs.send_round_led
+
+    def led_worker():
+        while True:
+            args, kwargs = led_queue.get()
+            try:
+                original_led(*args, **kwargs)
+            except Exception as error:
+                log("Erreur LED : " + str(error))
+            finally:
+                time.sleep(0.070)
+                led_queue.task_done()
+
+    def queued_led(*args, **kwargs):
+        try:
+            led_queue.put_nowait((args, kwargs))
+        except queue.Full:
+            log("File LED GranBoard pleine")
+
+    inputs.send_round_led = queued_led
+
+    # CHTI GRANBOARD : guidage lumineux
+    original_target_leds = craspberry.Craspberry.set_target_leds
+
+    # CHTI GRANBOARD V6 : couleurs Cricket
+    from games.classic import Cricket
+
+    cricket_goals = {"data": None, "payload": None}
+
+    original_cricket_pre = Cricket.Game.pre_dart_check
+
+    def granboard_cricket_pre(game, players, actual_round,
+                             actual_player, player_launch):
+        result = original_cricket_pre(
+            game, players, actual_round,
+            actual_player, player_launch
+        )
+
+        payload = bytearray(20)
+
+        for ind, header in enumerate(game.headers):
+            if not str(header).isdigit():
+                continue
+
+            number = int(header)
+
+            if not 1 <= number <= 20:
+                continue
+
+            if game.enculette:
+                target = game.get_enculette_current_target_index(
+                    players[actual_player]
+                )
+                if ind != target:
+                    continue
+
+            state = game.get_column_state(
+                actual_player, players, ind
+            )
+
+            marks = int(
+                players[actual_player].get_col_value(ind)
+            )
+
+            if state == 4:
+                color = 0
+            elif marks >= 3:
+                color = 1
+            else:
+                color = 4
+
+            payload[number - 1] = color
+
+        cricket_goals["data"] = game.raspberry.target_leds
+        cricket_goals["payload"] = payload.hex()
+
+        return result
+
+    Cricket.Game.pre_dart_check = granboard_cricket_pre
+
+    def granboard_send_goals(valeur):
+
+        if (
+            valeur
+            and cricket_goals["payload"] is not None
+            and valeur == cricket_goals["data"]
+        ):
+            inputs.send_round_led(
+                cricket_goals["payload"],
+                "Guidage Cricket V6 vert/rouge"
+            )
+            return
+
+        payload = bytearray(20)
+        numbers = set()
+
+        for element in str(valeur or "").split("|"):
+            segment = element.split("#", 1)[0].strip().upper()
+
+            if len(segment) < 2:
+                continue
+
+            if segment[0] not in ("S", "D", "T"):
+                continue
+
+            if not segment[1:].isdigit():
+                continue
+
+            number = int(segment[1:])
+
+            if 1 <= number <= 20:
+                numbers.add(number)
+                payload[number - 1] = 5
+
+        inputs.send_round_led(
+            payload.hex(),
+            "Guidage GranBoard : " + str(sorted(numbers))
+        )
+
+    def granboard_target_leds(rpi, valeur):
+        cricket_goals["data"] = None
+        cricket_goals["payload"] = None
+        result = original_target_leds(rpi, valeur)
+
+        if not valeur:
+            granboard_send_goals("")
+
+        return result
+
+    craspberry.Craspberry.set_target_leds = granboard_target_leds
+
+    log("Guidage lumineux GranBoard active")
+
+
+    threading.Thread(
+        target=led_worker,
+        daemon=True
+    ).start()
+
+    # CHTI GRANBOARD : evenements RaspyDarts
+    from include import cevent
+
+    original_publish = cevent.Event.publish
+
+    def granboard_publish(dispatcher, event,
+                          data=None, ack=False, limit=None):
+
+        animations = {
+            "180": "11ffff00ff0000000000100005000000",
+            "miss": "17ff000000000000000000001e000001",
+            "setwinner": "1100ff000000ff000000100005000000",
+            "winner": "11ffff00ff00ff000000100005000000"
+        }
+
+        if limit is None or "TARGET" in limit:
+            if event == "goal" and not getattr(dispatcher, "quiet", False):
+                granboard_send_goals(data)
+            elif event == "off":
+                granboard_send_goals("")
+
+        key = "180" if event == "stroke" and str(data) == "180" else event
+
+        if (
+            key in animations
+            and (limit is None or "TARGET" in limit)
+            and not getattr(dispatcher, "quiet", False)
+        ):
+            inputs.send_round_led(
+                animations[key],
+                "Animation GranBoard " + key
+            )
+
+        return original_publish(
+            dispatcher, event, data, ack, limit
+        )
+
+    cevent.Event.publish = granboard_publish
+
+    # CHTI GRANBOARD : detection du BUST
+    from games.classic import Ho_One
+
+    original_post_dart = Ho_One.Game.post_dart_check
+
+    def granboard_post_dart(game, *args, **kwargs):
+        handler = original_post_dart(game, *args, **kwargs)
+
+        if (
+            isinstance(handler, dict)
+            and handler.get("sound") == "whatamess"
+            and handler.get("return_code") == 1
+        ):
+            inputs.send_round_led(
+                "17ff000000000000000000003c000001",
+                "Animation GranBoard BUST"
+            )
+
+        return handler
+
+    Ho_One.Game.post_dart_check = granboard_post_dart
+
+    log("Animation GranBoard BUST activee")
+
+
+    log("Animations GranBoard V3 activees")
+
+    from include import cscreen
+
+    original_round = cscreen.Screen.sound_start_round
+
+    def sound_start_round(screen, *args, **kwargs):
+        threading.Thread(
+            target=inputs.send_round_led,
+            daemon=True
+        ).start()
+        return original_round(screen, *args, **kwargs)
+
+    cscreen.Screen.sound_start_round = sound_start_round
+    log("Animation LED GranBoard activee")
 
 
 def run_game(game_args=None):
@@ -535,231 +784,13 @@ def run_game(game_args=None):
         os._exit = clean_exit
         attach(craspberry, inputs)
 
-        # CHTI GRANBOARD : file Bluetooth
-        led_queue = queue.Queue(maxsize=64)
-        original_led = inputs.send_round_led
-
-        def led_worker():
-            while True:
-                args, kwargs = led_queue.get()
-                try:
-                    original_led(*args, **kwargs)
-                except Exception as error:
-                    log("Erreur LED : " + str(error))
-                finally:
-                    time.sleep(0.070)
-                    led_queue.task_done()
-
-        def queued_led(*args, **kwargs):
-            try:
-                led_queue.put_nowait((args, kwargs))
-            except queue.Full:
-                log("File LED GranBoard pleine")
-
-        inputs.send_round_led = queued_led
-
-        # CHTI GRANBOARD : guidage lumineux
-        original_target_leds = craspberry.Craspberry.set_target_leds
-
-        # CHTI GRANBOARD V6 : couleurs Cricket
-        from games.classic import Cricket
-
-        cricket_goals = {"data": None, "payload": None}
-
-        original_cricket_pre = Cricket.Game.pre_dart_check
-
-        def granboard_cricket_pre(game, players, actual_round,
-                                 actual_player, player_launch):
-            result = original_cricket_pre(
-                game, players, actual_round,
-                actual_player, player_launch
-            )
-
-            payload = bytearray(20)
-
-            for ind, header in enumerate(game.headers):
-                if not str(header).isdigit():
-                    continue
-
-                number = int(header)
-
-                if not 1 <= number <= 20:
-                    continue
-
-                if game.enculette:
-                    target = game.get_enculette_current_target_index(
-                        players[actual_player]
-                    )
-                    if ind != target:
-                        continue
-
-                state = game.get_column_state(
-                    actual_player, players, ind
-                )
-
-                marks = int(
-                    players[actual_player].get_col_value(ind)
-                )
-
-                if state == 4:
-                    color = 0
-                elif marks >= 3:
-                    color = 1
-                else:
-                    color = 4
-
-                payload[number - 1] = color
-
-            cricket_goals["data"] = game.raspberry.target_leds
-            cricket_goals["payload"] = payload.hex()
-
-            return result
-
-        Cricket.Game.pre_dart_check = granboard_cricket_pre
-
-        def granboard_send_goals(valeur):
-
-            if (
-                valeur
-                and cricket_goals["payload"] is not None
-                and valeur == cricket_goals["data"]
-            ):
-                inputs.send_round_led(
-                    cricket_goals["payload"],
-                    "Guidage Cricket V6 vert/rouge"
-                )
-                return
-
-            payload = bytearray(20)
-            numbers = set()
-
-            for element in str(valeur or "").split("|"):
-                segment = element.split("#", 1)[0].strip().upper()
-
-                if len(segment) < 2:
-                    continue
-
-                if segment[0] not in ("S", "D", "T"):
-                    continue
-
-                if not segment[1:].isdigit():
-                    continue
-
-                number = int(segment[1:])
-
-                if 1 <= number <= 20:
-                    numbers.add(number)
-                    payload[number - 1] = 5
-
-            inputs.send_round_led(
-                payload.hex(),
-                "Guidage GranBoard : " + str(sorted(numbers))
-            )
-
-        def granboard_target_leds(rpi, valeur):
-            cricket_goals["data"] = None
-            cricket_goals["payload"] = None
-            result = original_target_leds(rpi, valeur)
-
-            if not valeur:
-                granboard_send_goals("")
-
-            return result
-
-        craspberry.Craspberry.set_target_leds = granboard_target_leds
-
-        log("Guidage lumineux GranBoard active")
-
-
-        threading.Thread(
-            target=led_worker,
-            daemon=True
-        ).start()
-
-        # CHTI GRANBOARD : evenements RaspyDarts
-        from include import cevent
-
-        original_publish = cevent.Event.publish
-
-        def granboard_publish(dispatcher, event,
-                              data=None, ack=False, limit=None):
-
-            animations = {
-                "180": "11ffff00ff0000000000100005000000",
-                "miss": "17ff000000000000000000001e000001",
-                "setwinner": "1100ff000000ff000000100005000000",
-                "winner": "11ffff00ff00ff000000100005000000"
-            }
-
-            if limit is None or "TARGET" in limit:
-                if event == "goal" and not getattr(dispatcher, "quiet", False):
-                    granboard_send_goals(data)
-                elif event == "off":
-                    granboard_send_goals("")
-
-            key = "180" if event == "stroke" and str(data) == "180" else event
-
-            if (
-                key in animations
-                and (limit is None or "TARGET" in limit)
-                and not getattr(dispatcher, "quiet", False)
-            ):
-                inputs.send_round_led(
-                    animations[key],
-                    "Animation GranBoard " + key
-                )
-
-            return original_publish(
-                dispatcher, event, data, ack, limit
-            )
-
-        cevent.Event.publish = granboard_publish
-
-        # CHTI GRANBOARD : detection du BUST
-        from games.classic import Ho_One
-
-        original_post_dart = Ho_One.Game.post_dart_check
-
-        def granboard_post_dart(game, *args, **kwargs):
-            handler = original_post_dart(game, *args, **kwargs)
-
-            if (
-                isinstance(handler, dict)
-                and handler.get("sound") == "whatamess"
-                and handler.get("return_code") == 1
-            ):
-                inputs.send_round_led(
-                    "17ff000000000000000000003c000001",
-                    "Animation GranBoard BUST"
-                )
-
-            return handler
-
-        Ho_One.Game.post_dart_check = granboard_post_dart
-
-        log("Animation GranBoard BUST activee")
-
-
-        log("Animations GranBoard V3 activees")
-
-        from include import cscreen
-
-        original_round = cscreen.Screen.sound_start_round
-
-        def sound_start_round(screen, *args, **kwargs):
-            threading.Thread(
-                target=inputs.send_round_led,
-                daemon=True
-            ).start()
-            return original_round(screen, *args, **kwargs)
-
-        cscreen.Screen.sound_start_round = sound_start_round
-        log("Animation LED GranBoard activee")
+        if BOARD.leds:
+            install_lights(inputs, craspberry)
 
         from include import cgranboardmenu
         cgranboardmenu.granboard_inputs = inputs
         announce_connection(inputs)
-        log('Mode GranBoard actif ; matrice ED110 remplacee pour cette session.')
+        log('Cible '+BOARD.name+' active ; la cible reliee au Raspberry n est pas lue.')
         sys.argv = [str(root / 'raspydarts.py')] + list(game_args or [])
         runpy.run_path(str(root / 'raspydarts.py'), run_name='__main__')
     finally:

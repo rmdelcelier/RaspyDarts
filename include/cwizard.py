@@ -40,8 +40,9 @@ CARDS = {
     'ED': ('ED900', 'Jimmy', None),
     'Jo': ('Cible ED110 7*10', 'Joffrey', None),
     'Jo416': ('Cible Pro 4*16', 'Joffrey', None),
-    # (its tile : GRANBOARD, its photo only from here)
+    # (their tiles : BLUETOOTH, their photo and their name on « Vérifions vos paramètres » from here)
     'Gbt': ('GranBoard', '', 'carte-granboard'),
+    'Sdb': ('SDB Bluetooth (ED900, Lit Board V2)', '', 'carte-sdb'),
 }
 CURRENT = ['Ch', 'Lk', 'Lk+', 'Mm', 'MMWVdarts', 'MMWLitBoard', 'Re']
 
@@ -63,9 +64,10 @@ LED_BOARD_OF_CARD = {'Ch': 'chtileds', 'Lk': 'targetled', 'Lk+': 'targetled', 'M
                      'Au': HOME_LEDS}
 OLD = ['Ji', 'Jiz', 'Ji3', 'Ji2', 'GB', 'ED', 'Jo', 'Jo416', 'Jt', 'Jt2']
 OTHER, OLD_TILE = 'Au', 'old'
-# No card : the darts read by the cameras of Autodarts, or a GranBoard (an electronic board by Bluetooth)
+# No card : the darts read by the cameras of Autodarts, or an electronic board by Bluetooth
 AUTODARTS = 'Ad'
-GRANBOARD = 'Gbt'
+# The Bluetooth boards : their family (include/cbluetoothboards.py)
+BLUETOOTH = {'Gbt': 'granboard', 'Sdb': 'sdb'}
 
 # The functions of the buttons on the segments of the target : the 4 directions where they
 # point (as the darts in the menus), Valider, Joueur suivant and Annuler on the diagonals, then
@@ -287,7 +289,8 @@ def choose_card(screen, back=False, current=None):
     translate = screen.lang.translate
     main = [(code, CARDS[code][0], CARDS[code][1]) for code in CURRENT]
     main.append((AUTODARTS, translate('wizard-card-autodarts'), translate('wizard-card-autodarts-sub')))
-    main.append((GRANBOARD, translate('wizard-card-granboard'), translate('wizard-card-granboard-sub')))
+    for code, family in BLUETOOTH.items():
+        main.append((code, translate(f'wizard-card-{family}'), translate(f'wizard-card-{family}-sub')))
     main.append((OTHER, translate('wizard-card-other'), translate('wizard-card-other-sub')))
     main.append((OLD_TILE, translate('wizard-card-old'), translate('wizard-card-old-sub')))
     old = [(code, CARDS[code][0], CARDS[code][1]) for code in OLD]

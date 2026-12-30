@@ -4,6 +4,14 @@ import threading
 import time
 
 
+def plain(text):
+    '''
+    What bluetoothctl writes without its colours (BlueZ 5.82 writes them in a pipe too : a device in grey
+    was not recognized)
+    '''
+    return re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]|[\x01\x02]", "", text)
+
+
 def power_on():
     '''
     The Bluetooth of the Raspberry turned on. Turned off on the desktop, it is blocked by the system (rfkill, kept
@@ -33,7 +41,7 @@ def power_on():
 
 def scan(duration=10, cancel=None):
     '''
-    The GranBoards seen around for so many seconds : [{'address', 'name'}] ; cancel : called
+    The Bluetooth devices with a name seen around for so many seconds : [{'address', 'name'}] ; cancel : called
     while it searches, True stops it (Échap, Retour : None returned at once)
     '''
     if not power_on():
@@ -64,10 +72,7 @@ def scan(duration=10, cancel=None):
     process.wait()
     reader.join(2)
 
-    output = re.sub(
-        r"\x1b\[[0-?]*[ -/]*[@-~]",
-        "", "".join(lines)
-    )
+    output = plain("".join(lines))
 
     visible = set()
 
@@ -90,7 +95,7 @@ def scan(duration=10, cancel=None):
 
     devices = {}
 
-    for line in result.stdout.splitlines():
+    for line in plain(result.stdout).splitlines():
         match = re.match(
             r"Device\s+([0-9A-Fa-f:]{17})\s+(.+)",
             line.strip()
@@ -100,8 +105,8 @@ def scan(duration=10, cancel=None):
             address, name = match.groups()
             address = address.upper()
 
-            if ("GRANBOARD" in name.upper()
-                    and address in visible):
+            # (no name said : its address again, with dashes)
+            if name.upper().replace("-", ":") != address and address in visible:
                 devices[address] = name
 
     return [

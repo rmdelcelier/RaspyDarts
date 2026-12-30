@@ -11633,13 +11633,10 @@ msgid "options-favorite-removed"
 msgstr "Removed from your favourites"
 
 msgid "granboard"
-msgstr "GranBoard"
-
-msgid "granboard-sub"
-msgstr "Bluetooth settings"
+msgstr "Bluetooth board"
 
 msgid "granboard-mode"
-msgstr "GranBoard mode"
+msgstr "Play with this board"
 
 msgid "granboard-mode-on"
 msgstr "On"
@@ -11678,7 +11675,7 @@ msgid "granboard-no-address"
 msgstr "Not set"
 
 msgid "granboard-search"
-msgstr "Search for a GranBoard"
+msgstr "Search for the board"
 
 msgid "granboard-test-hits"
 msgstr "Try the hits"
@@ -11687,16 +11684,16 @@ msgid "granboard-test-leds"
 msgstr "Try the LEDs"
 
 msgid "granboard-saved"
-msgstr "GranBoard saved"
+msgstr "Board saved"
 
 msgid "granboard-search-first"
-msgstr "Search for a GranBoard first"
+msgstr "Search for the board first"
 
 msgid "granboard-confirm-on"
-msgstr "Turn the GranBoard on? The game will restart"
+msgstr "Play with this board? The game will restart"
 
 msgid "granboard-confirm-off"
-msgstr "Turn the GranBoard off? The game will restart"
+msgstr "Stop playing with this board? The game will restart"
 
 msgid "granboard-led-sent"
 msgstr "Animation sent to the board"
@@ -11711,7 +11708,7 @@ msgid "granboard-error"
 msgstr "Bluetooth error"
 
 msgid "granboard-none"
-msgstr "No GranBoard found: turn it on and bring it closer"
+msgstr "No board found: turn it on and bring it closer"
 
 msgid "granboard-next-page"
 msgstr "Next page"
@@ -11726,7 +11723,7 @@ msgid "granboard-points"
 msgstr "{n} points"
 
 msgid "granboard-button"
-msgstr "Red button"
+msgstr "Next player button"
 
 msgid "granboard-button-waiting"
 msgstr "Waiting"
@@ -11739,6 +11736,18 @@ msgstr "History"
 
 msgid "granboard-reset"
 msgstr "Reset"
+
+msgid "bluetooth-inner"
+msgstr "inner"
+
+msgid "bluetooth-frame"
+msgstr "Last frame"
+
+msgid "bluetooth-all"
+msgstr "Show all Bluetooth devices"
+
+msgid "bluetooth-about-sdb"
+msgstr "Decathlon ED900, SDB-C1, Lit Board V2: on trial"
 
 msgid "voice"
 msgstr "Voice control"
@@ -13215,6 +13224,12 @@ msgstr "GranBoard by Bluetooth"
 
 msgid "wizard-card-granboard-sub"
 msgstr "Electronic board, no interface card"
+
+msgid "wizard-card-sdb-sub"
+msgstr "Decathlon, Lit Board V2, by Bluetooth (on trial)"
+
+msgid "wizard-card-sdb"
+msgstr "ED900 and SDB boards"
 
 msgid "ledmap-sweep"
 msgstr "On your target, the light must go round as the yellow dots: from the 20, clockwise, one segment after the other, then the bull. If not, change the answer."

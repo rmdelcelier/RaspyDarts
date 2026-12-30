@@ -11698,13 +11698,10 @@ msgid "options-favorite-removed"
 msgstr "Rimosso dai preferiti"
 
 msgid "granboard"
-msgstr "GranBoard"
-
-msgid "granboard-sub"
-msgstr "Configurazione Bluetooth"
+msgstr "Bersaglio Bluetooth"
 
 msgid "granboard-mode"
-msgstr "Modalità GranBoard"
+msgstr "Gioca con questo bersaglio"
 
 msgid "granboard-mode-on"
 msgstr "Attivata"
@@ -11743,7 +11740,7 @@ msgid "granboard-no-address"
 msgstr "Non configurato"
 
 msgid "granboard-search"
-msgstr "Cerca una GranBoard"
+msgstr "Cerca il bersaglio"
 
 msgid "granboard-test-hits"
 msgstr "Prova i colpi"
@@ -11752,16 +11749,16 @@ msgid "granboard-test-leds"
 msgstr "Prova i LED"
 
 msgid "granboard-saved"
-msgstr "GranBoard memorizzata"
+msgstr "Bersaglio memorizzato"
 
 msgid "granboard-search-first"
-msgstr "Cerca prima una GranBoard"
+msgstr "Cerca prima il bersaglio"
 
 msgid "granboard-confirm-on"
-msgstr "Attivare la GranBoard? Il gioco si riavvierà"
+msgstr "Giocare con questo bersaglio? Il gioco si riavvierà"
 
 msgid "granboard-confirm-off"
-msgstr "Disattivare la GranBoard? Il gioco si riavvierà"
+msgstr "Non giocare più con questo bersaglio? Il gioco si riavvierà"
 
 msgid "granboard-led-sent"
 msgstr "Animazione inviata al bersaglio"
@@ -11776,7 +11773,7 @@ msgid "granboard-error"
 msgstr "Errore Bluetooth"
 
 msgid "granboard-none"
-msgstr "Nessuna GranBoard trovata: accendila e avvicinala"
+msgstr "Nessun bersaglio trovato: accendilo e avvicinalo"
 
 msgid "granboard-next-page"
 msgstr "Pagina successiva"
@@ -11791,7 +11788,7 @@ msgid "granboard-points"
 msgstr "{n} punti"
 
 msgid "granboard-button"
-msgstr "Pulsante rosso"
+msgstr "Pulsante Giocatore successivo"
 
 msgid "granboard-button-waiting"
 msgstr "In attesa"
@@ -11804,6 +11801,18 @@ msgstr "Cronologia"
 
 msgid "granboard-reset"
 msgstr "Azzera"
+
+msgid "bluetooth-inner"
+msgstr "interno"
+
+msgid "bluetooth-frame"
+msgstr "Ultima trama"
+
+msgid "bluetooth-all"
+msgstr "Mostra tutti i dispositivi Bluetooth"
+
+msgid "bluetooth-about-sdb"
+msgstr "Decathlon ED900, SDB-C1, Lit Board V2: in prova"
 
 msgid "voice"
 msgstr "Comandi vocali"
@@ -13280,6 +13289,12 @@ msgstr "GranBoard via Bluetooth"
 
 msgid "wizard-card-granboard-sub"
 msgstr "Bersaglio elettronico, senza scheda di interfaccia"
+
+msgid "wizard-card-sdb-sub"
+msgstr "Decathlon, Lit Board V2, via Bluetooth (in prova)"
+
+msgid "wizard-card-sdb"
+msgstr "ED900 e bersagli SDB"
 
 msgid "ledmap-sweep"
 msgstr "Sul vostro bersaglio, la luce deve girare come i punti gialli: dal 20, in senso orario, un segmento dopo l'altro, poi il centro. Altrimenti, cambiate la risposta."
