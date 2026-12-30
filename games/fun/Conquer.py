@@ -7,7 +7,6 @@ import random
 import subprocess
 import math
 import pygame
-from copy import deepcopy
 from include import cplayer
 from include import cgame
 from include import cshapes
@@ -161,8 +160,6 @@ class Game(cgame.Game):
         self.modern = None
         self.modern_own = True
         self.conquer_players = []
-        self.backups = []
-        self.backups_grid = []
 
     def pre_dart_check(self, players, actual_round, actual_player, player_launch):
         if actual_round == 1 and player_launch == 1 and actual_player == 0:
@@ -861,29 +858,6 @@ class Game(cgame.Game):
                                  'cells_label': lang.translate('modern-conquer-cells'),
                                  'legend': [('free', lang.translate('modern-conquer-free')), ('own', lang.translate('modern-conquer-own')),
                                             ('enemy', lang.translate('modern-conquer-enemy')), ('bull', lang.translate('modern-conquer-bull'))]}})
-
-    def backup_round(self, players, actual_round):
-        if len(self.backups) < actual_round:
-            self.backups.append(deepcopy(players))
-            self.backups_grid.append(deepcopy(self.grid))
-        else:
-            self.backups[actual_round - 1] = deepcopy(players)
-            self.backups_grid[actual_round - 1] = deepcopy(self.grid)
-
-    def restore_round(self, roundtorestore):
-        try:
-            self.grid = self.backups_grid[roundtorestore - 1]
-            return self.backups[roundtorestore - 1]
-        except:
-            try:
-                self.grid = self.backups_grid[roundtorestore]
-                return self.backups[roundtorestore]
-            except:
-                try:
-                    self.grid = self.backups_grid[roundtorestore + 1]
-                    return self.backups[roundtorestore + 1]
-                except:
-                    return None
 
     def miss_button(self, players, actual_player, actual_round, player_launch):
         players[actual_player].segments[player_launch-1] = 'MISS'

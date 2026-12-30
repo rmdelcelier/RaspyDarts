@@ -1387,10 +1387,7 @@ class Game(cgame.Game):
         
     def early_player_button(self, players, actual_player, actual_round):
         print('early - nextplayer presse')
-        if self.score2 == 0 :
-                players[actual_player].columns[4] = (0, 'int') 
-        else :
-                players[actual_player].columns[4] = (self.score2, 'int') 
+        players[actual_player].columns[self.score_column()] = (self.score2, 'int')
                 
         return 1
          
@@ -1412,10 +1409,7 @@ class Game(cgame.Game):
         """
         EMPTY
         """  
-        if self.score2 == 0 :
-                players[actual_player].columns[4] = (0, 'int') 
-        else :
-                players[actual_player].columns[4] = (self.score2, 'int') 
+        players[actual_player].columns[self.score_column()] = (self.score2, 'int')
         players[actual_player].columns[player_launch] = ('MISS', 'str')
         self.display.play_sound('miss')
         players[actual_player].darts_thrown += 1
@@ -1580,14 +1574,17 @@ class Game(cgame.Game):
                                    'score': current['challenge'],
                                    'prizes': [lang.translate('modern-challenge-first'), lang.translate('modern-challenge-second')]}})
 
+    def score_column(self):
+        """
+        The column of the total of the turn : 5 for the two timing games, 4 for the others. (A dart
+        missed was counted in 4 whatever the game : the end of the round failed on the empty column 5)
+        """
+        return 5 if getattr(self, 'jeuchoisi', None) in (['threetiming'], ['onetiming']) else 4
+
     def calcul(self, players, actual_player) :
         print('def calcul')
         
-        # Détermine quelle colonne stocke le score total selon le jeu
-        if hasattr(self, 'jeuchoisi') and self.jeuchoisi in [['threetiming'], ['onetiming']] :
-            score_col = 5
-        else :
-            score_col = 4
+        score_col = self.score_column()
             
         if self.score2 == 0 :
                 players[actual_player].columns[score_col] = (0, 'int') 

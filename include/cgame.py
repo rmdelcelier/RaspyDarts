@@ -9,6 +9,7 @@ import random
 import sys
 import time
 ### TROPHEES
+from include import cplayer
 from include import ctrophies
 
 # The option « Affichage » of the games drawn by the common screen (their OPTION_CHOICES) : the classic
@@ -22,6 +23,11 @@ MODERN_ROUND_LIMIT = 99
 # The columns of the classic display the display « Moderne » shows already (darts, round, averages)
 MODERN_SHOWN_COLUMNS = ('D1', 'D2', 'D3', 'RND', 'ROUND', 'PPD', 'PPR')
 
+# What Retour does not put back with what the game keeps (Game.game_state) : the backups themselves, the
+# options, what the display « Moderne » measured at the beginning of each turn, the intro already played
+NOT_IN_STATE = ('backups', 'stat_backups', 'state_backups', 'turn_backups', 'backup_key', 'backup_reached',
+                'backup', 'previous_backup', 'options', 'modern_turn_starts', 'intro_done')
+
 # This class is used for common methods and var shared by games - All games have a inherited version of this class
 
 class Game:
@@ -30,6 +36,8 @@ class Game:
     """
     # The average on the screen of the end of the game : the MPR (games counting marks), else the points a dart
     END_MPR = False
+    # What this game keeps after Retour, besides NOT_IN_STATE (drawn or chosen once for the round)
+    KEPT_BY_RETOUR = ()
 
     def __init__(self, display, game, nb_players, options, config, logs, rpi, dmd, video_player, free_launch=False, game_is_ok_for_color = True):   
         self.logs = logs
@@ -93,6 +101,12 @@ class Game:
         self.backups = []
         # The statistics as they were with each backup (Retour puts them back : ctrophies.snapshot)
         self.stat_backups = []
+        # What the game itself keeps, as it was with each backup (game_state)
+        self.state_backups = []
+        # The backups of the last turn played, {(round, player): backups} (backup_turn), then the turn
+        # being played and the darts it reached
+        self.turn_backups = {}
+        self.backup_key, self.backup_reached = None, 0
 
         self.show_segment = True
         self.show_dmd = True
@@ -378,6 +392,21 @@ class Game:
                 return player.stat_darts
         return None
 
+    def game_state(self):
+        """
+        What the game itself keeps from a dart to the next (numbers drawn, target of the turn, scores of
+        a grid, its own draws...) : its attributes made of plain data and of players, put back with the
+        players by Retour
+        """
+        def plain(value):
+            if value is None or isinstance(value, (int, float, str, bytes, cplayer.Player, random.Random)):
+                return True
+            if isinstance(value, dict):
+                return all(plain(key) and plain(one) for key, one in value.items())
+            return isinstance(value, (list, tuple, set, frozenset, collections.deque)) and all(plain(one) for one in value)
+        return {name: value for name, value in self.__dict__.items()
+                if name not in NOT_IN_STATE and name not in self.KEPT_BY_RETOUR and plain(value)}
+
     def backup_round(self, players, actual_round):
         """
         Backup /restore: In case of BACK or CANCEL button pushed
@@ -386,16 +415,18 @@ class Game:
         """
         # (the statistics as they are too : put back with the players, include/ctrophies.py)
         try:
-            saved = ctrophies.snapshot()
+            statistics = ctrophies.snapshot()
         except Exception as error:    # pylint: disable=broad-except
             self.logs.error(f"Statistics : not kept for Retour ({error})")
-            saved = None
-        if len(self.backups) < actual_round:
-            self.backups.append(deepcopy(players))
-            self.stat_backups.append(saved)
-        else:
-            self.backups[actual_round - 1] = deepcopy(players)
-            self.stat_backups[actual_round - 1] = saved
+            statistics = None
+        # (copied together : the players the game keeps too stay those of the list)
+        saved, state = deepcopy((players, self.game_state()))
+        state = (state, set(self.__dict__))
+        for kept, value in ((self.backups, saved), (self.stat_backups, statistics), (self.state_backups, state)):
+            if len(kept) < actual_round:
+                kept.append(value)
+            else:
+                kept[actual_round - 1] = value
 
     def backup_turn(self, turn, launch):
         """
@@ -403,11 +434,15 @@ class Game:
         the one before (as many as the darts it reached : a bust, Joueur suivant before the last dart),
         before its darts write over them ; Retour at the first dart goes back into it (back_to_turn)
         """
-        if turn != getattr(self, 'backup_key', None):
-            if getattr(self, 'backup_key', None) is not None:
-                reached = getattr(self, 'backup_reached', 0)
-                self.turn_backups = {self.backup_key: (list(self.backups[:reached]),
-                                                       list(getattr(self, 'stat_backups', [])[:reached]))}
+        if turn != self.backup_key:
+            if turn == (1, 0):
+                # (a new set : nothing to go back to)
+                self.turn_backups = {}
+            elif self.backup_key is not None and self.backup_reached > 0:
+                # (0 : a turn passed, the one before it stays the one to go back to)
+                reached = self.backup_reached
+                self.turn_backups = {self.backup_key: (self.backups[:reached], self.stat_backups[:reached],
+                                                       self.state_backups[:reached])}
             self.backup_key, self.backup_reached = turn, 0
             # (a new turn : what the display « Moderne » measured at its beginning, measured again)
             starts = getattr(self, 'modern_turn_starts', None)
@@ -415,6 +450,13 @@ class Game:
                 for kept in [kept for kept in starts if kept[1] == turn]:
                     del starts[kept]
         self.backup_reached = max(self.backup_reached, launch)
+
+    def pass_dart(self, launch):
+        """
+        The player may not throw this dart (pre_dart_check : 4 ; out of the game, a turn to pass) : Retour
+        never goes back to it, but to the dart really thrown before
+        """
+        self.backup_reached = launch - 1
 
     def modern_turn_start(self, kind, key, make):
         '''
@@ -430,34 +472,41 @@ class Game:
                 del starts[old]
         return starts[(kind, key)]
 
-    def back_to_turn(self, turn):
+    def back_to_turn(self):
         """
-        Retour at the first dart : the backups of the turn before (backup_turn) put back, so that its
-        darts can be taken back one by one, or all of it (Annuler). The number of its darts thrown
-        before the last one (the dart to throw again), 0 : not kept
+        Retour at the first dart : the backups of the last turn played (backup_turn) put back, so that
+        its darts can be taken back one by one, or all of it (Annuler). (round, player, dart to throw
+        again) ; None : not kept
         """
-        kept = getattr(self, 'turn_backups', {}).get(turn)
-        if not kept or not kept[0]:
-            return 0
-        self.backups = list(kept[0])
-        if len(kept[1]) == len(kept[0]):
-            self.stat_backups = list(kept[1])
+        if not self.turn_backups:
+            return None
+        turn, kept = next(iter(self.turn_backups.items()))
+        self.backups, self.stat_backups, self.state_backups = (list(one) for one in kept)
         self.backup_key, self.backup_reached = turn, len(self.backups)
         self.turn_backups = {}
-        return len(self.backups)
+        return (*turn, self.backup_reached)
 
     def restore_round(self, roundtorestore):
         """
-        Restore (the statistics written since too)
+        The players, what the game keeps (game_state) and the statistics as before this dart of the
+        turn ; the players are given back (None : not kept)
         """
-        for index in (roundtorestore - 1, roundtorestore, roundtorestore + 1):
-            if 0 <= index < len(self.backups):
-                try:
-                    ctrophies.restore(self.stat_backups[index])
-                except Exception as error:    # pylint: disable=broad-except
-                    self.logs.error(f"Statistics : not put back by Retour ({error})")
-                return self.backups[index]
-        return None
+        index = roundtorestore - 1
+        if not 0 <= index < len(self.backups):
+            return None
+        try:
+            ctrophies.restore(self.stat_backups[index])
+        except Exception as error:    # pylint: disable=broad-except
+            self.logs.error(f"Statistics : not put back by Retour ({error})")
+        # (copies : the same dart can be taken back again)
+        state, names = self.state_backups[index]
+        players, state = deepcopy((self.backups[index], state))
+        # (made since : not there at that dart)
+        for name in self.game_state():
+            if name not in names:
+                delattr(self, name)
+        self.__dict__.update(state)
+        return players
 
     def save_turn(self, players):
         """

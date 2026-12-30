@@ -73,6 +73,9 @@ def debug(func):
     return wrapper
 
 class Client():
+    # The version of RaspyDarts of this borne ('4.6.15'), said when joining (raspydarts.py)
+    version = None
+
     def __init__(self, logs):
         self.buffer_size = 256 # unit is char in our case
         self.logs = logs
@@ -93,6 +96,7 @@ class Client():
         self.leaves = False     # The server lets the game go on without the players of a borne gone
         self.left = []          # The players gone during this game
         self.over = False       # They are all gone : the game cannot go on
+        self.taken_back = False  # Retour just pressed : new random values wanted (get_random)
         self.asking = threading.RLock()
         self.watching = None
 
@@ -223,6 +227,12 @@ class Client():
             # (GAMEBUTTON : an opponent has left)
             if waitfor is not False and play not in (waitfor, 'GAMEBUTTON'):
                 continue
+            if play == 'FINALPLAYERBUTTON':
+                # The end of the turn of a borne before 4.6.15, nobody waits for it : after a Retour, it
+                # was read as the dart thrown again
+                if self.send(request) is not None:
+                    return 'TIMEOUT'
+                continue
             if play == 'GAMEBUTTON':
                 self.over = True
             self.logs.debug(f"Received acceptable hit : {play} from remote server.")
@@ -303,6 +313,11 @@ class Client():
         Get Random values
         """
         request={'GAMENAME':self.gamename,'REQUEST':'RANDOMVALUES','ACTUALROUND':actual_round,'ACTUALPLAYER':actual_player,'PLAYERLAUNCH':playerlaunch}
+        if self.taken_back:
+            # After Retour, the same dart may be asked for again : the new values, not those of before
+            # it when the borne which draws them has not sent the new ones yet
+            request['NEW'] = True
+            self.taken_back = False
         end = time.monotonic() + SLOW_PLAYER
         data = self.ask(request, 'REQUEST', SLOW_PLAYER)
         while data['REQUEST']!="RANDOMVALUES" or data['ACTUALPLAYER']!=actual_player or data['ACTUALROUND']!=actual_round or data['PLAYERLAUNCH']!=playerlaunch:
@@ -513,6 +528,9 @@ class Client():
         self.gamename =  game
         self.remote_uids, self.remote_robots = {}, set()
         request = {'REQUEST': 'JOIN', 'GAMENAME': game, 'REPLAY': True, 'LEAVES': True}
+        # The version of this borne : the rules its game follows (the robots online play by them)
+        if self.version:
+            request['BORNE'] = str(self.version)[:20]
         if pin is not None:
             request['ROOMPIN'] = pin
         if mode is not None:

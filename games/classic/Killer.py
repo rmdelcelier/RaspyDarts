@@ -33,6 +33,7 @@ class CPlayerExtended(cplayer.Player):
         self.killer = False
         #self.score = int(options['vie'])
         self.alive = True
+        self.hit = 0
         # Init Player Records to zero
         for record in GAME_RECORDS:
             self.stats[record] = '0'

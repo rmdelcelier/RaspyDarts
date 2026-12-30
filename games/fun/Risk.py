@@ -9,7 +9,6 @@ import random
 import subprocess
 import math
 import pygame
-from copy import deepcopy
 from include import cplayer
 from include import cgame
 from include import cshapes
@@ -224,8 +223,6 @@ class Game(cgame.Game):
         # gestion de l'affichage du segment
         self.show_segment = False
 
-        self.backups = []
-        self.backups_grid = []
 
     # --- VECTOR DRAWING ENGINE (CONQUER ARCHITECTURE) ---
     def get_hexagon_points(self, center, radius):
@@ -993,29 +990,6 @@ class Game(cgame.Game):
 
         self.display.update_screen()
         return [ClickZones]
-
-    def backup_round(self, players, actual_round):
-        if len(self.backups) < actual_round:
-            self.backups.append(deepcopy(players))
-            self.backups_grid.append(deepcopy(self.grid))
-        else:
-            self.backups[actual_round - 1] = deepcopy(players)
-            self.backups_grid[actual_round - 1] = deepcopy(self.grid)
-
-    def restore_round(self, roundtorestore):
-        try:
-            self.grid = self.backups_grid[roundtorestore - 1]
-            return self.backups[roundtorestore - 1]
-        except:
-            try:
-                self.grid = self.backups_grid[roundtorestore]
-                return self.backups[roundtorestore]
-            except:
-                try:
-                    self.grid = self.backups_grid[roundtorestore + 1]
-                    return self.backups[roundtorestore + 1]
-                except:
-                    return None
 
     # ------------------------------------------------------------------ display « Moderne »
     def risk_color(self, owner):

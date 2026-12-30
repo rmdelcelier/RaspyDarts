@@ -207,7 +207,7 @@ class Game(cgame.Game):
         players[actual_player].darts_thrown += 1
 
         # It is recommanded to update stats every dart thrown
-        self.refresh_stats(players)
+        self.refresh_stats(players, actual_round)
 
         # If it was last throw and no touch : play sound for "round missed"
         if player_launch == self.nb_darts and players[actual_player].roundhits == 0:
@@ -555,7 +555,7 @@ class Game(cgame.Game):
             return 2
         return return_code
 
-    def refresh_stats(self, players):
+    def refresh_stats(self, players, actual_round):
         '''
         Method to frefresh player.stat - Adapt to the stats you want.
         They represent mathematical formulas used to calculate stats. Refreshed after every launch

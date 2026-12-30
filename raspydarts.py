@@ -37,7 +37,6 @@ os.environ.setdefault('SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS', '0')
 # through the graphic card : after a change of screen, a strip at the top kept the
 # previous picture until the next drawing
 os.environ.setdefault('SDL_FRAMEBUFFER_ACCELERATION', '0')
-from copy import deepcopy
 import random
 import re
 from subprocess import Popen
@@ -407,6 +406,8 @@ game_type = None
 display.init_colorset()
 
 version = cupdate.get_version(logs)
+# Said to the game server when joining a room
+cclient.Client.version = Config.pyDartsVersion
 # After an update (the game restarted) : the settings of the system of the new version
 cupdate.apply_system_settings(logs, version)
 # The page Paramétrage of the themes still as delivered : 4 columns, with LED des boutons
@@ -1067,6 +1068,30 @@ NEXT_PLAYER_KEYS = ('PLAYERBUTTON', 'BTN_NEXTPLAYER', 'BTN_VALIDATE')
 BACK_KEYS = ('BTN_BACK', 'BACKUPBUTTON')
 
 
+def take_back(launch):
+    '''
+    Retour : the players and what the game keeps as before this dart of the turn (game.restore_round).
+    False : not kept, said on the screen, nothing changed
+    '''
+    global players
+    restored = game.restore_round(launch)
+    if restored is None:
+        logs.warning(f"Retour : dart {launch} of round {actual_round}, player {actual_player} not kept")
+        dmd.send_text(Lang.translate('Not available !'))
+        display.message([Lang.translate('Not available !')], None, None, 'middle', 'big')
+        return False
+    players = restored
+    if net_status is not None:
+        net_client.taken_back = True
+    try:
+        game.refresh_stats(players, actual_round)
+    except Exception as error:    # pylint: disable=broad-except
+        # (the players are put back : only the columns of the averages wait for the next dart)
+        logs.error(f"Retour : statistics of the game not refreshed ({error})")
+        report_error("Retour : statistiques du jeu")
+    return True
+
+
 def back_to_last_dart():
     '''
     Retour after the last dart of a turn (« Retirez vos fléchettes », « Appuyez sur Joueur
@@ -1074,16 +1099,10 @@ def back_to_last_dart():
     the same dart to throw again, as Retour before the last dart. Before : Joueur suivant then
     Retour, back to the darts of the player before. True : restored (the turn goes on)
     '''
-    global players, back_count, post_dart, dart_stroke
-    restored = game.restore_round(player_launch)
-    if restored is None:
-        dmd.send_text(Lang.translate('Not available !'))
-        display.message([Lang.translate('Not available !')], None, None, 'middle', 'big')
-        logs.error("restore_round unavailable for this game !")
+    global back_count, post_dart, dart_stroke
+    if not take_back(player_launch):
         return False
     logs.debug(f"Retour after the last dart : dart {player_launch} played again")
-    players = deepcopy(restored)
-    game.refresh_stats(players, actual_round)
     dispatcher.publish('bounce_out', limit=['TARGET', 'STRIP', 'OTHER'])
     dmd.send_text(Lang.translate('Bounce out !'))
     display.message([Lang.translate('Bounce out !')], None, None, 'middle', 'big')
@@ -1169,8 +1188,9 @@ def wait_release(release_time, click_zones=None):
             logs.info(f"Retirez vos fléchettes : Joueur suivant pressed ({key}), "
                       f"{max(0, end - time.monotonic()):.1f} s before the end")
             return True
-        if key in BACK_KEYS:
-            # Retour : the last dart played again (see back_to_last_dart)
+        if key in BACK_KEYS and net_status is None:
+            # Retour : the last dart played again (see back_to_last_dart). Not online : the turn is over
+            # for the other bornes, this one alone went back
             return 'back'
         if key not in (None, ''):
             logs.debug(f"Retirez vos fléchettes : {key} not taken")
@@ -2470,8 +2490,6 @@ try:
                     modern_prepare(players)
                 except Exception as error:    # pylint: disable=broad-except
                     logs.warning(f"Moderne : avatars not prepared ({error})")
-            # Backup of the Hit for a usage in following round
-            prev_dart_stroke = None
             back_count = 0
             # Used to store Cheats
             magickey = ""
@@ -2603,8 +2621,7 @@ try:
 
                 # Backup round (the backups of the turn before kept first : Retour at the first dart)
                 try :
-                    if hasattr(game, 'backup_turn'):
-                        game.backup_turn((actual_round, actual_player), player_launch)
+                    game.backup_turn((actual_round, actual_player), player_launch)
                     game.backup_round(players, player_launch)
                 except:
                     logs.error("Cannot backup round")
@@ -2795,12 +2812,6 @@ try:
 
                         while True:
 
-                            if dart_stroke is not None and isinstance(dart_stroke, str):
-                                # Backup this dart_stroke for next round
-                                prev_dart_stroke = dart_stroke.upper()
-                            else:
-                                prev_dart_stroke = dart_stroke
-
                             # If there is cheating in progress
                             if len(magickey) > 0:
                                 ktype = ['num', 'alpha']
@@ -2943,7 +2954,10 @@ try:
                                 next_stroke = display.ask_quit_game()
                                 if next_stroke is True:
                                     break
-                                back_count = 0
+                                # (online : nothing sent, the others still count the Retour before ;
+                                # counted again from 0 here only, the next one was not the same on each borne)
+                                if net_status is None:
+                                    back_count = 0
                                 dart_stroke = None
                                 ClickZones = game.refresh_game_screen(players, actual_round, game.max_round,
                                                 game.nb_darts - player_launch + 1, game.nb_darts,
@@ -3050,9 +3064,7 @@ try:
                             turn_gone = True
                             dart_stroke = 'PLAYERBUTTON'
 
-                        if dart_stroke == 'FINALPLAYERBUTTON':
-                            dart_stroke = 'PLAYERBUTTON'
-                        elif light_segment and not turn_gone:
+                        if light_segment and not turn_gone:
                             dispatcher.publish('stroke', dart_stroke.upper(), limit=['TARGET', 'STRIP', 'OTHER', 'LIGHT', 'STROBE'])
                             stroke_lit = dart_stroke.upper()
 
@@ -3106,64 +3118,33 @@ try:
                         dmd.send_text(Lang.translate('Backup Turn !'))
                         display.message([Lang.translate('Backup Turn !')], None, None, 'middle', 'big')
 
-                        try :
-                            RestoreSession = game.restore_round(1)
-                        except:
-                            RestoreSession = None
-
-                        if RestoreSession is not None:
-                            players = deepcopy(RestoreSession)
-                            game.refresh_stats(players, actual_round)
-
-                        player_launch = 1
+                        if take_back(1):
+                            player_launch = 1
                         continue
 
                     # BACK button ppressed : back to previous dart
                     if dart_stroke in ['BTN_BACK1']:
                         logs.debug("Who has pushed the Back Button ?")
-                        # Impossible cases
-                        if player_launch == 1 and actual_round == 1 and actual_player == 0:
-                            pass
-
-                        try:
-                            if player_launch == 1:
-                                # Back to the turn of the player before : its backups put back, his last
-                                # dart to throw again (the last one he reached : a bust, Joueur suivant early)
-                                before = (actual_round - 1, players_count - 1) if actual_player == 0 else (actual_round, actual_player - 1)
-                                reached = game.back_to_turn(before) if hasattr(game, 'back_to_turn') else 0
-                                RestoreSession = game.restore_round(reached or 1 + (player_launch + 1) % 3)
-                            else:
-                                reached = 0
-                                RestoreSession = game.restore_round(player_launch - 1)
-                            if RestoreSession is not None:
-                                players = deepcopy(RestoreSession)
-                                game.refresh_stats(players, actual_round)
-
-                                # Dispacth messages
-                                dispatcher.publish('bounce_out', limit=['TARGET', 'STRIP', 'OTHER'])
-                                dmd.send_text(Lang.translate('Bounce out !'))
-                                display.message([Lang.translate('Bounce out !')], None, None, 'middle', 'big')
-
-                                logs.debug("restore_round {}, player_launch={}, actual_player={}, actual_round={}".format(1 + (actual_round + 1) % 3,player_launch,actual_player,actual_round))
-                                if player_launch == 1:
-                                    # Back to last round of previous player : at the dart restored (was left
-                                    # at 1 : his darts kept counted and shown, Annuler without effect)
-                                    if reached:
-                                        player_launch = reached
-                                    if actual_player == 0:
-                                        # Back to previous round
-                                        actual_round -= 1
-                                        actual_player = players_count - 1
-                                    else:
-                                        actual_player -= 1
-                                else :
-                                    player_launch -= 1
-
-                                del RestoreSession
-                        except:
-                            dmd.send_text(Lang.translate('Not available !'))
-                            display.message([Lang.translate('Not available !')], None, None, 'middle', 'big')
-                            logs.error("restore_round unavailable for this game !")
+                        if player_launch > 1:
+                            taken = take_back(player_launch - 1)
+                            if taken:
+                                player_launch -= 1
+                        else:
+                            # Back to the last turn played : its last dart to throw again (the last one
+                            # he reached : a bust, Joueur suivant early), the turns passed left out
+                            before = game.back_to_turn()
+                            here = (actual_round, actual_player, player_launch)
+                            if before is not None:
+                                actual_round, actual_player, player_launch = before
+                            taken = take_back(player_launch if before is not None else 0)
+                            if not taken:
+                                actual_round, actual_player, player_launch = here
+                        if taken:
+                            # Dispacth messages
+                            dispatcher.publish('bounce_out', limit=['TARGET', 'STRIP', 'OTHER'])
+                            dmd.send_text(Lang.translate('Bounce out !'))
+                            display.message([Lang.translate('Bounce out !')], None, None, 'middle', 'big')
+                            logs.debug(f"Retour : round {actual_round}, player {actual_player}, dart {player_launch}")
                         continue
 
                     # INFO : From here the dart_stroke should be something included in config file keys, or it loop again.
@@ -3203,16 +3184,6 @@ try:
                             early_player_button = 1
                         finally:
                             display.quiet = False
-
-                        for i in range(0, game.nb_darts - player_launch):
-                            try :
-                                game.backup_round(players, player_launch)
-                            except:
-                                pass
-                            # Once the backups reach this dart, the next calls only copy the same
-                            # players again at the same place (99 darts in Routine : 0.4 s of copies)
-                            if len(getattr(game, 'backups', ())) >= player_launch:
-                                break
 
                         if early_player_button != 0 and post_dart != 3:
                             if releasedartstime == 0 or rpi.autodarts_takeout_next():
@@ -3586,10 +3557,6 @@ try:
                                 continue
                             dart_stroke = 'PLAYERBUTTON'
 
-                        if net_status is not None:
-                            if net_client.play(actual_round, actual_player, player_launch, 'FINALPLAYERBUTTON') == 'TIMEOUT':
-                                break
-
                     # OR Wait that the REMOTE player has pushed PLAYERBUTTON (Net game only) (MISS AND PLAYERBUTTON are voluntarily absent of this list)
                     elif (
                              net_status is not None
@@ -3605,20 +3572,15 @@ try:
                         #        Set=Set, MaxSet=nb_sets)
                         if not turn_gone:
                             display.press_player(Lang.translate('press-player-remote'), 'menu-alternate')
-                        # Else its a net game and it's our turn to wait from network !
-                        logs.debug("Waiting for remote player to push the FINALPLAYERBUTTON...")
-                        # Wait to receive PLAYERBUTTON
-                        #net_client.wait_someone_play(actual_round, actual_player, player_launch, 'FINALPLAYERBUTTON')
-                        # If received, rewrite to PLAYERBUTTON for client
+                        # (nothing to wait for : the turn is over on each borne)
                         dart_stroke = 'PLAYERBUTTON'
 
                 else:
                     # If not allowed to play (pre_dart = 4)
-                    # Force BACKUPBUTTON again (double BACKUPTURN) if someone pressed BackupButton and that the previous player is not allowed to play neither
-                    if prev_dart_stroke in ['BTN_BACK', 'BACKUPBUTTON']:
-                        dart_stroke = prev_dart_stroke
-                    else:
-                        dart_stroke = 'PLAYERBUTTON'
+                    if pre_dart == 4:
+                        # (Retour goes back to the dart before, this one was not to be thrown)
+                        game.pass_dart(player_launch)
+                    dart_stroke = 'PLAYERBUTTON'
 
                 dispatcher.publish('off', limit=['TARGET', 'STRIP', 'OTHER'])
                 #
@@ -3982,8 +3944,6 @@ try:
                     dart_stroke = None
                     # Increment the number of Match done
                     match_qty += 1
-                    # Backup of the Hit for a usage in following round
-                    prev_dart_stroke = None
                     # Increase set
                     Set += 1
                     Sets.append([Set + 1, datetime.datetime.now(), None, -1, 0, 0])

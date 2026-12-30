@@ -1128,6 +1128,10 @@ class Game(cgame.Game):
     """
     Fiesta game class
     """
+    # Drawn (or chosen by the players) once for each round, turn or dart : the same after Retour
+    KEPT_BY_RETOUR = ('programme', 'programme_used', 'chosen', 'seed', 'rng', 'round_params', 'turn_params', 'dart_params',
+                      'speed_centers')
+
     def __init__(self, display, game, nb_players, options, config, logs, rpi, dmd, video_player):
         super().__init__(display, game, nb_players, options, config, logs, rpi, dmd, video_player)
         self.logo = LOGO
@@ -1157,6 +1161,7 @@ class Game(cgame.Game):
         self.rng = random.Random(self.seed)
 
         self.programme = None
+        self.programme_used = False    # A round of it counted : another one for the next set
         self.round_params = {}
         self.turn_params = {}
         self.dart_params = {}
@@ -1384,7 +1389,7 @@ class Game(cgame.Game):
             return False
         return self.show_dmd
 
-    def build_programme(self, players):
+    def build_programme(self):
         """
         Draw the mini-games of the whole game
         """
@@ -1396,9 +1401,16 @@ class Game(cgame.Game):
         self.turn_params = {}
         self.dart_params = {}
         self.speed_centers = {}
+        self.chosen = []
+        self.programme_used = False
+        self.logs.log("DEBUG", f"Fiesta programme : {self.programme}")
+
+    def start_players(self, players):
+        """
+        The players and the rounds counted as at the beginning of a game
+        """
         self.resolved = []
         self.recap_shown = set()
-        self.chosen = []
         self.winner = -1
         for player in players:
             player.score = 0
@@ -1407,7 +1419,6 @@ class Game(cgame.Game):
             player.devil_count = 0
             player.reset_rounds(self.max_round)
             player.columns[6] = ('', 'txt')
-        self.logs.log("DEBUG", f"Fiesta programme : {self.programme}")
 
     def solo_goal(self, actual_round):
         """
@@ -2633,6 +2644,7 @@ class Game(cgame.Game):
         if actual_round in self.resolved or self.programme is None:
             return
         self.resolved.append(actual_round)
+        self.programme_used = True
         mini_game = self.mini_game(actual_round)
         messages = [self.mini_game_name(actual_round)]
 
@@ -2767,9 +2779,12 @@ class Game(cgame.Game):
         Before each throw - update screen, display score, etc...
         """
         self.infos = ''
-        if self.programme is None or (actual_round == 1 and actual_player == 0
-                                     and player_launch == 1 and len(self.resolved) > 0):
-            self.build_programme(players)
+        # (Retour at the first dart of the game : the same programme, the players started again)
+        if self.programme is None or (actual_round == 1 and actual_player == 0 and player_launch == 1):
+            if self.programme is None or self.programme_used:
+                self.build_programme()
+            if self.resolved or not hasattr(players[0], 'rounds'):
+                self.start_players(players)
 
         # A tick of the chrono : the LED of the target changed here (zone moved, bombs switched off),
         # where the game compares them before and after to send them to the target (sent later, in
