@@ -54,13 +54,13 @@ def leave():
 def _body(match, local):
     '''
     The match as RaspyHub takes it : the uid of the players of this borne linked to RaspyHub (an
-    account online said to be one of them too)
+    account online said to be one of them too), never the one of a player who stays anonymous
     '''
     linked = craspyhub.players_with_accounts()
     players = []
     for row in match['players']:
         row = dict(row)
-        uid = craspyhub.uid_of(row['name'], linked) if row['name'] in local else None
+        uid = craspyhub.uid_of(row['name'], linked) if row['name'] in local and not row.get('anonymous') else None
         if uid:
             row['uid'] = uid
         players.append(row)

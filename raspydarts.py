@@ -729,18 +729,31 @@ if game_type not in ('restart', 'quit', 'shutdown'):
 
 versionGame = ''
 
+# The players of the online game who stay anonymous for the spectators
+hidden_players = set()
+
 def match_presence(playing=False):
     '''
     Online game of this borne, as the other players see it : playing or not
     '''
+    global hidden_players
     try:
         # (each borne of the room says it : the server gives the emotes to those which are playing)
         online = bool(playing and net_status is not None and game_type in ('netcreate', 'netjoin'))
+        hidden_players = set()
+        if online:
+            hidden_players = {player.name for player in players}
+            hidden_players = set(cspectator.hidden_among([player.name for player in players
+                                                          if player.name not in display.remote_players], Config)) \
+                | (net_client.remote_hidden & hidden_players)
         cchat.set_game_activity(display, online,
                                 room=netgamename if online else '',
                                 game=Game if online else '',
                                 server=f'{servername}:{serverport}' if online else '',
-                                players=[player.name for player in players] if online else ())
+                                players=cspectator.public_names([player.name for player in players], hidden_players) if online else (),
+                                hidden=online and bool(hidden_players),
+                                hidden_here=online and any(player.name in hidden_players for player in players
+                                                           if player.name not in display.remote_players))
         display.emotes.play(online)
         if not online:
             # RaspyHub (« En direct ») : the game left
@@ -769,10 +782,10 @@ def publish_match():
         return
     try:
         state = cspectator.snapshot(game, players, netgamename, f'{servername}:{serverport}',
-                                    actual_round, actual_player, Set + 1, nb_sets)
+                                    actual_round, actual_player, Set + 1, nb_sets, hidden_players)
         if state is None:
             return
-        if net_status == 'YOUAREMASTER':
+        if net_status == 'YOUAREMASTER' or hidden_players:
             cspectator.publish(display, state)
         clive.publish(dict(state, game=Game), [player.name for player in players
                                                if player.name not in display.remote_players], logs)
@@ -1523,6 +1536,7 @@ try:
                 dispatcher.publish('menu', limit=['TARGET', 'STRIP', 'OTHER', 'LIGHT', 'STROBE'])
                 if game_type == 'netjoin':
                     net_client = cclient.Client(logs)
+                    net_client.hides = lambda names: cspectator.hidden_among(names, Config)
                 # The server of the online games (SectionGlobals > online-server) : the one
                 # whose rooms the lobby listed, where the games are created and joined
                 Server = caccount.SERVER

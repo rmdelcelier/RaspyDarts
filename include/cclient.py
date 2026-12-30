@@ -90,6 +90,8 @@ class Client():
         self.account = None     # Ticket of the account of the borne, given to the server when joining
         self.hub_server = None  # (host, port) : the tickets of RaspyHub of its linked players asked for it once
         self.remote_uids = {}   # The accounts of RaspyHub of the players of the other bornes : {name : uid}
+        self.hides = None       # Those of its players who stay anonymous for the spectators : a function of their names
+        self.remote_hidden = set()  # Those of the other bornes (HIDDEN)
         self.remote_robots = set()  # The players of the room played by the program of the robots (ACCOUNTS)
         self.replays = False    # The server knows how to start another game in the same room
         self.received = bytearray() # Received, not read yet
@@ -356,6 +358,14 @@ class Client():
             request['MAXPLAYERS'] = capacity
         if isinstance(robots, bool):
             request['ROBOTS'] = robots
+        # Its players who stay anonymous for the spectators : the other bornes do not give their name either
+        # (a server of before ignores it)
+        if self.hides is not None:
+            try:
+                request['HIDDEN'] = list(self.hides(players))
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.error(f"Spectators : anonymous players not known ({error})")
+                request['HIDDEN'] = list(players)
         # The players linked to an account of RaspyHub proved to the server : once, never out of TLS
         if self.secure and self.hub_server is not None:
             (host, port), self.hub_server = self.hub_server, None
@@ -377,6 +387,9 @@ class Client():
         if isinstance(data.get('UIDS'), dict):
             self.remote_uids = {name: uid for name, uid in data['UIDS'].items()
                                 if name not in players and isinstance(uid, str) and uid}
+        # The players of the other bornes who stay anonymous for the spectators
+        if isinstance(data.get('HIDDEN'), list):
+            self.remote_hidden = {name for name in data['HIDDEN'] if isinstance(name, str) and name not in players}
         # The robots of the room (the program of the robots, proved to the server) : their games not counted
         if isinstance(data.get('ACCOUNTS'), dict):
             self.remote_robots = {name for name, known in data['ACCOUNTS'].items()
@@ -526,7 +539,7 @@ class Client():
         Join a game (json version)
         """
         self.gamename =  game
-        self.remote_uids, self.remote_robots = {}, set()
+        self.remote_uids, self.remote_robots, self.remote_hidden = {}, set(), set()
         request = {'REQUEST': 'JOIN', 'GAMENAME': game, 'REPLAY': True, 'LEAVES': True}
         # The version of this borne : the rules its game follows (the robots online play by them)
         if self.version:

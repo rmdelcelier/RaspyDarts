@@ -7,6 +7,7 @@ import time
 from collections import deque
 
 from include import cbganim
+from include import cfonts
 from include import cshapes
 from include import caccount
 from include.cscreen import ENTER_KEYS, ESCAPE_KEYS, UP_KEYS, DOWN_KEYS, LEFT_KEYS, RIGHT_KEYS
@@ -196,9 +197,7 @@ def draw_line(display, value, rect, color, size=None, align='Left'):
         # (Changer de serveur was cut with a wide font)
         font = display.get_font(max(int(size * .6), int(size * rect.width / width) - 1))
     if font.size(value)[0] > rect.width:
-        while value and font.size(value + '...')[0] > rect.width:
-            value = value[:-1]
-        value += '...'
+        value = cfonts.cut(value, lambda text: font.size(text)[0] <= rect.width)
     image = font.render(value, True, color)
     x = rect.x if align == 'Left' else rect.x + (rect.width - image.get_width()) // 2
     display.screen.blit(image, (x, rect.y + (rect.height - image.get_height()) // 2))
@@ -625,10 +624,12 @@ def show(display):
             set_ready(display, False)
 
 
-def set_game_activity(display, playing=False, room='', game='', server='', players=()):
-    """Appelé par le match ; aucune requête réseau sur le thread du jeu."""
+def set_game_activity(display, playing=False, room='', game='', server='', players=(), hidden=False, hidden_here=False):
+    """Appelé par le match ; aucune requête réseau sur le thread du jeu.
+    hidden : un joueur de la partie reste anonyme pour les spectateurs ; hidden_here : un de cette borne"""
     data = {'playing':bool(playing),'room':str(room),'game':str(game),
-            'server':str(server),'players':list(players)[:26]}
+            'server':str(server),'players':list(players)[:26],
+            'hidden':bool(hidden),'hidden_here':bool(hidden_here)}
     display._lobby_game_activity = data
     client = getattr(display, '_lobby_chat_client', None)
     if client is None and playing:

@@ -3,6 +3,7 @@ import json
 import urllib.request
 
 from include import caccount
+from include.cfonts import ROBOT, cut
 
 
 def count(value):
@@ -56,7 +57,7 @@ def merge_rooms(waiting, active, host, previous=()):
         if not isinstance(names,list):names=[]
         row={'GAMENAME':name,'GAMETYPE':str(room.get('game','?')),
              'GAMECREATOR':'','PLAYERS':count(room.get('count')),
-             'LOBBY_LIVE':True,'LOBBY_NAMES':[str(x) for x in names[:26]]}
+             'LOBBY_LIVE':True,'LOBBY_SERVER':server,'LOBBY_NAMES':[str(x) for x in names[:26]]}
         rows[name]=row  # La partie qui demarre remplace sa ligne en attente.
     order=[str(r.get('GAMENAME')) for r in previous if isinstance(r,dict)]
     ordered=[]
@@ -69,10 +70,13 @@ def label(room, index, translate):
     game=str(room.get('GAMETYPE','?')).replace('_',' ')[:16]
     if room.get('LOBBY_LIVE'):
         import re
-        names=[re.sub(r'^\d+\s*·\s*','',n) for n in room.get('LOBBY_NAMES',[])]
+        from include.cspectator import shown_name
+        names=[shown_name(re.sub(r'^\d+\s*·\s*','',n),translate) for n in room.get('LOBBY_NAMES',[])]
         versus=' VS '.join(names) if names else str(room.get('GAMENAME',''))
-        return '{:02d}  {} | {} | {}'.format(index+1,game,versus,translate('online-room-playing'))
-    creator=str(room.get('GAMECREATOR','?'))[:22]
+        return '{:02d}  {} | {} | {}'.format(index+1,game,versus,translate('online-room-watch'))
+    creator=str(room.get('GAMECREATOR','?'))
+    if len(creator)>22:
+        creator=cut(creator,lambda text:len(text)<=22+len(ROBOT),'')
     status=translate('online-room-join' if joinable(room) else 'online-room-full')
     return '{:02d}  {} | {} | {}/{} | {}'.format(index+1,game,creator,count(room.get('PLAYERS')),capacity(room),status)
 

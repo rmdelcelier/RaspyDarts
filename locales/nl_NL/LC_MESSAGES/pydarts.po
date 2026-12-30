@@ -5108,7 +5108,7 @@ msgid "online-room-playing"
 msgstr "Bezig"
 
 msgid "online-legend"
-msgstr "Groen: in afwachting, deel te nemen. Rood: bezig of vol"
+msgstr "Groen: meedoen. Rood: kijken, of vol. Lou (robot): robot"
 
 msgid "online-ready"
 msgstr "Klaar om te spelen"
@@ -13513,7 +13513,7 @@ msgid "online-set-robots"
 msgstr "Robots toelaten"
 
 msgid "online-set-robots-help"
-msgstr "In de ruimtes die deze kast aanmaakt, kunnen online robots komen spelen als er spelers ontbreken. Hun naam draagt « (robot) ». Spellen tegen een robot tellen niet mee in de ranglijst van RaspyHub."
+msgstr "In de ruimtes die deze kast aanmaakt, kunnen online robots komen spelen als er spelers ontbreken. Achter hun naam staat een kleine robot: Lou (robot). Spellen tegen een robot tellen niet mee in de ranglijst van RaspyHub."
 
 msgid "online-player-robot"
 msgstr "robot"
@@ -13604,3 +13604,27 @@ msgstr "Video's"
 
 msgid "menu-music-short-both"
 msgstr "{n} + video's"
+
+msgid "online-room-watch"
+msgstr "Bezig · Kijken"
+
+msgid "watch-title"
+msgstr "Lopende partij"
+
+msgid "watch-anonymous"
+msgstr "Speler {n}"
+
+msgid "watch-over"
+msgstr "Deze partij is afgelopen"
+
+msgid "watch-silent"
+msgstr "Geen nieuws van de partij: verbinding maken…"
+
+msgid "watch-no-score"
+msgstr "De scores van deze partij zijn op dit moment niet beschikbaar"
+
+msgid "online-set-names"
+msgstr "Onze namen tonen"
+
+msgid "online-set-names-help"
+msgstr "Jullie online partijen kunnen op andere automaten en op RaspyHub bekeken worden. Nee: de kijkers lezen « Speler 1 », « Speler 2 »… in plaats van jullie namen, zonder afbeelding. Een speler wiens RaspyHub-account niet zichtbaar is voor anderen blijft altijd anoniem. De spelers van de partij zien de namen altijd. Webcam en microfoon gaan alleen naar de spelers van de partij."

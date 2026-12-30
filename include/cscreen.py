@@ -1255,7 +1255,7 @@ class Screen(pygame.Surface):
         Return the font of this file and size. Kept once loaded : creating a font reads and
         parses its file, and texts are drawn with the same fonts over and over
         '''
-        return pygame.font.Font(path, size)
+        return cfonts.Font(path, size)
 
     def get_font(self, size):
         '''
@@ -1897,7 +1897,7 @@ class Screen(pygame.Surface):
         '''
         Font from a file path, kept in memory
         '''
-        return pygame.font.Font(path, max(int(size), 8))
+        return cfonts.Font(path, max(int(size), 8))
 
 
     def set_game_look(self, game=None):
@@ -3051,10 +3051,10 @@ class Screen(pygame.Surface):
                 # What the server knows of its account (a former server says nothing)
                 known = (Rdy.get('ACCOUNTS') or {}).get(player)
                 note = {'unknown': 'online-player-unverified', 'guest': 'online-player-guest'}.get(known)
+                label = f'{player} ({self.lang.translate(note)})' if note else player
                 if known == 'robot' and '(robot)' not in player.casefold():
                     # (a robot is always said to be one, even without « (robot) » in its name)
-                    note = 'online-player-robot'
-                label = f'{player} ({self.lang.translate(note)})' if note else player
+                    label = player + cfonts.ROBOT
                 if NetStatus == 'YOUAREMASTER' and player not in local_players:
                     index = nb_players - 1
                     kickable.append((index, player))
@@ -6202,7 +6202,7 @@ class Screen(pygame.Surface):
             # Fonts of their own (those of self.font are shared : made bold, all the texts would be)
             bold = font
             if accent is None:
-                bold = pygame.font.Font(self.defaultfontpath, size)
+                bold = cfonts.Font(self.defaultfontpath, size)
                 bold.set_bold(True)
             heading = self.font(self.defaultfontpath, int(size * 1.2))
             step, gap = font.get_linesize(), int(size * 0.45)
@@ -9203,6 +9203,7 @@ class Screen(pygame.Surface):
                     'play_firstname', 'nextplayer_music', 'sound_multiplier',
                     'online_webcam', 'online_emotes', 'emote_pictures', 'online_share_webcam', 'online_share_mic', 'online_voices',
                     'online_robots',
+                    'online_names',
                     # (the False of before turned once to Automatique, see cconfig.read_file)
                     'onscreenbuttons_auto'):
                 avoid.append([option, customization[option], '', 0, []])
@@ -11740,11 +11741,16 @@ class Screen(pygame.Surface):
                     caccount.logout(self)
                     again = True
                 elif isinstance(key, str) and key.startswith('room|'):
-                    # A click on a room waiting for a player joins it
+                    # A click on a room waiting for a player joins it, on a game being played shows it
                     index = int(key.split('|', 1)[1])
                     if 0 <= index < len(rooms) and joinable(rooms[index]):
                         self.lobby_game = dict(rooms[index])
                         return 'netjoin'
+                    if 0 <= index < len(rooms) and rooms[index].get('LOBBY_LIVE'):
+                        # A game being played : watched
+                        from include import cwatch
+                        cwatch.watch(self, rooms[index])
+                        line = index
                 elif key in ARROW_KEYS:
                     # As the screen shows it : the rooms and the column of the buttons (right and
                     # left only went from one to the other : a knob never left the first button)

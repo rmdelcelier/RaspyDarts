@@ -5035,7 +5035,7 @@ msgid "online-room-playing"
 msgstr "In progress"
 
 msgid "online-legend"
-msgstr "Green: waiting to join. Red: in progress or full"
+msgstr "Green: to join. Red: to watch, or full. Lou (robot): robot"
 
 msgid "online-ready"
 msgstr "Ready to play"
@@ -13505,7 +13505,7 @@ msgid "online-set-robots"
 msgstr "Accept the robots"
 
 msgid "online-set-robots-help"
-msgstr "In the rooms created by this machine, online robots may come and play when players are missing. Their name carries « (robot) ». The games against a robot do not count in the ranking of RaspyHub."
+msgstr "In the rooms created by this machine, online robots may come and play when players are missing. Their name is followed by a small robot: Lou (robot). The games against a robot do not count in the ranking of RaspyHub."
 
 msgid "online-player-robot"
 msgstr "robot"
@@ -13596,3 +13596,27 @@ msgstr "Videos"
 
 msgid "menu-music-short-both"
 msgstr "{n} + videos"
+
+msgid "online-room-watch"
+msgstr "In progress · Watch"
+
+msgid "watch-title"
+msgstr "Game in progress"
+
+msgid "watch-anonymous"
+msgstr "Player {n}"
+
+msgid "watch-over"
+msgstr "This game is over"
+
+msgid "watch-silent"
+msgstr "No news of the game: connecting…"
+
+msgid "watch-no-score"
+msgstr "The scores of this game are not available at the moment"
+
+msgid "online-set-names"
+msgstr "Show our names"
+
+msgid "online-set-names-help"
+msgstr "Your online games can be watched from the other machines and on RaspyHub. No: the spectators read “Player 1”, “Player 2”… instead of your names, without picture. A player whose RaspyHub account is not visible to others always stays anonymous. The players of the game always see the names. The webcam and the microphone only go to the players of the game."

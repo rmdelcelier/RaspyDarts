@@ -5,6 +5,7 @@ favoris).
 - The account of the borne on the server of the online games : one of its players linked to RaspyHub
   (include/caccount.py), logged in or out ; compte.raspyhub.fr on a phone (QR code).
 - The server, one of the favorite ones, their list changed.
+- The names of the players of the borne shown to the spectators or not (include/cspectator.py).
 - The webcams and the microphone (include/cmedias.py), the emotes (include/cemotes.py), the robots accepted
   in the rooms created by the borne, the statistics of the games.
 
@@ -27,7 +28,7 @@ from include.cexplorer import explore
 from include.cgranboardmenu import ask
 
 # The lines which are yes or no : (what is kept in SectionGlobals, its value without it)
-SWITCHES = {'stats': 'send_stats', 'emotes-shown': 'online_emotes', 'robots': 'online_robots'}
+SWITCHES = {'stats': 'send_stats', 'emotes-shown': 'online_emotes', 'robots': 'online_robots', 'names': 'online_names'}
 
 
 def switched(screen, name):
@@ -256,6 +257,7 @@ def online_menu(screen):
                  ('server', tr('online-set-server'), servers[0] if servers else tr('online-set-none')),
                  ('webcam', tr('online-set-webcam'), None),
                  ('emotes', tr('online-set-emotes'), None),
+                 ('names', tr('online-set-names'), tr('yes' if switched(screen, 'names') else 'no')),
                  ('robots', tr('online-set-robots'), tr('yes' if switched(screen, 'robots') else 'no')),
                  ('stats', tr('online-set-stats'), tr('yes' if switched(screen, 'stats') else 'no'))]
         # The borne linked to RaspyHub (the accounts of the players, include/craspyhub.py)

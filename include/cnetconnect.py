@@ -6,6 +6,8 @@ players keep choosing meanwhile ; the room itself is created once the game and i
 import threading
 import time
 
+from include import cspectator
+
 # Seconds between two tries
 RETRY = 5
 # Seconds given to the server to answer
@@ -36,6 +38,7 @@ class Connection:
         ''' A new client connected, its account proved (by TLS only). An error if the server does not answer '''
         from include import cclient    # pylint: disable=import-outside-toplevel
         client = cclient.Client(self.logs)
+        client.hides = lambda names: cspectator.hidden_among(names, self.screen.config)
         try:
             client.connect_host(self.host, self.port)
             if client.secure:

@@ -12,6 +12,7 @@ import time
 from functools import lru_cache
 import pygame
 from include import cplayer
+from include import cfonts
 from include import cgame
 
 #
@@ -428,7 +429,7 @@ def label_font(path, size):
     """
     Font of the console labels (kept in memory)
     """
-    return pygame.font.Font(path, max(int(size), 8))
+    return cfonts.Font(path, max(int(size), 8))
 
 
 class Overlay:

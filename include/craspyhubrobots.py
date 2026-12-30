@@ -235,10 +235,10 @@ def taken(name, linked_names):
     return name.casefold() in linked_names or os.path.isfile(cghost.file_of(name))
 
 
-def fetch_image(uid, avatar, old):
+def fetch_image(uid, avatar, old, target=None):
     '''
     The image of a robot : an image of the game (its path), a photo fetched and kept beside its darts.
-    old : the one kept before ({'version', 'image'})
+    old : the one kept before ({'version', 'image'}) ; target : the file of the photo, elsewhere
     '''
     from include import cavatars    # pylint: disable=import-outside-toplevel
     if not isinstance(avatar, dict):
@@ -260,7 +260,7 @@ def fetch_image(uid, avatar, old):
             return None
         picture = Image.open(io.BytesIO(answer.content))
         picture.load()
-        target = os.path.join(hub_dir(), f"{uid}.png")
+        target = target or os.path.join(hub_dir(), f"{uid}.png")
         picture.convert('RGBA').save(target)
         return target
     except (requests.RequestException, OSError, ValueError):

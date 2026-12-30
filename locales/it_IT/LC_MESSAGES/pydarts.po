@@ -5031,7 +5031,7 @@ msgid "online-room-playing"
 msgstr "In corso"
 
 msgid "online-legend"
-msgstr "Verde: in attesa di unirsi. Rosso: in corso o pieno"
+msgstr "Verde: unirsi. Rosso: guardare, o completa. Lou (robot): robot"
 
 msgid "online-ready"
 msgstr "Pronto per giocare"
@@ -13570,7 +13570,7 @@ msgid "online-set-robots"
 msgstr "Accettare i robot"
 
 msgid "online-set-robots-help"
-msgstr "Nelle stanze create da questa macchina, dei robot online possono venire a giocare quando mancano giocatori. Il loro nome porta « (robot) ». Le partite contro un robot non contano nella classifica di RaspyHub."
+msgstr "Nelle stanze create da questa macchina, dei robot online possono venire a giocare quando mancano giocatori. Il loro nome è seguito da un piccolo robot: Lou (robot). Le partite contro un robot non contano nella classifica di RaspyHub."
 
 msgid "online-player-robot"
 msgstr "robot"
@@ -13661,3 +13661,27 @@ msgstr "Video"
 
 msgid "menu-music-short-both"
 msgstr "{n} + video"
+
+msgid "online-room-watch"
+msgstr "In corso · Guarda"
+
+msgid "watch-title"
+msgstr "Partita in corso"
+
+msgid "watch-anonymous"
+msgstr "Giocatore {n}"
+
+msgid "watch-over"
+msgstr "Questa partita è terminata"
+
+msgid "watch-silent"
+msgstr "Nessuna notizia della partita: connessione in corso…"
+
+msgid "watch-no-score"
+msgstr "I punteggi di questa partita non sono disponibili al momento"
+
+msgid "online-set-names"
+msgstr "Mostra i nostri nomi"
+
+msgid "online-set-names-help"
+msgstr "Le vostre partite online possono essere guardate dalle altre postazioni e su RaspyHub. No: gli spettatori leggono « Giocatore 1 », « Giocatore 2 »… al posto dei vostri nomi, senza immagine. Un giocatore il cui account RaspyHub non è visibile agli altri resta sempre anonimo. I giocatori della partita vedono sempre i nomi. Webcam e microfono arrivano solo ai giocatori della partita."

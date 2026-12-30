@@ -5031,7 +5031,7 @@ msgid "online-room-playing"
 msgstr "Laufend"
 
 msgid "online-legend"
-msgstr "Grün: Warten zum Beitreten. Rot: Läuft oder voll"
+msgstr "Grün: beitreten. Rot: zuschauen oder voll. Lou (robot): Roboter"
 
 msgid "online-ready"
 msgstr "Bereit zum Spielen"
@@ -13504,7 +13504,7 @@ msgid "online-set-robots"
 msgstr "Roboter zulassen"
 
 msgid "online-set-robots-help"
-msgstr "In den von diesem Automaten erstellten Räumen können Online-Roboter mitspielen, wenn Spieler fehlen. Ihr Name trägt « (robot) ». Spiele gegen einen Roboter zählen nicht in der Rangliste von RaspyHub."
+msgstr "In den von diesem Automaten erstellten Räumen können Online-Roboter mitspielen, wenn Spieler fehlen. Hinter ihrem Namen steht ein kleiner Roboter: Lou (robot). Spiele gegen einen Roboter zählen nicht in der Rangliste von RaspyHub."
 
 msgid "online-player-robot"
 msgstr "Roboter"
@@ -13595,3 +13595,27 @@ msgstr "Videos"
 
 msgid "menu-music-short-both"
 msgstr "{n} + Videos"
+
+msgid "online-room-watch"
+msgstr "Läuft · Zuschauen"
+
+msgid "watch-title"
+msgstr "Laufendes Spiel"
+
+msgid "watch-anonymous"
+msgstr "Spieler {n}"
+
+msgid "watch-over"
+msgstr "Dieses Spiel ist beendet"
+
+msgid "watch-silent"
+msgstr "Keine Nachrichten vom Spiel: Verbindung wird hergestellt…"
+
+msgid "watch-no-score"
+msgstr "Die Punktestände dieses Spiels sind im Moment nicht verfügbar"
+
+msgid "online-set-names"
+msgstr "Unsere Namen zeigen"
+
+msgid "online-set-names-help"
+msgstr "Eure Online-Spiele können an anderen Automaten und auf RaspyHub angesehen werden. Nein: Zuschauer lesen « Spieler 1 », « Spieler 2 »… statt eurer Namen, ohne Bild. Ein Spieler, dessen RaspyHub-Konto für andere nicht sichtbar ist, bleibt immer anonym. Die Mitspieler sehen die Namen immer. Webcam und Mikrofon gehen nur an die Mitspieler."
