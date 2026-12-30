@@ -30,6 +30,7 @@ CARDS = {
     'Jt2': ('Carte de Julien V2', 'Julien', None),
     'Mm': ('MM-Workshop DartCab', 'MM-Workshop', 'carte-mm'),
     'MMWVdarts': ('MM-Workshop VDarts', 'MM-Workshop', 'carte-mmwvdarts'),
+    'MMWLitBoard': ('MM-Workshop Lit Board V2', 'MM-Workshop', 'carte-mmwlitboard'),
     'Re': ('DartBoard', '', None),
     'Ji': ('RaspyCard', 'Jimmy', None),
     'Jiz': ('RaspyZcard', 'Jimmy', None),
@@ -42,7 +43,7 @@ CARDS = {
     # (its tile : GRANBOARD, its photo only from here)
     'Gbt': ('GranBoard', '', 'carte-granboard'),
 }
-CURRENT = ['Ch', 'Lk', 'Lk+', 'Mm', 'MMWVdarts', 'Re']
+CURRENT = ['Ch', 'Lk', 'Lk+', 'Mm', 'MMWVdarts', 'MMWLitBoard', 'Re']
 
 # The boards of LED of the target : name, maker, photo (images/wizard/<photo>.jpg), number of LED ;
 # names as on the web site. Any interface card works with any of them : the LED follow this board
@@ -51,12 +52,14 @@ LED_BOARDS = {
     'targetled': ('Targetled / Targetled+', 'Julien', 'leds-jt', 204),
     'mm-ed110': ('ED110 / ED110 Basic', 'MM-Workshop', 'leds-mm', 204),
     'mm-vdarts': ('VDarts', 'MM-Workshop', 'leds-mmwvdarts', 164),
+    'mm-litboard': ('Lit Board V2', 'MM-Workshop', 'leds-mmwlitboard', 82),
     # (its LED from the quarters as those of the ED110, 204 without tire : as Olidarts has it)
     'raspyleds': ('RaspyLeds', 'Jimmy', None, 204),
 }
 HOME_LEDS = 'maison'
 # The board of LED that goes with an interface card (else RaspyLeds)
 LED_BOARD_OF_CARD = {'Ch': 'chtileds', 'Lk': 'targetled', 'Lk+': 'targetled', 'Mm': 'mm-ed110', 'MMWVdarts': 'mm-vdarts',
+                     'MMWLitBoard': 'mm-litboard',
                      'Au': HOME_LEDS}
 OLD = ['Ji', 'Jiz', 'Ji3', 'Ji2', 'GB', 'ED', 'Jo', 'Jo416', 'Jt', 'Jt2']
 OTHER, OLD_TILE = 'Au', 'old'

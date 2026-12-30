@@ -29,6 +29,7 @@ CARDS = {
     'Jt2': ('Carte de Julien V2', 'Jt2CardConfig', False),
     'Mm': ('MM-Workshop DartCab', 'JiCardConfig', False),
     'MMWVdarts': ('MM-Workshop VDarts', 'MMWorksVDartsCardConfig', False),
+    'MMWLitBoard': ('MM-Workshop Lit Board V2', 'MMWorksLitBoardCardConfig', False),
     'Re': ('DartBoard', 'JoCardConfig', False),
 }
 # Menus de l'assistant : groupes puis cartes
@@ -36,7 +37,7 @@ GROUPS = [
     ('Cartes de Jimmy', ['Ji', 'Jiz', 'Ji3', 'Ji2', 'GB', 'ED']),
     ('Carte de Joffrey', ['Jo', 'Jo416']),
     ('Cartes de Julien', ['Jt', 'Jt2']),
-    ('', ['Ch', 'Lk', 'Lk+', 'Mm', 'MMWVdarts', 'Re']),
+    ('', ['Ch', 'Lk', 'Lk+', 'Mm', 'MMWVdarts', 'MMWLitBoard', 'Re']),
 ]
 
 
@@ -59,7 +60,7 @@ for code, (name, model, interior) in CARDS.items():
         'keys': config['KEYS'],
         'extended': {key: str(value) for key, value in config['EXTENDED'].items()},
         'interior': interior,
-        'target_leds': {'MMWVdarts': 'mmworks', 'Lk': 'linker', 'Lk+': 'linker'}.get(code, 'ji'),
+        'target_leds': {'MMWVdarts': 'mmworks', 'MMWLitBoard': 'litboard', 'Lk': 'linker', 'Lk+': 'linker'}.get(code, 'ji'),
     }
 
 def po_labels(keys):
@@ -81,7 +82,7 @@ data = {
     'groups': GROUPS,
     'cards': presets,
     'target_leds': {'ji': cconfig.JiLedsConfig, 'mmworks': cconfig.MMWorkshopVdartsLedsConfig,
-                    'linker': cconfig.LinkerLedsConfig},
+                    'litboard': cconfig.MMWorkshopLitBoardLedsConfig, 'linker': cconfig.LinkerLedsConfig},
     # Boutons, lumieres et jouets de la carte d'extension, et leur broche par defaut
     'extender': {key: str(value) for key, value in extender_defaults().items()},
     'inputs': list(cconfig.DefaultConfig['Raspberry_BoardPinsIns']),

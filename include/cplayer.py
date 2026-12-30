@@ -124,6 +124,9 @@ class Player:
         """
         Add dart to history
         """
+        if hit not in self.all_darts:
+            # (an inner simple, s20, on a board whose simples are not told apart : a simple)
+            hit = str(hit).upper()
         if hit in self.all_darts:
             self.all_darts[hit][0] += 1
 

@@ -2144,7 +2144,8 @@ class Screen(pygame.Surface):
     # right after) and Gbt (a GranBoard) : no card
     CARD_SETTERS = {'Jo': 'set_jo_card_config', 'Re': 'set_jo_card_config', 'Jo416': 'set_jo_416_card_config',
                     'Ji': 'set_ji_card_config', 'Mm': 'set_ji_card_config', 'Ji2': 'set_ji2_card_config',
-                    'Ji3': 'set_ji2_card_config', 'MMWVdarts': 'set_mmworks_vdartscard_config', 'GB': 'set_gb_card_config',
+                    'Ji3': 'set_ji2_card_config', 'MMWVdarts': 'set_mmworks_vdartscard_config',
+                    'MMWLitBoard': 'set_mmworks_litboard_config', 'GB': 'set_gb_card_config',
                     'ED': 'set_ed900_card_config', 'Lk': 'set_linker_card_config', 'Lk+': 'set_linker_card_config',
                     'Jt': 'set_jt_card_config', 'Jt2': 'set_jt2_card_config',
                     'Jiz': 'set_jiz_card_config', 'Ch': 'set_clk_card_config',
@@ -2636,6 +2637,8 @@ class Screen(pygame.Surface):
                                                    cconfig.TIRE_CHOICES[choice])
             elif board == 'mm-vdarts':
                 self.config.set_mmworks_leds_config()
+            elif board == 'mm-litboard':
+                self.config.set_mmworks_litboard_leds_config()
             else:
                 self.config.set_ji_leds_config()
         if state.get('buttons') is not None:

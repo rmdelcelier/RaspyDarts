@@ -144,7 +144,7 @@ def target_parts(screen):
 def card_name(screen):
     '''
     The name of the interface card whose wiring the file has (several cards wired alike : their
-    names together), GranBoard, Autodarts, or None : a card of its own
+    names together ; the one whose segments the file has too, if there is one), GranBoard, Autodarts, or None : a card of its own
     '''
     from include import cautodarts, cgranboardconfig    # pylint: disable=import-outside-toplevel
     if cgranboardconfig.enabled():
@@ -164,7 +164,8 @@ def card_name(screen):
               for name in ('Raspberry_BoardPinsIns', 'Raspberry_BoardPinsOuts')]
     if not any(wiring):
         return None
-    found = []
+    found, exact = [], []
+    segments = {key: str(value).strip() for key, value in section(screen, 'SectionKeys').items() if str(value).strip()}
     order = cwizard.CURRENT + cwizard.OLD
     for code in sorted(screen.CARD_SETTERS, key=lambda code: order.index(code) if code in order else len(order)):
         if code in (cwizard.AUTODARTS, cwizard.GRANBOARD) or code not in cwizard.CARDS:
@@ -178,6 +179,11 @@ def card_name(screen):
                     for name in ('Raspberry_BoardPinsIns', 'Raspberry_BoardPinsOuts')]
         if expected == wiring and cwizard.CARDS[code][0] not in found:
             found.append(cwizard.CARDS[code][0])
+            keys = {key: value for key, value in probe.sections.get('SectionKeys', {}).items() if value}
+            if keys and all(segments.get(key) == value for key, value in keys.items()):
+                exact.append(cwizard.CARDS[code][0])
+    # (the VDarts and the Lit Board V2 : the same pins, other segments)
+    found = exact or found
     return ' / '.join(found[:2]) if found else None
 
 

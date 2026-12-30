@@ -1191,6 +1191,42 @@ MMWorksVDartsCardConfig = {
     'EXTENDED': EXTENDED_CONFIG
     }
 
+# Lit Board V2 : one LED by part of a segment (D, S, T), 82 in all
+MMWorkshopLitBoardLedsConfig = {
+    'S1': '33,73', 'S2': '20,60', 'S3': '22,62', 'S4': '35,75', 'S5': '31,71', 'S6': '37,77', 'S7': '24,64',
+    'S8': '26,66', 'S9': '29,69', 'S10': '38,78', 'S11': '27,67', 'S12': '30,70', 'S13': '36,76',
+    'S14': '28,68', 'S15': '39,79', 'S16': '25,65', 'S17': '21,61', 'S18': '34,74', 'S19': '23,63',
+    'S20': '32,72', 'D1': '13', 'D2': '0', 'D3': '2', 'D4': '15', 'D5': '11', 'D6': '17', 'D7': '4', 'D8': '6',
+    'D9': '9', 'D10': '18', 'D11': '7', 'D12': '10', 'D13': '16', 'D14': '8', 'D15': '19', 'D16': '5',
+    'D17': '1', 'D18': '14', 'D19': '3', 'D20': '12', 'T1': '53', 'T2': '40', 'T3': '42', 'T4': '55',
+    'T5': '51', 'T6': '57', 'T7': '44', 'T8': '46', 'T9': '49', 'T10': '58', 'T11': '47', 'T12': '50',
+    'T13': '56', 'T14': '48', 'T15': '59', 'T16': '45', 'T17': '41', 'T18': '54', 'T19': '43', 'T20': '52',
+    'E1': '', 'E2': '', 'E3': '', 'E4': '', 'E5': '', 'E6': '', 'E7': '', 'E8': '', 'E9': '', 'E10': '',
+    'E11': '', 'E12': '', 'E13': '', 'E14': '', 'E15': '', 'E16': '', 'E17': '', 'E18': '', 'E19': '',
+    'E20': '', 'SB': '80', 'DB': '81'}
+
+# On the same controller board as the VDarts (its pins) ; the segments wired another way
+MMWorksLitBoardCardConfig = {
+    'CARD_NAME': 'MMWorkshop Lit Board V2 Card',
+    'INPUT': MMWorksVDartsCardConfig['INPUT'],
+    'OUTPUT': MMWorksVDartsCardConfig['OUTPUT'],
+    'KEYS': {
+        's1': '1922', 's2': '89', 's3': '249', 's4': '69', 's5': '169', 's6': '1310', 's7': '49', 's8': '1411',
+        's9': '822', 's10': '1910', 's11': '2422', 's12': '1610', 's13': '610', 's14': '2522', 's15': '2610',
+        's16': '410', 's17': '259', 's18': '1311', 's19': '149', 's20': '2622', 'S1': '1917', 'S2': '811',
+        'S3': '2411', 'S4': '617', 'S5': '1627', 'S6': '1322', 'S7': '427', 'S8': '1417', 'S9': '817',
+        'S10': '1911', 'S11': '2417', 'S12': '1617', 'S13': '627', 'S14': '2517', 'S15': '2611', 'S16': '417',
+        'S17': '2511', 'S18': '1317', 'S19': '1422', 'S20': '2617', 'D1': '1915', 'D2': '711', 'D3': '727',
+        'D4': '615', 'D5': '2015', 'D6': '2027', 'D7': '715', 'D8': '1415', 'D9': '815', 'D10': '2022',
+        'D11': '2415', 'D12': '1615', 'D13': '2017', 'D14': '2515', 'D15': '2011', 'D16': '415', 'D17': '722',
+        'D18': '1315', 'D19': '717', 'D20': '2615', 'T1': '1927', 'T2': '810', 'T3': '2410', 'T4': '622',
+        'T5': '1611', 'T6': '139', 'T7': '411', 'T8': '1427', 'T9': '827', 'T10': '199', 'T11': '2427',
+        'T12': '1622', 'T13': '611', 'T14': '2527', 'T15': '269', 'T16': '422', 'T17': '2510', 'T18': '1327',
+        'T19': '1410', 'T20': '2627', 'SB': '710', 'DB': '2010'
+        },
+    'EXTENDED': EXTENDED_CONFIG
+    }
+
 
 # Themes renamed : remi is now sombre. A configuration naming one of them uses the folder which
 # exists (an installation of before keeps its theme, a new one finds sombre)
@@ -1972,6 +2008,15 @@ class Config:
         self.set_config('SectionKeys', MMWorksVDartsCardConfig['KEYS'])
         self.set_config('Raspberry', MMWorksVDartsCardConfig['EXTENDED'])
 
+    def set_mmworks_litboard_config(self):
+        """
+        Set MMWorkshop Lit Board V2 card config
+        """
+        self.set_config('Raspberry_BoardPinsIns', MMWorksLitBoardCardConfig['INPUT'])
+        self.set_config('Raspberry_BoardPinsOuts', MMWorksLitBoardCardConfig['OUTPUT'])
+        self.set_config('SectionKeys', MMWorksLitBoardCardConfig['KEYS'])
+        self.set_config('Raspberry', MMWorksLitBoardCardConfig['EXTENDED'])
+
     def set_dartcab_leds_config(self, tire):
         '''
         Leds of the target of the MM-Workshop DartCab by its ring (pneu) : none, before or after
@@ -2003,7 +2048,12 @@ class Config:
         Set MMWorkshop's leds config
         """
         self.set_config('LEDTarget', MMWorkshopVdartsLedsConfig)
-        
+
+    def set_mmworks_litboard_leds_config(self):
+        """
+        Set MMWorkshop's Lit Board V2 leds config
+        """
+        self.set_config('LEDTarget', MMWorkshopLitBoardLedsConfig)
 
     def read_colorset(self, colorset_file):
         """
