@@ -1263,6 +1263,13 @@ class Screen(pygame.Surface):
         '''
         return self.font(self.defaultfontpath, size)
 
+    def show_names(self, names=None):
+        '''
+        The names shown for the accounts of the online game (include/conlinenames.py), None : no online game
+        '''
+        if cfonts.show_names(names or {}):
+            self.scale_text.cache_clear()
+
     @lru_cache(maxsize=2048)
     def scale_text(self, text, width, height, dafont=None, divider=1.5, step=0.1):
         '''
@@ -2952,6 +2959,7 @@ class Screen(pygame.Surface):
         nb_local_players = nb_players
         old_nb_players = nb_players
         Rdy = NetClient.send_local_players(local_players)    # Send name of local players, and wait for game to be launched
+        self.show_names(NetClient.shown_names)
         while True:
             if Rdy.get("REQUEST") == "ROOMREFUSED":
                 self.message([self.room_refusal(Rdy)], wait=2500)
@@ -3029,6 +3037,7 @@ class Screen(pygame.Surface):
             # refresh player list if provided by server
             if 'PLAYERSNAMES' in Rdy:
                 players = Rdy['PLAYERSNAMES']
+                self.show_names(NetClient.shown_names)
             # Display page title
             if NetStatus == 'YOUAREMASTER':
                 txt = self.lang.translate('players-ready-masterplayer')

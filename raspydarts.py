@@ -246,6 +246,7 @@ from include import cghost
 from include import cjournal
 from include import craspyhub
 from include import cchat
+from include import conlinenames
 from include import cspectator
 from include import clive
 from include import cpresence
@@ -741,6 +742,8 @@ def match_presence(playing=False):
         # (each borne of the room says it : the server gives the emotes to those which are playing)
         online = bool(playing and net_status is not None and game_type in ('netcreate', 'netjoin'))
         hidden_players = set()
+        # The accounts written by their name (« Testeur One »), none any more once the game is over
+        display.show_names(net_client.shown_names if online else None)
         if online:
             hidden_players = {player.name for player in players}
             hidden_players = set(cspectator.hidden_among([player.name for player in players
@@ -1537,6 +1540,7 @@ try:
                 if game_type == 'netjoin':
                     net_client = cclient.Client(logs)
                     net_client.hides = lambda names: cspectator.hidden_among(names, Config)
+                    net_client.names = conlinenames.of_accounts
                 # The server of the online games (SectionGlobals > online-server) : the one
                 # whose rooms the lobby listed, where the games are created and joined
                 Server = caccount.SERVER
@@ -2249,6 +2253,8 @@ try:
                 all_players = display.starting(net_client, net_status, local_players, netgamename, Game.replace(' ', '_'),
                                                getattr(choosed_game, 'check_players_allowed', lambda n: True) if net_status == 'YOUAREMASTER' else None,
                                                code=net_room['pin'] if net_status == 'YOUAREMASTER' and net_room else None)
+                # (the room left or waited in the background : the menus again ; launched : match_presence)
+                display.show_names()
                 if isinstance(all_players, list):
                     # The avatars of the accounts of the other bornes, fetched while the game starts
                     from include import conlineavatars

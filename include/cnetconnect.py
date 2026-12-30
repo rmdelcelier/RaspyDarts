@@ -6,6 +6,7 @@ players keep choosing meanwhile ; the room itself is created once the game and i
 import threading
 import time
 
+from include import conlinenames
 from include import cspectator
 
 # Seconds between two tries
@@ -39,6 +40,7 @@ class Connection:
         from include import cclient    # pylint: disable=import-outside-toplevel
         client = cclient.Client(self.logs)
         client.hides = lambda names: cspectator.hidden_among(names, self.screen.config)
+        client.names = conlinenames.of_accounts
         try:
             client.connect_host(self.host, self.port)
             if client.secure:

@@ -92,6 +92,8 @@ class Client():
         self.remote_uids = {}   # The accounts of RaspyHub of the players of the other bornes : {name : uid}
         self.hides = None       # Those of its players who stay anonymous for the spectators : a function of their names
         self.remote_hidden = set()  # Those of the other bornes (HIDDEN)
+        self.names = None       # The names its accounts show in the game : a function of their names online
+        self.shown_names = {}   # Those of all the room : {name online : name shown} (NAMES)
         self.remote_robots = set()  # The players of the room played by the program of the robots (ACCOUNTS)
         self.replays = False    # The server knows how to start another game in the same room
         self.received = bytearray() # Received, not read yet
@@ -366,6 +368,14 @@ class Client():
             except Exception as error:    # pylint: disable=broad-except
                 self.logs.error(f"Spectators : anonymous players not known ({error})")
                 request['HIDDEN'] = list(players)
+        # The names shown instead of the pseudos of its accounts (a server of before ignores them)
+        own_names = {}
+        if self.names is not None:
+            try:
+                own_names = self.names(players)
+            except Exception as error:    # pylint: disable=broad-except
+                self.logs.error(f"RaspyHub : names shown not known ({error})")
+            request['NAMES'] = own_names
         # The players linked to an account of RaspyHub proved to the server : once, never out of TLS
         if self.secure and self.hub_server is not None:
             (host, port), self.hub_server = self.hub_server, None
@@ -390,6 +400,11 @@ class Client():
         # The players of the other bornes who stay anonymous for the spectators
         if isinstance(data.get('HIDDEN'), list):
             self.remote_hidden = {name for name in data['HIDDEN'] if isinstance(name, str) and name not in players}
+        if isinstance(data.get('PLAYERSNAMES'), list):
+            from include import conlinenames    # pylint: disable=import-outside-toplevel
+            given = data.get('NAMES') if isinstance(data.get('NAMES'), dict) else {}
+            own_names = {name: shown for name, shown in own_names.items() if name in players}
+            self.shown_names = conlinenames.in_room(data['PLAYERSNAMES'], {**given, **own_names})
         # The robots of the room (the program of the robots, proved to the server) : their games not counted
         if isinstance(data.get('ACCOUNTS'), dict):
             self.remote_robots = {name for name, known in data['ACCOUNTS'].items()
@@ -539,7 +554,7 @@ class Client():
         Join a game (json version)
         """
         self.gamename =  game
-        self.remote_uids, self.remote_robots, self.remote_hidden = {}, set(), set()
+        self.remote_uids, self.remote_robots, self.remote_hidden, self.shown_names = {}, set(), set(), {}
         request = {'REQUEST': 'JOIN', 'GAMENAME': game, 'REPLAY': True, 'LEAVES': True}
         # The version of this borne : the rules its game follows (the robots online play by them)
         if self.version:

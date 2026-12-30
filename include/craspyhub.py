@@ -763,6 +763,12 @@ def send_games(version, logs):
             sync_avatars(version, logs)
         except Exception as error:    # pylint: disable=broad-except
             logs.error(f"RaspyHub : images not made the same ({error})")
+        # The accounts made from a player of the borne, without a name of their own : his
+        try:
+            from include import conlinenames    # pylint: disable=import-outside-toplevel
+            conlinenames.complete(version, logs)
+        except Exception as error:    # pylint: disable=broad-except
+            logs.error(f"RaspyHub : accounts not named ({error})")
         # The darts of the players for their robots, the robots added to the borne (include/craspyhubrobots.py)
         try:
             from include import craspyhubrobots    # pylint: disable=import-outside-toplevel

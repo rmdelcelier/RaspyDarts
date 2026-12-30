@@ -410,6 +410,10 @@ class PlayersScreen:
             label = self.translate('ghost-of').replace('{name}', cghost.source_of(name))
         elif level is not None:
             detail = self.translate(cavatars.ROBOT_LEVELS[level][1])
+        elif getattr(self, 'online', False):
+            # The account online : as the other bornes show it
+            from include import conlinenames    # pylint: disable=import-outside-toplevel
+            label = conlinenames.of_accounts([name]).get(name, name)
         self.draw_tile(rect, selected, label, self.avatars.of(name), (players_color or {}).get(name), index, detail)
 
     def layout(self, count, area):
@@ -652,7 +656,7 @@ class PlayersScreen:
             craspyhub.tournament_matches_later(craspyhub.game_version(), screen.logs)
         self.colors = [(value, tuple(pygame.Color(value))[:3]) for value in colors_available or []
                        if value in pygame.color.THECOLORS]
-        online = context in ('netcreate', 'netjoin')
+        online = self.online = context in ('netcreate', 'netjoin')
         creating = context == 'netcreate' and getattr(screen, 'room_creation', False)
         self.journey = (context == 'game' or creating) and cparcours.used(screen, 'games')
         if context == 'game' or creating:

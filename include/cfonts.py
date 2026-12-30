@@ -1,7 +1,7 @@
 """
 The font of the game, for the screens drawn without the Screen (the trophies) : the Screen gives
 it (include/cscreen.py, use_chosen_font). The font of all the texts (Font) : it writes « (robot) » after
-a name as a small robot
+a name as a small robot, and the accounts of an online game by the name they show (show_names)
 """
 import re
 
@@ -16,6 +16,42 @@ ROBOT_MARK = re.compile(r'(?<=[^\s«"“„]) \(robot\)', re.IGNORECASE)
 # The robot, in 24 x 24 : (left, top, width, height, rounding) of its parts, then of its holes
 ROBOT_PARTS = ((11, 0, 2, 6, 0), (10, 0, 4, 3, 1), (2, 6, 20, 17, 5), (0, 11, 24, 7, 2))
 ROBOT_HOLES = ((6, 11, 4, 4, 2), (14, 11, 4, 4, 2), (7, 18, 10, 2, 1))
+
+
+# The names shown in the online game being played or waited : {pseudo : name} (include/conlinenames.py)
+_names = {}
+_names_mark = None
+
+
+def show_names(names):
+    '''
+    The accounts of the online game written by the name they show, {} : none any more. True : changed
+    (the sizes of texts computed before are no longer right)
+    '''
+    global _names, _names_mark    # pylint: disable=global-statement
+    if names == _names:
+        return False
+    # In a sentence only a pseudo which cannot be a word (« Max », « Score ») : a digit, _, - or a capital inside.
+    # Not between brackets : the pseudo said after a name shared by two players
+    clear = [name for name in names if re.search(r'[0-9_-]|[a-z][A-Z]', name)]
+    marks = '|'.join(re.escape(form) for name in sorted(clear, key=len, reverse=True) for form in dict.fromkeys((name, name.upper())))
+    _names, _names_mark = dict(names), re.compile(rf'(?<![\w(-])(?:{marks})(?![\w-])') if marks else None
+    return True
+
+
+def with_names(text):
+    '''
+    A text with the names shown instead of the pseudos
+    '''
+    names, mark = _names, _names_mark
+    if not names or not isinstance(text, str):
+        return text
+    if text in names:
+        return names[text]
+    if mark is None:
+        return text
+    upper = {name.upper(): shown.upper() for name, shown in names.items()}
+    return mark.sub(lambda found: names.get(found.group()) or upper.get(found.group()) or found.group(), text)
 
 
 def robot_icon(size, color):
@@ -45,6 +81,7 @@ class Font(pygame.font.Font):
         return (height, max(2, height // 4)) if height >= self.SMALLEST else (0, 0)
 
     def size(self, text):
+        text = with_names(text)
         found = ROBOT_MARK.findall(text) if isinstance(text, str) and '(' in text else None
         height, space = self.robot_size() if found else (0, 0)
         if not height:
@@ -53,6 +90,7 @@ class Font(pygame.font.Font):
         return sum(width for width, _height in pieces) + len(found) * (height + space), max(size[1] for size in pieces)
 
     def render(self, text, antialias, color, background=None, *more):
+        text = with_names(text)
         found = isinstance(text, str) and '(' in text and ROBOT_MARK.search(text)
         height, space = self.robot_size() if found else (0, 0)
         if not height:
@@ -77,6 +115,7 @@ def cut(text, fits, end='...'):
     '''
     A text too long cut at its end until it fits (fits : said of a text), a robot always said to be one
     '''
+    text = with_names(text)
     mark = ROBOT if ROBOT_MARK.search(text) and text.casefold().endswith(ROBOT) else ''
     text = text[:len(text) - len(mark)]
     while text and not fits(text + end + mark):
