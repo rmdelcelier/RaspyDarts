@@ -16,6 +16,7 @@ import pygame
 
 from include import cbganim
 from include import cemoji
+from include import cfiles
 from include import cpaths
 
 IMAGES = ('.png', '.jpg', '.jpeg')
@@ -32,7 +33,7 @@ ICONS = {'dir': '\U0001F4C1', 'open': '\U0001F4C2', 'file': '\U0001F5BC', 'extra
          'theme': '\U0001F3A8', 'mine': '\U0001F5BC', 'game': '\U0001F3AF', 'usb': '\U0001F4BE',
          'home': '\U0001F3E0', 'card': '\U0001F4BD', 'arrow': '\u2B06', 'none': '\U0001F6AB',
          'video': '\U0001F3AC', 'pick': '\u2705', 'effect': '\u2728', 'scenes': '\U0001F30C',
-         'rate': '\u23F1', 'scene': '\U0001F320'}
+         'rate': '\u23F1', 'scene': '\U0001F320', 'sound': '\U0001F3B5'}
 
 
 def places(screen, translate, kinds=IMAGES):
@@ -50,6 +51,9 @@ def places(screen, translate, kinds=IMAGES):
     elif kinds == VIDEOS:
         folders = ((os.path.join(theme_dir, 'videos') if theme_dir else None, 'explorer-theme-videos', 'theme'),
                    (os.path.join(cpaths.user_dir(), 'images', 'fond_anime'), 'explorer-my-videos', 'mine'))
+    elif kinds == cfiles.SOUNDS:
+        folders = ((os.path.join(theme_dir, 'sounds') if theme_dir else None, 'explorer-theme-sounds', 'theme'),
+                   (os.path.join(cpaths.user_dir(), 'sounds'), 'explorer-my-sounds', 'mine'))
     else:
         folders = ()
     for path, label, icon in folders:
@@ -354,6 +358,8 @@ def draw(screen, title, folder, entries, selected, previews, translate):
         kind = entry.get('icon') or ('open' if chosen and entry['kind'] == 'dir' else entry['kind'])
         if kind == 'file' and entry['path'].lower().endswith(VIDEOS):
             kind = 'video'
+        elif kind == 'file' and entry['path'].lower().endswith(cfiles.SOUNDS):
+            kind = 'sound'
         picture = icon(kind, int(line_h * 0.72), icons)
         text_x = rect.x + int(unit_x / 4)
         if picture is not None:
@@ -413,7 +419,13 @@ def draw(screen, title, folder, entries, selected, previews, translate):
         caption = player.caption(translate) or (entry['label'] if entry else '')
         image = None
         video = video or played
-    if image:
+    if image and image.lower().endswith(cfiles.SOUNDS):
+        # A music : its icon, its name
+        picture = icon('sound', int(box.h / 3), icons)
+        if picture is not None:
+            screen.screen.blit(picture, picture.get_rect(center=box.center))
+        caption = os.path.basename(image)
+    elif image:
         picture = preview(image, box.inflate(-int(unit_x / 2), -int(unit_y / 2)).size, previews)
         if picture is None:
             caption = translate('explorer-unreadable')

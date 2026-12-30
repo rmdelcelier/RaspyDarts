@@ -1527,8 +1527,9 @@ class PlayersScreen:
         '''
         A list in the middle of the screen, each line an image and its text ([(value, text, image)]) :
         the value chosen, None : given up. Gone through with the arrows (right and left too : a knob),
-        the buttons, a click
+        the buttons, a click, slid with a finger
         '''
+        from include import cexplorer    # pylint: disable=import-outside-toplevel
         screen = self.screen
         colorset = screen.colorset
         selected = next((number for number, item in enumerate(items) if item[0] == current), 0)
@@ -1538,34 +1539,58 @@ class PlayersScreen:
         panel = pygame.Rect((screen.res['x'] - width) // 2, 0, width, line * (shown + 1) + 16)
         panel.centery = screen.res['y'] // 2
         under = screen.screen.copy()
+        first = 0
+
+        def draw():
+            screen.screen.blit(under, (0, 0))
+            radius = screen.get_radius(line // 3)
+            # The colours of the boxes Manches and Mode (a title on them)
+            screen.new_blit_rect2(panel, colorset['menu-alternate'], alpha=255, corners='All', border_radius=radius)
+            cshapes.rect(screen.screen, colorset['menu-border'], panel, 3, border_radius=radius)
+            screen.blit_text2(title, pygame.Rect(panel.x + 8, panel.y + 8, panel.width - 16, line), color=colorset['menu-text'])
+            zones = {}
+            for row, number in enumerate(range(first, min(len(items), first + shown))):
+                _value, text, image = items[number]
+                rect = pygame.Rect(panel.x + 8, panel.y + 8 + line * (row + 1), panel.width - 16, line - 4)
+                active = number == selected
+                screen.new_blit_rect2(rect, colorset['menu-selected'] if active else colorset['menu-buttons'], corners='All')
+                if active:
+                    cshapes.rect(screen.screen, colorset['menu-border'], rect, 3, border_radius=8)
+                side = rect.height - 8
+                picture = self.image(image, side) if image else None
+                if picture is not None:
+                    screen.blit(picture, (rect.x + 8, rect.y + 4))
+                screen.blit_text2(text, pygame.Rect(rect.x + side + 20, rect.y, rect.width - side - 28, rect.height),
+                                  color=colorset['menu-text-white' if active else 'menu-text-black'], align='Left')
+                zones[number + 1] = rect
+            screen.update_screen()
+            return zones
+
+        def scroll(delta):
+            nonlocal first
+            top = max(0, min(len(items) - shown, first + delta))
+            if top != first:
+                first = top
+                draw()
+
+        slid = False
         try:
-            first = 0
             while True:
-                first = min(max(first, selected - shown + 1), selected)
-                screen.screen.blit(under, (0, 0))
-                radius = screen.get_radius(line // 3)
-                # The colours of the boxes Manches and Mode (a title on them)
-                screen.new_blit_rect2(panel, colorset['menu-alternate'], alpha=255, corners='All', border_radius=radius)
-                cshapes.rect(screen.screen, colorset['menu-border'], panel, 3, border_radius=radius)
-                screen.blit_text2(title, pygame.Rect(panel.x + 8, panel.y + 8, panel.width - 16, line), color=colorset['menu-text'])
-                zones = {}
-                for row, number in enumerate(range(first, min(len(items), first + shown))):
-                    _value, text, image = items[number]
-                    rect = pygame.Rect(panel.x + 8, panel.y + 8 + line * (row + 1), panel.width - 16, line - 4)
-                    active = number == selected
-                    screen.new_blit_rect2(rect, colorset['menu-selected'] if active else colorset['menu-buttons'], corners='All')
-                    if active:
-                        cshapes.rect(screen.screen, colorset['menu-border'], rect, 3, border_radius=8)
-                    side = rect.height - 8
-                    picture = self.image(image, side) if image else None
-                    if picture is not None:
-                        screen.blit(picture, (rect.x + 8, rect.y + 4))
-                    screen.blit_text2(text, pygame.Rect(rect.x + side + 20, rect.y, rect.width - side - 28, rect.height),
-                                      color=colorset['menu-text-white' if active else 'menu-text-black'], align='Left')
-                    zones[number + 1] = rect
-                screen.update_screen()
+                if not slid:
+                    first = min(max(first, selected - shown + 1), selected)
+                zones = draw()
                 key = screen.rpi.listen_inputs(['arrows'], ['PLAYERBUTTON', 'BACKUPBUTTON', 'GAMEBUTTON', 'EXTRABUTTON', 'escape',
-                                                            'enter', 'space', 'single-click'], context='editing')
+                                                            'enter', 'space', 'single-click', 'wheel'], context='editing')
+                if key in ('wheel-up', 'wheel-down'):
+                    scroll(1 if key == 'wheel-down' else -1)
+                    slid = True
+                    continue
+                if len(items) > shown and isinstance(key, tuple) and panel.collidepoint(key[0], key[1]) \
+                        and cexplorer.slide(screen, key, line, scroll):
+                    # (longer than what is shown : it follows the finger ; a touch only : the line)
+                    slid = True
+                    continue
+                slid = False
                 clicked = screen.is_clicked(zones, key)
                 if clicked:
                     return items[clicked - 1][0]
@@ -1626,6 +1651,7 @@ class PlayersScreen:
         Valider : kept, Annuler : nothing.
         'removed' : taken out of the game. fixed_name : the name not changed (the account online)
         '''
+        from include import cexplorer    # pylint: disable=import-outside-toplevel
         screen = self.screen
         translate = self.translate
         old = players[index - 1]
@@ -1634,7 +1660,8 @@ class PlayersScreen:
         colour = (players_color or {}).get(old)
         avatar = self.avatars.chosen_of(old)
         selected = NAME
-        scroll = 0
+        # The first row of the avatars shown ; slid (a finger, the wheel) : left there, the one chosen may be out of sight
+        scroll, slid = 0, False
 
         while True:
             robot = level is not None
@@ -1752,45 +1779,65 @@ class PlayersScreen:
             if selected >= AVATAR and selected - AVATAR < len(flat):
                 target = flat[selected - AVATAR]
                 focus = next(number for number, (kind, row) in enumerate(rows) if kind == 'row' and target in row)
-            if focus is not None:
+            if focus is not None and not slid:
                 if focus < scroll:
                     scroll = max(0, focus - (1 if focus > 0 and rows[focus - 1][0] == 'header' else 0))
                 while sum(heights[scroll:focus + 1]) > area.height + gap and scroll < focus:
                     scroll += 1
-            y = area.y
-            clip = screen.screen.get_clip()
-            screen.screen.set_clip(area)
-            for number in range(scroll, len(rows)):
-                kind, row = rows[number]
-                # Whole rows only (a header without its first row neither)
-                if y + heights[number] > area.bottom + gap or \
-                        (kind == 'header' and number + 1 < len(rows) and y + header + cell > area.bottom):
-                    break
-                if kind == 'header':
-                    title = row[len('theme:'):] if row.startswith('theme:') else translate(f"avatars-{row}")
-                    screen.blit_text2(title, pygame.Rect(area.x, y, area.width, header),
-                                      color=white, align='Left')
-                    pygame.draw.line(screen.screen, screen.colorset['menu-border'], (area.x, y + header - 3),
-                                     (area.right, y + header - 3), 2)
-                    y += header
-                    continue
-                for column, relative in enumerate(row):
-                    rect = pygame.Rect(area.x + column * (cell + gap), y, cell, cell)
-                    ident = AVATAR + flat.index(relative)
-                    if relative == avatar:
-                        cshapes.circle(screen.screen, screen.colorset['menu-selected'], rect.center, cell // 2)
-                    picture = self.image(cavatars.path(relative), int(cell * 0.9))
-                    if picture is not None:
-                        screen.blit(picture, (rect.x + int(cell * 0.05), rect.y + int(cell * 0.05)))
-                    if selected == ident:
-                        cshapes.circle(screen.screen, screen.colorset['menu-border'], rect.center, cell // 2, 5)
-                    zones[ident] = rect
-                    if cavatars.is_own(relative):
-                        # His photos and drawings : the button to delete them, bottom right
-                        trash = self.trash_button(rect, selected == TRASH + flat.index(relative))
-                        zones[TRASH + flat.index(relative)] = trash
-                y += cell + gap
-            screen.screen.set_clip(clip)
+            # The last row the list can start with, its end in sight
+            last = len(rows)
+            while last > 0 and sum(heights[last - 1:]) <= area.height + gap:
+                last -= 1
+            scroll = min(scroll, last)
+            under = screen.screen.subsurface(area).copy() if last else None
+            bar = pygame.Rect(area.right + gap, area.y, max(6, gap // 2), area.height)
+
+            def draw_list():
+                # The rows from scroll on ; where the avatars and their buttons are
+                places = {}
+                y = area.y
+                clip = screen.screen.get_clip()
+                screen.screen.set_clip(area)
+                for number in range(scroll, len(rows)):
+                    kind, row = rows[number]
+                    # Whole rows only (a header without its first row neither)
+                    if y + heights[number] > area.bottom + gap or \
+                            (kind == 'header' and number + 1 < len(rows) and y + header + cell > area.bottom):
+                        break
+                    if kind == 'header':
+                        title = row[len('theme:'):] if row.startswith('theme:') else translate(f"avatars-{row}")
+                        screen.blit_text2(title, pygame.Rect(area.x, y, area.width, header),
+                                          color=white, align='Left')
+                        pygame.draw.line(screen.screen, screen.colorset['menu-border'], (area.x, y + header - 3),
+                                         (area.right, y + header - 3), 2)
+                        y += header
+                        continue
+                    for column, relative in enumerate(row):
+                        rect = pygame.Rect(area.x + column * (cell + gap), y, cell, cell)
+                        ident = AVATAR + flat.index(relative)
+                        if relative == avatar:
+                            cshapes.circle(screen.screen, screen.colorset['menu-selected'], rect.center, cell // 2)
+                        picture = self.image(cavatars.path(relative), int(cell * 0.9))
+                        if picture is not None:
+                            screen.blit(picture, (rect.x + int(cell * 0.05), rect.y + int(cell * 0.05)))
+                        if selected == ident:
+                            cshapes.circle(screen.screen, screen.colorset['menu-border'], rect.center, cell // 2, 5)
+                        places[ident] = rect
+                        if cavatars.is_own(relative):
+                            # His photos and drawings : the button to delete them, bottom right
+                            trash = self.trash_button(rect, selected == TRASH + flat.index(relative))
+                            places[TRASH + flat.index(relative)] = trash
+                    y += cell + gap
+                screen.screen.set_clip(clip)
+                if last:
+                    # Where it is in the list
+                    cshapes.rect(screen.screen, screen.colorset['menu-buttons'], bar, border_radius=bar.width // 2)
+                    size = max(3 * bar.width, bar.height * area.height // sum(heights))
+                    cshapes.rect(screen.screen, screen.colorset['menu-selected'],
+                                 (bar.x, bar.y + (bar.height - size) * scroll // last, bar.width, size), border_radius=bar.width // 2)
+                return places
+
+            zones.update(draw_list())
             # The buttons
             zones[CANCEL] = pygame.Rect(screen.display_button(selected == CANCEL, 'cancel', special='escape'))
             if removable:
@@ -1799,7 +1846,35 @@ class PlayersScreen:
             screen.update_screen()
 
             key = self.wait_key(['alpha', 'num', 'fx', 'math', 'arrows'],
-                                ['escape', 'enter', 'backspace', 'tab', 'TOGGLEFULLSCREEN', 'single-click'])
+                                ['escape', 'enter', 'backspace', 'tab', 'TOGGLEFULLSCREEN', 'single-click', 'wheel'])
+            if key in ('wheel-up', 'wheel-down'):
+                # (from a folder to its first row at once)
+                step = 1 if key == 'wheel-down' else -1
+                scroll = max(0, min(last, scroll + step))
+                if 0 < scroll < last and rows[scroll - (step > 0)][0] == 'header':
+                    scroll += step
+                slid = True
+                continue
+            if last and isinstance(key, tuple) and area.collidepoint(key[0], key[1]):
+                # The list pressed : slid, it follows the finger ; a touch only : an avatar
+                part = max(1, cell // 4)
+                offset = [sum(heights[:scroll])]
+
+                def follow(delta, offset=offset, heights=heights, last=last, part=part, area=area, under=under, draw_list=draw_list):
+                    nonlocal scroll
+                    offset[0] = max(0, min(sum(heights[:last]), offset[0] + delta * part))
+                    first = min(range(last + 1), key=lambda number: abs(sum(heights[:number]) - offset[0]))
+                    if first != scroll:
+                        scroll = first
+                        screen.screen.blit(under, area)
+                        draw_list()
+                        screen.update_screen()
+
+                if cexplorer.slide(screen, key, part, follow):
+                    slid = True
+                    continue
+            if key is not False:
+                slid = False
             # The button to delete an image is on it : the click on the button first
             clicked = screen.is_clicked({ident: rect for ident, rect in zones.items() if ident >= TRASH}, key) \
                 or screen.is_clicked(zones, key)
@@ -1966,7 +2041,7 @@ class PlayersScreen:
         screen = self.screen
         translate = self.translate
         if name != saved or not saved:
-            screen.message([translate('raspyhub-player-validate-first')], 3000, screen.colorset['menu-ko'])
+            screen.message([translate('raspyhub-player-validate-first')], 4500, screen.colorset['menu-ko'])
             return None
         found = craspyhub.account_of(saved)
         if found is None:

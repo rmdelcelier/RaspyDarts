@@ -12637,7 +12637,7 @@ msgid "raspyhub-player-none"
 msgstr "Non collegato: collegare a un account"
 
 msgid "raspyhub-player-validate-first"
-msgstr "Conferma prima il nuovo nome del giocatore, poi collegalo."
+msgstr "Il nuovo nome non è ancora salvato: premi prima Conferma, poi torna a collegare il giocatore."
 
 msgid "raspyhub-player-linked-to"
 msgstr "Collegato a {name} ({pseudo})"
@@ -13601,3 +13601,60 @@ msgstr "No"
 
 msgid "shuffle_on_add"
 msgstr "Mescola i giocatori a ogni aggiunta"
+
+msgid "menu-music"
+msgstr "Musica dei menu"
+
+msgid "menu-music-none"
+msgstr "Nessuna"
+
+msgid "menu-music-theme"
+msgstr "Musiche del tema ({n})"
+
+msgid "menu-music-borne"
+msgstr "Musiche della macchina ({n})"
+
+msgid "menu-music-video"
+msgstr "Audio dei video di sfondo"
+
+msgid "menu-music-videos"
+msgstr "audio dei video"
+
+msgid "menu-music-both"
+msgstr "Musiche + audio dei video"
+
+msgid "menu-music-choose"
+msgstr "Scegli una musica o una cartella"
+
+msgid "menu-music-copying"
+msgstr "Copia delle musiche…"
+
+msgid "menu-music-no-file"
+msgstr "Nessuna musica in questa cartella (MP3, OGG, WAV, FLAC)"
+
+msgid "menu-music-no-room"
+msgstr "Spazio insufficiente sulla scheda SD"
+
+msgid "menu-music-no-video"
+msgstr "Questo tema non ha video di sfondo"
+
+msgid "menu-music-video-silent"
+msgstr "I video di sfondo di questo tema non hanno audio"
+
+msgid "sounds_menu_music"
+msgstr "Audio: musica dei menu"
+
+msgid "explorer-theme-sounds"
+msgstr "Suoni del tema"
+
+msgid "explorer-my-sounds"
+msgstr "I miei suoni"
+
+msgid "menu-music-short-theme"
+msgstr "Musiche: {n}"
+
+msgid "menu-music-short-video"
+msgstr "Video"
+
+msgid "menu-music-short-both"
+msgstr "{n} + video"

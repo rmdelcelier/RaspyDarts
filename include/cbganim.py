@@ -49,6 +49,9 @@ FRAME_BYTES = WIDTH * HEIGHT + 1024
 RATES = ('auto', '30', '20', '15', '10', 'still')
 # Longest video kept (seconds) : a background loops
 LONGEST = 30
+# A longer one, its beginning only : its end melted into its first second (seconds), to begin again
+# without a jump and always forwards
+JOIN = 1
 # The frames stay on the card (see Frames), those of a few videos (a theme has one for several screens) :
 # this size at most (MB), this room left on the card, and a month at most without being shown (seconds)
 CACHE_MB = 1500
@@ -265,6 +268,19 @@ def frames_paths(path, rate):
     return base + '.pal8', base + '.json'
 
 
+def forget_cut(frames_file, meta_file):
+    '''
+    The frames of a video cut without its end melted into its beginning (made before) : prepared again
+    '''
+    try:
+        with open(meta_file, encoding='utf-8') as meta:
+            info = json.load(meta)
+        if not info.get('joined') and turn(info.get('length'))[1] and info['frames'] / info['rate'] > 3 * JOIN:
+            os.remove(frames_file)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+
+
 def duration(path):
     try:
         out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path],
@@ -272,6 +288,17 @@ def duration(path):
         return float(out)
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
+
+
+def turn(length, longest=LONGEST):
+    '''
+    What is shown of a video of this length (seconds, None : unknown) before it begins again : how long,
+    and whether its end is melted into its beginning (longer than what is kept of it)
+    '''
+    joined = bool(length and length > longest + 0.5 and longest > 3 * JOIN)
+    if joined:
+        return longest - JOIN, True
+    return (min(longest, length) if length else longest), False
 
 
 def make_still(path, size=(1920, 1080)):
@@ -388,7 +415,7 @@ class Preparation:
         longest = self.longest = min(LONGEST, int((room_mb() - ROOM_MB // 2) * 1048576 / FRAME_BYTES / rate))
         found = duration(path)
         self.length = found
-        self.seconds = min(longest, found) if found else longest
+        self.seconds, self.joined = turn(found, longest)
         self.total = max(1, int(self.seconds * rate))
         self.done = 0
         # palette (its length unknown), then frames
@@ -401,6 +428,22 @@ class Preparation:
 
     def progress(self):
         return self.done, self.total
+
+    def pictures(self, crop, palette):
+        '''
+        The inputs of ffmpeg and its filter. A video cut (joined) : from its second JOIN on, and over the
+        last one its beginning coming little by little ; what follows is then what comes after it
+        '''
+        colours = '[1:v]paletteuse=dither=bayer:bayer_scale=3'
+        if not self.joined:
+            return ['-t', str(self.seconds), '-i', self.path, '-i', palette, '-an', '-filter_complex',
+                    f"[0:v]fps={self.rate},{crop}[v];[v]{colours}"]
+        return ['-ss', str(JOIN), '-t', str(self.seconds), '-i', self.path, '-i', palette, '-t', str(JOIN), '-i', self.path,
+                '-an', '-filter_complex',
+                f"[0:v]fps={self.rate},{crop}[end];"
+                f"[2:v]fps={self.rate},{crop},format=yuva420p,fade=t=in:st=0:d={JOIN}:alpha=1,"
+                f"setpts=PTS+{self.seconds - JOIN}/TB[beginning];"
+                f"[end][beginning]overlay=eof_action=pass[v];[v]{colours}"]
 
     def start(self, command):
         def lowest():
@@ -425,15 +468,14 @@ class Preparation:
             # The palette : from a frame every half second (all of them took minutes on a Pi 3)
             # On a small machine, one thread : 12 MB less, and not slower (measured on a Zero 2 W)
             single = ['-threads', '1', '-filter_threads', '1', '-filter_complex_threads', '1'] if cmemory.small() else []
-            process = self.start(['ffmpeg', '-nostdin', '-v', 'error', '-y', *single, '-t', str(self.seconds), '-i', self.path,
-                                  '-vf', f"fps=2,{crop},palettegen=stats_mode=full", palette])
+            process = self.start(['ffmpeg', '-nostdin', '-v', 'error', '-y', *single, '-t', str(self.seconds + (JOIN if self.joined else 0)),
+                                  '-i', self.path, '-vf', f"fps=2,{crop},palettegen=stats_mode=full", palette])
             if process is None or process.wait() != 0 or not os.path.exists(palette):
                 raise RuntimeError(f"palette : {process.stderr.read().decode(errors='replace')[-300:] if process else 'cancelled'}")
             # The frames, counted as they come (-progress)
             self.phase = 'frames'
             process = self.start(['ffmpeg', '-nostdin', '-v', 'error', '-y', *single, '-progress', 'pipe:2', '-stats_period', '1',
-                                  '-t', str(self.seconds), '-i', self.path, '-i', palette, '-an', '-filter_complex',
-                                  f"[0:v]fps={self.rate},{crop}[v];[v][1:v]paletteuse=dither=bayer:bayer_scale=3",
+                                  *self.pictures(crop, palette),
                                   '-pix_fmt', 'pal8', '-f', 'rawvideo', self.temporary])
             if process is None:
                 raise RuntimeError('cancelled')
@@ -455,7 +497,7 @@ class Preparation:
             key = average_color(self.temporary, frames)
             with open(self.meta_file, 'w', encoding='utf-8') as meta:
                 json.dump({'frames': frames, 'rate': self.rate, 'width': WIDTH, 'height': HEIGHT, 'key': key,
-                           'source': self.path, 'length': self.length}, meta)
+                           'source': self.path, 'length': self.length, 'joined': self.joined}, meta)
             os.replace(self.temporary, self.frames_file)
             self.done = self.total = frames
             self.state = 'done'
@@ -618,7 +660,7 @@ class AnimatedBackground:
         self.rate = 0
         self.frames = []
         # The length of the video (s) : its frames may be its beginning only
-        self.length = None
+        self.length, self.joined = None, False
         self.palette = None
         self.key = (17, 2, 29)
         # The light left to the video on this screen (see shade_of)
@@ -739,7 +781,7 @@ class AnimatedBackground:
             and (running.path, running.rate) == (path, rate) else None
         self.source, self.rate = path or None, rate
         clean_cache(path or None, rate, source_key(running.path) if self.preparing() else None)
-        self.length = None
+        self.length, self.joined = None, False
         if self.frames:
             self.frames.close()
         self.frames = []
@@ -771,6 +813,7 @@ class AnimatedBackground:
         if rate <= 0:
             return
         frames_file, meta_file = frames_paths(path, rate)
+        forget_cut(frames_file, meta_file)
         while not os.path.exists(frames_file):
             with self.lock:
                 # One at a time : the one of another screen first (on a small machine, none during a game)
@@ -814,7 +857,7 @@ class AnimatedBackground:
                 frames.close()
                 return
             self.key = tuple(info.get('key') or self.key)
-            self.length = info.get('length')
+            self.length, self.joined = info.get('length'), bool(info.get('joined'))
             self.palette = frames.palette
             self.frames = frames
             # (its still picture, 8 MB : read again if it is asked)
@@ -867,6 +910,9 @@ class AnimatedBackground:
         up (ffmpeg paused kept its 44 MB during the whole game) and begins again after the game (see load)
         '''
         self.in_game = playing
+        music = getattr(self.owner, 'menu_music', None)
+        if music is not None:
+            music.game(playing)
         if self.running is not None:
             if playing and cmemory.small() and self.preparing():
                 self.running.cancel()
@@ -936,6 +982,10 @@ class AnimatedBackground:
         in the background of that menu ; a menu opened from it takes its own again
         '''
         self.entered.append((name, loose))
+        # (the music of the menus : back after a game, include/cmenumusic.py)
+        music = getattr(self.owner, 'menu_music', None)
+        if music is not None and not self.in_game:
+            music.read()
         if self.depth > 1 and (loose or not self.entered[-2][1]):
             return
         self.activate(name)
@@ -1238,13 +1288,7 @@ class AnimatedBackground:
 
     def frame_at(self, step):
         ''' The frame shown after this number of steps '''
-        count = len(self.frames)
-        if count > 2 and self.length and self.length > count / max(1, self.rate) + 0.5:
-            # A video longer than LONGEST, its beginning only kept : shown forwards then
-            # backwards (going on from its first frame after the last one, it jumped)
-            step %= 2 * count - 2
-            return step if step < count else 2 * count - 2 - step
-        return step % count
+        return step % len(self.frames)
 
     def tick(self, can_redraw=False):
         '''

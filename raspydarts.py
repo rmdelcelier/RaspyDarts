@@ -4040,6 +4040,7 @@ finally:
         # (over the animated background, which goes on until the end : see goodbye)
         display.bganim.game(False)
         display.bganim.enter('main')
+        display.menu_music.close()
         if game_type == 'restart' and cupdate.load_pending(logs, version) is not None:
             display.message([Lang.translate('update-restarting')], wait=0, refresh=True, size='big')
         elif game_type == 'restart':

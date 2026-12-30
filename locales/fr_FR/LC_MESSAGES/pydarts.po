@@ -12143,7 +12143,7 @@ msgid "raspyhub-player-none"
 msgstr "Non relié : le relier à un compte"
 
 msgid "raspyhub-player-validate-first"
-msgstr "Validez d'abord le nouveau nom du joueur, puis reliez-le."
+msgstr "Le nouveau nom n'est pas encore enregistré : appuyez d'abord sur Valider, puis revenez relier le joueur."
 
 msgid "raspyhub-player-linked-to"
 msgstr "Relié à {name} ({pseudo})"
@@ -13107,3 +13107,60 @@ msgstr "Non"
 
 msgid "shuffle_on_add"
 msgstr "Mélanger les joueurs à chaque ajout"
+
+msgid "menu-music"
+msgstr "Musique des menus"
+
+msgid "menu-music-none"
+msgstr "Aucune"
+
+msgid "menu-music-theme"
+msgstr "Musiques du thème ({n})"
+
+msgid "menu-music-borne"
+msgstr "Musiques de la borne ({n})"
+
+msgid "menu-music-video"
+msgstr "Son des vidéos de fond"
+
+msgid "menu-music-videos"
+msgstr "son des vidéos"
+
+msgid "menu-music-both"
+msgstr "Musiques + son des vidéos"
+
+msgid "menu-music-choose"
+msgstr "Choisir une musique ou un dossier"
+
+msgid "menu-music-copying"
+msgstr "Copie des musiques…"
+
+msgid "menu-music-no-file"
+msgstr "Aucune musique dans ce dossier (MP3, OGG, WAV, FLAC)"
+
+msgid "menu-music-no-room"
+msgstr "Pas assez de place sur la carte SD"
+
+msgid "menu-music-no-video"
+msgstr "Ce thème n'a pas de vidéo de fond"
+
+msgid "menu-music-video-silent"
+msgstr "Les vidéos de fond de ce thème n'ont pas de son"
+
+msgid "sounds_menu_music"
+msgstr "Son : musique des menus"
+
+msgid "explorer-theme-sounds"
+msgstr "Sons du thème"
+
+msgid "explorer-my-sounds"
+msgstr "Mes sons"
+
+msgid "menu-music-short-theme"
+msgstr "Musiques : {n}"
+
+msgid "menu-music-short-video"
+msgstr "Vidéos"
+
+msgid "menu-music-short-both"
+msgstr "{n} + vidéos"

@@ -179,7 +179,14 @@ defaults:
              background: '#00000080'}      # bande derrière le titre (§7.3 bis)
   subtitle: {size: 0.035, color: menu-text}
   shortcuts: {show: true, format: '{key}', background: menu-shortcut, color: menu-text-black, position: left}
+  music: theme                             # musique des menus : none, theme, video ou both
 ```
+
+**`music`** (dans `defaults` seulement ; « Modifier les écrans > Musique des menus ») : `none` (rien) ;
+`theme` : les musiques du dossier `sounds/menu_music` du thème (MP3, OGG, WAV, FLAC), sinon de
+`~/.raspydarts/sounds/menu_music`, chacune une fois avant qu'une revienne ; `video` : le son des vidéos
+de fond, calé sur leurs images ; `both` : les deux. Sans cette ligne : les musiques du thème s'il a ce
+dossier, sinon rien. La musique se coupe au début d'une partie et revient avec les menus.
 
 **Titre et sous-titre** : dans un menu, `title` et `subtitle` s'écrivent soit comme un
 texte (`title: game-type-menu`), soit comme un bloc qui donne aussi l'aspect
@@ -318,7 +325,7 @@ background:
 - **Fond animé** : `background: {animated: {type: video, video: images/background/fond.mp4, rate: '15'}}`.
   La vidéo peut être dans le dossier du thème (chemin qui commence par `images/`) : elle part avec
   lui. `rate` : `auto`, `30`, `20`, `15`, `10` ou `still` (image fixe). Une vidéo trop longue pour la
-  mémoire du Raspberry Pi n'est gardée qu'en partie (son début), montré dans un sens puis dans l'autre.
+  mémoire du Raspberry Pi n'est gardée qu'en partie (ses 30 premières secondes), sa fin fondue avec son début.
 
 ### 7.3 Menus et boutons
 

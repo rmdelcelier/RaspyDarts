@@ -12572,7 +12572,7 @@ msgid "raspyhub-player-none"
 msgstr "Not linked: link to an account"
 
 msgid "raspyhub-player-validate-first"
-msgstr "Validate the player's new name first, then link him."
+msgstr "The new name is not saved yet: press Confirm first, then come back to link the player."
 
 msgid "raspyhub-player-linked-to"
 msgstr "Linked to {name} ({pseudo})"
@@ -13536,3 +13536,60 @@ msgstr "No"
 
 msgid "shuffle_on_add"
 msgstr "Shuffle the players each time one is added"
+
+msgid "menu-music"
+msgstr "Menu music"
+
+msgid "menu-music-none"
+msgstr "None"
+
+msgid "menu-music-theme"
+msgstr "Theme music ({n})"
+
+msgid "menu-music-borne"
+msgstr "Machine music ({n})"
+
+msgid "menu-music-video"
+msgstr "Sound of the background videos"
+
+msgid "menu-music-videos"
+msgstr "sound of the videos"
+
+msgid "menu-music-both"
+msgstr "Music + sound of the videos"
+
+msgid "menu-music-choose"
+msgstr "Choose a track or a folder"
+
+msgid "menu-music-copying"
+msgstr "Copying the music…"
+
+msgid "menu-music-no-file"
+msgstr "No music in this folder (MP3, OGG, WAV, FLAC)"
+
+msgid "menu-music-no-room"
+msgstr "Not enough room on the SD card"
+
+msgid "menu-music-no-video"
+msgstr "This theme has no background video"
+
+msgid "menu-music-video-silent"
+msgstr "The background videos of this theme have no sound"
+
+msgid "sounds_menu_music"
+msgstr "Sound: menu music"
+
+msgid "explorer-theme-sounds"
+msgstr "Theme sounds"
+
+msgid "explorer-my-sounds"
+msgstr "My sounds"
+
+msgid "menu-music-short-theme"
+msgstr "Music: {n}"
+
+msgid "menu-music-short-video"
+msgstr "Videos"
+
+msgid "menu-music-short-both"
+msgstr "{n} + videos"

@@ -7,7 +7,7 @@ import os
 import re
 
 FAMILIES = ('start', 'start_video', 'videos', 'next', 'player', 'player_name', 'hit', 'miss', 'event', 'trophy', 'speech', 'victory', 'victory_music', 'menu',
-            'voices')
+            'menu_music', 'voices')
 
 # A new borne (see never_played) : every family at 10 % of the volume of the game (its videos too),
 # the intro at 50 % ; an updated one keeps what it heard (see convert)
@@ -77,6 +77,9 @@ def default(config, family):
             return max(0, min(100, int(float(config.config['SectionGlobals'].get(option('victory'))))))
         except (TypeError, ValueError):
             family = 'victory'
+    if family == 'menu_music':
+        # Never set : behind the menus, half the volume of the musics of the games
+        return max(5, volume(config, 'start') // 2)
     if (family == 'next' and off(config, 'nextplayer_music')) or (family == 'player_name' and off(config, 'play_firstname')):
         return 0
     try:

@@ -12576,7 +12576,7 @@ msgid "raspyhub-player-none"
 msgstr "No vinculado: vincular a una cuenta"
 
 msgid "raspyhub-player-validate-first"
-msgstr "Valide primero el nuevo nombre del jugador y luego vincúlelo."
+msgstr "El nuevo nombre aún no está guardado: pulse primero Confirmar y luego vuelva para vincular al jugador."
 
 msgid "raspyhub-player-linked-to"
 msgstr "Vinculado a {name} ({pseudo})"
@@ -13540,3 +13540,60 @@ msgstr "No"
 
 msgid "shuffle_on_add"
 msgstr "Mezclar los jugadores cada vez que se añade uno"
+
+msgid "menu-music"
+msgstr "Música de los menús"
+
+msgid "menu-music-none"
+msgstr "Ninguna"
+
+msgid "menu-music-theme"
+msgstr "Músicas del tema ({n})"
+
+msgid "menu-music-borne"
+msgstr "Músicas de la máquina ({n})"
+
+msgid "menu-music-video"
+msgstr "Sonido de los vídeos de fondo"
+
+msgid "menu-music-videos"
+msgstr "sonido de los vídeos"
+
+msgid "menu-music-both"
+msgstr "Músicas + sonido de los vídeos"
+
+msgid "menu-music-choose"
+msgstr "Elegir una música o una carpeta"
+
+msgid "menu-music-copying"
+msgstr "Copiando las músicas…"
+
+msgid "menu-music-no-file"
+msgstr "No hay música en esta carpeta (MP3, OGG, WAV, FLAC)"
+
+msgid "menu-music-no-room"
+msgstr "No hay espacio suficiente en la tarjeta SD"
+
+msgid "menu-music-no-video"
+msgstr "Este tema no tiene vídeo de fondo"
+
+msgid "menu-music-video-silent"
+msgstr "Los vídeos de fondo de este tema no tienen sonido"
+
+msgid "sounds_menu_music"
+msgstr "Sonido: música de los menús"
+
+msgid "explorer-theme-sounds"
+msgstr "Sonidos del tema"
+
+msgid "explorer-my-sounds"
+msgstr "Mis sonidos"
+
+msgid "menu-music-short-theme"
+msgstr "Músicas: {n}"
+
+msgid "menu-music-short-video"
+msgstr "Vídeos"
+
+msgid "menu-music-short-both"
+msgstr "{n} + vídeos"

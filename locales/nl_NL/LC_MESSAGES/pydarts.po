@@ -12580,7 +12580,7 @@ msgid "raspyhub-player-none"
 msgstr "Niet gekoppeld: aan een account koppelen"
 
 msgid "raspyhub-player-validate-first"
-msgstr "Bevestig eerst de nieuwe naam van de speler en koppel hem daarna."
+msgstr "De nieuwe naam is nog niet opgeslagen: druk eerst op Bevestigen en koppel daarna de speler."
 
 msgid "raspyhub-player-linked-to"
 msgstr "Gekoppeld aan {name} ({pseudo})"
@@ -13544,3 +13544,60 @@ msgstr "Nee"
 
 msgid "shuffle_on_add"
 msgstr "Spelers schudden bij elke toevoeging"
+
+msgid "menu-music"
+msgstr "Menumuziek"
+
+msgid "menu-music-none"
+msgstr "Geen"
+
+msgid "menu-music-theme"
+msgstr "Muziek van het thema ({n})"
+
+msgid "menu-music-borne"
+msgstr "Muziek van de kast ({n})"
+
+msgid "menu-music-video"
+msgstr "Geluid van de achtergrondvideo's"
+
+msgid "menu-music-videos"
+msgstr "geluid van de video's"
+
+msgid "menu-music-both"
+msgstr "Muziek + geluid van de video's"
+
+msgid "menu-music-choose"
+msgstr "Muziek of map kiezen"
+
+msgid "menu-music-copying"
+msgstr "Muziek wordt gekopieerd…"
+
+msgid "menu-music-no-file"
+msgstr "Geen muziek in deze map (MP3, OGG, WAV, FLAC)"
+
+msgid "menu-music-no-room"
+msgstr "Niet genoeg ruimte op de SD-kaart"
+
+msgid "menu-music-no-video"
+msgstr "Dit thema heeft geen achtergrondvideo"
+
+msgid "menu-music-video-silent"
+msgstr "De achtergrondvideo's van dit thema hebben geen geluid"
+
+msgid "sounds_menu_music"
+msgstr "Geluid: menumuziek"
+
+msgid "explorer-theme-sounds"
+msgstr "Geluiden van het thema"
+
+msgid "explorer-my-sounds"
+msgstr "Mijn geluiden"
+
+msgid "menu-music-short-theme"
+msgstr "Muziek: {n}"
+
+msgid "menu-music-short-video"
+msgstr "Video's"
+
+msgid "menu-music-short-both"
+msgstr "{n} + video's"

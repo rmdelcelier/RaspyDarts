@@ -50,6 +50,7 @@ from include import cmenus
 from include import csounds
 from include import caudio
 from include import cfonts
+from include import cmenumusic
 from include import cmessageanim
 from include import cmenustyle
 from include import cfavorites
@@ -343,6 +344,8 @@ class Screen(pygame.Surface):
         # Animated background of the menus (include/cbganim.py) : a frame at each turn of the
         # reading of the inputs
         self.bganim = cbganim.AnimatedBackground(self)
+        # Music of the menus, sound of their videos (include/cmenumusic.py)
+        self.menu_music = cmenumusic.MenuMusic(self)
         # What goes on in the background, in a corner of the menus (include/cactivity.py)
         self.activities = cactivity.Activities(self)
         # A network game waiting in the background (include/cnetwait.py)
@@ -8966,7 +8969,7 @@ class Screen(pygame.Surface):
     # Raspberry, of the game, the output)
     SOUND_FINE = ('intro_volume', 'sounds_start', 'sounds_start_video', 'sounds_videos', 'sounds_next',
                   'sounds_player', 'sounds_player_name', 'sounds_hit', 'sounds_miss', 'sounds_event', 'sounds_trophy',
-                  'sounds_speech', 'sounds_victory', 'sounds_victory_music', 'sounds_menu', 'sounds_voices')
+                  'sounds_speech', 'sounds_victory', 'sounds_victory_music', 'sounds_menu', 'sounds_menu_music', 'sounds_voices')
     # Lines of the screen which are not settings of the game (not saved in its file)
     NOT_SAVED = ('screen_mode', 'system_volume', 'sounds_fine') + SYSTEM_ACTIONS
 
@@ -8979,6 +8982,9 @@ class Screen(pygame.Surface):
         '''
         A sound of the family at the volume just chosen (not saved yet)
         '''
+        if family == 'menu_music' and self.menu_music.try_volume(volume):
+            # (what is played now, at this volume for a moment)
+            return
         if pygame.mixer.get_init():
             pygame.mixer.stop()
         if family == 'general':
@@ -16382,6 +16388,8 @@ class Screen(pygame.Surface):
         bganim = getattr(self, 'bganim', None)
         if theme is not None and bganim is not None and bganim.entered:
             bganim.activate(bganim.entered[-1][0])
+        if theme is not None and getattr(self, 'menu_music', None) is not None:
+            self.menu_music.read()
 
     def forget_drawings(self):
         '''
