@@ -47,6 +47,7 @@ from include import cshapes
 from include import ccamera
 from include import ccoins
 from include import cmenus
+from include import ccarousel
 from include import csounds
 from include import caudio
 from include import cfonts
@@ -8298,6 +8299,11 @@ class Screen(pygame.Surface):
         menus = self.menus()
         buttons = [button for button in menus.buttons('settings') if button.get('visible', True) is not False]
         initial = getattr(self, 'setup_last', None)
+        if ccarousel.orientation(menus.menu('settings')):
+            button = self.run_menu('settings', buttons, menus.buttons('settings'), initial=initial)
+            if button.get('action') != 'back':
+                self.setup_last = menus.button_id(button)
+            return menus.result(button)
         while True:
             tab = getattr(self, 'setup_tab', 0)
             page = cmenus.settings_tab(buttons, tab, menus.data.get('resolution'))
@@ -10825,6 +10831,10 @@ class Screen(pygame.Surface):
         '''
         menus = self.menus()
         menu = menus.menu(name)
+        if name in ('main', 'miscellaneous', 'settings') and ccarousel.orientation(menu):
+            choice = ccarousel.run(self, name, items, everything, hook, initial)
+            if choice is not None:
+                return choice
         if self.menu_styled(name, menu, items):
             return self.run_styled_menu(name, menu, items, everything, hook, initial, title, subtitle)
         # Title and subtitle : those given (a question...), else those of the files
