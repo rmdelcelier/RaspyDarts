@@ -171,7 +171,25 @@ def used_images(theme_dir, text):
     The images of ~/.raspydarts named by the menus of the theme (text : images/...) and not in it
     '''
     found = []
-    for relative in sorted(set(re.findall(r'images/[^\s"\'\]\},]+', text))):
+    named = set()
+
+    def look(value):
+        if isinstance(value, dict):
+            for part in value.values():
+                look(part)
+        elif isinstance(value, list):
+            for part in value:
+                look(part)
+        elif isinstance(value, str) and value.startswith('images/') and '..' not in value.split('/'):
+            named.add(value)
+
+    try:
+        # (read as the game does : a name may have spaces, commas, quotes)
+        import yaml    # pylint: disable=import-outside-toplevel
+        look(yaml.safe_load(text))
+    except Exception:    # pylint: disable=broad-except
+        named.update(re.findall(r'images/[^\s"\'\]\},]+', text))
+    for relative in sorted(named):
         if os.path.exists(os.path.join(theme_dir, relative)):
             continue
         mine = os.path.join(cpaths.user_dir(), relative)
