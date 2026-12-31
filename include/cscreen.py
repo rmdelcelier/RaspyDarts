@@ -6185,14 +6185,19 @@ class Screen(pygame.Surface):
 
         self.dmd.send_text(self.lang.translate('news'))
         title, entries = self.changelog_entries(self.changelog_language(text, self.lang.lang))
-        self.display_background()
-        self.menu_header('news', title)
-        self.draw_changelog(entries, title is not None)
+        page, pages = 0, 1
+        while page < pages:
+            self.display_background()
+            pages = self.draw_changelog(entries, page)
+            self.menu_header('news', f"{title or ''}   {page + 1} / {pages}".strip() if pages > 1 else title)
 
-        ################
-        # Update screen
-        self.update_screen()
-        self.wait_touch()
+            ################
+            # Update screen
+            self.update_screen()
+            press = self.wait_touch()
+            if press == 'escape':
+                break
+            page = max(0, page - 1) if press in LEFT_KEYS + UP_KEYS and pages > 1 else page + 1
 
         # Shown once : marked as read (.1 : shown once already by a version which showed it twice)
         if action == 'move':
@@ -6261,12 +6266,14 @@ class Screen(pygame.Surface):
                 words.append(word)
         return words
 
-    def draw_changelog(self, entries, subtitle):
+    def draw_changelog(self, entries, page=0):
         '''
         The news in a panel : each item with its bullet, its name (before « : ») in bold, its text
-        cut between words ; the font as big as everything fits, in one column or two
+        cut between words ; the font as big as everything fits, in one column or two, never smaller
+        than what is read from a few steps : then on several pages (a long text was tiny, and nothing
+        was shown at all on a screen of 768 lines or less). Returns the number of pages
         '''
-        top = (3.2 if subtitle else 2.2) * self.res_y_16
+        top = 3.2 * self.res_y_16
         panel = pygame.Rect(int(self.res_x_16 * 0.6), int(top), int(self.res_x_16 * 14.8), int(self.res_y_16 * 15.4 - top))
         self.new_blit_rect(panel.x, panel.y, panel.width, panel.height, self.colorset['menu-buttons'], corners='All',
                            border_radius=40, Alpha=228)
@@ -6287,9 +6294,9 @@ class Screen(pygame.Surface):
         inner = panel.inflate(-2 * margin_x, -2 * margin_y)
         gutter = int(self.res['x'] / 32)
 
-        def lay_out(size, columns):
+        def lay_out(size, columns, limit):
             '''
-            [(column, y, kind, [[(word, bold)]]), ...] or None : too high
+            [(column, y, kind, [[(word, bold)]]), ...] or None : more than limit columns (None : as many as needed)
             '''
             font = self.font(self.defaultfontpath, size)
             # Fonts of their own (those of self.font are shared : made bold, all the texts would be)
@@ -6323,9 +6330,10 @@ class Screen(pygame.Surface):
                     if any((bold if strong else font).size(word)[0] > width - indent for line in lines for word, strong in line):
                         return None
                     height = step * len(lines) + gap
-                if y + height - gap > inner.height and y > 0:
+                # (a heading never alone at the end of a column)
+                if y + height - gap + (2 * step if kind == 'section' else 0) > inner.height and y > 0:
                     column, y = column + 1, 0
-                    if column >= columns:
+                    if limit is not None and column >= limit:
                         return None
                 if height - gap > inner.height:
                     return None
@@ -6334,18 +6342,27 @@ class Screen(pygame.Surface):
             return placed, font, bold, heading, step, width, indent
 
         layout = None
-        for size in range(int(self.res['y'] / 18), 11, -1):
+        readable = max(12, int(self.res['y'] / 40))
+        for size in range(int(self.res['y'] / 18), readable - 1, -1):
             for columns in (1, 2):
-                layout = lay_out(size, columns)
+                layout = lay_out(size, columns, columns)
                 if layout:
                     break
             if layout:
                 break
+        # On several pages of two columns ; one, then smaller : a word wider than a column
+        for size, columns in ((readable, 2), (readable, 1), (11, 1), (8, 1)):
+            layout = layout or lay_out(size, columns, None)
+            if layout:
+                break
         if not layout:
-            layout = lay_out(11, 2) or ([], None, None, None, 0, inner.width, 0)
+            return 1
         placed, font, bold, heading, step, width, indent = layout
+        pages = max((column for column, *_rest in placed), default=0) // columns + 1
         for column, y, kind, lines in placed:
-            x = inner.x + column * (width + gutter)
+            if column // columns != page:
+                continue
+            x = inner.x + column % columns * (width + gutter)
             if kind == 'section':
                 rendered = heading.render(lines[0][0][0], True, accent or color)
                 self.screen.blit(rendered, (x, inner.y + y))
@@ -6357,6 +6374,7 @@ class Screen(pygame.Surface):
                     rendered = (bold if strong else font).render(word, True, accent if strong and accent else color)
                     self.screen.blit(rendered, (pos_x, inner.y + y + number * step))
                     pos_x += rendered.get_width() + font.size(' ')[0]
+        return pages
 
     @cbganim.moving
     def backup_menu(self):
