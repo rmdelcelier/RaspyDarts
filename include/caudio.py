@@ -2,6 +2,9 @@
 Output of the sound (Personnalisation du jeu > Général > Sortie du son) : HDMI, the jack of the
 Raspberry, a USB sound card, or automatic (a USB card when one is plugged, else HDMI). A screen
 VGA, plugged by an adapter HDMI-VGA, has no sound : a USB card gives it one.
+A Bluetooth speaker too (from the pull request 44 of nicolasguy30pp), paired on the desktop : the
+first one connected (bluetooth), or the one chosen (bt_AA_BB_CC_DD_EE_FF) ; not there : the
+automatic output, until it is back.
 
 The default output of PipeWire is set : the game (pygame), VLC and omxplayer (-o alsa) play on
 it. The intro video, played before PipeWire starts, reads the same setting (scripts/Intro.sh).
@@ -24,6 +27,11 @@ import time
 from include import cpaths
 
 OUTPUTS = ('auto', 'hdmi', 'jack', 'usb')
+# A Bluetooth speaker in the settings, and in the names of PipeWire (bluez_output.…) and PulseAudio
+SPEAKER = re.compile(r'bt_(?:[0-9A-F]{2}_){5}[0-9A-F]{2}')
+SPEAKER_SINK = re.compile(r'bluez_(?:output|sink)\.((?:[0-9A-Fa-f]{2}[_:]){5}[0-9A-Fa-f]{2})(?:\.|$)')
+# The speaker wanted is looked for so often (seconds) : switched on after the game, or switched off
+SPEAKER_EVERY = 5
 # The wanted output, then the others if it is missing (a USB card unplugged : HDMI)
 ORDER = {'auto': ('usb', 'hdmi', 'jack'), 'hdmi': ('hdmi', 'usb', 'jack'),
          'jack': ('jack', 'hdmi', 'usb'), 'usb': ('usb', 'hdmi', 'jack')}
@@ -44,12 +52,32 @@ WAIT_USB = 90
 INTRO_VOLUME = os.path.join(cpaths.user_dir(), 'cache', 'intro-volume')
 INTRO_EVERY = 60
 _intro = {'sink': None, 'watching': False}
+# The number of the last setting applied (the thread of an older one stops)
+_applied = {'number': 0}
+
+
+def speaker(name):
+    """
+    The Bluetooth speaker of this sink, as it is kept in the settings (the same whatever its
+    profile), None if it is another output
+    """
+    found = SPEAKER_SINK.match(str(name or ''))
+    return 'bt_' + found.group(1).upper().replace(':', '_') if found else None
+
+
+def is_bluetooth(setting):
+    """
+    True if this setting asks for a Bluetooth speaker
+    """
+    return setting == 'bluetooth' or SPEAKER.fullmatch(str(setting)) is not None
 
 
 def kind(sink):
     """
-    'hdmi', 'jack' or 'usb' : the output of this sink of PipeWire, None if unknown
+    'hdmi', 'jack', 'usb' or 'bluetooth' : the output of this sink of PipeWire, None if unknown
     """
+    if speaker(sink.get('name')):
+        return 'bluetooth'
     properties = sink.get('properties') or {}
     card = str(properties.get('alsa.card_name') or properties.get('api.alsa.card.name') or '').lower()
     if str(properties.get('device.bus', '')).lower() == 'usb' or 'usb' in card:
@@ -84,16 +112,35 @@ def hdmi_card():
         return False
 
 
-def sinks():
+def described_sinks():
     """
-    The outputs of PipeWire : [(kind, name)]
+    The outputs of PipeWire, as pactl describes them
     """
     try:
         text = subprocess.run(['pactl', '-f', 'json', 'list', 'sinks'], capture_output=True, text=True,
                               timeout=10, check=True).stdout
-        return [(kind(sink), sink.get('name')) for sink in json.loads(text) if kind(sink)]
-    except (OSError, ValueError, subprocess.SubprocessError):
+        return [sink for sink in json.loads(text) if isinstance(sink, dict)]
+    except (OSError, ValueError, TypeError, subprocess.SubprocessError):
         return []
+
+
+def sinks():
+    """
+    The outputs of PipeWire : [(kind, name)]
+    """
+    return [(kind(sink), sink.get('name')) for sink in described_sinks() if kind(sink)]
+
+
+def speakers():
+    """
+    The Bluetooth speakers connected : {setting: name to show} ; two with the same name : the end of
+    their address after it
+    """
+    names = {speaker(sink.get('name')): str(sink.get('description') or 'Bluetooth')
+             for sink in described_sinks() if speaker(sink.get('name'))}
+    shown = list(names.values())
+    return {setting: name if shown.count(name) == 1 else f"{name} ({setting[-5:].replace('_', ':')})"
+            for setting, name in names.items()}
 
 
 def sink_percent(name):
@@ -137,6 +184,10 @@ def choose(setting, found):
     """
     The sink to use for this setting, None if none
     """
+    if is_bluetooth(setting):
+        for found_kind, name in found:
+            if found_kind == 'bluetooth' and setting in ('bluetooth', speaker(name)):
+                return found_kind, name
     for wanted in ORDER.get(setting, ORDER['auto']):
         for found_kind, name in found:
             if found_kind == wanted:
@@ -148,14 +199,33 @@ def apply(setting, logs):
     """
     The sound sent to the output of this setting (in a thread : PipeWire may not be ready)
     """
-    threading.Thread(target=set_output, args=(setting, logs), daemon=True).start()
+    _applied['number'] += 1
+    threading.Thread(target=keep_output, args=(setting, logs, _applied['number']), daemon=True).start()
 
 
-def set_output(setting, logs):
+def keep_output(setting, logs, number):
     """
-    See apply
+    See apply. A Bluetooth speaker comes and goes (switched on after the game, or off) : looked at
+    again, the sound sent to it, or to the automatic output while it is not there
     """
-    setting = setting if setting in OUTPUTS else 'auto'
+    set_output(setting, logs, number)
+    used = _intro['sink']
+    while is_bluetooth(setting) and number == _applied['number']:
+        time.sleep(SPEAKER_EVERY)
+        chosen = choose(setting, sinks())
+        if chosen is not None and chosen != used and number == _applied['number']:
+            set_output(setting, logs, number)
+            used = _intro['sink']
+
+
+def set_output(setting, logs, number=None):
+    """
+    The output of this setting made the one of the system, once PipeWire has it ; number : the one of
+    this setting (see apply), another one applied since : nothing done
+    """
+    setting = setting if setting in OUTPUTS or is_bluetooth(setting) else 'auto'
+    # (while a speaker is not there : as auto)
+    wired = 'auto' if is_bluetooth(setting) else setting
     start = time.monotonic()
     while True:
         chosen = choose(setting, sinks())
@@ -164,8 +234,10 @@ def set_output(setting, logs):
         # shown to it at the end of the video (scripts/Intro.sh) ; waited for, else HDMI for the session
         # The same for the HDMI, when the game would go to the jack
         busy = chosen is not None and (
-            chosen[0] != 'usb' and ORDER[setting][0] == 'usb' and usb_card_plugged()
-            or chosen[0] == 'jack' and setting in ('auto', 'hdmi') and hdmi_card())
+            chosen[0] not in ('usb', 'bluetooth') and ORDER[wired][0] == 'usb' and usb_card_plugged()
+            or chosen[0] == 'jack' and wired in ('auto', 'hdmi') and hdmi_card())
+        if number is not None and number != _applied['number']:
+            return
         if chosen is not None and (not busy or waited > WAIT_USB):
             break
         if chosen is None and waited > WAIT:
@@ -195,7 +267,12 @@ def set_output(setting, logs):
                 file.write(f"{name}\n")
         except OSError:
             pass
-    if setting not in ('auto', found_kind):
+    if found_kind == 'bluetooth':
+        # (its own volume : the one of its buttons, or of the last time)
+        logs.info('Sound : Bluetooth speaker')
+    elif is_bluetooth(setting):
+        logs.warning(f"Sound : Bluetooth speaker not connected, sent to {found_kind} ({name}) until it is")
+    elif setting not in ('auto', found_kind):
         logs.warning(f"Sound : no '{setting}' output, sent to {found_kind} ({name})")
     else:
         logs.info(f"Sound : {found_kind} ({name})")
@@ -240,6 +317,9 @@ def keep_intro_volume(logs):
     if _intro['sink'] is None:
         return
     found_kind, name = _intro['sink']
+    if found_kind == 'bluetooth':
+        # (the intro plays on a card, before the speaker is connected : the volume kept for that card stays)
+        return
     level = millibels(name)
     if level is None:
         return
