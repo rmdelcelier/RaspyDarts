@@ -4469,18 +4469,101 @@ class Screen(pygame.Surface):
         the one under the selection coloured, a line under the one shown. labels : their texts, ids : their
         zones (F-2...), shown : the id of the one whose page is shown
         '''
-        margin, gap = self.res['x'] // 32, self.res['x'] // 100
-        width = (self.res['x'] - 2 * margin - gap * (len(ids) - 1)) // len(ids)
-        top = self.footer_rect('tab1')[1]
-        rects = [pygame.Rect(margin + number * (width + gap), top, width, self.tab_height()) for number in range(len(ids))]
+        rects = self.page_tab_rects(len(ids))
         # (the same size of text in every tab : the one the longest word needs)
         divider = self.tabs_divider(list(zip(labels, rects)))
         for ident, label, rect in zip(ids, labels, rects):
-            click_zones[f'F{ident}'] = self.display_button(ident == selected, label, special='tab1', rect=rect, inset=True,
-                                                           divider=divider)
+            click_zones[f'F{ident}'] = self.draw_tab(rect, ident == selected, label, divider)
             shortcuts.append(f'F{ident}')
             if ident == shown:
-                pygame.draw.rect(self.screen, self.colorset['menu-selected'], self.tab_underline(pygame.Rect(rect)))
+                pygame.draw.rect(self.screen, self.tab_line_color(), self.tab_underline(pygame.Rect(rect)))
+
+    def page_tab_rects(self, count):
+        ''' The places of the tabs of a page, side by side across it '''
+        margin, gap = self.res['x'] // 32, self.res['x'] // 100
+        width = (self.res['x'] - 2 * margin - gap * (count - 1)) // count
+        top = self.footer_rect('tab1')[1]
+        return [pygame.Rect(margin + number * (width + gap), top, width, self.tab_height()) for number in range(count)]
+
+    def customization_heads(self):
+        ''' The tabs of Paramétrage du jeu, for Modifier les écrans : [(text, rect)] '''
+        labels = [label for label, _ in self.CUSTOMIZATION_TABS]
+        return list(zip(labels, self.page_tab_rects(len(labels))))
+
+    def customization_example(self, tab):
+        '''
+        The lines of a tab of Paramétrage du jeu as an example (Modifier les écrans : only seen there)
+        '''
+        names = [name for name in self.CUSTOMIZATION_TABS[tab][1] if name not in self.SYSTEM_ACTIONS and name != 'sounds_fine']
+        rows = (len(names) + 1) // 2
+        for index, name in enumerate(names, 1):
+            column = (0, rows, index) if index <= rows else (1, rows, index - rows)
+            self.menu_item((index, len(names), 0), (f'F{index}', name, BTN_VALUE, ''), align='Full', tabs=True, column=column)
+
+    # What Modifier les écrans changes in the look of the tabs (tabs: of the menus of the theme)
+    TAB_KEYS = ('shape', 'shadow', 'background', 'selected')
+
+    def tabs_look(self):
+        '''
+        The look of the tabs at the top of the pages, the same for all of them (tabs: of the menus of the
+        theme, chosen in Modifier les écrans) ; {} : the one of always
+        '''
+        look = self.menus().data.get('tabs')
+        return {key: look[key] for key in self.TAB_KEYS if key in look} if isinstance(look, dict) else {}
+
+    def tab_style(self, look):
+        '''
+        The style of the tabs with this look : what it does not say is as the tabs of always (the colours,
+        the rounding and the border of the theme)
+        '''
+        radius = self.colorset['button-radius']
+        style = {'background': {'color': 'menu-buttons'}, 'shadow': False,
+                 'selected': {'background': {'color': 'menu-selected'},
+                              'border': {'width': int(self.colorset['border-size'] or 0), 'color': 'menu-border',
+                                         'gap': int(self.colorset['padding'] or 0)}}}
+        style.update({'shape': 'pill'} if radius == 'max' else {'shape': 'rounded', 'radius_px': int(radius)})
+        if look.get('shape') == 'rounded':
+            # (the corners of the buttons of the menus given this shape)
+            style.pop('radius_px', None)
+        if self.alpha < 255:
+            # The buttons of the theme seen through : these tabs too, where they keep its colour
+            for holder, own in ((style, look), (style['selected'], look.get('selected') or {})):
+                if not own.get('background'):
+                    holder['background']['opacity'] = self.alpha / 255
+        return cmenustyle.merge(style, look)
+
+    def draw_tab(self, rect, selected, text, divider=None, look=None):
+        '''
+        A tab at the top of a page : with the look of the theme (look : the one being edited), else as the
+        buttons at the bottom. divider : the size of the text (tabs_divider). Its rect
+        '''
+        look = self.tabs_look() if look is None else look
+        rect = pygame.Rect(rect)
+        if not look:
+            return self.draw_footer_button(rect, selected, text, inset=True, divider=divider)
+        state = 'selected' if selected else 'normal'
+        units = cmenustyle.Units(self.screen.get_size(), self.menus().data.get('resolution'))
+        self.menu_painter().draw_button(self.screen, rect, self.tab_style(look), None, None, state, units)
+        tag = 'menu-text-white' if selected else 'menu-text-black'
+        holder = look.get('selected') if selected else look
+        own = holder.get('background') if isinstance(holder, dict) else None
+        # On a colour or an image of its own : a colour of text which can be read there
+        color = self.text_on_background(tag, rect.inflate(-rect.width // 3, -rect.height // 3)) \
+            if own or (selected and look.get('background')) else self.colorset[tag]
+        self.blit_text2(text, self.footer_text_rect(rect, True), color=color, divider=divider or 1.5)
+        return (rect.x, rect.y, rect.width, rect.height)
+
+    def tab_line_color(self, look=None):
+        '''
+        The colour of the line under the tab shown : the one of the tab chosen
+        '''
+        look = self.tabs_look() if look is None else look
+        holder = look.get('selected')
+        block = holder.get('background') if isinstance(holder, dict) else None
+        color = self.menu_painter().color(block.get('color'), None) if isinstance(block, dict) and block.get('color') else None
+        if color is None or see_through(color):
+            return self.colorset['menu-selected']
+        return color
 
     def tab_height(self):
         '''
@@ -11235,9 +11318,12 @@ class Screen(pygame.Surface):
                 # The head of a tab (Paramétrage matériel) : drawn as those of Paramétrage du jeu, by the same function
                 heads = [(self.button_text(button), self.tab_head(rects[number])) for number, button in enumerate(listed, 1)
                          if button.get('action') == 'tab' and number in rects]
-                drawn[index] = pygame.Rect(self.draw_footer_button(self.tab_head(rects[index]), index == selected,
-                                                                   self.button_text(listed[index - 1]), inset=True,
-                                                                   divider=self.tabs_divider(heads)))
+                spot = self.tab_head(rects[index])
+                # (its background first : a tab with transparency or a shadow is not drawn over itself)
+                under = self.menu_painter().placed(spot, self.tab_style(self.tabs_look()), 'normal')[1]
+                self.screen.blit(pristine, under, under)
+                drawn[index] = pygame.Rect(self.draw_tab(spot, index == selected, self.button_text(listed[index - 1]),
+                                                         self.tabs_divider(heads)))
                 looks[index] = state(index)
                 return
             look = state(index)
@@ -11311,7 +11397,7 @@ class Screen(pygame.Surface):
                 cache_key = (name, 'styled', title, subtitle, repr(menu.get('background')), repr(self.menu_text_look(name, 'title')),
                              repr(self.menu_text_look(name, 'subtitle')), repr(show_version),
                              repr(info), tuple(self.screen.get_size()), getattr(self.file_class, 'theme_dir', None), self.background,
-                             tuple(underline) if underline is not None else None)
+                             (tuple(underline), tuple(self.tab_line_color())) if underline is not None else None)
                 pristine = self.menu_backgrounds.get(cache_key)
                 if pristine is None:
                     # The animated background drawing on its layer (a drawn effect, an animated
@@ -11334,7 +11420,7 @@ class Screen(pygame.Surface):
                     # The informations of the band at the top (their places : Boutons et raccourcis)
                     self.draw_info(info)
                     if underline is not None:
-                        pygame.draw.rect(self.screen, self.colorset['menu-selected'], underline)
+                        pygame.draw.rect(self.screen, self.tab_line_color(), underline)
                     pristine = self.screen.copy()
                     while len(self.menu_backgrounds) >= MENU_BACKGROUNDS:
                         self.menu_backgrounds.pop(next(iter(self.menu_backgrounds)))

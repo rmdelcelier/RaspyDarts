@@ -4391,10 +4391,19 @@ msgid "editor-screen-miscellaneous"
 msgstr "Ajustes"
 
 msgid "editor-screen-settings"
-msgstr "Configuración"
+msgstr "Configuración del material"
 
 msgid "editor-help-select"
 msgstr "Flechas: navegar · Confirmar: acción del botón · Ratón: hacer clic/arrastrar botón o tiradores · Atrás/Menú: añadir, guardar, salir"
+
+msgid "editor-tabs"
+msgstr "Pestañas de arriba (todas las pantallas)"
+
+msgid "editor-tabs-usual"
+msgstr "Como antes"
+
+msgid "editor-help-tabs"
+msgstr "Flechas o clic: elegir una pestaña · Validar la pestaña mostrada: aspecto de las pestañas · Volver o Menú: guardar, salir"
 
 msgid "editor-help-move"
 msgstr "Flechas: mover (paso {step}) · + / - : tamaño de paso · Confirmar/Atrás: terminar"

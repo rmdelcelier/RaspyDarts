@@ -4463,10 +4463,19 @@ msgid "editor-screen-miscellaneous"
 msgstr "Parameters"
 
 msgid "editor-screen-settings"
-msgstr "Instellingen"
+msgstr "Hardware-instellingen"
 
 msgid "editor-help-select"
 msgstr "Pijlen: kiezen · Bevestigen: knopacties · Muis: klikken, knop of handgrepen slepen · Terug of Menu: toevoegen, opslaan, afsluiten"
+
+msgid "editor-tabs"
+msgstr "Tabbladen bovenaan (alle schermen)"
+
+msgid "editor-tabs-usual"
+msgstr "Zoals voorheen"
+
+msgid "editor-help-tabs"
+msgstr "Pijlen of klik: tabblad kiezen · Getoond tabblad bevestigen: uiterlijk van de tabbladen · Terug/Menu: opslaan, sluiten"
 
 msgid "editor-help-move"
 msgstr "Pijlen: verplaatsen (stap {step}) · + / - : stap · Bevestigen of Terug: voltooien"

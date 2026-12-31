@@ -4390,10 +4390,19 @@ msgid "editor-screen-miscellaneous"
 msgstr "Settings"
 
 msgid "editor-screen-settings"
-msgstr "Setup"
+msgstr "Hardware setup"
 
 msgid "editor-help-select"
 msgstr "Arrows: navigate · Confirm: button action · Mouse: click/drag button or handles · Back/Menu: add, save, quit"
+
+msgid "editor-tabs"
+msgstr "Tabs at the top (all screens)"
+
+msgid "editor-tabs-usual"
+msgstr "As before"
+
+msgid "editor-help-tabs"
+msgstr "Arrows or click: choose a tab · Confirm the tab shown: look of the tabs · Back/Menu: save, quit"
 
 msgid "editor-help-move"
 msgstr "Arrows: move (step {step}) · + / - : step size · Confirm/Back: finish"

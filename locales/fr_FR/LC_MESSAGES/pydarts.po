@@ -4486,10 +4486,19 @@ msgid "editor-screen-miscellaneous"
 msgstr "Paramètres"
 
 msgid "editor-screen-settings"
-msgstr "Paramétrage"
+msgstr "Paramétrage matériel"
 
 msgid "editor-help-select"
 msgstr "Flèches : choisir · Valider : actions du bouton · Souris : cliquer, glisser le bouton ou ses poignées · Retour ou Menu : ajouter, enregistrer, quitter"
+
+msgid "editor-tabs"
+msgstr "Onglets du haut (tous les écrans)"
+
+msgid "editor-tabs-usual"
+msgstr "Comme avant"
+
+msgid "editor-help-tabs"
+msgstr "Flèches ou clic : choisir un onglet · Valider l'onglet affiché : aspect des onglets · Retour ou Menu : enregistrer, quitter"
 
 msgid "editor-help-move"
 msgstr "Flèches : déplacer (pas {step}) · + / - : pas · Valider ou Retour : terminer"

@@ -4386,10 +4386,19 @@ msgid "editor-screen-miscellaneous"
 msgstr "Einstellungen"
 
 msgid "editor-screen-settings"
-msgstr "Konfiguration"
+msgstr "Hardware-Einstellungen"
 
 msgid "editor-help-select"
 msgstr "Pfeiltasten: navigieren · Bestätigen: Button-Aktion · Maus: Button/Griffe klicken oder ziehen · Zurück/Menü: hinzufügen, speichern, beenden"
+
+msgid "editor-tabs"
+msgstr "Reiter oben (alle Bildschirme)"
+
+msgid "editor-tabs-usual"
+msgstr "Wie vorher"
+
+msgid "editor-help-tabs"
+msgstr "Pfeile oder Klick: Reiter wählen · Angezeigten Reiter bestätigen: Aussehen der Reiter · Zurück/Menü: speichern, beenden"
 
 msgid "editor-help-move"
 msgstr "Pfeiltasten: verschieben (Schritt {step}) · + / - : Schrittgröße · Bestätigen/Zurück: beenden"

@@ -137,6 +137,7 @@ styles: {…}              # styles de boutons nommés (§7.2)
 navigation: {…}          # touches de navigation (§9)
 encoder: {…}             # encodeur rotatif USB (§10)
 virtual_keyboard: {…}    # clavier à l'écran (§11)
+tabs: {…}                # aspect des onglets du haut des pages (§6.2)
 menus: {…}               # les menus (§7.3)
 ```
 
@@ -162,6 +163,23 @@ le menu principal » et « Afficher uniquement les jeux favoris » (Paramètres 
 Un bouton peut aussi sauter des écrans : `category:<nom>` et `game:<Nom>` dans le menu
 principal passent par les joueurs puis vont directement à la liste ou aux options. Retour
 depuis ces écrans revient aux joueurs (les écrans sautés ne sont pas réaffichés).
+
+### 6.2 Onglets du haut (`tabs`)
+
+```yaml
+tabs:
+  shape: rounded          # rectangle, rounded, pill
+  shadow: true
+  background: {color: '#1F4E3D'}
+  selected: {background: {color: '#FFD23F'}}
+```
+
+L'aspect des onglets en haut des pages (Paramétrage du jeu, Paramétrage matériel, Jeux
+favoris…), le même pour tous. `background` et `selected` s'écrivent comme sur un bouton (§7.2,
+couleur ou image). Ce qui n'est pas écrit reste comme dans le thème ; sans `tabs`, les onglets
+sont ceux de toujours. Le texte prend une couleur lisible sur le fond choisi, et le trait sous
+l'onglet affiché prend la couleur de l'onglet sélectionné. Sur la borne : Modifier les écrans,
+puis Paramétrage du jeu ou Paramétrage matériel, et valider l'onglet affiché.
 
 ## 7. Aspect
 

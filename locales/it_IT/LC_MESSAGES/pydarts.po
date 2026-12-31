@@ -4386,10 +4386,19 @@ msgid "editor-screen-miscellaneous"
 msgstr "Impostazioni"
 
 msgid "editor-screen-settings"
-msgstr "Configurazione"
+msgstr "Configurazione hardware"
 
 msgid "editor-help-select"
 msgstr "Frecce: naviga · Conferma: azione pulsante · Mouse: clicca o trascina pulsante/maniglie · Indietro/Menu: aggiungi, salva, esci"
+
+msgid "editor-tabs"
+msgstr "Schede in alto (tutte le schermate)"
+
+msgid "editor-tabs-usual"
+msgstr "Come prima"
+
+msgid "editor-help-tabs"
+msgstr "Frecce o clic: scegliere una scheda · Confermare la scheda mostrata: aspetto delle schede · Indietro o Menu: salvare, uscire"
 
 msgid "editor-help-move"
 msgstr "Frecce: sposta (passo {step}) · + / - : dimensione passo · Conferma/Indietro: esci"

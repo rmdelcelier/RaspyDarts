@@ -119,6 +119,8 @@ class Editor:
         # Paramétrage matériel has tabs : the tiles of each one (self.tabs), those of the tab
         # shown (self.tab) in self.items with what is on every tab
         self.tabs = None
+        self.tabs_look = copy.deepcopy(screen.tabs_look())
+        self.tabs_before = copy.deepcopy(self.tabs_look)
         if name == 'settings':
             self.load_tabs(shown)
         else:
@@ -379,6 +381,10 @@ class Editor:
                 # The panel of the players online as it will be shown, at its size
                 screen.online_players_panel(item['rect'], index == self.selected)
                 continue
+            if item.get('head'):
+                # A tab at the top : as the page shows it
+                self.draw_head(item, index == self.selected)
+                continue
             if item.get('footer'):
                 # A button at the bottom : as the menu shows it
                 state = getattr(self, 'forced_state', None) if index == self.selected else None
@@ -403,6 +409,8 @@ class Editor:
             self.draw_handles(self.zone)
         elif 1 <= self.selected <= len(self.items):
             rect = self.items[self.selected - 1]['rect']
+            if self.items[self.selected - 1].get('head'):
+                rect = screen.tab_head(rect)
             # The button chosen framed : green, gold while it is moved or resized
             color = screen.colorset['menu-ok'] if self.mode == 'select' else MOVING
             pygame.draw.rect(screen.screen, color, rect.inflate(8, 8), 3 if self.mode == 'select' else 5)
@@ -413,6 +421,20 @@ class Editor:
         if update:
             screen.update_screen()
         screen.logs.debug(f"Menu editor : drawn in {(time.perf_counter() - started) * 1000:.0f} ms")
+
+    def draw_head(self, item, chosen):
+        '''
+        A tab at the top with the look being edited (its colour being chosen : in this state), the line
+        under the one shown
+        '''
+        screen = self.screen
+        heads = [(screen.button_text(other['button']), screen.tab_head(other['rect'])) for other in self.items if other.get('head')]
+        rect = screen.tab_head(item['rect'])
+        state = getattr(self, 'forced_state', None) if chosen else None
+        screen.draw_tab(rect, chosen if state is None else state == 'selected', screen.button_text(item['button']),
+                        screen.tabs_divider(heads), look=self.tabs_look)
+        if item['button']['tab'] == self.tab:
+            pygame.draw.rect(screen.screen, screen.tab_line_color(self.tabs_look), screen.tab_underline(rect))
 
     def draw_handles(self, rect):
         '''
@@ -797,7 +819,11 @@ class Editor:
         '''
         item = self.items[self.selected - 1]
         if item.get('head'):
-            self.show_tab(item['button']['tab'])
+            # A tab : shown ; the one shown already : the look of the tabs
+            if item['button']['tab'] != self.tab:
+                self.show_tab(item['button']['tab'])
+            else:
+                self.tabs_actions()
             return
         button = item['button']
         name = self.button_name(button)
@@ -873,6 +899,54 @@ class Editor:
                 self.selected = max(1, min(self.selected, len(self.items)))
                 self.changed = True
             return
+
+    def tabs_actions(self):
+        '''
+        The look of the tabs at the top (the same for all the tabs of all the pages) : their shape, their
+        shadow, the image and the colour of each state ; the one of always
+        '''
+        look = self.tabs_look
+        choice = None
+        while True:
+            items = [{'id': 'shape', 'action': 'shape', 'text': 'editor-shape', 'value': self.shape_text(look)},
+                     {'id': 'shadow', 'action': 'shadow', 'text': 'editor-shadow', 'value': self.shadow_text(look)}]
+            for state in COLOR_STATES:
+                items += [{'id': state, 'action': state, 'text': f'editor-image-{state}',
+                           'value': self.state_image_text(look, state)},
+                          {'id': f'color-{state}', 'action': f'color-{state}', 'text': f'editor-color-{state}',
+                           'value': self.color_text(look, state)}]
+            if look:
+                items.append({'id': 'usual', 'action': 'usual', 'text': 'editor-tabs-usual'})
+            for number, entry in enumerate(items, 1):
+                entry['shortcut'] = f'F{number}'
+            back = {'id': 'back', 'action': 'back', 'text': 'back', 'footer': 'left', 'shortcut': 'escape'}
+            choice = self.screen.run_menu('editor_button', items + [back], items + [back],
+                                          title=self.translate('editor-tabs'),
+                                          initial=choice if choice != 'usual' else None).get('id')
+            if choice == 'usual':
+                look.clear()
+                self.changed = True
+            elif choice == 'shape':
+                self.shape({'button': look})
+            elif choice == 'shadow':
+                self.shadow({'button': look})
+            elif choice in COLOR_STATES:
+                self.choose_state_image(look, choice)
+            elif str(choice).startswith('color-'):
+                self.choose_color(look, str(choice)[len('color-'):])
+            else:
+                return
+
+    def save_tabs(self, content):
+        '''
+        The look of the tabs written in the menus of the theme (none : the one of always)
+        '''
+        if self.tabs_look == self.tabs_before:
+            return
+        if self.tabs_look:
+            content['tabs'] = copy.deepcopy(self.tabs_look)
+        else:
+            content.pop('tabs', None)
 
     @staticmethod
     def look_of(choice):
@@ -1210,6 +1284,9 @@ class Editor:
         The image the style of the button gives to this state (the states take the one of the
         normal state when they have none), None : none
         '''
+        if button is getattr(self, 'tabs_look', None):
+            # The tabs at the top : no style of the menus ; the one chosen takes the image of the others
+            return (self.state_block(button, 'normal').get('image') or None) if state != 'normal' else None
         own = ('background', 'selected', 'disabled', 'pressed', 'color')
         style = self.screen.button_style(self.menu, {key: value for key, value in button.items() if key not in own})
         blocks = [style.get('background')] + ([(style.get(state) or {}).get('background')] if state != 'normal' else [])
@@ -1356,6 +1433,9 @@ class Editor:
         rect = self.items[self.selected - 1]['rect']
         left = width * 7.5 / 16 if rect.centerx < width / 2 else width * 0.5 / 16
         panel = pygame.Rect(int(left), int(height * 2.2 / 16), int(width * 8 / 16), int(height * 11 / 16))
+        if button is getattr(self, 'tabs_look', None):
+            # Under the tabs, all of them seen
+            panel.top = max(panel.top, max(item['rect'].y + screen.tab_height() for item in self.items if item.get('head')) + height // 60)
         self.forced_state = state
         try:
             chosen = cthemeeditor.pick_color(screen, self.keys, self.translate(f'editor-color-{state}'), current,
@@ -1852,6 +1932,7 @@ class Editor:
             if os.path.isfile(path):
                 with open(path, encoding='utf-8') as file:
                     content = yaml.safe_load(file) or {}
+            self.save_tabs(content)
             menus = content.setdefault('menus', {})
             menu = menus.get(self.name) if isinstance(menus.get(self.name), dict) else {}
             menus[self.name] = menu
@@ -1953,6 +2034,75 @@ class Editor:
         return True
 
 
+class TabsEditor(Editor):
+    '''
+    Paramétrage du jeu in Modifier les écrans : its tabs at the top, whose look is changed (its lines are
+    the settings, not buttons placed) : the same look as the tabs of Paramétrage matériel and of the others
+    '''
+
+    def __init__(self, screen, keys):    # pylint: disable=super-init-not-called
+        self.screen = screen
+        self.name = 'customization'
+        self.keys = keys
+        self.menus = screen.menus()
+        self.menu = {}
+        self.size = screen.screen.get_size()
+        self.changed = False
+        self.mode = 'select'
+        self.step = FIRST_STEP
+        self.menu_rect = pygame.Rect(0, 0, 0, 0)
+        self.selected, self.tab = 1, 0
+        self.tabs_look = copy.deepcopy(screen.tabs_look())
+        self.tabs_before = copy.deepcopy(self.tabs_look)
+        self.items = [{'button': {'id': label, 'action': 'tab', 'text': label, 'tab': number}, 'rect': rect, 'head': True}
+                      for number, (label, rect) in enumerate(screen.customization_heads())]
+
+    def draw(self, update=True):
+        screen = self.screen
+        screen.screen.fill((0, 0, 0))
+        screen.display_background()
+        screen.menu_header('customization')
+        for index, item in enumerate(self.items, 1):
+            self.draw_head(item, index == self.selected)
+        # The lines of the tab shown, as an example under the tabs (not changed here)
+        screen.customization_example(self.tab)
+        rect = screen.tab_head(self.items[self.selected - 1]['rect'])
+        pygame.draw.rect(screen.screen, screen.colorset['menu-ok'], rect.inflate(8, 8), 3)
+        self.help_bar()
+        if update:
+            screen.update_screen()
+
+    def help_text(self):
+        return f"{self.translate('customization')} · {self.translate('editor-help-tabs')}"
+
+    def show_tab(self, number):
+        self.tab = number
+        self.selected = number + 1
+
+    def clicked(self, position):
+        if self.menu_rect.collidepoint(position):
+            return 'menu'
+        for index, item in enumerate(self.items, 1):
+            if item['rect'].collidepoint(position):
+                self.selected = index
+                return 'enter'
+        return None
+
+    def editor_menu(self):
+        items = [{'id': 'save', 'action': 'save', 'text': 'editor-save-quit', 'shortcut': 'F1'},
+                 {'id': 'quit', 'action': 'quit', 'text': 'editor-quit', 'shortcut': 'F2'}]
+        back = {'id': 'back', 'action': 'back', 'text': 'editor-continue', 'footer': 'left', 'shortcut': 'escape'}
+        title = f"{self.translate('editor-title')} : {self.translate('customization')}"
+        return self.screen.run_menu('editor_menu', items + [back], items + [back], title=title,
+                                    initial='save' if self.changed else 'quit').get('id')
+
+    def save(self):
+        if not write_theme_menus(self.screen, self.save_tabs):
+            return False
+        self.screen.message([self.translate('editor-saved')], 1500, None, 'middle', 'big')
+        return True
+
+
 def background_for_all(content, block):
     '''
     A background for all the screens of the menus (the menus of a theme : content) : in their defaults
@@ -1987,7 +2137,10 @@ def screens_entries():
     theme = []
     for item in SCREENS_PANELS[1][1]:
         theme += list(item) if isinstance(item, tuple) else [item]
-    return [[name for name, _text in SCREENS], theme]
+    # Paramétrage du jeu before Paramétrage matériel : its tabs only (TabsEditor), no buttons placed
+    screens = [name for name, _text in SCREENS]
+    screens.insert(screens.index('settings'), 'customization')
+    return [screens, theme]
 
 
 def screens_menu(screen, keys):
@@ -2032,6 +2185,7 @@ def draw_screens_menu(screen, panels, selected):
     width, height = screen.res['x'], screen.res['y']
     values, texts = look_values(screen)
     texts.update({name: translate(text) for name, text in SCREENS})
+    texts['customization'] = translate('customization')
     screen.display_background()
     screen.menu_header(translate('edit-screens'))
     return draw_screens_panels(screen, panels, selected, values, texts, width, height)
@@ -2161,6 +2315,8 @@ def screens_choice(screen, keys, name):
     elif name in ('theme-create', 'theme-delete'):
         from include import cthemefiles
         (cthemefiles.create_theme if name == 'theme-create' else cthemefiles.delete_theme)(screen, keys)
+    elif name == 'customization':
+        TabsEditor(screen, keys).run()
     elif name == 'players':
         # Choix des joueurs : its elements and images (include/cplayerseditor.py) ; the journey of a game
         # used (Qui joue ?) : that screen or the one of always (favorites, bank) (include/cparcoursediteur.py)
