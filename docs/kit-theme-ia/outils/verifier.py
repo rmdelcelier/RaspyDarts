@@ -30,7 +30,8 @@ DONNEES = json.load(open(os.path.join(ICI, 'donnees.json'), encoding='utf-8'))
 ECRANS = ((1920, 1080), (1024, 600))
 LANGUES = ('fr', 'en', 'de', 'es', 'it', 'nl')
 ETATS = ('selected', 'disabled', 'pressed')
-CLES_FICHIER = {'version', 'resolution', 'start', 'defaults', 'styles', 'navigation', 'encoder', 'virtual_keyboard', 'menus'}
+CLES_FICHIER = {'version', 'resolution', 'start', 'defaults', 'styles', 'navigation', 'encoder', 'virtual_keyboard', 'menus', 'tabs'}
+CLES_ONGLETS = {'shape', 'shadow', 'background', 'selected'}
 CLES_STYLE = {'shape', 'radius', 'background', 'border', 'shadow', 'text', 'icon', 'scale', 'color', *ETATS}
 CLES_MENU = {'title', 'subtitle', 'background', 'layout', 'style', 'columns', 'area', 'button_size', 'gap', 'align', 'overflow',
              'zones', 'buttons', 'button_changes', 'removed', 'shortcuts', 'show_version', 'info', 'remember'}
@@ -901,6 +902,12 @@ def controle(dossier):
     styles = {**DONNEES['styles'], **(contenu.get('styles') or {})}
     for nom, style in (contenu.get('styles') or {}).items():
         voir_style(style, couleurs, dossier, f'style {nom}')
+    onglets = contenu.get('tabs')
+    if onglets is not None:
+        for cle in set(onglets if isinstance(onglets, dict) else {}) - CLES_ONGLETS:
+            erreur(f'tabs : réglage inconnu « {cle} » (shape, shadow, background, selected)')
+        voir_style({cle: onglets[cle] for cle in CLES_ONGLETS if cle in onglets} if isinstance(onglets, dict) else onglets,
+                   couleurs, dossier, 'tabs')
     voir_image(bloc_fond(defauts.get('background')).get('image'), dossier, 'defaults > background')
     voir_anime(defauts.get('background'), dossier, 'defaults > background')
     menus = contenu.get('menus') or {}

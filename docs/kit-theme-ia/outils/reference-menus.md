@@ -111,6 +111,20 @@ Un pictogramme a un fond transparent et deux ou trois couleurs. Il reste le mêm
 
 - **`settings`** (Paramétrage matériel) : le jeu range ces boutons sous des onglets. Régler seulement `style`, et `button_changes` pour des pictogrammes.
 
+### Les onglets du haut (facultatif)
+
+`tabs`, à la racine du fichier (à côté de `defaults` et de `menus`), donne l'aspect des onglets en haut des pages (Paramétrage du jeu, Paramétrage matériel, Jeux favoris…), le même partout :
+
+```yaml
+tabs:
+  shape: rounded          # rectangle, rounded ou pill
+  shadow: true
+  background: {color: '#1F4E3D'}
+  selected: {background: {color: '#FFD23F'}}
+```
+
+Seulement ces quatre réglages ; une image va aussi (`background: {image: images/menus/onglet.png}`). Le texte prend tout seul une couleur lisible. Sans `tabs`, les onglets prennent les couleurs du Colorset. L'aperçu ne les montre pas.
+
 Les autres écrans (choix d'une partie, écran de jeu, messages, réglages) se règlent par `Colorset.cfg` et par les images ci-dessous.
 
 ## 3. Images

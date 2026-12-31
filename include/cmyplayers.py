@@ -66,6 +66,7 @@ class MyPlayersScreen(PlayersScreen):
 
     # ------------------------------------------------------------------ the lists
     def reload(self):
+        cplayersdata.take_linked(self.config, self.logs)
         self.players, self.favorites = cplayersdata.read(self.config)
         self.avatars.refresh()
         self.waiting = self.not_linked()
@@ -262,6 +263,11 @@ class MyPlayersScreen(PlayersScreen):
         screen.dmd.send_text(translate('dmd-my-players'))
         self.colors = [(value, tuple(pygame.Color(value))[:3]) for value in colors_available or []
                        if value in pygame.color.THECOLORS]
+        # The players added on compte.raspyhub.fr : read again in the background, shown as soon as known
+        from include import craspyhub    # pylint: disable=import-outside-toplevel
+        # (the state from before the reading : its answer can come during the first drawing)
+        self.hub_changes = craspyhub.players_changes()
+        craspyhub.refresh_later(craspyhub.game_version(), self.logs)
         self.reload()
         selected = 1 if self.players else ADD
         scroll = 0
@@ -273,8 +279,14 @@ class MyPlayersScreen(PlayersScreen):
                                  'backspace', 'tab', 'TOGGLEFULLSCREEN', 'space', 'single-click'],
                                 events=[(screen.wait_event_time, 'EVENT', 'wait')])
             if key is False:
-                # A phone sent an image : drawn again
-                self.avatars.refresh()
+                # A phone sent an image, a player came from RaspyHub : drawn again, the cursor on the same player
+                base = next((mark for mark in (CROSS, STAR) if mark <= selected < ADD), 0)
+                name = self.shown()[selected - base - 1] if 1 <= selected - base <= len(self.players) else None
+                self.reload()
+                if name is not None:
+                    selected = base + (self.ident_of(name) or 1)
+                elif selected == HUB_ALL and not self.waiting:
+                    selected = BACK
                 continue
             # The star and the cross are in the tile : clicked first
             clicked = screen.is_clicked({ident: rect for ident, rect in zones.items() if ident >= STAR}, key) \

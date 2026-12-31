@@ -652,6 +652,7 @@ try:
     from include import cplayersdata
     if cplayersdata.normalize(Config):
         logs.info("Players : favorites and bank of firstnames put together (Mes joueurs)")
+    cplayersdata.take_linked(Config, logs)
 except Exception as error:    # pylint: disable=broad-except
     logs.error(f"Players : lists not put together ({error})")
 local_players = Config.get_value('Favorites', 'firstnames', False, None, split=',')

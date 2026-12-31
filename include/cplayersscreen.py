@@ -246,6 +246,8 @@ class PlayersScreen:
         self.translate = screen.lang.translate
         self.avatars = cavatars.Avatars(screen.logs)
         self.surfaces = {}
+        # The players linked to RaspyHub as last seen (wait_key)
+        self.hub_changes = None
         # The journey of a game (include/cparcours.py) : its column of the steps, its decor, « Qui joue ? »
         self.journey = False
 
@@ -654,6 +656,9 @@ class PlayersScreen:
         if context == 'game' and craspyhub.linked():
             # The matches of tournaments to play read again in the background (those read before shown)
             craspyhub.tournament_matches_later(craspyhub.game_version(), screen.logs)
+            # The players added on compte.raspyhub.fr too (the state from before the reading : see wait_key)
+            self.hub_changes = craspyhub.players_changes()
+            craspyhub.refresh_later(craspyhub.game_version(), screen.logs)
         self.colors = [(value, tuple(pygame.Color(value))[:3]) for value in colors_available or []
                        if value in pygame.color.THECOLORS]
         online = self.online = context in ('netcreate', 'netjoin')
@@ -956,6 +961,11 @@ class PlayersScreen:
         while f"{base} {number}" in players:
             number += 1
         new_player = f"{base} {number}"
+        if bank is not None:
+            # Those added on compte.raspyhub.fr since the start, or while this screen is shown
+            from include import cplayersdata    # pylint: disable=import-outside-toplevel
+            cplayersdata.take_linked(self.screen.config, self.screen.logs)
+            bank = cplayersdata.unique([name for name in list(bank) + cplayersdata.read(self.screen.config)[0] if name])
         if bank and len(bank[0]) > 0:
             taken = [cavatars.shown_name(player).casefold() for player in players]
             missing = [(name, name) for name in bank if name.casefold() not in taken] + [(new_player, new_player)]
@@ -1067,13 +1077,18 @@ class PlayersScreen:
     def wait_key(self, *args, **kwargs):
         '''
         An input, as listen_inputs ; False : the avatars changed meanwhile (a phone sent one, the
-        page Joueurs), the screen to draw again. The file looked at every second
+        page Joueurs), or the players linked to RaspyHub, the screen to draw again. Looked at every second
         '''
+        from include import craspyhub    # pylint: disable=import-outside-toplevel
+        if self.hub_changes is None:
+            self.hub_changes = craspyhub.players_changes()
         while True:
             key = self.screen.rpi.listen_inputs(*args, timeout=1000, **kwargs)
             if key is not False:
                 return key
-            if self.avatars.refresh():
+            changes = craspyhub.players_changes()
+            if self.avatars.refresh() or changes != self.hub_changes:
+                self.hub_changes = changes
                 return False
 
     def selfie(self, name):

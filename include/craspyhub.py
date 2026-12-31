@@ -192,6 +192,15 @@ def players_kept(players):
             for player in players or [] if isinstance(player, dict) and player.get('uid')]
 
 
+# Its number changes with the players linked to the borne (one added on compte.raspyhub.fr) : the
+# screens of the players look at it while they wait (the players read in the background)
+_players = {'changes': 0}
+
+
+def players_changes():
+    return _players['changes']
+
+
 def refresh(version):
     '''
     GET /borne : its name and its owner kept up to date. The borne, 'unknown' (its key forgotten),
@@ -201,16 +210,77 @@ def refresh(version):
     if status == 200 and data.get('id'):
         kept = load()
         if kept:
+            before = kept.get('players')
             kept.update({'id': data.get('id'), 'name': data.get('name'), 'owner': data.get('owner'),
                          'players': players_kept(data.get('players'))})
+            # (a player taken off on compte.raspyhub.fr : linked again later, he is a new one)
+            uids = {player['uid'] for player in kept['players']}
+            for key in ('renamed', 'taken'):
+                if isinstance(kept.get(key), dict):
+                    kept[key] = {uid: name for uid, name in kept[key].items() if uid in uids}
             # (the images of the accounts : compared with those of the borne, sync_avatars)
             kept['server_avatars'] = {player['uid']: player.get('avatar') for player in data.get('players') or []
                                       if isinstance(player, dict) and player.get('uid')}
             save(kept)
+            if kept['players'] != before:
+                _players['changes'] += 1
         return data
     if status == 401:
         return 'unknown'
     return None
+
+
+def refresh_later(version, logs):
+    '''
+    The linked players read again in the background (a screen of the players opened) : those added on
+    compte.raspyhub.fr are there at once, with the image of their account
+    '''
+    def work():
+        # (the games being sent : the players were read first, there too)
+        if not _sending.acquire(blocking=False):
+            return
+        try:
+            before = players_changes()
+            if refresh(version) not in (None, 'unknown') and players_changes() != before:
+                sync_avatars(version, logs)
+        except Exception as error:    # pylint: disable=broad-except
+            logs.error(f"RaspyHub : players not read ({error})")
+        finally:
+            _sending.release()
+    if linked():
+        threading.Thread(target=work, daemon=True).start()
+
+
+def players_to_take(known, had_before):
+    '''
+    The linked players the borne has not taken among its own yet (added on compte.raspyhub.fr, without
+    the QR code) : their names, each given once (one taken off the borne afterwards does not come
+    back). known(name) : a player of the borne already ; had_before(name) : one it has had (his
+    trophies) : at the first time only, he was taken off on purpose
+    '''
+    kept = load()
+    players = linked_players()
+    if not players:
+        return []
+    first = not isinstance(kept.get('taken'), dict)
+    taken = {} if first else kept['taken']
+    names = []
+    changed = first
+    for name, uid in players:
+        if uid in taken:
+            continue
+        # (the names are kept in raspydarts.cfg, separated by commas : what would cut them taken off)
+        clean = ' '.join(re.sub('[,#%]', ' ', str(name)).split())
+        if clean and clean != name:
+            kept.setdefault('renamed', {})[uid] = clean
+        if clean and not known(clean) and not (first and had_before(clean)):
+            names.append(clean)
+        taken[uid] = clean
+        changed = True
+    if changed:
+        kept['taken'] = taken
+        save(kept)
+    return names
 
 
 def unlink(version):

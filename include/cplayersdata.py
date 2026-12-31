@@ -144,6 +144,28 @@ def add_known(config, names):
     return True
 
 
+def take_linked(config, logs):
+    '''
+    The players added to the borne on compte.raspyhub.fr (Mes bornes > Ajouter des joueurs) put among its
+    players : the QR code links a player the borne has, they come without one. True if one was added
+    '''
+    from include import craspyhub    # pylint: disable=import-outside-toplevel
+    try:
+        if not craspyhub.linked():
+            return False
+        players, _favorites = read(config)
+        had = trophy_players(config)
+        names = craspyhub.players_to_take(lambda name: find(players, name) is not None,
+                                          lambda name: find(had, name) is not None)
+        if not names or not add_known(config, names):
+            return False
+        logs.info(f"Players : {len(names)} player(s) added from RaspyHub")
+        return True
+    except (OSError, ValueError) as error:
+        logs.error(f"Players : those of RaspyHub not added ({error})")
+        return False
+
+
 def trophy_players(config):
     '''
     The players the borne knows by their trophies and statistics, not among its players (Joueur 3,
