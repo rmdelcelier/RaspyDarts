@@ -94,6 +94,9 @@ class Reader:
         self.logs = screen.logs
         self.room, self.server = str(room.get('GAMENAME')), str(room.get('LOBBY_SERVER') or '').casefold()
         self.names = [str(name) for name in room.get('LOBBY_NAMES') or []]
+        # The game : another one after « Changer de jeu » in the same room (told by RaspyHub : the name in
+        # the list of the server may still be the first one)
+        self.game, self.game_told = str(room.get('GAMETYPE') or '?'), False
         self.state = None
         self.over = False
         self.silent = False
@@ -117,7 +120,10 @@ class Reader:
             self.interval = max(LEAST, float(data.get('interval') or INTERVAL))
         except (TypeError, ValueError):
             self.interval = INTERVAL
-        return True, next((game for game in data['games'] if isinstance(game, dict) and game.get('room') == self.room), None)
+        found = next((game for game in data['games'] if isinstance(game, dict) and game.get('room') == self.room), None)
+        if found is not None and found.get('game'):
+            self.game, self.game_told = str(found['game']), True
+        return True, found
 
     def from_server(self):
         ''' (answered, playing, the state or None) '''
@@ -133,6 +139,8 @@ class Reader:
                 names = room.get('players')
                 if isinstance(names, list) and names:
                     self.names = [str(name) for name in names]
+                if room.get('game') and not self.game_told:
+                    self.game = str(room['game'])
                 return True, True, room.get('live')
         return True, False, None
 
@@ -311,12 +319,11 @@ def watch(screen, room):
     '''
     The game of this room watched, until Retour
     '''
-    title = str(room.get('GAMETYPE') or '?').replace('_', ' ')
     reader = Reader(screen, room)
     pictures = Pictures()
     try:
         while True:
-            zones = draw(screen, reader, title, pictures)
+            zones = draw(screen, reader, reader.game.replace('_', ' '), pictures)
             _selected, done = ask(screen, zones, 'back', 500)
             if done:
                 return

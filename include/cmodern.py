@@ -2544,16 +2544,17 @@ class ModernBoard:
     def show_press(self, text, seconds=None):
         '''
         « Appuyez... » (Screen.press_player) : across the card, a finger pressing a button ; « Retirez
-        les fléchettes » with a time (seconds) : the time left going round instead. False : not shown
-        here
+        les fléchettes » with a time (seconds) : the time left going round instead. The end of the
+        turn of a player of another borne : only its text, nothing to press here. False : not shown here
         '''
         if not self.active():
             return False
-        if self.data.get('touch') and not seconds:
+        waiting = text == self.display.lang.translate('press-player-remote')
+        if self.data.get('touch') and not seconds and not waiting:
             text = self.display.lang.translate('release-darts-and-touch')
-        self.press = {'text': text, 'start': time.monotonic(), 'seconds': seconds}
+        self.press = {'text': text, 'start': time.monotonic(), 'seconds': seconds, 'waiting': waiting}
         rect = self.draw_press(time.monotonic())
-        if self.data.get('touch'):
+        if self.data.get('touch') and not waiting:
             # The band itself is Joueur suivant (the zones the game was given : this same dictionary)
             self.touch_zones['BTN_NEXTPLAYER'] = pygame.Rect(rect)
         self.display.update_screen(rect_array=[rect])
@@ -2638,7 +2639,7 @@ class ModernBoard:
         seconds = self.press.get('seconds')
         if seconds:
             self.countdown(zone, current, now, seconds)
-        else:
+        elif not self.press.get('waiting'):
             self.press_button(zone, current, now)
         # The text, which breathes : on one line over the whole width left (a little smaller if it
         # must), on two lines only if it would be too small
@@ -2667,6 +2668,8 @@ class ModernBoard:
 
     def press_left(self, zone, seconds):
         ''' The left side of what is drawn at the right of the band : the ring of the countdown, the finger '''
+        if self.press.get('waiting'):
+            return zone.right
         if seconds:
             return zone.right - self.size(140) - self.size(84) - self.size(7)
         frames = self.press_frames(self.press_height(zone))

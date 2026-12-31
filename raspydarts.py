@@ -3588,10 +3588,13 @@ try:
                              and post_dart != 3
                              or dart_stroke == 'PLAYERBUTTONFIRST'
                           ):
-                        #game.refresh_game_screen(players, actual_round, game.max_round, 0, game.nb_darts, game.logo, game.headers,
-                        #        actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
-                        #        Set=Set, MaxSet=nb_sets)
                         if not turn_gone:
+                            # The screen not drawn yet after his last dart (as for « Retirez les fléchettes »
+                            # above) : its box stayed empty, the total of his volley without it
+                            if post_dart == 1 or (dart_stroke != 'MISS' and callable(getattr(game, 'display_hit', None))):
+                                ClickZones = game.refresh_game_screen(players, actual_round, game.max_round, 0, game.nb_darts, game.logo,
+                                            game.headers, actual_player, OnScreenButtons=config_globals['onscreenbuttons'],
+                                            Set=Set, MaxSet=nb_sets)
                             display.press_player(Lang.translate('press-player-remote'), 'menu-alternate')
                         # (nothing to wait for : the turn is over on each borne)
                         dart_stroke = 'PLAYERBUTTON'
