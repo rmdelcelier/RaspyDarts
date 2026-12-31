@@ -414,7 +414,7 @@ menus:
 ### 7.4 Dispositions automatiques
 
 ```yaml
-    layout: list           # list | grid | tiles
+    layout: list           # list | grid | tiles | carousel
     area: {x: 0.25, y: 0.18, width: 0.5, height: 0.75}   # zone où se placent les boutons
     columns: 1             # grid et tiles (list = 1)
     button_size: {width: 1.0, height: 0.09}   # largeur : fraction de la colonne ; hauteur : de l'écran
@@ -428,6 +428,41 @@ menus:
   aspect que `list`.
 - **`tiles`** : comme `grid`, mais boutons carrés ou rectangulaires plus grands, l'icône
   au-dessus du texte (`text.position: bottom` par défaut).
+
+**Carrousel** (`main` et `miscellaneous` seulement) : les boutons sont des cartes sur une roue,
+celle du milieu, plus grande, est la carte choisie. Le reste (styles, couleurs, icônes, fond,
+titre, raccourcis, confirmations) est celui des autres dispositions :
+
+```yaml
+    layout: carousel
+    area: {x: 0.02, y: 0.16, width: 0.96, height: 0.68}   # place et taille de la roue
+    gap: {x: 0.01, y: 0.01}       # entre deux cartes
+    carousel:
+      orientation: horizontal     # horizontal | vertical
+      width: 0.30                 # carte du milieu, en parts de la roue
+      height: 0.90
+      side_size: 0.63             # taille des cartes voisines (1 : comme celle du milieu)
+      side_opacity: 0.6
+      animation: true             # false : la roue change d'un coup
+      dots: false                 # true : une rangée de petits points montre où est la roue
+      card: {radius: 0.05}        # aspect propre aux cartes (mêmes clés qu'un style, §7.2)
+    buttons:
+      - {id: gallery, action: gallery, carousel: false}   # hors de la roue, à sa place
+```
+
+- `area`, `width` et `height` absents : des valeurs selon le sens de la roue et de l'écran
+  (paysage ou portrait).
+- `carousel: true` ou `false` sur un bouton le met dans la roue ou l'en sort. Sans cette clé :
+  dans la roue, sauf ceux qui quittent le menu ou la borne (`back`, `desktop`, `restart`,
+  `shutdown`, `update`, `reset`, `infos`), le panneau des joueurs en ligne et les boutons du
+  bas (`footer`), qui restent toujours dehors. L'ordre de la roue est celui des boutons.
+- Un bouton hors de la roue garde sa place (`place`) ; sans place, il va dans une rangée en bas.
+- Un bouton fait d'une image garde les proportions de sa place (`place`), sinon celles de son
+  image ; les autres remplissent la carte, l'icône au-dessus du texte si la carte n'est pas large.
+- Flèches dans le sens de la roue : la carte suivante ; dans l'autre sens : les boutons hors de la
+  roue. Un clic sur une carte voisine l'amène au milieu, sur celle du milieu l'ouvre.
+- Sur la borne : Modifier les écrans > menu de l'éditeur > Présentation du menu ; la roue se
+  déplace et se redimensionne comme un bouton, et son menu choisit ses boutons.
 
 **Plusieurs zones de boutons** : en plus de la sienne, un menu peut avoir d'autres zones,
 chacune avec sa disposition ; un bouton y va par `zone: <nom>` (sans `zone`, ou un nom

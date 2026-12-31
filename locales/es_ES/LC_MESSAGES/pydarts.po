@@ -13639,3 +13639,42 @@ msgstr "Mostrar nuestros nombres"
 
 msgid "online-set-names-help"
 msgstr "Vuestras partidas en línea pueden verse desde las otras máquinas y en RaspyHub. No: los espectadores leen « Jugador 1 », « Jugador 2 »… en lugar de vuestros nombres, sin imagen. Un jugador cuya cuenta de RaspyHub no es visible para los demás siempre queda anónimo. Los jugadores de la partida siempre ven los nombres. La webcam y el micrófono solo llegan a los jugadores de la partida."
+
+msgid "carousel"
+msgstr "Carrusel"
+
+msgid "carousel-layout"
+msgstr "Presentación del menú"
+
+msgid "carousel-horizontal"
+msgstr "Carrusel horizontal"
+
+msgid "carousel-vertical"
+msgstr "Carrusel vertical"
+
+msgid "carousel-choose"
+msgstr "Botones del carrusel"
+
+msgid "carousel-buttons"
+msgstr "Botones"
+
+msgid "carousel-in"
+msgstr "En el carrusel"
+
+msgid "carousel-card-width"
+msgstr "Anchura de las tarjetas"
+
+msgid "carousel-card-height"
+msgstr "Altura de las tarjetas"
+
+msgid "carousel-side-size"
+msgstr "Tamaño de las tarjetas vecinas"
+
+msgid "carousel-animation"
+msgstr "Rotación animada"
+
+msgid "carousel-last"
+msgstr "El carrusel conserva al menos un botón"
+
+msgid "carousel-dots"
+msgstr "Puntos de posición"

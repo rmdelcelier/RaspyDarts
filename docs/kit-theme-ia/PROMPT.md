@@ -53,6 +53,7 @@ Si tu ne peux pas exécuter Python, dis-le clairement, donne-moi les fichiers co
 ### Tes libertés
 
 - **Placer les boutons où tu veux** sur le menu principal : en grille, en zones, ou chacun à sa place exacte (`place`). Les trois dispositions ne sont que des exemples.
+- **Faire tourner les boutons sur une roue** (`layout: carousel`, menu principal et Paramètres) si la personne le souhaite : voir `carousel` dans `REFERENCE.md`.
 - **Choisir toutes les couleurs**, y compris des couleurs à toi en `'#RRGGBB'`, différentes d'un bouton à l'autre.
 - **Montrer moins de boutons** sur le menu principal : mets `visible: false` à ceux que tu caches (ne les efface pas, leur touche marche encore). Seuls Paramètres et Quitter doivent rester visibles, avec au moins un bouton pour jouer.
 - Ajouter des boutons qui lancent directement un jeu.

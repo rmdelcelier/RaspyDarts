@@ -71,7 +71,8 @@ Un pictogramme a un fond transparent et deux ou trois couleurs. Il reste le mêm
 
 | Réglage | Rôle |
 |---|---|
-| `layout` | `list` (une colonne) ou `grid` (plusieurs) |
+| `layout` | `list` (une colonne), `grid` (plusieurs) ou `carousel` (une roue de cartes ; `main` et `miscellaneous` seulement) |
+| `carousel` | avec `layout: carousel` : `{orientation: horizontal ou vertical, width, height, side_size, side_opacity, animation, dots, card}` ; `width` et `height` de la carte du milieu en parts de `area` ; `card` : l'aspect des cartes, comme un style ; `animation` : `false` pour une roue qui change d'un coup ; `dots` : `true` pour montrer les petits points de position sous la roue (cachés par défaut, ne les mettre que si la personne les demande). Sur un bouton de `main`, `carousel: false` le sort de la roue, `true` l'y met ; Bureau, Redémarrer et Quitter sont dehors par défaut |
 | `columns` | nombre de colonnes de `grid` ; 12 permet toutes les largeurs |
 | `area` | la zone des boutons : `{x, y, width, height}` |
 | `gap` | l'écart entre les boutons : `{x, y}` |

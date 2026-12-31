@@ -34,9 +34,12 @@ CLES_FICHIER = {'version', 'resolution', 'start', 'defaults', 'styles', 'navigat
 CLES_ONGLETS = {'shape', 'shadow', 'background', 'selected'}
 CLES_STYLE = {'shape', 'radius', 'background', 'border', 'shadow', 'text', 'icon', 'scale', 'color', *ETATS}
 CLES_MENU = {'title', 'subtitle', 'background', 'layout', 'style', 'columns', 'area', 'button_size', 'gap', 'align', 'overflow',
-             'zones', 'buttons', 'button_changes', 'removed', 'shortcuts', 'show_version', 'info', 'remember'}
+             'zones', 'buttons', 'button_changes', 'removed', 'shortcuts', 'show_version', 'info', 'remember', 'carousel'}
+CLES_CARROUSEL = {'orientation', 'width', 'height', 'side_size', 'side_opacity', 'animation', 'dots', 'card'}
+# Hors de la roue d'un carrousel sans « carousel: true » (include/ccarousel.py du jeu)
+HORS_CARROUSEL = ('back', 'update', 'reset', 'restart', 'desktop', 'shutdown', 'infos', 'activity', 'online_players')
 CLES_BOUTON = CLES_STYLE | {'id', 'action', 'shortcut', 'exhibition', 'visible', 'confirm', 'place', 'footer', 'logo', 'requires',
-                            'dmd', 'order', 'space_before', 'space_left', 'span', 'cell', 'zone', 'style'}
+                            'dmd', 'order', 'space_before', 'space_left', 'span', 'cell', 'zone', 'style', 'carousel'}
 # Couleurs écrites l'une sur l'autre par le jeu : (texte, fond, contraste conseillé)
 PAIRES = (('menu-text', 'menu-header', 4.5), ('menu-text-black', 'menu-buttons', 4.5), ('menu-text-white', 'menu-selected', 4.5),
           ('description-text', 'description-bg', 4.5), ('description-game', 'description-bg', 3), ('message-text', 'message-bg', 4.5),
@@ -57,6 +60,29 @@ illisibles = {}
 def erreur(texte):
     if texte not in erreurs:
         erreurs.append(texte)
+
+
+def voir_carrousel(nom, menu, boutons):
+    """ Un menu en carrousel : ses réglages ; les boutons hors de la roue qui ont une place, contrôlés comme les autres """
+    reglages = menu.get('carousel') or {}
+    if not isinstance(reglages, dict):
+        erreur(f'menu {nom} : carousel doit être un bloc de réglages')
+        return []
+    for cle in set(reglages) - CLES_CARROUSEL:
+        erreur(f'menu {nom} > carousel : réglage inconnu « {cle} »')
+    if reglages.get('orientation', 'horizontal') not in ('horizontal', 'vertical'):
+        erreur(f'menu {nom} > carousel : orientation horizontal ou vertical')
+    for cle in ('width', 'height', 'side_size', 'side_opacity'):
+        valeur = reglages.get(cle, 0.5)
+        if isinstance(valeur, bool) or not isinstance(valeur, (int, float)) or not 0.05 <= valeur <= 1:
+            erreur(f'menu {nom} > carousel : {cle} entre 0.05 et 1')
+    for cle in ('animation', 'dots'):
+        if cle in reglages and not isinstance(reglages[cle], bool):
+            erreur(f'menu {nom} > carousel : {cle} true ou false')
+    if not any(b.get('carousel', str(b.get('action')) not in HORS_CARROUSEL) for b in boutons):
+        erreur(f'menu {nom} : aucun bouton dans le carrousel')
+    attention(f"menu {nom} : carrousel, ses cartes ne sont pas dans l'aperçu ; les regarder sur la borne")
+    return [b for b in boutons if not b.get('carousel', str(b.get('action')) not in HORS_CARROUSEL) and b.get('place')]
 
 
 def illisible(ou, etat, encre, fond):
@@ -964,6 +990,8 @@ def controle(dossier):
         if nom == 'settings':
             montres = moteur.settings_tab([b for b in boutons if b.get('visible', True) is not False], 0)
             montres = [b for b in montres if not b.get('footer')]
+        if menu.get('layout') == 'carousel' and nom != 'settings':
+            montres = voir_carrousel(nom, menu, montres)
         try:
             for ecran in ECRANS:
                 places = moteur.layout(menu, montres, ecran, contenu.get('resolution'))[0]

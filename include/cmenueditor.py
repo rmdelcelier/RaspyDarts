@@ -18,6 +18,7 @@ import time
 
 import pygame
 from include import cshapes
+from include import ccarousel
 
 from include import cexplorer
 from include import cmenus
@@ -65,6 +66,11 @@ VERSION_ID = '__version__'
 # The band of the title of the menu (« Raspydarts » on the main screen) : an element placed as
 # the buttons, renamed or deleted, kept in title of the menu (false : no title)
 TITLE_ID = '__title__'
+# The wheel of a menu shown as a carousel (include/ccarousel.py) : an element placed and resized as
+# the buttons, kept in area and carousel of the menu ; its cards are in Editor.cards
+WHEEL_ID = '__carousel__'
+# Sizes offered for a card of the wheel, in percent of the wheel
+CARD_SIZES = tuple(range(20, 101, 5))
 # The states of a button which can have an image of their own (normal : its background ;
 # pressed : seen for a moment when it is chosen ; disabled : greyed, when it can not be used)
 STATES = ('normal', 'selected', 'pressed', 'disabled')
@@ -151,6 +157,22 @@ class Editor:
             self.title_rect = screen.menu_title_rect(name)
             self.items.append({'button': {'id': TITLE_ID, 'title': True, 'text': self.title_text_value(self.title_value)},
                                'rect': pygame.Rect(self.title_rect)})
+        # The wheel of a carousel : its cards out of the elements of the screen
+        self.cards = []
+        self.wheel_drawn = None
+        self.carousel = None
+        if ccarousel.wanted(name, self.menu):
+            self.carousel = copy.deepcopy(ccarousel.block_of(self.menu))
+            self.take_cards(ccarousel.area_of(self.menu, self.units))
+            for item in self.cards:
+                item['unplaced'] = not isinstance(item['button'].get('place'), dict)
+            fixed = [item for item in self.items if self.can_turn(item) and not item['button'].get('place')]
+            rects = ccarousel.fixed_rects(screen, [item['button'] for item in fixed])
+            for number, item in enumerate(fixed):
+                item['rect'] = rects[number]
+            if not isinstance(self.menu.get('area'), dict):
+                wheel = self.items[0]
+                wheel['rect'] = ccarousel.clear_area(wheel['rect'], [item['rect'] for item in self.staying()])
         self.selected = 1
         # Its background : the one of the files (None : the one of the theme), and the one
         # given back by Back while they are browsed
@@ -220,7 +242,214 @@ class Editor:
         items = [item for item in self.items if not item.get('head')]
         if self.tabs is not None:
             items += [item for number, tiles in enumerate(self.tabs) if number != self.tab for item in tiles]
-        return items
+        return items + self.cards
+
+    # ------------------------------------------------------------------ carousel
+    @staticmethod
+    def can_turn(item):
+        ''' An element which can be a card of the wheel : a button, not at the bottom, nor a panel '''
+        button = item['button']
+        return not item.get('footer') and button.get('action') != 'online_players' and \
+            not any(button.get(key) for key in ('version', 'info', 'title', 'wheel'))
+
+    def take_cards(self, area):
+        ''' The buttons of the wheel taken off the screen, the wheel put there (in area) '''
+        taken = [item for item in self.items if self.can_turn(item) and ccarousel.in_wheel(item['button'])]
+        self.cards += taken
+        self.sort_cards()
+        self.items = [item for item in self.items if not any(item is one for one in taken)]
+        self.items.insert(0, {'button': {'id': WHEEL_ID, 'wheel': True}, 'rect': pygame.Rect(area)})
+
+    def staying(self):
+        ''' The buttons out of the wheel '''
+        return [item for item in self.items if item.get('footer') or self.can_turn(item)]
+
+    def lay_row(self, item=None):
+        '''
+        The buttons out of the wheel which had no place of their own (a menu in list) : in a row at the
+        bottom, until they are moved. item : one more
+        '''
+        if item is not None:
+            item['before'] = item['row'] = pygame.Rect(item['rect'])
+        lying = [one for one in self.items if 'row' in one and one['rect'] == one['row']]
+        others = [one['rect'] for one in self.staying() if not any(one is low for low in lying)]
+        for one, rect in zip(lying, ccarousel.row(self.size, len(lying), others)):
+            one['rect'], one['row'] = pygame.Rect(rect), pygame.Rect(rect)
+
+    def sort_cards(self):
+        ''' The cards in the order of the wheel : the one of the buttons of the file, those added after them '''
+        order = [self.menus.button_id(button) for button in self.menu.get('buttons') or [] if isinstance(button, dict)]
+        self.cards.sort(key=lambda item: order.index(self.menus.button_id(item['button']))
+                        if self.menus.button_id(item['button']) in order else len(order))
+
+    def wheel_menu(self):
+        ''' The menu as it will be saved, for the drawing of its wheel '''
+        return {**self.menu, 'layout': 'carousel', 'carousel': self.carousel}
+
+    def draw_wheel(self, item):
+        ''' The wheel in its box ; while it is resized : the outline of its cards only (its pictures are slow) '''
+        buttons = [self.screen.favorite_button(card['button']) if self.name == 'main' else card['button'] for card in self.cards]
+        rect = item['rect']
+        if not buttons:
+            return
+        key = (repr(buttons), repr(self.carousel), rect.size)
+        if self.wheel_drawn is None or self.wheel_drawn[0] != key:
+            wheel = ccarousel.Wheel(self.screen, self.wheel_menu(), buttons, rect)
+            if self.dragging:
+                for card in wheel.outlines():
+                    pygame.draw.rect(self.screen.screen, MOVING, card, 3)
+                return
+            self.wheel_drawn = (key, wheel)
+        wheel = self.wheel_drawn[1]
+        wheel.area = pygame.Rect(rect)
+        wheel.draw(0)
+
+    def set_carousel(self, choice):
+        '''
+        The menu as buttons at their places ('buttons'), or as a carousel ('horizontal', 'vertical') :
+        the wheel takes the place of the buttons put in it ; the small ones (less than a third of the
+        largest) stay where they are
+        '''
+        if choice == 'buttons':
+            if self.carousel is None:
+                return
+            self.items = [item for item in self.items if not item['button'].get('wheel')] + self.cards
+            missing = [item for item in self.cards if item.get('unplaced')]
+            rects = cmenustyle.layout({'layout': 'list'}, [{'id': str(number)} for number in range(len(missing))], self.size, self.resolution)[0]
+            for number, item in enumerate(missing, 1):
+                item['rect'] = pygame.Rect(rects[number])
+                item['unplaced'] = False
+            for item in self.items:
+                # (those of the row at the bottom : back where they were, unless they were moved)
+                if 'row' in item and item['rect'] == item.pop('row'):
+                    item['rect'] = pygame.Rect(item['before'])
+            self.cards, self.carousel = [], None
+        elif self.carousel is None:
+            turning = [item for item in self.items if self.can_turn(item) and ccarousel.in_wheel(item['button'])]
+            largest = max([item['rect'].width * item['rect'].height for item in turning] or [0])
+            for item in turning:
+                if item['rect'].width * item['rect'].height < largest / 3 and not isinstance(item['button'].get('carousel'), bool):
+                    item['button']['carousel'] = False
+            self.carousel = {'orientation': choice}
+            taken = [item['rect'] for item in turning if ccarousel.in_wheel(item['button'])]
+            area = taken[0].unionall(taken[1:]) if taken else pygame.Rect(0, 0, 0, 0)
+            self.take_cards(area)
+            for item in self.staying():
+                if not item.get('footer') and not isinstance(item['button'].get('place'), dict):
+                    self.lay_row(item)
+            usual = ccarousel.area_of({**self.wheel_menu(), 'area': None}, self.units)
+            # (a column of buttons is too narrow for a wheel which turns from left to right)
+            if area.width < 0.6 * usual.width or area.height < (0.6 if choice == 'vertical' else 0.45) * usual.height:
+                self.items[0]['rect'] = ccarousel.clear_area(usual, [item['rect'] for item in self.staying()])
+        else:
+            self.carousel['orientation'] = choice
+            for key in ('width', 'height'):
+                self.carousel.pop(key, None)
+        self.selected = 1
+        self.changed = True
+
+    def layout_choice(self):
+        ''' How the menu is shown, for the menu of the editor '''
+        return 'buttons' if self.carousel is None else 'vertical' if ccarousel.is_vertical(self.wheel_menu()) else 'horizontal'
+
+    def choose_layout(self):
+        chosen = self.screen.dropdown(self.screen.res['x'] * 6 / 16, 3 * self.screen.res_y_16,
+                                      [[one, self.translate(f'carousel-{one}')] for one in ('buttons', 'horizontal', 'vertical')],
+                                      navigate=self.layout_choice())
+        if chosen not in (None, False, 'escape') and chosen != self.layout_choice():
+            self.set_carousel(chosen)
+
+    def wheel_actions(self, item):
+        ''' The wheel chosen : moved, resized ; its way round, the size of its cards, its buttons '''
+        choice = None
+        while True:
+            width, height = ccarousel.card_part(self.wheel_menu(), self.size)
+            if 'width' not in self.carousel and self.wheel_drawn is not None and self.wheel_drawn[0][1] == repr(self.carousel):
+                # (wider by itself for cards made of long images : see Wheel.widen)
+                width = self.wheel_drawn[1].card[0] / max(1, item['rect'].width)
+            items = [{'id': 'move', 'action': 'move', 'text': 'editor-move'},
+                     {'id': 'resize', 'action': 'resize', 'text': 'editor-resize'},
+                     {'id': 'buttons', 'action': 'buttons', 'text': 'carousel-choose', 'value': str(len(self.cards))},
+                     {'id': 'layout', 'action': 'layout', 'text': 'carousel-layout', 'value': f'carousel-{self.layout_choice()}'},
+                     {'id': 'width', 'action': 'width', 'text': 'carousel-card-width', 'value': f'{round(width * 100)} %'},
+                     {'id': 'height', 'action': 'height', 'text': 'carousel-card-height', 'value': f'{round(height * 100)} %'},
+                     {'id': 'side_size', 'action': 'side_size', 'text': 'carousel-side-size',
+                      'value': f"{round(ccarousel.part(self.carousel.get('side_size'), ccarousel.SIDE_SIZE, 0.2, 1.0) * 100)} %"},
+                     {'id': 'animation', 'action': 'animation', 'text': 'carousel-animation',
+                      'value': self.carousel.get('animation') is not False},
+                     {'id': 'dots', 'action': 'dots', 'text': 'carousel-dots', 'value': self.carousel.get('dots') is True}]
+            for number, entry in enumerate(items, 1):
+                entry['shortcut'] = f'F{number}'
+            back = {'id': 'back', 'action': 'back', 'text': 'back', 'footer': 'left', 'shortcut': 'escape'}
+            choice = self.screen.run_menu('editor_button', items + [back], items + [back], title=self.translate('carousel'),
+                                          initial=choice).get('id')
+            if choice in ('move', 'resize'):
+                self.mode, self.handle = choice, 4
+                return
+            if choice == 'back':
+                return
+            if choice == 'buttons':
+                self.wheel_buttons()
+            elif choice == 'layout':
+                self.choose_layout()
+                if self.carousel is None:
+                    return
+            elif choice == 'animation':
+                self.carousel['animation'] = self.carousel.get('animation') is False
+                self.changed = True
+            elif choice == 'dots':
+                self.carousel['dots'] = self.carousel.get('dots') is not True
+                self.changed = True
+            else:
+                now = {'width': width, 'height': height}.get(choice, ccarousel.part(self.carousel.get('side_size'), ccarousel.SIDE_SIZE, 0.2, 1.0))
+                near = min(CARD_SIZES, key=lambda size: abs(size - now * 100))
+                chosen = self.screen.dropdown(self.screen.res['x'] * 6 / 16, 3 * self.screen.res_y_16,
+                                              [[str(size), f'{size} %'] for size in CARD_SIZES], navigate=str(near))
+                if chosen not in (None, False, 'escape'):
+                    self.carousel[choice] = int(chosen) / 100
+                    self.changed = True
+
+    def wheel_buttons(self):
+        '''
+        Every button of the menu, in the wheel or not : one chosen goes in or out ; those of the wheel
+        first, in its order
+        '''
+        initial = None
+        while True:
+            entries = self.cards + [item for item in self.items if self.can_turn(item)]
+            items = [{'id': self.menus.button_id(item['button']), 'action': 'turn', 'text': self.button_name(item['button']),
+                      'value': any(item is card for card in self.cards)} for item in entries]
+            back = {'id': 'back', 'action': 'back', 'text': 'back', 'footer': 'left', 'shortcut': 'escape'}
+            choice = self.screen.run_menu('editor_button', items + [back], items + [back], title=self.translate('carousel-choose'),
+                                          initial=initial, columns=2 if len(items) > 8 else None).get('id')
+            if choice == 'back':
+                return
+            self.turn_button(next(item for item in entries if self.menus.button_id(item['button']) == choice))
+            initial = choice
+
+    def turn_button(self, item):
+        ''' A button put in the wheel, or taken out of it : at the place it had, else in the row at the bottom '''
+        inside = any(item is card for card in self.cards)
+        if inside and len(self.cards) == 1:
+            # (a wheel without a card is no menu)
+            self.screen.message([self.translate('carousel-last')], 2500, None, 'middle', 'big')
+            return
+        item['button']['carousel'] = not inside
+        if inside:
+            self.cards = [card for card in self.cards if card is not item]
+            self.items.append(item)
+            wheel = next(one['rect'] for one in self.items if one['button'].get('wheel'))
+            if item.pop('unplaced', None) or (not isinstance(item['button'].get('place'), dict) and item['rect'].colliderect(wheel)):
+                self.lay_row(item)
+        else:
+            chosen = self.items[self.selected - 1] if 1 <= self.selected <= len(self.items) else None
+            self.items = [one for one in self.items if one is not item]
+            if 'row' in item and item['rect'] == item.pop('row'):
+                item['rect'] = pygame.Rect(item['before'])
+            self.cards.append(item)
+            self.sort_cards()
+            self.selected = next((number for number, one in enumerate(self.items, 1) if one is chosen), 1)
+        self.changed = True
 
     @staticmethod
     def clean(button):
@@ -265,6 +494,8 @@ class Editor:
     def button_name(self, button):
         if button.get('version'):
             return self.translate('editor-version')
+        if button.get('wheel'):
+            return self.translate('carousel')
         if button.get('info'):
             return self.translate(f"editor-info-{button['info']}")
         if button.get('title'):
@@ -361,9 +592,13 @@ class Editor:
             {'show': screen.colorset.get('main-sub-menu-shortcuts') is not None, 'format': '{key}',
              'position': 'top_left' if self.menu.get('layout') == 'tiles' else 'left'},
             self.menu.get('shortcuts') or {}))
-        for index in sorted(range(1, len(self.items) + 1), key=lambda number: number == self.selected):
+        for index in sorted(range(1, len(self.items) + 1), key=lambda number: (number == self.selected and
+                                                                                    not self.items[number - 1]['button'].get('wheel'))):
             item = self.items[index - 1]
             button = item['button']
+            if button.get('wheel'):
+                self.draw_wheel(item)
+                continue
             if button.get('version'):
                 # The version, as the menu shows it, filling its box
                 screen.draw_version(item['rect'], self.version_shown or True)
@@ -639,7 +874,9 @@ class Editor:
                     return None
         # The button on top first : the chosen one is drawn over the others, then the last ones
         # over those before them
-        order = sorted(range(1, len(self.items) + 1), key=lambda number: (number == self.selected, number), reverse=True)
+        # (the wheel under all the others)
+        order = sorted(range(1, len(self.items) + 1), key=lambda number: (not self.items[number - 1]['button'].get('wheel'),
+                                                                         number == self.selected, number), reverse=True)
         index = next((number for number in order if self.items[number - 1]['rect'].collidepoint(position)), None)
         self.screen.logs.debug(f"Menu editor : click at {position}, button {index}")
         if index is None:
@@ -731,10 +968,17 @@ class Editor:
             presentation = cparcoursreglages.presentation_item(self)
             if presentation is not None:
                 items.append(dict(presentation, shortcut='F7'))
+            if self.name in ccarousel.MENUS:
+                items.append({'id': 'layout', 'action': 'layout', 'text': 'carousel-layout', 'shortcut': 'F7',
+                              'value': f'carousel-{self.layout_choice()}'})
             back = {'id': 'back', 'action': 'back', 'text': 'editor-continue', 'footer': 'left', 'shortcut': 'escape'}
             title = f"{self.translate('editor-title')} : {self.translate(dict(SCREENS)[self.name])}"
             choice = self.screen.run_menu('editor_menu', items + [back], items + [back], title=title,
                                           initial=initial).get('id')
+            if choice == 'layout':
+                self.choose_layout()
+                initial = choice
+                continue
             if choice == 'presentation':
                 if cparcoursreglages.choose_presentation(self) == 'switch':
                     return 'switch'
@@ -826,6 +1070,9 @@ class Editor:
                 self.tabs_actions()
             return
         button = item['button']
+        if button.get('wheel'):
+            self.wheel_actions(item)
+            return
         name = self.button_name(button)
         choice = None
         # The version and the panel of the players online : only placed ; the title : renamed too
@@ -849,6 +1096,8 @@ class Editor:
                           if state != 'disabled' or str(button.get('action') or '').startswith('favorite:')]
                 items += [{'id': f'color-{state}', 'action': f'color-{state}', 'text': f'editor-color-{state}',
                            'value': self.color_text(button, state)} for state in COLOR_STATES]
+            if self.carousel is not None and self.can_turn(item):
+                items.append({'id': 'turn', 'action': 'turn', 'text': 'carousel-in', 'value': False})
             if button.get('action') != 'back':
                 # (Retour : always there)
                 items.append({'id': 'delete', 'action': 'delete', 'text': 'editor-delete'})
@@ -858,6 +1107,9 @@ class Editor:
             choice = self.screen.run_menu('editor_button', items + [back], items + [back],
                                           title=name or self.translate('editor-no-name'),
                                           initial=choice, columns=2 if full else None).get('id')
+            if choice == 'turn':
+                self.turn_button(item)
+                return
             if choice == 'shortcut':
                 self.shortcut(item)
                 continue
@@ -1668,8 +1920,8 @@ class Editor:
         '''
         The buttons to arrange : all of them, or those whose centre is in the zone
         '''
-        # The version and the title stay where they are
-        items = [item for item in self.items if not item['button'].get('version') and not item['button'].get('title')
+        # The version, the title and the wheel of a carousel stay where they are
+        items = [item for item in self.items if not item['button'].get('version') and not item['button'].get('title') and not item['button'].get('wheel')
                  and not item.get('footer') and not item.get('head') and not item.get('shared')]
         if not self.arrangement['inside']:
             return items
@@ -1890,6 +2142,14 @@ class Editor:
         else:
             rect.center = (self.size[0] // 2, self.size[1] // 2)
         item = {'button': button, 'rect': rect, 'new': True}
+        if self.carousel is not None and self.can_turn(item) and ccarousel.in_wheel(button):
+            # A menu shown as a carousel : the new button is one of its cards
+            item['unplaced'] = True
+            self.cards.append(item)
+            self.removed = [one for one in self.removed if one != ident]
+            self.hidden_again.discard(ident)
+            self.changed = True
+            return
         if self.tabs is not None and ident not in cmenus.SETTINGS_ALWAYS and not any(
                 button.get(key) for key in ('version', 'info', 'title')):
             item['tile'] = True
@@ -1968,6 +2228,14 @@ class Editor:
                     menu['title'] = look
             elif self.title_shown:
                 menu['title'] = False
+            # The wheel : its place, its settings ; its cards keep the place they had as buttons
+            wheel = placed.pop(WHEEL_ID, None)
+            if wheel is not None:
+                place = self.place_of(wheel['rect'])
+                menu.update(layout='carousel', carousel=self.carousel, area=place)
+            elif ccarousel.wanted(self.name, self.menu):
+                menu.update(layout='list')
+                menu.pop('area', None)
             buttons = []
             for button in self.menu.get('buttons') or []:
                 if not isinstance(button, dict):
@@ -1990,6 +2258,8 @@ class Editor:
                         # On its tab : written once moved, its place of before the tabs kept
                         if item.get('new') or item['rect'] != item['start']:
                             button['tab_place'] = self.place_of(item['rect'])
+                    elif item.get('unplaced'):
+                        pass
                     elif not item.get('footer') or item['rect'] != item['start']:
                         button['place'] = self.place_of(item['rect'])
                 buttons.append(button)
@@ -1997,7 +2267,8 @@ class Editor:
             at = next((index for index, button in enumerate(buttons) if button.get('footer')), len(buttons))
             for item in placed.values():
                 button = dict(item['button'])
-                button['tab_place' if item.get('tile') else 'place'] = self.place_of(item['rect'])
+                if not item.get('unplaced'):
+                    button['tab_place' if item.get('tile') else 'place'] = self.place_of(item['rect'])
                 buttons.insert(at, button)
                 at += 1
             menu['buttons'] = buttons

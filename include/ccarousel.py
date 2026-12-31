@@ -1,436 +1,695 @@
-"""Opt-in carousel for the menus loaded by cmenus. No changes to button actions."""
+"""
+A menu shown as a carousel (docs/menu/menus.md, section 7.4 ; from the pull request 43 of
+nicolasguy30pp) : its buttons are cards on a wheel, the chosen one in the middle, larger. For the
+main menu and Divers (layout: carousel). The cards are drawn by cmenustyle with the look the theme
+gives to the buttons ; the wheel goes where area says, its cards as large as carousel says
+(Modifier les écrans changes both). The buttons which leave the menu (Retour, Quitter...), or with
+carousel: false, stay out of the wheel, at their place
+
+On a Pi 3, a card made smaller smoothly costs 40 to 100 ms : each card is made once for each place
+of the wheel (Wheel.pose, the next ones while the menu waits), a turn only stretches these pictures
+"""
 
 import time
-from pathlib import Path
+from functools import partial
 
-import pygame as pg
+import pygame
 
-# Image indices in the original horizontal theme. New themes use background.image.
-ACTIONS = """local_game network menu:miscellaneous trophies gallery favorite_players favorite_games online_settings customization animations backups exhibition raspy2dmd edit_screens autodarts voice setup_buttons usb_pads coins setup_pins_leds setup_leds setup_segment_colors setup_camera button_leds test_buttons test_target test_toys setup_card setup_target_leds granboard chtimiss favorite_servers""".split()
-LABELS = dict(
-    zip(
-        ACTIONS,
-        """Partie simple|Partie en réseau|Divers|Trophées|Galerie|Mes joueurs|Jeux favoris|Réglages en ligne|Personnalisation|Animations|Sauvegardes|Mode exposition|Raspy2DMD|Modifier les écrans|Autodarts|Commande vocale|Boutons|Manettes USB|Monnayeur|Broches LED|Réglage LED|Couleurs des segments|Caméra|LED des boutons|Test des boutons|Test de la cible|Test des accessoires|Carte électronique|LED de la cible|GranBoard|ChtiMISS|Serveurs favoris""".split(
-            "|"
-        ),
-    )
-)
-FOOT = {
-    "back": "Retour",
-    "menu:settings": "Paramètres",
-    "update": "Vérifier les mises à jour",
-    "reset": "Réinitialiser",
-    "restart": "Redémarrer",
-    "desktop": "Bureau",
-    "shutdown": "Éteindre",
-    "activity": "Activité",
-    "infos": "Infos",
+from include import cmenustyle
+from include import cshapes
+
+# The menus which can be a carousel
+MENUS = ('main', 'miscellaneous')
+ORIENTATIONS = ('horizontal', 'vertical')
+# Out of the wheel unless the button says carousel: true
+OUT = ('back', 'update', 'reset', 'restart', 'desktop', 'shutdown', 'infos', 'activity', 'online_players')
+# {(vertical wheel, screen on its side) : (area, width and height of a card in the area)}
+PLACES = {
+    (False, False): ({'x': '2%', 'y': '16%', 'width': '96%', 'height': '68%'}, 0.30, 0.90),
+    (False, True): ({'x': '2%', 'y': '18%', 'width': '96%', 'height': '56%'}, 0.62, 0.90),
+    (True, False): ({'x': '18%', 'y': '14%', 'width': '64%', 'height': '72%'}, 0.75, 0.36),
+    (True, True): ({'x': '5%', 'y': '16%', 'width': '90%', 'height': '66%'}, 0.85, 0.24),
 }
+# Size and opacity of the cards beside the chosen one ; those after them : this part of both
+SIDE_SIZE, SIDE_OPACITY = 0.63, 0.6
+FARTHER = 0.62
+# Cards seen on each side of the chosen one
+SIDES = 2
+# A turn of the wheel (s) : as many pictures as this machine draws meanwhile
+TURN = 0.22
+# The edge of a card the farthest from the middle : this part narrower (a wheel which turns from
+# left to right ; from top to bottom, it would bend the letters)
+TILT = 0.065
+# The rounding of the corners of a card, at most (in part of the smallest side of the screen)
+ROUND = 0.045
 
 
-def orientation(menu):
-    if menu.get("layout") != "carousel" and menu.get("neon_carrousel") is not True:
-        return None
-    axis = menu.get("carousel_orientation", "horizontal")
-    return axis if axis in ("horizontal", "vertical") else None
+def wanted(name, menu):
+    ''' This menu shown as a carousel '''
+    return name in MENUS and str(menu.get('layout')) == 'carousel'
 
 
-def split(items, vertical):
-    cards, bar = [], []
-    fixed = set(FOOT)
-    if vertical:
-        fixed.add("menu:miscellaneous")
-    for button in items:
-        target = bar if button.get("footer") or button["action"] in fixed else cards
-        target.append(button)
-    order = {
-        "back": -2,
-        "menu:settings": -1,
-        "menu:miscellaneous": -1,
-        "reset": 2,
-        "update": 2,
-        "shutdown": 3,
-    }
-    bar.sort(key=lambda button: order.get(button["action"], 0))
-    return cards, bar
+def in_wheel(button):
+    ''' A button of the wheel (else at its place) '''
+    if button.get('footer'):
+        return False
+    said = button.get('carousel')
+    return said if isinstance(said, bool) else str(button.get('action')) not in OUT
 
 
-def asset(root, relative):
-    """Only local theme files, including for a theme loaded through a symlink."""
-    if not root or not isinstance(relative, str) or not relative:
-        return None
-    try:
-        path = (root / relative).resolve()
-        if root in path.parents and path.is_file():
-            return pg.image.load(str(path)).convert_alpha()
-    except (OSError, ValueError, RuntimeError, pg.error):
-        pass
-    return None
+def block_of(menu):
+    ''' The settings of the carousel of a menu '''
+    block = menu.get('carousel')
+    return block if isinstance(block, dict) else {}
 
 
-def fit(pic, w, h):
-    scale = min(w / pic.get_width(), h / pic.get_height())
-    return pg.transform.smoothscale(
-        pic, (max(1, round(pic.get_width() * scale)), max(1, round(pic.get_height() * scale)))
-    )
+def is_vertical(menu):
+    return str(block_of(menu).get('orientation')) == 'vertical'
 
 
-def tilt(pic, vertical, distance):
-    """Narrow the edge farthest from the selected card."""
-    w, h = pic.get_size()
-    out = pg.Surface((w, h), pg.SRCALPHA)
-    length, span = (h, w) if vertical else (w, h)
-    for start in range(0, length, 5):
-        thick = min(5, length - start)
-        fraction = start / length if distance > 0 else 1 - start / length
-        gap = int(0.065 * span * fraction * min(1, abs(distance)))
-        src = (0, start, w, thick) if vertical else (start, 0, thick, h)
-        dst = pg.Rect(src).inflate(-2 * gap, 0) if vertical else pg.Rect(src).inflate(0, -2 * gap)
-        out.blit(pg.transform.scale(pic.subsurface(src), dst.size), dst)
-    return out
+def part(value, default, low, high):
+    ''' A number of the settings, in its limits '''
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return default
+    return max(low, min(high, float(value)))
 
 
-class View:
-    def __init__(self, host, name, menu, cards, bar, vertical):
-        self.host = host
-        self.screen = host.screen
-        self.w, self.h = w, h = self.screen.get_size()
-        self.cards, self.bar, self.n = cards, bar, len(cards)
-        self.vertical = vertical
-        self.index = self.last = 0
-        self.bottom = None
-        self.zones = {}
-        self.cache = {}
-        root = host.file_class.theme_dir
-        self.root = Path(root).resolve() if root else None
-        self.legacy = menu.get("neon_carrousel") is True
-        self.numbered = self.legacy and not vertical
-        background = menu.get("background")
-        path = background.get("image") if isinstance(background, dict) else background
-        bg = asset(self.root, "carrousel/fond.jpg") if self.numbered else None
-        bg = bg or asset(self.root, path) or asset(self.root, "images/background.jpg")
-        self.bg = pg.Surface((w, h)).convert()
-        self.bg.fill((5, 12, 27))
-        if bg:
-            self.bg.blit(pg.transform.smoothscale(bg, (w, h)), (0, 0))
-        self.size = (
-            (int(min(0.65 * w, 0.752 * h)), int(0.235 * h))
-            if vertical
-            else (int(min(0.30 * w, 0.52 * h)), int(0.60 * h))
-        )
-        self.duration = 0.20 if menu.get("carousel_animation", True) else 0
-        self.font = None
-        if self.numbered and self.root:
-            font = (self.root / "carrousel/BarlowCondensed_700Bold_Italic.ttf").resolve()
-            if self.root in font.parents and font.is_file():
-                self.font = str(font)
+def card_part(menu, size):
+    ''' (width, height) of the chosen card, in parts of the area '''
+    _, width, height = PLACES[(is_vertical(menu), size[1] > size[0])]
+    block = block_of(menu)
+    return part(block.get('width'), width, 0.05, 1.0), part(block.get('height'), height, 0.05, 1.0)
 
-    def label(self, b):
-        if b.get("text"):
-            return self.host.styled_text(b)
-        a = b["action"]
-        if self.legacy:
-            if self.vertical and a == "menu:miscellaneous":
-                return "Paramètres"
-            if a in FOOT or a in LABELS:
-                return FOOT.get(a) or LABELS[a]
-        return self.host.lang.translate(str(b.get("id") or a))
 
-    def tile(self, b, lit, footer=False):
-        key = (id(b), lit, footer)
-        if key in self.cache:
-            return self.cache[key]
-        w, h = self.size
-        if footer:
-            w = int(min(0.96 * self.w / len(self.bar), self.h * 0.49) * 0.962)
-            h = int(0.082 * self.h)
-        w, h = max(2, w), max(2, h)
-        regular = b.get("background")
-        normal = regular.get("image") if isinstance(regular, dict) else None
-        state = b.get("selected" if lit else "normal")
-        look = state.get("background") if isinstance(state, dict) else None
-        selected = look.get("image") if isinstance(look, dict) else None
-        pic = None
-        highlighted = False
-        if self.vertical and footer and isinstance(normal, str):
-            folder = "survol" if lit else "normal"
-            pic = asset(self.root, "bandeaux/" + folder + "/" + Path(normal).name)
-        if not self.numbered:
-            pic = pic or asset(self.root, selected)
-            highlighted = pic is not None
-            pic = pic or asset(self.root, normal)
-        if pic:
-            result = fit(pic, w, h)
-            if lit and not highlighted:
-                pg.draw.rect(result, (103, 242, 255), result.get_rect(), max(2, h // 60))
-        else:
-            result = self.fallback(b, w, h, lit, footer)
-        if len(self.cache) >= 32:
-            self.cache.pop(next(iter(self.cache)))
-        self.cache[key] = result
-        return result
+def area_of(menu, units):
+    ''' The place of the wheel on the screen '''
+    size = (units.width, units.height)
+    area = cmenustyle.merge(PLACES[(is_vertical(menu), size[1] > size[0])][0], menu.get('area') or {})
+    return pygame.Rect(cmenustyle.place_rect({**area, 'anchor': 'top_left'}, units))
 
-    def fallback(self, b, w, h, lit, footer):
-        surface = pg.Surface((w, h), pg.SRCALPHA)
-        edge = max(1, min(w, h) // 54)
-        radius = max(2, min(w, h) // 12)
-        rect = surface.get_rect()
-        pg.draw.rect(surface, (5, 19, 32, 248), rect, 0, radius)
-        pg.draw.rect(
-            surface, (96, 248, 255) if lit else (70, 131, 164), rect, edge * 2 if lit else edge, radius
-        )
-        a = b["action"]
-        y = h // 2
-        if self.numbered and not footer and a in ACTIONS:
-            index = 7 if a == "favorite_servers" else ACTIONS.index(a)
-            icon = asset(self.root, f"carrousel/{index}.jpg")
-            if icon:
-                icon = fit(icon, w - 6 * edge, int(0.78 * h))
-                surface.blit(icon, icon.get_rect(center=(w // 2, int(h * 0.407))))
-                y = int(0.884 * h)
-        size = max(12, int(min(h * 0.55, w * 0.18)))
-        try:
-            font = pg.font.Font(self.font, size)
-        except (OSError, pg.error):
-            font = pg.font.Font(None, size)
-        title = font.render(self.label(b), True, (249, 253, 255))
-        title = fit(title, 0.91 * w, min(title.get_height(), 1.7 * min(y, h - y)))
-        surface.blit(title, title.get_rect(center=(w // 2, y)))
-        return surface
 
-    def draw(self, pos=None):
-        w, h = self.w, self.h
-        self.screen.blit(self.bg, (0, 0))
-        self.zones.clear()
-        pos = self.index if pos is None else pos
-        old = self.screen.get_clip()
-        if self.vertical:
-            self.screen.set_clip((0, round(0.195 * h), w, round(0.67 * h)))
-        try:
-            distances = [((i - pos + self.n / 2) % self.n - self.n / 2, i) for i in range(self.n)]
-            for d, i in sorted(distances, key=lambda pair: -abs(pair[0])):
-                self.draw_card(i, d)
-        finally:
-            self.screen.set_clip(old)
-        if self.n > 1:
-            self.controls()
-        for j, b in enumerate(self.bar):
-            space = min(0.96 * w / len(self.bar), h * 0.49)
-            center = (round(w * 0.5 + (j - (len(self.bar) - 1) / 2) * space), round(0.932 * h))
-            pic = self.tile(b, self.bottom == j, True)
-            self.blit(pic, center, ("bar", j), 0.5 if b.get("unavailable") else 1)
-
-    def blit(self, pic, center, key, alpha):
-        if alpha < 1:
-            pic = pic.copy()
-            pic.set_alpha(max(0, round(255 * alpha)))
-        rect = pic.get_rect(center=center)
-        self.screen.blit(pic, rect)
-        self.zones[key] = rect
-
-    def draw_card(self, i, d):
-        v = abs(d)
-        if v >= (1.37 if self.vertical else 2.45):
-            return
-        b = self.cards[i]
-        lit = v < 0.5 and self.bottom is None and not b.get("unavailable")
-        pic = self.tile(b, lit)
-        k = min(v, 1)
-        if self.vertical:
-            center = (self.w // 2, round(self.h * (0.515 + d * 0.222)))
-            scale = 1 - 0.33 * k
-            alpha = (1 - 0.24 * k) * min(1, (1.37 - v) / 0.37)
-        else:
-            far = max(0, v - 1)
-            offset = (0.257 * k + 0.181 * far) * (1 if d > 0 else -1)
-            center = (round(self.w * (0.5 + offset)), round(self.h * 0.49))
-            scale = 1 - 0.37 * k - 0.22 * far
-            alpha = 1 - 0.48 * k - 0.35 * far
-        if v > 0.001:
-            pic = tilt(fit(pic, pic.get_width() * scale, pic.get_height() * scale), self.vertical, d)
-        if b.get("unavailable"):
-            alpha *= 0.5
-        self.blit(pic, center, ("card", i), alpha)
-
-    def controls(self):
-        w, h = self.w, self.h
-        color = (255, 220, 133) if self.vertical else (67, 246, 255)
-        for sign in (-1, 1):
-            u = max(4, round(h * 0.014))
-            if self.vertical:
-                x, y = w // 2, round(h * (0.515 + sign * 0.132))
-                points = [(x - u, y - sign * u // 3), (x, y + sign * u // 3), (x + u, y - sign * u // 3)]
+def row(size, count, others):
+    '''
+    The places of count buttons in a row at the bottom of the screen, between the others there
+    '''
+    width, height = size
+    low = pygame.Rect(0, int(height * 0.885), width, int(height * 0.08))
+    left, right = int(width * 0.03), int(width * 0.97)
+    for rect in others:
+        if rect.colliderect(low):
+            if rect.centerx < width / 2:
+                left = max(left, rect.right + width // 50)
             else:
-                x, y = round(w * 0.5 + sign * (self.size[0] * 0.5 + w * 0.016)), round(h * 0.49)
-                points = [(x - sign * u, y - u), (x, y), (x - sign * u, y + u)]
-            pg.draw.lines(self.screen, color, False, points, max(2, u // 3))
-            self.zones["step", sign] = pg.Rect(x - u, y - u, 2 * u, 2 * u)
-        for i in range(self.n):
-            offset = (i - (self.n - 1) / 2) * min(0.035, 0.45 / self.n)
-            center = (
-                (w // 2 + self.size[0] // 2 + round(0.043 * h), round((0.515 + offset) * h))
-                if self.vertical
-                else (round(0.5 * w + offset * h), round(0.837 * h))
-            )
-            pg.draw.circle(
-                self.screen,
-                color if i == self.index else (94, 116, 124),
-                center,
-                max(2, round(h * (0.009 if i == self.index else 0.005))),
-            )
+                right = min(right, rect.x - width // 50)
+    gap = width // 60
+    wide = max(20, min(int(width * (0.4 if height > width else 0.2)), (right - left - gap * (count - 1)) // max(1, count)))
+    start = (left + right - wide * count - gap * (count - 1)) // 2
+    return [pygame.Rect(start + place * (wide + gap), low.y, wide, low.height) for place in range(count)]
 
-    def move(self, delta, refresh):
-        old = self.index
-        self.index = (old + delta) % self.n
-        if not self.duration or self.n == 1 or delta == 0:
-            return
-        start = time.monotonic()
-        while True:
-            t = (time.monotonic() - start) / self.duration
-            if t >= 1:
-                break
-            self.draw(old + delta * t * t * (3 - 2 * t))
-            refresh()
-            pg.time.wait(9)
 
-    def focus(self):
-        return self.cards[self.index] if self.bottom is None else self.bar[self.bottom]
-
-    def navigate(self, d, refresh):
-        step = 1 if d in ("right", "down", "next") else -1
-        if d in ("next", "previous"):
-            cursor = self.index if self.bottom is None else self.n + self.bottom
-            cursor = (cursor + step) % (self.n + len(self.bar))
-            if cursor < self.n:
-                self.bottom = None
-                self.move((cursor - self.index + self.n // 2) % self.n - self.n // 2, refresh)
+def clear_area(area, rects):
+    '''
+    The usual place of a wheel, made less high so that it is not under the buttons which stay on the
+    screen (under them all the same when they would leave it less than a third of its height)
+    '''
+    top, bottom = area.top, area.bottom
+    for rect in rects:
+        if rect.colliderect(area):
+            if rect.centery > area.centery:
+                bottom = min(bottom, rect.top - area.height // 40)
             else:
-                self.last = self.bottom = cursor - self.n
-        elif self.bottom is not None:
-            if d in ("up", "down"):
-                self.bottom = None
-            else:
-                self.last = self.bottom = (self.bottom + step) % len(self.bar)
-        elif (d in ("up", "down")) == self.vertical:
-            self.move(step, refresh)
-        elif self.bar:
-            self.bottom = self.last
+                top = max(top, rect.bottom + area.height // 40)
+    return pygame.Rect(area.x, top, area.width, bottom - top) if bottom - top > area.height / 3 else pygame.Rect(area)
 
-    def click(self, point, refresh):
-        for (kind, i), rect in reversed(list(self.zones.items())):
-            if not rect.collidepoint(point):
+
+def between(values, distance):
+    ''' The value at this distance from the middle, values : those at 0, 1, 2... '''
+    low = min(int(distance), len(values) - 1)
+    high = min(low + 1, len(values) - 1)
+    return values[low] + (values[high] - values[low]) * min(1.0, distance - low)
+
+
+def straight(surface):
+    '''
+    A picture drawn on a transparent surface (its colours are then those already blended) made as
+    those of a file, for the blending of SDL : 3 ms a card on a Pi 3, 30 ms with the one of pygame
+    '''
+    # (Pillow, not numpy : the game does without it, for the memory)
+    from PIL import Image    # pylint: disable=import-outside-toplevel
+    size = surface.get_size()
+    picture = Image.frombuffer('RGBa', size, pygame.image.tobytes(surface, 'RGBA'), 'raw', 'RGBa', 0, 1).convert('RGBA')
+    return pygame.image.frombytes(picture.tobytes(), size, 'RGBA').convert_alpha()
+
+
+def tilted(picture, sign):
+    ''' A card beside the chosen one : its edge the farthest from it narrower '''
+    width, height = picture.get_size()
+    result = pygame.Surface((width, height), pygame.SRCALPHA)
+    for start in range(0, width, 4):
+        thick = min(4, width - start)
+        gap = int(TILT * height * (start / width if sign > 0 else 1 - start / width))
+        source = pygame.Rect(start, 0, thick, height)
+        target = source.inflate(0, -2 * gap)
+        if target.height > 0:
+            result.blit(pygame.transform.scale(picture.subsurface(source), target.size), target, special_flags=pygame.BLEND_RGBA_ADD)
+    return result
+
+
+class Wheel:
+    '''
+    The cards of a menu : their pictures, and where they go
+    '''
+    def __init__(self, screen, menu, buttons, area=None):
+        self.screen, self.menu, self.buttons = screen, menu, buttons
+        self.count = len(buttons)
+        self.vertical = is_vertical(menu)
+        self.units = cmenustyle.Units(screen.screen.get_size(), screen.menus().data.get('resolution'))
+        self.area = pygame.Rect(area) if area is not None else area_of(menu, self.units)
+        self.card = self.card_of()
+        self.middling = None    # (the size of the card between the largest and the smallest : see shape)
+        block = block_of(menu)
+        side = part(block.get('side_size'), SIDE_SIZE, 0.2, 1.0)
+        faded = part(block.get('side_opacity'), SIDE_OPACITY, 0.05, 1.0)
+        self.scales = (1.0, side, side * FARTHER, side * FARTHER * FARTHER)
+        self.opacities = (1.0, faded, faded * FARTHER, 0.0)
+        gap = cmenustyle.merge({'x': '1%', 'y': '1%'}, menu.get('gap') or {})
+        space = self.units.length(gap['y'], 'y') if self.vertical else self.units.length(gap['x'], 'x')
+        self.styles = [self.style_of(button) for button in buttons]
+        if self.widen():
+            self.styles = [self.style_of(button) for button in buttons]
+        # (cards made of images : often less high than their room)
+        length = max([self.shape(index)[1 if self.vertical else 0] for index in range(self.count)] or [8])
+        self.offsets = [0.0]
+        for before, after in zip(self.scales, self.scales[1:]):
+            self.offsets.append(self.offsets[-1] + (before + after) * length / 2 + space)
+        self.shortcuts = screen.chosen_shortcuts(cmenustyle.merge(
+            {'show': screen.colorset.get('main-sub-menu-shortcuts') is not None, 'format': '{key}', 'position': 'top_left'},
+            menu.get('shortcuts') or {}))
+        self.shortcuts['show'] = self.shortcuts.get('show') or screen.revealed
+        self.poses = {}
+
+    def card_of(self):
+        ''' The size of the chosen card '''
+        width, height = card_part(self.menu, self.screen.screen.get_size())
+        return max(8, int(self.area.width * width)), max(8, int(self.area.height * height))
+
+    def widen(self):
+        '''
+        A wheel which turns from left to right, its cards made of long images (the bars of a list) :
+        they would be tiny, their room twice as wide, unless its width is chosen
+        '''
+        if self.vertical or 'width' in block_of(self.menu) or not self.count or \
+                max(self.shape(index)[1] for index in range(self.count)) > 0.35 * self.card[1]:
+            return False
+        self.card, self.middling = (min(int(self.area.width * 0.7), self.card[0] * 2), self.card[1]), None
+        return True
+
+    def style_of(self, button):
+        '''
+        The look of a card : the one of the button ; without an image, corners not too round, its
+        text as large as the one of the other cards, on several lines, beside its icon, or under it
+        on a card which is not wide ; then the look of the cards (carousel: card)
+        '''
+        screen = self.screen
+        style = screen.button_style(self.menu, button)
+        look = block_of(self.menu).get('card')
+        look = look if isinstance(look, dict) else {}
+        if not screen.made_of_image(style):
+            width, height = self.card
+            icon = screen.button_icon(button)
+            icon = bool(icon) and screen.menu_painter().image(icon) is not None
+            if height > 0.6 * width:
+                side = 0.66 * min(width, height) / height
+                box = [0.06, 0.08 + side, 0.88, 0.86 - side] if icon else [0.06, 0.1, 0.88, 0.8]
+                text = {'box': box, 'size': 0.14 * min(1.0, width / height), 'lines': 3}
+            else:
+                left = 0.85 * height / width if icon else 0.05
+                text = {'box': [left, 0.08, 0.95 - left, 0.84], 'size': 0.34, 'lines': 2}
+            icon = {'position': 'top', 'size': 0.66} if height > 0.6 * width else {'position': 'left', 'size': 0.66}
+            if 'size' in (look.get('text') or {}):
+                text = {}
+            style = self.less_round(cmenustyle.merge(style, {'icon': icon, 'text': {'align': 'center', 'position': 'center', **text}}))
+        return cmenustyle.merge(style, look)
+
+    def less_round(self, style):
+        ''' Corners which follow the height of the button : on a high card, no more than ROUND '''
+        most = ROUND * min(self.units.width, self.units.height) / self.card[1]
+        style = dict(style)
+        for look in [style] + [style[state] for state in cmenustyle.STATES if isinstance(style.get(state), dict)]:
+            if look is not style and not ('radius' in look or 'shape' in look):
                 continue
-            if kind == "bar":
-                self.last = self.bottom = i
-                return self.focus()
-            self.bottom = None
-            if kind == "card" and self.index == i:
-                return self.focus()
-            delta = i if kind == "step" else (i - self.index + self.n // 2) % self.n - self.n // 2
-            self.move(delta, refresh)
-            break
-
-
-def run(screen, name, items, everything, hook, initial):
-    from include import cmenus, cvoice
-
-    menus = screen.menus()
-    menu = menus.menu(name)
-    vertical = orientation(menu) == "vertical"
-    cards, bar = split(items, vertical)
-    if not cards:
-        return None
-    directions = ("up", "down", "left", "right", "next", "previous")
-    keys = {d: menus.keys(d) for d in directions + ("back", "validate")}
-    remember = menu.get("remember", True)
-
-    def make_view(first):
-        view = View(screen, name, menu, cards, bar, vertical)
-        for i, b in enumerate(cards + bar):
-            if menus.button_id(b) == first:
-                if i < len(cards):
-                    view.index = i
+            shape = str(look.get('shape') or style.get('shape') or 'rounded')
+            radius = 0.5 if shape == 'pill' else look.get('radius', style.get('radius', 0.25))
+            if shape in ('pill', 'rounded') and isinstance(radius, (int, float)) and most < radius <= 1:
+                changed = {**look, 'shape': 'rounded', 'radius': most}
+                if look is style:
+                    style = changed
                 else:
-                    view.last = view.bottom = i - len(cards)
-        return view
+                    style.update({state: changed for state in cmenustyle.STATES if style.get(state) is look})
+        return style
 
-    saved = getattr(screen, "carousel_last", {}) if remember else {}
-    view = make_view(initial or saved.get(name))
-    refresh = screen.update_screen
-    previous = None
-    while True:
-        command = cvoice.menu_command(screen, name) or (hook() if hook else None)
-        if isinstance(command, dict):
-            return command
-        leaving = screen.menu_exit(name, everything)
-        if leaving is not None:
-            return leaving
-        view.draw()
-        refresh()
-        screen.main_menu_drawn(name)
-        if previous is not view.focus():
-            previous = view.focus()
-            screen.dmd.send_text(view.label(previous))
-        key = screen.rpi.listen_inputs(
-            ["arrows", "fx", "alpha", "math"],
-            [
-                "escape",
-                "PLAYERBUTTON",
-                "BACKUPBUTTON",
-                "TOGGLEFULLSCREEN",
-                "GAMEBUTTON",
-                "single-click",
-                "double-click",
-                "resize",
-                "VOLUME-UP",
-                "VOLUME-DOWN",
-                "enter",
-                "space",
-            ],
-            events=[(screen.wait_event_time, "EVENT", "wait")],
-        )
-        if (
-            key == "resize"
-            or view.screen is not screen.screen
-            or screen.screen.get_size() != (view.w, view.h)
-        ):
-            view = make_view(menus.button_id(view.focus()))
-            continue
-        if isinstance(key, tuple):
-            b = view.click(key[:2], refresh)
+    def shape(self, index):
+        '''
+        The size of the chosen card : the one it can have (room_taken), a button made of an image not
+        much larger than the others (a square one beside bars)
+        '''
+        width, height = self.room_taken(index)
+        if not self.screen.made_of_image(self.styles[index]):
+            return width, height
+        if self.middling is None:
+            areas = sorted(wide * high for wide, high in (self.room_taken(one) for one in range(self.count)))
+            self.middling = areas[(len(areas) - 1) // 2]
+        scale = min(1.0, (1.2 * self.middling / max(1, width * height)) ** 0.5)
+        return max(4, int(width * scale)), max(4, int(height * scale))
+
+    def room_taken(self, index):
+        '''
+        The size of the chosen card : a button made of an image keeps the proportions its image was
+        made for (its place, else its image), the others fill the card
+        '''
+        width, height = self.card
+        style, place = self.styles[index], self.buttons[index].get('place')
+        if not self.screen.made_of_image(style):
+            return width, height
+        if isinstance(place, dict):
+            # (an image which keeps its proportions in its place : these)
+            own = self.screen.menu_painter().image_rect(style.get('background'), cmenustyle.place_rect(place, self.units)).size
         else:
-            direction = next((d for d in directions if key in keys[d]), None)
-            if direction:
-                view.navigate(direction, refresh)
-                continue
-            if key in keys["validate"]:
-                b = view.focus()
-            else:
-                pressed = "escape" if key in keys["back"] else key
-                b = (
-                    next(
-                        (
-                            x
-                            for x in everything
-                            if pressed in [cmenus.key_name(k) for k in cmenus.as_list(x.get("shortcut"))]
-                        ),
-                        None,
-                    )
-                    if pressed
-                    else None
-                )
-                if b is None and pressed == "escape":
-                    b = next((x for x in everything if x["action"] == "back"), None)
-                if b is None:
-                    if key:
-                        screen.volume_key(key)
+            path = (style.get('background') or {}).get('image')
+            picture = self.screen.menu_painter().image(path) if path else None
+            if picture is None:
+                return width, height
+            own = picture.get_size()
+        scale = min(width / max(1, own[0]), height / max(1, own[1]))
+        return max(4, int(own[0] * scale)), max(4, int(own[1] * scale))
+
+    def picture(self, index, look):
+        ''' The card in this state, at its whole size '''
+        screen, button = self.screen, self.buttons[index]
+        painter = screen.menu_painter()
+        # (its shadow, or its enlarged look, in the picture too)
+        rect, bounds = painter.placed(pygame.Rect((0, 0), self.shape(index)), self.styles[index], look)
+        around = max(rect.x - bounds.x, bounds.right - rect.right, rect.y - bounds.y, bounds.bottom - rect.bottom)
+        whole = rect.inflate(2 * around, 2 * around)
+        surface = pygame.Surface(whole.size, pygame.SRCALPHA)
+        shown = pygame.Rect((0, 0), self.shape(index))
+        shown.center = surface.get_rect().center
+        painter.draw_button(surface, shown, self.styles[index],
+                            '' if screen.logo_alone(self.menu, button) else screen.styled_text(button),
+                            screen.button_icon(button), look, self.units,
+                            shortcut=screen.button_label(button, self.menu) if self.shortcuts.get('show') else None,
+                            shortcuts=self.shortcuts)
+        return straight(surface)
+
+    def pose(self, index, lit, step, sign=0):
+        ''' The picture of a card at a place of the wheel (step : 0 the middle, 1, 2), made once '''
+        lit = lit and step == 0
+        key = (index, lit, step, sign if step else 0)
+        found = self.poses.get(key)
+        if found is None:
+            unavailable = bool(self.buttons[index].get('unavailable'))
+            found = self.picture(index, 'disabled' if unavailable else 'selected' if lit else 'normal')
+            if step:
+                scale = self.scales[step]
+                size = (max(2, int(found.get_width() * scale)), max(2, int(found.get_height() * scale)))
+                found = pygame.transform.smoothscale(found, size)
+                if not self.vertical:
+                    found = tilted(found, sign)
+                faded = int(255 * self.opacities[step])
+                found.fill((255, 255, 255, faded), special_flags=pygame.BLEND_RGBA_MULT)
+            self.poses[key] = found
+        return found
+
+    def distance(self, index, position):
+        ''' How far a card is from the middle, by the shortest way round '''
+        return (index - position + self.count / 2) % self.count - self.count / 2
+
+    def forget(self, position):
+        ''' Only the pictures near the middle kept (a card is more than a MB) '''
+        for key in [key for key in self.poses if abs(self.distance(key[0], position)) > SIDES + 1]:
+            del self.poses[key]
+
+    def jobs(self, position):
+        ''' The pictures of the next turns, made one at a time while the menu waits (Screen.menu_jobs) '''
+        wanted_ = []
+        for turn in (1, -1):
+            for index in range(self.count):
+                away = self.distance(index, position + turn)
+                if abs(away) <= SIDES:
+                    step = int(abs(away))
+                    wanted_.append((index, step == 0, step, (away > 0) - (away < 0)))
+        return [partial(self.pose, *key) for key in dict.fromkeys(wanted_) if key not in self.poses]
+
+    def band(self):
+        ''' The part of the wheel where its cards go while it turns (without the room around them, nor the dots) '''
+        most = [max(sizes) for sizes in zip(*(self.shape(index) for index in range(self.count)))]
+        # (their shadow, or their enlarged look)
+        rect = pygame.Rect(0, 0, self.area.width, most[1] * 1.12 + 4)
+        if self.vertical:
+            rect = pygame.Rect(0, 0, most[0] * 1.12 + 4, self.area.height)
+        rect.center = self.area.center
+        return rect.clip(self.area)
+
+    def draw(self, position, lit=True, look=None):
+        '''
+        The wheel turned at position (an index, or between two), over the background already there.
+        lit : the chosen card in its colours ; look : its state instead. {index : its rect}
+        '''
+        surface = self.screen.screen
+        clip = surface.get_clip()
+        surface.set_clip(self.area.clip(clip) if clip else self.area)
+        rects = {}
+        moving = position != int(position)
+        try:
+            for index in sorted(range(self.count), key=lambda one: -abs(self.distance(one, position))):
+                away = self.distance(index, position)
+                far, sign = abs(away), (away > 0) - (away < 0)
+                if far >= SIDES + 0.5:
                     continue
-        if not b or b.get("unavailable"):
+                step = min(SIDES, int(far + 0.5))
+                picture = self.picture(index, look) if look and step == 0 else self.pose(index, lit, step, sign)
+                if moving:
+                    ratio = between(self.scales, far) / self.scales[step]
+                    picture = pygame.transform.scale(picture, (max(2, int(picture.get_width() * ratio)), max(2, int(picture.get_height() * ratio))))
+                shift = int(between(self.offsets, far)) * sign
+                center = (self.area.centerx, self.area.centery + shift) if self.vertical else (self.area.centerx + shift, self.area.centery)
+                rect = picture.get_rect(center=center)
+                if not rect.colliderect(self.area):
+                    continue
+                surface.blit(picture, rect, special_flags=pygame.BLEND_ALPHA_SDL2)
+                rects[index] = rect.clip(self.area)
+            if not moving:
+                self.marks(surface, int(position + 0.5) % self.count)
+        finally:
+            surface.set_clip(clip)
+        return rects
+
+    def outlines(self):
+        ''' The places of the cards, without their pictures (the wheel being resized) '''
+        rects = []
+        for index in range(self.count):
+            away = self.distance(index, 0)
+            if abs(away) <= SIDES:
+                scale, shift = between(self.scales, abs(away)), int(between(self.offsets, abs(away))) * ((away > 0) - (away < 0))
+                rect = pygame.Rect(0, 0, int(self.card[0] * scale), int(self.card[1] * scale))
+                rect.center = (self.area.centerx, self.area.centery + shift) if self.vertical else (self.area.centerx + shift, self.area.centery)
+                rects.append(rect.clip(self.area))
+        return rects
+
+    def marks(self, surface, chosen):
+        ''' A dot a card, beside the wheel : where it is (carousel: dots: true ; none without it) '''
+        if self.count < 2 or block_of(self.menu).get('dots') is not True:
+            return
+        small = max(2, int(min(self.units.width, self.units.height) * 0.005))
+        length = self.area.height if self.vertical else self.area.width
+        step = min(small * 5, int(length * 0.9 / self.count))
+        color = self.screen.colorset['menu-text-white']
+        for index in range(self.count):
+            shift = int((index - (self.count - 1) / 2) * step)
+            center = (self.area.right - 3 * small, self.area.centery + shift) if self.vertical else \
+                (self.area.centerx + shift, self.area.bottom - 3 * small)
+            if index == chosen:
+                cshapes.circle(surface, self.screen.colorset['menu-selected'], center, small * 2)
+            cshapes.circle(surface, color, center, small if index == chosen else max(1, small * 2 // 3))
+
+
+def fixed_rects(screen, buttons):
+    '''
+    The places of the buttons out of the wheel : their own, the one of the buttons at the bottom ;
+    without any, in a row at the bottom, between those
+    '''
+    width, height = screen.screen.get_size()
+    units = cmenustyle.Units((width, height), screen.menus().data.get('resolution'))
+    rects, free = {}, []
+    for number, button in enumerate(buttons):
+        if button.get('footer') == 'activity':
             continue
-        if b.get("confirm") and not screen.wait_validation(screen.lang.translate(str(b["confirm"]))):
-            continue
-        if remember:
-            if not hasattr(screen, "carousel_last"):
-                screen.carousel_last = {}
-            screen.carousel_last[name] = menus.button_id(cards[view.index])
-        return b
+        if button.get('footer'):
+            rects[number] = screen.menu_footer_rect(button)
+        elif isinstance(button.get('place'), dict):
+            rects[number] = pygame.Rect(cmenustyle.place_rect(button['place'], units))
+        else:
+            free.append(number)
+    for number, rect in zip(free, row((width, height), len(free), list(rects.values()))):
+        rects[number] = rect
+    return rects
+
+
+class Carousel:
+    '''
+    A menu shown as a carousel, until a button is chosen
+    '''
+    def __init__(self, screen, name, items, everything):
+        self.screen, self.name, self.everything = screen, name, everything
+        self.menus = screen.menus()
+        self.menu = self.menus.menu(name)
+        self.items = items
+        self.cards = [button for button in items if in_wheel(button)]
+        self.fixed = [button for button in items if not in_wheel(button)]
+        self.index, self.focus = 0, None    # (the card in the middle, the button out of the wheel chosen)
+        self.pristine = None
+        self.wheel = None
+        self.rects, self.zones = {}, {}
+        self.turning = block_of(self.menu).get('animation') is not False
+
+    def ident(self, button):
+        return self.menus.button_id(button)
+
+    def chosen(self):
+        return self.cards[self.index] if self.focus is None else self.fixed[self.focus]
+
+    def choose(self, ident):
+        ''' The button of this name chosen (not there : as it is) '''
+        for number, button in enumerate(self.cards):
+            if self.ident(button) == ident:
+                self.index, self.focus = number, None
+        for number, button in enumerate(self.fixed):
+            if self.ident(button) == ident:
+                self.focus = number
+
+    def draw_fixed(self, number):
+        ''' A button out of the wheel, over the background '''
+        screen, button, lit = self.screen, self.fixed[number], self.focus == number
+        if button.get('footer') == 'activity':
+            self.rects[number] = pygame.Rect(screen.activities.focus_place(lit))
+            return
+        if button.get('footer'):
+            screen.draw_menu_footer(self.menu, button, lit)
+            return
+        if button.get('action') == 'online_players':
+            screen.online_players_panel(self.rects[number], lit)
+            return
+        look = 'selected' if lit else 'disabled' if button.get('unavailable') else 'normal'
+        shortcuts = self.wheel.shortcuts
+        screen.menu_painter().draw_button(
+            screen.screen, self.rects[number], screen.button_style(self.menu, button),
+            '' if screen.logo_alone(self.menu, button) else screen.styled_text(button), screen.button_icon(button), look,
+            self.wheel.units, shortcut=screen.button_label(button, self.menu) if shortcuts.get('show') else None, shortcuts=shortcuts)
+
+    def draw(self, background=False):
+        ''' The whole screen '''
+        screen = self.screen
+        if background or self.pristine is None:
+            self.rects = fixed_rects(screen, self.fixed)
+            area = None
+            if not isinstance(self.menu.get('area'), dict):
+                units = cmenustyle.Units(screen.screen.get_size(), screen.menus().data.get('resolution'))
+                area = clear_area(area_of(self.menu, units), self.rects.values())
+            self.wheel = Wheel(screen, self.menu, self.cards, area)
+            self.pristine = screen.styled_background(self.name, self.menu)
+        else:
+            screen.screen.blit(self.pristine, (0, 0))
+        screen.pristine_background = None
+        self.zones = self.wheel.draw(self.index, self.focus is None)
+        for number in range(len(self.fixed)):
+            self.draw_fixed(number)
+        screen.update_screen()
+
+    def draw_wheel(self, position, look=None, area=None):
+        ''' The wheel only (area : this part of it), and the buttons over it '''
+        surface, area = self.screen.screen, area or self.wheel.area
+        surface.blit(self.pristine, area, area)
+        surface.set_clip(area)
+        try:
+            self.zones = self.wheel.draw(position, self.focus is None, look)
+        finally:
+            surface.set_clip(None)
+        for number, rect in self.rects.items():
+            if rect.colliderect(area):
+                self.draw_fixed(number)
+        self.screen.update_screen(rect_array=[area.clip(surface.get_rect())])
+
+    def turn(self, delta):
+        ''' The wheel turned by delta cards, animated while this machine is fast enough '''
+        if not delta or len(self.cards) < 2:
+            return
+        start = self.index
+        self.index = (start + delta) % len(self.cards)
+        if self.turning and abs(delta) <= SIDES:
+            band = self.wheel.band()
+            began, longest, pictures = time.monotonic(), 0, 0
+            while True:
+                drawn = time.monotonic()
+                done = (drawn - began + 0.03) / TURN
+                if done >= 1:
+                    break
+                self.draw_wheel(start + delta * done * done * (3 - 2 * done), area=band)
+                took = time.monotonic() - drawn
+                longest, pictures = max(longest, took), pictures + 1
+                pygame.time.wait(max(1, int(15 - took * 1000)))
+            self.screen.logs.debug(f"Carousel : turned in {pictures} pictures, the longest {longest * 1000:.0f} ms")
+        self.wheel.forget(self.index)
+        self.draw_wheel(self.index)
+
+    def away(self, direction):
+        '''
+        The arrows across the wheel, or from a button out of it : the closest button this way ; from
+        the wheel, nothing this way : the closest one, so that all can be reached
+        '''
+        rects = {number: tuple(rect) for number, rect in self.rects.items()}
+        middle = self.zones.get(self.index)
+        rects['wheel'] = tuple(middle if middle is not None else self.wheel.area)
+        here = 'wheel' if self.focus is None else self.focus
+        found = self.screen.move_selection(rects, here, direction)
+        if found == here and here == 'wheel' and self.rects:
+            x, y = self.wheel.area.center
+            found = min(self.rects, key=lambda number: abs(self.rects[number].centerx - x) + abs(self.rects[number].centery - y))
+        self.focus = None if found == 'wheel' else found
+        if found != here:
+            self.draw()
+
+    def move(self, direction):
+        ''' An arrow, or next / previous '''
+        step = 1 if direction in ('right', 'down', 'next') else -1
+        if direction in ('next', 'previous'):
+            # Every button in turn : the cards, then those out of the wheel
+            place = (self.index if self.focus is None else len(self.cards) + self.focus) + step
+            place %= len(self.items)
+            if place < len(self.cards):
+                back, self.focus = self.focus is not None, None
+                if back:
+                    self.index = place
+                    self.draw()
+                else:
+                    self.turn(step)
+            else:
+                self.focus = place - len(self.cards)
+                self.draw()
+        elif self.focus is None and (direction in ('up', 'down')) == self.wheel.vertical:
+            self.turn(step)
+        else:
+            self.away(direction)
+
+    def click(self, position):
+        ''' A click : the button to launch, None (a card beside : it comes to the middle) '''
+        for number, rect in self.rects.items():
+            if rect.collidepoint(position):
+                if self.focus != number:
+                    self.focus = number
+                    self.draw()
+                return self.fixed[number]
+        # (the cards of the middle are over the others)
+        order = sorted(self.zones, key=lambda one: abs(self.wheel.distance(one, self.index)))
+        for index in order:
+            if self.zones[index].collidepoint(position):
+                away = int(self.wheel.distance(index, self.index))
+                back, self.focus = self.focus is not None, None
+                if away:
+                    self.turn(away)
+                    if back:
+                        self.draw()
+                    return None
+                if back:
+                    self.draw()
+                return self.cards[index]
+        return None
+
+    def run(self, hook=None, initial=None):
+        ''' The button chosen '''
+        from include import cvoice    # pylint: disable=import-outside-toplevel
+        from include import cmenus    # pylint: disable=import-outside-toplevel
+        screen, menus = self.screen, self.menus
+        keys = {direction: set(menus.keys(direction)) for direction in
+                ('up', 'down', 'left', 'right', 'next', 'previous', 'validate', 'back')}
+        remembered = screen.__dict__.setdefault('carousel_last', {})
+        self.choose(initial if initial is not None else remembered.get(self.name) if self.menu.get('remember') else None)
+        widgets = [number for number, button in enumerate(self.fixed) if button.get('action') == 'online_players']
+        sent = None
+        full = True
+        while True:
+            hooked = cvoice.menu_command(screen, self.name) or (hook() if hook is not None else None)
+            if isinstance(hooked, dict):
+                return hooked
+            leaving = screen.menu_exit(self.name, self.everything)
+            if leaving is not None:
+                return leaving
+            if full or hooked:
+                self.draw(background=True)
+                screen.main_menu_drawn(self.name)
+                screen.intro_seen()
+                full = False
+            dmd = self.chosen().get('dmd')
+            if dmd and dmd != sent:
+                screen.dmd.send_text(screen.lang.translate(str(dmd)))
+                sent = dmd
+            screen.menu_jobs = self.wheel.jobs(self.index)
+            key = screen.rpi.listen_inputs(
+                ['arrows', 'fx', 'alpha', 'math'],
+                ['escape', 'PLAYERBUTTON', 'BACKUPBUTTON', 'TOGGLEFULLSCREEN', 'GAMEBUTTON', 'single-click', 'double-click',
+                 'resize', 'VOLUME-UP', 'VOLUME-DOWN', 'enter', 'space'],
+                events=[(screen.wait_event_time, 'EVENT', 'wait')], timeout=1000 if widgets else 0)
+            if key in (None, False):
+                if widgets:
+                    # A second without a key : the panel of the players online drawn again
+                    for number in widgets:
+                        rect = pygame.Rect(self.rects[number])
+                        screen.screen.blit(self.pristine, rect, rect)
+                        self.draw_fixed(number)
+                        screen.update_screen(rect_array=[rect])
+                continue
+            if key == 'resize':
+                full = True
+                continue
+            if key == screen.REVEAL_KEY:
+                screen.reveal_shortcuts()
+                full = True
+                continue
+            if isinstance(key, tuple):
+                button = self.click(key[:2])
+            else:
+                direction = next((way for way in ('up', 'down', 'left', 'right', 'next', 'previous') if key in keys[way]), None)
+                if direction is not None:
+                    self.move(direction)
+                    continue
+                if key in keys['validate']:
+                    button = self.chosen()
+                else:
+                    pressed = 'escape' if key in keys['back'] else key
+                    button = next((button for button in self.everything
+                                   if pressed in [cmenus.key_name(one) for one in cmenus.as_list(button.get('shortcut'))]), None)
+                    if button is None and pressed == 'escape':
+                        button = next((button for button in self.everything if button.get('action') == 'back'), None)
+                    if button is None:
+                        screen.volume_key(key)
+            if button is None or button.get('unavailable'):
+                continue
+            if button.get('action') == 'online_players' and not screen.online_known_session():
+                screen.online_session()
+                full = True
+                continue
+            if self.focus is None and button is self.cards[self.index]:
+                # Pressed : seen for a moment
+                self.draw_wheel(self.index, 'pressed')
+                pygame.time.wait(80)
+            remembered[self.name] = self.ident(self.cards[self.index])
+            if button.get('confirm'):
+                full = True
+                if not screen.wait_validation(screen.lang.translate(str(button['confirm']))):
+                    continue
+            return button
+
+
+def run(screen, name, items, everything, hook=None, initial=None):
+    ''' The menu shown as a carousel : the button chosen ; None : no card to show (the usual menu) '''
+    carousel = Carousel(screen, name, items, everything)
+    return carousel.run(hook, initial) if carousel.cards else None

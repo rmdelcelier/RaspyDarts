@@ -8299,11 +8299,6 @@ class Screen(pygame.Surface):
         menus = self.menus()
         buttons = [button for button in menus.buttons('settings') if button.get('visible', True) is not False]
         initial = getattr(self, 'setup_last', None)
-        if ccarousel.orientation(menus.menu('settings')):
-            button = self.run_menu('settings', buttons, menus.buttons('settings'), initial=initial)
-            if button.get('action') != 'back':
-                self.setup_last = menus.button_id(button)
-            return menus.result(button)
         while True:
             tab = getattr(self, 'setup_tab', 0)
             page = cmenus.settings_tab(buttons, tab, menus.data.get('resolution'))
@@ -10831,7 +10826,7 @@ class Screen(pygame.Surface):
         '''
         menus = self.menus()
         menu = menus.menu(name)
-        if name in ('main', 'miscellaneous', 'settings') and ccarousel.orientation(menu):
+        if ccarousel.wanted(name, menu):
             choice = ccarousel.run(self, name, items, everything, hook, initial)
             if choice is not None:
                 return choice
@@ -11256,6 +11251,56 @@ class Screen(pygame.Surface):
             self.painter = cmenustyle.Painter(self)
         return self.painter
 
+    def styled_background(self, name, menu, title=None, subtitle=None, underline=None):
+        '''
+        What is under the buttons of a menu drawn by the files (its background, its title, the version,
+        the informations of the band at the top, the line under the tabs), drawn on the screen : a copy
+        of it, kept from one display to the next
+        '''
+        title = title or self.menu_text_look(name, 'title')[0]
+        subtitle = subtitle or self.menu_text_look(name, 'subtitle')[0]
+        show_version = menu.get('show_version') or False
+        info = self.menu_info(menu)
+        cache_key = (name, 'styled', title, subtitle, repr(menu.get('background')), repr(self.menu_text_look(name, 'title')),
+                     repr(self.menu_text_look(name, 'subtitle')), repr(show_version),
+                     repr(info), tuple(self.screen.get_size()), getattr(self.file_class, 'theme_dir', None), self.background,
+                     (tuple(underline), tuple(self.tab_line_color())) if underline is not None else None)
+        pristine = self.menu_backgrounds.get(cache_key)
+        if pristine is None:
+            # The animated background drawing on its layer (a drawn effect, an animated
+            # background drawn) : the background of this menu under it, as the one of the
+            # theme (display_background : the layer left transparent, the menu's own
+            # background drawn under the effect, see cbganim.make_base) ; painted here, it
+            # covered the effect (Dimitri, 20/11 : sparks on every screen but the main one)
+            layered = getattr(getattr(self, 'bganim', None), 'mode', None) == 'layer'
+            own = menu.get('background')
+            if own is not None and not layered and not (isinstance(own, dict) and 'animated' in own):
+                block = menu.get('background')
+                block = cmenustyle.merge({'fit': 'cover'}, block) if isinstance(block, dict) else block
+                self.screen.fill((0, 0, 0))
+                self.screen.blit(self.menu_painter().background(block, self.screen.get_size()), (0, 0))
+            else:
+                self.display_background()
+            self.menu_version(show_version)
+            if title or subtitle:
+                self.styled_title(name, title, subtitle)
+            # The informations of the band at the top (their places : Boutons et raccourcis)
+            self.draw_info(info)
+            if underline is not None:
+                pygame.draw.rect(self.screen, self.tab_line_color(), underline)
+            pristine = self.screen.copy()
+            while len(self.menu_backgrounds) >= MENU_BACKGROUNDS:
+                self.menu_backgrounds.pop(next(iter(self.menu_backgrounds)))
+            self.menu_backgrounds[cache_key] = pristine
+        else:
+            self.screen.blit(pristine, (0, 0))
+        return pristine
+
+    def intro_seen(self):
+        ''' The intro video ended (the menu is ready before) '''
+        if self.intro and not intro_is_playing():
+            self.intro = False
+
     def run_styled_menu(self, name, menu, items, everything, hook=None, initial=None, title=None, subtitle=None):
         '''
         A menu whose look is described by the files (styles, layouts, places, backgrounds) :
@@ -11278,8 +11323,6 @@ class Screen(pygame.Surface):
             shortcuts['show'] = False
         theme_show = shortcuts.get('show')
         shortcuts['show'] = theme_show or Screen.revealed
-        show_version = menu.get('show_version') or False
-        info = self.menu_info(menu)
         remember = bool(menu.get('remember'))
         keys = {direction: set(menus.keys(direction)) for direction in
                 ('up', 'down', 'left', 'right', 'next', 'previous', 'validate', 'back')}
@@ -11404,39 +11447,7 @@ class Screen(pygame.Surface):
                 shown_head = next((rects[index] for index, button in enumerate(listed, 1)
                                    if button.get('action') == 'tab' and not button.get('follow') and index in rects), None)
                 underline = None if shown_head is None else self.tab_underline(self.tab_head(shown_head))
-                cache_key = (name, 'styled', title, subtitle, repr(menu.get('background')), repr(self.menu_text_look(name, 'title')),
-                             repr(self.menu_text_look(name, 'subtitle')), repr(show_version),
-                             repr(info), tuple(self.screen.get_size()), getattr(self.file_class, 'theme_dir', None), self.background,
-                             (tuple(underline), tuple(self.tab_line_color())) if underline is not None else None)
-                pristine = self.menu_backgrounds.get(cache_key)
-                if pristine is None:
-                    # The animated background drawing on its layer (a drawn effect, an animated
-                    # background drawn) : the background of this menu under it, as the one of the
-                    # theme (display_background : the layer left transparent, the menu's own
-                    # background drawn under the effect, see cbganim.make_base) ; painted here, it
-                    # covered the effect (Dimitri, 20/11 : sparks on every screen but the main one)
-                    layered = getattr(getattr(self, 'bganim', None), 'mode', None) == 'layer'
-                    own = menu.get('background')
-                    if own is not None and not layered and not (isinstance(own, dict) and 'animated' in own):
-                        block = menu.get('background')
-                        block = cmenustyle.merge({'fit': 'cover'}, block) if isinstance(block, dict) else block
-                        self.screen.fill((0, 0, 0))
-                        self.screen.blit(painter.background(block, self.screen.get_size()), (0, 0))
-                    else:
-                        self.display_background()
-                    self.menu_version(show_version)
-                    if title or subtitle:
-                        self.styled_title(name, title, subtitle)
-                    # The informations of the band at the top (their places : Boutons et raccourcis)
-                    self.draw_info(info)
-                    if underline is not None:
-                        pygame.draw.rect(self.screen, self.tab_line_color(), underline)
-                    pristine = self.screen.copy()
-                    while len(self.menu_backgrounds) >= MENU_BACKGROUNDS:
-                        self.menu_backgrounds.pop(next(iter(self.menu_backgrounds)))
-                    self.menu_backgrounds[cache_key] = pristine
-                else:
-                    self.screen.blit(pristine, (0, 0))
+                pristine = self.styled_background(name, menu, title, subtitle, underline)
                 self.pristine_background = None
                 drawn, looks = {}, {}
                 # The selected button last : enlarged (scale), it stays over its neighbours
