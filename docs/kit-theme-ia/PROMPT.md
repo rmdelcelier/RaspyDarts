@@ -11,6 +11,7 @@
 - Icônes des jeux et images de « Quel type de jeu ? » : à refaire dans le style du thème, ou à garder :
 - Tuiles de « Qui joue ? » (forme, avatar, nom) :
 - Fond des menus : fixe, animé par le jeu, ou vidéo :
+- Musique des menus : aucune, mes musiques (à joindre), ou le son de la vidéo de fond :
 - Nom du thème (sans accent ni espace) :
 
 ---
@@ -42,6 +43,7 @@ Tu es graphiste d'interface. RaspyDarts est un jeu de fléchettes qui tourne sur
    - `images/background/background.png` : le fond, en 1920 x 1080.
    - `images/type_….jpg`, `images/logos_menu/…` et `images/menus/…` : les images que tu crées, aux noms et tailles donnés dans `REFERENCE.md`, section 3.
    - `images/background/….mp4` : une vidéo de fond, si elle est demandée et que tu peux la produire.
+   - `sounds/menu_music/…` : les musiques des menus, si la personne en a joint (voir `REFERENCE.md`, « Musique des menus »).
    - `theme.json` : `name` seulement. Garde `"base": "sombre"`.
 5. Lance `python outils/verifier.py <dossier du thème>`.
 6. Corrige toutes les ERREUR, et chaque ATTENTION sauf si elle est voulue (dis alors pourquoi).
@@ -63,6 +65,7 @@ Si tu ne peux pas exécuter Python, dis-le clairement, donne-moi les fichiers co
 - **Refaire les quatre images de « Quel type de jeu ? » et les icônes des jeux**, pour que tout le thème ait le même style.
 - **Revoir les tuiles de « Qui joue ? »** : rondes ou carrées, avec ou sans carte, taille de l'avatar, anneau, place et taille du nom, bouton pour retirer un joueur.
 - **Animer le fond des menus** : une scène ou un effet du jeu, ou une vidéo en boucle.
+- **Mettre de la musique dans les menus**, si la personne le demande : les musiques qu'elle joint, ou le son de la vidéo de fond.
 
 Sers-t'en pour créer un vrai univers, pas seulement un changement de couleurs. Mais une image de bouton ratée est pire qu'une couleur unie : si tu ne peux pas produire une image nette et propre, reste aux formes simples et dis-le.
 
@@ -79,6 +82,7 @@ Sers-t'en pour créer un vrai univers, pas seulement un changement de couleurs. 
 - `menu-warning` sert aussi à écrire sur le fond : claire sur un thème sombre. `menu-ok` et `menu-ko` servent à la fois de fond (sous `menu-text-black`) et de texte (« Envoyé ! », erreurs) : un vert et un rouge moyens, qui se lisent dans les deux cas. `journey-accent` porte un petit texte presque blanc et écrit de petits titres sur `journey-veil` : ni très claire, ni pastel, ni presque aussi foncée que le voile.
 - « Qui joue ? » s'écrit directement sur l'image de fond : fond sombre, `journey-veil` sombre ; fond clair, `journey-veil` clair.
 - N'utilise pas de logo, de personnage ni d'image de marque existante.
+- Musique : seulement les fichiers joints par la personne, ou une musique que tu as vraiment créée. N'en prends pas ailleurs et ne livre jamais de fichier vide ou factice. Rappelle-lui qu'un thème partagé sur RaspyHub demande des musiques libres de droits.
 - Zip final de moins de 50 Mo.
 
 ### Après la livraison

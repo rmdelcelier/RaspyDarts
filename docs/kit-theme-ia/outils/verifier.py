@@ -31,6 +31,7 @@ ECRANS = ((1920, 1080), (1024, 600))
 LANGUES = ('fr', 'en', 'de', 'es', 'it', 'nl')
 ETATS = ('selected', 'disabled', 'pressed')
 CLES_FICHIER = {'version', 'resolution', 'start', 'defaults', 'styles', 'navigation', 'encoder', 'virtual_keyboard', 'menus', 'tabs'}
+SONS = ('.mp3', '.ogg', '.wav', '.flac')
 CLES_ONGLETS = {'shape', 'shadow', 'background', 'selected'}
 CLES_STYLE = {'shape', 'radius', 'background', 'border', 'shadow', 'text', 'icon', 'scale', 'color', *ETATS}
 CLES_MENU = {'title', 'subtitle', 'background', 'layout', 'style', 'columns', 'area', 'button_size', 'gap', 'align', 'overflow',
@@ -242,6 +243,40 @@ def voir_anime(fond, dossier, ou):
                             capture_output=True, text=True, check=False).stdout.strip()
         if re.fullmatch(r'[\d.]+', lu) and float(lu) > 30:
             erreur(f'{ou} : vidéo de {float(lu):.0f} s ; le jeu ne garde que 30 s, la boucle se verrait')
+
+
+def voir_musique(defauts, menus, dossier):
+    """ defaults: {music: ...} et les musiques de sounds/menu_music : ce qui s'entend dans les menus """
+    choix, ici = defauts.get('music'), os.path.join(dossier, 'sounds', 'menu_music')
+    trouves = [nom for nom in sorted(os.listdir(ici)) if not nom.startswith('.')] if os.path.isdir(ici) else []
+    musiques = [nom for nom in trouves if nom.lower().endswith(SONS) and os.path.isfile(os.path.join(ici, nom))]
+    for nom in set(trouves) - set(musiques):
+        erreur(f'sounds/menu_music/{nom} : MP3, OGG, WAV ou FLAC seulement, sans sous-dossier')
+    for nom in musiques:
+        if os.path.getsize(os.path.join(ici, nom)) < 10000:
+            erreur(f'sounds/menu_music/{nom} : fichier vide ou factice')
+    poids = sum(os.path.getsize(os.path.join(ici, nom)) for nom in musiques) / 1e6
+    if poids > 30:
+        attention(f'sounds/menu_music : {poids:.0f} Mo de musiques, le zip doit rester sous 50 Mo (MP3 ou OGG, moins de morceaux)')
+    if choix is None:
+        return
+    if choix not in ('none', 'theme', 'video', 'both'):
+        erreur(f'defaults > music : none, theme, video ou both, pas « {choix} »')
+        return
+    if choix in ('theme', 'both') and not musiques:
+        erreur(f'defaults > music : {choix}, mais aucune musique dans sounds/menu_music/')
+    if choix in ('none', 'video') and musiques:
+        attention(f'defaults > music : {choix}, les musiques de sounds/menu_music/ ne seront pas jouées')
+    if choix in ('video', 'both'):
+        fonds = [(bloc or {}).get('background') for bloc in (defauts, *menus.values())]
+        animes = [fond.get('animated') for fond in fonds if isinstance(fond, dict)]
+        videos = {os.path.join(dossier, str(anime.get('video'))) for anime in animes if isinstance(anime, dict) and anime.get('type') == 'video'}
+        if not videos:
+            erreur(f'defaults > music : {choix}, mais aucun fond des menus en vidéo (animated > type: video)')
+        elif shutil.which('ffprobe') and not any('audio' in subprocess.run(
+                ['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', video],
+                capture_output=True, text=True, check=False).stdout for video in videos):
+            erreur(f"defaults > music : {choix}, mais la vidéo de fond n'a pas de piste son")
 
 
 def voir_images(dossier, contenu):
@@ -937,6 +972,7 @@ def controle(dossier):
     voir_image(bloc_fond(defauts.get('background')).get('image'), dossier, 'defaults > background')
     voir_anime(defauts.get('background'), dossier, 'defaults > background')
     menus = contenu.get('menus') or {}
+    voir_musique(defauts, menus, dossier)
     joueurs = menus.get('players') or {}
     images_joueurs = joueurs.get('images') or {}
     for cle in set(joueurs) - {'images'}:

@@ -32,7 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KIT = os.path.join(ROOT, 'docs', 'kit-theme-ia')
 SOMBRE = os.path.join(ROOT, '.raspydarts_example', 'themes', 'sombre')
 POLICE = 'NotoSansDisplay_SemiCondensed-BoldItalic.ttf'
-VERSION_MINIMALE = '4.6.14'
+VERSION_MINIMALE = '4.6.15'
 # Langue : (traduction du jeu, « réponds en … ») ; LIBELLES : ceux du jeu écrits dans le README
 LANGUES = {'fr': ('fr_FR', 'français'), 'en': ('en_GB', 'anglais'), 'de': ('de_DE', 'allemand'), 'es': ('es_ES', 'espagnol'),
            'it': ('it_IT', 'italien'), 'nl': ('nl_NL', 'néerlandais')}

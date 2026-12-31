@@ -11,6 +11,7 @@
 - Game icons and pictures of “What kind of game?”: to redraw in the style of the theme, or to keep:
 - Tiles of “Who's playing?” (shape, avatar, name):
 - Background of the menus: still, animated by the game, or video:
+- Menu music: none, my own music (to attach), or the sound of the background video:
 - Name of the theme (no accents or spaces):
 
 The rest of this file is for the AI: leave it as it is, in French.

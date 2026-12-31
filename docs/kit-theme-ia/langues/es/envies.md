@@ -11,6 +11,7 @@
 - Iconos de los juegos e imágenes de «¿Qué tipo de juego?»: redibujar con el estilo del tema, o conservar:
 - Fichas de «¿Quién juega?» (forma, avatar, nombre):
 - Fondo de los menús: fijo, animado por el juego, o vídeo:
+- Música de los menús: ninguna, mis músicas (adjuntarlas), o el sonido del vídeo de fondo:
 - Nombre del tema (sin acentos ni espacios):
 
 El resto de este archivo es para la IA: déjalo como está, en francés.

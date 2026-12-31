@@ -11,6 +11,7 @@
 - Icone dei giochi e immagini di «Che tipo di gioco?»: da rifare nello stile del tema, o da conservare:
 - Tessere di «Chi gioca?» (forma, avatar, nome):
 - Sfondo dei menu: fisso, animato dal gioco, o video:
+- Musica dei menu: nessuna, le mie musiche (da allegare), o l'audio del video di sfondo:
 - Nome del tema (senza accenti né spazi):
 
 Il resto di questo file è per l'IA: lascialo com'è, in francese.

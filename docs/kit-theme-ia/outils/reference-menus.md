@@ -195,7 +195,7 @@ defaults:
 
 | `type` | Autres réglages |
 |---|---|
-| `video` | `video: images/background/fond.mp4`, `rate: '15'`. MP4 (H.264) sans son, 960 x 540, 15 images par seconde, 30 s au plus, qui boucle sans saut. Mouvement lent, contraste faible |
+| `video` | `video: images/background/fond.mp4`, `rate: '15'`. MP4 (H.264), sans son sauf s'il doit s'entendre (voir « Musique des menus »), 960 x 540, 15 images par seconde, 30 s au plus, qui boucle sans saut. Mouvement lent, contraste faible |
 | `scene` | `scene`, `scene-color` : un fond dessiné par le jeu, à la place de l'image. `scene-color` est la couleur de **tout le fond** (les motifs en sont déduits) : une couleur sombre et calme en `'rouge,vert,bleu'` ; `blue` ou `red` donnent un fond très vif |
 | `effect` | `effect`, `effect-color`, `effect-amount`, `effect-speed` : par-dessus l'image fixe |
 | `scene-effect` | les deux |
@@ -205,3 +205,24 @@ defaults:
 Sur un fond animé, le jeu dessine les parties à moitié transparentes des boutons comme si elles étaient pleines : préférer des boutons opaques, et des images aux bords nets, sans ombre ni halo diffus.
 
 Si une vidéo a été demandée et que tu ne peux pas la produire, dis-le et propose une scène ou un effet. Ne livre pas de réglage vers une vidéo absente.
+
+### Musique des menus
+
+Facultatif, `music` dans `defaults` seulement. Elle se coupe quand une partie commence et revient avec les menus.
+
+```yaml
+defaults:
+  music: theme
+```
+
+| `music` | Ce qui s'entend |
+|---|---|
+| `none` | rien |
+| `theme` | les musiques du dossier `sounds/menu_music/` du thème, chacune une fois avant qu'une revienne |
+| `video` | le son de la vidéo de fond, calé sur ses images : il faut une vidéo (`type: video`) qui a une piste son |
+| `both` | les deux ensemble |
+
+- Fichiers : MP3, OGG, WAV ou FLAC, directement dans `sounds/menu_music/`, aux noms libres. Préférer le MP3 ou l'OGG : tout le zip doit rester sous 50 Mo.
+- Sans la ligne `music`, le jeu joue les musiques du thème s'il en a, sinon rien.
+- Une musique d'ambiance, sans début ni fin brusques, au même volume d'un fichier à l'autre. Le joueur règle son volume à part (Paramétrage du jeu > Son > Réglage fin des sons), et peut changer ce choix dans Modifier les écrans > Musique des menus.
+- Ne rien mettre d'autre dans `sounds/` : le thème prend ses autres sons dans « sombre ».
