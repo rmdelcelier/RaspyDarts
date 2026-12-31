@@ -12483,6 +12483,12 @@ msgstr "Hier nog geen spel"
 msgid "Depuis le {0} : "
 msgstr "Sinds {0}: "
 
+msgid "Anciennes : {0}"
+msgstr "Oude: {0}"
+
+msgid "Nouvelles : {0}"
+msgstr "Nieuwe: {0}"
+
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Esc: terug  |  Omhoog / Omlaag: scrollen  |  Links / Rechts: Alles, Op de kast, Online"
 

@@ -12474,6 +12474,12 @@ msgstr "Hier noch keine Partie"
 msgid "Depuis le {0} : "
 msgstr "Seit {0}: "
 
+msgid "Anciennes : {0}"
+msgstr "Alte: {0}"
+
+msgid "Nouvelles : {0}"
+msgstr "Neue: {0}"
+
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Esc: zurück  |  Hoch / Runter: blättern  |  Links / Rechts: Alle, Am Automaten, Online"
 

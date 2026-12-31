@@ -12046,6 +12046,12 @@ msgstr "Aucune partie ici pour l'instant"
 msgid "Depuis le {0} : "
 msgstr "Depuis le {0} : "
 
+msgid "Anciennes : {0}"
+msgstr "Anciennes : {0}"
+
+msgid "Nouvelles : {0}"
+msgstr "Nouvelles : {0}"
+
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 

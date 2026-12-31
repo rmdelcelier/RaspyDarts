@@ -12479,6 +12479,12 @@ msgstr "Aún no hay partidas aquí"
 msgid "Depuis le {0} : "
 msgstr "Desde el {0}: "
 
+msgid "Anciennes : {0}"
+msgstr "Antiguas: {0}"
+
+msgid "Nouvelles : {0}"
+msgstr "Nuevas: {0}"
+
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Esc: volver  |  Arriba / Abajo: desplazar  |  Izquierda / Derecha: Todo, En la máquina, En línea"
 

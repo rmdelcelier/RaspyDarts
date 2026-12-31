@@ -12540,6 +12540,12 @@ msgstr "Ancora nessuna partita qui"
 msgid "Depuis le {0} : "
 msgstr "Dal {0}: "
 
+msgid "Anciennes : {0}"
+msgstr "Vecchie: {0}"
+
+msgid "Nouvelles : {0}"
+msgstr "Nuove: {0}"
+
 msgid "Échap : retour  |  Haut / Bas : défiler  |  Gauche / Droite : Tout, À la borne, En ligne"
 msgstr "Esc: indietro  |  Su / Giù: scorrere  |  Sinistra / Destra: Tutto, Sulla macchina, Online"
 

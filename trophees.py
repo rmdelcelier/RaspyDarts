@@ -2166,6 +2166,22 @@ class StatisticsScreen:
             rows.append({"title": game.replace("_", "-").upper(), "old": None, "figures": journal_games[game]})
         return rows
 
+    @staticmethod
+    def old_games(stats, total):
+        """
+        The games of before the journal : those counted since the beginning (stats : the player in players_data)
+        less those of the journal (total : cjournal.card), as {games, won, lost}. None : none
+        """
+        def count(key, new):
+            try:
+                return max(0, int(stats.get(key, 0) or 0) - new)
+            except (TypeError, ValueError):
+                return 0
+        # (a tied game is counted as lost in the statistics of always)
+        old = {"games": count("total_parties_jouees", total["games"]), "won": count("wins", total["won"]),
+               "lost": count("losses", total["lost"] + total["tied"])}
+        return old if old["games"] else None
+
     def run(self):
         clock = pygame.time.Clock()
         width, height = self.screen.get_size()
@@ -2529,6 +2545,19 @@ class StatisticsScreen:
             since = tr("Depuis le {0} : ", "/".join(reversed(since.split("-")))) if since else ""
             summary = [(since + tr("Parties : {0}", total["games"]) + "  •  " + tr("Victoires : "), grey), (str(total["won"]), (0, 220, 120)),
                        ("  •  " + tr("Défaites : {0}", total["lost"]), grey)]
+            # Tout : the games of before the journal counted too, then on a second line the old ones and the new ones
+            # (the averages, on the first line : those of the new ones, in their colour)
+            old = self.old_games(self.stats, total) if place is None else None
+            split = None
+            if old is not None:
+                summary = [(tr("Parties : {0}", old["games"] + total["games"]) + "  •  " + tr("Victoires : "), grey),
+                           (str(old["won"] + total["won"]), (0, 220, 120)),
+                           ("  •  " + tr("Défaites : {0}", old["lost"] + total["lost"]), grey)]
+                split = [(tr("Anciennes : {0}", old["games"]), (255, 200, 50)),
+                         (" (" + tr("Victoires : ") + f"{old['won']}, " + tr("Défaites : {0}", old["lost"]) + ")  •  ", grey),
+                         ((since + str(total["games"])) if since else tr("Nouvelles : {0}", total["games"]), (0, 220, 255))]
+                if total["games"]:
+                    split.append((" (" + tr("Victoires : ") + f"{total['won']}, " + tr("Défaites : {0}", total["lost"]) + ")", grey))
             if total.get("avg3") is not None:
                 summary += [("  •  " + tr("Moyenne 01 : "), grey), (f"{total['avg3']:.2f}".replace('.', ','), (0, 220, 255))]
             if total.get("mpr") is not None:
@@ -2539,9 +2568,18 @@ class StatisticsScreen:
             elif place == "raspyhub":
                 summary = [(tr("Toutes les bornes") + "  •  ", (0, 220, 255))] + summary
             summary_x = place_rects[-1].right + int(20 * scale)
-            blit_parts(summary, summary_x, filter_y + (filter_h - game_font.get_linesize()) // 2, game_font, width - margin)
+            summary_y = filter_y + (filter_h - game_font.get_linesize()) // 2
+            under = 0
+            if split is not None and sum(game_font.size(text)[0] for text, _ in split) > (width - margin - summary_x) * 1.1:
+                # No room beside the buttons (the one of RaspyHub there too) : on its own line under them
+                blit_parts(split, margin, filter_y + filter_h + int(8 * scale), game_font, width - margin)
+                under = game_font.get_linesize() + int(4 * scale)
+            elif split is not None:
+                blit_parts(split, summary_x, summary_y + game_font.get_linesize() // 2, game_font, width - margin)
+                summary_y -= game_font.get_linesize() // 2
+            blit_parts(summary, summary_x, summary_y, game_font, width - margin)
 
-            area_top = filter_y + filter_h + int(12 * scale)
+            area_top = filter_y + filter_h + int(12 * scale) + under
             if place == "raspyhub" and hub["state"] == "ok":
                 area_top = hub_tiles(area_top)
             rows = rows_of[place]
