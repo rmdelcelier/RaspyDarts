@@ -13739,3 +13739,12 @@ msgstr "Il carosello mantiene almeno un pulsante"
 
 msgid "carousel-dots"
 msgstr "Punti di posizione"
+
+msgid "sound-output-bluetooth"
+msgstr "Bluetooth (primo altoparlante collegato)"
+
+msgid "sound-output-offline"
+msgstr "Altoparlante Bluetooth non collegato"
+
+msgid "sound-output-refresh"
+msgstr "Aggiorna l'elenco"

@@ -13245,3 +13245,12 @@ msgstr "Le carrousel garde au moins un bouton"
 
 msgid "carousel-dots"
 msgstr "Points de position"
+
+msgid "sound-output-bluetooth"
+msgstr "Bluetooth (première enceinte connectée)"
+
+msgid "sound-output-offline"
+msgstr "Enceinte Bluetooth non connectée"
+
+msgid "sound-output-refresh"
+msgstr "Actualiser la liste"

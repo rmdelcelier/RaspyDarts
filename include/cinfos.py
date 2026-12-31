@@ -123,7 +123,9 @@ def infos(config, rpi, version, model, resolution):
         'chti': int(bool(cchtimiss.load()['enabled'])),
         'cam': int(str(sections.get('Camera', {}).get('camera_id', '-1')) not in ('-1', '', 'False')),
         'coin': coin,
-        'snd': config.get_value('SectionGlobals', 'sound_output', False) or 'auto',
+        # (a Bluetooth speaker : not its address)
+        'snd': 'bluetooth' if str(config.get_value('SectionGlobals', 'sound_output', False)).startswith('bt_') else
+               config.get_value('SectionGlobals', 'sound_output', False) or 'auto',
         'dmd': raspy2dmd_version(),
         'expo': int(bool(config.get_value('SectionGlobals', 'exhibition_mode', False))),
     }

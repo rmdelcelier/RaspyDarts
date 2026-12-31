@@ -9254,6 +9254,31 @@ class Screen(pygame.Surface):
                       rect, padding, border_size, border_color, ratio=0.3)
         return (rect.x, rect.y, rect.width, rect.height)
 
+    def sound_outputs(self, current):
+        '''
+        The outputs of the sound to choose from (include/caudio.py), the Bluetooth speakers connected
+        by their name ; the one of the settings even when it is not connected
+        '''
+        outputs = [(output, f'sound-output-{output}') for output in caudio.OUTPUTS + ('bluetooth',)]
+        speakers = caudio.speakers()
+        outputs += list(speakers.items())
+        if str(current).startswith('bt_') and current not in speakers:
+            outputs.append((current, 'sound-output-offline'))
+        return outputs
+
+    def choose_sound_output(self, row):
+        '''
+        The output of the sound chosen in its list (its line of the settings, the list kept in it) ;
+        Actualiser : the speakers looked for again
+        '''
+        while True:
+            row[4] = self.sound_outputs(row[1])
+            chosen = self.dropdown(self.res['x'] * 5 / 16, 3 * self.res_y_16, row[4] + [('refresh', 'sound-output-refresh')],
+                                   navigate=row[1], width=self.res['x'] * 6 / 16)
+            if chosen != 'refresh':
+                return chosen
+            self.display_background()
+
     def preview_system_volume(self, sink, percent):
         '''
         The volume of the Raspberry set at once, and a dart heard at it (with the volumes of the game)
@@ -9440,9 +9465,9 @@ class Screen(pygame.Surface):
                 if customization[option] not in corientation.CHOICES:
                     option_values.append((customization[option], f'orientation-short-{corientation.NAMES[customization[option]]}'))
             elif option == 'sound_output':
-                # HDMI, jack of the Raspberry, USB sound card (include/caudio.py)
+                # HDMI, jack of the Raspberry, USB sound card, Bluetooth speaker (include/caudio.py)
                 option_type = 'dropdown'
-                option_values = [(output, f'sound-output-{output}') for output in ('auto', 'hdmi', 'jack', 'usb')]
+                option_values = self.sound_outputs(customization[option])
             elif option == 'illumination_color':
                 option_type = 'dropdown_colors'
                 option_values = [(val, val) for val in colors_available]
@@ -9771,9 +9796,12 @@ class Screen(pygame.Surface):
                         preview = self.message_sample
                     elif selected_customization[selected - 1][0] == 'message_background':
                         preview = self.background_sample
-                    tmp = self.dropdown(self.res['x'] * 6 / 16, 3 * self.res_y_16,
-                            selected_customization[selected - 1][4],
-                            navigate=selected_customization[selected - 1][1], preview=preview)
+                    if selected_customization[selected - 1][0] == 'sound_output':
+                        tmp = self.choose_sound_output(selected_customization[selected - 1])
+                    else:
+                        tmp = self.dropdown(self.res['x'] * 6 / 16, 3 * self.res_y_16,
+                                selected_customization[selected - 1][4],
+                                navigate=selected_customization[selected - 1][1], preview=preview)
                     if tmp != 'escape':
                         selected_customization[selected - 1][1] = tmp
                     # Force refresh off screen

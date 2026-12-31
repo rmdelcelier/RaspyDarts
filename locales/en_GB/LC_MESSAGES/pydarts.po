@@ -13674,3 +13674,12 @@ msgstr "The carousel keeps at least one button"
 
 msgid "carousel-dots"
 msgstr "Position dots"
+
+msgid "sound-output-bluetooth"
+msgstr "Bluetooth (first connected speaker)"
+
+msgid "sound-output-offline"
+msgstr "Bluetooth speaker not connected"
+
+msgid "sound-output-refresh"
+msgstr "Refresh the list"

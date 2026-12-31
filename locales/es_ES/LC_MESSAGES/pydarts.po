@@ -13678,3 +13678,12 @@ msgstr "El carrusel conserva al menos un botón"
 
 msgid "carousel-dots"
 msgstr "Puntos de posición"
+
+msgid "sound-output-bluetooth"
+msgstr "Bluetooth (primer altavoz conectado)"
+
+msgid "sound-output-offline"
+msgstr "Altavoz Bluetooth no conectado"
+
+msgid "sound-output-refresh"
+msgstr "Actualizar la lista"

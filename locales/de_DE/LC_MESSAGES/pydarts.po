@@ -13673,3 +13673,12 @@ msgstr "Das Karussell behält mindestens eine Schaltfläche"
 
 msgid "carousel-dots"
 msgstr "Positionspunkte"
+
+msgid "sound-output-bluetooth"
+msgstr "Bluetooth (erster verbundener Lautsprecher)"
+
+msgid "sound-output-offline"
+msgstr "Bluetooth-Lautsprecher nicht verbunden"
+
+msgid "sound-output-refresh"
+msgstr "Liste aktualisieren"
